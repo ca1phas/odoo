@@ -95,7 +95,7 @@ At demo depth: one example of each, end to end, on demo data.
 
 ## Stage 3: the presentation
 
-- Slides in Chinese: the client's needs, what the POC shows, how it is built, and the road to the full system. *(Draft started 29 Nov, kept outside this repository.)*
+- Slides in Chinese: the client's needs, what the POC shows, how it is built, and the road to the full system. *(Drafted 29 Nov: 15 slides with speaker notes, kept outside this repository; the Account Lead to review.)*
 - A demo script: which screens, in which order, with which records. *(Done: [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md), with Chinese narration outside this repository.)*
 - A dry run with the Account Lead, then fixes for what it finds. *(The Builder's own dry run on rehearsal records passed on 29 Nov; the one with the Account Lead is next.)*
 - Never run a live receipt into a location with an active putaway rule: it takes 50–80 s per line (`EMS-BASELINE.md`).

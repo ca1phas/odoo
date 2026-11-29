@@ -4,15 +4,15 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 
 ## Now
 
-- **Stage:** Stages 1 and 2 are built and tested on demo data. Stage 3, the presentation, is being prepared: run sheet, Chinese narration, Chinese slides (draft) and a first dry run by the Builder on rehearsal records ([`PLAN.md`](PLAN.md#stage-3-the-presentation)).
+- **Stage:** Stages 1 and 2 are built and tested on demo data. Stage 3, the presentation, is drafted: run sheet, Chinese narration, Chinese slides and a first dry run by the Builder on rehearsal records; the dry run with the Account Lead is next ([`PLAN.md`](PLAN.md#stage-3-the-presentation)).
 - **Working on it:** Builder (Travis), 29 Nov 2026.
 - **Hand-over, if you pick this up:**
   - **What is ready for the demo:** demo data, the live demo records listed in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md#before-the-demo) (checked untouched after the dry run), the supplier and customer portal with one test user each, roles ([`RBAC.md`](RBAC.md)), dashboards without TEST records, and the Simplified Chinese pack.
   - **Kept outside this repository** (English-only and no-client-name rules; ask the Builder for the links): the Chinese narration script and the Chinese slides. Both are private documents of the Builder's account until shared.
   - **The three demo browsers** stay signed in on the Builder's computer: admin, supplier portal user, customer portal user. The portal users' sign-in details are not written anywhere in this repository.
 - **Next step:**
-  - **Stage 3:** finish the Chinese slides (draft started 29 Nov); then a dry run with the Account Lead, and fix what it finds. The Builder's own dry run passed (see **Dry run by the Builder** below).
-  - **Chinese pack:** the AI translation was run again after the last builds, so no label is empty. Workflow names stay English on purpose. The wording still needs a read by a Chinese speaker, ideally the Account Lead before the dry run.
+  - **Stage 3:** the Account Lead reviews the Chinese slides (15 slides, drafted 29 Nov: cover, agenda, scope, architecture, one slide per demo step, roles, POC versus the full system, next steps, questions; speaker notes carry the narration) and fills in the presentation date. Then a dry run with the Account Lead, and fix what it finds. The Builder's own dry run passed (see **Dry run by the Builder** below).
+  - **Chinese pack:** the AI translation was run again after the last builds. *Verified 29 Nov (read from the language pack):* 2,462 entries, none empty; only acronyms such as SKU and MyInvois stay in Latin letters. Workflow names stay English on purpose. The wording still needs a read by a Chinese speaker, ideally the Account Lead before the dry run.
   - **IoT:** last, after the presentation material (Builder's decision, 29 Nov). Which devices and which IoT platform is still a question for the Account Lead ([`PLAN.md`](PLAN.md#iot)).
   - **EMS App Owner:** the findings below are fixed or worked around only in the POC copy.
   - **Decisions taken on 29 Nov by the Builder, who is covering all roles for now:** Point of Sale stays; TEST records stay and are kept out of the demo views; the store platform is a mock built in the POC app, with no sandbox; English is the base language and Simplified Chinese is a language pack; IoT goes last.
