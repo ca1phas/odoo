@@ -8,7 +8,7 @@ Last updated: 29 Nov 2026.
 - **Working on it:** Builder (Travis), 29 Nov 2026.
 - **Next step:**
   - **Caution before any invoice is confirmed in the copy:**
-    - `Invoices: Send To MyInvois on Confirm` was on *(Verified 29 Nov, HAP CLI)*, so a confirmed invoice was sent to MyInvois with the settings copied from EMS.
+    - `Invoices: Send To MyInvois on Confirm` was on *(Verified 29 Nov, HAP CLI)*, so a confirmed invoice would have been sent to MyInvois with the settings copied from EMS. No invoice was confirmed in the copy.
     - **Switched off on 29 Nov** by the Builder *(HAP CLI, read back)*. The copied MyInvois settings were not cleared.
     - The buttons Send To MyInvois, Submit To MyInvois, Update MyInvois Status and Generate a Payment Link act only when clicked.
   - **Stage 2, portal test users:** create one test portal user per role and link each to a company (steps under **Stage 2 builds**). Inviting a user sends them a message, so the Builder left it for a person to do.
