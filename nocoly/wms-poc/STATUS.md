@@ -8,8 +8,8 @@ Last updated: 29 Nov 2026.
 - **Working on it:** Builder (Travis), 29 Nov 2026.
 - **Next step:**
   - **Caution before any invoice is confirmed in the copy:**
-    - `Invoices: Send To MyInvois on Confirm` is on *(Verified 29 Nov, HAP CLI)*, so a confirmed invoice is sent to MyInvois with the settings copied from EMS.
-    - Switch it off, or clear the copied MyInvois settings, first. The POC Lead left this to the Builder on 29 Nov.
+    - `Invoices: Send To MyInvois on Confirm` was on *(Verified 29 Nov, HAP CLI)*, so a confirmed invoice was sent to MyInvois with the settings copied from EMS.
+    - **Switched off on 29 Nov** by the Builder *(HAP CLI, read back)*. The copied MyInvois settings were not cleared.
     - The buttons Send To MyInvois, Submit To MyInvois, Update MyInvois Status and Generate a Payment Link act only when clicked.
   - **Stage 2, portal test users:** create one test portal user per role and link each to a company (steps under **Stage 2 builds**). Inviting a user sends them a message, so the Builder left it for a person to do.
   - **Stage 2, needs a sandbox store:** stock and fulfilment updates back to the store. The platform is a question for the Account Lead.
@@ -165,6 +165,7 @@ Last updated: 29 Nov 2026.
 | 29 Nov 2026 | POC Lead | Confirmed the decision to keep the copy and patch it ([`PLAN.md`](PLAN.md#decisions)) | — |
 | 29 Nov 2026 | POC Lead (AI session) | Read-only check of the copy: `Invoices: Send To MyInvois on Confirm` and the MyInvois and Stripe buttons are on; nothing in the copy changed after 27 Nov | HAP CLI, 29 Nov |
 | 29 Nov 2026 | Builder (Travis) | Portal built: Supplier and Customer roles, Portal Users fields and two sharing flows. Orders currency fields placed on the form. Daily rates flow seen to run on 28 Nov | HAP UI and CLI, read back; portal not run with a portal user |
+| 29 Nov 2026 | Builder (Travis) | Switched off `Invoices: Send To MyInvois on Confirm` in the POC copy, as the POC Lead asked. The MyInvois buttons still act when clicked | HAP CLI, read back |
 
 ## Findings for the EMS App Owner
 
