@@ -6,7 +6,7 @@ The rules in the repository's root `CLAUDE.md` (Never, Always, Saving controls) 
 
 ## Before you start
 
-1. Take the next step from `STATUS.md`. Write your role, your name and the date under **Working on it**, for example `Builder (Travis), 27 Nov 2026`, and clear it when you stop. Use the same `Role (Name)` in the **Who** column of the log.
+1. Take the next step from `STATUS.md`. Write your role, your name and the date under **Working on it**, for example `Builder (Travis), 27 Nov 2026`, and clear it when you stop. Use the same `Role (Name)` in the **Who** column of the log and on the **Last updated** line.
    - **Set your name once** on your computer: `git config --global wmspoc.name "<your name>"`.
    - **AI sessions fill it in for you.** They read `git config wmspoc.name`, or `git config user.name` if that is empty, and ask you only when both are empty.
    - **Write only your own name,** never someone else's. Older rows name roles only.
@@ -53,6 +53,7 @@ The rules in the repository's root `CLAUDE.md` (Never, Always, Saving controls) 
 ## When you stop
 
 Update `STATUS.md`:
+- the **Last updated** line at the top, with the date and who you are, for example `Last updated: 29 Nov 2026, by Builder (Travis).` Change it on every update, however small, so the file always shows who touched it last;
 - what you did;
 - what you verified, and how;
 - what is still open;
