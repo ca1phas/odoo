@@ -1,19 +1,19 @@
 # Status
 
-Last updated: 27 Nov 2026.
+Last updated: 29 Nov 2026.
 
 ## Now
 
-- **Stage:** 1 is nearly done, and Stage 2 has started early on the Builder's instruction ([`PLAN.md`](PLAN.md#stage-2-the-four-demo-areas)). Built so far: daily exchange rates, the management dashboard and e-commerce order intake (see **Stage 2 builds** below).
-- **Working on it:** Builder (Travis), 27 Nov 2026.
+- **Stage:** 1 is nearly done, and Stage 2 has started early on the Builder's instruction ([`PLAN.md`](PLAN.md#stage-2-the-four-demo-areas)). Built so far: daily exchange rates, the management dashboard, e-commerce order intake and the supplier and customer portal (see **Stage 2 builds** below).
+- **Working on it:** Builder (Travis), 29 Nov 2026.
 - **Next step:**
   - **Caution before any invoice is confirmed in the copy:**
     - `Invoices: Send To MyInvois on Confirm` is on *(Verified 29 Nov, HAP CLI)*, so a confirmed invoice is sent to MyInvois with the settings copied from EMS.
     - Switch it off, or clear the copied MyInvois settings, first. The POC Lead left this to the Builder on 29 Nov.
     - The buttons Send To MyInvois, Submit To MyInvois, Update MyInvois Status and Generate a Payment Link act only when clicked.
-  - **Stage 2, in the HAP UI:** the supplier and customer portal (recipe under **Stage 2 builds**). The CLI cannot create portal roles.
+  - **Stage 2, portal test users:** create one test portal user per role and link each to a company (steps under **Stage 2 builds**). Inviting a user sends them a message, so the Builder left it for a person to do.
   - **Stage 2, needs a sandbox store:** stock and fulfilment updates back to the store. The platform is a question for the Account Lead.
-  - **Stage 2, run once:** each build, which has not been run yet.
+  - **Stage 2, run once:** each build except the daily rates flow, which ran on schedule on 28 Nov.
   - **Stage 1 leftovers:**
     - **Document numbering:** the start values were raised on 27 Nov (see **POC app** below). Confirm in the UI that the next new record takes the new number.
     - **UI walk-through:** a Reviewer runs the same flow in the HAP UI, which no one has done yet.
@@ -100,7 +100,8 @@ Last updated: 27 Nov 2026.
       - MYR gets rate 1.
       - A foreign currency gets the latest stored rate on or before the order date.
       - If no rate is stored yet, the order keeps the rate it had. A step that clears it could not be built through the CLI.
-    - **Open:** the new Orders fields sit at the end of the form; a person should place them in the layout.
+    - **Form layout** *(29 Nov, HAP CLI, read back)*: Order Currency, Exchange Rate and Rate Date sit beside Tax Mode on the Order Lines tab, and Total in Order Currency sits beside Total. Order Currency Code is hidden. Not yet looked at in the UI.
+    - **First scheduled run** *(Verified 28 Nov, run history)*: the daily flow ran at 12:30, all six currency sub-runs completed, and six rates were stored.
   - **Management dashboard:** a new page in Dashboards with 13 charts copied from the existing dashboards.
     - Sales and finance KPIs: sales revenue (YTD), confirmed sales, receivables overdue, and cash received this month.
     - Inventory KPIs: late transfers, waiting transfers, open backorders, and products to replenish.
@@ -122,13 +123,18 @@ Last updated: 27 Nov 2026.
       - sending the delivery status and tracking number back.
 
       Both need a sandbox store and its API. The Online Orders sheet can serve as the integration log for incoming orders; outgoing calls will need a log of their own.
-  - **Supplier and customer portal (HAP UI only):** the CLI cannot create external portal roles. Recipe:
-    1. Turn on the external portal of the POC app.
-    2. Add to the portal user sheet a field that links each portal user to their company in Contacts.
-    3. Create two portal roles:
-       - **Supplier:** sees Transfer receipts whose Contact is the user's company, and may upload a delivery note and confirm quantities.
-       - **Customer:** sees Orders and deliveries whose Customer or Contact is the user's company, and the Delivery Slip.
-    4. Create one test portal user per role, without sending invitations to anyone outside Nocoly.
+  - **Supplier and customer portal** *(29 Nov, HAP UI and CLI: saved and read back; not run with a portal user)*:
+    - **Portal:** it was already switched on in the copy, with no users. It is renamed "Supplier and Customer Portal" and stays invitation-only.
+    - **How a user sees only their company's records:** a portal role can limit a user to records that name them in a member field. So Contacts, Orders and Transfer each got a `Portal Users` field for portal users.
+      - `Portal - share order with customer users` copies the customer's Portal Users onto an order when it is created or its Customer changes.
+      - `Portal - share transfer with contact users` does the same for a transfer and its Contact.
+    - **Supplier role:** sees the Receipts view of Transfer, only the receipts that name them. It may edit two new Transfer fields, `Supplier Delivery Note` (attachment) and `Supplier Confirmation` (text), and nothing else. No action buttons, import, export or batch operations.
+    - **Customer role:** sees the Quotations & Orders view and the Deliveries view, only the records that name them, read-only. No action buttons, import, export or batch operations. System print is left on for the Delivery Slip.
+    - **To use it:** put a company's portal users in Portal Users on its Contacts record. Records created or re-linked after that are shared; older records need the field filled once.
+    - **Not done:**
+      - test portal users, because an invitation sends a message;
+      - confirmed quantities per line: the supplier types them into one text field for now;
+      - the three older portal roles from EMS (Member, Read-only, Inventory Scanner) are untouched.
   - **Cancelling a sales order leaves its delivery open** *(Verified 27 Nov, HAP CLI)*: when a confirmed order was cancelled, its delivery stayed Ready with the stock still reserved. Cancel Transfer on the delivery released it. EMS uses the same flows, so it most likely behaves the same; that was not checked.
   - **`Auto Update/Create Route` turned off on 27 Nov:**
     - **The problem:** this flow runs whenever a warehouse is created or changed. Its code step holds a literal API key and sign, and the worksheet IDs of the EMS master, so in any copy of EMS it writes to the master's Routes and Warehouses.
@@ -158,6 +164,7 @@ Last updated: 27 Nov 2026.
 | 27 Nov 2026 | Builder (Travis) | E-commerce order intake: Online Orders and Online Order Lines sheets, and a flow with a sub-process that creates and confirms the sales order. Portal recipe written for the UI | HAP CLI, read back and published; not run |
 | 29 Nov 2026 | POC Lead | Confirmed the decision to keep the copy and patch it ([`PLAN.md`](PLAN.md#decisions)) | — |
 | 29 Nov 2026 | POC Lead (AI session) | Read-only check of the copy: `Invoices: Send To MyInvois on Confirm` and the MyInvois and Stripe buttons are on; nothing in the copy changed after 27 Nov | HAP CLI, 29 Nov |
+| 29 Nov 2026 | Builder (Travis) | Portal built: Supplier and Customer roles, Portal Users fields and two sharing flows. Orders currency fields placed on the form. Daily rates flow seen to run on 28 Nov | HAP UI and CLI, read back; portal not run with a portal user |
 
 ## Findings for the EMS App Owner
 
