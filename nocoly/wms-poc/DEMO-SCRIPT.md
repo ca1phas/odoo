@@ -22,6 +22,7 @@ The Chinese narration for each step and the Chinese slides are kept outside this
 - [ ] Currency Rates holds a recent rate (the flow runs daily at 12:30; BNM publishes none at weekends).
 - [ ] One Delivery Slip printed from the customer portal as a test.
 - [ ] All three users set to English.
+- [ ] For the optional IoT step: device `TS-WH-PAINT-01` shows Online (add a normal reading such as 26 if it shows Alert).
 - [ ] Rehearsals use separate records: confirmed orders and validated transfers cannot be undone.
 
 ## Run order
@@ -36,6 +37,7 @@ The Chinese narration for each step and the Chinese slides are kept outside this
 | 5 Currency | 2 min | Admin | Currencies, Currency Rates; set Order Currency to SGD on S00209 | Currency |
 | 6 Portal | 3 min | Customer, Supplier | Customer: S00207, S00208 and their deliveries; print a Delivery Slip. Supplier: its receipts only | Print |
 | 7 Chinese | 1 min | Customer (or Admin) | Globe icon → 简体中文, then back to English | Language |
+| 8 IoT (optional) | 2 min | Admin | Inventory → IoT → IoT Devices, then IoT Readings. Add a reading as the IoT platform would: Device ID `TS-WH-PAINT-01`, Value 38 → after about 10 s it shows Alert and the device turns to Alert. Then Device ID `GATE-WH-DOCK-01`, Tag `WH/IN/00315` → the receipt shows Arrived at Dock. Say that a real platform posts these by API | Add two readings |
 | Close | 1 min | Admin | Management Dashboard; next steps | — |
 
 ## Do not do live
@@ -56,6 +58,7 @@ Measured on 29 Nov 2026 on rehearsal records S00220, S00221 and SHOP-DRY-01 (all
 | Set an order's currency | the rate and the converted total show after a few seconds |
 | Validate a receipt or a return | over 2 minutes: do not do it live |
 | Set an online order to Ready | Processed after about 10 s, with its sales order confirmed and the delivery Ready |
+| Add an IoT reading | Result, Alert and the device's status after about 10 s (tested separately, not in the dry run) |
 | Validate an online order's delivery | Done after about 10 s; Shipped and the tracking number reach the online order a few seconds later |
 
 For a new rehearsal, create fresh records and tick Test Record on them; confirmed orders and validated transfers cannot be undone.

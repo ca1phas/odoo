@@ -20,6 +20,8 @@ The POC app has 3 platform roles, 11 internal roles and 3 portal roles. Everythi
 
 One person can hold several roles; their rights add up.
 
+The IoT sheets (IoT Devices, IoT Readings), built last on 29 Nov 2026, are not in any role yet: only administrators see them. Give the warehouse and management roles read access once the client confirms the IoT scope.
+
 ## Dashboards and pages per role
 
 | Role | Members | Dashboards and pages |

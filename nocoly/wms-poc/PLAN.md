@@ -80,7 +80,8 @@ At demo depth: one example of each, end to end, on demo data.
 
 ### IoT
 
-- IoT is part of the client's broader requirement. Whether it is in this presentation, and with which IoT platform, is a question for the Account Lead.
+- IoT is part of the client's broader requirement. Which devices and which IoT platform is still a question for the Account Lead.
+- *Built 29 Nov as a simulation, the last item:* IoT Devices and IoT Readings sheets, a temperature sensor and a dock gate reader, and a flow that raises alerts and marks a receipt as arrived at the dock. A reading is added the way a platform would add it, by API; no platform is connected ([`STATUS.md`](STATUS.md)). It is an optional step 8 in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md).
 - HAP is not an MQTT broker. Devices connect through an IoT platform, which calls HAP by webhook, and HAP calls the platform's API back.
 - Nocoly has a separate demo of that pattern; ask the POC Lead.
 
@@ -95,7 +96,7 @@ At demo depth: one example of each, end to end, on demo data.
 
 ## Stage 3: the presentation
 
-- Slides in Chinese: the client's needs, what the POC shows, how it is built, and the road to the full system. *(Drafted 29 Nov: 15 slides with speaker notes, kept outside this repository; the Account Lead to review.)*
+- Slides in Chinese: the client's needs, what the POC shows, how it is built, and the road to the full system. *(Drafted 29 Nov: 16 slides with speaker notes, kept outside this repository; the Account Lead to review.)*
 - A demo script: which screens, in which order, with which records. *(Done: [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md), with Chinese narration outside this repository.)*
 - A dry run with the Account Lead, then fixes for what it finds. *(The Builder's own dry run on rehearsal records passed on 29 Nov; the one with the Account Lead is next.)*
 - Never run a live receipt into a location with an active putaway rule: it takes 50–80 s per line (`EMS-BASELINE.md`).

@@ -5,15 +5,15 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 ## Now
 
 - **Stage:** Stages 1 and 2 are built and tested on demo data. Stage 3, the presentation, is drafted: run sheet, Chinese narration, Chinese slides and a first dry run by the Builder on rehearsal records; the dry run with the Account Lead is next ([`PLAN.md`](PLAN.md#stage-3-the-presentation)).
-- **Working on it:** Builder (Travis), 29 Nov 2026.
+- **Working on it:** nobody. Builder (Travis) stopped on 29 Nov 2026 with everything below done; the next step is the Account Lead's.
 - **Hand-over, if you pick this up:**
-  - **What is ready for the demo:** demo data, the live demo records listed in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md#before-the-demo) (checked untouched after the dry run), the supplier and customer portal with one test user each, roles ([`RBAC.md`](RBAC.md)), dashboards without TEST records, and the Simplified Chinese pack.
+  - **What is ready for the demo:** demo data, the live demo records listed in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md#before-the-demo) (checked untouched after the dry run), the supplier and customer portal with one test user each, roles ([`RBAC.md`](RBAC.md)), dashboards without TEST records, the Simplified Chinese pack, and a simulated IoT demo (optional step 8).
   - **Kept outside this repository** (English-only and no-client-name rules; ask the Builder for the links): the Chinese narration script and the Chinese slides. Both are private documents of the Builder's account until shared.
   - **The three demo browsers** stay signed in on the Builder's computer: admin, supplier portal user, customer portal user. The portal users' sign-in details are not written anywhere in this repository.
 - **Next step:**
-  - **Stage 3:** the Account Lead reviews the Chinese slides (15 slides, drafted 29 Nov: cover, agenda, scope, architecture, one slide per demo step, roles, POC versus the full system, next steps, questions; speaker notes carry the narration) and fills in the presentation date. Then a dry run with the Account Lead, and fix what it finds. The Builder's own dry run passed (see **Dry run by the Builder** below).
-  - **Chinese pack:** the AI translation was run again after the last builds. *Verified 29 Nov (read from the language pack):* 2,462 entries, none empty; only acronyms such as SKU and MyInvois stay in Latin letters. Workflow names stay English on purpose. The wording still needs a read by a Chinese speaker, ideally the Account Lead before the dry run.
-  - **IoT:** last, after the presentation material (Builder's decision, 29 Nov). Which devices and which IoT platform is still a question for the Account Lead ([`PLAN.md`](PLAN.md#iot)).
+  - **Stage 3:** the Account Lead reviews the Chinese slides (16 slides, drafted 29 Nov: cover, agenda, scope, architecture, one slide per demo step including IoT, roles, POC versus the full system, next steps, questions; speaker notes carry the narration) and fills in the presentation date. Then a dry run with the Account Lead, and fix what it finds. The Builder's own dry run passed (see **Dry run by the Builder** below).
+  - **Chinese pack:** the AI translation was run again after the last builds. *Verified 29 Nov (read from the language pack):* 2,490 entries after the IoT build, none empty; only acronyms such as SKU and MyInvois stay in Latin letters. Two AI wordings for the IoT labels were corrected: Transfer is 调拨, Arrived at Dock is 已到收货月台. Workflow names stay English on purpose. The wording still needs a read by a Chinese speaker, ideally the Account Lead before the dry run.
+  - **IoT:** a simulated IoT demo is built and tested (see **IoT demo** below) and added to the run sheet as an optional step. Which devices and which IoT platform the client uses is still a question for the Account Lead ([`PLAN.md`](PLAN.md#iot)).
   - **EMS App Owner:** the findings below are fixed or worked around only in the POC copy.
   - **Decisions taken on 29 Nov by the Builder, who is covering all roles for now:** Point of Sale stays; TEST records stay and are kept out of the demo views; the store platform is a mock built in the POC app, with no sandbox; English is the base language and Simplified Chinese is a language pack; IoT goes last.
 - **Waiting on the Account Lead:** the questions in [`REQUIREMENTS.md`](REQUIREMENTS.md#questions-for-the-account-lead).
@@ -207,6 +207,19 @@ Last updated: 29 Nov 2026, by Builder (Travis).
   - **Finding: Delivery Status did not follow once.** On S00222 the line shows 1 of 1 delivered, but the order's Delivery Status stayed Not Delivered. `Inventory - Delivered quantity to Sales` ran (16:23:41), and `Orders: Delivery Status follows its lines`, which runs when a line changes, did not run after it. For S00220 and S00221 it ran within 6 s of the delivery, and the earlier online order S00212 reached Fully Delivered. Cause not found; it looks intermittent. The run sheet has a fallback (show the line's Delivered quantity). S00222 is a rehearsal record and was left as it is.
   - **Portals after the dry run:** the customer still sees only S00207, S00208 and their two deliveries; the supplier only its two receipts.
   - **What this changes in the run sheet:** allow 15–30 s after each button before refreshing; the order's Delivery Status updates a few seconds after the delivery is Done; and a lot-tracked order can now be confirmed live. [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) is updated.
+- **IoT demo, built last on 29 Nov** *(Verified 29 Nov, HAP CLI with test readings, and the readings list checked in the UI)*:
+  - **What it shows:** devices send readings through an IoT platform, which writes them into the app by API (the same pattern as the online store). The app reacts to each reading. No real IoT platform is connected: a reading is added by hand or by script, as the platform would.
+  - **Sheets,** in a new Inventory → IoT group:
+    - IoT Devices: Device ID, Device Name, Device Type (Temperature Sensor, Dock Gate Reader), Location, Min Value, Max Value, Unit, Last Value, Last Reading At, Status (Online, Alert, Offline).
+    - IoT Readings: Device ID, Device, Value, Tag, Read At, Alert, Result, Transfer, and a hidden Test Record tick box. View "Latest Readings", newest first, without test readings.
+    - Transfer has a new field, `Arrived at Dock`.
+  - **Two demo devices** in Shah Alam: `TS-WH-PAINT-01`, a temperature sensor in the paint store (WH/Stock, normal 5–35 °C), and `GATE-WH-DOCK-01`, a reader at the receiving dock (WH/Input).
+  - **Flow `IoT - process a reading`,** on each new reading: finds the device by Device ID, links the reading, stamps the time, and updates the device's last value and time.
+    - A sensor reading outside Min–Max ticks Alert, writes "Outside the normal range" and sets the device to Alert; a normal one writes "Normal" and sets it back to Online.
+    - A dock gate reading looks up the transfer whose reference is in Tag, sets its `Arrived at Dock`, and links it; with no such transfer it raises an alert.
+    - An unknown Device ID raises an alert, "Unknown device".
+  - **Tested:** six readings, each processed in 8–9 s: 26.5 (Normal), 38.2 (alert, device to Alert), 27.0 (Normal, device back to Online), a gate read of WH/IN/00330 (a rehearsal return; its Arrived at Dock was set), a gate read of an unknown reference, and an unknown device. The last two are marked Test Record and hidden; the first four stay as reading history.
+  - **Not done:** role access to the IoT sheets (only admins see them for now; add read access for the warehouse and management roles once the client confirms IoT), notifications on alerts (they need named recipients), and a real IoT platform.
 - **Stage 3 material:** the run sheet is [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md). The Chinese narration and the Chinese slides follow the same seven steps and are kept outside this repository.
 
 ## Log
@@ -240,6 +253,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 | 29 Nov 2026 | Builder (Travis) | Demo run sheet (`DEMO-SCRIPT.md`) and the Chinese narration written. Online order SHOP-10002 prepared for the live demo | — |
 | 29 Nov 2026 | Builder (Travis) | Roles completed and documented in `RBAC.md`: Warehouse Manager, Warehouse Operator and Management (Read-only) added; sales, accounting and POS roles rebuilt for the new sheets; two empty portal roles removed. Dashboards no longer count TEST records. Payment-link flow off. Demo products have barcodes | HAP CLI and UI, read back; role preview checked for buttons |
 | 29 Nov 2026 | Builder (Travis) | Lots picked automatically on deliveries (new flow). Suppliers confirm quantities per receipt line in the portal. Chinese pack completed for the new labels. Dry run of the demo on rehearsal records: passed. Hand-over notes and run sheet updated; Chinese slides started outside the repository | HAP CLI and UI in three browsers, 29 Nov |
+| 29 Nov 2026 | Builder (Travis) | IoT demo built last: IoT Devices and IoT Readings sheets, two simulated devices, and a flow that raises alerts out of range and marks a receipt as arrived at the dock. Tested with six readings | HAP CLI, read back; readings list checked in the UI |
 
 ## Findings for the EMS App Owner
 
