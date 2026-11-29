@@ -27,6 +27,8 @@ The rules in the repository's root `CLAUDE.md` (Never, Always, Saving controls) 
 - **Plans go by stage, each with a "done when"**, never by week or date.
 - **Stock changes only by posting** (receipt, delivery, scrap, count apply). Never edit Stock Balances or the Stock Ledger directly. See the Inventory build rules in [`EMS-BASELINE.md`](EMS-BASELINE.md#inventory-build-rules).
 - **HAP CLI on Windows:** set `PYTHONIOENCODING=utf-8` and `PYTHONUTF8=1`.
+- **Role buttons are set in the role editor, not the CLI.** `hap app role create-fine` and `set-permissions` drop button settings, and `hap app role permissions` reads them as empty. After rebuilding a role with the CLI, switch its buttons off again in the role editor (Action tab) and check them in the role preview.
+- **The role preview applies to your whole account.** While "Select Role" previews a role, admin calls from the CLI are refused. End the preview before you run the CLI.
 - **Never delete a workflow that calls a sub-process copy** made with `hap workflow copy --sub-process`. Deleting it also deletes the copy's nested sub-processes, which the original flow may share (this broke Check Availability once, on 29 Nov 2026). Turn the flow off instead.
 - **References:**
   - known CLI traps: `nocoly/TRAPS-HAP-CLI-0.9.md` on branch `claude/ems-parallel-build`;

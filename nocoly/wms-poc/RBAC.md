@@ -20,7 +20,7 @@ The POC app has 3 platform roles, 11 internal roles and 3 portal roles. Everythi
 
 One person can hold several roles; their rights add up.
 
-The IoT sheets (IoT Devices, IoT Readings), built last on 29 Nov 2026, are not in any role yet: only administrators see them. Give the warehouse and management roles read access once the client confirms the IoT scope.
+The IoT sheets (IoT Devices, IoT Readings), built last on 29 Nov 2026, were added the same day to Warehouse Manager (maintains devices, reads readings), Warehouse Operator (reads both) and Management (Read-only) (reads and exports both). Readings come from the IoT platform, so no role adds or edits them.
 
 ## Dashboards and pages per role
 
@@ -60,6 +60,8 @@ Scope codes: `A` all records, `O` the user's own records (HAP's own-records scop
 |  | Scrap | A/A/-+ x | A/O/-+ |  |  |  |  |  |  | A/-/- x |  |  |
 | Stock & Tracking | Lots & Serial Numbers | A/A/-+ x | A/A/-+ |  |  |  |  |  |  | A/-/- x | A/-/- | A/-/- |
 |  | Packages | A/A/-+ x | A/A/-+ |  |  |  |  |  |  | A/-/- x |  |  |
+| IoT | IoT Devices | A/A/-+ x | A/-/- |  |  |  |  |  |  | A/-/- x |  |  |
+|  | IoT Readings | A/-/- x | A/-/- |  |  |  |  |  |  | A/-/- x |  |  |
 | Warehouse Setup | Warehouses | A/A/A+ xib | A/-/- |  |  |  |  |  |  | A/-/- x |  |  |
 |  | Locations | A/A/A+ xib | A/-/- |  |  |  |  |  |  | A/-/- x |  |  |
 |  | Operation Types | A/A/A+ xib | A/-/- |  |  |  |  |  |  |  |  |  |
@@ -125,7 +127,9 @@ Scope codes: `A` all records, `O` the user's own records (HAP's own-records scop
 
 ## Rules behind the matrix
 
-- **Action buttons follow edit rights.** HAP shows a record's action buttons (Validate, Confirm, Cancel …) only to users who may edit that record. Every read-only cell above therefore also means "no buttons". Checked on 29 Nov with the role preview: a read-only role opened an order and saw no Send, Cancel or Apply Discount.
+- **No action buttons on read-only sheets.** On every sheet a role can only read (no edit, no add), all its action buttons (Validate, Confirm, Cancel …) are switched off in the role: 106 role-and-sheet pairs across the 11 internal roles, set on 29 Nov 2026. *Verified 29 Nov:* read back from each role, and in the role preview Management (Read-only) opened a Ready delivery and saw no buttons, only print.
+  - **Correction:** this file said earlier that HAP hides buttons by itself when a role cannot edit. It does not: before the fix, Management (Read-only) saw Validate, Cancel Transfer and the other buttons on a Ready delivery.
+  - **For builders:** `hap app role create-fine` and `set-permissions` silently drop button settings, and `hap app role permissions` always reads them as empty. Set them in the role editor (Action tab of each sheet). Check them there, or in the role preview.
 - **Stock history is never deleted.** No role may delete Stock Moves or Stock Move Lines, and Stock Balances is read-only for everyone. Stock changes only through receipts, deliveries, transfers, scrap and counts.
 - **Configuration stays with managers.**
   - Warehouse setup and rules: Warehouse Manager.

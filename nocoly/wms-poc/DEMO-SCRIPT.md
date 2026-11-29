@@ -22,6 +22,7 @@ The Chinese narration for each step and the Chinese slides are kept outside this
 - [ ] Currency Rates holds a recent rate (the flow runs daily at 12:30; BNM publishes none at weekends).
 - [ ] One Delivery Slip printed from the customer portal as a test.
 - [ ] All three users set to English.
+- [ ] The organisation still has workflow runs left this month (organisation admin → workflow usage, or ask the platform team). Every automatic step in the demo needs them; the base quota ran out once, on 29 Nov.
 - [ ] For the optional IoT step: device `TS-WH-PAINT-01` shows Online (add a normal reading such as 26 if it shows Alert).
 - [ ] Rehearsals use separate records: confirmed orders and validated transfers cannot be undone.
 
@@ -43,7 +44,7 @@ The Chinese narration for each step and the Chinese slides are kept outside this
 ## Do not do live
 
 - Validate a receipt: one with four lines took over two minutes in testing.
-- Press Generate a Payment Link: it is still on. The MyInvois buttons are off, but leave them alone too.
+- Press Generate a Payment Link or the MyInvois buttons: their flows are off in the POC app, so they would appear to do nothing.
 - Open records named TEST, or show the portal users' sign-in details.
 
 ## Timings from the dry run
