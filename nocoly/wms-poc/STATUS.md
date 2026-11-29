@@ -9,7 +9,6 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 - **Next step:**
   - **Portal sign-up:** the two test users are invited but not activated. A person must open the invitation, sign up and set the password; an AI session does not enter passwords or codes on the live site. Then put each user in Portal Users on a Contacts record and check what each role sees.
   - **Portal test data:** TEST records are now hidden from the views the portal roles use, so the portal check needs a record that is not marked as a test.
-  - **Put In Pack:** run it once on a test transfer. It publishes again but has not been run.
   - **Store listing with no stock:** the stock sync writes a blank, not 0, when a product has no internal stock.
   - **Dashboards:** charts still count TEST records; only the list views leave them out.
   - **Demo data:** step 6.
@@ -188,6 +187,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 | 29 Nov 2026 | Builder (Travis) | Switched off `Invoices: Send To MyInvois on Confirm` in the POC copy, as the POC Lead asked. The MyInvois buttons still act when clicked | HAP CLI, read back |
 | 29 Nov 2026 | Builder (Travis) | Ran the Stage 2 builds with TEST records and fixed two faults in the e-commerce flow. Order cancel now cancels open transfers. `Put In Pack` publishes again. MyInvois button flows off. Print templates and notification recipients checked | HAP CLI and UI, 29 Nov; portal and `Put In Pack` not run |
 | 29 Nov 2026 | Builder (Travis) | Portal test users invited. Mock store built with delivery status, tracking and stock written back. TEST records hidden from 25 views. Decisions: Point of Sale stays, TEST records kept, mock store instead of a sandbox | HAP CLI and UI, 29 Nov; portal sign-up not done |
+| 29 Nov 2026 | Builder (Travis) | `Put In Pack` run once on a Ready test delivery: it created a package and answered "Packed. Validate this Transfer to post stock." Language decided: English labels, Chinese narration | HAP CLI, 29 Nov |
 
 ## Findings for the EMS App Owner
 
