@@ -4,14 +4,18 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 
 ## Now
 
-- **Stage:** 1 is nearly done, and Stage 2 has started early on the Builder's instruction ([`PLAN.md`](PLAN.md#stage-2-the-four-demo-areas)). Built so far: daily exchange rates, the management dashboard, e-commerce order intake and the supplier and customer portal (see **Stage 2 builds** below).
+- **Stage:** Stages 1 and 2 are built and tested on demo data. Stage 3, the presentation, is being prepared: run sheet, Chinese narration, Chinese slides (draft) and a first dry run by the Builder on rehearsal records ([`PLAN.md`](PLAN.md#stage-3-the-presentation)).
 - **Working on it:** Builder (Travis), 29 Nov 2026.
+- **Hand-over, if you pick this up:**
+  - **What is ready for the demo:** demo data, the live demo records listed in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md#before-the-demo) (checked untouched after the dry run), the supplier and customer portal with one test user each, roles ([`RBAC.md`](RBAC.md)), dashboards without TEST records, and the Simplified Chinese pack.
+  - **Kept outside this repository** (English-only and no-client-name rules; ask the Builder for the links): the Chinese narration script and the Chinese slides. Both are private documents of the Builder's account until shared.
+  - **The three demo browsers** stay signed in on the Builder's computer: admin, supplier portal user, customer portal user. The portal users' sign-in details are not written anywhere in this repository.
 - **Next step:**
-  - **Stage 3, the presentation:** the run sheet is in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md); the Chinese narration is written, outside this repository (English-only rule; ask the Builder). Next: a dry run with the Account Lead, then fix what it finds. The Chinese slides are not started.
-  - **Chinese pack, finishing touches:** some long texts are still empty (button descriptions, confirmation titles), workflow names stay English, and the AI wording needs a read by a Chinese speaker.
-  - **Dashboards:** charts still count TEST records; only the list views leave them out.
+  - **Stage 3:** finish the Chinese slides (draft started 29 Nov); then a dry run with the Account Lead, and fix what it finds. The Builder's own dry run passed (see **Dry run by the Builder** below).
+  - **Chinese pack:** the AI translation was run again after the last builds, so no label is empty. Workflow names stay English on purpose. The wording still needs a read by a Chinese speaker, ideally the Account Lead before the dry run.
+  - **IoT:** last, after the presentation material (Builder's decision, 29 Nov). Which devices and which IoT platform is still a question for the Account Lead ([`PLAN.md`](PLAN.md#iot)).
   - **EMS App Owner:** the findings below are fixed or worked around only in the POC copy.
-  - **Decisions taken on 29 Nov by the Builder, who is covering all roles for now:** Point of Sale stays; TEST records stay and are kept out of the demo views; the store platform is a mock built in the POC app, with no sandbox; English is the base language and Simplified Chinese is a language pack.
+  - **Decisions taken on 29 Nov by the Builder, who is covering all roles for now:** Point of Sale stays; TEST records stay and are kept out of the demo views; the store platform is a mock built in the POC app, with no sandbox; English is the base language and Simplified Chinese is a language pack; IoT goes last.
 - **Waiting on the Account Lead:** the questions in [`REQUIREMENTS.md`](REQUIREMENTS.md#questions-for-the-account-lead).
 
 ## Environment
@@ -124,7 +128,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
     - **To use it:** put a company's portal users in Portal Users on its Contacts record. Records created or re-linked after that are shared; older records need the field filled once.
     - **Not done:**
       - test portal users, because an invitation sends a message;
-      - confirmed quantities per line: the supplier types them into one text field for now;
+      - confirmed quantities per line: the supplier types them into one text field for now *(done later, see **Third round**)*;
       - the three older portal roles from EMS (Member, Read-only, Inventory Scanner) are untouched.
   - **Cancelling a sales order leaves its delivery open** *(Verified 27 Nov, HAP CLI)*: when a confirmed order was cancelled, its delivery stayed Ready with the stock still reserved. Cancel Transfer on the delivery released it. EMS uses the same flows, so it most likely behaves the same; that was not checked.
   - **`Auto Update/Create Route` turned off on 27 Nov:**
@@ -169,7 +173,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
     - Receipt → sales order → delivery → return ran end to end. A one-item order was delivered and returned; the order went back to Not Delivered.
     - Also left in place for the demo: one order delivered, one confirmed with its delivery Ready, one quotation, and one branch order delivered from Kuching.
     - Stock balances matched every movement.
-  - **Finding:** a delivery with a lot-tracked product stays Waiting ("tracked stock requires a lot/serial row") until someone picks the lot on its detail line. Odoo picks a lot itself. EMS likely behaves the same; not checked there.
+  - **Finding:** a delivery with a lot-tracked product stays Waiting ("tracked stock requires a lot/serial row") until someone picks the lot on its detail line. Odoo picks a lot itself. EMS likely behaves the same; not checked there. *(Fixed in the copy later the same day: see **Third round**.)*
   - **Online store on demo data: passed.** A demo online order became a sales order and was shipped. The store showed Shipped with the tracking number, and the listing stock went down. All ten demo SKUs are listed in the mock store. The stock sync now writes 0, not blank, when there is no stock.
   - **Portal: passed, checked in three browsers** (admin, supplier, customer). The test users signed up themselves.
     - The supplier sees only its own company's two receipts. It can fill Supplier Confirmation and upload a delivery note; every other field is read-only. A confirmation was entered and saved.
@@ -179,14 +183,31 @@ Last updated: 29 Nov 2026, by Builder (Travis).
     - English stays the base language. Simplified Chinese was filled with the platform's AI translation: sections, sheets, fields, options, views and buttons.
     - Corrections: Transfer is 调拨 (not 转移). The app's Chinese name is 仓储管理系统 (WMS), because the portal header shows the app name in Chinese.
     - A user switches with the globe icon at the bottom left. Checked in the portal: the menus, columns and statuses switch, while data such as company names stays as entered.
-- **Demo script outline** (for Stage 3; English screens, Chinese narration or the Chinese pack):
-  1. Management Dashboard.
-  2. Receive paint from a supplier with a lot number. Show the supplier's confirmation from the portal.
-  3. A contractor's order: confirm, reserve, deliver, then a return.
-  4. An online-store order: intake, delivery, then Shipped and stock back to the store.
-  5. A foreign-currency order and the daily rates.
-  6. The customer portal.
-  7. Switch the language to Chinese.
+- **Third round, 29 Nov** *(Verified 29 Nov, HAP CLI and UI, read back)*:
+  - **Roles:** completed and documented in [`RBAC.md`](RBAC.md), one row per role and sheet.
+  - **Dashboards:** every chart now leaves out records with Test Record ticked, and keeps its date range. Order Lines got its own Test Record tick box, because a looked-up one stayed empty; the test order lines are ticked.
+  - **`Generate a Payment Link`:** its flow is off in the copy, like the MyInvois buttons.
+  - **Barcodes:** the ten demo products carry a barcode, for the Barcode Scanner page.
+  - **Lots are picked automatically.** New flow `Inventory - pick a lot for a new delivery line`:
+    - When a detail line of a delivery is created without a lot, it takes the oldest lot with enough free stock at that location, puts it on the line, and runs Check Availability on the transfer again.
+    - It reuses Check Availability through a sub-process copy (`workflow copy --sub-process`). Lines of untracked products find no lot stock and are left alone.
+    - Tested in the dry run: an order with a lot-tracked paint had its delivery Ready 14 seconds after confirmation, with no manual step.
+    - **Warning for builders:** never delete a flow that calls such a sub-process copy. On 29 Nov, deleting an earlier draft of this flow also deleted the nested sub-processes that the original Check Availability shares. They were restored from the workflow recycle bin and published again. Turn such a flow off instead.
+  - **Suppliers confirm quantities per line.**
+    - Stock Moves has two new fields: `Supplier Confirmed Qty` (number) and `Portal Users`.
+    - Two flows keep `Portal Users` on a transfer's lines the same as on the transfer: `Portal - share a new transfer line` and `Portal - share transfer lines when portal users change`. The existing receipt lines were filled once.
+    - The Supplier portal role reads its own receipt lines and may edit only `Supplier Confirmed Qty` on them. The text field `Supplier Confirmation` stays for dates and remarks.
+    - Checked in the supplier's browser: WH/IN/00315 shows 48 and 24 confirmed on its two lines, and nothing else is editable.
+  - **Chinese pack touch-ups:** AI translation run again for empty texts only, after the new fields and flows. Corrected by hand: Backorders is 欠单 (not 缺货订单), and one field the AI left empty. Workflow names stay English.
+- **Dry run by the Builder, 29 Nov** *(Verified 29 Nov, HAP CLI pressing the same buttons as the UI, on rehearsal records with Test Record ticked; the live demo records were not touched)*:
+  - **Live demo records checked before and after:** quotation S00209 is still a Quotation, WH/OUT/00317 and WH/IN/00315 are Ready, SHOP-10002 has no Status, and the latest stored rate is BNM's of 27 Nov (no rates at weekends).
+  - **Sales, currency, delivery, return (S00220):** Confirm answered in 3 s; the delivery WH/OUT/00329 appeared 13 s later and was Ready 2 s after that. SGD on the order brought rate 3.194 of 27 Nov, so RM 252.78 showed as SGD 79.14. Validate took 3 s, and the delivery was Done 11 s later. The return WH/IN/00330 took 139 s to reach Done, because the receipt runs putaway rules.
+  - **Lot-tracked paint (S00221):** delivery WH/OUT/00331 was Ready 14 s after Confirm, with its lot picked by the new flow.
+  - **Online order (SHOP-DRY-01):** set to Ready, it was Processed 11 s later with sales order S00222 confirmed. Its delivery WH/OUT/00333 was Ready at once; after Validate it was Done in 11 s, and 2 s later the online order showed Shipped, tracking number WH/OUT/00333 and the time.
+  - **Finding: Delivery Status did not follow once.** On S00222 the line shows 1 of 1 delivered, but the order's Delivery Status stayed Not Delivered. `Inventory - Delivered quantity to Sales` ran (16:23:41), and `Orders: Delivery Status follows its lines`, which runs when a line changes, did not run after it. For S00220 and S00221 it ran within 6 s of the delivery, and the earlier online order S00212 reached Fully Delivered. Cause not found; it looks intermittent. The run sheet has a fallback (show the line's Delivered quantity). S00222 is a rehearsal record and was left as it is.
+  - **Portals after the dry run:** the customer still sees only S00207, S00208 and their two deliveries; the supplier only its two receipts.
+  - **What this changes in the run sheet:** allow 15–30 s after each button before refreshing; the order's Delivery Status updates a few seconds after the delivery is Done; and a lot-tracked order can now be confirmed live. [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) is updated.
+- **Stage 3 material:** the run sheet is [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md). The Chinese narration and the Chinese slides follow the same seven steps and are kept outside this repository.
 
 ## Log
 
@@ -218,6 +239,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 | 29 Nov 2026 | Builder (Travis) | Demo data built and stock posted through receipts. Core flow, online store and portal tested on it. Simplified Chinese pack filled by AI translation, with two corrections | HAP CLI and UI in three browsers, 29 Nov |
 | 29 Nov 2026 | Builder (Travis) | Demo run sheet (`DEMO-SCRIPT.md`) and the Chinese narration written. Online order SHOP-10002 prepared for the live demo | — |
 | 29 Nov 2026 | Builder (Travis) | Roles completed and documented in `RBAC.md`: Warehouse Manager, Warehouse Operator and Management (Read-only) added; sales, accounting and POS roles rebuilt for the new sheets; two empty portal roles removed. Dashboards no longer count TEST records. Payment-link flow off. Demo products have barcodes | HAP CLI and UI, read back; role preview checked for buttons |
+| 29 Nov 2026 | Builder (Travis) | Lots picked automatically on deliveries (new flow). Suppliers confirm quantities per receipt line in the portal. Chinese pack completed for the new labels. Dry run of the demo on rehearsal records: passed. Hand-over notes and run sheet updated; Chinese slides started outside the repository | HAP CLI and UI in three browsers, 29 Nov |
 
 ## Findings for the EMS App Owner
 
@@ -231,5 +253,5 @@ Last updated: 29 Nov 2026, by Builder (Travis).
   - **Suggested fix:** move the key out of the flow, or use native workflow steps, so that a copy works on its own sheets.
   - **Status:** turned off in the POC copy; not changed in EMS.
 - **Document numbering after an import** (27 Nov 2026): a copy imported with data restarts every auto-number at 1. Anyone who imports EMS should set the start values afterwards.
-- **Lot-tracked deliveries** (29 Nov 2026, seen in the POC copy): reservation does not pick a lot for a lot-tracked product, so the delivery stays Waiting until a lot is chosen on its detail line.
+- **Lot-tracked deliveries** (29 Nov 2026, seen in the POC copy): reservation does not pick a lot for a lot-tracked product, so the delivery stays Waiting until a lot is chosen on its detail line. Worked around in the POC copy on 29 Nov with one extra flow that picks the oldest lot with free stock (see **Third round**).
 - **Cancelling a sales order** (27 Nov 2026, seen in the POC copy): the order's delivery stays reserved. EMS most likely does the same; not checked. Fixed in the POC copy on 29 Nov with one extra flow (see **Tested and fixed on 29 Nov**).

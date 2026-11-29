@@ -95,9 +95,9 @@ At demo depth: one example of each, end to end, on demo data.
 
 ## Stage 3: the presentation
 
-- Slides in Chinese: the client's needs, what the POC shows, how it is built, and the road to the full system.
-- A demo script: which screens, in which order, with which records.
-- A dry run with the Account Lead, then fixes for what it finds.
+- Slides in Chinese: the client's needs, what the POC shows, how it is built, and the road to the full system. *(Draft started 29 Nov, kept outside this repository.)*
+- A demo script: which screens, in which order, with which records. *(Done: [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md), with Chinese narration outside this repository.)*
+- A dry run with the Account Lead, then fixes for what it finds. *(The Builder's own dry run on rehearsal records passed on 29 Nov; the one with the Account Lead is next.)*
 - Never run a live receipt into a location with an active putaway rule: it takes 50–80 s per line (`EMS-BASELINE.md`).
 - Present the app as a POC, not as the system that will go live.
 
@@ -126,6 +126,8 @@ At demo depth: one example of each, end to end, on demo data.
 | 29 Nov 2026 | Test transactions stay and are kept out of the demo views (Stage 1, step 5, first way) | No reset of the transaction tables is needed | Builder (Travis), covering all roles for now |
 | 29 Nov 2026 | The e-commerce demo uses a mock store built in the POC app | No store platform or sandbox exists yet | Builder (Travis), covering all roles for now |
 | 29 Nov 2026 | Two languages: English as the base, and a Simplified Chinese language pack users can switch to. This extends the English-labels decision of the same day | The client's management can use the app in Chinese | Builder (Travis), covering all roles for now |
+| 29 Nov 2026 | IoT is built last, after the presentation material | Every other POC item comes first; the IoT platform is still open | Builder (Travis), covering all roles for now |
+| 29 Nov 2026 | Lots on deliveries are picked automatically (oldest lot with free stock), by one extra flow in the copy | Demo deliveries of paint no longer stop at Waiting; closer to Odoo | Builder (Travis), covering all roles for now |
 
 ## Risks
 

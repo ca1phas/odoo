@@ -142,7 +142,7 @@ Scope codes: `A` all records, `O` the user's own records (HAP's own-records scop
 
 | Portal role | Sees | Can change | Record range |
 |---|---|---|---|
-| Supplier | Transfer → Receipts view | Only two fields: Supplier Delivery Note (upload) and Supplier Confirmation; no buttons, import, export or batch | Receipts that name the user in Portal Users. The field is filled from the supplier's Contacts record. |
+| Supplier | Transfer → Receipts view, and the lines of those receipts (Stock Moves, in the receipt's Operations tab) | On a receipt, only Supplier Delivery Note (upload) and Supplier Confirmation (text). On a receipt line, only Supplier Confirmed Qty. No buttons, import, export or batch | Receipts and receipt lines that name the user in Portal Users. The receipt's field is filled from the supplier's Contacts record, and its lines copy it from the receipt (two `Portal - share … transfer line…` flows). |
 | Customer | Orders → Quotations & Orders, and Transfer → Deliveries; prints the Delivery Slip | Nothing (read-only); no buttons | Orders and deliveries that name the user in Portal Users. The field is filled from the customer's Contacts record. |
 | Inventory Scanner (default) | Transfer receipts and the Barcode Scanner page | Adds and reads its own scan requests | Receipts that name the user in External Scanner |
 

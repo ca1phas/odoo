@@ -4,7 +4,7 @@ This folder is the working file for a client's proof of concept (POC): a warehou
 
 **Client name:** not written in this repository while it is public. "WMS POC" is the code name; ask the POC Lead which client it is.
 
-**Status:** Stage 1 is nearly done, and Stage 2 started on 27 Nov 2026. The POC runs in a patched copy of EMS. Details are in [`STATUS.md`](STATUS.md).
+**Status:** Stages 1 and 2 are built and tested on demo data, and Stage 3 (the presentation) is being prepared: the run sheet is written and a first dry run passed on 29 Nov 2026. The POC runs in a patched copy of EMS. Details and the hand-over notes are in [`STATUS.md`](STATUS.md).
 
 ## Start here
 

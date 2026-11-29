@@ -2,7 +2,7 @@
 
 The run sheet for the Stage 3 presentation: about 22 minutes of demo, then 8 minutes of questions. It lists which screens, in which order, with which records. All records are fictional demo data, built on 29 Nov 2026 (`STATUS.md`).
 
-The Chinese narration for each step is kept outside this repository, because files here are in English only; ask the Builder for the link. The screens stay in English until step 7, which switches to the Chinese language pack.
+The Chinese narration for each step and the Chinese slides are kept outside this repository, because files here are in English only; ask the Builder for the links. The screens stay in English until step 7, which switches to the Chinese language pack.
 
 ## Three browsers
 
@@ -18,7 +18,7 @@ The Chinese narration for each step is kept outside this repository, because fil
 - [ ] Quotation S00209 (Reno Seri Interior, RM 1,699.50) is still a Quotation.
 - [ ] Delivery WH/OUT/00317 (order S00208) is Ready.
 - [ ] Online order SHOP-10002 has no Status yet.
-- [ ] Receipt WH/IN/00315 is Ready and carries the supplier's confirmation.
+- [ ] Receipt WH/IN/00315 is Ready and carries the supplier's confirmation: 48 and 24 in Supplier Confirmed Qty on its lines, and the text in Supplier Confirmation.
 - [ ] Currency Rates holds a recent rate (the flow runs daily at 12:30; BNM publishes none at weekends).
 - [ ] One Delivery Slip printed from the customer portal as a test.
 - [ ] All three users set to English.
@@ -30,8 +30,8 @@ The Chinese narration for each step is kept outside this repository, because fil
 |---|---|---|---|---|
 | 0 Opening | 1 min | Admin | Management Dashboard | — |
 | 1 Dashboard | 2 min | Admin | Management Dashboard: sales and cash, warehouse to-dos, trends | — |
-| 2 Receiving and lots | 4 min | Admin, Supplier | WH/IN/00311 with lots WC-INT-2611 and WC-EXT-2611; lot record; WH/IN/00315 with the supplier's confirmation, in the portal and in the app | — |
-| 3 Sales, delivery, return | 6 min | Admin | Confirm S00209; validate WH/OUT/00317 (S00208); S00207 with its lot on WH/OUT/00316; return S00211 → WH/OUT/00319 → WH/IN/00320; optional Kuching order S00210 | Confirm, Validate |
+| 2 Receiving and lots | 4 min | Admin, Supplier | WH/IN/00311 with lots WC-INT-2611 and WC-EXT-2611; lot record; WH/IN/00315 with the supplier's confirmed quantity on each line (Operations tab) and its confirmation text (Additional Info), in the portal and in the app | — |
+| 3 Sales, delivery, return | 6 min | Admin | Confirm S00209; validate WH/OUT/00317 (S00208); S00207 with its lot on WH/OUT/00316, picked by the system; return S00211 → WH/OUT/00319 → WH/IN/00320; optional Kuching order S00210 | Confirm, Validate |
 | 4 Online store | 4 min | Admin | SHOP-10002: set Status to Ready, then validate its delivery; Fulfilment Status, Tracking Number; Store Listings stock; optional SHOP-10001 | Status, Validate |
 | 5 Currency | 2 min | Admin | Currencies, Currency Rates; set Order Currency to SGD on S00209 | Currency |
 | 6 Portal | 3 min | Customer, Supplier | Customer: S00207, S00208 and their deliveries; print a Delivery Slip. Supplier: its receipts only | Print |
@@ -42,8 +42,23 @@ The Chinese narration for each step is kept outside this repository, because fil
 
 - Validate a receipt: one with four lines took over two minutes in testing.
 - Press Generate a Payment Link: it is still on. The MyInvois buttons are off, but leave them alone too.
-- Create an order with a lot-tracked paint: its delivery stays Waiting until a lot is picked on the detail line.
 - Open records named TEST, or show the portal users' sign-in details.
+
+## Timings from the dry run
+
+Measured on 29 Nov 2026 on rehearsal records S00220, S00221 and SHOP-DRY-01 (all marked Test Record, so they stay out of the views).
+
+| Action | Wait before refreshing |
+|---|---|
+| Confirm a quotation | the delivery appears after about 15 s and is Ready a few seconds later |
+| Confirm an order with a lot-tracked paint | the delivery is Ready after about 15 s; the lot is picked by the system |
+| Validate a delivery | Done after about 15 s; the order's Delivery Status follows a few seconds later |
+| Set an order's currency | the rate and the converted total show after a few seconds |
+| Validate a receipt or a return | over 2 minutes: do not do it live |
+| Set an online order to Ready | Processed after about 10 s, with its sales order confirmed and the delivery Ready |
+| Validate an online order's delivery | Done after about 10 s; Shipped and the tracking number reach the online order a few seconds later |
+
+For a new rehearsal, create fresh records and tick Test Record on them; confirmed orders and validated transfers cannot be undone.
 
 ## If something goes wrong
 
@@ -51,6 +66,7 @@ The Chinese narration for each step is kept outside this repository, because fil
 |---|---|
 | A button seems to do nothing | Flows run in the background for 10–60 s; keep talking, then refresh. |
 | SHOP-10002 stays Ready | Save the Status once more; otherwise show SHOP-10001, already done. |
-| A delivery stays Waiting | Show WH/OUT/00316, already done; the Builder fixes it afterwards. |
+| The order's Delivery Status stays Not Delivered after its delivery is Done | Open the Order Lines tab: the Delivered column shows the full quantity. This happened once in the dry run (`STATUS.md`). |
+| A delivery stays Waiting | Show WH/OUT/00316, already done; the Builder checks afterwards (stock or lot missing at that location). |
 | A portal session has expired | Show the same records from the admin browser and say what the portal hides. |
 | The network drops | Play a screen recording made at the rehearsal. |
