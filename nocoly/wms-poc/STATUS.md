@@ -7,13 +7,13 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 - **Stage:** 1 is nearly done, and Stage 2 has started early on the Builder's instruction ([`PLAN.md`](PLAN.md#stage-2-the-four-demo-areas)). Built so far: daily exchange rates, the management dashboard, e-commerce order intake and the supplier and customer portal (see **Stage 2 builds** below).
 - **Working on it:** Builder (Travis), 29 Nov 2026.
 - **Next step:**
-  - **Portal test users:** create one test portal user per role and put them in Portal Users on a Contacts record. Inviting a user sends them a message, so it needs an address from the Builder first. The portal has not been run as a portal user.
-  - **Put In Pack:** run it once on a test transfer. It publishes again (see **Tested and fixed on 29 Nov**) but has not been run.
-  - **Outgoing e-commerce updates:** stock and delivery status back to the store. Needs the platform and a sandbox store.
-  - **Point of Sale:** kept until it is known whether the client sells over the counter.
-  - **Test transactions:** choose how to clean them up ([`PLAN.md`](PLAN.md#stage-1-the-poc-app), step 5). The 29 Nov tests added more (listed below).
-  - **Demo data and language:** steps 6 and 7.
-  - **MyInvois and payment links in the copy:** the on-confirm flow and the three MyInvois button flows are off. `Generate a Payment Link` is still on and acts when clicked.
+  - **Portal sign-up:** the two test users are invited but not activated. A person must open the invitation, sign up and set the password; an AI session does not enter passwords or codes on the live site. Then put each user in Portal Users on a Contacts record and check what each role sees.
+  - **Portal test data:** TEST records are now hidden from the views the portal roles use, so the portal check needs a record that is not marked as a test.
+  - **Put In Pack:** run it once on a test transfer. It publishes again but has not been run.
+  - **Store listing with no stock:** the stock sync writes a blank, not 0, when a product has no internal stock.
+  - **Dashboards:** charts still count TEST records; only the list views leave them out.
+  - **Demo data and language:** steps 6 and 7. The language question is still open.
+  - **Decisions taken on 29 Nov by the Builder, who is covering all roles for now:** Point of Sale stays; TEST records stay and are kept out of the demo views; the store platform is a mock built in the POC app, with no sandbox.
 - **Waiting on the Account Lead:** the questions in [`REQUIREMENTS.md`](REQUIREMENTS.md#questions-for-the-account-lead).
 
 ## Environment
@@ -150,6 +150,16 @@ Last updated: 29 Nov 2026, by Builder (Travis).
   - **Workflow notifications** *(read from the 261 flow structures of 27 Nov)*: all 72 recipients are taken from the record (the triggering user, Salesperson, Owner, Creator or an Email field). No member or department is named.
   - **TEST records added:** three online orders plus one duplicate, the customer "TEST Online Customer", orders S00202 to S00204 (all cancelled) and their three cancelled deliveries, and two order lines left unlinked by the first failed runs.
   - **HAP CLI:** version 0.9.17 moved the record commands under `hap worksheet record`.
+- **Built and tested on 29 Nov, second round** *(Verified 29 Nov, HAP CLI and UI, with TEST records)*:
+  - **Portal test users:** two users invited by email, one per role (Supplier, Customer). Both invitations arrived. Status: Not Activated. Password sign-in is switched on beside the verification code, and the email sender name no longer says "CRM".
+  - **Mock store platform (no sandbox exists):**
+    - New sheet Store Listings in Sales: SKU, Product, Stock on Store, Last Synced. Seeded with two SKUs.
+    - Online Orders has three new fields: Fulfilment Status (Pending, Shipped, Cancelled), Tracking Number and Fulfilled At.
+    - New flow `E-commerce - updates back to the store`, with sub-process `E-commerce Sub - stock for one listing`. It runs when a transfer becomes Done or Cancelled. If the transfer belongs to an online order, it writes Shipped with the transfer reference as tracking number, or Cancelled. Then it writes each listing's free stock in internal locations.
+    - Tested: a test online order's delivery was validated; the online order showed Shipped with its tracking number, and the listing showed 22, which matched the sum of the stock balances.
+    - With a real store, the two write steps become API calls to the store; the rest stays.
+  - **TEST records out of the demo views:** a hidden Test Record tick box on Orders, Transfer, Online Orders and Contacts. It is ticked on the POC test records, and 25 views filter them out. Two views with grouped filters were left alone: Late Transfers, and MyInvois: details missing. The imported EMS sample records are not marked.
+  - **Workflow tip:** a formula or sum step's result is referenced as `number_fx_id`.
 
 ## Log
 
@@ -176,6 +186,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 | 29 Nov 2026 | Builder (Travis) | Portal built: Supplier and Customer roles, Portal Users fields and two sharing flows. Orders currency fields placed on the form. Daily rates flow seen to run on 28 Nov | HAP UI and CLI, read back; portal not run with a portal user |
 | 29 Nov 2026 | Builder (Travis) | Switched off `Invoices: Send To MyInvois on Confirm` in the POC copy, as the POC Lead asked. The MyInvois buttons still act when clicked | HAP CLI, read back |
 | 29 Nov 2026 | Builder (Travis) | Ran the Stage 2 builds with TEST records and fixed two faults in the e-commerce flow. Order cancel now cancels open transfers. `Put In Pack` publishes again. MyInvois button flows off. Print templates and notification recipients checked | HAP CLI and UI, 29 Nov; portal and `Put In Pack` not run |
+| 29 Nov 2026 | Builder (Travis) | Portal test users invited. Mock store built with delivery status, tracking and stock written back. TEST records hidden from 25 views. Decisions: Point of Sale stays, TEST records kept, mock store instead of a sandbox | HAP CLI and UI, 29 Nov; portal sign-up not done |
 
 ## Findings for the EMS App Owner
 
