@@ -217,6 +217,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 | 29 Nov 2026 | Builder (Travis) | `Put In Pack` run once on a Ready test delivery: it created a package and answered "Packed. Validate this Transfer to post stock." Language decided: English labels, Chinese narration | HAP CLI, 29 Nov |
 | 29 Nov 2026 | Builder (Travis) | Demo data built and stock posted through receipts. Core flow, online store and portal tested on it. Simplified Chinese pack filled by AI translation, with two corrections | HAP CLI and UI in three browsers, 29 Nov |
 | 29 Nov 2026 | Builder (Travis) | Demo run sheet (`DEMO-SCRIPT.md`) and the Chinese narration written. Online order SHOP-10002 prepared for the live demo | — |
+| 29 Nov 2026 | Builder (Travis) | Roles completed and documented in `RBAC.md`: Warehouse Manager, Warehouse Operator and Management (Read-only) added; sales, accounting and POS roles rebuilt for the new sheets; two empty portal roles removed. Dashboards no longer count TEST records. Payment-link flow off. Demo products have barcodes | HAP CLI and UI, read back; role preview checked for buttons |
 
 ## Findings for the EMS App Owner
 

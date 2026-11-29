@@ -52,6 +52,7 @@ PLAN.md           stages with "done when", demo scope, decisions, risks
 REQUIREMENTS.md   what the client asked for, what is unknown, questions to ask
 EMS-BASELINE.md   what EMS does, its limits, module dependencies, build rules
 DEMO-SCRIPT.md    run sheet for the presentation: screens, order, records
+RBAC.md           roles and permissions: every role, sheet and portal role
 ```
 
 Everything in this repository is in English.
