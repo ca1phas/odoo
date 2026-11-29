@@ -7,20 +7,13 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 - **Stage:** 1 is nearly done, and Stage 2 has started early on the Builder's instruction ([`PLAN.md`](PLAN.md#stage-2-the-four-demo-areas)). Built so far: daily exchange rates, the management dashboard, e-commerce order intake and the supplier and customer portal (see **Stage 2 builds** below).
 - **Working on it:** Builder (Travis), 29 Nov 2026.
 - **Next step:**
-  - **Caution before any invoice is confirmed in the copy:**
-    - `Invoices: Send To MyInvois on Confirm` was on *(Verified 29 Nov, HAP CLI)*, so a confirmed invoice would have been sent to MyInvois with the settings copied from EMS. No invoice was confirmed in the copy.
-    - **Switched off on 29 Nov** by the Builder *(HAP CLI, read back)*. The copied MyInvois settings were not cleared.
-    - The buttons Send To MyInvois, Submit To MyInvois, Update MyInvois Status and Generate a Payment Link act only when clicked.
-  - **Stage 2, portal test users:** create one test portal user per role and link each to a company (steps under **Stage 2 builds**). Inviting a user sends them a message, so the Builder left it for a person to do.
-  - **Stage 2, needs a sandbox store:** stock and fulfilment updates back to the store. The platform is a question for the Account Lead.
-  - **Stage 2, run once:** each build except the daily rates flow, which ran on schedule on 28 Nov.
-  - **Stage 1 leftovers:**
-    - **Document numbering:** the start values were raised on 27 Nov (see **POC app** below). Confirm in the UI that the next new record takes the new number.
-    - **UI walk-through:** a Reviewer runs the same flow in the HAP UI, which no one has done yet.
-  - **Point of Sale:** it waits for the Account Lead's answer on over-the-counter sales.
-  - **Test transactions:** the POC Lead chooses how to clean them up ([`PLAN.md`](PLAN.md#stage-1-the-poc-app), step 5).
-  - **UI-only checks:** someone checks in the HAP UI what the CLI cannot read: the print templates on Transfer, the portal settings and portal users, and the members named in workflow notifications.
+  - **Portal test users:** create one test portal user per role and put them in Portal Users on a Contacts record. Inviting a user sends them a message, so it needs an address from the Builder first. The portal has not been run as a portal user.
+  - **Put In Pack:** run it once on a test transfer. It publishes again (see **Tested and fixed on 29 Nov**) but has not been run.
+  - **Outgoing e-commerce updates:** stock and delivery status back to the store. Needs the platform and a sandbox store.
+  - **Point of Sale:** kept until it is known whether the client sells over the counter.
+  - **Test transactions:** choose how to clean them up ([`PLAN.md`](PLAN.md#stage-1-the-poc-app), step 5). The 29 Nov tests added more (listed below).
   - **Demo data and language:** steps 6 and 7.
+  - **MyInvois and payment links in the copy:** the on-confirm flow and the three MyInvois button flows are off. `Generate a Payment Link` is still on and acts when clicked.
 - **Waiting on the Account Lead:** the questions in [`REQUIREMENTS.md`](REQUIREMENTS.md#questions-for-the-account-lead).
 
 ## Environment
@@ -39,7 +32,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
   - **Still missing from the 17 Nov additions:** the Forecast and Inventory at Date pages, the Stock Ledger worksheet, and 15 workflows. Among them are the daily replenishment run, the stock report sync, the lot expiry alerts and the release of reservations after a scrap. They are rebuilt only where the demo needs them.
   - **Stage 1 checks** *(Verified 27 Nov, HAP CLI)*:
     - **Workflows:** on and off as in EMS, except the scheduled flows (below) and `Put In Pack`.
-    - **`Put In Pack`:** it is off and cannot be published, because three steps are flagged. A branch condition reads a Transfer field that no longer exists, and two "Pack Finished" update steps set no field. EMS's design has the same three steps (see the findings below). Until this is repaired, goods cannot be put in a pack in the copy.
+    - **`Put In Pack`:** *(state on 27 Nov; repaired in the copy on 29 Nov, see **Tested and fixed on 29 Nov**)* it was off and could not be published, because three steps are flagged. A branch condition reads a Transfer field that no longer exists, and two "Pack Finished" update steps set no field. EMS's design has the same three steps (see the findings below). Until this is repaired, goods cannot be put in a pack in the copy.
     - **Custom pages:** the 9 pages have the same components as in EMS.
     - **Roles:** the same 12 roles as in EMS. Members were not checked, because the CLI's role list does not return them.
     - **Not checked yet (HAP UI only):** the print templates on Transfer, the portal settings and portal users, the members named in workflow notifications, and the MyInvois and API credentials.
@@ -141,6 +134,22 @@ Last updated: 29 Nov 2026, by Builder (Travis).
     - **What was done:** it is off in the copy (read back as off). It had not run in the copy since the import.
     - **Before anyone turns it on again:** rebuild it on the copy's own sheets (see the findings below).
   - **Scheduled flows:** after the import, three were on in the copy: `MyInvois: Document Synchronization`, `Stock availability: hourly` and `Inventory - daily reservation run`. They were turned off on 27 Nov and read back as off, so that the copy neither uses workflow quota nor calls MyInvois. The EMS master was not touched.
+- **Tested and fixed on 29 Nov** *(Verified 29 Nov, HAP CLI with TEST records, and the HAP UI where said)*:
+  - **E-commerce order intake: passed after two fixes.**
+    - Fault: the flow matched lines through a mirrored (lookup) field that was display-only, which a workflow cannot filter on, so no line was added.
+    - Fix: the flow now finds lines by their link to the online order, and the two mirrored fields it reads (Store Order ID on lines, Order Currency Code on Orders) are stored.
+    - Result: a test online order created the customer, a sales order with its line and tax, and a Ready delivery with one reserved move. An unknown SKU was marked "SKU not found". Sending the same store order again was marked Duplicate.
+    - Seen twice: setting Status to Ready straight after creating the record did not stick, and worked when sent again. A real integration should read the status back.
+  - **Order exchange rate: passed after the same fix.** An order set to SGD got the stored rate and its date. An order with no currency keeps the fields empty.
+  - **Document numbering: passed.** New orders and transfers took numbers above the raised start values.
+  - **Orders form: checked in the UI.** The currency fields show where they were placed.
+  - **Cancelling an order: fixed in the copy.** New flow `Sales - cancelled order cancels its open transfers` runs a sub-process copy of `Cancel Transfer` on the order's transfers that are not Done. Tested: the delivery went to Cancelled.
+  - **`Put In Pack`: publishes again; not run.** The deleted field was a number lock (busy at 1). A new hidden `Packing Lock` field replaces it: both `Pack Started` steps set 1, both `Pack Finished` steps set 0, and the busy check reads it. This is a reconstruction; EMS still has the fault.
+  - **MyInvois:** the company record in the copy is in Pre-Production mode with Send on Confirm off, and holds no credentials. The three button flows (Send To MyInvois, Submit To MyInvois, Update MyInvois Status) are now off as well.
+  - **Print templates on Transfer** *(HAP UI)*: Delivery Slip, Delivery Slip (Word), Reception Report (Word), Return Slip (Word) and Picking Operations are all present. None was rendered.
+  - **Workflow notifications** *(read from the 261 flow structures of 27 Nov)*: all 72 recipients are taken from the record (the triggering user, Salesperson, Owner, Creator or an Email field). No member or department is named.
+  - **TEST records added:** three online orders plus one duplicate, the customer "TEST Online Customer", orders S00202 to S00204 (all cancelled) and their three cancelled deliveries, and two order lines left unlinked by the first failed runs.
+  - **HAP CLI:** version 0.9.17 moved the record commands under `hap worksheet record`.
 
 ## Log
 
@@ -166,6 +175,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 | 29 Nov 2026 | POC Lead (AI session) | Read-only check of the copy: `Invoices: Send To MyInvois on Confirm` and the MyInvois and Stripe buttons are on; nothing in the copy changed after 27 Nov | HAP CLI, 29 Nov |
 | 29 Nov 2026 | Builder (Travis) | Portal built: Supplier and Customer roles, Portal Users fields and two sharing flows. Orders currency fields placed on the form. Daily rates flow seen to run on 28 Nov | HAP UI and CLI, read back; portal not run with a portal user |
 | 29 Nov 2026 | Builder (Travis) | Switched off `Invoices: Send To MyInvois on Confirm` in the POC copy, as the POC Lead asked. The MyInvois buttons still act when clicked | HAP CLI, read back |
+| 29 Nov 2026 | Builder (Travis) | Ran the Stage 2 builds with TEST records and fixed two faults in the e-commerce flow. Order cancel now cancels open transfers. `Put In Pack` publishes again. MyInvois button flows off. Print templates and notification recipients checked | HAP CLI and UI, 29 Nov; portal and `Put In Pack` not run |
 
 ## Findings for the EMS App Owner
 
@@ -179,4 +189,4 @@ Last updated: 29 Nov 2026, by Builder (Travis).
   - **Suggested fix:** move the key out of the flow, or use native workflow steps, so that a copy works on its own sheets.
   - **Status:** turned off in the POC copy; not changed in EMS.
 - **Document numbering after an import** (27 Nov 2026): a copy imported with data restarts every auto-number at 1. Anyone who imports EMS should set the start values afterwards.
-- **Cancelling a sales order** (27 Nov 2026, seen in the POC copy): the order's delivery stays reserved. EMS most likely does the same; not checked.
+- **Cancelling a sales order** (27 Nov 2026, seen in the POC copy): the order's delivery stays reserved. EMS most likely does the same; not checked. Fixed in the POC copy on 29 Nov with one extra flow (see **Tested and fixed on 29 Nov**).
