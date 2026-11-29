@@ -7,13 +7,11 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 - **Stage:** 1 is nearly done, and Stage 2 has started early on the Builder's instruction ([`PLAN.md`](PLAN.md#stage-2-the-four-demo-areas)). Built so far: daily exchange rates, the management dashboard, e-commerce order intake and the supplier and customer portal (see **Stage 2 builds** below).
 - **Working on it:** Builder (Travis), 29 Nov 2026.
 - **Next step:**
-  - **Portal sign-up:** the two test users are invited but not activated. A person must open the invitation, sign up and set the password; an AI session does not enter passwords or codes on the live site. Then put each user in Portal Users on a Contacts record and check what each role sees.
-  - **Portal test data:** TEST records are now hidden from the views the portal roles use, so the portal check needs a record that is not marked as a test.
-  - **Store listing with no stock:** the stock sync writes a blank, not 0, when a product has no internal stock.
+  - **Stage 3, the presentation:** a Chinese narration script and the demo run order (see **Demo script outline** below). Not written yet.
+  - **Chinese pack, finishing touches:** some long texts are still empty (button descriptions, confirmation titles), workflow names stay English, and the AI wording needs a read by a Chinese speaker.
   - **Dashboards:** charts still count TEST records; only the list views leave them out.
-  - **Demo data:** step 6.
-  - **Language:** decided on 29 Nov: English labels, Chinese narration at the presentation. A Chinese narration script for Stage 3 is not written yet.
-  - **Decisions taken on 29 Nov by the Builder, who is covering all roles for now:** Point of Sale stays; TEST records stay and are kept out of the demo views; the store platform is a mock built in the POC app, with no sandbox.
+  - **EMS App Owner:** the findings below are fixed or worked around only in the POC copy.
+  - **Decisions taken on 29 Nov by the Builder, who is covering all roles for now:** Point of Sale stays; TEST records stay and are kept out of the demo views; the store platform is a mock built in the POC app, with no sandbox; English is the base language and Simplified Chinese is a language pack.
 - **Waiting on the Account Lead:** the questions in [`REQUIREMENTS.md`](REQUIREMENTS.md#questions-for-the-account-lead).
 
 ## Environment
@@ -160,6 +158,35 @@ Last updated: 29 Nov 2026, by Builder (Travis).
     - With a real store, the two write steps become API calls to the store; the rest stays.
   - **TEST records out of the demo views:** a hidden Test Record tick box on Orders, Transfer, Online Orders and Contacts. It is ticked on the POC test records, and 25 views filter them out. Two views with grouped filters were left alone: Late Transfers, and MyInvois: details missing. The imported EMS sample records are not marked.
   - **Workflow tip:** a formula or sum step's result is referenced as `number_fx_id`.
+- **Demo data, portal check and Chinese pack, 29 Nov** *(Verified 29 Nov, HAP CLI and UI)*:
+  - **Demo master data** (all fictional, tagged `DEMO` in the contact Reference field):
+    - 5 product categories under Goods: Building Materials, Paint, Tools, Plumbing, Electrical.
+    - 10 home-improvement products with SKUs `HD-…`, prices in MYR, 10% sales tax and MyInvois classification. The two paints are tracked by lot.
+    - 3 customer companies (a builder, an interior renovator, a property-services firm) and 4 supplier companies.
+    - The existing warehouses are used: Shah Alam as the main warehouse and Kuching as a branch.
+  - **Stock through receipts:** five supplier receipts validated (four into Shah Alam, one into Kuching), the paints with lot numbers. One more paint receipt is left Ready for the supplier to confirm in the portal.
+  - **Core flow on demo data: passed.**
+    - Receipt → sales order → delivery → return ran end to end. A one-item order was delivered and returned; the order went back to Not Delivered.
+    - Also left in place for the demo: one order delivered, one confirmed with its delivery Ready, one quotation, and one branch order delivered from Kuching.
+    - Stock balances matched every movement.
+  - **Finding:** a delivery with a lot-tracked product stays Waiting ("tracked stock requires a lot/serial row") until someone picks the lot on its detail line. Odoo picks a lot itself. EMS likely behaves the same; not checked there.
+  - **Online store on demo data: passed.** A demo online order became a sales order and was shipped. The store showed Shipped with the tracking number, and the listing stock went down. All ten demo SKUs are listed in the mock store. The stock sync now writes 0, not blank, when there is no stock.
+  - **Portal: passed, checked in three browsers** (admin, supplier, customer). The test users signed up themselves.
+    - The supplier sees only its own company's two receipts. It can fill Supplier Confirmation and upload a delivery note; every other field is read-only. A confirmation was entered and saved.
+    - The customer sees only its own company's orders and deliveries, read-only.
+    - Neither sees TEST records or any other company's records.
+  - **Chinese language pack:**
+    - English stays the base language. Simplified Chinese was filled with the platform's AI translation: sections, sheets, fields, options, views and buttons.
+    - Corrections: Transfer is 调拨 (not 转移). The app's Chinese name is 仓储管理系统 (WMS), because the portal header shows the app name in Chinese.
+    - A user switches with the globe icon at the bottom left. Checked in the portal: the menus, columns and statuses switch, while data such as company names stays as entered.
+- **Demo script outline** (for Stage 3; English screens, Chinese narration or the Chinese pack):
+  1. Management Dashboard.
+  2. Receive paint from a supplier with a lot number. Show the supplier's confirmation from the portal.
+  3. A contractor's order: confirm, reserve, deliver, then a return.
+  4. An online-store order: intake, delivery, then Shipped and stock back to the store.
+  5. A foreign-currency order and the daily rates.
+  6. The customer portal.
+  7. Switch the language to Chinese.
 
 ## Log
 
@@ -188,6 +215,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 | 29 Nov 2026 | Builder (Travis) | Ran the Stage 2 builds with TEST records and fixed two faults in the e-commerce flow. Order cancel now cancels open transfers. `Put In Pack` publishes again. MyInvois button flows off. Print templates and notification recipients checked | HAP CLI and UI, 29 Nov; portal and `Put In Pack` not run |
 | 29 Nov 2026 | Builder (Travis) | Portal test users invited. Mock store built with delivery status, tracking and stock written back. TEST records hidden from 25 views. Decisions: Point of Sale stays, TEST records kept, mock store instead of a sandbox | HAP CLI and UI, 29 Nov; portal sign-up not done |
 | 29 Nov 2026 | Builder (Travis) | `Put In Pack` run once on a Ready test delivery: it created a package and answered "Packed. Validate this Transfer to post stock." Language decided: English labels, Chinese narration | HAP CLI, 29 Nov |
+| 29 Nov 2026 | Builder (Travis) | Demo data built and stock posted through receipts. Core flow, online store and portal tested on it. Simplified Chinese pack filled by AI translation, with two corrections | HAP CLI and UI in three browsers, 29 Nov |
 
 ## Findings for the EMS App Owner
 
@@ -201,4 +229,5 @@ Last updated: 29 Nov 2026, by Builder (Travis).
   - **Suggested fix:** move the key out of the flow, or use native workflow steps, so that a copy works on its own sheets.
   - **Status:** turned off in the POC copy; not changed in EMS.
 - **Document numbering after an import** (27 Nov 2026): a copy imported with data restarts every auto-number at 1. Anyone who imports EMS should set the start values afterwards.
+- **Lot-tracked deliveries** (29 Nov 2026, seen in the POC copy): reservation does not pick a lot for a lot-tracked product, so the delivery stays Waiting until a lot is chosen on its detail line.
 - **Cancelling a sales order** (27 Nov 2026, seen in the POC copy): the order's delivery stays reserved. EMS most likely does the same; not checked. Fixed in the POC copy on 29 Nov with one extra flow (see **Tested and fixed on 29 Nov**).

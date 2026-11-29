@@ -29,7 +29,7 @@ Four stages, each with a "done when". There are no dates: the Account Lead agree
 
    Never edit single stock rows.
 6. **Demo data** that fits the client's business: products, warehouses, customers and suppliers.
-7. **Language:** English labels in the app, with Chinese narration at the presentation (decided 29 Nov 2026, see **Decisions**). No labels are translated.
+7. **Language:** English is the base language, with a Simplified Chinese language pack users can switch to, and Chinese narration at the presentation (decided 29 Nov 2026, see **Decisions**).
 
 *Done when* the core flow (receipt → sales order → delivery → return) runs in the POC app on demo data, checked in the UI.
 
@@ -125,6 +125,7 @@ At demo depth: one example of each, end to end, on demo data.
 | 29 Nov 2026 | Point of Sale stays in the POC app | Decided without waiting for the over-the-counter answer | Builder (Travis), covering all roles for now |
 | 29 Nov 2026 | Test transactions stay and are kept out of the demo views (Stage 1, step 5, first way) | No reset of the transaction tables is needed | Builder (Travis), covering all roles for now |
 | 29 Nov 2026 | The e-commerce demo uses a mock store built in the POC app | No store platform or sandbox exists yet | Builder (Travis), covering all roles for now |
+| 29 Nov 2026 | Two languages: English as the base, and a Simplified Chinese language pack users can switch to. This extends the English-labels decision of the same day | The client's management can use the app in Chinese | Builder (Travis), covering all roles for now |
 
 ## Risks
 
