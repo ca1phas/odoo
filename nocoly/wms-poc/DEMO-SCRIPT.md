@@ -1,0 +1,56 @@
+# Demo script
+
+The run sheet for the Stage 3 presentation: about 22 minutes of demo, then 8 minutes of questions. It lists which screens, in which order, with which records. All records are fictional demo data, built on 29 Nov 2026 (`STATUS.md`).
+
+The Chinese narration for each step is kept outside this repository, because files here are in English only; ask the Builder for the link. The screens stay in English until step 7, which switches to the Chinese language pack.
+
+## Three browsers
+
+| Browser | Signed in as | Used in steps |
+|---|---|---|
+| Admin | an internal admin account | 1–5, 7 |
+| Supplier | the supplier portal user of Warnacoat Paints Sdn Bhd | 2, 6 |
+| Customer | the customer portal user of Kontrabina Builders Sdn Bhd | 6, 7 |
+
+## Before the demo
+
+- [ ] All three browsers signed in; both portals open.
+- [ ] Quotation S00209 (Reno Seri Interior, RM 1,699.50) is still a Quotation.
+- [ ] Delivery WH/OUT/00317 (order S00208) is Ready.
+- [ ] Online order SHOP-10002 has no Status yet.
+- [ ] Receipt WH/IN/00315 is Ready and carries the supplier's confirmation.
+- [ ] Currency Rates holds a recent rate (the flow runs daily at 12:30; BNM publishes none at weekends).
+- [ ] One Delivery Slip printed from the customer portal as a test.
+- [ ] All three users set to English.
+- [ ] Rehearsals use separate records: confirmed orders and validated transfers cannot be undone.
+
+## Run order
+
+| Step | Time | Browser | Screens and records | Done live |
+|---|---|---|---|---|
+| 0 Opening | 1 min | Admin | Management Dashboard | — |
+| 1 Dashboard | 2 min | Admin | Management Dashboard: sales and cash, warehouse to-dos, trends | — |
+| 2 Receiving and lots | 4 min | Admin, Supplier | WH/IN/00311 with lots WC-INT-2611 and WC-EXT-2611; lot record; WH/IN/00315 with the supplier's confirmation, in the portal and in the app | — |
+| 3 Sales, delivery, return | 6 min | Admin | Confirm S00209; validate WH/OUT/00317 (S00208); S00207 with its lot on WH/OUT/00316; return S00211 → WH/OUT/00319 → WH/IN/00320; optional Kuching order S00210 | Confirm, Validate |
+| 4 Online store | 4 min | Admin | SHOP-10002: set Status to Ready, then validate its delivery; Fulfilment Status, Tracking Number; Store Listings stock; optional SHOP-10001 | Status, Validate |
+| 5 Currency | 2 min | Admin | Currencies, Currency Rates; set Order Currency to SGD on S00209 | Currency |
+| 6 Portal | 3 min | Customer, Supplier | Customer: S00207, S00208 and their deliveries; print a Delivery Slip. Supplier: its receipts only | Print |
+| 7 Chinese | 1 min | Customer (or Admin) | Globe icon → 简体中文, then back to English | Language |
+| Close | 1 min | Admin | Management Dashboard; next steps | — |
+
+## Do not do live
+
+- Validate a receipt: one with four lines took over two minutes in testing.
+- Press Generate a Payment Link: it is still on. The MyInvois buttons are off, but leave them alone too.
+- Create an order with a lot-tracked paint: its delivery stays Waiting until a lot is picked on the detail line.
+- Open records named TEST, or show the portal users' sign-in details.
+
+## If something goes wrong
+
+| What happens | What to do |
+|---|---|
+| A button seems to do nothing | Flows run in the background for 10–60 s; keep talking, then refresh. |
+| SHOP-10002 stays Ready | Save the Status once more; otherwise show SHOP-10001, already done. |
+| A delivery stays Waiting | Show WH/OUT/00316, already done; the Builder fixes it afterwards. |
+| A portal session has expired | Show the same records from the admin browser and say what the portal hides. |
+| The network drops | Play a screen recording made at the rehearsal. |

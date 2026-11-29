@@ -7,7 +7,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 - **Stage:** 1 is nearly done, and Stage 2 has started early on the Builder's instruction ([`PLAN.md`](PLAN.md#stage-2-the-four-demo-areas)). Built so far: daily exchange rates, the management dashboard, e-commerce order intake and the supplier and customer portal (see **Stage 2 builds** below).
 - **Working on it:** Builder (Travis), 29 Nov 2026.
 - **Next step:**
-  - **Stage 3, the presentation:** a Chinese narration script and the demo run order (see **Demo script outline** below). Not written yet.
+  - **Stage 3, the presentation:** the run sheet is in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md); the Chinese narration is written, outside this repository (English-only rule; ask the Builder). Next: a dry run with the Account Lead, then fix what it finds. The Chinese slides are not started.
   - **Chinese pack, finishing touches:** some long texts are still empty (button descriptions, confirmation titles), workflow names stay English, and the AI wording needs a read by a Chinese speaker.
   - **Dashboards:** charts still count TEST records; only the list views leave them out.
   - **EMS App Owner:** the findings below are fixed or worked around only in the POC copy.
@@ -216,6 +216,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 | 29 Nov 2026 | Builder (Travis) | Portal test users invited. Mock store built with delivery status, tracking and stock written back. TEST records hidden from 25 views. Decisions: Point of Sale stays, TEST records kept, mock store instead of a sandbox | HAP CLI and UI, 29 Nov; portal sign-up not done |
 | 29 Nov 2026 | Builder (Travis) | `Put In Pack` run once on a Ready test delivery: it created a package and answered "Packed. Validate this Transfer to post stock." Language decided: English labels, Chinese narration | HAP CLI, 29 Nov |
 | 29 Nov 2026 | Builder (Travis) | Demo data built and stock posted through receipts. Core flow, online store and portal tested on it. Simplified Chinese pack filled by AI translation, with two corrections | HAP CLI and UI in three browsers, 29 Nov |
+| 29 Nov 2026 | Builder (Travis) | Demo run sheet (`DEMO-SCRIPT.md`) and the Chinese narration written. Online order SHOP-10002 prepared for the live demo | — |
 
 ## Findings for the EMS App Owner
 
