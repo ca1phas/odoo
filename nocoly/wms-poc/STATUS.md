@@ -246,6 +246,10 @@ Last updated: 29 Nov 2026, by Builder (Travis).
   - **English base labels:** "Transfered Packages" corrected to "Transferred Packages"; the Payments status "Canceled" and the view "POS Fulfillment & Delivery" now use British spelling like the rest of the app; an inherited, switched-off scheduled flow named "Unnamed Workflow" renamed `ZZ obsolete - scheduled bulk delete (off)`.
   - **Not translated on purpose:** data entered in records (company, product and operation type names such as "Shah Alam: Receipts"); placeholder options "Option 1–3" in the Month option set, which are placeholders in English too.
 - **Stage 3 material:** the run sheet is [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md). The Chinese narration and the Chinese slides follow the same seven steps and are kept outside this repository.
+- **Compute console: started and removed, 29 Nov evening** *(Verified 29 Nov, HAP CLI and Compute CLI read-back)*:
+  - **Removed at the Builder's request:** the Compute app, the `Console` section with its three sheets (Console Users, Console Texts, Console Actions), the flow `Console - issue an invite link`, and a TEST quotation made for testing. The app is back to 75 worksheets and no sales record changed.
+  - **Left in the app, switched off:** 26 flows `ZZ obsolete - Console - <Sheet> - <Button>` and 24 flows `ZZ obsolete - <Button> (sub-process for Console, <Sheet>)`. They are not deleted because deleting a flow also deletes the flows its sub-process steps run, which here are shared with the app's own buttons (the same trap as in [`AGENTS.md`](AGENTS.md#how-to-build)). The two older copies they reused, `Check Availability (sub-process for lot pick)` and `Cancel Transfer (sub-process for order cancel)`, are untouched and still on.
+  - **Learned for any later integration** *(Documented in the API reference and checked on the POC app)*: API V3 cannot press a custom button; it starts only webhook and packaged (PBP) flows, and a PBP answers the API only after its API call setting is switched on. The row list does not return rollup totals (a single-row read and the pivot call do), and it does not list portal roles, role button settings or the language pack.
 
 ## Log
 
@@ -282,6 +286,7 @@ Last updated: 29 Nov 2026, by Builder (Travis).
 | 29 Nov 2026 | Builder (Travis) | Language pack reviewed against the English source: 723 missing texts translated (tooltips, hints, confirmation messages, newer names), about 160 labels made consistent with one glossary, four English label fixes. Read back: no English text left without Chinese, no term conflicts | Language pack API read-back; UI in Chinese and English, 29 Nov |
 | 29 Nov 2026 | Builder (Travis) | Finishing items: stale Payment Link line fixed, IoT access for three roles, quantities without trailing zeros, stock move titles, role check in the UI. Found and fixed action buttons left on for read-only roles (106 role-and-sheet pairs). Found that the organisation's workflow quota ran out at 16:23, the likely cause of the S00222 finding | HAP CLI and UI (role editor, role preview, customer portal print), 29 Nov |
 | 29 Nov 2026 | Builder (Travis) | Investigated the Delivery Status that did not follow on S00222: the platform dropped one workflow trigger (1 of 35 sales orders). Added `Orders: re-check Delivery Status after a delivery` as a safety net; tested by imitating the dropped trigger | Change logs and run history; HAP CLI test on rehearsal orders S00223–S00228 |
+| 29 Nov 2026 | Builder (Travis) | A Compute console for all roles was started, then removed at the Builder's request. Its 50 bridge flows stay in the app, switched off and renamed `ZZ obsolete - …` (see **Compute console** above) | HAP CLI and Compute CLI read-back, 29 Nov |
 
 ## Findings for the EMS App Owner
 
