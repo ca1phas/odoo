@@ -69,7 +69,7 @@ For a new rehearsal, create fresh records and tick Test Record on them; confirme
 |---|---|
 | A button seems to do nothing | Flows run in the background for 10–60 s; keep talking, then refresh. |
 | SHOP-10002 stays Ready | Save the Status once more; otherwise show SHOP-10001, already done. |
-| The order's Delivery Status stays Not Delivered after its delivery is Done | Open the Order Lines tab: the Delivered column shows the full quantity. This happened once in the dry run (`STATUS.md`). |
+| The order's Delivery Status stays Not Delivered after its delivery is Done | A safety-net flow corrects it about 30 s after the delivery is Done; refresh. Meanwhile open the Order Lines tab: the Delivered column shows the full quantity. This happened once in the dry run (`STATUS.md`). |
 | A delivery stays Waiting | Show WH/OUT/00316, already done; the Builder checks afterwards (stock or lot missing at that location). |
 | A portal session has expired | Show the same records from the admin browser and say what the portal hides. |
 | The network drops | Play a screen recording made at the rehearsal. |
