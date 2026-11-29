@@ -29,7 +29,7 @@ Four stages, each with a "done when". There are no dates: the Account Lead agree
 
    Never edit single stock rows.
 6. **Demo data** that fits the client's business: products, warehouses, customers and suppliers.
-7. **Language:** Chinese labels in the app, or English labels with Chinese narration. This is a question for the Account Lead.
+7. **Language:** English labels in the app, with Chinese narration at the presentation (decided 29 Nov 2026, see **Decisions**). No labels are translated.
 
 *Done when* the core flow (receipt → sales order → delivery → return) runs in the POC app on demo data, checked in the UI.
 
@@ -121,6 +121,10 @@ At demo depth: one example of each, end to end, on demo data.
 | 27 Nov 2026 | Working assumption: the full system is designed anew, with EMS as a reference | EMS's measured limits and gaps (`EMS-BASELINE.md`) | POC Lead, not final |
 | 27 Nov 2026 | The POC continues in the copy imported on 27 Nov, although it came from the 17 Nov export. Its two faults are fixed by hand, and the 17 Nov additions are rebuilt only where the demo needs them. This replaces the decision to use a fresh export | The copy already exists, and both faults are known and fixable (`EMS-BASELINE.md`) | Builder (Travis); confirmed by the POC Lead on 29 Nov 2026 |
 | 27 Nov 2026 | `STATUS.md` shows each person's name next to their role. Each person sets their own name once (`git config --global wmspoc.name`), and AI sessions fill it in | Easier tracking of who is working and who did what | Builder (Travis); the POC Lead to confirm |
+| 29 Nov 2026 | English labels in the app, with Chinese narration at the presentation | No relabelling work before the demo; the narration carries the Chinese | Builder (Travis), covering all roles for now |
+| 29 Nov 2026 | Point of Sale stays in the POC app | Decided without waiting for the over-the-counter answer | Builder (Travis), covering all roles for now |
+| 29 Nov 2026 | Test transactions stay and are kept out of the demo views (Stage 1, step 5, first way) | No reset of the transaction tables is needed | Builder (Travis), covering all roles for now |
+| 29 Nov 2026 | The e-commerce demo uses a mock store built in the POC app | No store platform or sandbox exists yet | Builder (Travis), covering all roles for now |
 
 ## Risks
 

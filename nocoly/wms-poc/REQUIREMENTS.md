@@ -26,7 +26,7 @@ Needed before Stage 1 ends.
 - The presentation date and audience.
 - For each demo area: a showcase only, or hands-on use?
 - Is IoT in this presentation? Which IoT platform or partner?
-- Chinese labels in the app, or English labels with Chinese narration?
+- Chinese labels in the app, or English labels with Chinese narration? **Answered 29 Nov 2026:** English labels with Chinese narration.
 - Does the client sell over the counter? (This decides whether Point of Sale stays.)
 - Which e-commerce platform, if known.
 - Which Compute capabilities the PoC demo used. None was found in EMS.

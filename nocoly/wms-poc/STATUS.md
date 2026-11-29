@@ -12,7 +12,8 @@ Last updated: 29 Nov 2026, by Builder (Travis).
   - **Put In Pack:** run it once on a test transfer. It publishes again but has not been run.
   - **Store listing with no stock:** the stock sync writes a blank, not 0, when a product has no internal stock.
   - **Dashboards:** charts still count TEST records; only the list views leave them out.
-  - **Demo data and language:** steps 6 and 7. The language question is still open.
+  - **Demo data:** step 6.
+  - **Language:** decided on 29 Nov: English labels, Chinese narration at the presentation. A Chinese narration script for Stage 3 is not written yet.
   - **Decisions taken on 29 Nov by the Builder, who is covering all roles for now:** Point of Sale stays; TEST records stay and are kept out of the demo views; the store platform is a mock built in the POC app, with no sandbox.
 - **Waiting on the Account Lead:** the questions in [`REQUIREMENTS.md`](REQUIREMENTS.md#questions-for-the-account-lead).
 
