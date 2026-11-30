@@ -24,6 +24,14 @@ The IoT sheets (IoT Devices, IoT Readings), built last on 29 Nov 2026, were adde
 
 The Return Requests sheet, added on 30 Nov 2026, was given the same day to Warehouse Manager (reads and answers every request, may add one for a customer; no delete, no import) and Management (Read-only) (reads and exports all). Customers add their own through the Customer portal role (below). *Verified 30 Nov:* read back from both roles; in the role preview, Management (Read-only) sees the sheet with no Add button.
 
+Later on 30 Nov 2026, Sales Manager (reads and exports all), Salesperson (reads all) and Warehouse Operator (reads all) were given Return Requests as well. None of them may add, edit, delete, import or batch.
+- **How:** `hap app role set-permissions` with only that sheet's rule.
+- *Verified 30 Nov:*
+  - each role was read back whole before and after, and only the Return Requests entry changed;
+  - in the role preview, all three see the sheet with no "+ Record" button;
+  - Warehouse Operator (on sales order S00208) and Sales Manager (on the Ready delivery WH/OUT/00317) still see no action buttons.
+- **Read-back quirk:** the CLI reads the Return Requests entry of all four read-only roles as edit and delete "own records" with add on. The role preview shows no add button, and internal users own no requests.
+
 ## Dashboards and pages per role
 
 | Role | Members | Dashboards and pages |
@@ -57,7 +65,7 @@ Scope codes: `A` all records, `O` the user's own records (HAP's own-records scop
 |  | Online Orders | A/-/- |  | A/A/-+ x | A/-/- |  |  |  |  | A/-/- x |  |  |
 |  | Online Order Lines | A/-/- |  | A/A/-+ x | A/-/- |  |  |  |  | A/-/- x |  |  |
 |  | Store Listings | A/-/- |  | A/A/-+ x | A/-/- |  |  |  |  | A/-/- x |  |  |
-|  | Return Requests | A/A/-+ xb |  |  |  |  |  |  |  | A/-/- x |  |  |
+|  | Return Requests | A/A/-+ xb | A/-/- | A/-/- x | A/-/- |  |  |  |  | A/-/- x |  |  |
 | Operations | Transfer | A/A/-+ xb | A/A/-+ | A/-/- x | A/-/- |  |  |  |  | A/-/- x | A/-/- | A/-/-+ xb |
 |  | Batch Transfers | A/A/A+ xb | A/A/-+ |  |  |  |  |  |  | A/-/- x |  |  |
 |  | Scrap | A/A/-+ x | A/O/-+ |  |  |  |  |  |  | A/-/- x |  |  |
