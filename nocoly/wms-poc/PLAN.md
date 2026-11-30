@@ -129,6 +129,7 @@ At demo depth: one example of each, end to end, on demo data.
 | 29 Nov 2026 | Two languages: English as the base, and a Simplified Chinese language pack users can switch to. This extends the English-labels decision of the same day | The client's management can use the app in Chinese | Builder (Travis), covering all roles for now |
 | 29 Nov 2026 | IoT is built last, after the presentation material | Every other POC item comes first; the IoT platform is still open | Builder (Travis), covering all roles for now |
 | 29 Nov 2026 | Lots on deliveries are picked automatically (oldest lot with free stock), by one extra flow in the copy | Demo deliveries of paint no longer stop at Waiting; closer to Odoo | Builder (Travis), covering all roles for now |
+| 30 Nov 2026 | No Compute app in the POC | The Builder's call after a one-screen sketch on 30 Nov. Context: the console of 29 Nov was rejected, and warehouse and finance screens would need a bridge flow per button, because the API cannot press buttons | Builder (Travis), covering all roles for now |
 
 ## Risks
 
@@ -141,6 +142,7 @@ At demo depth: one example of each, end to end, on demo data.
 - **Compute.**
   - The Account Lead said the PoC uses some Compute capabilities, but none was found in EMS on 27 Nov: its 11 custom pages are standard, and Point of Sale runs as a plugin view.
   - Compute is pre-release, and every Compute was wiped once, on 19 Nov 2026.
+  - *Decided 30 Nov:* the POC has no Compute app (see **Decisions**). If the client asks about Compute at the presentation, it is a topic for the full system.
 
   Confirm what is meant before the presentation.
 - **After import,** workflows, roles, portal users and credentials need re-mapping. Until then, flows can fail without warning.

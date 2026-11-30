@@ -29,7 +29,7 @@ Needed before Stage 1 ends.
 - Chinese labels in the app, or English labels with Chinese narration? **Answered 29 Nov 2026:** English labels with Chinese narration.
 - Does the client sell over the counter? (This decides whether Point of Sale stays.)
 - Which e-commerce platform, if known.
-- Which Compute capabilities the PoC demo used. None was found in EMS.
+- Which Compute capabilities the PoC demo used. None was found in EMS. **Decided 30 Nov 2026 by the Builder:** the POC has no Compute app; still worth asking what the client was shown.
 
 ## Questions for the client
 
