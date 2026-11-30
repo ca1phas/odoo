@@ -5,7 +5,7 @@ Last updated: 30 Nov 2026, by Builder (Travis).
 ## Now
 
 - **Stage:** Stages 1 and 2 are built and tested on demo data, except three gaps found on 30 Nov (see **Next step**). Stage 3, the presentation, is drafted: run sheet, Chinese narration, Chinese slides and a first dry run by the Builder on rehearsal records; the dry run with the Account Lead is next ([`PLAN.md`](PLAN.md#stage-3-the-presentation)).
-- **Working on it:** nobody. Builder (Travis) stopped on 29 Nov 2026; a read-only check on 30 Nov found three open build items for the Builder (see **Next step**).
+- **Working on it:** Builder (Travis), 30 Nov 2026: the three open build items under **Next step**, finance first. Please make no changes in the POC app until this line is cleared.
 - **Hand-over, if you pick this up:**
   - **What is ready for the demo:** demo data, the live demo records listed in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md#before-the-demo) (checked untouched after the dry run), the supplier and customer portal with one test user each, roles ([`RBAC.md`](RBAC.md)), dashboards without TEST records, the Simplified Chinese pack, and a simulated IoT demo (optional step 8).
   - **Kept outside this repository** (English-only and no-client-name rules; ask the Builder for the links): the Chinese narration script and the Chinese slides. Both are private documents of the Builder's account until shared.
