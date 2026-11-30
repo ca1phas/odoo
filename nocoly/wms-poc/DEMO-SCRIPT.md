@@ -18,7 +18,7 @@ The Chinese narration for each step and the Chinese slides are kept outside this
 - [ ] Quotation S00209 (Reno Seri Interior, RM 1,699.50) is still a Quotation.
 - [ ] Delivery WH/OUT/00317 (order S00208) is Ready, and S00208 has no invoice yet (its Invoices tab is empty).
 - [ ] Invoices of the demo data: INV/2026/00017 (S00207, Kontrabina, RM 5,375.70) is Partially Paid with RM 3,375.70 due on 29 Dec; INV/2026/00018 (S00210, Fasilmaju, RM 601.70) is Not Paid and overdue; INV/2026/00019 (S00212, the online order) is Paid.
-- [ ] Online order SHOP-10002 has no Status yet.
+- [ ] Online order SHOP-10002 has no Status yet; SHOP-10001 is Processed and SHOP-10003 is Failed.
 - [ ] Receipt WH/IN/00315 is Ready and carries the supplier's confirmation: 48 and 24 in Supplier Confirmed Qty on its lines, and the text in Supplier Confirmation.
 - [ ] Currency Rates holds a recent rate (the flow runs daily at 12:30; BNM publishes none at weekends).
 - [ ] One Delivery Slip printed from the customer portal as a test.
@@ -36,7 +36,7 @@ The Chinese narration for each step and the Chinese slides are kept outside this
 | 2 Receiving and lots | 4 min | Admin, Supplier | WH/IN/00311 with lots WC-INT-2611 and WC-EXT-2611; lot record; WH/IN/00315 with the supplier's confirmed quantity on each line (Operations tab) and its confirmation text (Additional Info), in the portal and in the app | — |
 | 3 Sales, delivery, return | 6 min | Admin | Confirm S00209; validate WH/OUT/00317 (S00208); S00207 with its lot on WH/OUT/00316, picked by the system; return S00211 → WH/OUT/00319 → WH/IN/00320; optional Kuching order S00210 | Confirm, Validate |
 | 4 Invoice and payment | 3 min | Admin | S00208, delivered in step 3: Create Invoice, then its Invoices tab → open the draft (lines and taxes come from the order) → Confirm (it gets its number and a due date 30 days on, from the customer's payment terms) → Pay (full amount, Manual Payment (Bank)). Then the Management Dashboard: Cash received this month goes up by RM 4,070.00. Also show INV/2026/00017 (a RM 2,000 deposit, the rest due 29 Dec) and INV/2026/00018 (overdue: it is what Receivables overdue shows) | Create Invoice, Confirm, Pay |
-| 5 Online store | 4 min | Admin | SHOP-10002: set Status to Ready, then validate its delivery; Fulfilment Status, Tracking Number; Store Listings stock; optional SHOP-10001 | Status, Validate |
+| 5 Online store | 4 min | Admin | SHOP-10002: set Status to Ready, then validate its delivery; Fulfilment Status, Tracking Number; Store Listings stock; optional SHOP-10001 (done) and SHOP-10003 (Failed: its only SKU is delisted, so the Message says why and its empty sales order S00233 was cancelled; this is the integration log) | Status, Validate |
 | 6 Currency | 2 min | Admin | Currencies, Currency Rates; set Order Currency to SGD on S00209 | Currency |
 | 7 Portal | 3 min | Customer, Supplier | Customer: S00207, S00208 and their deliveries; print a Delivery Slip. Supplier: its receipts only | Print |
 | 8 Chinese | 1 min | Customer (or Admin) | Globe icon → 简体中文, then back to English | Language |
@@ -66,7 +66,7 @@ Measured on 29 Nov 2026 on rehearsal records S00220, S00221 and SHOP-DRY-01, and
 | Pay an invoice | the payment shows in the invoice's Payments tab in under 10 s; reopen the invoice to see Paid |
 | Set an order's currency | the rate and the converted total show after a few seconds |
 | Validate a receipt or a return | over 2 minutes: do not do it live |
-| Set an online order to Ready | Processed after about 10 s, with its sales order confirmed and the delivery Ready |
+| Set an online order to Ready | Processed after about 10 s, with its sales order confirmed and the delivery Ready; or Failed after about 10 s when none of its SKUs matches a product |
 | Add an IoT reading | Result, Alert and the device's status after about 10 s (tested separately, not in the dry run) |
 | Validate an online order's delivery | Done after about 10 s; Shipped and the tracking number reach the online order a few seconds later |
 
