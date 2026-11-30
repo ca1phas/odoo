@@ -1,11 +1,11 @@
 # Status
 
-Last updated: 30 Nov 2026, by Builder (Travis).
+Last updated: 30 Nov 2026, by Builder (Li Wei).
 
 ## Now
 
 - **Stage:** Stages 1 and 2 are built and tested on demo data. The three gaps found on 30 Nov are built; only the return request still needs a try in the customer's portal browser (see **Next step**). Stage 3, the presentation, is drafted: run sheet, Chinese narration, Chinese slides and a first dry run by the Builder on rehearsal records; the dry run with the Account Lead is next ([`PLAN.md`](PLAN.md#stage-3-the-presentation)).
-- **Working on it:** nobody. Builder (Travis) stopped on 30 Nov 2026 with the three open build items done (see **Next step** for what is left).
+- **Working on it:** Builder (Li Wei), 30 Nov 2026. This takes over from Builder (Travis), who stopped on 30 Nov 2026 with the three open build items done (see **Next step** for what is left).
 - **Hand-over, if you pick this up:**
   - **What is ready for the demo:** demo data, the live demo records listed in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md#before-the-demo) (checked untouched after the dry run), the supplier and customer portal with one test user each, roles ([`RBAC.md`](RBAC.md)), dashboards without TEST records, the Simplified Chinese pack, invoices and payments on the demo orders (step 4), a failed online order (SHOP-10003), customer return requests (optional in step 7), and a simulated IoT demo (optional step 9).
   - **Kept outside this repository** (English-only and no-client-name rules; ask the Builder for the links): the Chinese narration script and the Chinese slides. Both are private documents of the Builder's account until shared.
@@ -326,6 +326,7 @@ Last updated: 30 Nov 2026, by Builder (Travis).
 | 30 Nov 2026 | Builder (Travis) | Failed online orders: the intake flow now marks an online order Failed, with the reason, when none of its SKUs matches a product, and cancels the empty sales order. Demo record SHOP-10003 shows it in step 5 | Flow structure read back; HAP CLI tests SHOP-FAIL-01 and SHOP-OK-01 |
 | 30 Nov 2026 | Builder (Travis) | Return requests: new Return Requests sheet, two flows (fill from the delivery; link the return when it is created), Customer portal role may add its own, Warehouse Manager answers them, Management reads them. Chinese added to the language pack. Optional demo step in step 7 | HAP CLI tests RR-0001 and RR-0002 (TEST); role editors and read-back; Management role preview; customer-portal try still to do |
 | 30 Nov 2026 | Builder (Travis) | Decision: no Compute app in the POC. A one-screen sketch (a contractor reordering site materials) was shown first; then dropped. Nothing was built for it | — |
+| 30 Nov 2026 | Builder (Li Wei) | Took over as Builder. Read-only check of the run sheet's "Before the demo" records: S00209 is a Quotation; WH/OUT/00317 is Ready, and S00208 has no invoice; INV/2026/00017 is Partially Paid with RM 3,375.70 due on 29 Dec; INV/2026/00018 is Not Paid and overdue; INV/2026/00019 is Paid; SHOP-10001 is Shipped, SHOP-10002 has no Status, and SHOP-10003 has the Failed message; WH/IN/00315 is Ready; rates were stored at 12:30 today. Workflow usage this month: 518,295 of 1,000,000 runs. Nothing changed in the app | HAP CLI, 30 Nov |
 
 ## Findings for the EMS App Owner
 
