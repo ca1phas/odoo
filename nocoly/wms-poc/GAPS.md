@@ -1,6 +1,6 @@
 # Showcase coverage and gaps
 
-Checked on 30 Nov 2026 by Builder (Li Wei), against [`REQUIREMENTS.md`](REQUIREMENTS.md), [`STATUS.md`](STATUS.md) and [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md).
+Checked on 30 Nov 2026 by Builder (Li Wei), and updated the same day after the portal rehearsal, against [`REQUIREMENTS.md`](REQUIREMENTS.md), [`STATUS.md`](STATUS.md) and [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md).
 
 What the words below mean:
 - **Shown:** in the run sheet, and tested on demo data.
@@ -21,7 +21,6 @@ Each of the four areas the client asked for has a working demo on demo data, and
    - the slides are not reviewed and there is no date;
    - there has been no dry run with the Account Lead;
    - nobody has read the Chinese pack as a native speaker;
-   - the return request has not been tried from the customer portal;
    - there is no backup screen recording.
 
 ## Core need: a WMS with IoT integration
@@ -95,8 +94,7 @@ Each of the four areas the client asked for has a working demo on demo data, and
   - the supplier sees only its own receipts, uploads a delivery note and confirms quantities per line;
   - the customer sees only its own orders and deliveries and prints a delivery slip;
   - optionally, the customer sends a return request.
-- **Before the presentation:**
-  - the return request has not been tried from the customer portal yet: planned at the rehearsal, with a new test portal user.
+- **Tried on 30 Nov:** the return request, from the customer portal with a second customer test user. Its Delivery list first offered every transfer, other customers' included; it now offers only the user's own deliveries that are Done ([`STATUS.md`](STATUS.md)).
 - **Full system:**
   - **Suppliers:** no purchase orders, and they cannot create advance shipping notices (EMS has no Purchase module).
   - **Customers:** they cannot place orders or pay in the portal (the payment-link flow is off).
@@ -148,6 +146,6 @@ The Account Lead's email of 27 Nov told the client that the PoC uses some of Com
    - one or two vendor bills;
    - optionally, the stock reports.
 3. **Rehearsal:**
-   - the return request from the customer portal, with a new test portal user;
+   - the return request from the customer portal, with a new test portal user (done 30 Nov);
    - the run sheet's "Before the demo" list;
    - a backup screen recording.

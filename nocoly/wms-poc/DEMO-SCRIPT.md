@@ -14,7 +14,7 @@ The Chinese narration for each step and the Chinese slides are kept outside this
 
 ## Before the demo
 
-- [ ] All three browsers signed in; both portals open.
+- [ ] All three browsers signed in; both portals open and reloaded after the last change to the app (an open page can keep old form settings).
 - [ ] Quotation S00209 (Reno Seri Interior, RM 1,699.50) is still a Quotation.
 - [ ] Delivery WH/OUT/00317 (order S00208) is Ready, and S00208 has no invoice yet (its Invoices tab is empty).
 - [ ] Invoices of the demo data: INV/2026/00017 (S00207, Kontrabina, RM 5,375.70) is Partially Paid with RM 3,375.70 due on 29 Dec; INV/2026/00018 (S00210, Fasilmaju, RM 601.70) is Not Paid and overdue; INV/2026/00019 (S00212, the online order) is Paid.
@@ -38,7 +38,7 @@ The Chinese narration for each step and the Chinese slides are kept outside this
 | 4 Invoice and payment | 3 min | Admin | S00208, delivered in step 3: Create Invoice, then its Invoices tab → open the draft (lines and taxes come from the order) → Confirm (it gets its number and a due date 30 days on, from the customer's payment terms) → Pay (full amount, Manual Payment (Bank)). Then the Management Dashboard: Cash received this month goes up by RM 4,070.00. Also show INV/2026/00017 (a RM 2,000 deposit, the rest due 29 Dec) and INV/2026/00018 (overdue: it is what Receivables overdue shows) | Create Invoice, Confirm, Pay |
 | 5 Online store | 4 min | Admin | SHOP-10002: set Status to Ready, then validate its delivery; Fulfilment Status, Tracking Number; Store Listings stock; optional SHOP-10001 (done) and SHOP-10003 (Failed: its only SKU is delisted, so the Message says why and its empty sales order S00233 was cancelled; this is the integration log) | Status, Validate |
 | 6 Currency | 2 min | Admin | Currencies, Currency Rates; set Order Currency to SGD on S00209 | Currency |
-| 7 Portal | 3 min | Customer, Supplier, Admin | Customer: S00207, S00208 and their deliveries; print a Delivery Slip. Optional: Return Requests → add one against WH/OUT/00316 (Reason Damaged, a line in Details); it shows as Submitted, and in the admin browser under Return Requests → To Review with the order and customer filled in. Supplier: its receipts only | Print, optional return request |
+| 7 Portal | 3 min | Customer, Supplier, Admin | Customer: S00207, S00208 and their deliveries; print a Delivery Slip. Optional: Return Requests → add one against WH/OUT/00316 (Reason Damaged, a line in Details; the Delivery list offers only this customer's deliveries that are Done); it shows as Submitted, and in the admin browser under Return Requests → To Review with the order and customer filled in. Supplier: its receipts only | Print, optional return request |
 | 8 Chinese | 1 min | Customer (or Admin) | Globe icon → 简体中文, then back to English | Language |
 | 9 IoT (optional) | 2 min | Admin | Inventory → IoT → IoT Devices, then IoT Readings. Add a reading as the IoT platform would: Device ID `TS-WH-PAINT-01`, Value 38 → after about 10 s it shows Alert and the device turns to Alert. Then Device ID `GATE-WH-DOCK-01`, Tag `WH/IN/00315` → the receipt shows Arrived at Dock. Say that a real platform posts these by API | Add two readings |
 | Close | 1 min | Admin | Management Dashboard; next steps | — |
@@ -69,7 +69,7 @@ Measured on 29 Nov 2026 on rehearsal records S00220, S00221 and SHOP-DRY-01, and
 | Validate a receipt or a return | over 2 minutes: do not do it live |
 | Set an online order to Ready | Processed after about 10 s, with its sales order confirmed and the delivery Ready; or Failed after about 10 s when none of its SKUs matches a product |
 | Add an IoT reading | Result, Alert and the device's status after about 10 s (tested separately, not in the dry run) |
-| Send a return request | Submitted, with its sales order and customer, about 10 s after saving (tested from the admin side; not yet from the customer portal: try it at the rehearsal) |
+| Send a return request | Submitted, with its sales order and customer, about 10 s after saving (6 s from the customer portal at the rehearsal on 30 Nov) |
 | Validate an online order's delivery | Done after about 10 s; Shipped and the tracking number reach the online order a few seconds later |
 
 For a new rehearsal, create fresh records and tick Test Record on them; confirmed orders, validated transfers, posted invoices and payments cannot be undone.
