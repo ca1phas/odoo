@@ -81,7 +81,7 @@ At demo depth: one example of each, end to end, on demo data.
 ### IoT
 
 - IoT is part of the client's broader requirement. Which devices and which IoT platform is still a question for the Account Lead.
-- *Built 29 Nov as a simulation, the last item:* IoT Devices and IoT Readings sheets, a temperature sensor and a dock gate reader, and a flow that raises alerts and marks a receipt as arrived at the dock. A reading is added the way a platform would add it, by API; no platform is connected ([`STATUS.md`](STATUS.md)). It is an optional step 8 in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md).
+- *Built 29 Nov as a simulation, the last item:* IoT Devices and IoT Readings sheets, a temperature sensor and a dock gate reader, and a flow that raises alerts and marks a receipt as arrived at the dock. A reading is added the way a platform would add it, by API; no platform is connected ([`STATUS.md`](STATUS.md)). It is an optional step 9 in [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md).
 - HAP is not an MQTT broker. Devices connect through an IoT platform, which calls HAP by webhook, and HAP calls the platform's API back.
 - Nocoly has a separate demo of that pattern; ask the POC Lead.
 

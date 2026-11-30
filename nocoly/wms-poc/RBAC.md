@@ -22,6 +22,8 @@ One person can hold several roles; their rights add up.
 
 The IoT sheets (IoT Devices, IoT Readings), built last on 29 Nov 2026, were added the same day to Warehouse Manager (maintains devices, reads readings), Warehouse Operator (reads both) and Management (Read-only) (reads and exports both). Readings come from the IoT platform, so no role adds or edits them.
 
+The Return Requests sheet, added on 30 Nov 2026, was given the same day to Warehouse Manager (reads and answers every request, may add one for a customer; no delete, no import) and Management (Read-only) (reads and exports all). Customers add their own through the Customer portal role (below). *Verified 30 Nov:* read back from both roles; in the role preview, Management (Read-only) sees the sheet with no Add button.
+
 ## Dashboards and pages per role
 
 | Role | Members | Dashboards and pages |
@@ -55,6 +57,7 @@ Scope codes: `A` all records, `O` the user's own records (HAP's own-records scop
 |  | Online Orders | A/-/- |  | A/A/-+ x | A/-/- |  |  |  |  | A/-/- x |  |  |
 |  | Online Order Lines | A/-/- |  | A/A/-+ x | A/-/- |  |  |  |  | A/-/- x |  |  |
 |  | Store Listings | A/-/- |  | A/A/-+ x | A/-/- |  |  |  |  | A/-/- x |  |  |
+|  | Return Requests | A/A/-+ xb |  |  |  |  |  |  |  | A/-/- x |  |  |
 | Operations | Transfer | A/A/-+ xb | A/A/-+ | A/-/- x | A/-/- |  |  |  |  | A/-/- x | A/-/- | A/-/-+ xb |
 |  | Batch Transfers | A/A/A+ xb | A/A/-+ |  |  |  |  |  |  | A/-/- x |  |  |
 |  | Scrap | A/A/-+ x | A/O/-+ |  |  |  |  |  |  | A/-/- x |  |  |
@@ -149,13 +152,14 @@ Scope codes: `A` all records, `O` the user's own records (HAP's own-records scop
 | Portal role | Sees | Can change | Record range |
 |---|---|---|---|
 | Supplier | Transfer → Receipts view, and the lines of those receipts (Stock Moves, in the receipt's Operations tab) | On a receipt, only Supplier Delivery Note (upload) and Supplier Confirmation (text). On a receipt line, only Supplier Confirmed Qty. No buttons, import, export or batch | Receipts and receipt lines that name the user in Portal Users. The receipt's field is filled from the supplier's Contacts record, and its lines copy it from the receipt (two `Portal - share … transfer line…` flows). |
-| Customer | Orders → Quotations & Orders, and Transfer → Deliveries; prints the Delivery Slip | Nothing (read-only); no buttons | Orders and deliveries that name the user in Portal Users. The field is filled from the customer's Contacts record. |
+| Customer | Orders → Quotations & Orders, and Transfer → Deliveries; prints the Delivery Slip. Return Requests (the main view only, not To Review) | Adds return requests: Delivery, Reason, Details and Photos are filled in on the new request; Status, Response, Sales Order, Customer and Return are read-only; Portal Users and Test Record are hidden. Cannot edit or delete a request after sending it. No buttons, import, export, batch or log; comments and attachment download stay on | Orders and deliveries that name the user in Portal Users. The field is filled from the customer's Contacts record. Return requests the user created or that name them in Portal Users (copied from the delivery by `Returns - fill a new request from its delivery`). |
 | Inventory Scanner (default) | Transfer receipts and the Barcode Scanner page | Adds and reads its own scan requests | Receipts that name the user in External Scanner |
 
 - The portal is invitation-only; people cannot sign up on their own.
 - Login is by email with a password or a verification code.
 - Two portal roles that granted nothing (Member and Read-only) were deleted on 29 Nov 2026.
 - Tested on 29 Nov 2026 with one supplier and one customer test user, each in their own browser: each saw only their own company's records.
+- The Return Requests part of the Customer role (30 Nov 2026) was saved in the portal role editor and read back there, but not yet tried with the customer test user: the customer's browser was not connected.
 
 ## Platform roles
 
