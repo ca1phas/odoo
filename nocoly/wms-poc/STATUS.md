@@ -11,6 +11,10 @@ Last updated: 30 Nov 2026, by Builder (Li Wei).
   - **Kept outside this repository** (English-only and no-client-name rules; ask the Builder for the links): the Chinese narration script and the Chinese slides. Both are private documents of the Builder's account until shared.
   - **The three demo browsers** stay signed in on the Builder's computer: admin, supplier portal user, customer portal user. The portal users' sign-in details are not written anywhere in this repository.
 - **Next step:**
+  - **Gaps against the client's asks** (30 Nov): see [`GAPS.md`](GAPS.md).
+    - **Decisions for the POC Lead and the Account Lead:** Compute; real or simulated IoT; the finance scope for the demo; the presentation date.
+    - **Small builds:** a live API call for an online order; one or two vendor bills; optionally, the stock reports.
+    - **Then the rehearsal:** with a new test portal user for the customer's return request.
   - **Builder, before the dry run** *(Verified 30 Nov, read-only: HAP CLI read-back of invoices, payments, buttons and flow structure; Management Dashboard viewed in the admin browser)*:
     - **Finance on demo data.** *Done on 30 Nov* (see **Finance on demo data, 30 Nov** below). Found: no demo order had an invoice or a payment (all 31 invoices and 16 payments were EMS's imported samples), so the dashboard's finance tiles showed sample figures (Receivables overdue RM 346,734.35, Cash received this month RM 26,723.40) against RM 10,715.54 of demo sales.
     - **Failed online orders.** *Done on 30 Nov* (see **Failed online orders, 30 Nov** below). Found: `E-commerce - online order in` had no Failed branch, so an order whose SKUs were all unknown got a confirmed sales order without lines and was marked Processed.

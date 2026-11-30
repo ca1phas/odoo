@@ -14,6 +14,7 @@ This folder is the working file for a client's proof of concept (POC): a warehou
 | See where the work stands and take the next step | [`STATUS.md`](STATUS.md) |
 | See the stages, what each one shows and when it is done | [`PLAN.md`](PLAN.md) |
 | Know what the client asked for and what is still unknown | [`REQUIREMENTS.md`](REQUIREMENTS.md) |
+| See what the demo covers of the client's asks, and what is missing | [`GAPS.md`](GAPS.md) |
 | Know what the starting app can and cannot do | [`EMS-BASELINE.md`](EMS-BASELINE.md) |
 
 ## The project in brief
@@ -53,6 +54,7 @@ REQUIREMENTS.md   what the client asked for, what is unknown, questions to ask
 EMS-BASELINE.md   what EMS does, its limits, module dependencies, build rules
 DEMO-SCRIPT.md    run sheet for the presentation: screens, order, records
 RBAC.md           roles and permissions: every role, sheet and portal role
+GAPS.md           what the demo shows of each client ask, and the gaps
 ```
 
 Everything in this repository is in English.
