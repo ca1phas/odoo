@@ -14,7 +14,7 @@ Last updated: 1 Dec 2026, by Builder (Li Wei).
 - **Next step:**
   - **Gaps against the client's asks** (30 Nov): see [`GAPS.md`](GAPS.md).
     - **Decisions for the POC Lead and the Account Lead:** Compute; real or simulated IoT; the finance scope for the demo; the presentation date.
-    - **Small builds:** a live API call for an online order *(done 1 Dec, see **Online order through the API, 1 Dec**; open: whether the sales order's Salesperson may show API)*; one or two vendor bills; optionally, the stock reports.
+    - **Small builds:** a live API call for an online order *(done 1 Dec, see **Online order through the API, 1 Dec**)*; one or two vendor bills; optionally, the stock reports.
     - **Then the rehearsal:** the customer's return request is done (30 Nov, see **Portal rehearsal of the return request, 30 Nov**). Still to do: the run sheet's "Before the demo" list and a backup screen recording.
   - **Builder, before the dry run** *(Verified 30 Nov, read-only: HAP CLI read-back of invoices, payments, buttons and flow structure; Management Dashboard viewed in the admin browser)*:
     - **Finance on demo data.** *Done on 30 Nov* (see **Finance on demo data, 30 Nov** below). Found: no demo order had an invoice or a payment (all 31 invoices and 16 payments were EMS's imported samples), so the dashboard's finance tiles showed sample figures (Receivables overdue RM 346,734.35, Cash received this month RM 26,723.40) against RM 10,715.54 of demo sales.
@@ -335,7 +335,7 @@ Last updated: 1 Dec 2026, by Builder (Li Wei).
     - with the app's key: SHOP-APITEST-02 was Processed 6 s after Ready, 8 s for the whole script. Sales order S00237 was confirmed (RM 565.40, Customer Reference SHOP-APITEST-02), both lines show "Added to the sales order", and delivery WH/OUT/00346 was Ready. The customer was found by email (the TEST contact made by the first run), so no second contact was created;
     - Cancel on S00237 cancelled WH/OUT/00346, and `E-commerce - updates back to the store` wrote Cancelled to the online order within seconds. The Shipped path was not run with an API order, because validating a delivery moves stock. That flow sends no notification and reads no member field *(read from its structure)*, so who created the order makes no difference to it.
   - **Found: records written with the key belong to nobody.** Their Created by is **API** and their Owner is empty. The intake flow sets the sales order's Salesperson to the online order's creator, so the Salesperson is **API** as well, and no salesperson has the order among their own. Every role that has Online Orders reads all of them, so the empty Owner hides nothing there.
-    - *Open, for the POC Lead:* keep API as the Salesperson (it shows that nobody typed the order), or have the flow leave it empty for orders written by the API.
+    - *Decided on 1 Dec by Builder (Li Wei):* API stays as the Salesperson, because it shows that nobody typed the order. The flow is not changed ([`PLAN.md`](PLAN.md#decisions)).
   - **Run sheet:** step 5 now starts with the script, and SHOP-10002 set by hand is the fallback. A check in "Before the demo", a timing and two rows in "If something goes wrong" were added ([`DEMO-SCRIPT.md`](DEMO-SCRIPT.md)).
   - **TEST records:**
     - online orders SHOP-APITEST-01 and SHOP-APITEST-02, Test Record ticked (their lines have no such field);
@@ -393,6 +393,7 @@ Last updated: 1 Dec 2026, by Builder (Li Wei).
 | 30 Nov 2026 | Builder (Li Wei) | Showcase coverage and gaps listed against the client's asks, with a suggested order ([`GAPS.md`](GAPS.md)) | REQUIREMENTS, STATUS and the run sheet; nothing changed in the app |
 | 30 Nov 2026 | Builder (Li Wei) | Portal rehearsal of the return request with a second customer test user. Found that the Delivery list offered every transfer, other customers' included; limited it to the user's own deliveries that are Done (see **Portal rehearsal of the return request, 30 Nov**) | Field read-back before and after; admin create form; customer portal after a reload; RR-0003 and RR-0004 read back (TEST) |
 | 1 Dec 2026 | Builder (Li Wei) | Online order sent live through HAP API V3: mock store script `tools/store_api_order.py`; run sheet step 5 starts with it, with SHOP-10002 by hand as the fallback (see **Online order through the API, 1 Dec**) | Script run with the app's key (SHOP-APITEST-02, Processed in 6 s) and with the HAP CLI session (SHOP-APITEST-01); HAP CLI read-back; test records cancelled and marked TEST |
+| 1 Dec 2026 | Builder (Li Wei) | Decision: an online order written through the API keeps "API" as its sales order's Salesperson ([`PLAN.md`](PLAN.md#decisions)) | — |
 
 ## Findings for the EMS App Owner
 

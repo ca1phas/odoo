@@ -130,6 +130,7 @@ At demo depth: one example of each, end to end, on demo data.
 | 29 Nov 2026 | IoT is built last, after the presentation material | Every other POC item comes first; the IoT platform is still open | Builder (Travis), covering all roles for now |
 | 29 Nov 2026 | Lots on deliveries are picked automatically (oldest lot with free stock), by one extra flow in the copy | Demo deliveries of paint no longer stop at Waiting; closer to Odoo | Builder (Travis), covering all roles for now |
 | 30 Nov 2026 | No Compute app in the POC | The Builder's call after a one-screen sketch on 30 Nov. Context: the console of 29 Nov was rejected, and warehouse and finance screens would need a bridge flow per button, because the API cannot press buttons | Builder (Travis), covering all roles for now |
+| 1 Dec 2026 | An online order written through the API keeps "API" as its sales order's Salesperson; the intake flow is not changed | It shows that nobody typed the order, and needs no build before the demo | Builder (Li Wei) |
 
 ## Risks
 

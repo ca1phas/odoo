@@ -65,7 +65,7 @@ Each of the four areas the client asked for has a working demo on demo data, and
 
   Since 30 Nov, orders with no lines or no customer email are also marked Failed with a reason.
 - **Done on 1 Dec** (the gap was "No API call is shown live"): [`tools/store_api_order.py`](tools/store_api_order.py) creates an online order with its lines and sets it to Ready, with the app's authorization key. Step 5 runs it live, and SHOP-10002 set by hand is the fallback ([`STATUS.md`](STATUS.md), **Online order through the API, 1 Dec**).
-  - *Open, for the POC Lead:* an order written with the app's key is created by "API", so its sales order's Salesperson shows API. Keep that, or have the flow leave the Salesperson empty for such orders.
+  - An order written with the app's key is created by "API", so its sales order's Salesperson shows API. *Decided on 1 Dec:* it stays, because it shows that nobody typed the order ([`PLAN.md`](PLAN.md#decisions)).
 - **Full system:**
   - The store is a mock inside the POC app. Stock and fulfilment "go back" into the app's own Store Listings and Online Orders, not to a store's API.
   - No real platform or sandbox is connected, and which platform the client uses is unknown.
