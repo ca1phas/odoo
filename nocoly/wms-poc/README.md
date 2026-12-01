@@ -55,6 +55,8 @@ EMS-BASELINE.md   what EMS does, its limits, module dependencies, build rules
 DEMO-SCRIPT.md    run sheet for the presentation: screens, order, records
 RBAC.md           roles and permissions: every role, sheet and portal role
 GAPS.md           what the demo shows of each client ask, and the gaps
+tools/            store_api_order.py: a mock online store that sends one order
+                  through HAP API V3 (run sheet step 5)
 ```
 
 Everything in this repository is in English.

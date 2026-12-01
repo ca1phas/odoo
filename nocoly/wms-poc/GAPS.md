@@ -1,6 +1,6 @@
 # Showcase coverage and gaps
 
-Checked on 30 Nov 2026 by Builder (Li Wei), and updated the same day after the portal rehearsal, against [`REQUIREMENTS.md`](REQUIREMENTS.md), [`STATUS.md`](STATUS.md) and [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md).
+Checked on 30 Nov 2026 by Builder (Li Wei), updated the same day after the portal rehearsal and on 1 Dec 2026 after the live API call, against [`REQUIREMENTS.md`](REQUIREMENTS.md), [`STATUS.md`](STATUS.md) and [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md).
 
 What the words below mean:
 - **Shown:** in the run sheet, and tested on demo data.
@@ -12,7 +12,7 @@ What the words below mean:
 
 Each of the four areas the client asked for has a working demo on demo data, and the warehouse core flow runs end to end. The gaps that matter before the presentation:
 
-1. **E-commerce "via API" is only told, not shown.** In step 5 the online order is set to Ready by hand.
+1. **E-commerce "via API" is only told, not shown.** In step 5 the online order is set to Ready by hand. *Closed on 1 Dec:* step 5 now sends a new order live through HAP API V3 (see section 1).
 2. **Compute.** The client was told that the PoC uses Compute capabilities, but the POC app has none.
 3. **IoT is a simulation.** No device or IoT platform is connected.
 4. **Finance shows receivables only.** There are no vendor bills (payables) on the demo data.
@@ -58,13 +58,14 @@ Each of the four areas the client asked for has a working demo on demo data, and
 ## 1. E-commerce integration via API
 
 - **Shown:**
+  - since 1 Dec, a live API call: a mock store script creates an online order and its lines through HAP API V3 and sets it to Ready; the order is Processed about 6 s later;
   - an online order becomes a confirmed sales order with its delivery;
   - after shipping, Shipped and the tracking number come back, and the store's stock listing goes down;
   - SHOP-10003 shows a failed order with its reason.
 
   Since 30 Nov, orders with no lines or no customer email are also marked Failed with a reason.
-- **Before the presentation:**
-  - **No API call is shown live.** The run sheet sets SHOP-10002 to Ready by hand and says the store would write it through HAP API V3. A short script or API-client call that creates an online order with its lines and sets it to Ready, run live in step 5, would show it for real.
+- **Done on 1 Dec** (the gap was "No API call is shown live"): [`tools/store_api_order.py`](tools/store_api_order.py) creates an online order with its lines and sets it to Ready, with the app's authorization key. Step 5 runs it live, and SHOP-10002 set by hand is the fallback ([`STATUS.md`](STATUS.md), **Online order through the API, 1 Dec**).
+  - *Open, for the POC Lead:* an order written with the app's key is created by "API", so its sales order's Salesperson shows API. Keep that, or have the flow leave the Salesperson empty for such orders.
 - **Full system:**
   - The store is a mock inside the POC app. Stock and fulfilment "go back" into the app's own Store Listings and Online Orders, not to a store's API.
   - No real platform or sandbox is connected, and which platform the client uses is unknown.
@@ -142,7 +143,7 @@ The Account Lead's email of 27 Nov told the client that the PoC uses some of Com
    - finance scope for the demo;
    - the presentation date.
 2. **Small builds (Builder):**
-   - a live API call for an online order;
+   - a live API call for an online order (done 1 Dec);
    - one or two vendor bills;
    - optionally, the stock reports.
 3. **Rehearsal:**
