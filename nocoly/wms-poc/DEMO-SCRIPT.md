@@ -54,7 +54,7 @@ Step 5 also uses a terminal on the Admin computer, which runs the mock store scr
 - Press Generate a Payment Link or the MyInvois buttons (Send To MyInvois, Submit, Update MyInvois Status): their flows are off in the POC app, so they would appear to do nothing. Generate a Payment Link and Send To MyInvois sit right next to Pay on the invoice.
 - Press Create Invoice before the order's delivery is Done: goods are invoiced as delivered, so it would answer "Nothing to invoice".
 - Open records named TEST, or show the portal users' sign-in details.
-- Press Create Return on a demo delivery to answer a return request: it makes a real (draft) return on the demo data. Say instead that the warehouse creates the return from the delivery and the request then shows Return created with the link (tested on rehearsal records, `STATUS.md`). After the demo, reject a request made live, or ask the Builder to tidy it.
+- Press More → Create Return on a demo delivery to answer a return request: it makes a real return receipt on the demo data. Say instead that the warehouse creates the return from the delivery (More → Create Return; the Returns button only lists returns) and the request then shows Return created with the link (rehearsed on 2 Dec, `STATUS.md`). After the demo, reject a request made live, or ask the Builder to tidy it.
 
 ## Timings from the dry run
 
@@ -72,8 +72,9 @@ Measured on 29 Nov 2026 on rehearsal records S00220, S00221 and SHOP-DRY-01, on 
 | Validate a receipt or a return | over 2 minutes: do not do it live |
 | Set an online order to Ready | Processed after about 10 s, with its sales order confirmed and the delivery Ready; or Failed after about 10 s when none of its SKUs matches a product |
 | Send an online order with the store script | the script waits for it and prints "Processed after 6 s", about 8 s in all; the sales order is confirmed and the delivery Ready |
-| Add an IoT reading | Result, Alert and the device's status after about 10 s (tested separately, not in the dry run) |
-| Send a return request | Submitted, with its sales order and customer, about 10 s after saving (6 s from the customer portal at the rehearsal on 30 Nov) |
+| Add an IoT reading | Result, Alert and the device's status after about 10 s (about 14 s at the rehearsal on 2 Dec); a dock gate reading sets the receipt's Arrived at Dock after about 5 s |
+| Send a return request | Submitted, with its sales order and customer, about 10 s after saving (from the customer portal: 6 s on 30 Nov, 5 s on 2 Dec) |
+| Create Return on a delivery (rehearsals only) | no dialog; the return receipt is under the delivery's Returns after about 10 s, and the request shows Return created |
 | Validate an online order's delivery | Done after about 10 s; Shipped and the tracking number reach the online order a few seconds later |
 
 For a new rehearsal, create fresh records and tick Test Record on them; confirmed orders, validated transfers, posted invoices and payments cannot be undone.
