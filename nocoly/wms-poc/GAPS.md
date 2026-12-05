@@ -15,7 +15,7 @@ Each of the four areas the client asked for has a working demo on demo data, and
 1. **E-commerce "via API" is only told, not shown.** In step 5 the online order is set to Ready by hand. *Closed on 1 Dec:* step 5 now sends a new order live through HAP API V3 (see section 1).
 2. **Compute.** The client was told that the PoC uses Compute capabilities, but the POC app has none.
 3. **IoT is a simulation.** No device or IoT platform is connected.
-4. **Finance shows receivables only.** There are no vendor bills (payables) on the demo data.
+4. **Finance shows receivables only.** There are no vendor bills (payables) on the demo data. *Closed on 5 Dec:* BILL/2026/00004 (the paint received on WH/IN/00311) is posted and open, and the run sheet shows it in step 6.
 5. **Stock reports are missing from the copy:** Inventory at Date, Forecast and the Stock Ledger.
 6. **Presentation readiness:**
    - the slides are not reviewed and there is no date;
@@ -110,6 +110,7 @@ Each of the four areas the client asked for has a working demo on demo data, and
   - the Management Dashboard with sales, receivables, cash and warehouse KPIs.
 - **Before the presentation:**
   - **Payables.** No vendor bills exist on the demo data, so the finance step shows receivables only. One or two vendor bills, one of them paid, would show both sides. The finance scope for the demo is still the Account Lead's to set.
+  - *Done on 5 Dec:* bill BILL/2026/00004 from Warnacoat Paints for receipt WH/IN/00311 (PO-2611-1002, RM 6,580.00, due 29 Dec), posted with the app's Confirm and left Not Paid, so it can be paid live.
 - **Full system:**
   - no general-ledger reports or financial statements (profit and loss, balance sheet);
   - no stock valuation, cost of goods sold or margin;
@@ -144,7 +145,7 @@ The Account Lead's email of 27 Nov told the client that the PoC uses some of Com
    - the presentation date.
 2. **Small builds (Builder):**
    - a live API call for an online order (done 1 Dec);
-   - one or two vendor bills;
+   - one or two vendor bills (done 5 Dec: BILL/2026/00004);
    - optionally, the stock reports.
 3. **Rehearsal:**
    - the return request from the customer portal, with a new test portal user (done 30 Nov);

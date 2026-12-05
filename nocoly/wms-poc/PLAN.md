@@ -131,6 +131,9 @@ At demo depth: one example of each, end to end, on demo data.
 | 29 Nov 2026 | Lots on deliveries are picked automatically (oldest lot with free stock), by one extra flow in the copy | Demo deliveries of paint no longer stop at Waiting; closer to Odoo | Builder (Travis), covering all roles for now |
 | 30 Nov 2026 | No Compute app in the POC | The Builder's call after a one-screen sketch on 30 Nov. Context: the console of 29 Nov was rejected, and warehouse and finance screens would need a bridge flow per button, because the API cannot press buttons | Builder (Travis), covering all roles for now |
 | 1 Dec 2026 | An online order written through the API keeps "API" as its sales order's Salesperson; the intake flow is not changed | It shows that nobody typed the order, and needs no build before the demo | Builder (Li Wei) |
+| 4 Dec 2026 | The e-commerce demo also connects to a Shopify development store; the mock store stays as the fallback | Shopee's sandbox needs a Shopee-approved developer account; a Shopify development store is free and needs no approval | Builder (Li Wei); the POC Lead to confirm, since it connects an external service |
+| 5 Dec 2026 | A Shopify order's sales order totals what the customer paid: Shopify charges SST 10% (prices exclude tax, shipping not taxed) and the app adds Shopify's shipping fee as a "Shipping Fee" service line after the delivery exists | The first storefront test showed RM 467.28 in the app against RM 439.80 on Shopify | Builder (Li Wei) |
+| 5 Dec 2026 | The Shopify app's client secret is not rotated for now; it stays in the app global variable | The set-up is still a POC on a development store; rotate it before the store is used beyond the POC | Builder (Li Wei) |
 
 ## Risks
 
