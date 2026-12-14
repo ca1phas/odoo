@@ -265,7 +265,7 @@ Records named `TEST …` or with Vendor Reference `TEST Purchase 24 - order N`. 
 | 21 | Cancel an order with a Posted bill | refused, notice | **Not run** — posting books journal items in the live ledger |
 | 22 | View *Purchase Orders* | only Status Purchase Order | **Pass** — P00001 only, while P00002 was To Approve and later Cancelled |
 | 23 | View *Requests for Quotation* | every order | **Pass** |
-| 24 | The four buttons in the browser | each writes Requested action (Set to Draft acts itself) | **Not run** — the API cannot press a button |
+| 24 | The four buttons in the browser (owner, 19:05–19:10) | each enabled only at the right Status; each writes Requested action (Set to Draft acts itself) | **Partly fails.** Create Bill (test 33) and **Set to Draft** (P00004, Cancelled → RFQ at 19:07:50) work. On an RFQ, **Confirm Order and Cancel are greyed out** (owner's screenshot) — their enable conditions, set by the first session and unreadable through the MCP, do not match RFQ. Fix in the browser: Confirm Order when Status is RFQ or RFQ Sent; Cancel when Status is RFQ, RFQ Sent, To Approve or Purchase Order; Create Bill when Purchase Order and Waiting Bills; Set to Draft when Cancelled |
 | 25 | A line deleted (D) | Billing Status worked out again | **Not run** — deleting was not approved |
 | 26 | The notices reach the person who pressed the button | — | **Not run** — browser |
 
@@ -282,7 +282,7 @@ cost 0, not for sale; lines at price 0):
 | 33 | **Create Bill pressed in the browser** on P00003 (owner, 19:05:31) | the button writes Requested action; a draft bill of 5 × 0.00, owner the Buyer; Billed 5, To Bill 0; Fully Billed | **Pass** — the record log shows the request written by the owner, cleared by *Create Bill*, bill `d1196d04-4943-4ef2-bc7e-62d63c3d60d0` linked, Fully Billed at 19:05:48. The first test of a Purchase button in the browser |
 | 32 | A services-only order confirmed | no receipt | **Not run** |
 
-**26 pass · 1 fail (replaced; the failed workflow since deleted) · 6 not run** (test 24 now covers three buttons, Create Bill having passed as test 33). No journal item was booked by the
+**26 pass · 2 fail (test 9, replaced and deleted; test 24, two button conditions — owner to fix) · 5 not run.** No journal item was booked by the
 three draft bills (Journal Items checked for 14 Dec 2026).
 
 ### Found while building
