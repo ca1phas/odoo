@@ -113,7 +113,11 @@
   "Inventory Sub - Purchase line to Stock Move": "6b1fcb3c7550ca82e61c1d24",
   "Inventory - Received quantity to Purchase": "6b1fcb477550ca82e61c367e",
   "Inventory - A cancelled purchase order cancels its open receipts": "6b1fcb4a7550ca82e61c36a6",
-  "Inventory Sub - Cancel one purchase receipt": "6b1fcb5e7550ca82e61c3789"
+  "Inventory Sub - Cancel one purchase receipt": "6b1fcb5e7550ca82e61c3789",
+  "Purchase Orders: the lines' To Bill follows the Status": "6b1ff9c37550ca82e61e1cae",
+  "Purchase Order Lines: To Bill (one line)": "6b1ff9e17550ca82e61e3398",
+  "Purchase Order Lines: a line made without the form gets its product's Unit and Taxes": "6b1ffbe437de72479dfea939",
+  "ZZ obsolete – Purchase Order Lines: To Bill (one line), empty leftover": "6b1ff9c9a7d279fdd1bd054a"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -518,7 +522,8 @@
   "Payment Terms: Does not add up to 100%": "6b1fc9d7050e3b2a11d0c47d",
   "Purchase Order Lines: Tax rate (all taxes)": "6b1fd6fb7b41a95eb722afa8",
   "Purchase Order Lines: Non-percentage taxes": "6b1fd6fb7b41a95eb722afa9",
-  "Purchase Order Lines: Order Status": "6b1fda2ca62994a5e39a35a6"
+  "Purchase Order Lines: Order Status": "6b1fda2ca62994a5e39a35a6",
+  "Purchase Order Lines: Product Template": "6b1ffba2e65be97d24838315"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -1367,7 +1372,10 @@
   "Purchase Orders: TEST P00005": "011ca266-6bc4-4455-a60d-460f8e4436f7",
   "Purchase Order Lines: TEST P00005 service line": "c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858",
   "Purchase Orders: TEST P00006": "1c395976-69ee-4603-9213-c7874338f524",
-  "Contacts: TEST Purchase vendor with a fiscal position": "c8ab9ba0-1a66-4054-a39a-44706f87dacf"
+  "Contacts: TEST Purchase vendor with a fiscal position": "c8ab9ba0-1a66-4054-a39a-44706f87dacf",
+  "Purchase Order Lines: TEST P00006 myMouse (form defaults)": "f73577f6-bab6-4749-9b83-1c1dd70b1034",
+  "Purchase Order Lines: TEST P00006 API myMouse": "f88beed7-84ac-4f4b-a6b0-bdfbd96af722",
+  "Purchase Order Lines: TEST P00006 API Onsite Support Day": "f17f690e-9e80-4940-bc83-c1cf2f4fe10c"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",

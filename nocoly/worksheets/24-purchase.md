@@ -72,10 +72,10 @@ What Odoo does, read from the 19.0 source:
 | *Display Type | `display_type` | Dropdown | `…261b` | Product `47ed5696-840a-4396-98c4-61a270944020` · Section `ed92914b-f399-4af2-9401-3c11c881926d` · Subsection `80be7933-8d9f-4910-be31-d19241fef352` · Note `8c71095d-58ec-4edc-8325-d403b01e0e67`; default Product |
 | Product | `product_id` | Relation → Product Variants, one-way | `…261c` | |
 | Quantity | `product_qty` | Number | `…261e` | 1 |
-| Unit | `product_uom_id` | Relation → Units & Packagings | `…261f` | |
+| Unit | `product_uom_id` | Relation → Units & Packagings | `…261f` | the product's Unit (since 14 Dec, late — decision 27) |
 | Unit Price | `price_unit` | Number | `…2621` | the product's cost |
 | Discount (%) | `discount` | Number | `…2622` | 0 |
-| Taxes | `tax_ids` | Relation → Taxes, multiple | `…2623` | picker: active **Purchases** taxes only, as Sales' Order Lines offers Sales taxes (since 14 Dec, late — test 48) |
+| Taxes | `tax_ids` | Relation → Taxes, multiple | `…2623` | picker: active **Purchases** taxes only, as Sales' Order Lines offers Sales taxes (since 14 Dec, late — test 48) Form default: the product's Purchase Taxes (decision 27) |
 | Received Qty | `qty_received` | Number | `…2625` | 0 — typed until an Inventory receipt exists (§6) |
 | Billed Qty | `qty_invoiced` | Number, read-only | `…2626` | 0 — written by Create Bill |
 | To Bill | `qty_to_invoice` | Number, read-only | `…2627` | kept by a workflow (§4) |
@@ -86,6 +86,7 @@ What Odoo does, read from the 19.0 source:
 | *Order Reference | `order_id` | Relation → Purchase Orders | `6b1fa8d9a62994a5e39a2c82` | |
 | Stock Moves | `move_ids` | Relation → Stock Moves, two-way, read-only, off the create form | `6b1fcae8050e3b2a11d0c4ac` | reverse: **Stock Moves › Purchase Order Lines** `6b1fcae8050e3b2a11d0c4ad` (single). Added 14 Dec 2026 (§6.1) |
 | Order Status | `state` | Lookup of the order's Status, hidden, stored | `6b1fda2ca62994a5e39a35a6` | filled when a line is made and follows the order's Status (test 44); an appended lookup did not backfill the six lines made before 14 Dec 20:00, so each was moved to another order and back (test 46). The line rules of §3.1 stand on it |
+| Product Template | `product_tmpl_id` | Relation → Products, one-way, hidden | `6b1ffba2e65be97d24838315` | the chosen variant's product; Unit and Taxes are read through it, as Sales' Order Lines does. Added 14 Dec, late (decision 27) |
 
 **Since 14 Dec 2026 (decisions 11–12, through hap-cli):** the three line formulas and the order's Taxes carry
 `nullzero "1"`, so an empty Discount counts as 0 — before, it emptied Subtotal, Total and Tax (workflow F still
@@ -159,7 +160,9 @@ lookup — as Odoo's line carries its order's `state`. The six line rules pass h
 
 | Workflow | Id | Trigger | Does |
 |---|---|---|---|
-| **A** · Purchase Order Lines: To Bill follows the quantities | `6b1fb644a7d279fdd1b0fe7e` | a line made, or its Quantity, Received Qty, Billed Qty, Product or Display Type changed | A Product line whose Product Type is Service: To Bill = Quantity − Billed. Any other Product line: To Bill = Received − Billed. Section, subsection or note: 0 |
+| **A** · Purchase Order Lines: To Bill follows the quantities | `6b1fb644a7d279fdd1b0fe7e` | a line made, or its Quantity, Received Qty, Billed Qty, Product or Display Type changed | On a line whose order is a **Purchase Order** (its *Order Status*): a Service line gets To Bill = Quantity − Billed, any other Product line Received − Billed. Everything else — a heading, a note, or a line of an order not confirmed — 0 (decision 26) |
+| **J** · Purchase Orders: the lines' To Bill follows the Status, with *Purchase Order Lines: To Bill (one line)* | `6b1ff9c37550ca82e61e1cae` + `6b1ff9e17550ca82e61e3398` | the order's Status changed | for each of the order's lines in turn: read the line's order, then A's three paths. B then follows the new To Bill. Added 14 Dec, late (decision 26): HAP starts no workflow when a lookup's value changes, so A cannot see the order's Status change by itself |
+| **K** · Purchase Order Lines: a line made without the form gets its product's Unit and Taxes | `6b1ffbe437de72479dfea939` | a line made | reads the variant and its product, then fills Product Template, Unit (the product's) and Taxes (its Purchase Taxes), each only where empty. Added 14 Dec, late (decision 27) |
 | **B** · Purchase Orders: Billing Status follows the lines | `6b1fb673a7d279fdd1b105a4` | a line made, or its To Bill changed (so A starts it) | gets the line's order and runs the sub-process **Purchase Orders: Billing Status (one order)** `6b1fb68c7550ca82e6155170`: not a Purchase Order → Nothing to Bill; a Product line with To Bill ≠ 0 → Waiting Bills; else a bill exists → Fully Billed; else Nothing to Bill |
 | **C** · Purchase Orders: Billing Status when the Status changes | `6b1fb7f737de72479dfaf7d8` | the order's Status changed | the same logic as B's sub-process, written out in the workflow |
 | **D** · Purchase Orders: Billing Status when a line is deleted | `6b1fb8897550ca82e615834a` | a line deleted | gets the order; if it is a Purchase Order, the same logic. **Not tested** — deleting was not approved |
@@ -174,6 +177,9 @@ lookup — as Odoo's line carries its order's `state`. The six line rules pass h
 | **G** · Inventory - Purchase Order creates Receipt, with *Inventory Sub - Purchase line to Stock Move* | `6b1fcb097550ca82e61c1ab7` + `6b1fcb3c7550ca82e61c1d24` | Status becomes Purchase Order | unless a receipt that is not cancelled exists: one receipt on *Shah Alam: Receipts* (Vendors → WH/Stock), a move per goods line, both Ready |
 | **H** · Inventory - Received quantity to Purchase | `6b1fcb477550ca82e61c367e` | a move with a Purchase Order Line becomes Done | the line's Received Qty = the Quantity of its done moves; A then moves To Bill |
 | **I** · Inventory - A cancelled purchase order cancels its open receipts, with *Inventory Sub - Cancel one purchase receipt* | `6b1fcb4a7550ca82e61c36a6` + `6b1fcb5e7550ca82e61c3789` | Status becomes Cancelled | its receipts not done or cancelled, and their moves not done, become Cancelled |
+
+**One more leftover, kept disabled:** *ZZ obsolete – Purchase Order Lines: To Bill (one line), empty leftover of a
+rolled-back build* `6b1ff9c9a7d279fdd1bd054a` — an empty, unpublished inner flow a refused hap-cli batch left behind; not deleted (decision 29).
 
 **The two leftovers were deleted on 14 Dec 2026** (owner's decision 7): *Purchase Order Lines: what is left to bill*
 `6b1fa9ce7550ca82e614beee` (never published — the first batch put the goods and heading nodes inside the service
@@ -266,11 +272,12 @@ Mirror the two sales-side workflows: *Inventory - Sales Order creates Delivery* 
 7. **The bill's owner is the order's Buyer**; Odoo has no owner. The first test bill (from P00002, made before this
    was added) has no owner.
 8. **RFQ Sent and To Approve exist but nothing moves an order into them** (no Send RFQ, no double validation).
-9. **To Bill follows the quantities on any order**; Odoo makes it 0 unless the order is a Purchase Order
-   (`purchase_order_line.py:177-184`). Billing Status and Create Bill already look only at Purchase Orders, so no bill
-   is wrong — a cancelled order's line just reads To Bill 1 (decision 26).
-10. **Picking a product fills Description and Unit Price, not Unit or Taxes**; Odoo fills the Unit from the product
-   (`:402`) and the Taxes from its vendor taxes (`:153`) (decision 27).
+9. ~~To Bill follows the quantities on any order~~ — **fixed 14 Dec, late (decision 26)**: 0 unless the order is a
+   Purchase Order, as Odoo (`purchase_order_line.py:177-184`). Workflows run a few seconds behind a Status change, so a
+   line read the moment after can still show the old value.
+10. ~~Picking a product fills neither Unit nor Taxes~~ — **fixed 14 Dec, late (decision 27)**: both come from the product,
+   as Odoo (`:402`, `:153`). Still different: the Taxes are not mapped through the order's Fiscal Position, as Odoo's
+   `_compute_tax_id` does.
 
 ## 8 · Tests — 14 Dec 2026, through the Nocoly MCP
 
@@ -333,12 +340,17 @@ cost 0, not for sale; lines at price 0):
 | 45 | The browser again: P00002 (no Received or Billed column, no line can be changed), a new order (no Received or Billed column), P00005's line opened as its own record (fully read-only) | — | **Pass** (the browser check by Claude in Chrome, late on 14 Dec, 16 checks, all pass, nothing saved): P00002 has no Received or Billed column, no *+ Record*, no editable cell, and its line opened alone is all read-only; P00005's line likewise; a new order shows no Received or Billed column; P00006 (RFQ) shows Foreign Trade and none of the two columns; the buttons are enabled exactly as set (P00001 Cancel only, P00002 Set to Draft only, P00006 Confirm Order and Cancel) |
 | 47 | **Tax in the open form** (the live fix of decisions 11–12): a new line on P00006, not saved — myMouse, 1 × 100, *10% G* | Subtotal 100.00, Tax 10.00, Total 110.00 before saving | **Pass** (the browser check by Claude in Chrome, late on 14 Dec); discarded at the draft prompt, P00006 still has no line |
 | 48 | The Taxes picker offers only active purchase taxes | one *10% G* (the Purchases one), not two | **Pass** — the owner's screenshot of a new line on P00006: *10% G*, *8% S*, *5% G*, *0% NA* — exactly the four active Purchases taxes the Taxes worksheet holds. Set after the check above found both the Sales and the Purchases *10% G* offered |
+| 49 | To Bill follows the order's Status (decision 26): P00005's service line, through Status RFQ → Confirm Order → Cancel, each read once the workflows settled | 0 · 1 and Waiting Bills · 0 and Nothing to Bill | **Pass** — J ran once per change, with its per-line flow. First tried by letting A watch the line's *Order Status* lookup: the lookup followed the order, A never ran — undone |
+| 50 | A on an RFQ: a service line of 2 made on P00006 through the API | To Bill 0 (it was the quantity before) | **Pass** — `f17f690e-9e80-4940-bc83-c1cf2f4fe10c` |
+| 51 | The form's defaults (hap-cli applies them as the form would): a line on P00006 with only myMouse | Product Template myMouse, Unit Units, Taxes the **Purchases** *10% G* | **Pass** — `f73577f6-bab6-4749-9b83-1c1dd70b1034`; Total 638.00 for 2 × 290 |
+| 52 | K, through the API with no defaults: myMouse; and the service *Onsite Support Day* | myMouse: Template, Units, 10% G · service: Template, Days, no tax (its product has no Purchase Taxes) | **Pass** — `f88beed7-84ac-4f4b-a6b0-bdfbd96af722`, `f17f690e-9e80-4940-bc83-c1cf2f4fe10c`; F filled Discount 0 on both |
+| 53 | In the browser: picking a product on a new line fills Unit and Taxes | Units and *10% G* for myMouse | **Not run** — browser |
 | 39 | `nullzero "1"`: Discount cleared on P00002's service line (3 × 900, no tax) | Subtotal and Total 2,700.00, Tax 0.00 — with `"0"` all three would be empty | **Pass**; Discount put back to 0, P00002's totals unchanged |
 | 40 | Tax rate filter and live rate, on the same line: *25 Per Card* (Custom Formula) alone; with *10% G*; no tax | rate 0, count 1, Total 2,700 · rate 10, count 1, Total 2,970, Tax 270 · 0, 0, 2,700 | **Pass** — put back to no tax. The app has no Fixed tax and its three Custom Formula taxes have no Amount, so today the filter changes no figure; it guards the next one |
 | 42 | The dates on Purchase Orders in the browser (owner's screenshot of P00001) | the day of the month | **Fail, fixed** — Confirmation Date read *2026-12-Mo 17:39*: Order Deadline, Expected Arrival and Confirmation Date carried a custom display format `yyyy-MM-dd HH:mm`, whose `dd` the browser reads as the weekday. Set to the app's standard `showformat "0"`, as every date on Orders and Invoices (version-pinned, 22 controls compared, only the three changed); to be seen again in the browser. The same screenshot shows the buttons right: on a Fully Billed Purchase Order only Cancel is enabled. P00001's Order Deadline was empty — it was made through the API before workflow E existed — and was filled with its creation time, 14 Dec 16:29 Seen in the browser check by Claude in Chrome, late on 14 Dec: *2026-12-14 16:29* and *2026-12-14 17:39* |
 | 41 | Every TEST amount after the three saves | unchanged | **Pass** — 6 lines and 4 orders compared; the note line's Total and Tax went from empty to 0.00 (`nullzero`; Odoo gives a note line 0) |
 
-**43 pass · 4 fail (test 9, replaced and deleted; test 24, two button conditions — fixed, and all four buttons then pass in the browser, tests 33–35; test 38, the order rules did not reach a line opened as its own record — fixed by 43–44; test 42, a date format — fixed) · 1 not run — 21, the owner's choice.** No journal item was booked by the
+**47 pass · 4 fail (test 9, replaced and deleted; test 24, two button conditions — fixed, and all four buttons then pass in the browser, tests 33–35; test 38, the order rules did not reach a line opened as its own record — fixed by 43–44; test 42, a date format — fixed) · 2 not run — 21, the owner's choice, and 53, the browser.** No journal item was booked by the
 four draft bills or the receipts (Journal Items re-checked after test 34: the newest is from 9 Dec 2026, 192 in all).
 
 ### Found while building
@@ -375,6 +387,12 @@ four draft bills or the receipts (Journal Items re-checked after test 34: the ne
 - **A workflow started by a deletion logs its changes under the account that deleted the record** (test 25).
 - **A workflow run can be read node by node** — `hap approval history --process-id …` then `history-detail` — which
   shows a notice node's recipient and delivery time (test 26).
+- **HAP starts no workflow when a lookup's value changes** — the line's *Order Status* followed its order, and a
+  workflow watching it never ran (test 49). Start from the record that changed and walk to the others.
+- **hap-cli `batch-add` query steps:** a *Record ID* condition needs `"type": 2`; a relation "is" was stored with
+  comparison 9 where C's working one has 33 — rewrite it with `save-get-more` / `save-search` in stored form; a
+  relation has no `empty` comparison in the CLI, though the server stores one (`conditionId` 32) — build a placeholder
+  and save the path with `node save --type 2`. A refused batch can leave an empty inner flow behind (decision 29).
 - **Workflow notices land in the Workflow inbox** (the lightning icon), not the System inbox under the bell.
 - **A worksheet link needs its section**: `…/app/<app>/<worksheet>/<view>` without a row opened another page (the
   CRM pipeline dashboard); `…/app/<app>/6b1fa86eaf1ecb19308211b1/6b1fa8816833155b66a6260a` opens Purchase Orders.

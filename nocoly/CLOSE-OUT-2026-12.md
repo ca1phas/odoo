@@ -35,6 +35,9 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 23 | Keep Order Lines as a relation table | **Recorded** |
 | 24 | Test the delete paths by deleting two TEST lines, no posting | **Done** — workflow D and Payment Terms' line-deleted workflow both pass (24 test 25, 10 test 27). Cancel with a posted bill stays untested, as chosen |
 | 25 | A TEST vendor to test the fiscal-position default | **Done** — workflow E gave TEST P00006 the vendor's Fiscal Position (24 test 5) |
+| 26 | To Bill only on a Purchase Order | **Done** — A checks the order's Status; new workflow J works the lines out again when the Status changes (24 tests 49–50) |
+| 27 | Unit and Taxes from the product | **Done** — a hidden Product Template link and two form defaults, as Sales' lines do; new workflow K fills them for lines made through the API (24 tests 51–52). The browser look is test 53 |
+| 28 | The tax picker | **Done** — seen in the browser (24 test 48) |
 
 ## Done
 
@@ -70,7 +73,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | Views *Requests for Quotation* · *Purchase Orders* | `6b1fb87d6833155b66a62c06` · `6b1fb87ee65be97d248375c5` | tests 22–23 pass |
 | Rules (decision 10) | Purchase Orders `6b1fd573a62994a5e39a352e` · `6b1fd575050e3b2a11d0c53f` · `6b1fd577a62994a5e39a3530` · `6b1fd578050e3b2a11d0c541`; Purchase Order Lines `6b1fd5816833155b66a62ed7` · `6b1fd5836833155b66a62ed9` · `6b1fda32e65be97d24837980` · `6b1fda34e65be97d24837982` · `6b1fda36e65be97d24837984` · `6b1fda377b41a95eb722affc`; lookup *Order Status* `6b1fda2ca62994a5e39a35a6` | read back; the six line rules pass hap-cli's form check on TEST P00005; the order rules seen in part in the browser |
 | `nullzero` and Tax rate (decisions 11–12) | four formulas; Tax rate's filter; helpers `6b1fd6fb7b41a95eb722afa8` · `6b1fd6fb7b41a95eb722afa9`; Total on the live rate | version-pinned saves, signature diff clean; tests 39–41 pass |
-| Tests | **43 pass · 4 fail (all fixed) · 1 not run** (21, by your choice) | `worksheets/24-purchase.md` §8 |
+| Tests | **47 pass · 4 fail (all fixed) · 2 not run** (21 by your choice; 53 the browser) | `worksheets/24-purchase.md` §8 |
 | Docs | `worksheets/24-purchase.md` (new) · `LIVE-STATE.md` · `15-ui-conformance.md` · `REVIEWING.md` · `DECISIONS.md` · `CLAUDE.md` · `CONTEXT.md` marked superseded | commit `f632dc352`, both branches, fast-forward |
 
 ## Decisions for me
@@ -184,6 +187,14 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
     browser showed two *10% G* — one Sales, one Purchases. **Seen in the browser:** the picker offers exactly the four
     active purchase taxes (24 test 48, pass).
 
+### Found while fixing 26–27 (14 Dec 2026, late)
+
+29. **An empty leftover workflow**: *ZZ obsolete – Purchase Order Lines: To Bill (one line), empty leftover of a
+    rolled-back build* `6b1ff9c9a7d279fdd1bd054a` — disabled, no steps, left by a refused hap-cli build. Options: (a) delete it; (b) keep it
+    disabled. **Recommend (a).**
+30. **One browser look (24 test 53):** on P00006, *+ Record* in Order Lines, pick myMouse — Unit should read *Units*
+    and Taxes *10% G* before saving; close without saving.
+
 ## TEST records to delete
 
 The hand-off builds left **none**; the three CRM test records in hand-off 14's worksheets are someone else's
@@ -211,6 +222,7 @@ nothing that matters.
 | Purchase Order Lines | *TEST [TEST-PUR-RCPT] …* on P00003 (5) and P00004 (2) | `0d5d8945-9762-4d1b-b580-dc535725d0a6` · `7dd3db0d-4a63-4188-9259-1b55a2523290` |
 | Purchase Orders · Purchase Order Lines | **P00005** (*TEST Purchase 24 - order 5 (services only)*, Cancelled) and its line *TEST [MYS-ONSITE] Onsite Support Day* | `011ca266-6bc4-4455-a60d-460f8e4436f7` · `c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858` |
 | Purchase Orders | **P00006** (*TEST Purchase 24 - order 6 (fiscal position from the vendor)*, RFQ, no lines) | `1c395976-69ee-4603-9213-c7874338f524` |
+| Purchase Order Lines | three on P00006: *TEST [MYA-MOUSE] myMouse (Unit and Taxes from the product)*, *TEST API line: myMouse (workflow X)*, *TEST API line: Onsite Support Day (workflow X, To Bill on an RFQ)* | `f73577f6-bab6-4749-9b83-1c1dd70b1034` · `f88beed7-84ac-4f4b-a6b0-bdfbd96af722` · `f17f690e-9e80-4940-bc83-c1cf2f4fe10c` |
 | Contacts | *TEST Purchase vendor with a fiscal position* (Foreign Trade) — delete after P00006 | `c8ab9ba0-1a66-4054-a39a-44706f87dacf` |
 | Purchase Order Lines (deleted) | *TEST line to delete (workflow D)* on P00001 — deleted for 24 test 25, in the recycle bin | `a1d0be86-df12-4cd1-8891-fba8dd6c908d` |
 | Purchase Orders | **P00003** (*TEST Purchase 24 - order 3*) · **P00004** (*… order 4*) | `f5534bed-95ec-42c7-8a12-c107beb13e81` · `c30b837d-e19d-4201-b841-b7c55a92c4ea` |
