@@ -200,7 +200,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 
 31. **Purchase: done and seen working** (Tax 29.00 / Total 319.00 before saving). **Sales: put back** — a line inside
     the order's table filled the tax only after the save, so the change did nothing there; its helper is renamed *ZZ
-    obsolete* and hidden. **Invoice Lines: nothing to do** — its taxes have no default, so they are always picked and
+    obsolete* and hidden. **Invoice Lines: nothing to do** (you confirmed, 14 Dec) — its taxes have no default, so they are always picked and
     already show live; and its lines sit in the invoice's table, where this fallback does not act.
 32. **Delete the hidden helper on Sales' Order Lines** *ZZ obsolete – Tax rate (first tax)* `6b200122050e3b2a11d0d0f5`? Options: (a) delete;
     (b) keep, hidden. **Recommend (a)** — nothing reads it.
