@@ -6,7 +6,8 @@
   "Products": "6aa8d12ddb26b712423d345d",
   "Invoicing": "6aa8f3ecbf00c316381dbbe8",
   "Sales": "6ab098785d273c4a416772f5",
-  "Purchase": "6b1fa86eaf1ecb19308211b1"
+  "Purchase": "6b1fa86eaf1ecb19308211b1",
+  "CRM": "6aacb0cd5255d30a7632278a"
  },
  "worksheets": {
   "Contacts": "6aa8a3b34a22ad87b728c4fe",
@@ -28,7 +29,16 @@
   "Incoterms": "6ab28ec1e43d174ab3cd760a",
   "Contact Tags": "6ab29232e54d2a34faaa98bb",
   "Purchase Orders": "6b1fa8816833155b66a6260a",
-  "Purchase Order Lines": "6b1fa8ada62994a5e39a2c66"
+  "Purchase Order Lines": "6b1fa8ada62994a5e39a2c66",
+  "Leads": "6aad111de43d174ab374fb5f",
+  "Stages": "6aacb0f0805aef7032869597",
+  "Lost Reasons": "6aacb149e43d174ab374e721",
+  "Recurring Plans": "6aacfa43e43d174ab374f862",
+  "Sales Teams": "6aad0f727d58b0f4493141c4",
+  "Campaigns": "6aad0f8f7d58b0f4493141ce",
+  "Mediums": "6aad0f92e54d2a34fa4e5808",
+  "Sources": "6aad0f95bd43f55762c75833",
+  "CRM Tags": "6aad0f99e43d174ab374fb05"
  },
  "workflows": {
   "Archive": "6aa8a565e589b8933dd4cc6d",
@@ -113,7 +123,18 @@
   "Inventory Sub - Purchase line to Stock Move": "6b1fcb3c7550ca82e61c1d24",
   "Inventory - Received quantity to Purchase": "6b1fcb477550ca82e61c367e",
   "Inventory - A cancelled purchase order cancels its open receipts": "6b1fcb4a7550ca82e61c36a6",
-  "Inventory Sub - Cancel one purchase receipt": "6b1fcb5e7550ca82e61c3789"
+  "Inventory Sub - Cancel one purchase receipt": "6b1fcb5e7550ca82e61c3789",
+  "Leads: New Quotation (button)": "6b1ff65237de72479dfe634b",
+  "Leads: A won stage wins the opportunity; leaving it reopens it": "6b1ff6937550ca82e61dc1c1",
+  "Leads: A restored opportunity drops its lost reason": "6b1ff6f2406cffbe8aa4ee91",
+  "Leads: Won (button)": "6aad1469e606b26d26c89493",
+  "Leads: Lost (button)": "6aad1474e606b26d26c894f7",
+  "Leads: Restore (button)": "6ab1f901a2c872a5c137c663",
+  "Leads: New (stage button)": "6ab3443d789584ded34a0d34",
+  "Leads: Qualified (stage button)": "6ab34759789584ded34a29af",
+  "Leads: Proposition (stage button)": "6ab3475a789584ded34a29c3",
+  "Leads: Won (stage button)": "6ab3475b789584ded34a29cf",
+  "Leads: Lead Rotting Alert": "6ab33d95886e6e7c8b4d894e"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -150,7 +171,16 @@
   "Purchase Orders: Confirm Order": "6b1fa991050e3b2a11d0b90c",
   "Purchase Orders: Create Bill": "6b1fa9917b41a95eb722a70c",
   "Purchase Orders: Cancel": "6b1fa991050e3b2a11d0b90e",
-  "Purchase Orders: Set to Draft": "6b1fa9917b41a95eb722a70e"
+  "Purchase Orders: Set to Draft": "6b1fa9917b41a95eb722a70e",
+  "Leads: New Quotation": "6b1ff6527b41a95eb722b976",
+  "Leads: Won": "6aad1469e43d174ab374fba1",
+  "Leads: Lost": "6aad1474bd43f55762c758ba",
+  "Leads: Restore": "6ab1f901805aef703286e9f3",
+  "Leads: Quotation": "6ab0cbf4bd43f55762c78575",
+  "Leads: New (stage)": "6ab3443de54d2a34faaaa4e7",
+  "Leads: Qualified (stage)": "6ab347597d58b0f4498fd6d4",
+  "Leads: Proposition (stage)": "6ab3475a7d58b0f4498fd6d6",
+  "Leads: Won (stage)": "6ab3475bbd43f55762240a11"
  },
  "views": {
   "Units & Packagings: Units & Packagings": "6aa8d14d4a73a3142152d3fa",
@@ -192,7 +222,12 @@
   "Purchase Orders: Requests for Quotation": "6b1fb87d6833155b66a62c06",
   "Purchase Orders: Purchase Orders": "6b1fb87ee65be97d248375c5",
   "Purchase Order Lines: All": "6b1fa8ada62994a5e39a2c6a",
-  "Payment Terms: Does not add up to 100%": "6b1fca30a62994a5e39a3471"
+  "Payment Terms: Does not add up to 100%": "6b1fca30a62994a5e39a3471",
+  "Leads: Pipeline": "6b1ff713e65be97d24838206",
+  "Leads: My Pipeline": "6aad1284bd43f55762c7588b",
+  "Leads: Forecast": "6ab61cc1805aef7032863dcc",
+  "Leads: All Opportunities": "6aad1284e54d2a34fa4e5862",
+  "Leads: Lost": "6aad1284805aef703286ac64"
  },
  "controls": {
   "Journals: Journal Name": "6aa8f6c81204328eb1af1676",
@@ -518,7 +553,25 @@
   "Payment Terms: Does not add up to 100%": "6b1fc9d7050e3b2a11d0c47d",
   "Purchase Order Lines: Tax rate (all taxes)": "6b1fd6fb7b41a95eb722afa8",
   "Purchase Order Lines: Non-percentage taxes": "6b1fd6fb7b41a95eb722afa9",
-  "Purchase Order Lines: Order Status": "6b1fda2ca62994a5e39a35a6"
+  "Purchase Order Lines: Order Status": "6b1fda2ca62994a5e39a35a6",
+  "Orders: Opportunity": "6b1ff60ce65be97d24838107",
+  "Leads: Orders": "6b1ff60ce65be97d24838108",
+  "Leads: Orders (one-way, hidden, before 14 Dec 2026)": "6ab0cb5de43d174ab375368d",
+  "Leads: Opportunity": "6aad111d7d58b0f449314221",
+  "Leads: Stage": "6aad117ce54d2a34fa4e5841",
+  "Leads: Stage Name": "6ab34d17e54d2a34faaaa6bd",
+  "Leads: Status": "6aad111d7d58b0f44931422b",
+  "Leads: Active": "6aad111d7d58b0f44931422d",
+  "Leads: Closed On": "6aad111d7d58b0f44931422c",
+  "Leads: Probability": "6ab96d2f805aef703286531b",
+  "Leads: Lost Reason": "6ab1f6f3e43d174ab37546ac",
+  "Leads: Contact": "6aad117a805aef703286ac4d",
+  "Leads: Salesperson": "6aad111d7d58b0f449314226",
+  "Leads: Sales Team": "6aad117cbd43f55762c75870",
+  "Leads: Tags": "6aad117b805aef703286ac51",
+  "Leads: Expected Revenue": "6aad111d7d58b0f449314222",
+  "Stages: Is Won Stage?": "6aacb148e54d2a34fa4e403d",
+  "Stages: Sequence": "6aacb148e54d2a34fa4e403b"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -1367,7 +1420,18 @@
   "Purchase Orders: TEST P00005": "011ca266-6bc4-4455-a60d-460f8e4436f7",
   "Purchase Order Lines: TEST P00005 service line": "c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858",
   "Purchase Orders: TEST P00006": "1c395976-69ee-4603-9213-c7874338f524",
-  "Contacts: TEST Purchase vendor with a fiscal position": "c8ab9ba0-1a66-4054-a39a-44706f87dacf"
+  "Contacts: TEST Purchase vendor with a fiscal position": "c8ab9ba0-1a66-4054-a39a-44706f87dacf",
+  "Contacts: TEST CRM 25 customer": "2eb0cc20-a215-4d95-82d9-16c35e923865",
+  "Leads: TEST CRM 25 - lead A": "c23d82b3-a6fc-4e77-b49a-086beadb70b9",
+  "Leads: TEST CRM 25 - lead B": "9ab4804f-c603-47fd-ab23-bf648ad51e36",
+  "Leads: TEST CRM 25 - lead C": "4ecd1936-2a9d-4fd7-815f-62e3cb19923e",
+  "Leads: TEST CRM 25 - lead D": "c2f22da5-af10-4c8b-881e-bb34d322782c",
+  "Orders: TEST S00154 (lead A)": "d8740fe4-4ff8-4216-a544-a5c04b40f729",
+  "Orders: TEST S00155 (lead A)": "9a7394cf-cba3-4875-8adc-a20df4052c71",
+  "Stages: New": "2521b9f9-5eea-4676-8dea-4338204840bb",
+  "Stages: Qualified": "24e7ed50-3c56-4bc6-bc9b-925165136aea",
+  "Stages: Proposition": "37a56c98-893f-4c29-a66e-3cf91988ed50",
+  "Stages: Won": "53fcb00b-20f6-4405-bef8-37daee8fd113"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",
@@ -1378,7 +1442,9 @@
   "Accounting Administrator": "cec938e1-d3e9-4cc2-90d6-56c7ed548275",
   "Accountant": "7d648fbc-52b4-4c37-9d65-46c2a6d14ede",
   "Invoicing": "8802a8e6-8113-4175-a8c1-78a53b66257a",
-  "Accounting Read-only": "b145704f-4a80-4603-a9c4-671461742892"
+  "Accounting Read-only": "b145704f-4a80-4603-a9c4-671461742892",
+  "Salesperson - Personal Pipeline": "b4a9fc59-9faf-49f3-a25a-3b2e690825bb",
+  "Sales Manager": "9636bd81-0034-4b6e-8553-5bc210fe1756"
  },
  "numbers": {
   "Orders: S00010": "S00006",
