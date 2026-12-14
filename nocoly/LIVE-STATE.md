@@ -17,6 +17,10 @@ Teh Li Wei changed 8 Inventory workflows between 18:13 and 19:29 (Validate, Crea
 Stock Move Lines, and Apply and the count and clear actions on Stock). *Stock Balances* is now named **Stock**. The
 four accounting roles are still empty.
 
+**After that read**, Purchase decisions 10–12 were carried out (six form rules, empty amounts read as zero, the
+tax rate counting percentage taxes only — `worksheets/24-purchase.md` §3.1). They changed fields and rules, not
+workflows: a fresh workflow read matched the 19:30 one byte for byte.
+
 ## The app
 
 | | |
