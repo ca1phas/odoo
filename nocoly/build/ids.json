@@ -11,7 +11,8 @@
   "Analytic Accounting": "6b20092baf1ecb19308246c9",
   "Manufacturing": "6b200b58c315743199b3efce",
   "Repair": "6b2017357d1d8660ac2b871b",
-  "Maintenance": "6b201b3e7d1d8660ac2b8895"
+  "Maintenance": "6b201b3e7d1d8660ac2b8895",
+  "Project": "6b201c8f1d1b1d1d415e34a9"
  },
  "worksheets": {
   "Contacts": "6aa8a3b34a22ad87b728c4fe",
@@ -56,7 +57,11 @@
   "Maintenance Teams": "6b201b41050e3b2a11d0d681",
   "Equipment Categories": "6b201b457b41a95eb722c1d2",
   "Equipment": "6b201b567b41a95eb722c1dc",
-  "Maintenance Requests": "6b201b646833155b66a63e15"
+  "Maintenance Requests": "6b201b646833155b66a63e15",
+  "Projects": "6b201ca6a62994a5e39a4650",
+  "Tasks": "6b201cbb7b41a95eb722c2a8",
+  "Task Stages": "6b201caee65be97d2483891a",
+  "Project Tags": "6b201c947b41a95eb722c287"
  },
  "workflows": {
   "Archive": "6aa8a565e589b8933dd4cc6d",
@@ -195,7 +200,9 @@
   "Repair Orders: Cancel Repair (button)": "6b2018a79f49f7a967fe0d94",
   "Repair Orders: Set to Draft (button)": "6b2018a7406cffbe8aa6bb45",
   "Maintenance Requests: a request made without the form gets the form's defaults": "6b201b7f406cffbe8aa6f75c",
-  "Maintenance Requests: a done stage sets the close date; leaving it clears it": "6b201b82406cffbe8aa6f771"
+  "Maintenance Requests: a done stage sets the close date; leaving it clears it": "6b201b82406cffbe8aa6f771",
+  "Projects: a project that tracks timesheets gets its analytic account": "6b201cdfa7d279fdd1be704f",
+  "Tasks: a task made without the form gets the form's defaults": "6b201ce0a7d279fdd1be7078"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -336,7 +343,12 @@
   "Maintenance Requests: Maintenance Requests": "6b201ba9e65be97d24838802",
   "Maintenance Requests: All Requests": "6b201ba9a62994a5e39a454b",
   "Maintenance Requests: Calendar": "6b201ba97b41a95eb722c221",
-  "Equipment: Equipment": "6b201bac6833155b66a63e5c"
+  "Equipment: Equipment": "6b201bac6833155b66a63e5c",
+  "Tasks: Tasks": "6b201d087b41a95eb722c2b2",
+  "Tasks: My Tasks": "6b201d08a62994a5e39a4660",
+  "Tasks: All Tasks": "6b201d086833155b66a63f27",
+  "Projects: Projects": "6b201d0ca62994a5e39a4662",
+  "Projects: Archived": "6b201d0c7b41a95eb722c2b4"
  },
  "controls": {
   "Journals: Journal Name": "6aa8f6c81204328eb1af1676",
@@ -831,7 +843,37 @@
   "Maintenance Requests: Scheduled Date": "6b201b64a62994a5e39a4518",
   "Maintenance Requests: Duration": "6b201b64a62994a5e39a4519",
   "Maintenance Requests: Close Date": "6b201b64a62994a5e39a451a",
-  "Maintenance Requests: Description": "6b201b64a62994a5e39a451b"
+  "Maintenance Requests: Description": "6b201b64a62994a5e39a451b",
+  "Projects: Name": "6b201ca7050e3b2a11d0d7aa",
+  "Projects: Customer": "6b201ca7050e3b2a11d0d7ab",
+  "Projects: Project Manager": "6b201ca7050e3b2a11d0d7ad",
+  "Projects: Tags": "6b201ca7050e3b2a11d0d7ae",
+  "Projects: Start Date": "6b201ca7050e3b2a11d0d7b0",
+  "Projects: Expiration Date": "6b201ca7050e3b2a11d0d7b1",
+  "Projects: Timesheets": "6b201ca7050e3b2a11d0d7b2",
+  "Projects: Analytic Account": "6b201ca7050e3b2a11d0d7b3",
+  "Projects: Active": "6b201ca7050e3b2a11d0d7b5",
+  "Projects: Description": "6b201ca7050e3b2a11d0d7b6",
+  "Projects: Tasks Stages": "6b201cae7b41a95eb722c296",
+  "Projects: Tasks": "6b201cbbe65be97d24838927",
+  "Tasks: Title": "6b201cbbe65be97d24838925",
+  "Tasks: Project": "6b201cbbe65be97d24838926",
+  "Tasks: Stage": "6b201cbbe65be97d24838928",
+  "Tasks: State": "6b201cbbe65be97d2483892a",
+  "Tasks: Assignees": "6b201cbbe65be97d2483892b",
+  "Tasks: Priority": "6b201cbbe65be97d2483892c",
+  "Tasks: Tags": "6b201cbbe65be97d2483892d",
+  "Tasks: Deadline": "6b201cbbe65be97d2483892f",
+  "Tasks: Customer": "6b201cbbe65be97d24838930",
+  "Tasks: Parent Task": "6b201cbbe65be97d24838932",
+  "Tasks: Sub-tasks": "6b201cbbe65be97d24838933",
+  "Tasks: Sequence": "6b201cbbe65be97d24838934",
+  "Tasks: Description": "6b201cbbe65be97d24838935",
+  "Task Stages: Name": "6b201cae7b41a95eb722c292",
+  "Task Stages: Sequence": "6b201cae7b41a95eb722c293",
+  "Task Stages: Folded": "6b201cae7b41a95eb722c294",
+  "Task Stages: Projects": "6b201cae7b41a95eb722c295",
+  "Project Tags: Name": "6b201c94e65be97d2483890f"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -1775,7 +1817,16 @@
   "Equipment Categories: TEST Maintenance 29 - machines": "20c57aaf-18cb-49c5-964d-e4b2575b8d14",
   "Equipment: TEST Maintenance 29 - drill press": "4a648f9d-0272-41a8-b098-d03c7c43cd27",
   "Maintenance Requests: TEST Maintenance 29 - the drill wobbles": "e2c764af-b34a-45af-a9d3-3267e0c24e8e",
-  "Maintenance Requests: TEST Maintenance 29 - no equipment": "858486f7-fb81-47f5-a714-b33a51942154"
+  "Maintenance Requests: TEST Maintenance 29 - no equipment": "858486f7-fb81-47f5-a714-b33a51942154",
+  "Projects: TEST Project 30 - office move": "07eee8d5-f3f5-4fab-ba04-3154b68bc15e",
+  "Projects: TEST Project 30 - no timesheets": "0d87261b-8a23-4b88-aecb-15d1e9248ca0",
+  "Task Stages: TEST Project 30 - To Do": "15b89f98-51f9-49e6-b1a2-2c02d1f9df17",
+  "Task Stages: TEST Project 30 - Doing": "9ceaf457-fac0-4f4e-a094-cc9f8d4657a1",
+  "Tasks: TEST Project 30 - pack the boxes": "058a5cf9-2a5e-42ba-b0e7-3d573916f1c2",
+  "Tasks: TEST Project 30 - a task in a project with no stages": "d59d77d6-d3c9-427d-a351-017826867416",
+  "Tasks: TEST Project 30 - no project": "10e3cb2e-889c-4a11-b284-678c31ff131e",
+  "Analytic Accounts: TEST Project 30 - office move": "ebf06046-fc3a-42be-a8a9-a18d5e8b980a",
+  "Analytic Accounts: TEST Project 30 - no timesheets": "3d04d117-f979-4e3d-a6b1-2bfa8f5427fd"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",

@@ -41,7 +41,7 @@ sales teams, Archive / Unarchive) — `worksheets/25-crm.md` §8.
 
 **From 23:15 app time, Phases 5–6** were built through the MCP and hap-cli, one module at a time, each in its own new
 section at the foot of the menu: **Analytic Accounting** first (`worksheets/26-analytic.md`, *Analytic Accounting in
-detail* below), then **Manufacturing** (*Manufacturing in detail*), **Repair** (*Repair in detail*), **Maintenance** (*Maintenance in detail*), then Maintenance, Project and Timesheet as each section below says. Every
+detail* below), then **Manufacturing** (*Manufacturing in detail*), **Repair** (*Repair in detail*), **Maintenance** (*Maintenance in detail*), **Project** (*Project in detail*), then Maintenance, Project and Timesheet as each section below says. Every
 change to an existing worksheet was an append, proved control by control.
 
 ## The app
@@ -51,7 +51,7 @@ change to an existing worksheet was an append, proved control by control.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **107 worksheets · 486 workflows (459 published, 27 closed) · 11 custom pages · 14 roles** after Maintenance (00:42 app time, 15 Dec 2026); after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **111 worksheets · 488 workflows (461 published, 27 closed) · 11 custom pages · 14 roles** after Project (00:48 app time, 15 Dec 2026); after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -81,6 +81,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Manufacturing** (added 14–15 Dec) | 5 | 11 (+1 sub-process) | 0 | 15 (all TEST) |
 | **Repair** (added 15 Dec) | 3 | 12 (+1 sub-process) | 0 | 7 (all TEST) |
 | **Maintenance** (added 15 Dec) | 4 | 2 | 0 | 5 (all TEST) |
+| **Project** (added 15 Dec) | 4 | 2 | 0 | 7 (all TEST) |
 | (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
 
 ### What each section amounts to
@@ -503,6 +504,20 @@ Section **Maintenance** `6b201b3e7d1d8660ac2b8895`. From Odoo's 19.0 source only
 
 No existing worksheet changed. Odoo's shipped team *Internal Maintenance* is not seeded — the owner's.
 
+## Project in detail
+
+Built 15 Dec 2026, 00:43–00:47 app time, tested through the API (`worksheets/30-project.md`: 8 tests, all pass). Section
+**Project** `6b201c8f1d1b1d1d415e34a9`. From Odoo's 19.0 source only.
+
+| Worksheet | Id | Records | What it holds |
+|---|---|---:|---|
+| **Projects** | `6b201ca6a62994a5e39a4650` | 2 TEST | Name · Customer · Project Manager · Tags · Start / Expiration Date · Timesheets · Analytic Account · Active · Description · Tasks Stages · Tasks. A project with Timesheets ticked gets its own analytic account (a workflow) |
+| **Tasks** | `6b201cbb7b41a95eb722c2a8` | 3 TEST | Title · Project · Stage · State · Assignees · Priority · Tags · Deadline · Customer · Parent Task · Sub-tasks · Description. Views: a board by Stage, *My Tasks*, *All Tasks*. A task made without the form gets its project's first stage and customer |
+| Task Stages | `6b201caee65be97d2483891a` | 2 TEST | Name · Sequence · Folded · Projects |
+| Project Tags | `6b201c947b41a95eb722c287` | 0 | Name |
+
+No existing worksheet changed.
+
 ## Worksheets
 ### Dashboards
 
@@ -680,6 +695,15 @@ No existing worksheet changed. Odoo's shipped team *Internal Maintenance* is not
 | Equipment | 1 (TEST) | 15 | 0 |  |
 | Equipment Categories | 1 (TEST) | 4 | 0 |  |
 | Maintenance Teams | 1 (TEST) | 2 | 0 |  |
+
+### Project (added 15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Projects | 2 (TEST) | 12 | 1 |  |
+| Tasks | 3 (TEST) | 13 | 1 |  |
+| Task Stages | 2 (TEST) | 4 | 0 |  |
+| Project Tags | 0 | 1 | 0 |  |
 
 
 ## Closed workflows

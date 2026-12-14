@@ -28,8 +28,8 @@ the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one l
 | 2 | Manufacturing | **Done 00:20 (15 Dec)** — built, 19 tests (15 pass, 4 failed and fixed), docs written | `worksheets/27-manufacturing.md` |
 | 3 | Repair | **Done 00:35 (15 Dec)** — built, 12 tests pass, docs written | `worksheets/28-repair.md` |
 | 4 | Maintenance | **Done 00:42 (15 Dec)** — built, 10 tests pass, docs written | `worksheets/29-maintenance.md` |
-| 5 | Project | next | plan: Projects (→ Analytic Account, made by a workflow), Tasks, Task Stages (per project, TEST stages only), Project Tags |
-| 6 | Timesheet | — | |
+| 5 | Project | **Done 00:48 (15 Dec)** — built, 8 tests pass, docs written | `worksheets/30-project.md` |
+| 6 | Timesheet | next | plan: append to my Analytic Lines: Project, Task (two-way → Tasks › Timesheets), Employee (member); Tasks/Projects: Allocated Time, Time Spent roll-ups; workflow: a timesheet takes its task's project and the project's analytic account; views Timesheets / My Timesheets |
 
 ## How stock is moved (for Manufacturing and Repair) — found this run
 
