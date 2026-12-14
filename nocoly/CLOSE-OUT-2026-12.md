@@ -65,7 +65,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | Views *Requests for Quotation* · *Purchase Orders* | `6b1fb87d6833155b66a62c06` · `6b1fb87ee65be97d248375c5` | tests 22–23 pass |
 | Rules (decision 10) | Purchase Orders `6b1fd573a62994a5e39a352e` · `6b1fd575050e3b2a11d0c53f` · `6b1fd577a62994a5e39a3530` · `6b1fd578050e3b2a11d0c541`; Purchase Order Lines `6b1fd5816833155b66a62ed7` · `6b1fd5836833155b66a62ed9` | read back; the line rules pass hap-cli's form check; the order rules need the browser |
 | `nullzero` and Tax rate (decisions 11–12) | four formulas; Tax rate's filter; helpers `6b1fd6fb7b41a95eb722afa8` · `6b1fd6fb7b41a95eb722afa9`; Total on the live rate | version-pinned saves, signature diff clean; tests 39–41 pass |
-| Tests | **33 pass · 2 fail (both fixed) · 6 not run** | `worksheets/24-purchase.md` §8 |
+| Tests | **33 pass · 3 fail (all fixed) · 6 not run** | `worksheets/24-purchase.md` §8 |
 | Docs | `worksheets/24-purchase.md` (new) · `LIVE-STATE.md` · `15-ui-conformance.md` · `REVIEWING.md` · `DECISIONS.md` · `CLAUDE.md` · `CONTEXT.md` marked superseded | commit `f632dc352`, both branches, fast-forward |
 
 ## Decisions for me

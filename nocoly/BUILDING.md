@@ -549,6 +549,9 @@ What decides is **whether the value being compared is in the write**.
   **None of that is readable from the CLI** — the stored rule looks the same whether the browser greys the table,
   hides the row controls or ignores it — so a rule acting on a control type this app has not used before has to
   be proved in the UI before it is written down as working.
+- **A date-time control made by the MCP's `create_worksheet` stores `showformat "yyyy-MM-dd HH:mm"`**, and the
+  browser shows the weekday where the day should be (*2026-12-Mo 17:39*, Purchase Orders, 14 Dec 2026). The app's
+  own dates store `"0"`; a version-pinned save of that key fixes it.
 - **A rule on a parent can name a relation table's columns** — `childControlIds` on the relation's entry in
   `ruleItems[].controls` — and the server stores and returns them (Purchase Orders' four rules on Order Lines, a
   type-29 relation shown as an editable table, 14 Dec 2026). **Not yet seen in the browser.** hap-cli runs a

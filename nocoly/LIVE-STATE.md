@@ -277,7 +277,7 @@ was added or changed.
 Built on 14 Dec 2026 through the Nocoly MCP and hap-cli and tested through the API; the owner pressed Validate on a
 receipt and the four buttons in the browser. Section
 **Purchase** `6b1fa86eaf1ecb19308211b1`, at the foot of the menu. Odoo's 19.0 source is the reference (no tenant
-ever had Purchase). Full requirements, ids and the 41 tests: `worksheets/24-purchase.md`. `*` marks a required field.
+ever had Purchase). Full requirements, ids and the 42 tests: `worksheets/24-purchase.md`. `*` marks a required field.
 
 | | Purchase Orders `6b1fa8816833155b66a6260a` | Purchase Order Lines `6b1fa8ada62994a5e39a2c66` (hidden from the menu) |
 |---|---|---|
