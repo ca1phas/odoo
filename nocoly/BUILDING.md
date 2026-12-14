@@ -558,7 +558,9 @@ What decides is **whether the value being compared is in the write**.
   opened as its own record ignored them (owner's screenshot) — give the child the rule too, on a lookup of the
   parent's status. Such a lookup fills when a child is created and follows the parent's changes. hap-cli runs a
   worksheet's **own** rules before a record write and refuses what the form would (`hap guide record 7.2`), so a
-  line-level rule can be tested from the terminal — the refused write sends nothing. **HAP starts no workflow when
+  line-level rule can be tested from the terminal — the refused write sends nothing. **A lookup over a multi-record relation fills in an open record
+  form but not in a line edited inside a table (a mounted subtable)** — Purchase lines showed the first tax at once,
+  Sales lines only after the save (14 Dec 2026). **HAP starts no workflow when
   a lookup's value changes** (a stored lookup follows its source, and a workflow watching it never ran — Purchase,
   14 Dec 2026). **Workflow notices land in the
   Workflow inbox (lightning icon), not under the bell.** But `record update` re-applies

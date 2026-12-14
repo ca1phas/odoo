@@ -74,7 +74,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | Views *Requests for Quotation* · *Purchase Orders* | `6b1fb87d6833155b66a62c06` · `6b1fb87ee65be97d248375c5` | tests 22–23 pass |
 | Rules (decision 10) | Purchase Orders `6b1fd573a62994a5e39a352e` · `6b1fd575050e3b2a11d0c53f` · `6b1fd577a62994a5e39a3530` · `6b1fd578050e3b2a11d0c541`; Purchase Order Lines `6b1fd5816833155b66a62ed7` · `6b1fd5836833155b66a62ed9` · `6b1fda32e65be97d24837980` · `6b1fda34e65be97d24837982` · `6b1fda36e65be97d24837984` · `6b1fda377b41a95eb722affc`; lookup *Order Status* `6b1fda2ca62994a5e39a35a6` | read back; the six line rules pass hap-cli's form check on TEST P00005; the order rules seen in part in the browser |
 | `nullzero` and Tax rate (decisions 11–12) | four formulas; Tax rate's filter; helpers `6b1fd6fb7b41a95eb722afa8` · `6b1fd6fb7b41a95eb722afa9`; Total on the live rate | version-pinned saves, signature diff clean; tests 39–41 pass |
-| Tests | **48 pass · 4 fail (all fixed) · 1 not run** (21, by your choice) | `worksheets/24-purchase.md` §8 |
+| Tests | **49 pass · 4 fail (all fixed) · 1 not run** (21, by your choice) | `worksheets/24-purchase.md` §8 |
 | Docs | `worksheets/24-purchase.md` (new) · `LIVE-STATE.md` · `15-ui-conformance.md` · `REVIEWING.md` · `DECISIONS.md` · `CLAUDE.md` · `CONTEXT.md` marked superseded | commit `f632dc352`, both branches, fast-forward |
 
 ## Decisions for me
@@ -198,11 +198,12 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 
 ### The tax on a new line (14 Dec 2026, late) — your choice: try it on Purchase and Sales
 
-31. **Built on Purchase Order Lines and Sales' Order Lines**: the open form now falls back to the first tax's rate when
-    the taxes came from the product rather than the picker. Every saved figure read back unchanged (201 records).
-    **Yours — two looks, nothing saved:** (1) P00006, *+ Record* in Order Lines, pick myMouse: Tax **29.00**, Total
-    **319.00** before saving; (2) quotation S00154, add a line with myMouse: its Tax Amount **37.90** (10% of 379.00)
-    before saving. If both show, Invoice Lines gets the same; if not, both are put back.
+31. **Purchase: done and seen working** (Tax 29.00 / Total 319.00 before saving). **Sales: put back** — a line inside
+    the order's table filled the tax only after the save, so the change did nothing there; its helper is renamed *ZZ
+    obsolete* and hidden. **Invoice Lines: nothing to do** — its taxes have no default, so they are always picked and
+    already show live; and its lines sit in the invoice's table, where this fallback does not act.
+32. **Delete the hidden helper on Sales' Order Lines** *ZZ obsolete – Tax rate (first tax)* `6b200122050e3b2a11d0d0f5`? Options: (a) delete;
+    (b) keep, hidden. **Recommend (a)** — nothing reads it.
 
 ## TEST records to delete
 
@@ -232,6 +233,7 @@ nothing that matters.
 | Purchase Orders · Purchase Order Lines | **P00005** (*TEST Purchase 24 - order 5 (services only)*, Cancelled) and its line *TEST [MYS-ONSITE] Onsite Support Day* | `011ca266-6bc4-4455-a60d-460f8e4436f7` · `c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858` |
 | Purchase Orders | **P00006** (*TEST Purchase 24 - order 6 (fiscal position from the vendor)*, RFQ, no lines) | `1c395976-69ee-4603-9213-c7874338f524` |
 | Purchase Order Lines | three on P00006: *TEST [MYA-MOUSE] myMouse (Unit and Taxes from the product)*, *TEST API line: myMouse (workflow X)*, *TEST API line: Onsite Support Day (workflow X, To Bill on an RFQ)* | `f73577f6-bab6-4749-9b83-1c1dd70b1034` · `f88beed7-84ac-4f4b-a6b0-bdfbd96af722` · `f17f690e-9e80-4940-bc83-c1cf2f4fe10c` |
+| Order Lines (Sales) | the owner's test line on quotation S00154: myMouse, 379.00 + 37.90 | `67de3cd8-34fa-4c50-b52a-80da385f932f` |
 | Contacts | *TEST Purchase vendor with a fiscal position* (Foreign Trade) — delete after P00006 | `c8ab9ba0-1a66-4054-a39a-44706f87dacf` |
 | Purchase Order Lines (deleted) | *TEST line to delete (workflow D)* on P00001 — deleted for 24 test 25, in the recycle bin | `a1d0be86-df12-4cd1-8891-fba8dd6c908d` |
 | Purchase Orders | **P00003** (*TEST Purchase 24 - order 3*) · **P00004** (*… order 4*) | `f5534bed-95ec-42c7-8a12-c107beb13e81` · `c30b837d-e19d-4201-b841-b7c55a92c4ea` |

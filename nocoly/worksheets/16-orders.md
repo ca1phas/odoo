@@ -1107,22 +1107,19 @@ and every line's Subtotal, Tax rate, Tax Amount and Total, read through both pat
 `6ab354ac…807`); nothing was deleted. **TEST records**: order `TEST live tax order` (S00038) with six `TEST live
 tax –` lines (ids in `ids.json` under `Order Lines: TEST live tax …`).
 
-### 13.1 · A tax filled in by a default — 14 Dec 2026 (owner's choice, Purchase and Sales)
+### 13.1 · A tax filled in by a default — tried 14 Dec 2026, put back
 
-**The gap (owner, in the browser, on a purchase line).** The live sum U counts only taxes **picked** in the form —
-the picker's rows carry their Amount. A tax filled in by a **default** (the product's taxes, §14's template copy)
-never passes the picker, so the open form showed Tax 0.00 until the save.
+**The gap.** The live sum U counts only taxes **picked** in the form (the picker's rows carry their Amount). A tax
+filled in by a **default** — the product's Sales Taxes, §14's template copy — shows Tax Amount 0.00 until the save.
 
-**What was built.** A hidden lookup **Tax rate (first tax)** `tax_rate_first` (`6b200122050e3b2a11d0d0f5`) of the taxes' Amount — the
-form shows the first tax's value however it got there (§13's measurement) — and the rate in Subtotal, Tax Amount and
-Total became `R + (U + L × (1 − min(1, |U| × 10000))) × (1 − min(1, |R| × 10000)) × (1 − min(1, N))`: L stands in for U while nothing was picked by hand. One append (66 controls unchanged)
-and one version-pinned save of the three formulas (67 compared, no other change). **Saved figures cannot move**: a
-lookup over a multi-record relation stores nothing, so L reads 0 on the server — all 136 lines and 49 orders read
-back identical. **Limits:** while the line is open only the **first** defaulted tax counts; a non-percentage first
-tax would show its Amount as a rate until the save (none is active). The same was built on Purchase Order Lines
-(`24-purchase.md` test 54). `common.LIVE_RATE_TEMPLATE` and `orderlines.py`'s formula templates are now **behind**
-the app: run as they are, they would put the old rate back (they refuse the app today, CLAUDE.md).
-**Not yet seen in the browser** — the owner's look decides whether it stays and whether Invoice Lines gets it.
+**Tried** (owner's choice, with Purchase): a hidden lookup *Tax rate (first tax)* `6b200122050e3b2a11d0d0f5` of the taxes' Amount standing
+in for U while nothing was picked. On Purchase Order Lines, whose lines open as their own form, it works in the
+browser. **Here it did not:** the owner's look at quotation S00154 showed the tax only after the save — a line edited
+inside the order's table does not fill the lookup until then. **Put back the same evening** by one version-pinned
+save: Subtotal, Tax Amount and Total read their old rate again, and the lookup is renamed *ZZ obsolete – Tax rate
+(first tax)* (hidden; deleting it is the owner's call). 67 controls compared, only those four changed. All 136 lines
+read back as before the change, and all 49 orders' totals equal the sum of their lines. The owner's test line on
+S00154 (myMouse, 379.00 + 37.90 = 416.90, `67de3cd8-34fa-4c50-b52a-80da385f932f`) is a TEST record. The build scripts match the app again.
 
 ## 14 · Start a quotation from a template — built 23 Sep 2026 (`templates.py`)
 
