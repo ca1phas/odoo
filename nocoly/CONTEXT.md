@@ -29,7 +29,7 @@ the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one l
 | 3 | Repair | **Done 00:35 (15 Dec)** — built, 12 tests pass, docs written | `worksheets/28-repair.md` |
 | 4 | Maintenance | **Done 00:42 (15 Dec)** — built, 10 tests pass, docs written | `worksheets/29-maintenance.md` |
 | 5 | Project | **Done 00:48 (15 Dec)** — built, 8 tests pass, docs written | `worksheets/30-project.md` |
-| 6 | Timesheet | next | plan: append to my Analytic Lines: Project, Task (two-way → Tasks › Timesheets), Employee (member); Tasks/Projects: Allocated Time, Time Spent roll-ups; workflow: a timesheet takes its task's project and the project's analytic account; views Timesheets / My Timesheets |
+| 6 | Timesheet | **Done 00:57 (15 Dec)** — built, 9 tests (7 pass, 2 fixed), docs written; was: | plan: append to my Analytic Lines: Project, Task (two-way → Tasks › Timesheets), Employee (member); Tasks/Projects: Allocated Time, Time Spent roll-ups; workflow: a timesheet takes its task's project and the project's analytic account; views Timesheets / My Timesheets |
 
 ## How stock is moved (for Manufacturing and Repair) — found this run
 
@@ -42,6 +42,21 @@ the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one l
   Availability** on a TEST transfer. Teh Li Wei's POS sub-process *A till delivery or return is validated at once*
   `6b10e8bf37de72479dccc18e` **calls the Transfer Validate button workflow `6ac5a9a7a7d67805999c1b2e` as a
   sub-process** (`specialNode.subProcessId`) — the way to validate from a workflow without editing his.
+
+## NEXT — the Finish phase (not started at 00:57, 15 Dec)
+
+1. `CLOSE-OUT-PHASES-5-6-2026-12.md`: Done (per module, ids from 26–31), Decisions for me (numbered, options +
+   recommendation: roles for the six modules — every new worksheet is at HAP's default for every role; placement of the
+   six sections (all at the foot) and of appended controls (Stock Moves' two at rows 10001–10002); a Manufacturing and a
+   Repair operation type; Maintenance stages and *Internal Maintenance*; Odoo's shipped analytic accounts; a Timesheets
+   menu; the browser checks of 26–31; deleting the TEST records; the ZZ obsolete timesheet workflow), TEST records to delete
+   (all in ids.json under `records` with TEST names; plus transfers/moves/lines Inventory made).
+2. README *Where the build stands*, CLAUDE.md index rows (26–31, `callsub`-style sub-process calls), DECISIONS already done.
+3. Pages: English `artifacts/ground-up-build.html` (slug 1ea5448f-…), Chinese `sources/gbody1-zh.html` + `wall-zh.js` rebuilt
+   per README (slug a09bb196-…), Expansion Map (a29cdebd-…). LIVE set gets anaacc, analine, mrp, maint, repair, project,
+   timesheet; status box updated. **Another chat changed the plan pages on 14 Dec ("build Inventory before Point of Sale")
+   — re-read before editing.** get_artifact for base versions.
+4. Commit, fetch + merge both branches, push both. Final table per module.
 
 ## Patterns proved in Manufacturing (27 › Found while building) — reuse them
 

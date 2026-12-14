@@ -51,7 +51,7 @@ change to an existing worksheet was an append, proved control by control.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **111 worksheets · 488 workflows (461 published, 27 closed) · 11 custom pages · 14 roles** after Project (00:48 app time, 15 Dec 2026); after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -82,6 +82,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Repair** (added 15 Dec) | 3 | 12 (+1 sub-process) | 0 | 7 (all TEST) |
 | **Maintenance** (added 15 Dec) | 4 | 2 | 0 | 5 (all TEST) |
 | **Project** (added 15 Dec) | 4 | 2 | 0 | 7 (all TEST) |
+| **Timesheet** (added 15 Dec, on Analytic Lines, Tasks, Projects) | 0 | 1 (+1 switched off) | 1 | 5 timesheet lines (TEST) |
 | (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
 
 ### What each section amounts to
@@ -517,6 +518,16 @@ Built 15 Dec 2026, 00:43–00:47 app time, tested through the API (`worksheets/3
 | Project Tags | `6b201c947b41a95eb722c287` | 0 | Name |
 
 No existing worksheet changed.
+
+## Timesheet in detail
+
+Built 15 Dec 2026, 00:48–00:56 app time, tested through the API (`worksheets/31-timesheet.md`: 9 tests, 7 pass, 2 failed and
+fixed). **No worksheet or section of its own**: a timesheet is an Analytic Line with a Project (Odoo's model too).
+Analytic Lines gained **Task**, **Project** and **Employee** (a member — there are no employees until Phase 7); Tasks and
+Projects gained **Timesheets**, **Allocated Time**, **Time Spent** and **Time Remaining**. Views *Timesheets* and *My
+Timesheets* on Analytic Lines. Workflow *a timesheet takes its task's project and the project's analytic account*
+`6b201ea07550ca82e62038a3`; its first version `6b201de4a7d279fdd1be7ac4` is **switched off and renamed ZZ obsolete** (a trigger
+condition stored wrong), not deleted. Timesheet amounts are 0: no hourly cost without employees.
 
 ## Worksheets
 ### Dashboards

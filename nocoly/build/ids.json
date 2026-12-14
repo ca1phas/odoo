@@ -202,7 +202,9 @@
   "Maintenance Requests: a request made without the form gets the form's defaults": "6b201b7f406cffbe8aa6f75c",
   "Maintenance Requests: a done stage sets the close date; leaving it clears it": "6b201b82406cffbe8aa6f771",
   "Projects: a project that tracks timesheets gets its analytic account": "6b201cdfa7d279fdd1be704f",
-  "Tasks: a task made without the form gets the form's defaults": "6b201ce0a7d279fdd1be7078"
+  "Tasks: a task made without the form gets the form's defaults": "6b201ce0a7d279fdd1be7078",
+  "Analytic Lines: a timesheet takes its task's project and the project's analytic account": "6b201ea07550ca82e62038a3",
+  "ZZ obsolete – Analytic Lines: a timesheet takes its task's project (trigger condition stored wrong; replaced)": "6b201de4a7d279fdd1be7ac4"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -348,7 +350,9 @@
   "Tasks: My Tasks": "6b201d08a62994a5e39a4660",
   "Tasks: All Tasks": "6b201d086833155b66a63f27",
   "Projects: Projects": "6b201d0ca62994a5e39a4662",
-  "Projects: Archived": "6b201d0c7b41a95eb722c2b4"
+  "Projects: Archived": "6b201d0c7b41a95eb722c2b4",
+  "Analytic Lines: Timesheets": "6b201e10050e3b2a11d0d89e",
+  "Analytic Lines: My Timesheets": "6b201e11a62994a5e39a47eb"
  },
  "controls": {
   "Journals: Journal Name": "6aa8f6c81204328eb1af1676",
@@ -873,7 +877,18 @@
   "Task Stages: Sequence": "6b201cae7b41a95eb722c293",
   "Task Stages: Folded": "6b201cae7b41a95eb722c294",
   "Task Stages: Projects": "6b201cae7b41a95eb722c295",
-  "Project Tags: Name": "6b201c94e65be97d2483890f"
+  "Project Tags: Name": "6b201c94e65be97d2483890f",
+  "Analytic Lines: Task": "6b201dbae65be97d248389af",
+  "Analytic Lines: Project": "6b201dbae65be97d248389b1",
+  "Analytic Lines: Employee": "6b201dbae65be97d248389b3",
+  "Tasks: Timesheets": "6b201dbae65be97d248389b0",
+  "Tasks: Allocated Time": "6b201dcda62994a5e39a4782",
+  "Tasks: Time Spent": "6b201dcda62994a5e39a4783",
+  "Tasks: Time Remaining": "6b201dd87b41a95eb722c385",
+  "Projects: Allocated Time": "6b201dd1050e3b2a11d0d869",
+  "Projects: Time Spent": "6b201dd1050e3b2a11d0d86a",
+  "Projects: Time Remaining": "6b201ddaa62994a5e39a478e",
+  "Projects: Timesheets (table of lines)": "6b201dbae65be97d248389b2"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -1826,7 +1841,12 @@
   "Tasks: TEST Project 30 - a task in a project with no stages": "d59d77d6-d3c9-427d-a351-017826867416",
   "Tasks: TEST Project 30 - no project": "10e3cb2e-889c-4a11-b284-678c31ff131e",
   "Analytic Accounts: TEST Project 30 - office move": "ebf06046-fc3a-42be-a8a9-a18d5e8b980a",
-  "Analytic Accounts: TEST Project 30 - no timesheets": "3d04d117-f979-4e3d-a6b1-2bfa8f5427fd"
+  "Analytic Accounts: TEST Project 30 - no timesheets": "3d04d117-f979-4e3d-a6b1-2bfa8f5427fd",
+  "Analytic Lines: TEST Timesheet 31 - packing": "e8f90709-d28a-4bda-8847-95efc32006e4",
+  "Analytic Lines: TEST Timesheet 31 - planning": "744aa55f-8a91-4968-86db-00dafd788010",
+  "Analytic Lines: TEST Timesheet 31 - loading the van": "a246a9d1-e42c-4604-b645-67182a9e25b0",
+  "Analytic Lines: TEST Timesheet 31 - budget review": "6db6213c-1cb4-4434-a7d1-70ecb111105b",
+  "Analytic Lines: TEST Timesheet 31 - unpacking": "85b1e23f-cd0f-40fa-a88d-dc795a52bb53"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",

@@ -473,3 +473,6 @@ Manufacturing, Repair, Maintenance, Project and Timesheet, one at a time (`works
 | 15 Dec 2026 | **Repair changes no existing worksheet**: a part points one-way at its stock move | keeps appends on Inventory's worksheets to what Manufacturing needed | builder |
 | 15 Dec 2026 | **Maintenance Stage is a dropdown of Odoo's four shipped stages**, not a worksheet | a stages worksheet would be empty until seeded, and seeding non-TEST data was not approved; the close date follows the two done stages | builder |
 | 15 Dec 2026 | **A project's analytic account is made by a workflow** when Timesheets is ticked and none is set (Odoo `hr_timesheet` `create` / `write`), built with Project rather than Timesheet | the account is the project's; Timesheet only books lines on it | builder |
+| 15 Dec 2026 | **Timesheet's employee is a member (HAP user)** | the brief: no Employees worksheet until Phase 7; recorded as a difference | owner |
+| 15 Dec 2026 | **Timesheets live on Analytic Lines, in the Analytic Accounting section** — no Timesheets section | a worksheet sits in one section; the owner chooses where it shows | builder |
+| 15 Dec 2026 | **A faulty workflow of this run was switched off and renamed *ZZ obsolete*, not deleted** | deleting was not approved (CLAUDE.md: a mistake is disabled or renamed and reported) | builder |
