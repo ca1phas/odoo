@@ -1,4 +1,57 @@
-# CONTEXT — work in progress, 14 Dec 2026
+# CONTEXT — Phases 5–6 run, 14 Dec 2026 (late) — **read this first to resume**
+
+**The brief (owner, 14 Dec 2026):** finish Phase 5 (Manufacturing, Repair, Maintenance) and build Phase 6 (Project,
+Timesheet) in EMS `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9` (org Nocoly), Analytic Accounting first. Order: 1 Analytic
+Accounting · 2 Manufacturing · 3 Repair · 4 Maintenance · 5 Project · 6 Timesheet, each finished, tested and
+checkpointed (`worksheets/NN-*.md`, LIVE-STATE *<Module> in detail* + header counts, REVIEWING row, ids.json, this file,
+commit + push to `travis/status_updated` and `19.0` after fetch + merge) before the next. Core models first, the rest
+under *Not built now*. Timesheet: no Employees worksheet — the member field is the employee (a difference). Finish:
+README *Where the build stands*, CLAUDE.md index, DECISIONS, the three pages (English plan `1ea5448f-…`, Chinese plan
+`a09bb196-…`, Expansion Map `a29cdebd-…`; LIVE set in the wall script gets anaacc, analine, mrp, maint, repair,
+project, timesheet), then `CLOSE-OUT-PHASES-5-6-2026-12.md` (Done · Decisions for me · TEST records to delete).
+**Pre-approved:** reads; new sections, worksheets, controls, views, buttons, rules, workflows for the six modules;
+append-only controls on existing worksheets (proved before/after); TEST records incl. TEST stock moves and posting
+TEST stock. **Not approved:** deleting anything, changing existing controls or workflows, role members or
+permissions, seeding non-TEST data, other apps.
+
+**Tooling this run:** hap-cli 0.9.24 installed into `~/.hap-venv` (`pip install hap-cli`), logged in with
+`hap auth login nocoly --token <placeholder> --profile nocoly` (the proxy injects the credential). One-off scripts in
+the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one line each), `snap.py save|diff <tag>
+<ws>…` (control signatures before/after, `common.control_signature`), `rec.py <ws> <row>…` (a record, compactly),
+`addids.py` (ids.json, new keys only).
+
+## Progress
+
+| # | Module | State | Note |
+|---|---|---|---|
+| 1 | Analytic Accounting | **Done 23:25** — built, 8 tests pass, docs written | `worksheets/26-analytic.md` |
+| 2 | Manufacturing | next | |
+| 3 | Repair | — | |
+| 4 | Maintenance | — | |
+| 5 | Project | — | |
+| 6 | Timesheet | — | |
+
+## How stock is moved (for Manufacturing and Repair) — found this run
+
+- Shah Alam (`WH`) has **no internal or manufacturing operation type**, and Operation Types' *Type of Operation* offers
+  only Receipt, Delivery, Internal Transfer, Dropship. A Manufacturing type (record or option) is non-TEST data or a
+  change to an existing control — **the owner's**. So a manufacturing order carries its own **Operation Type**
+  (Odoo's `picking_type_id`), and the tests use a TEST operation type.
+- Location **Production** (usage Production) exists. Transfer requires Operation Type, Source and Destination.
+- Transfer's buttons are all-view, so `hap worksheet record run-action` can press **Validate** and **Check
+  Availability** on a TEST transfer. Teh Li Wei's POS sub-process *A till delivery or return is validated at once*
+  `6b10e8bf37de72479dccc18e` **calls the Transfer Validate button workflow `6ac5a9a7a7d67805999c1b2e` as a
+  sub-process** (`specialNode.subProcessId`) — the way to validate from a workflow without editing his.
+
+## Open decisions (collected for the close-out)
+
+- Placement of the new sections (all appended at the foot of the menu).
+- Roles: every new worksheet sits at HAP's default for every role.
+- Seeding: Odoo's shipped analytic accounts (*Time Off*, *Operating Costs*) not seeded.
+
+---
+
+# Earlier: CONTEXT of the Purchase run, 14 Dec 2026
 
 > **SUPERSEDED on 14 Dec 2026 — do not work from this file.** Everything below was finished and folded into the
 > lasting docs: Part A into `LIVE-STATE.md` › *Phase 1 re-checked live*, `worksheets/15-ui-conformance.md` §7 and
