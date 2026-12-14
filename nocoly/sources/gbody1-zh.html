@@ -33,12 +33,12 @@
     <p><b>Point of Sale 是唯一无法按编号顺序执行的阶段。</b><code>point_of_sale</code> 硬依赖 <code>stock_account</code>，所以它需要 Inventory 先立起来。要么把 Phase 5 挪到 Phase 4 之前，要么接受 Phase 4 会把 Inventory 的一部分一起拖进来。方案中其余所有阶段都可以按图示顺序搭建。</p>
   </div>
   <div class="note">
-    <p><b>实际进度 —— 2026 年 12 月 14 日。</b>以下读自线上应用（现名 <b>EMS</b>）：91 张 worksheet、418 个 workflow，其中大部分是 9 月之后在浏览器里手工搭建的。对照本方案，搭建<b>正处于 Phase 5，约完成一半</b>。滑块从 <b>4</b> 开始，已建成的十四个 bundle 都已打开。</p>
-    <p><b>Phase 1 —— 已建成，尚未收尾。</b>七张核心 worksheet 全部建成，十七个 bundle 中建成了十四个；未建的是<em>Product Variants</em>（属性）、<em>Analytic Accounting</em> 和 <em>Multi-currency</em>。仍待完成：评审签收、为四个会计角色分配成员（目前四个角色都没有成员）、清理 <code>TEST</code> 记录，以及 Payment Terms 中已建好但被停用的两条规则。</p>
+    <p><b>实际进度 —— 2026 年 12 月 14 日。</b>以下读自线上应用（现名 <b>EMS</b>）：93 张 worksheet、441 个 workflow，其中大部分是 9 月之后在浏览器里手工搭建的。对照本方案，搭建<b>正处于 Phase 5：Inventory 和 Purchase 已建成，Manufacturing、Maintenance 和 Repair 尚未开始</b>。滑块从 <b>4</b> 开始，已建成的十四个 bundle 都已打开。</p>
+    <p><b>Phase 1 —— 已建成，正在收尾。</b>七张核心 worksheet 全部建成，十七个 bundle 中建成了十四个；其余三个暂不建（12 月 14 日决定）。当天线上复查：9 月发现的五个缺陷目前都没有发现仍然存在，各交接留下的 <code>TEST</code> 记录已经没有了，Payment Terms 现在会标出比例加起来不等于 100% 的付款条件。仍待完成：为四个会计角色分配成员（目前四个角色都没有成员）、把同样的角色设置套用到之后搭建的 worksheet 上，以及评审签收。</p>
     <p><b>Phase 2 CRM —— 只有结构。</b>Stages、Lost Reasons、Recurring Plans 和 Leads 都已存在，但 Leads 没有任何记录，CRM 自 9 月 29 日以来没有改动。</p>
     <p><b>Phase 3 Sales —— 已建成并在使用。</b>47 张订单，有 Pricelist 和 Fiscal Position；报价模板直接放在 Orders 上，没有另建 Quotation Templates、Template Lines 和 Headers / Footers 三张表；开票状态和发货状态由订单行算出。</p>
     <p><b>Phase 4 Point of Sale —— 已建成。</b>十六张 worksheet 加一个收银终端；目前有四个营业班次（session）、十五张订单。上面所说的顺序例外是按建议解决的：Inventory 和它同时搭建，所以滑块在 4 时 Point of Sale 砖块显示的橙色是方案的提醒，不是应用的实际状态。</p>
-    <p><b>Phase 5 —— 完成一半。</b>Inventory 已建成并在运行：26 张 worksheet，有调拨、库存移动、库存余额和每日自动任务。<b>Purchase、Manufacturing、Maintenance 和 Repair 都还没有开始</b>，所以滑块在 5 及以上时这些砖块仍属计划。</p>
+    <p><b>Phase 5 —— Inventory 和 Purchase 已建成。</b>Inventory 已建成并在运行：26 张 worksheet，有调拨、库存移动、库存余额和每日自动任务。<b>Purchase 于 12 月 14 日建成</b>：询价单和采购订单，确认订单时在 Inventory 生成收货单，按 Create Bill 时在 Invoices 生成供应商账单；目前只有测试订单。<b>Manufacturing、Maintenance 和 Repair 还没有开始</b>，所以滑块在 5 及以上时这些砖块仍属计划。</p>
     <p><b>Phase 8 Finance —— 部分提前建成。</b>Journal Items、Reconciliations、Accounting Reports 和 MyInvois 电子发票已经建成；Expenses 和银行对账单还没有。Phase 6、7、9、10、11 都还没有开始。</p>
   </div>
 </section>

@@ -31,22 +31,24 @@ sources/          page sources the two ground-up plan pages are built from
 
 ## Where the build stands
 
-Well past Phase 1. On 14 Dec 2026 the app held **91 worksheets and 418 workflows**: Sales, Invoicing with
-accounting and MyInvois e-invoicing, Inventory and Point of Sale are built and carry working data; CRM is structure
-only. Most of it was built in the browser after Sep 2026 by other administrators, and this directory's hand-offs and
+Well past Phase 1. On 14 Dec 2026 the app held **93 worksheets and 441 workflows**: Sales, Invoicing with
+accounting and MyInvois e-invoicing, Inventory and Point of Sale are built and carry working data; Purchase was built
+that day and holds only test orders; CRM is structure only. Most of it was built in the browser after Sep 2026 by other administrators, and this directory's hand-offs and
 build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); every hand-off, 01–23,
 is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.md).
 
 | Menu section | Worksheets | Workflows | Records | State, 14 Dec 2026 |
 |---|---:|---:|---:|---|
 | Sales | 2 | 50 | 183 | Built and in use — 47 orders; Invoice and Delivery Status computed by workflows |
-| Invoicing | 19 | 102 | 766 | Built and in use — invoices, payments, journal items, reconciliation, accounting reports, MyInvois |
-| Inventory | 26 | 128 | 1,995 | Built with working stock data; daily reservation, replenishment and report jobs. 19 workflows closed |
+| Purchase | 2 | 18 | 10 | Built and tested 14 Dec — RFQs and purchase orders, a receipt into Inventory on Confirm Order, a vendor bill into Invoices from Create Bill; only test orders so far |
+| Invoicing | 19 | 105 | 766 | Built and in use — invoices, payments, journal items, reconciliation, accounting reports, MyInvois |
+| Inventory | 26 | 130 | 1,995 | Built with working stock data; daily reservation, replenishment and report jobs. 19 workflows closed |
 | Point of Sale | 16 | 41 | 78 | Built, lightly exercised — 4 sessions, 15 orders |
 | Contacts · Products | 13 | 36 | 3,696 | Built; countries and states seeded; Pricelists has no price rules |
 | CRM · Activities | 14 | 21 | 82 | Structure only — Leads has no records; 4 workflows closed |
 
-The other 40 workflows are sub-processes and schedules with no worksheet of their own; the Dashboards group holds
+Workflows as of 19:30 app time, 14 Dec 2026; records from the morning read, Purchase from the evening. The other 40
+workflows are sub-processes and schedules with no worksheet of their own; the Dashboards group holds
 seven chart pages and the POS terminal worksheet.
 
 **The build scripts refuse the app today.** `build/hap.py` accepts only the names *ERP Master* and *CRM odoo*, so

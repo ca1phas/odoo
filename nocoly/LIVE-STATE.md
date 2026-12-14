@@ -11,6 +11,12 @@ Re-check live before acting on any figure here: the app moves under you.
 two views — *Purchase in detail* below and `worksheets/24-purchase.md`), and the **Phase 1 re-check** (read-only —
 *Phase 1 re-checked live* below). Everything else in this file is the morning's read-only pass.
 
+**Re-read at 19:30 app time, 14 Dec 2026.** The 23 workflows of that work are all published: 18 on Purchase, 2 linking
+receipts into Inventory, and 3 for Payment Terms' 100 % check. Purchase holds only test orders (4 orders, 6 lines).
+Teh Li Wei changed 8 Inventory workflows between 18:13 and 19:29 (Validate, Create Backorder, No Backorder, two on
+Stock Move Lines, and Apply and the count and clear actions on Stock). *Stock Balances* is now named **Stock**. The
+four accounting roles are still empty.
+
 ## The app
 
 | | |
@@ -18,9 +24,9 @@ two views — *Purchase in detail* below and `worksheets/24-purchase.md`), and t
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **91 worksheets · 418 workflows (391 published, 27 closed) · 11 custom pages · 14 roles** — before Purchase. With the day's later work: **93 worksheets · 441 workflows** — Purchase 20, all published, and Payment Terms 3 |
-| Last workflow change | 10 Dec 2026. 349 of the 418 workflows changed after 1 Oct 2026 |
-| Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 15 |
+| Size | **93 worksheets · 441 workflows (414 published, 27 closed) · 11 custom pages · 14 roles** — re-read at 19:30 app time, 14 Dec 2026. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
+| Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
 **The build scripts refuse this app.** `build/hap.py:14` `APP_NAMES = ('CRM odoo', 'ERP Master')` does not include
 **EMS**, so every guarded step exits. That is a safe failure: the scripts' assumptions date from Sep 2026 and much of
