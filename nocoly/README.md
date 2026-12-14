@@ -11,7 +11,7 @@ from.
 | You are | Read |
 |---|---|
 | **Asking what exists** | [`LIVE-STATE.md`](LIVE-STATE.md) — every worksheet, its records and workflows, read from the app on 14 Dec 2026 |
-| **Reviewing a worksheet** | [`REVIEWING.md`](REVIEWING.md) — access, how to review, and the status of the Phase 1 worksheets, 01–15 |
+| **Reviewing a worksheet** | [`REVIEWING.md`](REVIEWING.md) — access, how to review, and the status of every hand-off, 01–23 |
 | **Building or changing one** | [`BUILDING.md`](BUILDING.md) — setup, the per-worksheet loop, conventions, HAP traps. The scripts in `build/` refuse the app under its current name; see below |
 | **Asking why** | [`DECISIONS.md`](DECISIONS.md) — every decision, with its reason and who made it |
 
@@ -34,8 +34,8 @@ sources/          page sources the two ground-up plan pages are built from
 Well past Phase 1. On 14 Dec 2026 the app held **91 worksheets and 418 workflows**: Sales, Invoicing with
 accounting and MyInvois e-invoicing, Inventory and Point of Sale are built and carry working data; CRM is structure
 only. Most of it was built in the browser after Sep 2026 by other administrators, and this directory's hand-offs and
-build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); the Phase 1 hand-off
-record is the **Status** table in [`REVIEWING.md`](REVIEWING.md).
+build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); every hand-off, 01–23,
+is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.md).
 
 | Menu section | Worksheets | Workflows | Records | State, 14 Dec 2026 |
 |---|---:|---:|---:|---|
