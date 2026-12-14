@@ -7,7 +7,7 @@ specified and tested in Sep 2026; most of the app was built after them, in the b
 
 Re-check live before acting on any figure here: the app moves under you.
 
-**Later on 14 Dec 2026** two things were added, with writes: the **Purchase** section (two worksheets, 22 workflows,
+**Later on 14 Dec 2026** two things were added, with writes: the **Purchase** section (two worksheets, 20 workflows,
 two views — *Purchase in detail* below and `worksheets/24-purchase.md`), and the **Phase 1 re-check** (read-only —
 *Phase 1 re-checked live* below). Everything else in this file is the morning's read-only pass.
 
@@ -18,7 +18,7 @@ two views — *Purchase in detail* below and `worksheets/24-purchase.md`), and t
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **91 worksheets · 418 workflows (391 published, 27 closed) · 11 custom pages · 14 roles** — before Purchase. With the day's later work: **93 worksheets · 443 workflows** — Purchase 22 (20 published, 2 empty unpublished leftovers) and Payment Terms 3 |
+| Size | **91 worksheets · 418 workflows (391 published, 27 closed) · 11 custom pages · 14 roles** — before Purchase. With the day's later work: **93 worksheets · 441 workflows** — Purchase 20, all published, and Payment Terms 3 |
 | Last workflow change | 10 Dec 2026. 349 of the 418 workflows changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 15 |
 
@@ -44,7 +44,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | Activities | 6 | 13 | 4 | 58 |
 | Point of Sale (POS) | 16 | 41 | 0 | 78 |
 | **Purchase** (added later on 14 Dec) | 2 | 15 (+1 on Stock Moves) | 0 | 10 (all TEST) |
-| (no worksheet: sub-processes, schedules) | — | 40 + 6 Purchase (2 unpublished) | 1 | — |
+| (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
 
 ### What each section amounts to
 
@@ -285,7 +285,7 @@ ever had Purchase). Full requirements, ids and the 26 tests: `worksheets/24-purc
 | Buttons | Confirm Order · Create Bill · Cancel · Set to Draft | — |
 | Views | All · **Requests for Quotation** (every order) · **Purchase Orders** (Status Purchase Order) | All |
 
-### Automations — 22 workflows
+### Automations — 20 workflows
 
 | What they do | Workflows |
 |---|---|
@@ -294,7 +294,7 @@ ever had Purchase). Full requirements, ids and the 26 tests: `worksheets/24-purc
 | Billing | Purchase Order Lines: To Bill follows the quantities · Purchase Orders: Billing Status follows the lines (with the sub-process *Billing Status (one order)*) · Billing Status when the Status changes · Billing Status when a line is deleted |
 | Data entry | An order made without the form gets the form's defaults · A line made without the form gets the form's defaults |
 | Inventory | Purchase Order creates Receipt (with a sub-process per line) · Received quantity to Purchase · A cancelled purchase order cancels its open receipts (with a sub-process per receipt) |
-| Left over | Two empty, unpublished sub-processes named *Billing Status (one order)* — for the owner. The two misbuilt workflows were deleted on the owner's decision |
+| Left over | None. Two misbuilt workflows and two empty sub-processes were deleted on the owner's decisions 7 and 21 |
 
 Not built: Send RFQ / Send PO / Print, two-step approval,
 Lock / Unlock, interaction rules (no rule tool in the MCP) and role cells (not approved — all four accounting roles

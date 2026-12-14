@@ -151,7 +151,8 @@ path) and *Purchase Orders: Billing Status follows the Status* `6b1fb7679f49f7a9
 sub-process `6b1fb76b9f49f7a967f9e78e` (published, did nothing — test 9). The original sub-process
 `6b1fb68c7550ca82e6155170`, which shares node ids with the copy, read back intact. **Two more were found and not
 deleted**: empty, unpublished sub-processes also named *Purchase Orders: Billing Status (one order)*,
-`6b1fa9f19f49f7a967edbb60` and `6b1faa14a7d279fdd1b02e4e`, left by the first session's failed batches — for the owner.
+`6b1fa9f19f49f7a967edbb60` and `6b1faa14a7d279fdd1b02e4e`, left by the first session's failed batches — **deleted the same
+evening** on the owner's word (decision 21).
 
 ## 5 · Views
 

@@ -26,7 +26,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 18 | Ask Teh Li Wei about the QA records | **Yours** |
 | 19 | Accept the two Purchase differences | **Recorded** |
 | 20 | Purchase ids into `build/ids.json` | **Done** — 90 keys, nothing overwritten |
-| **21 (new)** | **Delete two more empty leftovers**: unpublished sub-processes named *Purchase Orders: Billing Status (one order)*, `6b1fa9f19f49f7a967edbb60` and `6b1faa14a7d279fdd1b02e4e`, made by the first session's failed batches. Options: (a) delete; (b) keep. **Recommend (a).** Not covered by decision 7, so not deleted | **Yours** |
+| **21 (new)** | **Delete two more empty leftovers**: unpublished sub-processes named *Purchase Orders: Billing Status (one order)*, `6b1fa9f19f49f7a967edbb60` and `6b1faa14a7d279fdd1b02e4e`, made by the first session's failed batches. Options: (a) delete; (b) keep. **Recommend (a).** Not covered by decision 7, so not deleted until asked | **Done** — you said "delete them"; both deleted and read back gone |
 
 ## Done
 
