@@ -188,9 +188,9 @@ Moves gained *Purchase Order Lines* — each worksheet's earlier controls and vi
 names and settings; their listing came back in form order rather than creation order, and no before-snapshot of
 layout was taken), and workflows **G**, **H** and **I** (§4).
 
-- **Validate is a button**, and the API cannot press one. So the posting itself — and with it **H**, Received Qty
-  and the Billing Status that follows — is **not tested**. TEST receipt **WH/IN/00386** (P00003, 5 units) is left
-  **Ready** for a browser Validate; the product costs 0 and the line's price is 0, so no stock value is posted.
+- **Validate is a button**, so the owner pressed it on TEST receipt **WH/IN/00386** (P00003, 5 units): it posted,
+  **H** set Received Qty 5 and P00003 went to Waiting Bills (test 31). The product costs 0 and the price was 0, so
+  the stock value posted is 0.00 and no journal item was booked.
 - **Not built:** Odoo's refusal to cancel an order whose receipt is done (`purchase_stock` `button_cancel`, `:188`);
   returns to the vendor subtracted from Received Qty; a warehouse on the order (always Shah Alam); the receipt's
   Scheduled Date from Expected Arrival (it is the time of confirmation).
@@ -278,10 +278,11 @@ cost 0, not for sale; lines at price 0):
 | 28 | Confirm P00004 (2 units, Unit = Units on the line) | receipt WH/IN/00387, one move of 2 in the line's Unit | **Pass** |
 | 29 | Cancel P00004 | WH/IN/00387 and its move Cancelled; WH/IN/00386 untouched | **Pass** |
 | 30 | P00003 to To Approve and back to Purchase Order by API, with a Ready receipt | no second receipt; Billing Status Nothing to Bill | **Pass** |
-| 31 | Validate WH/IN/00386 in the browser | stock posted; Received Qty 5 (H); To Bill 5; Waiting Bills | **Not run** — Validate is a button |
+| 31 | Validate WH/IN/00386 in the browser (owner, 19:05) | stock posted; Received Qty 5 (H); To Bill 5; Waiting Bills | **Pass** — receipt Done and posted, move Done with quantity 5 and value 0.00; line Received 5; P00003 Waiting Bills at 19:05:18 |
+| 33 | **Create Bill pressed in the browser** on P00003 (owner, 19:05:31) | the button writes Requested action; a draft bill of 5 × 0.00, owner the Buyer; Billed 5, To Bill 0; Fully Billed | **Pass** — the record log shows the request written by the owner, cleared by *Create Bill*, bill `d1196d04-4943-4ef2-bc7e-62d63c3d60d0` linked, Fully Billed at 19:05:48. The first test of a Purchase button in the browser |
 | 32 | A services-only order confirmed | no receipt | **Not run** |
 
-**24 pass · 1 fail (replaced; the failed workflow since deleted) · 7 not run.** No journal item was booked by the
+**26 pass · 1 fail (replaced; the failed workflow since deleted) · 6 not run** (test 24 now covers three buttons, Create Bill having passed as test 33). No journal item was booked by the
 three draft bills (Journal Items checked for 14 Dec 2026).
 
 ### Found while building

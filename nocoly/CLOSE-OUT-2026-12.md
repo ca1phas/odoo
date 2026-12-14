@@ -18,7 +18,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 6 | No unbuilt bundle now | **Recorded** |
 | 7 | Delete the two leftover Purchase workflows | **Done** — and the copied sub-process; the original read back intact |
 | 8 | Delete *ZZ obsolete – Order Lines* | **Done** — the other 21 controls read back unchanged |
-| 9 | Build the Inventory receipt | **Done** — 4 tests pass. **Yours:** press **Validate** on TEST receipt **WH/IN/00386** (P00003) in the browser; then Received Qty should read 5, To Bill 5 and P00003 *Waiting Bills* (24 §8, test 31) |
+| 9 | Build the Inventory receipt | **Done** — 6 tests pass, including your Validate on WH/IN/00386 (Received 5, Waiting Bills) and your Create Bill on P00003 (24 §8, tests 31 and 33) |
 | 10–13 | Purchase rules, `nullzero "1"`, the Tax rate filter, placement | **Yours, in the browser.** Placement now also covers *Receipts* (Purchase Orders), *Stock Moves* (Purchase Order Lines), *Purchase Orders* (Transfer), *Purchase Order Lines* (Stock Moves) and *Does not add up to 100%* (Payment Terms) |
 | 14–15 | Buttons' conditions and the browser re-runs, to the reviewer | **Yours** |
 | 16 | Auto-post fields stay hidden | **Recorded** |
@@ -150,6 +150,7 @@ nothing that matters.
 | Invoices | Draft Vendor Bill, Source Document P00002, 2,700.00 (no owner) | `9c485014-ebe9-451f-b956-77323899d313` |
 | Invoices | Draft Vendor Bill, Source Document P00001, 1,914.00 | `613435b7-bfbf-404d-aaa6-43f0ce836232` |
 | Invoices | Draft Vendor Bill, Source Document P00001, 1,276.00 | `a9aa3bfb-97fe-46e7-a448-e6c6762e0161` |
+| Invoices · Invoice Lines | Draft Vendor Bill from P00003 (5 × 0.00, made by the owner's Create Bill) and its line | `d1196d04-4943-4ef2-bc7e-62d63c3d60d0` · `b4665b01-6057-4920-bd79-7ab2c619b15d` |
 | Purchase Order Lines | *TEST [MYA-MOUSE] myMouse* (P00001) | `622edb1e-e1af-4b7b-a3c5-81f8115b9cf4` |
 | Purchase Order Lines | *TEST [MYS-ONSITE] Onsite Support Day* (P00002) | `11fd6c46-e255-4f8b-99cf-d6870021477f` |
 | Purchase Order Lines | *TEST line with no product* (P00002, now a note) | `96e78b12-178c-4fc3-a136-c610c747fd92` |
@@ -157,15 +158,15 @@ nothing that matters.
 | Purchase Orders | **P00001**, Vendor Reference *TEST Purchase 24 - order 1* | `807ee541-cf8c-4f32-a2ba-de18a534ea61` |
 | Purchase Orders | **P00002**, Vendor Reference *TEST Purchase 24 - order 2* | `e5088479-bacc-41ba-882b-68953eb01630` |
 | Stock Moves | 2 × *TEST [TEST-PUR-RCPT] TEST Purchase receipt item* (WH/IN/00386 Ready, WH/IN/00387 Cancelled) | `791e3a1c-6bec-4af8-a9d8-9059185e8852` · `38c7b1dd-5f49-4a03-9750-e5555cc09b66` |
-| Transfer | **WH/IN/00386** (P00003, Ready — validate it first, decision 9) · **WH/IN/00387** (P00004, Cancelled) | `432ae7e6-6fd8-4795-8e01-f60767987f64` · `e5e7666f-db18-455f-a482-bc9a412fa5e7` |
+| Transfer | **WH/IN/00386** (P00003, **Done** — validated by the owner) · **WH/IN/00387** (P00004, Cancelled) | `432ae7e6-6fd8-4795-8e01-f60767987f64` · `e5e7666f-db18-455f-a482-bc9a412fa5e7` |
 | Purchase Order Lines | *TEST [TEST-PUR-RCPT] …* on P00003 (5) and P00004 (2) | `0d5d8945-9762-4d1b-b580-dc535725d0a6` · `7dd3db0d-4a63-4188-9259-1b55a2523290` |
 | Purchase Orders | **P00003** (*TEST Purchase 24 - order 3*) · **P00004** (*… order 4*) | `f5534bed-95ec-42c7-8a12-c107beb13e81` · `c30b837d-e19d-4201-b841-b7c55a92c4ea` |
 | Product Variants · Products | *[TEST-PUR-RCPT] TEST Purchase receipt item* (cost 0, not for sale) | `217b0b25-0f47-4856-bac7-1b965260d2d5` · `e9a8ebce-3711-4f66-b9df-3be55c8e5033` |
 | Payment Term Lines | 50 → 100 % Percent and 10 Fixed, on *TEST does not add up* | `66710192-0c77-435b-afb0-a38e9b784d06` · `bed1e72f-45ad-4ac3-bf2b-160f83f0c5c1` |
 | Payment Terms | *TEST does not add up* · *TEST term with no line* (both archived) | `bc7bc41b-5619-4f96-82be-1a68eca26c78` · `37265abf-edc6-45c5-a56f-7ec0f56033a5` |
 
-Once WH/IN/00386 is validated, its move lines, stock balance and ledger rows for the TEST product are TEST records too
-(value 0). No journal item was booked by any of these (Journal Items checked for 14 Dec 2026).
+WH/IN/00386 is validated, so its move line and the TEST product's stock balance and ledger rows (5 units in WH/Stock,
+value 0) are TEST records too; deleting them is for the Inventory owner to sequence. No journal item was booked by any of these (Journal Items checked for 14 Dec 2026).
 Not ours, for decision 18: the Inventory QA products `17fc6c38-7c32-451f-87b3-813eb2cbdbc2`,
 `d48a8008-14e3-4c52-8465-308536af830a`, `64e7cce7-1f3d-4194-88dd-471e1a7835be`, `83cfeb81-fbde-4351-9d8d-9f5e9d8ac899` and
 their variants `d8ef1719-adf4-43f7-a02d-fb52d97a39bb`, `2fd3cd84-16bd-4089-8f0c-91aa1986d397`,
