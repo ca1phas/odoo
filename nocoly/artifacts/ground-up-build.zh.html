@@ -403,17 +403,14 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <div class="wall" id="wall"></div>
     <div class="wdetail" id="detail"></div>
   </div>
-  <p class="figcap"><b>“实际”</b>在打开页面时默认开启，显示 2026 年 12 月 14 日应用中实际建成的部分：实线砖块已建成，虚线砖块未建。关掉它即可使用方案本身——拖动滑块可以逐阶段往上加。关掉某个 feature bundle，用到它的 worksheet 会变成虚线；关掉某个阶段硬依赖的东西，它们会变成橙色。Phase 4 的 Point of Sale 在 Inventory 于 Phase 5 落地之前一直是橙色——这就是整个方案里唯一的顺序例外，它自己显现了出来。</p>
+  <p class="figcap"><b>“实际”</b>在打开页面时默认开启，显示 2026 年 12 月 14 日应用中实际建成的部分：实线砖块已建成，虚线砖块未建。关掉它即可使用方案本身——拖动滑块可以逐阶段往上加。关掉某个 feature bundle，用到它的 worksheet 会变成虚线；关掉某个阶段硬依赖的东西，它们会变成橙色。每个阶段都可以按编号顺序搭建。</p>
   <div class="note">
-    <p><b>Point of Sale 是唯一无法按编号顺序执行的阶段。</b><code>point_of_sale</code> 硬依赖 <code>stock_account</code>，所以它需要 Inventory 先立起来。要么把 Phase 5 挪到 Phase 4 之前，要么接受 Phase 4 会把 Inventory 的一部分一起拖进来。方案中其余所有阶段都可以按图示顺序搭建。</p>
-  </div>
-  <div class="note">
-    <p><b>实际进度 —— 2026 年 12 月 14 日。</b>以下读自线上应用（现名 <b>EMS</b>）：93 张 worksheet、457 个 workflow，其中大部分是 9 月之后在浏览器里手工搭建的。对照本方案，搭建<b>正处于 Phase 5：Inventory 和 Purchase 已建成，Manufacturing、Maintenance 和 Repair 尚未开始</b>。下方的砖墙默认显示<b>实际</b>状态：已建成的为实线，未建的为虚线。</p>
+    <p><b>实际进度 —— 2026 年 12 月 14 日。</b>以下读自线上应用（现名 <b>EMS</b>）：93 张 worksheet、457 个 workflow，其中大部分是 9 月之后在浏览器里手工搭建的。对照本方案，搭建<b>正处于 Phase 4：Inventory 和 Purchase 已建成，Manufacturing、Maintenance 和 Repair 尚未开始</b>。Phase 5 Point of Sale 已建成。下方的砖墙默认显示<b>实际</b>状态：已建成的为实线，未建的为虚线。</p>
     <p><b>Phase 1 —— 已建成，正在收尾。</b>七张核心 worksheet 全部建成，十七个 bundle 中建成了十四个；其余三个暂不建（12 月 14 日决定）。当天线上复查：9 月发现的五个缺陷目前都没有发现仍然存在，各交接留下的 <code>TEST</code> 记录已经没有了，Payment Terms 现在会标出比例加起来不等于 100% 的付款条件。仍待完成：为四个会计角色分配成员（目前四个角色都没有成员）、把同样的角色设置套用到之后搭建的 worksheet 上，以及评审签收。</p>
     <p><b>Phase 2 CRM —— 已建成，已通过 API 测试。</b>Stages、Lost Reasons 和 Leads 已建成：有按阶段分组的 pipeline 看板，以及 Won、Lost（需选择丢单原因）和 Restore。12 月 14 日，订单新增了 <b>Opportunity</b> 字段，Leads 新增了 <b>New Quotation</b> 按钮，生成的报价单会关联回该商机；在按钮之外改变阶段时，商机会像 Odoo 一样被标为赢单或重新打开。<b>有一个问题影响签收：</b>Leads 实际有 22 条记录（18 条来自之前的测试，4 条来自这次测试），但任何列表都读不出来，所以浏览器里的看板可能是空的。Recurring Plans 已隐藏，因为 Odoo 里这个功能是关闭的。尚未在浏览器中检查。</p>
     <p><b>Phase 3 Sales —— 已建成并在使用。</b>47 张订单，有 Pricelist 和 Fiscal Position；报价模板直接放在 Orders 上，没有另建 Quotation Templates、Template Lines 和 Headers / Footers 三张表；开票状态和发货状态由订单行算出。</p>
-    <p><b>Phase 4 Point of Sale —— 已建成。</b>十六张 worksheet 加一个收银终端；目前有四个营业班次（session）、十五张订单。上面所说的顺序例外是按建议解决的：Inventory 和它同时搭建，所以滑块在 4 时 Point of Sale 砖块显示的橙色是方案的提醒，不是应用的实际状态。</p>
-    <p><b>Phase 5 —— Inventory 和 Purchase 已建成。</b>Inventory 已建成并在运行：26 张 worksheet，有调拨、库存移动、库存余额和每日自动任务。<b>Purchase 于 12 月 14 日建成</b>：询价单和采购订单，确认订单时在 Inventory 生成收货单，按 Create Bill 时在 Invoices 生成供应商账单；目前只有测试订单。<b>Manufacturing、Maintenance 和 Repair 还没有开始</b>，所以滑块在 5 及以上时这些砖块仍属计划。</p>
+    <p><b>Phase 4 —— Inventory 和 Purchase 已建成。</b>Inventory 已建成并在运行：26 张 worksheet，有调拨、库存移动、库存余额和每日自动任务。<b>Purchase 于 12 月 14 日建成</b>：询价单和采购订单，确认订单时在 Inventory 生成收货单，按 Create Bill 时在 Invoices 生成供应商账单；目前只有测试订单。<b>Manufacturing、Maintenance 和 Repair 还没有开始</b>，所以滑块在 4 及以上时这些砖块仍属计划。</p>
+    <p><b>Phase 5 Point of Sale —— 已建成。</b>十六张 worksheet 加一个收银终端；目前有四个营业班次（session）、十五张订单。它是和它所依赖的 Inventory 同时搭建的。</p>
     <p><b>Phase 8 Finance —— 部分提前建成。</b>Journal Items、Reconciliations、Accounting Reports 和 MyInvois 电子发票已经建成；Expenses 和银行对账单还没有。Phase 6、7、9、10、11 都还没有开始。</p>
   </div>
 </section>
@@ -497,7 +494,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <tr><td class="w"><b>Fiscal Positions</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Fiscal Positions</td><td class="r">第一个免税或跨境客户 · <em>需要 Geography 与 Taxes</em></td></tr>
     <tr><td class="w"><b>Incoterms</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Incoterms</td><td class="r">第一次国际发货</td></tr>
     <tr><td class="w"><b>Multi-currency</b></td><td class="m">base.group_multi_currency</td><td class="n">1</td><td class="r">Currencies</td><td class="r">第二种币种 · 单币种时币种就在 Currency control 自己身上</td></tr>
-    <tr><td class="w"><b>Product Combos</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">2</td><td class="r">Combo Choices · Combo Items</td><td class="r"><b>Phase 4</b> Point of Sale</td></tr>
+    <tr><td class="w"><b>Product Combos</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">2</td><td class="r">Combo Choices · Combo Items</td><td class="r"><b>Phase 5</b> Point of Sale</td></tr>
     <tr><td class="w"><b>Contact Tags</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Contact Tags</td><td class="r">第一次做分群邮件或报表</td></tr>
   </tbody></table></div>
   <div class="note">
@@ -540,9 +537,9 @@ figcaption b{color:var(--ink-2);font-weight:500}
 </section>
 <section>
   <div class="col">
-    <p class="eyebrow">Phase 2–4</p>
+    <p class="eyebrow">Phase 2–3</p>
     <h2>Sales group，逐个 app 推进</h2>
-    <p>三个 app，各自独立上线。下面每一张 worksheet 都<em>向下</em>关联进 Phase 1，绝不横向关联到另一个 app——唯一的例外是把 Orders 接到 Leads 上的那一个 control，而在这里它是免费的，因为 CRM 先建好了。</p>
+    <p>两个 app，各自独立上线。下面每一张 worksheet 都<em>向下</em>关联进 Phase 1，绝不横向关联到另一个 app——唯一的例外是把 Orders 接到 Leads 上的那一个 control，而在这里它是免费的，因为 CRM 先建好了。</p>
   </div>
 
   <div class="pgroup">
@@ -572,21 +569,18 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <p class="pintro">然后是让它成为一个 app 的那些 workflow：按 Pricelist 给 line 定价、Confirm、Create Invoice（写入 Move Type = Customer Invoice 的 Invoices）、Register Payment、Lock 与 Cancel——以及把 line 上的 Taxes 汇总成订单总额的那条 Formula 与 Rollup 链。</p>
   </div>
 
-  <div class="pgroup">
-    <div class="phead"><span class="pn">Phase 4</span><h3>Point of Sale</h3><span class="pc">12 张 worksheet · 新 app</span></div>
-    <p class="pintro"><b>在 Phase 5 之前无法开工。</b><code>point_of_sale</code> 硬依赖 <code>stock_account</code>——每一笔 POS 单据都会动库存并产生 journal entry。先把 Inventory 建起来，这个阶段就很普通；在这里硬上，它会拖着一部分 Inventory 一起进来。它的 worksheet 是 POS Configs、Sessions、POS Orders 与 POS Order Lines、POS Payments 与 POS Payment Methods、POS Categories、Bills、Notes、Presets、Printers 和 Combos，全部关联进 Phase 1 的 catalogue；Inventory 建好之后再接到 Transfers 上。</p>
-  </div>
 </section>
 
 <section>
   <div class="col">
-    <p class="eyebrow">Phase 5–11</p>
+    <p class="eyebrow">Phase 4–11</p>
     <h2>其余各 group</h2>
-    <p>排序原则是让每个 group 的硬依赖都已经立好。每一个展开之后都跟 Phase 2–4 是同一个形状：先按依赖顺序建 worksheet、边建边接 Relation control，然后是 view、role 和 workflow。</p>
+    <p>排序原则是让每个 group 的硬依赖都已经立好。每一个展开之后都跟 Phase 2–3 是同一个形状：先按依赖顺序建 worksheet、边建边接 Relation control，然后是 view、role 和 workflow。</p>
   </div>
   <div class="tw"><table>
     <thead><tr><th class="s">#</th><th>group</th><th class="n">表数</th><th>包含的 app</th><th>为什么排在这里</th></tr></thead><tbody>
-    <tr><td class="s">5</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="r">Purchase 3 · Inventory 21 · Manufacturing 14 · Maintenance 5 · Repair 2</td><td class="r">解开 Phase 4 的锁；Purchase 把 procure-to-pay 闭环接到已经建好的 Invoices 上</td></tr>
+    <tr><td class="s">4</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="r">Purchase 3 · Inventory 21 · Manufacturing 14 · Maintenance 5 · Repair 2</td><td class="r">Purchase 把 procure-to-pay 闭环接到已经建好的 Invoices 上；Point of Sale 要立在 Inventory 之上</td></tr>
+    <tr><td class="s">5</td><td class="w"><b>Point of Sale</b></td><td class="n">12</td><td class="r">Point of Sale 12</td><td class="r"><code>point_of_sale</code> 硬依赖 <code>stock_account</code>——每一笔 POS 单据都会动库存并产生 journal entry——所以排在 Inventory 之后</td></tr>
     <tr><td class="s">6</td><td class="w"><b>Services</b></td><td class="n">12</td><td class="r">Project 11 · Timesheet 1</td><td class="r">需要 Analytic Accounts 与 Analytic Lines，Phase 1 已经铺好</td></tr>
     <tr><td class="s">7</td><td class="w"><b>Human Resources</b></td><td class="n">35</td><td class="r">Employees 10 · Recruitment 8 · Time Off 6 · Fleet 11</td><td class="r">与 Sales 完全没有 bridge——从 Phase 2 起可以和任何阶段并行推进</td></tr>
     <tr><td class="s">8</td><td class="w"><b>Finance</b></td><td class="n">4</td><td class="r">Expenses · Bank Statements · Reconciliation</td><td class="r">很薄，因为 Invoices、Journals、Taxes 和 Chart of Accounts 都在 Phase 1。Expenses 需要 Employees，所以排在 Phase 7 之后</td></tr>
@@ -620,12 +614,12 @@ figcaption b{color:var(--ink-2);font-weight:500}
   </div>
   <div class="tw"><table class="tl">
     <thead><tr><th class="s">Phase</th><th>名称</th><th class="n">表数</th><th class="n">工时</th><th>每周 40 小时</th><th class="n">累计周</th></tr></thead>
-    <tbody><tr><td class="s">1</td><td class="w"><b>Core Foundation</b></td><td class="n">7</td><td class="n">48 h</td><td class="wk found"><i style="width:13%"></i>1.2 周</td><td class="n">1</td></tr><tr><td class="s">1</td><td class="w"><b>Optional bundles —— 全部 17 个</b></td><td class="n">29</td><td class="n">100 h</td><td class="wk found"><i style="width:27%"></i>2.5 周</td><td class="n">4</td></tr><tr><td class="s">2</td><td class="w"><b>CRM</b></td><td class="n">4</td><td class="n">36 h</td><td class="wk "><i style="width:10%"></i>0.9 周</td><td class="n">5</td></tr><tr><td class="s">3</td><td class="w"><b>Sales</b></td><td class="n">5</td><td class="n">73 h</td><td class="wk "><i style="width:20%"></i>1.8 周</td><td class="n">6</td></tr><tr><td class="s">4</td><td class="w"><b>Point of Sale</b></td><td class="n">12</td><td class="n">77 h</td><td class="wk "><i style="width:21%"></i>1.9 周</td><td class="n">8</td></tr><tr><td class="s">5</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="n">288 h</td><td class="wk big"><i style="width:78%"></i>7.2 周</td><td class="n">16</td></tr><tr><td class="s">6</td><td class="w"><b>Services</b></td><td class="n">12</td><td class="n">97 h</td><td class="wk "><i style="width:26%"></i>2.4 周</td><td class="n">18</td></tr><tr><td class="s">7</td><td class="w"><b>Human Resources</b></td><td class="n">35</td><td class="n">184 h</td><td class="wk "><i style="width:50%"></i>4.6 周</td><td class="n">23</td></tr><tr><td class="s">8</td><td class="w"><b>Finance</b></td><td class="n">4</td><td class="n">49 h</td><td class="wk "><i style="width:13%"></i>1.2 周</td><td class="n">24</td></tr><tr><td class="s">9</td><td class="w"><b>Marketing</b></td><td class="n">28</td><td class="n">165 h</td><td class="wk "><i style="width:45%"></i>4.1 周</td><td class="n">28</td></tr><tr><td class="s">10</td><td class="w"><b>Website</b></td><td class="n">49</td><td class="n">367 h</td><td class="wk big"><i style="width:100%"></i>9.2 周</td><td class="n">37</td></tr><tr><td class="s">11</td><td class="w"><b>Productivity</b></td><td class="n">3</td><td class="n">20 h</td><td class="wk "><i style="width:5%"></i>0.5 周</td><td class="n">38</td></tr></tbody>
+    <tbody><tr><td class="s">1</td><td class="w"><b>Core Foundation</b></td><td class="n">7</td><td class="n">48 h</td><td class="wk found"><i style="width:13%"></i>1.2 周</td><td class="n">1</td></tr><tr><td class="s">1</td><td class="w"><b>Optional bundles —— 全部 17 个</b></td><td class="n">29</td><td class="n">100 h</td><td class="wk found"><i style="width:27%"></i>2.5 周</td><td class="n">4</td></tr><tr><td class="s">2</td><td class="w"><b>CRM</b></td><td class="n">4</td><td class="n">36 h</td><td class="wk "><i style="width:10%"></i>0.9 周</td><td class="n">5</td></tr><tr><td class="s">3</td><td class="w"><b>Sales</b></td><td class="n">5</td><td class="n">73 h</td><td class="wk "><i style="width:20%"></i>1.8 周</td><td class="n">6</td></tr><tr><td class="s">4</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="n">288 h</td><td class="wk big"><i style="width:78%"></i>7.2 周</td><td class="n">14</td></tr><tr><td class="s">5</td><td class="w"><b>Point of Sale</b></td><td class="n">12</td><td class="n">77 h</td><td class="wk "><i style="width:21%"></i>1.9 周</td><td class="n">16</td></tr><tr><td class="s">6</td><td class="w"><b>Services</b></td><td class="n">12</td><td class="n">97 h</td><td class="wk "><i style="width:26%"></i>2.4 周</td><td class="n">18</td></tr><tr><td class="s">7</td><td class="w"><b>Human Resources</b></td><td class="n">35</td><td class="n">184 h</td><td class="wk "><i style="width:50%"></i>4.6 周</td><td class="n">23</td></tr><tr><td class="s">8</td><td class="w"><b>Finance</b></td><td class="n">4</td><td class="n">49 h</td><td class="wk "><i style="width:13%"></i>1.2 周</td><td class="n">24</td></tr><tr><td class="s">9</td><td class="w"><b>Marketing</b></td><td class="n">28</td><td class="n">165 h</td><td class="wk "><i style="width:45%"></i>4.1 周</td><td class="n">28</td></tr><tr><td class="s">10</td><td class="w"><b>Website</b></td><td class="n">49</td><td class="n">367 h</td><td class="wk big"><i style="width:100%"></i>9.2 周</td><td class="n">37</td></tr><tr><td class="s">11</td><td class="w"><b>Productivity</b></td><td class="n">3</td><td class="n">20 h</td><td class="wk "><i style="width:5%"></i>0.5 周</td><td class="n">38</td></tr></tbody>
     <tfoot><tr><td class="s"></td><td class="w"><b>全部</b></td><td class="n">233</td><td class="n">1502 h</td><td class="wk">38 周</td><td class="n">≈ 8.6 个月</td></tr></tfoot>
   </table></div>
   <div class="note">
     <p><b>有两个阶段把总数拉偏了。</b><em>Website</em> 占 9 周，是整个方案的四分之一，而且它根本不是 worksheet 的活——Nocoly 是数据库，不是建站工具，所以 eCommerce 和公开页面意味着要另做一个前端，通过 v3 API 跟 HAP 对话。把它当成一个独立项目看待。<em>Inventory &amp; Manufacturing</em> 的 7 周是实打实的：45 张 worksheet，外加回接 Sales 的那 27 个 control 的 bridge pack。</p>
-    <p>把这两个去掉，能跑起来的那套 ERP——foundation、CRM、Sales、Point of Sale、Services、Human Resources、Finance、Marketing——大约 <b>21 周</b>落地，五个月左右。</p>
+    <p>把这两个去掉，能跑起来的那套 ERP——foundation、CRM、Sales、Services、Human Resources、Finance、Marketing——大约 <b>19 周</b>落地，四个半月左右。Point of Sale 随 Inventory 一起去掉，因为它立在 Inventory 之上。</p>
   </div>
   <div class="note acc">
     <p><b>这个速率的前提。</b>每周 40 小时是你给的输入——而且这是你已经做到过的节奏：现有的 Sales app 用了七天约 100 小时，明显高于每周四十。至于这四十小时里的产出效率，用的是你自己那一套：同时驱动几个后台 agent、旁边开着 Odoo 作参照、结果一律读回来验证而不是直接相信。一个人单独在 HAP 表单设计器里点，会慢上好几倍。这份估算里没有留出"某张 worksheet 建错了要重做"的余量——而这正是本方案的依赖排序要预防的事。</p>
@@ -636,7 +630,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
       <li><b>第 1 周</b> —— Core Foundation 立起来。七张 worksheet，还没有任何 app，但之后每个阶段都有东西可以关联进去了。</li>
       <li><b>第 5 周</b> —— CRM 上线。第一个完整 app：pipeline、view、role、rule、Won 转报价的 workflow，背后还跟着一轮 UI click-through。</li>
       <li><b>第 6 周</b> —— quote to cash。Orders、Order Lines、Invoices、Payments、报价 PDF。系统从这一刻起开始真正替代某样东西。</li>
-      <li><b>第 16 周</b> —— 实体业务。Inventory、Purchase、Manufacturing 接入；按发货驱动开票变成真的，而不是模拟出来的。</li>
+      <li><b>第 14 周</b> —— 实体业务。Inventory、Purchase、Manufacturing 接入；按发货驱动开票变成真的，而不是模拟出来的。</li>
       <li><b>第 28 周</b> —— 除公开 Website 之外的一切。</li>
     </ul>
   </div>
@@ -667,7 +661,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
   <p>worksheet 数量为 ca1phas/odoo 7bbce824（19.0 Community）中各模块定义的持久化模型，已排除 transient wizard、abstract mixin，以及 <code>ir.*</code>／<code>report.*</code>／<code>theme.*</code> 等基础设施模型。HAP 平台原生提供的模型——user、group、message、follower、attachment、模型元数据——不计入 Phase 1。group 归属依照 odoo.com/page/all-apps；各 group 中仅 Enterprise 提供的 app 不计入。</p>
 </footer>
 </div><script>
-const HOURS={"core":47.9,"bundles":{"btax":3.0,"bcoa":4.2,"bcat":1.1,"bterm":4.9,"bpay":15.4,"bvar":12.0,"bpl":9.8,"butm":3.4,"bteam":3.0,"bana":6.0,"bplan":3.4,"bgeo":3.5,"bfp":6.8,"binc":1.1,"bcur":1.1,"bcombo":4.1,"btag":1.1},"bundleApp":16.2,"phases":{"2":35.8,"3":73.1,"4":76.6,"5":287.5,"6":96.6,"7":184.4,"8":48.9,"9":164.6,"10":367.0,"11":19.6},"week":40.0};
+const HOURS={"core":47.9,"bundles":{"btax":3.0,"bcoa":4.2,"bcat":1.1,"bterm":4.9,"bpay":15.4,"bvar":12.0,"bpl":9.8,"butm":3.4,"bteam":3.0,"bana":6.0,"bplan":3.4,"bgeo":3.5,"bfp":6.8,"binc":1.1,"bcur":1.1,"bcombo":4.1,"btag":1.1},"bundleApp":16.2,"phases":{"2":35.8,"3":73.1,"4":287.5,"5":76.6,"6":96.6,"7":184.4,"8":48.9,"9":164.6,"10":367.0,"11":19.6},"week":40.0};
 /* [id, name, sublabel, deps, count] */
 const CORE=[
  ['contacts','Contacts','res.partner',[]],
@@ -716,7 +710,7 @@ const BUNDLES=[
    ['incoterms','Incoterms','account.incoterms',[]]]],
  ['bcur','Multi-currency','base.group_multi_currency','second currency',[
    ['currencies','Currencies','res.currency',[]]]],
- ['bcombo','Product Combos','—','Phase 4 · Point of Sale',[
+ ['bcombo','Product Combos','—','Phase 5 · Point of Sale',[
    ['combos','Combo Choices','product.combo',[]],
    ['comboitems','Combo Items','product.combo.item',['combos','variants']]]],
  ['bplan','Activities','—','first scheduled follow-up',[
@@ -738,7 +732,13 @@ const PHASES=[
    ['orders','Orders','sale.order',['contacts','pricelists','terms','fiscal','incoterms','teams','campaigns','qtpl','anaacc','leads','invoices']],
    ['ordl','Order Lines','sale.order.line',['orders','variants','units','taxes']],
    ['hdr','Headers / Footers','sale.pdf.form.field',[]]]],
- [4,'Point of Sale',[
+ [4,'Inventory & Manufacturing',[
+   ['purchase','Purchase','3 worksheets',['contacts','variants','units','taxes','terms','invoices'],3],
+   ['stock','Inventory','21 worksheets',['variants','units','contacts'],21],
+   ['mrp','Manufacturing','14 worksheets',['variants','units','stock'],14],
+   ['maint','Maintenance','5 worksheets',['contacts'],5],
+   ['repair','Repair','2 worksheets',['variants','contacts','stock'],2]]],
+ [5,'Point of Sale',[
    ['pospm','POS Payment Methods','pos.payment.method',['journals']],
    ['poscfg','POS Configs','pos.config',['journals','pospm','stock']],
    ['possess','Sessions','pos.session',['poscfg']],
@@ -751,12 +751,6 @@ const PHASES=[
    ['pospre','Presets','pos.preset',[]],
    ['posprn','Printers','pos.printer',[]],
    ['poslot','Pack Operation Lots','pos.pack.operation.lot',['posline','stock']]]],
- [5,'Inventory & Manufacturing',[
-   ['purchase','Purchase','3 worksheets',['contacts','variants','units','taxes','terms','invoices'],3],
-   ['stock','Inventory','21 worksheets',['variants','units','contacts'],21],
-   ['mrp','Manufacturing','14 worksheets',['variants','units','stock'],14],
-   ['maint','Maintenance','5 worksheets',['contacts'],5],
-   ['repair','Repair','2 worksheets',['variants','contacts','stock'],2]]],
  [6,'Services',[
    ['project','Project','11 worksheets',['contacts','anaacc'],11],
    ['timesheet','Timesheet','1 worksheet',['anaacc','project'],1]]],

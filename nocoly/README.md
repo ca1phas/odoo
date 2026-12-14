@@ -154,6 +154,11 @@ printf '</script>\n' >> artifacts/ground-up-build.html
 
 Same for `ground-up-build.zh.html` with the `-zh` sources. `expansion-map.html` has no sources; edit it in place.
 
+**The published pages carry five head lines the repo files lack** — the doctype, `<html lang>`, charset, viewport, and a
+second `claude:search` description after `<title>`. Put them back when republishing, or the live page loses them; the
+14 Dec 2026 republish rebuilt the previous live file byte for byte from the committed file plus those lines before
+publishing.
+
 ## Related
 
 The brownfield tooling — `lib/` helpers, the existing Sales app's captured ids, the parity trackers — lives in
