@@ -1,4 +1,5 @@
 <title>Nocoly Ground-Up Build</title>
+<meta name="claude:search" content="A plan for rebuilding Odoo's business apps inside one no-code app, phase by phase. Drag a slider to add phases and switch feature bundles on or off; a wall of bricks shows the worksheets each phase needs. A status note says how far the build has got, with phase tables and a timeline below. Also called a roadmap or dependency map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
@@ -400,15 +401,19 @@ figcaption b{color:var(--ink-2);font-weight:500}
   </div>
   <div class="note">
     <p><b>Where the build actually is — 14 December 2026.</b> Read from the live app, now named <b>EMS</b>: 93 worksheets
-    and 441 workflows, most of them built in the browser after September. Measured against this plan, the build is
+    and 447 workflows, most of them built in the browser after September. Measured against this plan, the build is
     <b>in Phase 5: Inventory and Purchase are built; Manufacturing, Maintenance and Repair are not</b>. The slider starts at <b>4</b>, with the fourteen bundles that stand switched on.</p>
     <p><b>Phase 1 — built; close-out under way.</b> All seven core worksheets, and fourteen of the eighteen
     bundles; the other four are not needed now (decided 14 December). Re-checked live that day: none of the five defects
     found in September is known to be open, no <code>TEST</code> record from the hand-offs is left, and Payment Terms now
     marks a term that does not add up to 100 %. Still open: people in the four accounting roles (all four are empty), the
     same role settings on the worksheets built since, and a reviewer's sign-off.</p>
-    <p><b>Phase 2 CRM — structure only.</b> Stages, Lost Reasons, Recurring Plans and Leads exist, but Leads holds no
-    records and nothing in CRM has changed since 29 September.</p>
+    <p><b>Phase 2 CRM — built; tested through the API.</b> Stages, Lost Reasons and Leads stand, with the pipeline
+    board grouped by stage and Won, Lost (with a lost reason) and Restore. On 14 December an order gained its
+    <b>Opportunity</b>, and a lead a <b>New Quotation</b> button that makes a quotation linked back to it; a stage moved
+    outside the buttons now wins or reopens the opportunity, as Odoo does. <b>One finding holds up sign-off:</b> Leads
+    holds 22 records — 18 from earlier tests, 4 from this one — but no listing returns them, so the boards may be empty
+    in the browser. Recurring Plans is hidden, as the feature is off in Odoo. Not yet checked in the browser.</p>
     <p><b>Phase 3 Sales — built and in use.</b> 47 orders, with pricelists, fiscal positions, templates kept on Orders
     itself, and invoicing and delivery status worked out from the lines.</p>
     <p><b>Phase 4 Point of Sale — built.</b> Sixteen worksheets and a till terminal; four sessions and fifteen orders so

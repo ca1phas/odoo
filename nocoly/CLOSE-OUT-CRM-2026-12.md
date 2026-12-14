@@ -1,0 +1,108 @@
+# Close-out — CRM (Phase 2), December 2026
+
+Run of 14 Dec 2026, 21:40–22:30 app time, in the live app **EMS** (`6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org Nocoly),
+through the Nocoly MCP and hap-cli 0.9.24. Everything is in `worksheets/25-crm.md`. The docs are on
+`travis/status_updated` and `19.0`. **No browser was used.** A Purchase session worked in the app at the same time;
+it touched none of the CRM worksheets or Orders' controls (compared at the end).
+
+**The one thing to read first: Leads holds 22 records, but no listing returns any of them** — not hap-cli, not the
+MCP, not the web app's own list call. The boards and tables may be empty in the browser. Decision 1.
+
+## Done
+
+| What | Ids | Verified |
+|---|---|---|
+| Live re-read of all nine CRM worksheets, the Activities group, Orders, both CRM roles, Leads' 8 workflows; hand-off 14's findings re-checked one by one | — | `25-crm.md` §0: 1 and 5 resolved, 6 partly, 14 and 18 changed, the rest stand |
+| Requirements from Odoo's 19.0 source and the tenant extracts | — | `25-crm.md` §1 |
+| **Orders › Opportunity** (→ Leads, two-way) with **Leads › Orders** as its reverse | `6b1ff60ce65be97d24838107` · `6b1ff60ce65be97d24838108` | Orders 82 → 83, Leads 31 → 32 controls; only these two new, nothing else changed, id by id, at the time and again at the end |
+| **New Quotation** button + its workflow | button `6b1ff6527b41a95eb722b976` · workflow `6b1ff65237de72479dfe634b` (v2) | makes a quotation for the lead's customer, linked back (S00155); off without a Contact and on a lost lead; v1 linked nothing and was fixed in place |
+| **Pipeline** board (every active lead, by Stage) | `6b1ff713e65be97d24838206` | the four existing views unchanged; its filter counted right (20 of 22) |
+| *A won stage wins the opportunity; leaving it reopens it* | `6b1ff6937550ca82e61dc1c1` | tests 5–7, 10 |
+| *A restored opportunity drops its lost reason* | `6b1ff6f2406cffbe8aa4ee91` | test 9 |
+| Won, Lost, Restore and the four stage buttons — existing, tested | `25-crm.md` §0 | tests 1–4, 8, 9, 13 pass |
+| Tests | — | **14 pass · 3 fail (one fixed; the listing and the roles' view grant are yours) · 1 not run** |
+| `build/ids.json` | 66 keys added, none changed | compared with the committed file |
+| Docs | `worksheets/25-crm.md` (new) · `LIVE-STATE.md` (*CRM in detail*, the counts, the "0 records" correction) · `REVIEWING.md` (rows 14, 25) · `DECISIONS.md` (*CRM — Phase 2*) · `CLAUDE.md` (index, a listing warning) · `README.md` | — |
+| Plan pages, republished at their links | Ground-Up Build `1ea5448f-852d-4af9-a467-47878abd6b4b` · 从零搭建 `a09bb196-b60b-4342-9615-e3375b04b679` · Expansion Map `a29cdebd-07c4-421f-9da0-1e28a91cd889` | Phase 2 status; the Chinese page rebuilt from `sources/` |
+
+## Decisions for me
+
+1. **Leads cannot be listed** (`25-crm.md` §2.3). 22 leads exist; every listing answers 0, while the pivot and reads
+   by id work. The worksheet's title field is the hidden *Stage Name* lookup, not *Opportunity* — so every lead also
+   shows up by its stage name (an order's Opportunity reads "Proposition"). Not proved to be the cause.
+   Options: (a) open Leads in the browser; if it is empty, make **Opportunity** the title field again (one control
+   save of Leads — in the browser, or approve a version-pinned save here) and look again; if still empty, raise it
+   with Nocoly support; (b) raise it with Nocoly support straight away; (c) leave it.
+   **Recommend (a)** — the title is wrong either way (Odoo's is the name), and it is a two-minute check.
+2. **The invented Status on Leads** (Open · Won · Lost). It is hidden, every button and two views depend on it, and
+   since today it stays in step with Stage. Options: (a) keep it as it is; (b) replace it with a computed Won / Lost
+   like Odoo's `won_status` (won stage and 100 % → Won; inactive and 0 % → Lost; else Ongoing), re-point the 9 buttons'
+   conditions and the 2 views to it, then retire Status as *ZZ obsolete*; (c) delete it now — breaks the buttons and
+   views. **Recommend (a) now, (b) in a later tidy-up** — nothing is wrong today, and (b) touches 11 existing objects.
+3. **Recurring Plans** — empty, hidden under Activities, nothing points at it; the feature is off in Odoo too.
+   Options: (a) keep it hidden as it is; (b) retire it (*ZZ obsolete*, delete later); (c) switch the feature on:
+   a Recurring Plan, Recurring Revenue and Expected MRR on Leads and Odoo's four plans.
+   **Recommend (a)** — it costs nothing; build (c) for the first client that sells subscriptions.
+4. **Campaigns' two missing relations and its menu.** Odoo's campaign needs a Stage (`utm.stage`) and Tags
+   (`utm.tag`), and Odoo keeps Campaigns, Mediums and Sources under *Link Tracker*, not CRM. Here a campaign is only a
+   label on a lead; nothing fills its Campaign Identifier. Options: (a) record both as *Not built now* until the
+   Marketing apps (Phase 9) and leave the three in CRM › Configuration; (b) build UTM Stages and UTM Tags, the two
+   relations and a board by stage now; (c) move the three into a menu group of their own now.
+   **Recommend (a)** — nothing in Phase 2 uses a campaign's stage, and a menu group for three lookup lists helps no one yet.
+5. **CRM roles and their members.** *Salesperson - Personal Pipeline* and *Sales Manager* have deliberate settings
+   but no members, and **neither can see the new *Pipeline* board** (views are granted one by one).
+   Options: (a) tell me who sells and who manages, and grant *Pipeline* to both roles in the browser; (b) leave
+   them empty — everyone works as an administrator. **Recommend (a)**; the view grant is two ticks.
+6. **Demo leads for the customer demo.** Today: Teh Li Wei's 15 *TEST MY - …* leads and two other tests, and
+   Casimir's *Nocoly SDN BHD* — all invisible until decision 1 is fixed. Options: (a) after 1, seed about ten demo
+   opportunities across the four stages for existing demo customers, with a quotation on two of them, and retire Teh's
+   test leads; (b) rename Teh's 15 to plain names and use them; (c) no demo leads.
+   **Recommend (a)**, after asking Teh whether the *TEST MY* leads are still needed and Casimir what *Nocoly SDN BHD* is.
+7. **Browser checks** (`25-crm.md` §6) — none was done: (1) do the boards and tables show leads; (2) the columns,
+   folding, and whether a card can be dragged; (3) New Quotation's dialog, toast and S00155 from lead A; (4) where the
+   two new controls sit; (5) the Opportunity picker listing leads by stage; (6) Lost's reason dialog, Restore from
+   *Lost*, the notice of test 12; (7) the rule *show child table* and the old *Quotation* button.
+   Options: (a) you, about fifteen minutes; (b) the reviewer of the December close-out. **Recommend (a)** for (1)
+   today — it decides decision 1 — and (b) for the rest.
+8. **Stage buttons and Restore on the other views.** The four stage buttons show only on a lead opened from *My
+   Pipeline*, Restore only from *Lost*. Options: (a) add *Pipeline* and *All Opportunities* to the stage buttons and
+   *All Opportunities* to Restore (each button's views, in the browser); (b) leave them. **Recommend (a)** — on the
+   new board a manager cannot move a lead otherwise.
+9. **The old *Quotation* button**, beside New Quotation, opens an order through the Contact and does not link it to
+   the lead. Options: (a) disable it; (b) keep both. **Recommend (a)**.
+10. **Placement and descriptions of the two new controls.** Orders' *Opportunity* is at row 10000, Leads' *Orders*
+    at row 9999, neither with a description (writing one is a control save). Proposed: Opportunity in *Other Info*
+    after Source Document (Odoo's *Tracking* group), "The opportunity this quotation was made for."; Orders on the lead's
+    first tab after Contact, "The quotations and orders made for this opportunity.", alias `order_ids`.
+    Options: (a) do it in the browser; (b) approve one version-pinned save of each worksheet here.
+    **Recommend (a)** — placement is yours anyway.
+11. **Leads' old hidden *Orders*** (`6ab0cb5de43d174ab375368d`, one-way, from September) now shares its name with
+    the new reverse. Options: (a) rename it *ZZ obsolete – Orders (one-way)*; (b) keep it. **Recommend (a)**.
+12. **All five Mediums read Active unticked**, though Odoo's five are active. Options: (a) tick them (five record
+    writes on non-TEST records, not approved this run); (b) leave them. **Recommend (a)**.
+13. **Lost Reason is hidden on every lead**, so a lost lead does not show why. Odoo shows it on a lost opportunity.
+    Options: (a) unhide it and add a rule *show while Status is Lost* (browser, then I can test it); (b) leave it.
+    **Recommend (a)**.
+14. **Hand-off 14's smaller differences still open**: Sources 8 of Odoo's 14, Sales Teams 2 of 7 (one is *Test*),
+    Proposition folded, Won's sequence 4 (Odoo 70), *No duplicates* on four titles Odoo does not constrain, no
+    Archive / Unarchive and no *Archived* view. Options: (a) one CRM tidy-up run, approved as a batch, after 1;
+    (b) leave them. **Recommend (a)**.
+
+## TEST records to delete
+
+Made by this run on 14 Dec 2026. Delete the two quotations first, then the four leads, then the customer. The
+quotations have no lines, no delivery and no invoice.
+
+| Worksheet | Record | Id |
+|---|---|---|
+| Orders | **S00154** — Quotation for *TEST CRM 25 customer*, Source Document *TEST CRM 25 - lead A …*, made by New Quotation v1 (its link repaired by hand) | `d8740fe4-4ff8-4216-a544-a5c04b40f729` |
+| Orders | **S00155** — the same, made by New Quotation v2 | `9a7394cf-cba3-4875-8adc-a20df4052c71` |
+| Leads | *TEST CRM 25 - lead A (pipeline and quotation)* — Proposition, Open | `c23d82b3-a6fc-4e77-b49a-086beadb70b9` |
+| Leads | *TEST CRM 25 - lead B (lost and restored)* — Lost | `9ab4804f-c603-47fd-ab23-bf648ad51e36` |
+| Leads | *TEST CRM 25 - lead C (stage moved outside the buttons)* — Won | `4ecd1936-2a9d-4fd7-815f-62e3cb19923e` |
+| Leads | *TEST CRM 25 - lead D (no customer)* — New, Open | `c2f22da5-af10-4c8b-881e-bb34d322782c` |
+| Contacts | *TEST CRM 25 customer* | `2eb0cc20-a215-4d95-82d9-16c35e923865` |
+
+Not ours (decision 6): Teh Li Wei's 15 *TEST MY - …*, *new test* and *test newly gen* leads (Sep 2026), and
+Casimir Chiong Ming Yuan's *Nocoly SDN BHD* (17 Nov 2026) — their ids are not listed because no listing returns
+them; find them by name once decision 1 is settled.

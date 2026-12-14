@@ -5,7 +5,7 @@
 | Odoo models | `crm.lead` · `crm.stage` · `crm.lost.reason` (+ `sale.order.opportunity_id` from `sale_crm`) |
 | Odoo menus | CRM › Sales › **My Pipeline** (the kanban) · CRM › Configuration › Pipeline › Stages, Tags, Lost Reasons |
 | Reference | **[19.0]** the source under `addons/crm/`, `addons/sale_crm/` · **[tenant]** `nocoly/reference/odoo-19.4/crm.*.md`, extracted from casimir.odoo.com (saas~19.4) before it closed. Each fact below says which |
-| Status | **Phase 2 finished through the API on 14 Dec 2026** — built on top of Teh Li Wei's September build, append-only; tested through the API on TEST records. **Not UI-verified**: no browser was used. See §6 |
+| Status | **Phase 2 built and tested through the API on 14 Dec 2026** — on top of Teh Li Wei's September build, append-only; 14 tests pass, 1 failed and was fixed, 2 fail and are the owner's (§2.3: **no listing shows a lead**; the new board not granted to the CRM roles), 1 not run. **Not UI-verified**: no browser was used. See §6 |
 | Live | App **EMS** `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, menu section **CRM** `6aacb0cd5255d30a7632278a` |
 | Built by | Teh Li Wei by hand, 18–29 Sep 2026 (hand-off 14 reviewed it); this run added §3 through the Nocoly MCP and hap-cli 0.9.24 |
 | Date | 14 Dec 2026 |
@@ -20,7 +20,7 @@ hand-off 14 saw** — Teh Li Wei kept building until 29 Sep 2026:
 
 | Worksheet | Id | Records | What it holds |
 |---|---|---:|---|
-| **Leads** | `6aad111de43d174ab374fb5f` | **0** (both read paths) | 23 business controls. Views *My Pipeline* (**kanban by Stage**), *Forecast* (kanban by Month), *All Opportunities* (table grouped by Stage), *Lost*. Buttons Won, Lost, Quotation, Schedule Activity, Restore, Apply Activity Plan and four stage buttons. 8 workflows, all published |
+| **Leads** | `6aad111de43d174ab374fb5f` | **18** — both listings read 0; the pivot counts them (§2.3) | 23 business controls. Views *My Pipeline* (**kanban by Stage**), *Forecast* (kanban by Month), *All Opportunities* (table grouped by Stage), *Lost*. Buttons Won, Lost, Quotation, Schedule Activity, Restore, Apply Activity Plan and four stage buttons. 8 workflows, all published |
 | Stages | `6aacb0f0805aef7032869597` | 4 | New 1 · Qualified 2 · Proposition 3 (folded) · Won 4 (Is Won) |
 | Lost Reasons | `6aacb149e43d174ab374e721` | 3 | Not enough stock · We don't have people/skills · Too expensive — all active |
 | Sales Teams | `6aad0f727d58b0f4493141c4` | 2 | *Test*, *Sales* |
@@ -39,9 +39,9 @@ Sources, CRM Tags, Lost Reasons and Stages. Recurring Plans sits hidden in the A
 
 | Field | Alias | Type | Id | Note |
 |---|---|---|---|---|
-| *Opportunity | `name` | Text, title | `6aad111d7d58b0f449314221` | |
+| *Opportunity | `name` | Text | `6aad111d7d58b0f449314221` | **not the title field** (§2.3) |
 | *Stage | `stage_id` | Relation → Stages, dropdown | `6aad117ce54d2a34fa4e5841` | **hidden and read-only**, default *New*; moved only by the stage buttons |
-| Stage Name | — | Lookup of the stage's name | `6ab34d17e54d2a34faaaa6bd` | hidden |
+| Stage Name | — | Lookup of the stage's name | `6ab34d17e54d2a34faaaa6bd` | hidden — and **the worksheet's title field** (§2.3) |
 | Expected Revenue | `expected_revenue` | Currency | `6aad111d7d58b0f449314222` | |
 | Probability | — | Number 0–100 % | `6ab96d2f805aef703286531b` | default 0; written by the buttons |
 | Contact | `partner_id` | Relation → Contacts | `6aad117a805aef703286ac4d` | |
@@ -190,3 +190,193 @@ it is the owner's (`CLOSE-OUT-CRM-2026-12.md`).
 Won, Lost and Restore exist with Odoo's labels, and *My Pipeline*, *All Opportunities* and *Lost* exist with Odoo's
 names. **They are tested, not rebuilt** (§5). Added: the Opportunity link and New Quotation (Odoo's `sale_crm`),
 an all-opportunities board, and the two rules of Odoo's `write`/`action_unarchive` the buttons do not cover.
+
+### 2.3 · Leads cannot be listed — found while testing
+
+**Every listing of Leads returns no rows**: hap-cli's `record list`, the MCP's `get_record_list` and the web app's own
+`GetFilterRows` call, with or without a view, even filtered on one record's id. Lost Reasons, read the same way,
+lists its three. Yet the worksheet holds **22 leads** (`get_worksheet_settings` › `rowCount` 22; the pivot counts
+them), reads each one by id, and filters them correctly in a pivot by view. So "Leads has 0 records" in
+`LIVE-STATE.md` was the listing's answer, not the truth: **18 leads existed before this run** — 15 named *TEST MY - …*
+(21–25 Sep 2026), *new test* (23 Sep), *test newly gen* (28 Sep) and **Nocoly SDN BHD** (17 Nov 2026) — 3 Won,
+1 Lost, 14 Open.
+
+**Cause not found.** One candidate: the worksheet's **title field is the *Stage Name* lookup**
+`6ab34d17e54d2a34faaaa6bd`, not *Opportunity* — so a lead is shown by its stage everywhere (the workflow runs are
+titled "Won", "Proposition"; an order's Opportunity reads "Proposition"). *Lead Rotting Alert*'s runs of 23 Sep
+were still titled by the opportunity's name, so the title moved after that. Whether the browser shows the boards and
+tables empty is the first browser check (§6); moving the title back is a change to existing controls and is the
+owner's (`CLOSE-OUT-CRM-2026-12.md`).
+
+## 3 · What this run built — 14 Dec 2026
+
+All additions; no existing control, view, button, rule or workflow was changed. Each step was read back.
+
+### 3.1 · The Opportunity link (Odoo `sale.order.opportunity_id` / `crm.lead.order_ids`)
+
+| Where | Control | Id | Settings |
+|---|---|---|---|
+| **Orders** | **Opportunity** (`opportunity_id`) | `6b1ff60ce65be97d24838107` | Relation → Leads, one record, dropdown, two-way; row 10000 — placement is the owner's (Odoo: *Other Info › Tracking*, after Source Document) |
+| **Leads** | **Orders** (reverse, no alias) | `6b1ff60ce65be97d24838108` | Relation → Orders, several records, made by the server as the reverse; shows Number, Expiration, Quotation/Order Date; row 9999 — placement is the owner's |
+
+Made with the Nocoly MCP's `update_worksheet` (`addFields`, `bidirectional`), the route the Purchase run used for
+Invoices and Transfer. **Proof**: Orders 82 → 83 controls (control version 178 → 179), Leads 31 → 32 (189 → 190),
+compared id by id with `common.control_signature`: the only new controls are these two, nothing else changed. The
+one difference the comparison shows is the old hidden *Orders* relation's snapshot of its target listing the new
+Opportunity — the server describing Orders, not a change to that control. Read again at the end of the run: same.
+`hap worksheet fields` reads the pair as `bidirectional: true`, each half naming the other. **No descriptions**: the
+MCP's `addFields` takes none, and writing one is a control save of the worksheet — the owner's (close-out).
+
+The old hidden one-way *Orders* `6ab0cb5de43d174ab375368d` on Leads is left as it was; it now shares its name with
+the new reverse.
+
+### 3.2 · New Quotation (Odoo `action_sale_quotations_new`)
+
+| | Id | |
+|---|---|---|
+| Button **New Quotation** | `6b1ff6527b41a95eb722b976` | every view; enabled when **Active** is ticked **and Contact** is set; asks *"Make a new quotation for this opportunity?"* (Make Quotation / Cancel); toast *"The quotation is made. It is listed under Orders on this opportunity."*; description for users: *"Makes a new quotation for this opportunity's customer, linked to this opportunity. Set the Contact first."* |
+| Its workflow **New Quotation** | `6b1ff65237de72479dfe634b` | published **v2** (22:16) |
+
+The workflow: *Has it a customer?* → **Yes**: *Make the quotation* `6b1ff66d37de72479dfe6903` adds an order with
+Customer = Contact, **Opportunity = this lead**, Salesperson, Sales Teams = Sales Team, Tags, Source Document = the
+opportunity's name, owner = whoever pressed. Orders' own *Sales - An order made without the form gets what the form
+fills* then gives it Status Quotation, the date, Tax Mode, Invoice Address, Payment Terms and the Shah Alam warehouse,
+and *a pricelist for an order without one* its pricelist. → **No**: *Tell who asked* `6b1ff66d37de72479dfe6904`, a
+notice: *"No quotation was made for <opportunity>: it has no customer. Set its Contact, then press New Quotation
+again."* (reachable only through the API — the button is off without a Contact).
+
+**Version 1 linked nothing** (test 11): the MCP stored the Opportunity as the trigger step's id
+(`["6b1ff65237de72479dfe634c"]`), which names no lead and reads *Deleted*. Fixed in place with hap-cli `workflow node
+save-action`, sending the step's 50 field writes as read back with only the Opportunity changed to the trigger's
+**Record ID** (`nodeId` + `fieldValueId: rowid`, the form Purchase's *Create Bill* uses); compared after the save,
+only that entry differed. Republished as v2.
+
+### 3.3 · The Pipeline board
+
+| View | Id | Type | Filter | Card | Quick filters | Sort |
+|---|---|---|---|---|---|---|
+| **Pipeline** | `6b1ff713e65be97d24838206` | kanban, a column per **Stage** in Sequence order, empty columns shown | **Active** is ticked (every open or won opportunity, whoever's) | Opportunity · Expected Revenue · Contact · Tags · Priority · Salesperson | Salesperson · Sales Team · Tags | Priority, highest first |
+
+Odoo's *My Pipeline* is the same board with the *My Pipeline* filter on, which a user can take off; a HAP view's filter
+cannot be taken off, so the existing *My Pipeline* stays the salesperson's board and *Pipeline* is the whole team's.
+It filters on Active, not on the invented Status. Made with the MCP's `create_view`; the column order and sort set
+with hap-cli `view update --edit-attrs sortCid,sortType,advancedSetting --edit-ad-keys navsorts` on this view only.
+The four existing views read back unchanged. **It is last in the view list**, so *My Pipeline* is still the one
+Leads opens on.
+
+### 3.4 · A won stage wins the opportunity; leaving it reopens it (Odoo `write`, `crm_lead.py:829`)
+
+`6b1ff6937550ca82e61dc1c1`, published v1. Trigger: a lead's **Stage** changes. *The new stage* (search Stages by
+Record ID) → *Which way did it move?*:
+
+| Path | When | Does |
+|---|---|---|
+| Into a won stage, not yet Won | the stage's *Is Won Stage?* ticked and Status is not Won | Status Won, Active, Probability 100, Closed On now, Lost Reason cleared |
+| Out of a won stage, still Won | *Is Won Stage?* not ticked and Status is Won | Status Open, Closed On cleared |
+| Neither | otherwise | nothing |
+
+The buttons set Status themselves, so when they move the stage this workflow takes *Neither*; it acts when the
+stage changes any other way (the API, an import, a dragged card if the board allows it). Writing Status keeps the
+invented field in step with the stage; its definition is untouched.
+
+### 3.5 · A restored opportunity drops its lost reason (Odoo `action_unarchive`, `crm_lead.py:1101`)
+
+`6b1ff6f2406cffbe8aa4ee91`, published v1. Trigger: **Active** changes, and only when it is ticked and a Lost Reason
+is set → *Clear the lost reason*. Covers *Restore*, which reactivates without clearing it.
+
+### 3.6 · Ids, roles
+
+All in `build/ids.json` (66 keys added under `CRM`, `Leads: …`, `Orders: Opportunity`, the roles and the TEST records;
+none overwritten). **The new *Pipeline* view is not visible to either CRM role** — *Salesperson - Personal Pipeline*
+and *Sales Manager* grant views one by one and read it as not allowed; the new controls and the button are allowed.
+Role permissions were not approved, so it is the owner's.
+
+## 4 · Not built, and differences from Odoo
+
+| What | Why |
+|---|---|
+| `type` and the lead half (*Convert to Opportunity*, lead views) | `crm.group_use_lead` was off on the tenant (§1.1) |
+| Moving the stage from the *Pipeline* board's record | the four stage buttons show only on a record opened from *My Pipeline*, and *Restore* only from *Lost* (`detailviews`); changing an existing button's views was not approved |
+| A customer made from the opportunity when there is none (Odoo's *New Quotation* wizard) | Leads has no company or address fields to make one from (14 #15); the button is off until Contact is set |
+| UTM (Campaign, Medium, Source) on the quotation | Orders has none of them |
+| *Quotations* / *Orders* counts and *Sum of Orders* on the lead | the lead's *Orders* table lists them; a filtered roll-up needs a control save of Leads |
+| Expected Revenue raised by a confirmed order (`_update_revenues_from_so`) | not asked for; testing it means confirming a TEST order, which makes Inventory deliveries |
+| Lost Reason shown on a lost opportunity | the control is hidden by its permission; a rule cannot be shown to override that without a browser check |
+| The column sums of Expected Revenue | not a HAP board feature |
+
+1. **Status is typed, not computed** — kept in step by the buttons and §3.4 (§2.1).
+2. **Probability is fixed per button** (10 / 40 / 70 / 100) and **stays as it was when the stage moves outside the
+   buttons** or on Restore; Odoo recomputes its automatic probability.
+3. **New Quotation saves the quotation at once** and lists it under the lead's *Orders*; Odoo opens an unsaved form.
+   So it asks for confirmation first.
+4. **Lost asks for the Lost Reason as required**; Odoo's wizard lets it be empty and adds a closing note.
+5. **A lead is shown by its stage** wherever it is picked or linked (§2.3).
+
+## 5 · Tests — 14 Dec 2026, through the API
+
+TEST records (all listed in `CLOSE-OUT-CRM-2026-12.md`): customer *TEST CRM 25 customer*; leads A *(pipeline and
+quotation)*, B *(lost and restored)*, C *(stage moved outside the buttons)*, D *(no customer)*, made with hap-cli
+`record create` (the form's defaults) and given Stage *New* — the one default hap-cli did not fill. Buttons were
+pressed with `record run-action` where the server lets the API press them (Won, New Quotation); the stage buttons,
+Lost and Restore are limited to certain views, so their workflows were run on the record with `workflow trigger`.
+Every result was read back with `record get`; workflow paths from the run history (`approval history`).
+
+| # | What | Expected | Result |
+|---|---|---|---|
+| 1 | Qualified on A (New) | Qualified, Open, 40 % | **Pass** |
+| 2 | Proposition on A | Proposition, 70 % | **Pass** |
+| 3 | **Won** pressed on A | Stage Won, Status Won, Active, 100 %, Closed On now | **Pass** (22:07:14) |
+| 4 | Proposition on the won A | Proposition, Open, 70 %, Closed On cleared | **Pass** — the button's own workflow clears it |
+| 5 | §3.4 on every button move (8 runs) | takes *Neither*, writes nothing | **Pass** — every run ends at the branch |
+| 6 | C's Stage set to Won through the API | §3.4 *Mark it won*: Won, Active, 100 %, Closed On | **Pass** |
+| 7 | C's Stage set back to Qualified through the API | §3.4 *Open it again*: Open, Closed On cleared | **Pass** — Probability stays 100 (difference 2) |
+| 8 | **Lost** on B (reason set as the button's form would, then its workflow) | Lost, inactive, 0 %, Closed On, reason kept | **Pass** |
+| 9 | **Restore** on B | Open, active, Closed On cleared; §3.5 clears the reason | **Pass** — §3.5 ran *Clear the lost reason* |
+| 10 | C lost, then its Stage set to Won through the API | Won, active, 100 %, new Closed On, reason cleared | **Pass** |
+| 11 | **New Quotation** pressed on A | a quotation for the TEST customer, linked to A both ways | **Fail, fixed** — v1 made **S00154** with everything but the link (Opportunity *Deleted*, §3.2). v2 made **S00155**: Customer, **Opportunity A**, Salesperson, Sales Teams *Sales*, Source Document = A's name, owner, Status Quotation, date, Invoice Address, pricelist, Shah Alam warehouse; A's *Orders* lists it |
+| 12 | New Quotation on D (no customer) | button off; the workflow, run anyway, makes nothing and tells who asked | **Pass** — the server answers *off* for D; the run took *Tell who asked*; no order |
+| 13 | Buttons on lost B, from the *Lost* view | Restore on; Won, Lost, New Quotation not offered | **Pass** |
+| 14 | S00154's Opportunity set to A through the API (a link made by hand) | A's *Orders* lists S00154 and S00155 | **Pass** |
+| 15 | The views' filters, counted with the pivot by view (the listing returns nothing, §2.3) | *Lost*: lost leads · *My Pipeline*: my open or won · *Pipeline*: every active | **Pass** — Lost 2 (B and *TEST MY - New sales enquiry*), My Pipeline 3 (A, C, D), Pipeline 20 of 22 |
+| 16 | The views' rows through a listing | the leads | **Fail, not fixed** — no listing returns any lead (§2.3) |
+| 17 | *Lead Rotting Alert* | a notice after the stage's *Days to rot* | **Not run** — it did not start on any of today's stage changes (every stage has 0 days, which Odoo treats as off); last run 23 Sep 2026 |
+| 18 | The two CRM roles see the new objects | the board, the button, the two controls | **Fail, not fixed** — the button and controls yes; **the *Pipeline* view no** (§3.6); granting it is a role change |
+
+**14 pass · 3 fail (11 fixed; 16 and 18 the owner's — the listing and the view grant) · 1 not run.** Side effects: the two quotations are TEST
+orders with no lines (Nothing to Invoice, Nothing to Deliver, no delivery made); one workflow notice to the owner's
+account (test 12).
+
+## 6 · What only a browser can show
+
+Not done in this run — no browser was used.
+
+1. **Do the Leads boards and tables show any lead?** (§2.3). If not, the CRM screens are empty for everyone.
+2. *Pipeline* and *My Pipeline* draw a column per stage in order, *Proposition* folded; can a card be dragged to
+   another column (Stage is read-only on the form)? If it can, §3.4 makes a drop on *Won* a win.
+3. **New Quotation**: the dialog, the toast, and S00155 opened from lead A's *Orders*.
+4. The Orders form shows **Opportunity** (row 10000), the lead's form shows **Orders** (row 9999) — both to be placed.
+5. The Opportunity picker on an order lists leads **by stage name** (§2.3).
+6. *Lost*'s reason dialog; *Restore* on a lost lead opened from *Lost*; the notice of test 12 in the Workflow inbox.
+7. The existing rule *show child table* (Similar Leads) and the existing *Quotation* button (an unlinked order
+   through the Contact).
+
+## 7 · Found while building
+
+- **The MCP's `batch_create_process_nodes` writes a relation set with `{kind: "record", node: <trigger>}` as the
+  node's own id** (`["<nodeId>"]`): the record saves, the relation reads *Deleted*, and nothing errors. Use the
+  record's **Record ID** — `nodeId` = the step, `fieldValueId` = `rowid` — as Purchase's *Create Bill* does; hap-cli's
+  `workflow node save-action` can rewrite one step in place.
+- **`save-action` refuses the field entries `node get` returns** until the keys `require`, `hide`,
+  `allowAddOptions`, `richText`, `dataSource` and `subFields` are taken out (`workflow_node_dsl.py:774`).
+- **A workflow search on Record ID stores condition `1`** through the MCP; hap-cli's table says the text family has
+  no `9` ("equals" is `1`), and it matched in every run here.
+- **`record run-action` can press only the buttons shown in every view**; a button limited to views (*Restore*, the
+  stage buttons) is refused by name. `workflow trigger <process> -s <row>` runs its workflow instead.
+- **`custom-actions --record-id` answers per record** — *off* for a failed condition, and a lost lead's Won and Lost
+  left out of the answer altogether.
+- **hap-cli's `record create` fills the form's static defaults but not a static Relation default** (Leads' Stage
+  *New*), so a lead made through the API has no stage until one is written.
+- **A new view is not visible to a role that grants views one by one** until the role is edited.
+- **The MCP's `create_view` takes no column order for a board**; `view update … --edit-ad-keys navsorts` sets it.
+- **Another session worked in the app at the same time** (Purchase workflows changed 22:14–22:17 by the owner's
+  account) — the controls of Orders and Leads were compared again at the end and had not moved.
