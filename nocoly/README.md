@@ -45,7 +45,7 @@ is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.m
 | Inventory | 26 | 130 | 1,995 | Built with working stock data; daily reservation, replenishment and report jobs. 19 workflows closed |
 | Point of Sale | 16 | 41 | 78 | Built, lightly exercised — 4 sessions, 15 orders |
 | Contacts · Products | 13 | 36 | 3,696 | Built; countries and states seeded; Pricelists has no price rules |
-| CRM · Activities | 14 | 24 | 104 | Finished through the API 14 Dec (`worksheets/25-crm.md`) — the pipeline board, Won / Lost / Restore, New Quotation linked to Orders' new *Opportunity*. **Leads holds 22 records (4 TEST) that no listing shows** — a browser check decides whether the boards are empty. 4 workflows closed |
+| CRM · Activities | 14 | 34 | 117 | Finished through the API 14 Dec (`worksheets/25-crm.md`) — the pipeline board, Won / Lost / Restore, New Quotation linked to Orders' new *Opportunity*; the owner's decisions and a configuration tidy-up carried out that evening. **Leads holds 22 records (4 TEST) that no listing shows** — a browser check decides whether the boards are empty. 4 workflows closed |
 
 Workflows as of 19:30 app time, 14 Dec 2026, CRM as of 22:18; records from the morning read, Purchase and CRM from the evening. The other 40
 workflows are sub-processes and schedules with no worksheet of their own; the Dashboards group holds

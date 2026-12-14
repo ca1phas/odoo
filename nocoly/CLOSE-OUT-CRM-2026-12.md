@@ -8,6 +8,36 @@ it touched none of the CRM worksheets or Orders' controls (compared at the end).
 **The one thing to read first: Leads holds 22 records, but no listing returns any of them** — not hap-cli, not the
 MCP, not the web app's own list call. The boards and tables may be empty in the browser. Decision 1.
 
+## Your answer — 14 Dec 2026, late: "accept all recommendations"
+
+Recorded as given (`DECISIONS.md` › *CRM close-out decisions*). What came of each (`worksheets/25-crm.md` §8):
+
+| # | Recommendation accepted | State |
+|---|---|---|
+| 1 | Title back on Opportunity; if Leads still lists nothing, raise it with Nocoly support | **Title done** (pinned save, proved). **Leads still lists nothing** — so the title was not the cause. **Yours: send the support note below** |
+| 2 | Keep the invented Status as it is | **Recorded** |
+| 3 | Keep Recurring Plans hidden | **Recorded** |
+| 4 | Campaigns' Stage and Tags *Not built now*; the three UTM worksheets stay in CRM › Configuration | **Recorded** (25 §8) |
+| 5 | You name who sells and who manages, and grant *Pipeline* to both roles | **Yours, in the browser** — and grant the five new *Archived* views too |
+| 6 | Demo leads after 1 | **Waiting** for 1 — leads seeded now could not be seen |
+| 7 | Browser checks | **Yours** — (1) first: does Leads show anything? |
+| 8 | Stage buttons and Restore on the other views | **Done** — stage buttons on *My Pipeline*, *Pipeline* and *All Opportunities*; Restore on *Lost* and *All Opportunities*. A first re-save emptied the stage conditions for about a minute; restored from the backup and proved key by key |
+| 9 | Disable the old *Quotation* button | **Done** — it shows in no view; kept, not deleted |
+| 10 | Place the two new controls and write their descriptions | **Yours, in the browser** |
+| 11 | Rename the old one-way *Orders* | **Done** — *ZZ obsolete – Orders (one-way)* |
+| 12 | Tick Active on the five Mediums | **Nothing to do — the finding was wrong.** They were already active; the listing misreads that checkbox as 0 (record log, `record get` and filters all say 1). *test campaign* is active too |
+| 13 | Show Lost Reason on a lost lead | **Done** — visible, with a rule that shows it only while Status is Lost; tested with hap-cli's form check |
+| 14 | One CRM tidy-up | **Done** — Proposition unfolded, Won's sequence 70, *No duplicates* off on four titles, Sources 14, Sales Teams Odoo's 7 (two archived), Archive / Unarchive and an *Archived* view on five worksheets, main views showing active records |
+
+### The support note (decision 1) — for you to send
+
+> **Leads worksheet returns no rows in any list.** App EMS `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, worksheet Leads
+> `6aad111de43d174ab374fb5f`. The worksheet holds 22 records (`rowCount` 22; a pivot counts them; each opens by id),
+> but `GetFilterRows` returns `count 0` with no rows — with no view, with any of its five views, and filtered on one
+> record's own id. The MCP's `get_record_list` and the CLI's listing give the same. Other worksheets in the app list
+> normally (Lost Reasons `6aacb149e43d174ab374e721`, same feature switches). Changing the title field from a lookup
+> back to a text control did not help. When did listing break, and how do we get it back?
+
 ## Done
 
 | What | Ids | Verified |
@@ -78,8 +108,9 @@ MCP, not the web app's own list call. The boards and tables may be empty in the 
     **Recommend (a)** — placement is yours anyway.
 11. **Leads' old hidden *Orders*** (`6ab0cb5de43d174ab375368d`, one-way, from September) now shares its name with
     the new reverse. Options: (a) rename it *ZZ obsolete – Orders (one-way)*; (b) keep it. **Recommend (a)**.
-12. **All five Mediums read Active unticked**, though Odoo's five are active. Options: (a) tick them (five record
-    writes on non-TEST records, not approved this run); (b) leave them. **Recommend (a)**.
+12. ~~**All five Mediums read Active unticked**~~ — **wrong**: they were active all along; only the listing reads the
+    checkbox as 0 (see *Your answer*). Options were: (a) tick them; (b) leave them. **Recommend (a)** — accepted, and
+    found to need nothing.
 13. **Lost Reason is hidden on every lead**, so a lost lead does not show why. Odoo shows it on a lost opportunity.
     Options: (a) unhide it and add a rule *show while Status is Lost* (browser, then I can test it); (b) leave it.
     **Recommend (a)**.
@@ -90,7 +121,7 @@ MCP, not the web app's own list call. The boards and tables may be empty in the 
 
 ## TEST records to delete
 
-Made by this run on 14 Dec 2026. Delete the two quotations first, then the four leads, then the customer. The
+Made by this run on 14 Dec 2026. Delete the two quotations first, then the four leads, then the customer and the lost reason. The
 quotations have no lines, no delivery and no invoice.
 
 | Worksheet | Record | Id |
@@ -102,6 +133,7 @@ quotations have no lines, no delivery and no invoice.
 | Leads | *TEST CRM 25 - lead C (stage moved outside the buttons)* — Won | `4ecd1936-2a9d-4fd7-815f-62e3cb19923e` |
 | Leads | *TEST CRM 25 - lead D (no customer)* — New, Open | `c2f22da5-af10-4c8b-881e-bb34d322782c` |
 | Contacts | *TEST CRM 25 customer* | `2eb0cc20-a215-4d95-82d9-16c35e923865` |
+| Lost Reasons | *TEST CRM 25 lost reason* — made late that evening to test Archive / Unarchive; active | `0907d074-4385-48b8-a96d-079aaa36e29c` |
 
 Not ours (decision 6): Teh Li Wei's 15 *TEST MY - …*, *new test* and *test newly gen* leads (Sep 2026), and
 Casimir Chiong Ming Yuan's *Nocoly SDN BHD* (17 Nov 2026) — their ids are not listed because no listing returns

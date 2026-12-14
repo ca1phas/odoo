@@ -141,7 +141,12 @@ controls added after the record existed. **Read both before concluding a field i
 
 **Leads lists nothing at all** (14 Dec 2026): every listing — hap-cli, the MCP, the web app's `GetFilterRows` — returns
 0 rows while 22 leads exist. Count them with the pivot (`get_record_pivot_data`, which also applies a view's filter)
-and read them by id. Never report a worksheet empty from a listing alone (`worksheets/25-crm.md` §2.3).
+and read them by id. Never report a worksheet empty from a listing alone (`worksheets/25-crm.md` §2.3). Moving the title
+field back to Opportunity did not fix it. **A listing can also misread a checkbox** — Mediums' Active reads 0 there and
+1 through `record get`, a filter and the record log (25 §8.2).
+
+**Re-saving a custom button whole is not round-trip safe**: send a relation condition's values as record ids and
+`addRelationControl` back as `addRelationControlId`, or the save empties them; compare every key after (25 §8.2).
 
 ## Working with the owner
 
