@@ -1,0 +1,189 @@
+# CONTEXT — work in progress, 14 Dec 2026
+
+Written when the cloud session ran out of resources mid-run. **Read this first in the next session.** It holds
+everything learned and built so far; nothing below is in the other docs yet.
+
+## The run being continued
+
+The owner's brief (14 Dec 2026), in short: **Part A** close Phase 1 (re-check 15's five defects and Payment Terms'
+two disabled rules live, list TEST records from hand-offs 01–23, read the four accounting roles, write the result
+into `worksheets/15-ui-conformance.md` (dated "Re-checked" section), `REVIEWING.md` (Status rows 01–15 + a short
+"Phase 1 close-out" section above the table) and `LIVE-STATE.md`). **Part B** build Purchase in EMS
+(`6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org Nocoly) with the **Nocoly MCP only**, test on TEST records, then
+record in `worksheets/24-purchase.md`, `LIVE-STATE.md` ("Purchase in detail"), `REVIEWING.md` (row 24),
+`DECISIONS.md`, CLAUDE.md index. **Finish**: commit/push to `travis/status_updated` and fast-forward `19.0`
+(merge 19.0 in first if it moved, never force), then write `nocoly/CLOSE-OUT-2026-12.md` with "Done",
+"Decisions for me" (numbered, options + recommendation; must include Payment Terms' 100% check, members for the
+four accounting roles, deleting TEST records, reviewer sign-off on 01–13, the four unbuilt bundles) and
+"TEST records to delete". Pre-approved: reads; new Purchase worksheets/controls/views/rules/buttons/workflows;
+TEST records; append-only controls on existing worksheets with before/after proof. **Not approved**: deleting
+anything, role members, role permissions, other apps.
+
+**Tooling facts found this run:** no hap CLI in the container. The Nocoly MCP has **no business-rule tool** (cannot
+read or create rules). `trigger_workflow` **cannot run a button (custom_action) workflow** ("text must not be
+null"). `create_worksheet` cannot set relation picker filters, roll-up filters or `nullzero` (formulas store
+`nullzero "0"`). Form defaults (static, relation, now, currentUser) **do not apply to API-created records**.
+`update_worksheet` refuses a type change ("不允许修改字段类型") without saving anything.
+
+## Part A — done (live, read-only); still to be written into 15 / REVIEWING / LIVE-STATE
+
+**A1 defects (15-ui-conformance)** — rules are not readable through the MCP, so 1.1 is only partly re-checkable.
+- 1.1 Four controls editable on a posted document: rule not readable. Auto-post (`6aa9f847e54d2a34fa4dfef8`) and
+  Auto-post until (`…f9`) are now **hidden for everyone** (field permission), so two of the four never show.
+  Delivery Address (`6aa9f848805aef703286517a`) and Delivery Date (`6aa920d74a73a3142152e696`): rule state
+  unknown → browser check.
+- 1.2 Auto-post until at At Date: **changed** — the field is hidden outright. Defect gone; it is now hidden where
+  Odoo shows it (Monthly/Quarterly/Yearly).
+- 1.4 Auto-post on receipts: **changed** — Auto-post hidden on every type; moot.
+- 1.3 Journal picker unfiltered: **changed — built** by someone since 21 Sep: the Journal relation
+  (`6aa9f848805aef703286517c`) filters Journals' hidden formula *Journal type name* (`6ab517d0e54d2a34fa4ebbd7`,
+  `CONCAT(Type,"")`) equal to Invoices' hidden formula *Journal kind* (`6ab517d57d58b0f449559348`: Customer
+  Invoice / Credit Note / Sales Receipt → Sales; Vendor Bill / Credit Note / Purchase Receipt → Purchase; else
+  Miscellaneous) **and** Active = 1; plus a default journal by worksheet query (also closes gap 5). The "pair of
+  text bridges" 15 §1.3 called the only shape. Browser-side, not UI-verified here. Evidence documents:
+  MISC/2026/00002 **no longer exists**; INV/2026/00004 is now a posted Customer Invoice on Sales (demo data).
+- 6.6 中止 toast: **still fixed**. Journals *Archive* workflow `6aa9db3116473257ad4c471e`, published v6, last
+  changed 21 Sep 2026: roll-up of draft entries → branch Yes: notice "Cannot archive this journal" / No: archive.
+  No abort node. 6.7 (green "Operation completed" on a refusal) remains, structural.
+- Payment Terms' two disabled rules (`6aab8a2be54d2a34fa4e28c2` 100 %, `6aab8a2cbd43f55762c7281a` single line):
+  not readable through the MCP. **No workflow replaced them** — Payment Terms has only Archive/Unarchive (17 Sep),
+  Payment Term Lines none. Roll-ups Percent total (`6aab89a6e54d2a34fa4e28ac`) and Line count (`…ad`) still
+  present, hidden. Data check: all 10 terms read Percent total 100.000000; the one early-discount term
+  (2/7 Net 30) has one line; no term created after 17 Sep 2026.
+
+**A2 TEST records** — keyword "TEST" returns 0 on Contacts, Units, Journals, Invoices, Invoice Lines, Product
+Categories, Chart of Accounts, Payment Terms, Payment Term Lines, Countries, States, Taxes, Order Lines,
+Incoterms, Contact Tags, Payments, Leads, Pricelists (search proven working: "Selangor" on States = 1).
+**No TEST record left by hand-offs 01–23** — the demo reseed (22) removed them, INV/2026/00011 included.
+Matches not from hand-offs (owner's call, not ours): 4 Products by Teh Li Wei, 7–8 Oct 2026 (Inventory QA):
+QA TEST-INV TRACK-UI-20261008 SERIAL-SKU `17fc6c38-7c32-451f-87b3-813eb2cbdbc2` · … LOT-SKU
+`d48a8008-14e3-4c52-8465-308536af830a` · QA TEST-INV TRACK-ENABLED-20261007 SERIAL-SKU
+`64e7cce7-1f3d-4194-88dd-471e1a7835be` (archived) · … LOT-SKU `83cfeb81-fbde-4351-9d8d-9f5e9d8ac899` (archived);
+their 4 variants `d8ef1719-adf4-43f7-a02d-fb52d97a39bb`, `2fd3cd84-16bd-4089-8f0c-91aa1986d397`,
+`c20b992d-d59e-453c-8112-8d94d7deb7f1`, `1449e289-dca1-4554-8bc8-75ecaf5d8f2e`; 8 Orders (S00119–S00137, Teh, Nov–Dec)
+and 21 Transfers match only through related records, no TEST text of their own.
+
+**A3 roles** (`get_role_details`; none of the four has a member; scopes 100 all · 20 own · 0 none):
+- Designed cells match REVIEWING on the Sep worksheets (Orders, Order Lines, Contacts, Contact Tags, Countries,
+  States, Products, Product Variants, Units, Product Categories, Chart of Accounts, Taxes, Journals, Payment
+  Terms, Payment Term Lines, Invoices, Invoice Lines, Incoterms).
+- Set deliberately later by someone: Companies (Admin edits, no delete, 38 fields read-only; others view),
+  Country Groups (like States), MSIC Codes, Pricelists and Price Rules (view for all, Admin too), Fiscal Positions
+  / Accounts, Payment Methods, Payment Method Lines (Accountant edits), MyInvois Documents (Admin/Accountant/
+  Invoicing edit, no add, no delete), Payments (like Invoices), Journal Items (Accountant edits; **Invoicing at the
+  default "own"**), Reconciliations (Admin full, others view), Accounting Reports (Accountant add/edit; **Read-only
+  add/edit**; Invoicing default), Report Lines (view; Invoicing default), Valuation Adjustments (Admin view; others
+  default), POS Configs (Admin/Accountant/Invoicing view; Read-only default).
+- **HAP default — own records, add, delete own, export — for all four roles on 56 worksheets**: POS System, Leads +
+  7 CRM config, all 26 Inventory, 6 Activities, 15 POS. Contradicts "only Accounting Administrator deletes and
+  exports". Changing it needs the owner (role permissions not approved).
+- Hidden fields: Invoicing — Contacts 3 (Account Receivable, Account Payable, their tab), Products 3 and Product
+  Categories 3 (Income/Expense Account, Accounting tab), Chart of Accounts 7 (Journal Items, Debit, Credit, Balance,
+  Opening Debit/Credit/Balance), Journals 5 accounts, Invoices 2 (Items subtable, Journal Items tab), Invoice Lines 1
+  (Account). Accounting Read-only — Contacts 3. Custom pages: Admin 1 of 11 enabled, others 0.
+- `get_role_list` shows four system roles 管理员 (5 members: Casimir, Teh Li Wei, Oscar Wong, Nocoly Test, Travis),
+  运营者, 开发者, Member (Nocoly Test); **只读 / Read-only no longer exists**.
+
+## Part B — Purchase, built so far (live)
+
+Odoo source read: `addons/purchase/models/purchase_order.py`, `purchase_order_line.py`, `views/purchase_views.xml`.
+States draft RFQ · sent RFQ Sent · to approve · purchase Purchase Order · cancel Cancelled; sequence prefix **P**
+(name given at create); buttons Confirm Order (draft/sent), Cancel (not locked; refused when a bill is not draft or
+cancelled: "Unable to cancel purchase order(s): %s. You must first cancel their related vendor bills."), Set to Draft
+(cancel); Confirm refuses "Some order lines are missing a product, you need to correct them before going further.";
+billing status no / to invoice / invoiced from `qty_to_invoice` (goods: received − billed, default policy
+`receive`; services: ordered − billed); `action_create_invoice` makes an `in_invoice` with partner, payment term,
+fiscal position, `invoice_origin` = PO name, `narration` = note, one bill line per PO line (quantity =
+`qty_to_invoice`, price, discount, taxes, `purchase_line_id`), sections carried only before a billed line.
+
+| What | Id |
+|---|---|
+| Section **Purchase** | `6b1fa86eaf1ecb19308211b1` (appended at the end of the menu; not moved) |
+| **Purchase Orders** (`purchase_order`) | `6b1fa8816833155b66a6260a`, view All `6b1fa8816833155b66a6260e` |
+| Order Reference (AutoNumber "P"+5, title) | `6b1fa881a62994a5e39a2c20` |
+| Status (read-only) | `6b1fa881a62994a5e39a2c21` — RFQ `471bb0aa-7888-41a0-b7db-724e16ecf9f4` · RFQ Sent `a81da702-5b16-4874-8ff9-69cc6da89aeb` · To Approve `be6cad1e-61f6-47a0-82f4-15bce413470c` · Purchase Order `0a9b5b45-1744-4211-b0e2-084338acd1d6` · Cancelled `c96f9a65-04af-4134-b7ae-fb294fad0202` |
+| Vendor* → Contacts (one-way) | `6b1fa881a62994a5e39a2c22` |
+| Vendor Reference · Order Deadline* · Expected Arrival · Confirmation Date · Buyer | `…2c24` · `…2c25` · `…2c26` · `…2c27` · `…2c28` |
+| Payment Terms · Fiscal Position · Incoterm (one-way; form defaults from the vendor) | `…2c29` · `…2c2b` · `…2c2d` |
+| Source · Billing Status (read-only) · Terms and Conditions | `…2c2f` · `…2c30` (Nothing to Bill `1029312e-7868-47ae-9040-87c7f3df74aa` · Waiting Bills `e4503163-fbf4-4c15-a2b1-1a7e44216f2d` · Fully Billed `2d1515c2-ddbc-4426-b364-1d8a3d5dea80`) · `…2c31` |
+| **Order Lines** (relation, inline table, paired with the lines' Order Reference) | `6b1fa8d9a62994a5e39a2c83` |
+| ZZ obsolete – Order Lines (unlinked subtable, hidden; the MCP cannot pair a subtable — not deleted) | `6b1fa8c2e65be97d24836fb8` |
+| Untaxed Amount (roll-up Σ Subtotal) · Total (roll-up Σ Total) · Taxes (formula) | `6b1fa92e6833155b66a62666` · `6b1fa92e6833155b66a62667` · `6b1fa932050e3b2a11d0b8eb` |
+| Bills → Invoices (two-way, read-only) · Bill Count (roll-up) | `6b1fa949a62994a5e39a2cb9` · `6b1fa9597b41a95eb722a705` |
+| Requested action (hidden text; buttons write it, workflows act on it) | `6b1fa9b6a62994a5e39a2cd6` |
+| **Invoices: Purchase Orders** (the appended reverse, single, row 9999 — owner places it) | `6b1fa949a62994a5e39a2cba` |
+| **Purchase Order Lines** (`purchase_order_line`, hidden from menu) | `6b1fa8ada62994a5e39a2c66` |
+| Order Reference* · Sequence · Display Type* · Product (→ Variants, one-way) · Description (title) | `6b1fa8d9a62994a5e39a2c82` · `6b1fa8ae6833155b66a6261a` · `…261b` (Product `47ed5696-840a-4396-98c4-61a270944020` · Section `ed92914b-f399-4af2-9401-3c11c881926d` · Subsection `80be7933-8d9f-4910-be31-d19241fef352` · Note `8c71095d-58ec-4edc-8325-d403b01e0e67`) · `…261c` · `…2619` |
+| Quantity · Unit · Unit Price · Discount (%) · Taxes (→ Taxes, one-way, multi) | `…261e` · `…261f` · `…2621` · `…2622` · `…2623` |
+| Received Qty · Billed Qty (read-only) · To Bill (read-only, workflow-kept) | `…2625` · `…2626` · `…2627` |
+| Tax rate (hidden roll-up Σ tax Amount, unfiltered) · Product Type (hidden lookup) | `6b1fa8b77b41a95eb722a6cf` · `6b1fa8b77b41a95eb722a6d0` |
+| Subtotal · Total `cROUND(Subtotal×(1+rate/100),2)` · Tax | `6b1fa8b77b41a95eb722a6d1` · `6b1fa8baa62994a5e39a2c71` · `6b1fa8be050e3b2a11d0b8d1` |
+| Buttons (custom actions → their workflows) | Confirm Order `6b1fa991050e3b2a11d0b90c` → `6b1fa991a7d279fdd1b02596` · Create Bill `6b1fa9917b41a95eb722a70c` → `6b1fa991406cffbe8aa21ec9` · Cancel `6b1fa991050e3b2a11d0b90e` → `6b1fa9917550ca82e614b9e0` · Set to Draft `6b1fa9917b41a95eb722a70e` → `6b1fa9917550ca82e614b9e7` |
+| Set to Draft workflow — **published v1**: one node, Status = RFQ, Billing Status = Nothing to Bill | `6b1fa9917550ca82e614b9e7` |
+| *Purchase Order Lines: what is left to bill* — created, **no nodes yet, unpublished** | `6b1fa9ce7550ca82e614beee` (trigger add/update of Quantity, Received Qty, Billed Qty, Product, Display Type) |
+
+**Proved:** Invoices append — 148 → 149 controls, the only new one is Purchase Orders `…2cba`, 0 changed, views
+unchanged (before/after diff by id). Contacts/Payment Terms/Taxes: one-way relations added nothing (re-read).
+**TEST data:** PO **P00001** `807ee541-cf8c-4f32-a2ba-de18a534ea61` (Vendor Reference "TEST Purchase 24 - order 1",
+vendor Sinar Teknologi Distribusi Sdn Bhd `dc6ae480-a4b2-4ec6-80d5-a1fd07475579`, terms 30 Days) with line
+`622edb1e-e1af-4b7b-a3c5-81f8115b9cf4` "TEST [MYA-MOUSE] myMouse" ×10 @290, tax 10% G
+(`0df2c369-9187-4031-9926-d90b09b8be49`) → line Subtotal 2,900.00 · rate 10 · Total 3,190.00 · Tax 290.00; PO
+Untaxed 2,900.00 · Taxes 290.00 · Total 3,190.00 (**roll-ups pass**). P00001's **Status and Billing Status are
+empty** — created by API, defaults don't apply.
+
+## Part B — what is left, in order
+
+1. **Lines workflow nodes** (`6b1fa9ce7550ca82e614beee`): branch by kind (service: Display Type Product + Product
+   Type Service `e13e412c-f190-4786-9905-1288ea9b4a5e` → To Bill = Quantity − Billed; goods: Display Type Product →
+   Received − Billed; else 0) via compute (`nullZero`) + update; then get the line's order and call a shared
+   sub-process **Purchase Orders: Billing Status (one order)**: not Purchase Order → Nothing to Bill; any product line
+   with To Bill ≠ 0 → Waiting Bills; any bill → Fully Billed; else Nothing to Bill. **Roll-up node gotcha:**
+   `method count` + `worksheetId` was refused ("config.target 必填"); `method filled` refused as an invalid enum.
+   Try `get_multiple` + `rollup count` with `target`, or `sum`. Both failed batches created nothing.
+2. **"An order made without the form gets what the form fills"**: worksheet_event add on Purchase Orders, filter
+   Status empty → Status RFQ, Billing Status Nothing to Bill, Order Deadline now if empty. Fixes P00001's empty
+   Status on its next touch — re-save it or set Status by API for the tests.
+3. **Confirm Order / Cancel / Create Bill**: each button workflow writes Requested action ("Confirm Order" /
+   "Cancel" / "Create Bill"); a worksheet_event workflow per action (update of Requested action, filtered on its
+   value) does the work and clears it. Tests write Requested action by API (buttons cannot be run through the MCP).
+   - Confirm: any product line without a product → notice with Odoo's message; else Status = Purchase Order,
+     Confirmation Date = now, then Billing Status sub-process.
+   - Cancel: any bill of the order Posted → notice with Odoo's message; else Cancelled + Nothing to Bill.
+   - Create Bill: model on *Invoice one order* `6aed2d6aba9d708102891429` and *Create Invoice: one order line*
+     `6ab2d7f5789584ded345986f`. Bill fields: Type Vendor Bill `85e5899a-cc81-4f02-a4d1-a77fbd62ce55`, Customer /
+     Vendor `6aa920d74a73a3142152e689`, Payment Terms `6aab8b6b7d58b0f449311740`, Fiscal Position
+     `6ac33ef35e337edf2bf1c283`, Incoterm `6ab29feae54d2a34faaa991a`, Source Document `6aa9f847e54d2a34fa4dfef7`
+     = PO reference, Terms `6aa9f847e54d2a34fa4dfef2`, Status Draft `0979d4bb-c722-4fa4-9591-1bfb0fb04d05`, Number
+     "Draft", Accounting Date `6aa9f847e54d2a34fa4dfef0` = now, Tax mode `6aa9f847e54d2a34fa4dfef1` Tax Excluded
+     `a28c4e64-a9eb-403c-b8e8-1b9d9d7e0d19`, Auto-post `…fef8` No `d4ba563c-b2e7-48b3-a6bb-017da4bea19a`, Payment
+     Status `6ab357f3bd43f55762240c93` Not Paid `3d0c6b1e-5a52-4f0e-9c1a-8f1f6a0e2b41`, Journal `…517c` = first
+     active Purchase journal (Type `6aa8f6c81204328eb1af1678` = Purchase `3649719d-d164-49bc-ac0e-026a83917942`,
+     Active `6aa8f6c81204328eb1af167b`, sort Sequence `6aa9dabcbd43f55762c6f430`), Purchase Orders `…2cba` = PO.
+     Lines (Invoice Lines `6aaa2b50e54d2a34fa4e0221`): Invoice `6aaa2baae43d174ab3749dea`, Display Type
+     `6aaa2b81e54d2a34fa4e022c` (Product `7f1d6a5c-3c4e-4b8a-9d21-6b0f2a5e7c31`, Section
+     `2a90c7e4-1f63-4de5-8a07-4c3b91d0e6f2`, Subsection `b4e3f0a1-59d8-42c6-9f15-7e2d8c4a3b60`, Note
+     `d8c25b37-6e14-4a09-bf83-1d59e7c204af`), Product `…022d`, Label `6aaa2b50e54d2a34fa4e0222`, Quantity
+     `…022f` = To Bill, Unit `…0230`, Unit Price `…0232`, Discount `…0233`, Taxes `6aad1419bd43f55762c758ab`,
+     Sequence `…022b`; then Billed Qty += To Bill on the PO line. Watch Invoice Lines' own *fill the account of a
+     new line* (it may overwrite Taxes with the product's) and the roll-ups: bill total must equal the PO total.
+4. Views: *Requests for Quotation* (Status RFQ / RFQ Sent / To Approve) and *Purchase Orders* (Purchase Order,
+   Cancelled? — check Odoo's action domain), table columns as Odoo's list.
+5. Tests on TEST records (P00001 + a second TEST order with a service line), pass/fail per test.
+6. Inventory receipt: read Transfer / Stock Moves / Operation Types structure; build only if append-only fits,
+   otherwise write down exactly what is needed.
+7. Docs in one pass (24-purchase.md shaped like 16-orders.md; LIVE-STATE "Purchase in detail"; REVIEWING row 24 +
+   Part A; DECISIONS; CLAUDE.md index), commit, push both branches, CLOSE-OUT-2026-12.md.
+
+**Decisions taken so far (go into DECISIONS.md):** one-way relations to master data (no reverse controls on
+Contacts, Payment Terms, Fiscal Positions, Incoterms, Variants, Units, Taxes); Order Lines is a two-way relation
+shown as an inline table, not a 子表 (the MCP cannot do the subtable handshake; the unlinked subtable is hidden as
+ZZ obsolete, not deleted); buttons with logic write *Requested action* so every path can be tested through the API;
+billing follows Odoo's default control policy by Product Type (goods on received, services on ordered); Billed Qty is
+stored and written by Create Bill (a cancelled bill does not lower it — divergence); the bill-line → PO-line link
+(Odoo `purchase_line_id`) is not built, to keep appends on existing worksheets to one.
+
+**For the owner (CLOSE-OUT "Decisions for me" additions):** interaction rules (lines read-only on a confirmed order,
+Received/Billed columns only on a purchase order) need the browser; `nullzero "1"` on the three line formulas and
+Taxes needs the browser; Tax rate roll-up filter "Percentage only" needs the browser; the four accounting roles sit
+at HAP's default on Purchase (own/add/delete/export) like the 56 worksheets above; placement of Invoices' Purchase
+Orders control and of the Purchase section.
