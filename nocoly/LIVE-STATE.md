@@ -51,7 +51,7 @@ change to an existing worksheet was an append, proved control by control.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **Phase 7 (15 Dec 2026, from 01:43 app time), each module adding to the last: after the bridges 144 worksheets · 544 workflows (+5: 4 published, 1 left unpublished); after Fleet 144 worksheets · 539 workflows (+11, +11 incl. 2 sub-processes); after Recruitment 133 worksheets · 528 workflows (+7, +6); after Time Off 126 worksheets · 522 workflows (+6 worksheets, +21 workflows, all published, with 2 sub-processes); after Employees 120 worksheets · 501 workflows (+9 worksheets, +11 workflows: 10 published, 1 never published).** Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **Phase 7 close-out (15 Dec 2026, ~07:20–07:50 app time): 144 worksheets · 549 workflows by adding the 5 new ones (all published) to 544 — not recounted; one of Phase 7's own was switched off · 19 roles (+5, no members).** Phase 7 (15 Dec 2026, from 01:43 app time), each module adding to the last: after the bridges 144 worksheets · 544 workflows (+5: 4 published, 1 left unpublished); after Fleet 144 worksheets · 539 workflows (+11, +11 incl. 2 sub-processes); after Recruitment 133 worksheets · 528 workflows (+7, +6); after Time Off 126 worksheets · 522 workflows (+6 worksheets, +21 workflows, all published, with 2 sub-processes); after Employees 120 worksheets · 501 workflows (+9 worksheets, +11 workflows: 10 published, 1 never published).** Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -114,9 +114,12 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 
 ### Roles
 
-Four system roles (管理员, 运营者, 开发者, Member) and ten business roles: Accounting Administrator · Accountant ·
+Four system roles (管理员, 运营者, 开发者, Member) and fifteen business roles: Accounting Administrator · Accountant ·
 Invoicing · Accounting Read-only · Salesperson - Personal Pipeline · Sales Manager · POS Cashier · POS Manager ·
-Inventory User · Inventory Administrator. **Only the two POS roles have a member.** The other eight are empty.
+Inventory User · Inventory Administrator · **HR Officer · Employee · Time Off Officer · Recruiter · Fleet Manager** (Phase 7
+close-out, 15 Dec 2026; per worksheet, ids in `build/ids.json` › roles). **Only the two POS roles have a member.** The
+other thirteen are empty. A per-worksheet role shows a worksheet only when one of its views is readable; the read API
+shows every other worksheet as "own records", a placeholder.
 The four accounting roles are read cell by cell under *Phase 1 re-checked live* below.
 
 ### Loose ends seen in passing
@@ -543,7 +546,7 @@ Phase 7, module 1. Built 15 Dec 2026, 01:43–02:10 app time, tested through the
 | **Employees** (`hr.employee`) | `6b202bb1a62994a5e39a4e6f` | 28 business fields + Current Version and six read-only lookups from it; buttons **Archive** (asks the departure reason and date) and **Unarchive**; views *Employees*, *By Department* (board), *Archived*, **Employees (public)** — Odoo's `hr.employee.public` as a view that hides the private fields |
 | **Employee Versions** (`hr.version`, hidden from the menu) | `6b202bbd7b41a95eb722c7ad` | Effective Date, contract dates, wage, contract type, salary structure type, working hours; the latest that has started is the employee's Current Version |
 | **Departments** · **Job Positions** | `6b202b54050e3b2a11d0dcda` · `6b202b61050e3b2a11d0dcea` | complete name, manager, active-employee counts; job target and forecast |
-| Employee Tags · Work Locations · Employment Types · Departure Reasons · Salary Structure Types | `6b202b2c7b41a95eb722c78b` · `6b202b326833155b66a644fe` · `6b202b36050e3b2a11d0dcc7` · `6b202b39e65be97d24838df6` · `6b202b3de65be97d24838e12` | configuration; Odoo's shipped records **not seeded** |
+| Employee Tags · Work Locations · Employment Types · Departure Reasons · Salary Structure Types | `6b202b2c7b41a95eb722c78b` · `6b202b326833155b66a644fe` · `6b202b36050e3b2a11d0dcc7` · `6b202b39e65be97d24838df6` · `6b202b3de65be97d24838e12` | configuration; Odoo's shipped records **seeded at the close-out** (3 · 3 · 12 · 3 · 2) |
 
 Workflows (all published): first version for a new employee `6b202d30a7d279fdd1bf5347`; current version on a version's
 change `6b202d0aa7d279fdd1bf5188` and **every night at 00:20** `6b202d77a7d279fdd1bf57a7` (+ sub-process
@@ -552,7 +555,8 @@ employees `6b202d44a7d279fdd1bf545d`; complete name `6b202d5fa7d279fdd1bf55d2`; 
 `6b202d69a7d279fdd1bf564c`; Archive `6b202c7d37de72479d009b0e` and Unarchive `6b202c247550ca82e620fc69` buttons. One misbuilt
 first Archive (`6b202c24a7d279fdd1bf41f8`, button `6b202c246833155b66a645eb`) is **renamed ZZ obsolete, shown nowhere, never
 published — not deleted**. No existing worksheet changed. TEST records: 1 departure reason, 2 departments, 1 job, 5
-employees, 7 versions.
+employees, 7 versions. **Roles** HR Officer (all), Employee (*Employees (public)*, Hourly Cost hidden, own time off) —
+32 §8.
 
 ## Time Off in detail
 
@@ -567,7 +571,9 @@ Phase 7, module 2. Built 15 Dec 2026, 02:11–02:36 app time, tested through the
 
 Employees gained **Time Off Approver** (member), which follows the manager's user. 21 workflows, all published (ids in
 33 §3). No worksheet from before Phase 7 changed. TEST records: 5 types, 6 allocations, 2 mandatory days, 1 plan + 1
-milestone, 15 requests.
+milestone, 15 requests (+1 allocation at the close-out). **Close-out:** Approve needs the employee's Time Off Approver
+to be the user, Validate a Notify HR officer (both worksheets; the four lookups made stored); role Time Off Officer —
+33 §8.
 
 ## Recruitment in detail
 
@@ -577,7 +583,7 @@ stage; a hired stage sets the Hire Date and lowers the job's Target; buttons **R
 Employee**), Recruitment Stages (Hired Stage flag), Applicant Tags, Refuse Reasons, Degrees, Job Boards (a list), and
 Recruitment Sources on the **existing CRM Sources** (one-way; Sources, Mediums and Contacts proved unchanged). Job
 Positions gained Interviewers, Job Location, Application Count, Hired; Employees gained Applicants. 6 workflows, all
-published.
+published. **Close-out:** Odoo's stages, refuse reasons, degrees, tags and job boards seeded; role Recruiter — 34 §6.
 
 ## Fleet in detail
 
@@ -587,7 +593,9 @@ Manufacturer/Model/Plate; Last Odometer = the highest reading; a new driver writ
 Model Categories, Vehicle States, Vehicle Tags, Odometer Readings, **Contracts** (expiry a year after the start; status
 from the dates; **every night at 00:50** expiring-soon and expired flags on the contract and its vehicle), Services (an
 odometer value adds a reading), Service Types, Driver History. 9 workflows + 2 sub-processes, all published. No existing
-worksheet changed.
+worksheet changed. **Close-out:** Contracts buttons **Cancel** and **Renew**; the vehicle's two renewal flags follow its
+latest-expiring contract not cancelled (`6b207acda7d279fdd1c23dda`); vehicle states and service types seeded; role Fleet
+Manager — 35 §6.
 
 ## HR bridges in detail
 
@@ -599,6 +607,12 @@ Equipment, Vehicles, counts; Time Off Types + Timesheet Project / Task. Workflow
 equipment owner, driver ↔ employee, approved time off → one timesheet line (all published); **a timesheet's cost from the
 employee's hourly cost — built, NOT published** (Amount is already written by Analytic Lines' defaults workflow; the
 owner's decision). **The timesheet's employee is now a real employee.**
+
+**Close-out (15 Dec 2026):** the cost workflow is **published** (tested −200.00 / −100.00). Time spent on time off now
+uses the company's **Internal Project / Time Off Task** (appended to Companies, 50 → 52; project *Internal*, task *Time
+Off* made and set): new workflows `6b207c88a7d279fdd1c24930` (add) and `6b207ca0a7d279fdd1c24a33` (remove when no longer
+approved); the old one switched off and, with the type's two fields, renamed *ZZ obsolete*. Maintenance Requests +
+**Employee** (13 → 14). Analytic Lines' member *Employee* **not** renamed — *User* is taken there. 36 §5.
 
 ## Worksheets
 ### Dashboards

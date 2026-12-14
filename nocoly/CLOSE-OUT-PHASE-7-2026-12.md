@@ -22,7 +22,22 @@ workflow was edited; nothing was deleted.** Two misbuilt pieces of this run's ow
 Archive workflow (`6b202c24a7d279fdd1bf41f8`, button shown in no view, never published) and a date formula on Employee
 Versions (`6b202f0aa62994a5e39a4fb1`, hidden).
 
-## Decisions for me
+## Decisions taken — "accept all recommendations, publish the cost workflow" (owner, 15 Dec 2026)
+
+Carried out the same day through the API; every write read back. **Still nothing was checked in a browser.**
+
+| # | What was done | Tests | State |
+|---|---|---|---|
+| 1 | Cost workflow `6b203c8c9f49f7a9670037ec` **published** | TEST TS1 4 h × 50 → −200.00; new TEST TS2 2 h → −100.00 (the defaults workflow did not zero it) | **Done** |
+| 2 · 4 | Roles **HR Officer** `e2090508-…`, **Employee** `e215d901-…`, **Time Off Officer** `f846c7b3-…`, **Recruiter** `27b54dfb-…`, **Fleet Manager** `89c639f6-…` — per-worksheet, **no members**. Nobody deletes records (administrators do). Employee, Time Off Officer and Recruiter see Employees only through *Employees (public)*, with Hourly Cost hidden; only HR Officer sees Employee Versions | read back: each role sees exactly its worksheets (17 · 9 · 8 · 11 · 13), no pages | **Done** — members are yours to add |
+| 3 | Approve: status **and** the employee's *Time Off Approver* is you; Validate: status **and** you are one of the type's *Notify HR* — on Time Off and Allocations. The four lookups behind them were made **stored** (a display-only lookup never matches a button condition) | 4 cases × 2 worksheets, all as expected | **Done** — set a Time Off Approver on every employee and Notify HR on every type that needs an officer, or nobody can approve |
+| 5 | Seeded 49 records: departure reasons 3, employment types 12, work locations 3 (the company's address), structure types 2, recruitment stages 6, refuse reasons 6, degrees 4, applicant tags 4, job boards 3, vehicle states 4, service types 2 | every field read back | **Done** — until the TEST records go, *New* and *TEST Recruit 34 - New* both have sequence 0, so a new applicant may get either |
+| 6 | The four sections were already right after Project | — | **No change needed** |
+| 7 | Maintenance Requests + **Employee** `6b207a76a62994a5e39a5f6c` (one-way; 13 → 14, Employees unchanged) | proof by signature | **Done**. The rename of Analytic Lines' *Employee* to *User* was **not** done: *User* is already the name of `user_id` on that worksheet, so the clash would only move. **Your call:** a label for it (e.g. *Timesheet User*), or leave it |
+| 8 | Companies + **Internal Project** `6b207c3d6833155b66a657d7` and **Time Off Task** `…657d9` (50 → 52); project *Internal* and task *Time Off* made and set on NOCOLY SDN. BHD.; new workflows *…recorded as time spent on the company's Time Off task* `6b207c88a7d279fdd1c24930` and *…no longer approved removes its time spent* `6b207ca0a7d279fdd1c24a33` (to the recycle bin, not permanent). The old one `6b203c94406cffbe8aa94a66` is **switched off** and renamed *ZZ obsolete – …*; the type's Timesheet Project / Task are hidden and renamed *ZZ obsolete – …* | back to *To Approve* → line removed; *Approved* → 24 h on Internal / Time Off; *Cancelled* → removed | **Done** — the obsolete workflow and two fields can be deleted when you agree |
+| 9 | Contracts buttons **Cancel** (any but Cancelled) and **Renew** (Running or Expired: a new contract from the day after expiry, one year), workflow *Contracts: the vehicle's renewal flags* `6b207acda7d279fdd1c23dda` (Odoo's rule: the latest-expiring contract not cancelled — past → overdue, under 30 days → to renew) | cancel the latest; renew; cancel the renewal; overdue path — 4/4 | **Done** |
+
+## Decisions for me (as asked; answered above)
 
 1. **Publish the timesheet cost workflow** (`6b203c8c9f49f7a9670037ec`, amount = − hours × hourly cost)? It writes Amount,
    which *Analytic Lines: a line made without the form gets the form's defaults* (`6b200985a7d279fdd1bd9654`) also writes
@@ -135,9 +150,12 @@ Phases 5–6 received TEST lines and field values (listed in their own close-out
 | Analytic Lines: TEST HR Bridges 36 - planning | `f1da73ad-2526-4462-bd44-a0756f4c5cc9` |
 | Time Off: TEST HR Bridges 36 - three days off | `ea495bd5-6302-4620-bb40-4dc635207775` |
 | Analytic Lines: Time Off: TEST HR Bridges 36 - three days off | `2534872e-1350-496a-b90b-671f8c1cbd2b` |
+| Contracts: TEST Fleet 35 - Leasing (the renewal, 2027-01-02) | `c412582f-70d2-43fc-a2f3-1aa21761a0f4` |
+| Allocations: TEST TimeOff 33 - who may approve | `614d22b7-1543-430e-9edd-b11dd0d003d9` |
+| Analytic Lines: TEST HR Bridges 36 - TS2 | `18f4c111-4233-4d8f-beb2-6f248374d703` |
 | Employee Versions (made by workflows for the TEST employees) | d53f224c-d518-429a-934c-2f0f8b301961, ca701900-1476-4a76-a990-d0a5e73f2bae, 5c057f88-1d14-4885-831e-bc1883543f4e, ef5989e0-e7c9-4f43-98be-9856a8326998, 88226e29-e473-4107-84d0-e1c5ecd69908, 55a6d18d-142e-471b-89be-a99cce91240c (+ the version of *TEST Recruit 34 - Frank*) |
 | Odometer Readings (TEST-35-01; the second made by the TEST service) | 07d95d5c-5500-40bc-b6db-35d46e37f1dc, 944a776a-6e06-42e2-bfb2-1a0b595618d0 |
 | Driver History (TEST-35-01; rows made by the workflow) | 357848bc-a700-45fc-bf9c-edb5060b8e71, e855aa1c-af3c-466a-869e-f020b8411ac5 and the later rows of the bridge test (5 rows in all on TEST-35-01) |
 
-65 named records, plus the rows above made by workflows.
+68 named records, plus the rows above made by workflows. The line *Time Off: TEST HR Bridges 36 - three days off* `2534872e-…` and its successor `cf30516d-…` were already removed by the new workflow in the decision-8 test (recycle bin). **Not TEST, keep:** the 49 seeded records, project *Internal*, task *Time Off*.
 

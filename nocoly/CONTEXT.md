@@ -1,3 +1,34 @@
+# CONTEXT — Phase 7 close-out decisions, 15 Dec 2026 — **read this first to resume**
+
+**The owner (15 Dec 2026): "accept all recommendations, publish the cost workflow"** — the recommendations of
+`CLOSE-OUT-PHASE-7-2026-12.md` › *Decisions for me*. Carried out 15 Dec 2026, each read back and recorded (DECISIONS › *Phase 7 close-out decisions*, the hand-off it
+touches, LIVE-STATE, ids.json):
+
+| # | Decision | Done | State |
+|---|---|---|---|
+| 1 | Publish the timesheet cost workflow `6b203c8c9f49f7a9670037ec` | published; TEST TS1 4 h × 50 → −200.00, TS2 2 h → −100.00 | **Done** |
+| 5 | Seed Odoo's shipped configuration, all but the 67 manufacturers | 49 records in 11 worksheets, every field read back | **Done** — two stages now share sequence 0 (*New*, *TEST Recruit 34 - New*) until the TEST records go |
+| 6 | Sections after Project | already there (Project, Employees, Time Off, Recruitment, Fleet are the last five) | **Done, no change** |
+| 7 | Rename Analytic Lines' member *Employee* to *User*; Employee on Maintenance Requests | append `6b207a76a62994a5e39a5f6c`, 13 → 14, Employees untouched | append **Done**; rename **not done**: *User* is already the name of `user_id` on Analytic Lines — the owner picks a label |
+| 9 | Contract Cancel / Renew; the vehicle's flags | buttons Cancel / Renew + workflows; *Contracts: the vehicle's renewal flags* `6b207acda7d279fdd1c23dda` | **Done**, 4/4 tests |
+| 8 | Time-off timesheet on the **company**; remove lines | Companies + Internal Project / Time Off Task (50 → 52); project *Internal*, task *Time Off*; new workflows `6b207c88a7d279fdd1c24930` (add) and `6b207ca0a7d279fdd1c24a33` (remove); old `6b203c94406cffbe8aa94a66` switched off, renamed *ZZ obsolete – …*; the type's own two fields hidden and renamed *ZZ obsolete – …* | **Done**, 3/3 steps |
+| 3 | Approve by the Time Off Approver, Validate by Notify HR | second condition group on 4 buttons; the 4 lookups made **stored** (a display-only lookup never matches) | **Done**, 8/8 tests |
+| 2 · 4 | Roles | HR Officer, Employee, Time Off Officer, Recruiter, Fleet Manager — **no members** | **Done**, each sees exactly its worksheets |
+| 10 · 11 | Browser checks; delete TEST records **after** the checks | the owner's | — |
+
+---|---|---|---|
+| 1 | Publish the timesheet cost workflow `6b203c8c9f49f7a9670037ec` | publish; API test on TEST timesheet `TS1` (Alice, cost 50, 3 h → −150) | to do |
+| 5 | Seed Odoo's shipped configuration, all but the 67 manufacturers | departure reasons, employment types, work locations (address = the company's partner), structure types, recruitment stages, refuse reasons, degrees, applicant tags, job boards, vehicle states, service types | to do |
+| 6 | Sections after Project | sort Employees, Time Off, Recruitment, Fleet right after Project | to do |
+| 7 | Rename Analytic Lines' member *Employee* `6b201dbae65be97d248389b3` to *User*; add an Employee relation to Maintenance Requests | pinned save of the name only; append | to do |
+| 9 | Contract Cancel / Renew buttons; clear a vehicle's flags when renewed | new buttons + workflows on Contracts | to do |
+| 8 | Time-off timesheet project / task on the **company**; remove lines on refusal | append Internal Project / Time Off Task to Companies; seed project *Internal* + task *Time Off*; set on the company; time-off workflow reads the company; new workflow removes the request's lines on refuse / cancel | to do |
+| 3 | Approve only by the employee's Time Off Approver, Validate only by the type's Notify HR; a Time Off Officer role | button conditions (user-self on the lookups) on Time Off and Allocations | to do |
+| 2 · 4 | Roles: HR Officer (all HR), Employee (Employees (public) view, own time off), Time Off Officer, Recruiter, Fleet Manager; hourly cost and Employee Versions hidden from all but HR | create roles, **no members** (the owner chooses) | to do |
+| 10 · 11 | Browser checks; delete TEST records **after** the checks | the owner's; not now | — |
+
+---
+
 # CONTEXT — Phase 7 (Human Resources) run, 15 Dec 2026 — **read this first to resume**
 
 **The brief (owner, 14 Dec 2026, evening):** build all of Phase 7 in EMS `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9` (org Nocoly),

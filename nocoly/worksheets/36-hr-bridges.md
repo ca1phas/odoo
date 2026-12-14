@@ -4,7 +4,7 @@
 |---|---|
 | Odoo modules | `hr_timesheet` (a timesheet's employee and cost) · `hr_maintenance` (equipment used by an employee or a department) · `hr_fleet` (a vehicle's driver as an employee; an employee's vehicles) · `project_timesheet_holidays` (approved time off recorded as timesheets) |
 | Reference | **[19.0]** the source only: `addons/hr_timesheet/models/hr_timesheet.py:441-505`; `addons/hr_maintenance/models/equipment.py:9-97`, `hr_employee.py:7-13`; `addons/hr_fleet/models/fleet_vehicle.py:10-131`, `hr_employee.py`; `addons/project_timesheet_holidays/models/hr_leave.py`, `res_company.py`, `account_analytic.py` |
-| Status | **Built 15 Dec 2026, 03:00–03:12 app time; tested through the API** — 9 tests: 8 pass, 1 not run (the cost workflow is left unpublished, below). **Not UI-verified** |
+| Status | **Built 15 Dec 2026, 03:00–03:12 app time; tested through the API** — 9 tests: 8 pass, 1 not run, then run and passed at the close-out (§5). **Not UI-verified** |
 | Built by | Claude, through the Nocoly MCP and hap-cli |
 
 ---
@@ -68,3 +68,28 @@ target's controls (`relationControls`, the server describing the target — 27 �
    **on the time off type** (as Odoo did before 19.0), not on the company, so no existing record had to be changed.
 4. **Equipment's owner follows only the new fields**; maintenance requests do not get an employee.
 5. **Mobility card, unsubscribing old drivers, and a future driver's planning** are not built.
+
+## 5 · Close-out — 15 Dec 2026 (owner: "accept all recommendations, publish the cost workflow")
+
+**The cost workflow `6b203c8c9f49f7a9670037ec` is published.** Test 2 run: TS1 (Alice, cost 50) at 4 h → Amount −200.00,
+Hourly Cost 50.00; a new TEST line TS2 `18f4c111-…` at 2 h → −100.00 — the defaults workflow did not zero it. **Pass.**
+
+**Time spent on time off now uses the company** (19.0 `project_timesheet_holidays/models/hr_leave.py:28`):
+
+| Built | Id | Notes |
+|---|---|---|
+| Companies + **Internal Project** (→ Projects) · **Time Off Task** (→ Tasks), one-way | `6b207c3d6833155b66a657d7` · `…657d9` | appended 50 → 52; Projects and Tasks unchanged |
+| Project **Internal** · task **Time Off**, set on NOCOLY SDN. BHD. | `cc74706a-3cf3-4b87-afa7-04deb262643e` · `e46295ee-c778-4de4-91ac-e8ceb5a19cb4` | Odoo makes these per company; the project's workflows gave it an analytic account *Internal* |
+| *Time Off: approved time off is recorded as time spent on the company's Time Off task* | `6b207c88a7d279fdd1c24930` | as the old one, but the project and task come from the employee's company, and types whose kind is *Worked Time* are left out |
+| *Time Off: time off no longer approved removes its time spent* | `6b207ca0a7d279fdd1c24a33` | Status changes to anything but Approved: the request's lines go to the recycle bin (Odoo: refuse, cancel, back to confirm) |
+| Old *…recorded as time spent* | `6b203c94406cffbe8aa94a66` | **switched off**, renamed *ZZ obsolete – …*; Time Off Types' Timesheet Project / Task hidden, renamed *ZZ obsolete – …* |
+
+| # | Test (*TEST HR Bridges 36 - three days off*) | Expected | Result |
+|---|---|---|---|
+| 10 | Refused → To Approve | its old line removed | **Pass** |
+| 11 | → Approved | one line, 24 h, Internal / Time Off | **Pass** |
+| 12 | → Cancelled | the line removed | **Pass** |
+
+**Maintenance Requests + Employee** `6b207a76a62994a5e39a5f6c` (→ Employees, one-way; 13 → 14, Employees unchanged),
+Odoo's `hr_maintenance`. **Analytic Lines' member *Employee* was not renamed *User***: *User* is already `user_id`'s
+name there — the owner names it.

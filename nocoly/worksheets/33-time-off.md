@@ -131,3 +131,27 @@ the board, the notices, the Milestones subtable.
 - **A code step made through the MCP stores its inputs without a type**; that is fine — the fault above was the date.
 - **`hap worksheet mount-subtable` mounts an existing worksheet as a subtable and pairs the back-relation** — the brief's
   "subtable of the plan" is a real subtable; the aliases were set after by a pinned save.
+
+## 8 · Close-out — 15 Dec 2026 (owner: "accept all recommendations")
+
+**Who may press Approve and Validate** (Time Off and Allocations): Approve needs its status **and** the employee's *Time
+Off Approver* is the current user; Validate needs its status **and** the current user is one of the type's *Notify HR*.
+Each button keeps its status group and gets a second group joined by AND (`fixbtn`-style round trip, every other key
+compared). Buttons: Time Off Approve `6b203434050e3b2a11d0dee3`, Validate `6b2034347b41a95eb722c93b`; Allocations Approve
+`6b203439e65be97d24839011`, Validate `6b203439e65be97d24839013`.
+
+**The four lookups behind them were made stored** (`strDefault` "10" → "00": Time Off `6b203249a62994a5e39a4ffa`,
+`…4ffb`; Allocations `6b2032456833155b66a64716`, `…4717`; pinned saves, nothing else moved). With a display-only lookup the
+condition never matched, whoever was set; a stored one follows its source at once.
+
+| # | Erin's Time Off Approver · type's Notify HR | Approve · Validate (Time Off) | Approve · Validate (Allocations) |
+|---|---|---|---|
+| 21 | me · empty | on · off | on · off |
+| 22 | me · me | on · on | on · on |
+| 23 | empty · me | off · on | off · on |
+| 24 | empty · empty | off · off | off · off |
+
+All 8 as expected; Erin and *Paid (officer)* were put back as they were (both empty). **Set a Time Off Approver on every
+employee and Notify HR on every type that needs an officer**, or nobody can approve. Odoo also lets any HR officer
+approve; here an officer approves through Notify HR. Role *Time Off Officer* `f846c7b3-…` (no members) manages all of
+Time Off. Mandatory days still do not bind officers differently (kept as built).

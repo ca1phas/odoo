@@ -79,11 +79,34 @@ TEST manufacturer *TEST Fleet 35 - Maker*, model *Van* (3 seats), service types 
 1. **The model's details show on the vehicle read-only** (lookups); Odoo copies them and lets a vehicle differ.
 2. **Last Odometer is a roll-up of the readings**; a reading is added in the table, not typed on the vehicle; a lower
    reading is not refused.
-3. **The renewal flags are set, not computed**: renewing or cancelling a contract does not clear them (the owner's to
-   decide); no "Contract to Renew" activity. The 30 days are fixed (Odoo's setting default).
-4. **No buttons for the contract's status**: Odoo's status bar is clickable; here the dates and the nightly job set it
-   (Cancelled is not offered yet — decision for the owner).
+3. **The renewal flags follow the latest-expiring contract that is not cancelled** (since the close-out, §6); no
+   "Contract to Renew" activity. The 30 days are fixed (Odoo's setting default).
+4. **The contract's status comes from its dates and the nightly job, plus *Cancel* and *Renew* buttons** (§6); Odoo's
+   status bar is clickable.
 5. **Driver History rows are not closed** (19.0 neither); the first row may lack the vehicle's name when the vehicle and
    its driver are saved at once (the name is set by a parallel workflow).
 6. **Future driver planning, bikes, recurring cost generation, cost reports, vendor bills and the vehicle's fuel /
    power fields of its own** are not built.
+
+## 6 · Close-out — 15 Dec 2026 (owner: "accept all recommendations")
+
+| Built | Id | What it does |
+|---|---|---|
+| Button **Cancel** → workflow *Contracts: Cancel* | `6b207b02050e3b2a11d0ef60` → `6b207b02406cffbe8aab03c9` | on New, Running or Expired: Status Cancelled, Expiring Soon off. Confirm first |
+| Button **Renew** → workflow *Contracts: Renew* | `6b207b026833155b66a657c7` → `6b207b0237de72479d02f3d5` | on Running or Expired with an expiry: a new contract for the same vehicle, type, vendor, reference, costs, frequency, responsible, services, company and terms, starting the day after the expiry; *name, expiry and status from the dates* then names it, sets the expiry a year on and the status. Odoo 19.0 has no Renew; this follows Odoo's older one |
+| *Contracts: the vehicle's renewal flags* | `6b207acda7d279fdd1c23dda` | a contract's Status, Expiry Day, Vehicle or Expiring Soon changes: the vehicle's latest-expiring contract not cancelled decides — past its expiry: *Has Contracts Overdue* on, *to renew* off; under 30 days: *to renew* on, *overdue* off; otherwise or none: both off (19.0 `fleet_vehicle.py:297-328`). The nightly job's changes start it too |
+
+Both buttons show on the views *Contracts* and *Expiring Soon*. Odoo's shipped vehicle states (New Request 4, To Order 5,
+Registered 7, Downgraded 8) and service types (Omnium, Leasing — contract) were seeded; the 67 manufacturers were not.
+
+| # | Test (TEST-35-01, today = day 9846) | Expected | Result |
+|---|---|---|---|
+| 12 | Cancel *next lease* (New, the latest, day 10259) | Cancel on and Renew off for a New contract; Cancelled; latest left *Leasing* (day 9863) → to renew on, overdue off | **Pass** |
+| 13 | Renew *Leasing* (Running, to 1 Jan 2027) | new contract from 2 Jan 2027 to 2 Jan 2028, New, named, type and cost copied; both flags off | **Pass** |
+| 14 | Cancel the renewal | to renew on, overdue off | **Pass** |
+| 15 | Cancel *Leasing* and *insurance ending soon* | latest *lapses tonight* (day 9840, past) → overdue on, to renew off; Expiring Soon off on the cancelled | **Pass** |
+
+Odoo's vehicle contract count leaves cancelled contracts out; Contract Count here still counts them.
+
+**Role Fleet Manager** `89c639f6-cc9a-4c77-afe4-817b81e2587c` (no members): all eleven Fleet worksheets (edit, add);
+Contacts and Companies (read).

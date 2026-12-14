@@ -500,3 +500,23 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 | 15 Dec 2026 | **Approved time off is recorded on the type's Timesheet Project and Task** (Odoo before 19.0), one line per request | 19.0 keeps them on the company: setting them would write to the real company record, which was not approved | builder |
 | 15 Dec 2026 | **No Odoo configuration seeded** (departure reasons, employment types, work locations, stages, refuse reasons, degrees, vehicle states, service types, manufacturers) | seeding non-TEST data was not approved; listed in the close-out | builder |
 | 15 Dec 2026 | **A misbuilt first Archive workflow and an unusable date formula were renamed *ZZ obsolete*, not deleted** | deleting was not approved | builder |
+
+## Phase 7 close-out decisions (15 Dec 2026)
+
+The owner: **"accept all recommendations, publish the cost workflow"** — the recommendations of
+`CLOSE-OUT-PHASE-7-2026-12.md` › *Decisions for me*. These replace four builder decisions above: the cost workflow is now
+published; time spent on time off is on the company, not the type; Odoo's configuration is seeded; the sections sit after
+Project (they already did).
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 15 Dec 2026 | **Timesheet cost workflow published** | recommendation (a): the defaults workflow fills Amount only on a new, empty line, so the cost wins on any later change — proved on a new TEST line | owner |
+| 15 Dec 2026 | **Five roles, no members**: HR Officer (all HR and Time Off), Employee (Employees (public), own time off and allocations), Time Off Officer, Recruiter (Applicants and Stages; settings, jobs, departments read), Fleet Manager (all Fleet). Nobody but administrators deletes; Hourly Cost hidden and Employee Versions withheld from all but HR | recommendations 2 and 4; members are the owner's to choose | owner |
+| 15 Dec 2026 | **Approve only by the employee's Time Off Approver, Validate only by the type's Notify HR**, on Time Off and Allocations | recommendation 3 (a + b); Odoo lets HR officers approve anything — here an officer approves through Notify HR | owner |
+| 15 Dec 2026 | **The four Time Off Approver / Notify HR lookups are stored** (`strDefault` "00") | a display-only lookup ("10") never matches a button condition — found while testing 3 | builder |
+| 15 Dec 2026 | **Odoo's shipped configuration seeded, except the 67 manufacturers** | recommendation 5 | owner |
+| 15 Dec 2026 | **Analytic Lines' member *Employee* not renamed** | the recommended label *User* is already taken by `user_id` on that worksheet; left for the owner to name | builder |
+| 15 Dec 2026 | **Maintenance Requests get an Employee relation** (one-way) | recommendation 7, Odoo's `hr_maintenance` | owner |
+| 15 Dec 2026 | **Time spent on time off goes to the company's Internal Project / Time Off Task**; one line per request, as before; types counted as worked time are left out; **lines are removed** (recycle bin) when the request leaves Approved | recommendation 8 (a) and removal on refusal; Odoo 19.0 `project_timesheet_holidays/models/hr_leave.py:28, 102-133` | owner |
+| 15 Dec 2026 | **The old time-off workflow is switched off and the type's two fields hidden, all renamed *ZZ obsolete*** — not deleted | deleting needs the owner's approval | builder |
+| 15 Dec 2026 | **Contracts get Cancel and Renew; the vehicle's two flags follow its latest-expiring contract that is not cancelled** | recommendation 9; Odoo 19.0 `fleet_vehicle.py:297-328`. Odoo 19.0 has no Renew action; Renew follows Odoo's older one: a copy starting the day after expiry | owner |

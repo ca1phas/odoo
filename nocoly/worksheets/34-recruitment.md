@@ -87,3 +87,14 @@ applicants *TEST Recruit 34 - Frank, Grace, Henry* for that job.
    and the website** are not built.
 6. **Recruitment Sources' Name is a copy of the source's name**, refreshed when the source changes, not when the source
    is renamed.
+
+## 6 · Close-out — 15 Dec 2026 (owner: "accept all recommendations")
+
+**Seeded** (Odoo's data): stages New 0, Qualification 1, First Interview 2, Second Interview 3, Contract Proposal 4,
+Contract Signed 5 (folded, hired); refuse reasons (6); degrees Graduate 0.50, Bachelor 0.70, Master 0.90, Doctoral 1.00;
+tags Reserve, Manager, IT, Sales; job boards Linkedin, Jobsdb, Indeed with their address and name pattern. **Until the
+TEST records go, *New* and *TEST Recruit 34 - New* both have sequence 0**, so a new applicant may get either.
+
+**Role Recruiter** `27b54dfb-7cde-4120-8b23-29bd5756a44e` (no members): Applicants and Recruitment Stages (edit, add);
+Applicant Tags, Refuse Reasons, Degrees, Job Boards, Recruitment Sources, Job Positions, Departments, Contacts (read);
+Employees through *Employees (public)*, Hourly Cost hidden.

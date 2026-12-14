@@ -432,6 +432,9 @@ What decides is **whether the value being compared is in the write**.
   `advancedSetting.filters`. A filtered 汇总 — and every Formula on it — shows its **saved** value (0 on a new record)
   until the save. The picker's rows (`ChooseRelationRows`) carry the target's numbers, so an unfiltered sum of one is
   live. Order Lines' and Invoice Lines' Tax rate hit this (23 Sep 2026); `common.LIVE` is the fix.
+- **A button condition can only compare a *stored* lookup** (`strDefault` "00"). On a display-only
+  lookup ("10") Time Off's *Time Off Approver is the current user* never matched, whoever was set; switched to "00" by a
+  pinned save it matched at once and follows its source on every change (33 §8, 15 Dec 2026).
 - **A lookup (type 30) over a multi-record relation stores nothing** — blank through `record get`, the listing and
   `GetRowDetail`, even with one record picked and after an update — and a Formula reading it gets 0. In the form it
   shows the **first** picked record's value only (pd-openweb `getOtherWorksheetFieldValue`). Measured on Order Lines,

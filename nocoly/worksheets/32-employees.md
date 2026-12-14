@@ -143,3 +143,21 @@ Archive form's required fields and the notices in the Workflow inbox are **brows
   `create-custom-action --btn-id … --config` round trip; the MCP cannot.
 - **Roll-up filters** (`advancedSetting.filters`, a checkbox "is ticked" as `filterType 2`) need a pinned control save;
   the MCP cannot set them.
+
+## 8 · Close-out — 15 Dec 2026 (owner: "accept all recommendations")
+
+**Roles** (per worksheet, **no members**; nobody but administrators deletes):
+
+| Role | Id | Sees |
+|---|---|---|
+| HR Officer | `e2090508-a3eb-4ae2-84b7-b83359359886` | all of Employees and Time Off (edit, add), Contacts and Companies (read) — the only one with Employee Versions and Hourly Cost |
+| Employee | `e215d901-105c-48af-b1c2-0b3de37e8d6f` | Employees through *Employees (public)* only, Hourly Cost hidden; Departments, Job Positions, Work Locations, Employee Tags, Time Off Types, Mandatory Days (read); **own** Time Off and Allocations (read, edit, add) |
+| Time Off Officer | `f846c7b3-f915-4ad0-b2c5-4e1508333722` | all of Time Off; Employees (public), Departments (read) |
+
+"Own" in HAP is the record's owner — its creator — so an employee does not see a request HR made for them. Recruiter and
+Fleet Manager are in 34 and 35. `create-fine` fills every unlisted worksheet with "own records"; such a worksheet has no
+readable view, so it is not shown — existing roles read the same way. Each role read back: exactly its worksheets.
+
+**Seeded** (Odoo's data): departure reasons Fired, Resigned, Retired; 12 employment types (Permanent … Employee, codes as
+names, sequences 1001–1012); work locations Home, Office, Other at the company's address; structure types Employee,
+Worker.
