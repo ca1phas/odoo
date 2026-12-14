@@ -20,7 +20,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 8 | Delete *ZZ obsolete – Order Lines* | **Done** — the other 21 controls read back unchanged |
 | 9 | Build the Inventory receipt | **Done** — 6 tests pass, including your Validate on WH/IN/00386 (Received 5, Waiting Bills) and your Create Bill on P00003 (24 §8, tests 31 and 33) |
 | 10–13 | Purchase rules, `nullzero "1"`, the Tax rate filter, placement | **Yours, in the browser.** Placement now also covers *Receipts* (Purchase Orders), *Stock Moves* (Purchase Order Lines), *Purchase Orders* (Transfer), *Purchase Order Lines* (Stock Moves) and *Does not add up to 100%* (Payment Terms) |
-| 14–15 | Buttons' conditions and the browser re-runs, to the reviewer | **Yours — and now needed:** on an RFQ, Confirm Order and Cancel are greyed out (24 §8, test 24). Set Confirm Order: Status RFQ or RFQ Sent · Cancel: RFQ, RFQ Sent, To Approve or Purchase Order · Create Bill: Purchase Order and Waiting Bills · Set to Draft: Cancelled. Create Bill and Set to Draft already work in the browser |
+| 14–15 | Buttons' conditions and the browser re-runs, to the reviewer | **Conditions fixed** through hap-cli (Confirm Order and Cancel joined their statuses with AND; now OR) and checked per record by the server. **Yours:** press Confirm Order on P00004 to finish test 24; the browser re-runs stay with the reviewer |
 | 16 | Auto-post fields stay hidden | **Recorded** |
 | 17 | Look for the Read-only role | **Yours, in the browser** |
 | 18 | Ask Teh Li Wei about the QA records | **Yours** |

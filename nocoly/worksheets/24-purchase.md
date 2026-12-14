@@ -265,7 +265,7 @@ Records named `TEST …` or with Vendor Reference `TEST Purchase 24 - order N`. 
 | 21 | Cancel an order with a Posted bill | refused, notice | **Not run** — posting books journal items in the live ledger |
 | 22 | View *Purchase Orders* | only Status Purchase Order | **Pass** — P00001 only, while P00002 was To Approve and later Cancelled |
 | 23 | View *Requests for Quotation* | every order | **Pass** |
-| 24 | The four buttons in the browser (owner, 19:05–19:10) | each enabled only at the right Status; each writes Requested action (Set to Draft acts itself) | **Partly fails.** Create Bill (test 33) and **Set to Draft** (P00004, Cancelled → RFQ at 19:07:50) work. On an RFQ, **Confirm Order and Cancel are greyed out** (owner's screenshot) — their enable conditions, set by the first session and unreadable through the MCP, do not match RFQ. Fix in the browser: Confirm Order when Status is RFQ or RFQ Sent; Cancel when Status is RFQ, RFQ Sent, To Approve or Purchase Order; Create Bill when Purchase Order and Waiting Bills; Set to Draft when Cancelled |
+| 24 | The four buttons in the browser (owner, 19:05–19:10) | each enabled only at the right Status; each writes Requested action (Set to Draft acts itself) | **Partly fails.** Create Bill (test 33) and **Set to Draft** (P00004, Cancelled → RFQ at 19:07:50) work. On an RFQ, **Confirm Order and Cancel were greyed out** (owner's screenshot): their conditions listed the right statuses but joined them with **AND** inside the group, so they could never hold. **Fixed 14 Dec 2026 through hap-cli** — the joins set to OR, nothing else changed (field-by-field diff of all four buttons against the backup). The server's per-record check now gives RFQ → Confirm Order, Cancel · Cancelled → Set to Draft · Purchase Order → Cancel, plus Create Bill while Waiting Bills. Confirm Order and Cancel still to be pressed in the browser |
 | 25 | A line deleted (D) | Billing Status worked out again | **Not run** — deleting was not approved |
 | 26 | The notices reach the person who pressed the button | — | **Not run** — browser |
 
@@ -282,7 +282,7 @@ cost 0, not for sale; lines at price 0):
 | 33 | **Create Bill pressed in the browser** on P00003 (owner, 19:05:31) | the button writes Requested action; a draft bill of 5 × 0.00, owner the Buyer; Billed 5, To Bill 0; Fully Billed | **Pass** — the record log shows the request written by the owner, cleared by *Create Bill*, bill `d1196d04-4943-4ef2-bc7e-62d63c3d60d0` linked, Fully Billed at 19:05:48. The first test of a Purchase button in the browser |
 | 32 | A services-only order confirmed | no receipt | **Not run** |
 
-**26 pass · 2 fail (test 9, replaced and deleted; test 24, two button conditions — owner to fix) · 5 not run.** No journal item was booked by the
+**26 pass · 2 fail (test 9, replaced and deleted; test 24, two button conditions — since fixed, to re-press in the browser) · 5 not run.** No journal item was booked by the
 three draft bills (Journal Items checked for 14 Dec 2026).
 
 ### Found while building
@@ -301,9 +301,16 @@ three draft bills (Journal Items checked for 14 Dec 2026).
 
 From the first session (carried over from the superseded `CONTEXT.md`):
 
-- **No hap CLI in the cloud container**; everything went through the Nocoly MCP.
+- **No hap CLI in the cloud container at first**; the build went through the Nocoly MCP. **Later the same day hap-cli 0.9.24
+  was installed into `~/.hap-venv` from PyPI and works through the session's proxy, which injects the Nocoly
+  credential**: `hap auth login nocoly --token <placeholder> --profile nocoly`, then `hap --profile nocoly …`
+  (whoami: Boon Hong Chai (Travis), org Nocoly). It reads and saves custom actions (`worksheet custom-actions`,
+  `create-custom-action --btn-id … --config …`) and rules (`worksheet rules`, `save-rule`), which the MCP cannot.
+- **A button's enable condition inside a group joins its conditions by each condition's own `spliceType`**
+  (1 AND, 2 OR); the group's `spliceType` only joins it to the next group. `worksheet custom-actions --record-id`
+  needs `--view-id` and answers through each button's `disabled` flag.
 - **The Nocoly MCP has no business-rule tool** — rules can be neither read nor created — and **cannot read a
-  worksheet's custom buttons** once made.
+  worksheet's custom buttons** once made. hap-cli can (above).
 - **`trigger_workflow` cannot run a button workflow** (*"text must not be null"*) — hence *Requested action*.
 - **`create_worksheet` cannot set** a relation's picker filter, a roll-up's filter or a formula's `nullzero`
   (formulas store `nullzero "0"`); those need the browser.
