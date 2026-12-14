@@ -17,9 +17,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-03 17:35+0000\n"
-"PO-Revision-Date: 2026-08-02 12:55+0000\n"
-"Last-Translator: \"Tiffany Chang (tic)\" <tic@odoo.com>\n"
+"POT-Creation-Date: 2026-12-11 17:35+0000\n"
+"PO-Revision-Date: 2026-12-03 05:33+0000\n"
+"Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "hr_expense/ro/>\n"
 "Language: ro\n"
@@ -28,7 +28,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
 "20)) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_expense
 #. odoo-python
@@ -63,14 +63,15 @@ msgid ""
 "%(expense_name)s: Your are neither a Manager nor a HR Officer of this "
 "expense's company"
 msgstr ""
-"%(expense_name)s: Nu sunteți nici manager, nici responsabil cu resursele "
-"umane în cadrul companiei care se ocupă de această cheltuială."
+"%(expense_name)s: Nu aveți rolul de manager sau de responsabil cu resursele "
+"umane în compania de care aparține această cheltuială"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "%(user)s confirms this expense is not a duplicate with similar expense."
-msgstr "%(user)s confirmă că această cheltuială nu este o cheltuială duplicată."
+msgstr ""
+"%(user)s confirmă că această cheltuială nu este o cheltuială duplicată."
 
 #. module: hr_expense
 #: model:ir.actions.report,print_report_name:hr_expense.action_report_hr_expense
@@ -78,8 +79,8 @@ msgid ""
 "'Expense - %s - %s' % (object.employee_id.name, (object.name).replace('/', "
 "''))"
 msgstr ""
-"'Cheltuială - %s - %s' % (object.employee_id.name, (object.name).replace('/"
-"', ''))"
+"'Cheltuială - %s - %s' % (object.employee_id.name, "
+"(object.name).replace('/', ''))"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
@@ -217,6 +218,14 @@ msgid "All Paid"
 msgstr "Toate plătite"
 
 #. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
+#: code:addons/hr_expense/wizard/hr_expense_refuse_reason.py:0
+msgid ""
+"All expenses must be in Submitted or Approved state to perform this action."
+msgstr ""
+
+#. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.res_config_settings_view_form
 msgid "All payment methods allowed"
 msgstr "Sunt permise toate metodele de plată"
@@ -331,7 +340,7 @@ msgstr "Atașați o chitanță - de obicei o imagine sau un fișier PDF."
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_ir_attachment
 msgid "Attachment"
-msgstr ""
+msgstr "Atașament"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__message_attachment_count
@@ -620,7 +629,7 @@ msgid ""
 "entry."
 msgstr ""
 "Fiecare cheltuială plătită de companie trebuie să aibă o înregistrare "
-"contabilă distinctă și dedicată. dedicată."
+"contabilă distinctă și dedicată."
 
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_hr_employee
@@ -776,7 +785,7 @@ msgstr "Cheltuială creată dintr-o divizare."
 #. module: hr_expense
 #: model:mail.message.subtype,description:hr_expense.mt_expense_paid
 msgid "Expense paid"
-msgstr "Cheltuială platită"
+msgstr "Cheltuială plătită"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_refuse_wizard_view_form
@@ -840,7 +849,7 @@ msgstr "Raportul cheltuielilor"
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_submitted_expenses
 msgid "Expenses approval"
-msgstr ""
+msgstr "Aprobarea cheltuielilor"
 
 #. module: hr_expense
 #. odoo-python
@@ -878,7 +887,7 @@ msgid ""
 "the company"
 msgstr ""
 "Nu s-au putut trimite e-mailuri pentru cheltuielile depuse. Nu a fost găsită "
-"nicio adresă de e-mail validă pentru companie."
+"nicio adresă de e-mail validă pentru companie"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_employee__filter_for_expense
@@ -904,7 +913,7 @@ msgstr "Urmăritori (Parteneri)"
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__former_sheet_id
@@ -946,7 +955,7 @@ msgstr "Ghid"
 #. module: hr_expense
 #: model:ir.actions.server,name:hr_expense.ir_cron_send_submitted_expenses_mail_ir_actions_server
 msgid "HR Expense: Send Submitted Expenses Mail"
-msgstr ""
+msgstr "Cheltuieli: trimite e-mailul pentru cheltuielile trimise spre aprobare"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__has_message
@@ -957,6 +966,11 @@ msgstr "Are mesaj"
 #: model_terms:product.template,description:hr_expense.expense_product_travel_accommodation_product_template
 msgid "Hotel, plane ticket, taxi, etc."
 msgstr "Hotel, bilet de avion, taxi, etc."
+
+#. module: hr_expense
+#: model:ir.model.fields,field_description:hr_expense.field_account_tax__hr_expense_ids
+msgid "Hr Expense"
+msgstr "Cheltuieli HR"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_res_config_settings__hr_expense_alias_domain_id
@@ -1094,7 +1108,7 @@ msgstr "Element jurnal"
 #. odoo-python
 #: code:addons/hr_expense/models/account_move.py:0
 msgid "Journal entry created from these expenses: %(links)s"
-msgstr "Intrare în jurnal creată din aceste cheltuieli: %(links)"
+msgstr "Înregistrare contabilă creată din aceste cheltuieli: %(links)s"
 
 #. module: hr_expense
 #. odoo-python
@@ -1151,7 +1165,8 @@ msgstr "Lăsați angajații să înregistreze cheltuielile prin e-mail"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Let's check out where you can manage all your employees expenses"
-msgstr "Să analizăm unde puteți gestiona toate cheltuielile angajaților dvs"
+msgstr ""
+"Să vedem unde puteți gestiona toate cheltuielile angajaților dumneavoastră"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1271,6 +1286,7 @@ msgid ""
 "New expenses are waiting for your approval. You can Review them by following "
 "this link."
 msgstr ""
+"Noile cheltuieli așteaptă aprobarea ta. Le poți verifica accesând acest link."
 
 #. module: hr_expense
 #. odoo-python
@@ -1296,7 +1312,7 @@ msgstr "Sumarul următoarei activități"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tip de activitate urmatoare"
+msgstr "Tipul activității următoare"
 
 #. module: hr_expense
 #. odoo-python
@@ -1385,6 +1401,10 @@ msgid ""
 "Give Odoo a hand to find an account by setting up an expense account.\n"
 "%(expense)s %(expense_name)s.\n"
 msgstr ""
+"Odoo a verificat cheltuiala, produsul, compania și jurnalul, dar nu a găsit "
+"un cont.\n"
+"Ajutați Odoo să găsească un cont configurând un cont de cheltuieli.\n"
+"%(expense)s %(expense_name)s.\n"
 
 #. module: hr_expense
 #: model_terms:ir.actions.act_window,help:hr_expense.action_hr_expense_account
@@ -1402,6 +1422,8 @@ msgid ""
 "Once your <b>Expense</b> is ready, you can submit it to your manager and "
 "wait for approval."
 msgstr ""
+"După ce <b>cheltuiala</b> este pregătită, o puteți trimite managerului și "
+"aștepta aprobarea."
 
 #. module: hr_expense
 #. odoo-python
@@ -1421,16 +1443,17 @@ msgstr "Numai cheltuielile din schiță pot avea un total de 0."
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
+#: code:addons/hr_expense/wizard/hr_expense_post_wizard.py:0
 msgid "Only expense paid by the employee can be posted with the wizard"
 msgstr ""
 "Numai cheltuielile plătite de angajat pot fi înregistrate cu ajutorul "
-"asistentului."
+"asistentului"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "Only one expense can be linked to a particular payment"
-msgstr "Doar o singură cheltuială poate fi asociată unei anumite plăți."
+msgstr "Doar o singură cheltuială poate fi asociată unei anumite plăți"
 
 #. module: hr_expense
 #. odoo-javascript
@@ -1482,7 +1505,7 @@ msgstr "Partener"
 #. module: hr_expense
 #: model:ir.model,name:hr_expense.model_account_payment_register
 msgid "Pay"
-msgstr ""
+msgstr "Plătește"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__payment_method_line_id
@@ -1753,13 +1776,15 @@ msgstr "Scanați acest cod QR pentru a obține aplicația Odoo:"
 #: model:ir.model.fields,help:hr_expense.field_hr_employee__expense_manager_id
 msgid ""
 "Select the user responsible for approving \"Expenses\" of this employee.\n"
-"If empty, the approval is done by an Administrator or Approver (determined "
-"in settings/users)."
+"If empty, the approval is done by the department manager (if they are an "
+"expense approver), otherwise by the employee's manager. If there is none, "
+"the expense is auto-validated."
 msgstr ""
-"Selectați utilizatorul responsabil pentru aprobarea „Cheltuielilor” acestui "
+"Selectați utilizatorul responsabil de aprobarea cheltuielilor acestui "
 "angajat.\n"
-" Dacă este goală, aprobarea se face de către un administrator sau un "
-"aprobator (stabilit în setări / utilizatori)."
+"Dacă nu este specificat, aprobarea este făcută de managerul departamentului "
+"(dacă este aprobator de cheltuieli), în caz contrar de managerul "
+"angajatului. Dacă nu există un manager, cheltuiala este validată automat."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__selectable_payment_method_line_ids
@@ -1835,7 +1860,7 @@ msgstr "Defalcare cheltuieli"
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense_split_wizard__split_possible
 msgid "Split Possible"
-msgstr "Defalacare posibilă"
+msgstr "Divizare posibilă"
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_product_product__standard_price_update_warning
@@ -1858,8 +1883,8 @@ msgid ""
 "Planned: Future activities."
 msgstr ""
 "Stare bazată pe activități\n"
-"Întârziată: data scadentă este deja trecută\n"
-"Astăzi: activității pentru astăzi\n"
+"Întârziată: termenul scadent a trecut deja\n"
+"Astăzi: data activității este astăzi\n"
 "Planificate: activități viitoare."
 
 #. module: hr_expense
@@ -1873,7 +1898,7 @@ msgstr "Trimite"
 #. odoo-javascript
 #: code:addons/hr_expense/static/src/js/tours/hr_expense.js:0
 msgid "Submit to Manager"
-msgstr "Trimiteti Directorului"
+msgstr "Trimiteți managerului"
 
 #. module: hr_expense
 #: model:ir.model.fields.selection,name:hr_expense.selection__hr_expense__approval_state__submitted
@@ -1946,7 +1971,7 @@ msgstr "Aprobator de echipă"
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "The account %(name)s (%(code)s) is archived. Activate it to continue"
-msgstr "Contul %(nume)s (%(cod)s) este arhivat. Activați-l pentru a continua"
+msgstr "Contul %(name)s (%(code)s) este arhivat. Activați-l pentru a continua"
 
 #. module: hr_expense
 #. odoo-python
@@ -1955,6 +1980,8 @@ msgid ""
 "The attachment (%(attachment_name)s) has not been added to the report due to "
 "the following error: '%(error)s'"
 msgstr ""
+"Atașamentul (%(attachment_name)s) nu a fost adăugat la raport din cauza "
+"următoarei erori: '%(error)s'"
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_res_company__expense_journal_id
@@ -1967,9 +1994,12 @@ msgstr ""
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
-msgid "The current user has no related employee. Please, create one."
+msgid ""
+"The current user has no related employee. Please, create one in %(company)s, "
+"or switch to a company where they have one."
 msgstr ""
-"Utilizatorul actual nu are niciun angajat înrudit. Te rog, creează unul."
+"Utilizatorul curent nu are un angajat asociat. Creați unul în %(company)s "
+"sau comutați la o companie în care există un angajat asociat."
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
@@ -1999,6 +2029,9 @@ msgid ""
 "this isn't supported:\n"
 "%(expenses)s"
 msgstr ""
+"Metoda de plată a următoarelor cheltuieli generează mai multe conturi de "
+"datorii, lucru care nu este acceptat:\n"
+"%(expenses)s"
 
 #. module: hr_expense
 #: model:ir.model.fields,help:hr_expense.field_hr_expense_post_wizard__employee_journal_id
@@ -2030,6 +2063,8 @@ msgid ""
 "payment method.\n"
 "Please set a vendor on the following expenses: %s"
 msgstr ""
+"Furnizorul este obligatoriu pentru cheltuielile plătite prin transfer SEPA.\n"
+"Setează un furnizor pentru următoarele cheltuieli: %s"
 
 #. module: hr_expense
 #. odoo-python
@@ -2141,6 +2176,10 @@ msgid ""
 "Reach out to the administrators, flash your best smile, and see if they'll "
 "grant you the magical access you seek."
 msgstr ""
+"Ups! Nu puteți edita această cheltuială.\n"
+"\n"
+"Contactați administratorii, afișați-vă cel mai frumos zâmbet și vedeți dacă "
+"vă pot acorda accesul dorit."
 
 #. module: hr_expense
 #: model:ir.model.fields,field_description:hr_expense.field_hr_expense__product_uom_id
@@ -2260,6 +2299,12 @@ msgstr "Asistent"
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
+msgid "You can not submit an expense that's not in 'draft' state."
+msgstr ""
+
+#. module: hr_expense
+#. odoo-python
+#: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You can not submit an expense without a category."
 msgstr "Nu puteți trimite o cheltuială fără o categorie."
 
@@ -2279,12 +2324,15 @@ msgstr "Puteți genera o notă contabilă doar pentru cheltuieli aprobate."
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You can't add an attachment to an expense once it has been approved."
 msgstr ""
+"Nu puteți adăuga un atașament la o cheltuială după ce aceasta a fost "
+"aprobată."
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/ir_attachment.py:0
 msgid "You can't add attachments to an expense once it has been approved."
 msgstr ""
+"Nu poți adăuga atașamente la o cheltuială după ce aceasta a fost aprobată."
 
 #. module: hr_expense
 #. odoo-python
@@ -2292,6 +2340,7 @@ msgstr ""
 msgid ""
 "You can't delete attachments from an expense once it has been submitted."
 msgstr ""
+"Nu puteți șterge atașamentele unei cheltuieli după ce aceasta a fost trimisă."
 
 #. module: hr_expense
 #. odoo-python
@@ -2301,7 +2350,7 @@ msgid ""
 "companies"
 msgstr ""
 "Nu puteți înregistra simultan cheltuieli plătite de angajați care aparțin "
-"unor companii diferite."
+"unor companii diferite"
 
 #. module: hr_expense
 #. odoo-python
@@ -2310,13 +2359,15 @@ msgid ""
 "You cannot approve:\n"
 " %(reasons)s"
 msgstr ""
+"Nu puteți aproba:\n"
+" %(reasons)s"
 
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You cannot cancel an expense linked to a posted journal entry"
 msgstr ""
-"Nu puteți anula o cheltuială legată de o înregistrare contabilă postată."
+"Nu puteți anula o cheltuială legată de o înregistrare contabilă postată"
 
 #. module: hr_expense
 #. odoo-python
@@ -2328,7 +2379,8 @@ msgstr "Nu puteți șterge o cheltuială înregistrată sau aprobată."
 #. odoo-python
 #: code:addons/hr_expense/models/analytic.py:0
 msgid "You cannot delete an analytic account that is used in an expense."
-msgstr "Nu puteți șterge un cont analitic care este utilizat într-o cheltuială."
+msgstr ""
+"Nu puteți șterge un cont analitic care este utilizat într-o cheltuială."
 
 #. module: hr_expense
 #. odoo-python
@@ -2343,7 +2395,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
 msgid "You cannot edit the security fields of an expense manually"
-msgstr "Nu puteți edita manual câmpurile de securitate ale unei cheltuieli."
+msgstr "Nu puteți edita manual câmpurile de securitate ale unei cheltuieli"
 
 #. module: hr_expense
 #. odoo-python
@@ -2352,6 +2404,8 @@ msgid ""
 "You cannot refuse:\n"
 " %(reasons)s"
 msgstr ""
+"Nu poți refuza:\n"
+" %(reasons)s"
 
 #. module: hr_expense
 #. odoo-python
@@ -2382,8 +2436,10 @@ msgstr "Nu aveți drepturile necesare pentru a edita această cheltuială."
 #. module: hr_expense
 #. odoo-python
 #: code:addons/hr_expense/models/hr_expense.py:0
+#: code:addons/hr_expense/wizard/hr_expense_post_wizard.py:0
 msgid "You don't have the access rights to modify this expense."
 msgstr ""
+"Nu aveți drepturile de acces necesare pentru a modifica această cheltuială."
 
 #. module: hr_expense
 #. odoo-python
@@ -2410,7 +2466,7 @@ msgstr ""
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_refuse_reason
 msgid "Your Expense"
-msgstr "Cheltuiala dvs."
+msgstr "Cheltuiala dumneavoastră"
 
 #. module: hr_expense
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_template_register
@@ -2476,6 +2532,20 @@ msgstr "utilizați OCR pentru a completa datele dintr-o imagine a facturii"
 #: model_terms:ir.ui.view,arch_db:hr_expense.hr_expense_view_form
 msgid "with the same receipt already exists."
 msgstr "cu aceeași chitanță există deja."
+
+#~ msgid ""
+#~ "Select the user responsible for approving \"Expenses\" of this employee.\n"
+#~ "If empty, the approval is done by an Administrator or Approver "
+#~ "(determined in settings/users)."
+#~ msgstr ""
+#~ "Selectați utilizatorul responsabil pentru aprobarea „Cheltuielilor” "
+#~ "acestui angajat.\n"
+#~ " Dacă este goală, aprobarea se face de către un administrator sau un "
+#~ "aprobator (stabilit în setări / utilizatori)."
+
+#~ msgid "The current user has no related employee. Please, create one."
+#~ msgstr ""
+#~ "Utilizatorul actual nu are niciun angajat înrudit. Te rog, creează unul."
 
 #~ msgid "$100.00"
 #~ msgstr "$100.00"

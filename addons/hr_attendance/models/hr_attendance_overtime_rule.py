@@ -274,12 +274,34 @@ class HrAttendanceOvertimeRule(models.Model):
             date_end = date_start + relativedelta(days=6)  # Set to Sunday
         date_start = datetime.combine(date_start, datetime.min.time())
         date_end = datetime.combine(date_end, datetime.max.time())
+        tz = timezone(version.tz)
         expected_work_time = version.employee_id._employee_attendance_intervals(
-            utc.localize(date_start),
-            utc.localize(date_end)
+            tz.localize(date_start),
+            tz.localize(date_end)
         )
         delta = sum((i[1] - i[0]).total_seconds() for i in expected_work_time)
         expected_hours = delta / 3600.0
+
+        if version.is_flexible:
+            # Leaves inside the virtual attendance are already deducted, the ones outside of it reduce their day down to 0
+            emp = version.employee_id
+            calendar = version.resource_calendar_id
+            period_start, period_end = tz.localize(date_start), tz.localize(date_end)
+            leave_intervals = calendar._leave_intervals_batch(
+                period_start,
+                period_end,
+                tz=tz,
+                resources=emp.resource_id,
+                domain=[('company_id', 'in', [False, emp.company_id.id]), ('time_type', '=', 'leave')])[emp.resource_id.id]
+            virtual_attendance_intervals = calendar._attendance_intervals_batch(
+                period_start, period_end, resources=emp.resource_id, tz=tz)[emp.resource_id.id]
+            leaves_outside = leave_intervals - virtual_attendance_intervals
+            expected_hours = 0.0
+            for day in rrule(freq=DAILY, dtstart=date_start, until=date_end):
+                day_start = tz.localize(day)
+                day_interval = Intervals([(day_start, day_start + timedelta(days=1), self.env['resource.calendar'])])
+                day_expected_hours = sum_intervals(expected_work_time & day_interval)
+                expected_hours += max(0.0, day_expected_hours - sum_intervals(leaves_outside & day_interval))
 
         return expected_hours
 
@@ -289,7 +311,8 @@ class HrAttendanceOvertimeRule(models.Model):
 
     def _get_daterange_overtime_undertime_intervals_for_quantity_rule(self, start, stop, attendance_intervals, schedule):
         self.ensure_one()
-        expected_duration = self.expected_hours
+        context_expected_duration = 'hr_attendance_expected_duration' in self.env.context
+        expected_duration = self.env.context.get('hr_attendance_expected_duration', self.expected_hours)
         attendances_interval_without_lunch = []
         intervals_attendance_by_attendance = defaultdict(Intervals)
         attendances = self.env['hr.attendance']
@@ -300,9 +323,11 @@ class HrAttendanceOvertimeRule(models.Model):
             attendances_interval_without_lunch.extend(intervals_attendance_by_attendance[attendance]._items)
 
         employee = attendances.employee_id
-        if self.expected_hours_from_contract:
-            if employee.version_id.is_flexible:
-                expected_duration = self._get_expected_hours_from_contract(start.date(), employee.version_id, period=self.quantity_period)
+        if self.expected_hours_from_contract and not context_expected_duration:
+            # The version of the period (its last day, as in _get_period_keys), not the current one
+            version = employee.sudo()._get_version(stop.date()) if employee else self.env['hr.version']
+            if version.is_flexible:
+                expected_duration = self._get_expected_hours_from_contract(start.date(), version, period=self.quantity_period)
             else:
                 period_schedule = (schedule['work'] - schedule['leave']) & Intervals([(start, stop, self.env['resource.calendar'])])
                 expected_duration = sum_intervals(period_schedule)
@@ -354,14 +379,47 @@ class HrAttendanceOvertimeRule(models.Model):
             schedule = schedule_by_employee['schedule'][employee]
             schedule['leave'] = schedule_by_employee['leave'][employee]
             fully_flex_schedule = schedule_by_employee['fully_flexible'][employee]
-            for day, attendance_interval in duration_and_amount_by_periods.items():
+            weekly_expected_duration = defaultdict(float)
+            weekly_expected_duration_limit = {}
+            version_by_date = {}
+            for day, attendance_interval in sorted(duration_and_amount_by_periods.items()):
                 for rule in self:
+                    day_date = day.date() if isinstance(day, datetime) else day
                     start = datetime.combine(day, datetime.min.time())
                     if rule.quantity_period == 'week':
                         start -= relativedelta(days=6)
                     stop = datetime.combine(day, datetime.max.time())
                     if not (Intervals([(start, stop, self.env['resource.calendar'])]) - fully_flex_schedule):  # employee is fully flexible
                         continue
+                    expected_duration = None
+                    version = None
+                    calendar = None
+                    if rule.expected_hours_from_contract and rule.quantity_period == 'day':
+                        if day_date not in version_by_date:
+                            version_by_date[day_date] = employee.sudo()._get_version(day_date)
+                        version = version_by_date[day_date]
+                        calendar = version.resource_calendar_id
+                    if (
+                        rule.expected_hours_from_contract
+                        and rule.quantity_period == 'day'
+                        and version.is_flexible
+                        and calendar
+                        and calendar.flexible_hours
+                        and calendar.hours_per_week
+                    ):
+                        week_key = day_date + relativedelta(days=6 - day_date.weekday())
+                        duration_key = (rule.id, week_key)
+                        if duration_key not in weekly_expected_duration_limit:
+                            weekly_expected_duration_limit[duration_key] = rule._get_expected_hours_from_contract(
+                                day_date, version, period='week'
+                            )
+                        expected_duration = min(
+                            rule._get_expected_hours_from_contract(day_date, version, period='day'),
+                            max(0.0, weekly_expected_duration_limit[duration_key] - weekly_expected_duration[duration_key]),
+                        )
+                        weekly_expected_duration[duration_key] += expected_duration
+                    if expected_duration is not None:
+                        rule = rule.with_context(hr_attendance_expected_duration=expected_duration)
                     rule_overtime_list_by_attendance, rule_undertime_list_by_attendance = rule._get_daterange_overtime_undertime_intervals_for_quantity_rule(start, stop, attendance_interval, schedule)
                     _merge_overtime_dict(overtime_by_employee_by_attendance[employee], rule_overtime_list_by_attendance)
                     _merge_overtime_dict(undertime_by_employee_by_attendance[employee], rule_undertime_list_by_attendance)
@@ -415,16 +473,20 @@ class HrAttendanceOvertimeRule(models.Model):
         timing_type_set = set(timing_rule_by_timing_type.keys())
 
         intervals_by_timing_type = {
-            'leave': schedules_intervals_by_employee['leave'],
+            'leave': defaultdict(Intervals),
             'schedule': defaultdict(lambda: defaultdict(Intervals)),
             'work_days': defaultdict(),
             'non_work_days': defaultdict()
         }
 
         for employee in employees:
+            if 'leave' in timing_type_set:
+                # The scheduled break is not worked time, so it never counts as extra hours
+                employee_lunch = schedules_intervals_by_employee['schedule'][employee]['lunch']
+                intervals_by_timing_type['leave'][employee] = schedules_intervals_by_employee['leave'][employee] - employee_lunch
             if {'work_days', 'non_work_days'} & timing_type_set:
                 sudo_calendar = employee.sudo().resource_calendar_id
-                if sudo_calendar and sudo_calendar.flexible_hours:
+                if not sudo_calendar or sudo_calendar.flexible_hours:
                     intervals_by_timing_type['work_days'][employee] = _generate_days_intervals(
                         Intervals([(
                             datetime.combine(min_check_in, datetime.min.time()),
@@ -547,7 +609,7 @@ class HrAttendanceOvertimeRule(models.Model):
 
         quantity_rules = self.filtered_domain([('base_off', '=', 'quantity')])
         if quantity_rules:
-            attendances_by_periods_by_employee = attendances._get_attendance_by_periods_by_employee()
+            attendances_by_periods_by_employee = attendances.sudo()._get_attendance_by_periods_by_employee()
             quantity_rule_by_periods = quantity_rules.grouped('quantity_period')
             for period, rules in quantity_rule_by_periods.items():
                 quantity_overtime_by_employee_by_attendance, quantity_undertime_by_employee_by_attendance = rules._get_all_overtime_undertime_intervals_for_quantity_rule(attendances_by_periods_by_employee[period], schedules_intervals_by_employee)

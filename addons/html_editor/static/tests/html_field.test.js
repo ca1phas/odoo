@@ -355,7 +355,7 @@ test("only external links should always open on a new tab in readonly", async ()
     expect("[name='txt'] p").toHaveText("first");
     for (const link of queryAll("a.external")) {
         expect(link.getAttribute("target")).toBe("_blank");
-        expect(link.getAttribute("rel")).toBe("noreferrer");
+        expect(link.getAttribute("rel")).toBe("noreferrer noopener");
     }
     for (const link of queryAll("a.internal")) {
         expect(link.getAttribute("target")).toBe(null);
@@ -366,7 +366,7 @@ test("only external links should always open on a new tab in readonly", async ()
     expect("[name='txt'] p").toHaveText("second");
     for (const link of queryAll("a.external")) {
         expect(link.getAttribute("target")).toBe("_blank");
-        expect(link.getAttribute("rel")).toBe("noreferrer");
+        expect(link.getAttribute("rel")).toBe("noreferrer noopener");
     }
     for (const link of queryAll("a.internal")) {
         expect(link.getAttribute("target")).toBe(null);
@@ -394,7 +394,7 @@ test("XML-like self-closing elements are fixed in readonly mode", async () => {
     expect(".odoo-editor-editable").toHaveCount(0);
     expect(`[name="txt"] .o_readonly`).toHaveCount(1);
     expect(`[name="txt"] .o_readonly`).toHaveInnerHTML(
-        `<a href="#" target="_blank" rel="noreferrer"></a>outside<a href="#" target="_blank" rel="noreferrer">inside</a>`
+        `<a href="#" target="_blank" rel="noreferrer noopener"></a>outside<a href="#" target="_blank" rel="noreferrer noopener">inside</a>`
     );
 });
 
@@ -1479,6 +1479,38 @@ test("MediaDialog does not contain 'Videos' tab when sanitize = true and embedde
     ]);
 });
 
+test("MediaDialog does not contain 'Videos' tab when sanitize = true and sanitize_tags = false", async () => {
+    class SanitizePartner extends models.Model {
+        _name = "sanitize.partner";
+
+        txt = fields.Html({ sanitize: true, sanitize_tags: false });
+        _records = [{ id: 1, txt: "<p>first sanitize</p>" }];
+    }
+
+    defineModels([SanitizePartner]);
+    await mountView({
+        type: "form",
+        resId: 1,
+        resModel: "sanitize.partner",
+        arch: `
+            <form>
+                <field name="txt" widget="html" options="{'embedded_components': False}"/>
+            </form>`,
+    });
+    setSelectionInHtmlField();
+    await insertText(htmlEditor, "/media");
+    await waitFor(".o-we-powerbox");
+    expect(queryAllTexts(".o-we-command-name")[0]).toBe("Media");
+
+    await press("Enter");
+    await animationFrame();
+    expect(queryAllTexts(".o_select_media_dialog .nav-tabs .nav-item")).toEqual([
+        "Images",
+        "Documents",
+        "Icons",
+    ]);
+});
+
 test("MediaDialog contains 'Videos' tab when sanitize_tags = true and 'allowVideo' = true", async () => {
     class SanitizePartner extends models.Model {
         _name = "sanitize.partner";
@@ -1518,7 +1550,7 @@ test("Image should not be inserted in a formatted empty node", async () => {
             id: 1,
             txt: `<div class="o-paragraph"><strong>test</strong></div>
                     <div class="o-paragraph">
-                        <strong data-oe-zws-empty-inline="">\u200b</strong><br />
+                        <strong data-oe-zws-empty-inline=""></strong><br />
                     </div>`,
         },
     ];
@@ -2181,7 +2213,7 @@ describe("sandbox", () => {
         expect(readonlyIframe.contentDocument.body.querySelector("p")).toHaveText("first");
         for (const link of readonlyIframe.contentDocument.body.querySelectorAll("a")) {
             expect(link.getAttribute("target")).toBe("_blank");
-            expect(link.getAttribute("rel")).toBe("noreferrer");
+            expect(link.getAttribute("rel")).toBe("noreferrer noopener");
         }
 
         await contains(`.o_pager_next`).click();
@@ -2189,7 +2221,7 @@ describe("sandbox", () => {
         expect(readonlyIframe.contentDocument.body.querySelector("p")).toHaveText("second");
         for (const link of readonlyIframe.contentDocument.body.querySelectorAll("a")) {
             expect(link.getAttribute("target")).toBe("_blank");
-            expect(link.getAttribute("rel")).toBe("noreferrer");
+            expect(link.getAttribute("rel")).toBe("noreferrer noopener");
         }
     });
 

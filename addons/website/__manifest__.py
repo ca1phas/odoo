@@ -228,6 +228,7 @@
             "website/static/src/**/common/**/*",
         ],
         'web.assets_frontend': [
+            'website/static/src/**/frontend/**/*',
             'html_builder/static/src/utils/scrolling.js',
             'website/static/src/interactions/**/*',
             'website/static/src/core/**/*',
@@ -356,6 +357,8 @@
             'website/static/tests/redirect_field.test.js',
             'website/static/tests/new_content_systray_item.test.js',
             'website/static/tests/page_url_field.test.js',
+            'website/static/tests/mobile/navbar.test.js',
+            'website/static/tests/optimize_seo_dialog.test.js',
         ],
         'web.assets_unit_tests_setup': [
             'html_builder/static/src/utils/scrolling.js',

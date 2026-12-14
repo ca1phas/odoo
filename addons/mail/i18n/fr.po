@@ -19,13 +19,14 @@
 # Camille Dantinne <cmd@odoo.com>, 2025, 2026.
 # Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
 # "Jonathan Quique (jqu)" <jqu@odoo.com>, 2026.
+# "Cécile Collart (cco)" <cco@odoo.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-17 17:37+0000\n"
-"PO-Revision-Date: 2026-08-02 20:29+0000\n"
-"Last-Translator: \"Jonathan Quique (jqu)\" <jqu@odoo.com>\n"
+"POT-Creation-Date: 2026-12-04 17:48+0000\n"
+"PO-Revision-Date: 2026-12-07 13:43+0000\n"
+"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-19/mail/fr/>"
 "\n"
 "Language: fr\n"
@@ -34,7 +35,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__followers_type
@@ -252,12 +253,12 @@ msgid ""
 "(bold_start)s:emoji:%(bold_end)s to insert an emoji in your message."
 msgstr ""
 "%(new_line)s%(new_line)sTapez %(bold_start)s@username%(bold_end)s pour "
-"mentionner quelqu'un et attirer son attention.%(new_line)sTapez %(bold_start)"
-"s#channel%(bold_end)s pour mentionner un canal.%(new_line)sTapez %"
-"(bold_start)s/command%(bold_end)s pour exécuter une commande.%(new_line)"
-"sTapez %(bold_start)s:shortcut%(bold_end)s pour insérer une réponse standard "
-"dans votre message.%(new_line)sTapez %(bold_start)s:%(bold_end)s pour "
-"insérer un emoji dans votre message."
+"mentionner quelqu'un et attirer son attention.%(new_line)sTapez %"
+"(bold_start)s#channel%(bold_end)s pour mentionner un canal.%(new_line)sTapez "
+"%(bold_start)s/command%(bold_end)s pour exécuter une commande.%"
+"(new_line)sTapez %(bold_start)s:shortcut%(bold_end)s pour insérer une "
+"réponse standard dans votre message.%(new_line)sTapez %(bold_start)s:%"
+"(bold_end)s pour insérer un emoji dans votre message."
 
 #. module: mail
 #. odoo-javascript
@@ -274,8 +275,8 @@ msgid ""
 "(open_em)sto %(open_save)ssave%(close_save)s%(close_em)s"
 msgstr ""
 "%(open_samp)sÉchap%(close_samp)s %(open_em)spour %(open_cancel)sannuler%"
-"(close_cancel)s%(close_em)s, %(open_samp)sCTRL-Enter%(close_samp)s %(open_em)"
-"spour %(open_save)sEnregistrer%(close_save)s%(close_em)s"
+"(close_cancel)s%(close_em)s, %(open_samp)sCTRL-Enter%(close_samp)s %"
+"(open_em)spour %(open_save)sEnregistrer%(close_save)s%(close_em)s"
 
 #. module: mail
 #. odoo-javascript
@@ -286,8 +287,8 @@ msgid ""
 "(open_save)ssave%(close_save)s%(close_em)s"
 msgstr ""
 "%(open_samp)sÉchap%(close_samp)s %(open_em)spour %(open_cancel)sannuler%"
-"(close_cancel)s%(close_em)s, %(open_samp)sEnter%(close_samp)s %(open_em)"
-"spour %(open_save)senregistrer%(close_save)s%(close_em)s"
+"(close_cancel)s%(close_em)s, %(open_samp)sEnter%(close_samp)s %"
+"(open_em)spour %(open_save)senregistrer%(close_save)s%(close_em)s"
 
 #. module: mail
 #. odoo-python
@@ -508,6 +509,12 @@ msgstr "---------- Message transféré ----------"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_result.js:0
+msgid "1 message found"
+msgstr "1 message trouvé"
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/thread_patch.js:0
 msgid "1 new message"
 msgstr "1 nouveau message"
@@ -595,8 +602,8 @@ msgid ""
 "Start your message with <i>'/'</i> to get the list of possible commands.</p>"
 msgstr ""
 "<p><b>Ecrivez un message</b> aux membres du canal ici.</p> <p>Vous pouvez "
-"notifier quelqu'un en utilisant<i> '@' </i>ou liez un autre canal avec <i>"
-"'#'</i>. Commencez votre message avec <i>'/'</i> pour avoir la liste des "
+"notifier quelqu'un en utilisant<i> '@' </i>ou liez un autre canal avec "
+"<i>'#'</i>. Commencez votre message avec <i>'/'</i> pour avoir la liste des "
 "commandes possibles. </p>"
 
 #. module: mail
@@ -855,7 +862,8 @@ msgstr ""
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_mail_message_reaction_partner_or_guest_exists
 msgid "A message reaction must be from a partner or from a guest."
-msgstr "Une réaction à un message doit provenir d'un partenaire ou d'un invité."
+msgstr ""
+"Une réaction à un message doit provenir d'un partenaire ou d'un invité."
 
 #. module: mail
 #. odoo-python
@@ -1259,6 +1267,9 @@ msgid ""
 "GIF API key (service shutdown on June 30, 2026), please replace it here with "
 "a Klipy GIF API key"
 msgstr ""
+"Ajoutez une clé API Klipy GIF pour activer la prise en charge des GIF. Si "
+"vous utilisiez une clé API Tenor GIF (service arrêté le 30 juin 2026), "
+"remplacez-la ici par une clé API Klipy GIF"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_config_settings__tenor_api_key
@@ -1268,6 +1279,10 @@ msgid ""
 "If you were using a Tenor GIF API key (service shutdown on June 30, 2026), "
 "please replace it here with a Klipy GIF API key"
 msgstr ""
+"Ajoutez une clé API Klipy GIF pour activer la prise en charge des GIF. "
+"https://docs.klipy.com/getting-started\n"
+"Si vous utilisiez une clé API Tenor GIF (service arrêté le 30 juin 2026), "
+"remplacez-la ici par une clé API Klipy GIF"
 
 #. module: mail
 #. odoo-javascript
@@ -1784,6 +1799,12 @@ msgstr "Chargement du compteur de pièces jointes..."
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_model.js:0
+msgid "Attachment not found"
+msgstr "Pièce jointe introuvable"
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/attachment_panel.xml:0
 #: code:addons/mail/static/src/discuss/core/common/thread_actions.js:0
 #: model:ir.model.fields,field_description:mail.field_mail_activity__attachment_ids
@@ -1980,6 +2001,12 @@ msgstr "Absent"
 #: code:addons/mail/static/src/discuss/call/common/blur_performance_warning.xml:0
 msgid "Background Blur Performance Warning"
 msgstr "Avertissement sur les performances du flou d’arrière-plan"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/blur_manager.js:0
+msgid "Background blur could not be loaded"
+msgstr "Impossible de charger le flou d'arrière-plan"
 
 #. module: mail
 #. odoo-javascript
@@ -2243,6 +2270,12 @@ msgstr "Par ordre de priorité des serveurs"
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/composer.js:0
+msgid "CMD"
+msgstr "CMD"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/composer.js:0
 msgid "CTRL"
 msgstr "CTRL"
 
@@ -2296,7 +2329,8 @@ msgstr "Caméra"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/rtc_service.js:0
 msgid "Camera access blocked. Enable in browser settings."
-msgstr "Accès à la caméra bloqué. Activez-le dans les paramètres du navigateur."
+msgstr ""
+"Accès à la caméra bloqué. Activez-le dans les paramètres du navigateur."
 
 #. module: mail
 #. odoo-javascript
@@ -2423,8 +2457,8 @@ msgid ""
 "(e.g. ::hello) to use in your messages."
 msgstr ""
 "Réponse prédéfinie qui sera automatiquement remplacée par un contenu plus "
-"long dans vos messages. Tapez \"::\" suivi du nom de votre raccourci (ex. : "
-"::bonjour) pour l’utiliser dans vos messages."
+"long dans vos messages. Tapez \"::\" suivi du nom de votre raccourci "
+"(ex. : ::bonjour) pour l’utiliser dans vos messages."
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_canned_response_view_tree
@@ -2435,15 +2469,16 @@ msgstr "Réponses enregistrées"
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "Cannot change authorized group of sub-channel: %(channels)s."
-msgstr "Impossible de modifier le groupe autorisé du sous-canal : %(channels)s."
+msgstr ""
+"Impossible de modifier le groupe autorisé du sous-canal : %(channels)s."
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "Cannot change initial message nor parent channel of: %(channels)s."
 msgstr ""
-"Impossible de modifier le message initial ou le canal parent de : %(channels)"
-"s."
+"Impossible de modifier le message initial ou le canal parent de : %"
+"(channels)s."
 
 #. module: mail
 #. odoo-python
@@ -2709,7 +2744,8 @@ msgstr "Choisissez une autre valeur ou modifiez-la dans l'autre document."
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_activity_schedule__plan_on_demand_user_id
 msgid "Choose assignation for activities with on demand assignation."
-msgstr "Choisir l'assignation pour les activités avec assignation à la demande."
+msgstr ""
+"Choisir l'assignation pour les activités avec assignation à la demande."
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.account_security_alert
@@ -3967,7 +4003,8 @@ msgstr "Voulez-vous réellement supprimer cet aperçu ?"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_permission_dialog.js:0
 msgid "Do you want people to hear you in the meeting?"
-msgstr "Souhaitez-vous que les participants vous entendent pendant la réunion ?"
+msgstr ""
+"Souhaitez-vous que les participants vous entendent pendant la réunion ?"
 
 #. module: mail
 #. odoo-javascript
@@ -5753,6 +5790,8 @@ msgid ""
 "If you were using a Tenor API key, please replace it with a Klipy API key in "
 "the General Settings."
 msgstr ""
+"Si vous utilisiez une clé API Tenor, remplacez-la par une clé API Klipy dans "
+"les paramètres généraux."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__image_128
@@ -6169,7 +6208,8 @@ msgstr "Membre invité"
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "Inviting by email is not allowed for this channel type (%s)."
-msgstr "L’invitation par e-mail n’est pas autorisée pour ce type de canal (%s)."
+msgstr ""
+"L’invitation par e-mail n’est pas autorisée pour ce type de canal (%s)."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_followers__is_active
@@ -6436,12 +6476,12 @@ msgstr "Cordialement"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_config_settings__tenor_api_key
 msgid "Klipy API key"
-msgstr ""
+msgstr "Clé API Klipy"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.res_config_settings_view_form
 msgid "Klipy GIF API key"
-msgstr ""
+msgstr "Clé API Klipy GIF"
 
 #. module: mail
 #. odoo-javascript
@@ -6458,6 +6498,12 @@ msgstr "LIVE"
 #: model:ir.model.fields,field_description:mail.field_mail_template__lang
 msgid "Language"
 msgstr "Langue"
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
+msgid "Language code used as the target for the translation request."
+msgstr ""
+"Code de langue utilisé comme langue cible pour la demande de traduction."
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
@@ -6975,8 +7021,8 @@ msgid ""
 "found (model %(model_name)s)."
 msgstr ""
 "Le compositeur d'e-mails en mode commentaire doit fonctionner sur au moins "
-"un enregistrement. Aucun enregistrement n'a été trouvé (modèle %(model_name)"
-"s)."
+"un enregistrement. Aucun enregistrement n'a été trouvé (modèle %"
+"(model_name)s)."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_mail__is_notification
@@ -7935,8 +7981,8 @@ msgstr ""
 msgid ""
 "No responsible specified for %(activity_type_name)s: %(activity_summary)s."
 msgstr ""
-"Aucun responsable déterminé pour %(activity_type_name)s : %(activity_summary)"
-"s."
+"Aucun responsable déterminé pour %(activity_type_name)s : %"
+"(activity_summary)s."
 
 #. module: mail
 #: model_terms:ir.actions.act_window,help:mail.res_role_action
@@ -8366,7 +8412,7 @@ msgstr "Anciennes valeurs"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/message_patch.xml:0
 msgid "On"
-msgstr "Activé"
+msgstr "Le"
 
 #. module: mail
 #. odoo-javascript
@@ -8424,9 +8470,11 @@ msgstr "Seuls les administrateurs sont autorisés à exporter l'e-mail"
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
-"Seuls les administrateurs peuvent modifier les champs 'model' et 'res_id'."
+"Seuls les administrateurs peuvent modifier les champs 'model', 'res_id' et "
+"'message_type'."
 
 #. module: mail
 #. odoo-python
@@ -9211,6 +9259,13 @@ msgid "Pop out Attachments"
 msgstr "Pièce-jointes pop-out"
 
 #. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_view.js:0
+msgid "Pop out is not supported on mobile."
+msgstr ""
+"L'ouverture dans une fenêtre séparée n'est pas prise en charge sur mobile."
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__port
 msgid "Port"
 msgstr "Port"
@@ -9312,7 +9367,8 @@ msgstr "Présences"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_settings.xml:0
 msgid "Press a key to register it as the push-to-talk shortcut."
-msgstr "Appuyer sur une touche pour l'enregistrer comme raccourci push-to-talk."
+msgstr ""
+"Appuyer sur une touche pour l'enregistrer comme raccourci push-to-talk."
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_mail_compose_message__use_exclusion_list
@@ -10235,7 +10291,7 @@ msgstr "Recherche des serveurs de messagerie entrants"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/gif_picker/common/gif_picker.xml:0
 msgid "Search Klipy"
-msgstr ""
+msgstr "Rechercher dans Klipy"
 
 #. module: mail
 #. odoo-javascript
@@ -10743,12 +10799,6 @@ msgid "Shortcut"
 msgstr "Raccourci"
 
 #. module: mail
-#: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
-msgid "Shortened language code used as the target for the translation request."
-msgstr ""
-"Code de langue abrégé utilisé comme cible pour la demande de traduction."
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/command_palette.js:0
 msgid "Show All Activities"
@@ -10832,6 +10882,16 @@ msgid ""
 msgstr ""
 "Affichage de %(result_count)s résultats sur %(total_count)s. Affinez votre "
 "recherche pour voir plus d’options."
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_result.js:0
+msgid ""
+"Showing the first %(count)s messages found. Narrow your search or scroll to "
+"see more."
+msgstr ""
+"Affichage des %(count)s premiers messages trouvés. Affinez votre recherche "
+"ou faites défiler la liste pour en voir davantage."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__ref_ir_act_window
@@ -11435,14 +11495,20 @@ msgid ""
 "(activity_type_model)s\"."
 msgstr ""
 "Le type d'activité \"%(activity_type_name)s\" n'est pas compatible avec le "
-"plan \"%(plan_name)s\", car il est limité au modèle \"%(activity_type_model)"
-"s\"."
+"plan \"%(plan_name)s\", car il est limité au modèle \"%"
+"(activity_type_model)s\"."
 
 #. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/public_web/discuss_content.js:0
 msgid "The avatar has been updated!"
 msgstr "L'avatar a été mis à jour !"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr "L’invitation à l’appel doit appartenir au canal du membre."
 
 #. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_channel_uuid_unique
@@ -11533,8 +11599,8 @@ msgid ""
 "                 Please make sure you are using the correct address or "
 "contact us at %(default_email)s instead."
 msgstr ""
-"Le message ci-dessous n'a pas été accepté par l'adresse %(alias_display_name)"
-"s.\n"
+"Le message ci-dessous n'a pas été accepté par l'adresse %"
+"(alias_display_name)s.\n"
 "                 Seuls %(contact_description)s sont autorisés à contacter "
 "cette adresse.<br /><br />\n"
 "                 Veuillez vous assurer que vous utilisez la bonne adresse ou "
@@ -11548,8 +11614,8 @@ msgid ""
 "(alias_display_name)s.\n"
 "Please try again later or contact %(company_name)s instead."
 msgstr ""
-"Le message ci-dessous n'a pas été accepté par l'adresse %(alias_display_name)"
-"s.\n"
+"Le message ci-dessous n'a pas été accepté par l'adresse %"
+"(alias_display_name)s.\n"
 "Veuillez réessayer ou contacter %(company_name)s."
 
 #. module: mail
@@ -12242,6 +12308,12 @@ msgid "Translation Failure"
 msgstr "Échec de la traduction"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/google_translate.py:0
+msgid "Translation service unavailable"
+msgstr "Service de traduction indisponible"
+
+#. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
 #: model:ir.model.fields,field_description:mail.field_mail_activity_type__triggered_next_type_id
 msgid "Trigger"
@@ -12733,7 +12805,8 @@ msgstr "Utiliser en lot"
 #. odoo-python
 #: code:addons/mail/models/mail_thread.py:0
 msgid "Use message_notify to send a notification to an user."
-msgstr "Utiliser message_notify pour envoyer une notification à un utilisateur."
+msgstr ""
+"Utiliser message_notify pour envoyer une notification à un utilisateur."
 
 #. module: mail
 #. odoo-javascript
@@ -13435,6 +13508,12 @@ msgstr "Vous n’êtes pas autorisé à créer un serveur de messagerie personne
 
 #. module: mail
 #. odoo-python
+#: code:addons/mail/controllers/attachment.py:0
+msgid "You are not allowed to delete this attachment."
+msgstr "Vous n’êtes pas autorisé à supprimer cette pièce jointe."
+
+#. module: mail
+#. odoo-python
 #: code:addons/mail/models/mail_scheduled_message.py:0
 msgid "You are not allowed to send this scheduled message"
 msgstr "Vous n'êtes pas autorisé à envoyer ce message planifié"
@@ -13498,12 +13577,14 @@ msgstr "Vous pouvez toujours désactiver votre %s à tout moment."
 #: model:ir.model.fields,help:mail.field_res_users__vat
 msgid "You can use '/' to indicate that the customer has no Tax ID."
 msgstr ""
+"Vous pouvez utiliser '/' pour indiquer que le client ne possède pas de "
+"numéro d'identification fiscale."
 
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_alias_domain.py:0
 msgid "You cannot assign an empty domain name."
-msgstr ""
+msgstr "Vous ne pouvez pas attribuer un nom de domaine vide."
 
 #. module: mail
 #. odoo-python
@@ -13572,7 +13653,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "You don't have access to invite users to this channel."
-msgstr "Vous n'avez pas la possibilité d'inviter des utilisateurs sur ce canal."
+msgstr ""
+"Vous n'avez pas la possibilité d'inviter des utilisateurs sur ce canal."
 
 #. module: mail
 #. odoo-python
@@ -13808,12 +13890,6 @@ msgid "created this channel."
 msgstr "a créé ce canal"
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/js/rotting_mixin/rotting_statusbar.xml:0
-msgid "d"
-msgstr "j"
-
-#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.account_security_alert
 msgid "day, month dd, yyyy - hh:mm:ss (GMT)"
 msgstr "jour, mois dd, aaaa - hh:mm:ss (GMT)"
@@ -13897,8 +13973,8 @@ msgstr "par ex. \"E-mail de bienvenue\""
 msgid ""
 "e.g. \"Welcome to MyCompany\" or \"Nice to meet you, {{ object.name }}\""
 msgstr ""
-"par ex. \"Bienvenue à MyCompany\" or \"Ravi de vous rencontrer,  {{ "
-"object.name }}\""
+"par ex. \"Bienvenue à MyCompany\" or \"Ravi de vous rencontrer,  "
+"{{ object.name }}\""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_domain_view_form
@@ -14341,7 +14417,7 @@ msgstr "semaines"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/message_patch.xml:0
 msgid "wrote"
-msgstr "a écrit"
+msgstr " a écrit"
 
 #. module: mail
 #. odoo-python
@@ -14366,6 +14442,18 @@ msgstr "“%(member_name)s” dans “%(channel_name)s”"
 #: code:addons/mail/static/src/core/web/activity.js:0
 msgid "“%s”"
 msgstr "\"%s\""
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr ""
+#~ "Seuls les administrateurs peuvent modifier les champs 'model' et 'res_id'."
+
+#~ msgid ""
+#~ "Shortened language code used as the target for the translation request."
+#~ msgstr ""
+#~ "Code de langue abrégé utilisé comme cible pour la demande de traduction."
+
+#~ msgid "d"
+#~ msgstr "j"
 
 #~ msgid "Search for a GIF"
 #~ msgstr "Rechercher un gif"

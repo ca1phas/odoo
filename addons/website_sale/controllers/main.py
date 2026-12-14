@@ -16,6 +16,7 @@ from odoo.http import request, route
 from odoo.tools import SQL, clean_context, float_round, groupby, lazy, str2bool
 from odoo.tools.json import scriptsafe as json_scriptsafe
 from odoo.tools.translate import LazyTranslate, _
+from odoo.tools.urls import urljoin as url_join
 
 from odoo.addons.payment import utils as payment_utils
 from odoo.addons.payment.controllers import portal as payment_portal
@@ -54,10 +55,14 @@ def handle_product_params_error(exc, product, category=None, **kwargs):
         category = category.exists()
 
     if category and not (product and product.has_access('read')):
-        return request.redirect(WebsiteSale._get_shop_path(category))
+        return request.redirect(
+            request.env['ir.http']._url_localized(WebsiteSale._get_shop_path(category))
+        )
 
     if not category and product and product.has_access('read'):
-        return request.redirect(product._get_product_url())
+        return request.redirect(
+            request.env['ir.http']._url_localized(product._get_product_url())
+        )
 
     return NotFound.code  # 404
 
@@ -887,13 +892,13 @@ class WebsiteSale(payment_portal.PaymentPortal):
                     '@type': 'ListItem',
                     'position': 1,
                     'name': 'All Products',
-                    'item': f'{base_url}{self._get_shop_path()}',
+                    'item': url_join(base_url, request.env['ir.http']._url_for(self._get_shop_path())),
                 },
                 {
                     '@type': 'ListItem',
                     'position': 2,
                     'name': category.name,
-                    'item': f'{base_url}{self._get_shop_path(category)}',
+                    'item': url_join(base_url, request.env['ir.http']._url_for(self._get_shop_path(category))),
                 },
                 {
                     '@type': 'ListItem',
@@ -1102,7 +1107,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         '/shop/address', type='http', methods=['GET'], auth='public', website=True, sitemap=False
     )
     def shop_address(
-        self, partner_id=None, address_type='billing', use_delivery_as_billing=None, **query_params
+        self, partner_id=None, address_type=None, use_delivery_as_billing=None, **query_params
     ):
         """ Display the address form.
 
@@ -1123,6 +1128,12 @@ class WebsiteSale(payment_portal.PaymentPortal):
         order_sudo = request.cart
         if redirection := self._check_cart(order_sudo):
             return redirection
+
+        if not address_type:
+            if not partner_id and not order_sudo._is_anonymous_cart():
+                partner_id = order_sudo.partner_id.id
+            else:
+                address_type = 'billing'
 
         # Retrieve the partner whose address to update, if any, and its address type.
         partner_sudo, address_type = self._prepare_address_update(
@@ -1673,7 +1684,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
         if order_sudo.amount_total and not tx_sudo:
             return request.redirect(self._get_shop_path())
 
-        if not order_sudo.amount_total and not tx_sudo and order_sudo.state != 'sale':
+        if not order_sudo.amount_total and order_sudo.state != 'sale':
             order_sudo._check_cart_is_ready_to_be_paid()
             # Only confirm the order if it wasn't already confirmed.
             order_sudo._validate_order()
@@ -1892,12 +1903,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
     def order_lines_2_google_api(self, order_lines):
         """ Transforms a list of order lines into a dict for google analytics """
         ret = []
-        for line in order_lines.filtered(lambda line: not line.is_delivery):
-            product = line.product_id
+        for line in order_lines.filtered(lambda line: line.product_id and not line.is_delivery):
             ret.append({
-                'item_id': product.default_code or product.id,
-                'item_name': product.name or '-',
-                'item_category': product.categ_id.name or '-',
+                **line.product_id._get_google_analytics_item(),
                 'price': line.price_unit,
                 'quantity': line.product_uom_qty,
             })
@@ -1913,9 +1921,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
             'currency': order.currency_id.name,
             'items': self.order_lines_2_google_api(order.order_line),
         }
-        delivery_line = order.order_line.filtered('is_delivery')
-        if delivery_line:
-            tracking_cart_dict['shipping'] = delivery_line.price_unit
+        delivery_lines = order.order_line.filtered('is_delivery')
+        if delivery_lines:
+            tracking_cart_dict['shipping'] = sum(delivery_lines.mapped('price_unit'))
         return tracking_cart_dict
 
     # --------------------------------------------------------------------------
@@ -1998,7 +2006,7 @@ class WebsiteSale(payment_portal.PaymentPortal):
             path += f'/category/{slug(category)}'
         if page:
             path += f'/page/{page}'
-        return path
+        return request.env['ir.http']._url_for(path)
 
     @staticmethod
     def _get_filtered_query_string(query_string, keys_to_remove):
@@ -2026,8 +2034,12 @@ class WebsiteSale(payment_portal.PaymentPortal):
         :return: A dict grouping attribute value ids by attribute id.
         :rtype: dict(int, list(int))
         """
-        attribute_value_pairs = [value.split('-') for value in attribute_values if value]
-        return {
-            int(pair[0]): [int(value_id) for value_id in pair[1].split(',')]
-            for pair in attribute_value_pairs
-        }
+        attribute_value_dict = {}
+        for value in attribute_values:
+            pair = value.split('-')
+            if len(pair) < 2 or not pair[0].isdigit():
+                continue
+            value_ids = [value_id for value_id in pair[1].split(',') if value_id.isdigit()]
+            if value_ids:
+                attribute_value_dict[int(pair[0])] = [int(value_id) for value_id in value_ids]
+        return attribute_value_dict

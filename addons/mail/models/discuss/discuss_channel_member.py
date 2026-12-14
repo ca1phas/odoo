@@ -104,6 +104,16 @@ class DiscussChannelMember(models.Model):
             if any(user._is_public() for user in member.partner_id.user_ids):
                 raise ValidationError(_("Channel members cannot include public users."))
 
+    @api.constrains("channel_id", "rtc_inviting_session_id")
+    def _constrains_rtc_inviting_session_id(self):
+        for member in self:
+            # sudo: discuss.channel.rtc.session - reading its channel to validate is acceptable
+            if (
+                member.rtc_inviting_session_id
+                and member.rtc_inviting_session_id.sudo().channel_id != member.channel_id
+            ):
+                raise ValidationError(_("The call invitation must belong to the member's channel."))
+
     @api.depends_context("uid", "guest")
     def _compute_is_self(self):
         if not self:
@@ -201,6 +211,29 @@ class DiscussChannelMember(models.Model):
         'CHECK((partner_id IS NOT NULL AND guest_id IS NULL) OR (partner_id IS NULL AND guest_id IS NOT NULL))',
         'A channel member must be a partner or a guest.',
     )
+
+    @api.model
+    def _load_records_create(self, vals_list):
+        # A data member loses its xmlid when its partner leaves the channel: reuse the member
+        # created by joining again (module data only, imports must still report duplicates).
+        if not self.env.context.get("install_module"):
+            return super()._load_records_create(vals_list)
+        existing = {}
+        for index, vals in enumerate(vals_list):
+            if vals.get("channel_id") and vals.get("partner_id"):
+                member = self.search([
+                    ("channel_id", "=", vals["channel_id"]),
+                    ("partner_id", "=", vals["partner_id"]),
+                ], limit=1)
+                if member:
+                    existing[index] = member
+        new_members = iter(super()._load_records_create(
+            [vals for index, vals in enumerate(vals_list) if index not in existing]
+        ))
+        return self.browse([
+            existing[index].id if index in existing else next(new_members).id
+            for index in range(len(vals_list))
+        ])
 
     @api.model_create_multi
     def create(self, vals_list):

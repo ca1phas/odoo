@@ -17,6 +17,7 @@ import {
 import { DIRECTIONS } from "../utils/position";
 import { isHtmlContentSupported } from "./selection_plugin";
 import { getRowIndex } from "@html_editor/utils/table";
+import { EMAIL_REGEX } from "@html_editor/main/link/utils";
 
 /**
  * @typedef { import("./selection_plugin").EditorSelection } EditorSelection
@@ -99,7 +100,10 @@ export const CLIPBOARD_WHITELISTS = {
     styledTags: ["SPAN", "B", "STRONG", "I", "S", "U", "FONT", "TD"],
 };
 
-const ONLY_LINK_REGEX = /^(https?:\/\/)?([\w-]+\.)+[\w-]+(\/[\w-./?%&=]*)?$/i;
+const ONLY_LINK_REGEX = new RegExp(
+    `^(https?:\\/\\/)?([\\w-]+\\.)+[\\w-]+(\\/[\\w-./?%&=]*)?$|${EMAIL_REGEX.source}`,
+    "i"
+);
 
 /**
  * @typedef {Object} ClipboardShared
@@ -133,6 +137,9 @@ export class ClipboardPlugin extends Plugin {
         "lineBreak",
     ];
     static shared = ["pasteText"];
+    resources = {
+        before_sanitize_processors: this.filterSupportedPlugins.bind(this),
+    };
 
     setup() {
         this.addDomListener(this.editable, "copy", this.onCopy);
@@ -243,7 +250,11 @@ export class ClipboardPlugin extends Plugin {
                 return true;
             }
             if (fragment.hasChildNodes()) {
-                this.dependencies.dom.insert(fragment);
+                let processedFragment = fragment;
+                for (const processor of this.getResource("paste_odoo_editor_html_processors")) {
+                    processedFragment = processor(processedFragment);
+                }
+                this.dependencies.dom.insert(processedFragment);
             }
             return true;
         }
@@ -358,6 +369,23 @@ export class ClipboardPlugin extends Plugin {
         }
     }
 
+    filterSupportedPlugins(content) {
+        if (
+            content?.nodeType !== Node.ELEMENT_NODE &&
+            content?.nodeType !== Node.DOCUMENT_FRAGMENT_NODE
+        ) {
+            return content;
+        }
+        const pluginSet = new Set((this.config?.Plugins || []).map((p) => p.id));
+        content.querySelectorAll("[data-require-plugins]").forEach((element) => {
+            const requiredPlugins = element.getAttribute("data-require-plugins").split(",");
+            if (requiredPlugins.some((pluginId) => !pluginSet.has(pluginId))) {
+                element.remove();
+            }
+        });
+        return content;
+    }
+
     /**
      * Prepare clipboard data (text/html) for safe pasting into the editor.
      *
@@ -368,7 +396,7 @@ export class ClipboardPlugin extends Plugin {
     prepareClipboardData(clipboardData) {
         const fragment = parseHTML(this.document, clipboardData);
         this.dependencies.sanitize.sanitize(fragment);
-        const container = this.document.createElement("fake-container");
+        const container = this.document.createElement("div");
         container.append(fragment);
 
         for (const tableElement of container.querySelectorAll("table")) {

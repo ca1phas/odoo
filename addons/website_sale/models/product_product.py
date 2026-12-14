@@ -5,6 +5,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 from odoo.http import request
 from odoo.tools import float_round
+from odoo.tools.urls import urljoin as url_join
 
 
 class ProductProduct(models.Model):
@@ -181,7 +182,7 @@ class ProductProduct(models.Model):
             '@context': 'https://schema.org',
             '@type': 'Product',
             'name': self.with_context(display_default_code=False).display_name,
-            'url': f'{base_url}{self.website_url}',
+            'url': url_join(base_url, self.env['ir.http']._url_for(self.website_url)),
             'image': f'{base_url}{website.image_url(self, "image_1920")}',
             'offers': {
                 '@type': 'Offer',
@@ -243,7 +244,26 @@ class ProductProduct(models.Model):
         if (
             message_operation == 'create'
             and not self.env.user._is_internal()
-            and not self.env['website'].is_view_active('website_sale.product_comment')
+            and (
+                self.env.user._is_public()
+                or not self.env['website'].is_view_active('website_sale.product_comment')
+            )
         ):
             return dict.fromkeys(self, 'write')
         return super()._mail_get_operation_for_mail_message_operation(message_operation)
+
+    def _get_google_analytics_item(self):
+        """Return the product identity sent in every Google Analytics ecommerce event.
+
+        All events (`view_item`, `add_to_cart`, `purchase`, ...) must use these values, otherwise
+        GA4 reports split a single product into several rows.
+
+        :return: The `item_id`, `item_name` and `item_category` of the product.
+        :rtype: dict
+        """
+        self.ensure_one()
+        return {
+            'item_id': self.default_code or self.id,
+            'item_name': self.with_context(display_default_code=False).display_name,
+            'item_category': self.categ_id.name,
+        }

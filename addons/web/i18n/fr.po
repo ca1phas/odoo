@@ -12,13 +12,14 @@
 # "Dylan Kiss (dyki)" <dyki@odoo.com>, 2025, 2026.
 # "Manon Rondou (ronm)" <ronm@odoo.com>, 2025, 2026.
 # Weblate <noreply-mt-weblate@weblate.org>, 2025, 2026.
+# "Cécile Collart (cco)" <cco@odoo.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-10 17:38+0000\n"
-"PO-Revision-Date: 2026-08-08 00:05+0000\n"
-"Last-Translator: \"Manon Rondou (ronm)\" <ronm@odoo.com>\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"PO-Revision-Date: 2026-11-25 15:11+0000\n"
+"Last-Translator: \"Cécile Collart (cco)\" <cco@odoo.com>\n"
 "Language-Team: French <https://translate.odoo.com/projects/odoo-19/web/fr/>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
@@ -26,7 +27,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 0 || n == 1) ? 0 : ((n != 0 && n % "
 "1000000 == 0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: web
 #. odoo-javascript
@@ -277,8 +278,8 @@ msgid ""
 msgstr ""
 "<span class=\"w-100 o_force_ltr\" itemprop=\"streetAddress\">77 Santa "
 "Barbara\n"
-"                                       Rd<br/>Pleasant Hill CA 94523<br/>"
-"United States</span>"
+"                                       Rd<br/>Pleasant Hill CA 94523<br/"
+">United States</span>"
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.report_invoice_wizard_preview
@@ -1777,6 +1778,7 @@ msgstr "Convertir en WebP"
 
 #. module: web
 #. odoo-javascript
+#: code:addons/web/static/src/core/debug/debug_menu_items.xml:0
 #: code:addons/web/static/src/core/errors/error_dialogs.js:0
 #: code:addons/web/static/src/views/fields/copy_clipboard/copy_clipboard_field.js:0
 msgid "Copied"
@@ -1787,6 +1789,12 @@ msgstr "Copié"
 #: code:addons/web/static/src/views/fields/copy_clipboard/copy_clipboard_field.js:0
 msgid "Copy"
 msgstr "Copier"
+
+#. module: web
+#. odoo-javascript
+#: code:addons/web/static/src/core/debug/debug_menu_items.xml:0
+msgid "Copy Arch"
+msgstr "Copier l'architecture"
 
 #. module: web
 #. odoo-javascript
@@ -2008,7 +2016,8 @@ msgstr "Plage personnalisée"
 #. odoo-python
 #: code:addons/web/controllers/view.py:0
 msgid "Custom view %(view)s does not belong to user %(user)s"
-msgstr "La vue personnalisée %(view)s n'appartient pas à l'utilisateur %(user)s"
+msgstr ""
+"La vue personnalisée %(view)s n'appartient pas à l'utilisateur %(user)s"
 
 #. module: web
 #. odoo-javascript
@@ -3685,8 +3694,8 @@ msgid ""
 "It will be removed for everyone using the \"%(parentName)s\" %"
 "(parentFieldLabel)s."
 msgstr ""
-"Cet élément sera supprimé pour tous les utilisateurs du/ de \"%(parentName)"
-"s\" %(parentFieldLabel)s."
+"Cet élément sera supprimé pour tous les utilisateurs du/ de \"%"
+"(parentName)s\" %(parentFieldLabel)s."
 
 #. module: web
 #. odoo-javascript
@@ -4282,7 +4291,7 @@ msgstr "Sujet de la réunion"
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.config_speedscope_index
 msgid "Memory (heuristic)"
-msgstr ""
+msgstr "Mémoire (heuristique)"
 
 #. module: web
 #. odoo-javascript
@@ -4741,6 +4750,12 @@ msgstr "Pas de données"
 
 #. module: web
 #. odoo-javascript
+#: code:addons/web/static/src/views/debug_items.js:0
+msgid "No data found for this record."
+msgstr ""
+
+#. module: web
+#. odoo-javascript
 #: code:addons/web/static/src/views/action_helper.xml:0
 #: code:addons/web/static/src/views/no_content_helpers.xml:0
 msgid "No data to display"
@@ -5137,8 +5152,8 @@ msgstr ""
 #: code:addons/web/static/src/views/fields/properties/properties_field.js:0
 msgid "Oops! You cannot edit the %(parentFieldLabel)s \"%(parentName)s\"."
 msgstr ""
-"Oups ! Vous ne pouvez pas modifier le/la %(parentFieldLabel)s \"%(parentName)"
-"s\"."
+"Oups ! Vous ne pouvez pas modifier le/la %(parentFieldLabel)s \"%"
+"(parentName)s\"."
 
 #. module: web
 #. odoo-javascript
@@ -6080,7 +6095,7 @@ msgstr "Enregistrer manuellement"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/translation_button.js:0
 msgid "Save this record and its parent to translate"
-msgstr ""
+msgstr "Enregistrez cet enregistrement et son parent pour les traduire"
 
 #. module: web
 #. odoo-javascript
@@ -6118,6 +6133,12 @@ msgstr "Rechercher"
 #: code:addons/web/static/src/views/calendar/calendar_filter_section/calendar_filter_section.js:0
 msgid "Search More..."
 msgstr "Recherche avancée..."
+
+#. module: web
+#. odoo-javascript
+#: code:addons/web/static/src/views/fields/reference/reference_field.js:0
+msgid "Search a record..."
+msgstr "Rechercher un enregistrement..."
 
 #. module: web
 #. odoo-javascript
@@ -6371,7 +6392,8 @@ msgstr "Définissez un champ entier pour utiliser des couleurs avec le badge."
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/many2many_tags/many2many_tags_field.js:0
 msgid "Set an integer field to use colors with the tags."
-msgstr "Définir un champ entier pour utiliser des couleurs avec les étiquettes."
+msgstr ""
+"Définir un champ entier pour utiliser des couleurs avec les étiquettes."
 
 #. module: web
 #. odoo-javascript
@@ -6424,6 +6446,12 @@ msgstr "shinkansen"
 #: code:addons/web/static/src/core/emoji_picker/emoji_data.js:0
 msgid "Shinto"
 msgstr "shinto"
+
+#. module: web
+#. odoo-javascript
+#: code:addons/web/static/src/webclient/user_menu/user_menu_items.js:0
+msgid "Shortcuts"
+msgstr "Raccourcis"
 
 #. module: web
 #. odoo-javascript
@@ -6819,6 +6847,16 @@ msgid "The app seems to be installed on your device"
 msgstr "L’application semble être installée sur votre appareil"
 
 #. module: web
+#. odoo-javascript
+#: code:addons/web/static/src/search/search_arch_parser.js:0
+msgid ""
+"The autocomplete value for %(field)s has not been found: the record with id %"
+"(id)s doesn't seem to exist"
+msgstr ""
+"La valeur de saisie semi-automatique pour %(field)s est introuvable : "
+"l'enregistrement avec l'identifiant %(id)s ne semble pas exister"
+
+#. module: web
 #. odoo-python
 #: code:addons/web/controllers/export.py:0
 msgid ""
@@ -6853,8 +6891,8 @@ msgstr "Le fichier n’est pas une image, le redimensionnement est impossible"
 #: code:addons/web/models/res_users_settings_embedded_action.py:0
 msgid "The ids in %(field_name)s must not be duplicated: “%(action_ids)s”"
 msgstr ""
-"Les ids dans %(field_name)s ne doivent pas être dupliqués : \"%(action_ids)"
-"s\""
+"Les ids dans %(field_name)s ne doivent pas être dupliqués : \"%"
+"(action_ids)s\""
 
 #. module: web
 #. odoo-python
@@ -6863,8 +6901,8 @@ msgid ""
 "The ids in %(field_name)s must only be integers or \"false\": “%"
 "(action_ids)s”"
 msgstr ""
-"Les ids dans %(field_name)s doivent uniquement être des entiers ou \"false\" "
-": \"%(action_ids)s\""
+"Les ids dans %(field_name)s doivent uniquement être des entiers ou "
+"\"false\" : \"%(action_ids)s\""
 
 #. module: web
 #. odoo-javascript
@@ -7056,7 +7094,7 @@ msgstr "Temps"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/debug/profiling/profiling_item.xml:0
 msgid "Time Limit (seconds)"
-msgstr ""
+msgstr "Limite de temps (secondes)"
 
 #. module: web
 #. odoo-javascript
@@ -7579,7 +7617,8 @@ msgstr "Format convivial"
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.address_layout
 msgid "Usually contains a source address or a complementary address."
-msgstr "Contient généralement une adresse source ou une adresse complémentaire."
+msgstr ""
+"Contient généralement une adresse source ou une adresse complémentaire."
 
 #. module: web
 #: model_terms:ir.ui.view,arch_db:web.address_layout
@@ -7921,6 +7960,8 @@ msgstr "Vous ne pouvez pas lire cette définition de champ."
 #: model:ir.model.fields,help:web.field_base_document_layout__vat
 msgid "You can use '/' to indicate that the customer has no Tax ID."
 msgstr ""
+"Vous pouvez utiliser '/' pour indiquer que le client ne possède pas de "
+"numéro d'identification fiscale."
 
 #. module: web
 #. odoo-javascript
@@ -27713,9 +27754,6 @@ msgstr "空"
 
 #~ msgid "Share with all users"
 #~ msgstr "Partager avec tous les utilisateurs"
-
-#~ msgid "Shortcuts"
-#~ msgstr "Raccourcis"
 
 #~ msgid "Size:"
 #~ msgstr "Taille :"

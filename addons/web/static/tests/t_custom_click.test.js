@@ -1,5 +1,5 @@
-import { expect, test } from "@odoo/hoot";
-import { middleClick, rightClick } from "@odoo/hoot-dom";
+import { after, expect, test } from "@odoo/hoot";
+import { middleClick, on, rightClick } from "@odoo/hoot-dom";
 import { Component, xml } from "@odoo/owl";
 import { contains, mountWithCleanup } from "@web/../tests/web_test_helpers";
 
@@ -172,4 +172,38 @@ test(`Secondary button clicked`, async () => {
     await rightClick(".clickMe");
 
     expect.verifySteps([]);
+});
+
+test.tags("desktop");
+test(`middle button mousedown is default prevented and blurs the focused element`, async () => {
+    class MyComponent extends Component {
+        static template = xml`<input class="focusMe"/><div t-custom-click="plop" class="clickMe">text</div>`;
+        static props = ["*"];
+        plop() {}
+    }
+
+    await mountWithCleanup(MyComponent);
+    await contains(".focusMe").focus();
+    await middleClick(".clickMe");
+    expect(".focusMe").not.toBeFocused();
+});
+
+test.tags("desktop");
+test(`middle button mousedown keeps the browser default in an input`, async () => {
+    class MyComponent extends Component {
+        static template = xml`<div t-custom-click="plop"><input class="editMe"/></div>`;
+        static props = ["*"];
+        plop() {}
+    }
+
+    await mountWithCleanup(MyComponent);
+    await contains(".editMe").focus();
+    after(
+        on(document, "mousedown", (ev) => {
+            expect.step(`mousedown prevented: ${ev.defaultPrevented}`);
+        })
+    );
+    await middleClick(".editMe");
+    expect.verifySteps(["mousedown prevented: false"]);
+    expect(".editMe").toBeFocused();
 });

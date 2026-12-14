@@ -19,9 +19,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-17 17:37+0000\n"
-"PO-Revision-Date: 2026-08-05 23:26+0000\n"
-"Last-Translator: Gabriela Apostu <gabriela@terrabit.ro>\n"
+"POT-Creation-Date: 2026-12-04 17:48+0000\n"
+"PO-Revision-Date: 2026-12-03 10:33+0000\n"
+"Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-19/"
 "hr_holidays/ro/>\n"
 "Language: ro\n"
@@ -30,7 +30,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
 "20)) ? 1 : 2;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -182,6 +182,8 @@ msgid ""
 "%(name)s does not have a valid allocation for the leave type %(leave_type)s "
 "to cover that request."
 msgstr ""
+"%(name)s nu are o alocare validă pentru tipul de concediu %(leave_type)s "
+"pentru a acoperi această solicitare."
 
 #. module: hr_holidays
 #. odoo-python
@@ -200,6 +202,12 @@ msgstr "%(person)s în %(leave_type)s: %(duration)s (%(start)s)"
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "%(person)s: %(duration)s (%(start)s)"
 msgstr "%(person)s: %(duration)s (%(start)s)"
+
+#. module: hr_holidays
+#. odoo-python
+#: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
+msgid "%(success_count)s time off request(s) created successfully."
+msgstr "%(success_count)s cereri de concediu au fost create cu succes."
 
 #. module: hr_holidays
 #. odoo-python
@@ -512,6 +520,11 @@ msgstr ""
 "%(versions)s"
 
 #. module: hr_holidays
+#: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_view_form
+msgid "A supporting document is required for this type of time off."
+msgstr "Pentru acest tip de absență este necesar un document justificativ."
+
+#. module: hr_holidays
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "A time off cannot be duplicated."
@@ -546,8 +559,8 @@ msgid ""
 "Absent Employee(s), Whose time off requests are either confirmed or "
 "validated on today"
 msgstr ""
-"Angajat(i) absenti, ale căror cereri de concediu sunt fie confirmate, fie "
-"validate astăzi"
+"Angajați absenți ale căror cereri de concediu sunt confirmate sau validate "
+"astăzi"
 
 #. module: hr_holidays
 #: model:ir.actions.act_window,name:hr_holidays.hr_employee_action_from_department
@@ -989,7 +1002,7 @@ msgstr "Analiza de la"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_evaluation_report_graph
 msgid "Appraisal Analysis"
-msgstr "Analiza Evaluarilor"
+msgstr "Analiza evaluărilor"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_type__allocation_validation_type
@@ -1201,7 +1214,7 @@ msgstr "Pe baza planului de acumulare"
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_holidays_summary_employee__holiday_type__both
 msgid "Both Approved and Confirmed"
-msgstr "Atat Aprobat cat si Confirmat"
+msgstr "Aprobate și confirmate"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_be_leave_type_small_unemployment_birth
@@ -1236,7 +1249,7 @@ msgstr "După angajat"
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_allocation_generate_multi_wizard__allocation_mode__category
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_generate_multi_wizard__allocation_mode__category
 msgid "By Employee Tag"
-msgstr "Dupa Eticheta Angajatului"
+msgstr "După eticheta angajatului"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_type__allocation_validation_type__manager
@@ -1364,6 +1377,13 @@ msgid ""
 "\n"
 "This error has been triggered by:\n"
 msgstr ""
+"Modificarea contractului acestui angajat schimbă programul său de lucru într-"
+"o perioadă în care acesta a avut deja concedii. Modificarea programului "
+"schimbă durata acestor concedii, astfel încât angajatul nu mai are alocarea "
+"necesară pentru ele. Vă rugăm să verificați aceste concedii și/sau alocări "
+"înainte de a modifica contractul.\n"
+"\n"
+"Această eroare a fost declanșată de:\n"
 
 #. module: hr_holidays
 #. odoo-python
@@ -1387,9 +1407,7 @@ msgstr "Verificați mai târziu pentru a vizualiza toate cererile de timp liber"
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.action_hr_available_holidays_report
 msgid "Check back later to review all your employees' time off"
-msgstr ""
-"Verificați mai târziu pentru a revizui toate timpurile libere ale "
-"angajaților dvs."
+msgstr "Reveniți mai târziu pentru a consulta concediile tuturor angajaților"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__maximum_leave
@@ -1410,19 +1428,19 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/tours/hr_holidays_tour.js:0
 msgid "Click on the 22nd"
-msgstr "Click pe 22"
+msgstr "Faceți clic pe data de 22"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/tours/hr_holidays_tour.js:0
 msgid "Click on the 25st"
-msgstr "Click pe 25"
+msgstr "Faceți clic pe data de 25"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/tours/hr_holidays_tour.js:0
 msgid "Click on this button to request a time-off"
-msgstr "Click pe acest buton pentru a solicita un timp liber"
+msgstr "Faceți clic pe acest buton pentru a solicita concediu"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__color
@@ -1430,12 +1448,12 @@ msgstr "Click pe acest buton pentru a solicita un timp liber"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_type__color
 #: model_terms:ir.ui.view,arch_db:hr_holidays.report_holidayssummary
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: hr_holidays
 #: model:ir.model,name:hr_holidays.model_res_company
 msgid "Companies"
-msgstr ""
+msgstr "Companii"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__company_id
@@ -1799,7 +1817,7 @@ msgstr "Invaliditate din cauza bolii (IMSS)"
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_generate_multi_wizard_view_form
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_generate_multi_wizard_view_form
 msgid "Discard"
-msgstr "Abandonează"
+msgstr "Renunță"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_calendar_event__display_name
@@ -2109,7 +2127,7 @@ msgstr "Urmăritori (Parteneri)"
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__activity_type_icon
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__activity_type_icon
 msgid "Font awesome icon e.g. fa-tasks"
-msgstr "Pictogramă minunată pentru font, de ex. fa-sarcini"
+msgstr "Pictogramă Font Awesome, de exemplu fa-tasks"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__number_of_days_display
@@ -2207,25 +2225,21 @@ msgstr "Concediu de grup"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_hk_leave_type_annual_leave
-#, fuzzy
 msgid "HK Annual Leaves"
 msgstr "Concediu anual HK"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_hk_leave_type_compassionate_leave
-#, fuzzy
 msgid "HK Compassionate Leaves"
 msgstr "HK Concediu pentru motive familiale"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_hk_leave_type_compensation_leave
-#, fuzzy
 msgid "HK Compensation Leaves"
 msgstr "Concedii compensatorii HK"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_hk_leave_type_examination_leave
-#, fuzzy
 msgid "HK Examination Leaves"
 msgstr "Concediu pentru examene HK"
 
@@ -2277,7 +2291,6 @@ msgstr "Raport HR sumar privind concediile în funcție de angajat"
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_eg_leave_type_hajj
 #: model:hr.leave.type,name:hr_holidays.l10n_sa_leave_type_hajj
-#, fuzzy
 msgid "Hajj Leave"
 msgstr "Concediu pentru Hajj"
 
@@ -2415,27 +2428,27 @@ msgstr "ID Concediu pentru deces"
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_id_leave_type_marriage_leave
 msgid "ID Marriage Leaves"
-msgstr ""
+msgstr "Concedii de căsătorie (ID)"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_id_leave_type_maternity_leave
 msgid "ID Maternity Leaves"
-msgstr ""
+msgstr "Concedii de maternitate (ID)"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_id_leave_type_paternity_leave
 msgid "ID Paternity Leaves"
-msgstr ""
+msgstr "Concedii de paternitate (ID)"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_id_leave_type_sick_leave
 msgid "ID Sick Leaves"
-msgstr ""
+msgstr "Concedii medicale (ID)"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_id_leave_type_unpaid_leave
 msgid "ID Unpaid Leaves"
-msgstr ""
+msgstr "Concedii fără plată (ID)"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__activity_exception_icon
@@ -2452,7 +2465,7 @@ msgstr "Pictograma pentru a indica o activitate de excepție."
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_sa_leave_type_iddah
 msgid "Iddah Leave"
-msgstr ""
+msgstr "Concediu Iddah"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -2493,15 +2506,6 @@ msgstr ""
 "acest tip."
 
 #. module: hr_holidays
-#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__allows_negative
-msgid ""
-"If checked, users request can exceed the allocated days and balance can go "
-"in negative."
-msgstr ""
-"Dacă este bifată, solicitarea utilizatorilor poate depăși numărul de zile "
-"alocate, iar soldul poate deveni negativ."
-
-#. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave__active_employee
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__active_employee
 msgid ""
@@ -2521,12 +2525,23 @@ msgstr ""
 "tipul de timp fără să îl eliminați."
 
 #. module: hr_holidays
+#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__create_calendar_meeting
+msgid ""
+"If this field is checked, every leave request of this type will have a "
+"corresponding entry in the calendar application. There will be no entry if "
+"this stays unchecked."
+msgstr ""
+"Dacă acest câmp este bifat, fiecare cerere de concediu de acest tip va avea "
+"o înregistrare corespunzătoare în aplicația Calendar. Dacă rămâne nebifat, "
+"nu va fi creată nicio înregistrare."
+
+#. module: hr_holidays
 #: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_duration_check
 msgid ""
 "If you want to change the number of days you should use the 'period' mode"
 msgstr ""
-"Dacă doriți să modificați numărul de zile, ar trebui să utilizați modul „"
-"perioadă”"
+"Dacă doriți să modificați numărul de zile, ar trebui să utilizați modul "
+"„perioadă”"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_type__include_public_holidays_in_duration
@@ -2549,7 +2564,7 @@ msgstr "Imediat"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid "Incorrect state for new allocation"
-msgstr "Situatie incorecta pentru noua alocare"
+msgstr "Stare incorectă pentru alocarea nouă"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_ch_swissdec_interruption_of_work_lt
@@ -2821,6 +2836,11 @@ msgstr ""
 "Concediu"
 
 #. module: hr_holidays
+#: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__allows_negative
+msgid "Maximum negative balance allowed, in the unit of this time-off type."
+msgstr ""
+
+#. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__first_month__5
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__yearly_month__5
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_plan__carryover_month__5
@@ -3036,7 +3056,7 @@ msgstr "Timp liber de grup nou"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_accrual_plan.py:0
 msgid "New Milestone"
-msgstr "O etapă de referință nouă"
+msgstr "Reper nou"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3071,7 +3091,7 @@ msgstr "Sumarul următoarei activități"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__activity_type_id
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_allocation__activity_type_id
 msgid "Next Activity Type"
-msgstr "Tip de activitate urmatoare"
+msgstr "Tipul activității următoare"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_generate_multi_wizard_view_form
@@ -3140,7 +3160,8 @@ msgstr "Nu, păstrează versiunea veche"
 msgid ""
 "Nobody here ? All of the people you're looking for will be working at that "
 "time."
-msgstr "Nimeni aici? Toate persoanele pe care le căutați vor lucra la acea oră."
+msgstr ""
+"Nimeni aici? Toate persoanele pe care le căutați vor lucra la acea oră."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.edit_holiday_status_form
@@ -3259,19 +3280,19 @@ msgstr "În concediu"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/im_status_patch.xml:0
 msgid "On Leave (Busy)"
-msgstr ""
+msgstr "În concediu (ocupat)"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/im_status_patch.xml:0
 msgid "On Leave (Idle)"
-msgstr ""
+msgstr "În concediu (inactiv)"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/im_status_patch.xml:0
 msgid "On Leave (Online)"
-msgstr ""
+msgstr "În concediu (online)"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3301,37 +3322,37 @@ msgstr "Doar"
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "Only a Time Off Officer/Manager can approve a leave."
-msgstr ""
+msgstr "Numai un responsabil/manager de concedii poate aproba un concediu."
 
 #. module: hr_holidays
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid "Only a Time Off Officer/Manager can approve an allocation."
-msgstr ""
+msgstr "Numai un responsabil/manager de concedii poate aproba o alocare."
 
 #. module: hr_holidays
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "Only a Time Off Officer/Manager can refuse a leave."
-msgstr ""
+msgstr "Numai un responsabil/manager de concedii poate refuza un concediu."
 
 #. module: hr_holidays
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid "Only a Time Off Officer/Manager can refuse an allocation."
-msgstr ""
+msgstr "Numai un responsabil/manager de concedii poate refuza o alocare."
 
 #. module: hr_holidays
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "Only a Time Off Officer/Manager can validate a leave."
-msgstr ""
+msgstr "Numai un responsabil/manager de concedii poate valida un concediu."
 
 #. module: hr_holidays
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid "Only a Time Off Officer/Manager can validate an allocation."
-msgstr ""
+msgstr "Numai un responsabil/manager de concedii poate valida o alocare."
 
 #. module: hr_holidays
 #. odoo-python
@@ -3344,12 +3365,15 @@ msgstr "Doar un manager poate modifica un concediu anulat."
 #: code:addons/hr_holidays/models/hr_leave_allocation.py:0
 msgid "Only a time off Administrator can approve/refuse their own requests."
 msgstr ""
+"Numai un administrator de concedii poate aproba/respinge propriile cereri."
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_plan__is_based_on_worked_time
 msgid ""
 "Only excludes requests where the time off type is set as unpaid kind of."
 msgstr ""
+"Exclude doar cererile pentru care tipul de absență este configurat ca fiind "
+"fără plată."
 
 #. module: hr_holidays
 #. odoo-python
@@ -3357,6 +3381,8 @@ msgstr ""
 msgid ""
 "Oops! %(state)s Time-Off requests can only be deleted by Administrators."
 msgstr ""
+"Ups! Cererile de concediu cu starea %(state)s pot fi șterse numai de "
+"administratori."
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3372,12 +3398,12 @@ msgstr "Imagine de ansamblu"
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_pl_leave_type_sick_leave
 msgid "PL Sick Leaves 80% "
-msgstr ""
+msgstr "Concedii medicale (PL) 80% "
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_eg_leave_type_paid_sick_time_off
 msgid "Paid Sick time off"
-msgstr ""
+msgstr "Concediu medical plătit"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.leave_type_paid_time_off
@@ -3393,7 +3419,7 @@ msgstr "Concedii pentru creșterea copilului"
 #: model:hr.leave.type,name:hr_holidays.l10n_jo_leave_type_paternity
 #: model:hr.leave.type,name:hr_holidays.l10n_sa_leave_type_paternity
 msgid "Paternity Leave"
-msgstr ""
+msgstr "Concediu de paternitate"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3410,7 +3436,7 @@ msgstr "Perioadă"
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_jo_leave_type_pilgrimage
 msgid "Pilgrimage Leave"
-msgstr ""
+msgstr "Concediu pentru pelerinaj"
 
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_employee_type_report__holiday_status__planned
@@ -3453,6 +3479,8 @@ msgstr "Sărbători legale"
 msgid ""
 "Public Holidays are non-working days that don't impact employees' balances"
 msgstr ""
+"Sărbătorile legale sunt zile nelucrătoare care nu afectează soldurile "
+"angajaților"
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__include_public_holidays_in_duration
@@ -3484,7 +3512,7 @@ msgstr "Motive"
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_be_leave_type_recovery
 msgid "Recovery Bank Holiday"
-msgstr ""
+msgstr "Recuperare sărbătoare legală"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -3543,7 +3571,7 @@ msgstr "Zile rămase"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_report_tree
 msgid "Remaining Hours"
-msgstr "Ore ramase"
+msgstr "Ore rămase"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_employee_public_form_view_inherit
@@ -3580,7 +3608,7 @@ msgstr "Solicitat"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.edit_holiday_status_form
 msgid "Require Supporting Document"
-msgstr ""
+msgstr "Solicită un document justificativ"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__holiday_status_requires_allocation
@@ -3762,7 +3790,7 @@ msgstr ""
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "Set the employee accrual frequency :"
-msgstr ""
+msgstr "Setați frecvența de acumulare pentru angajat:"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
@@ -3872,7 +3900,7 @@ msgstr ""
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_holiday_list
 msgid "Start"
-msgstr "Start"
+msgstr "Început"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__date_from
@@ -3914,19 +3942,19 @@ msgid ""
 "Planned: Future activities."
 msgstr ""
 "Stare bazată pe activități\n"
-"Întârziată: data scadentă este deja trecută\n"
-"Astăzi: activității pentru astăzi\n"
+"Întârziată: termenul scadent a trecut deja\n"
+"Astăzi: data activității este astăzi\n"
 "Planificate: activități viitoare."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_holiday_list
 msgid "Stop"
-msgstr "Stop"
+msgstr "Sfârșit"
 
 #. module: hr_holidays
 #: model:hr.leave.type,name:hr_holidays.l10n_be_leave_type_strike
 msgid "Strike"
-msgstr ""
+msgstr "Greva"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__is_striked
@@ -3952,7 +3980,7 @@ msgstr "Trimite cererea"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/tours/hr_holidays_tour.js:0
 msgid "Submit your request"
-msgstr "Trimiteți cererea dvs"
+msgstr "Trimiteți cererea dumneavoastră"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.report_holidayssummary
@@ -4054,6 +4082,8 @@ msgid ""
 "The company country cannot be changed while time off leaves or allocations "
 "with the country exist."
 msgstr ""
+"Țara companiei nu poate fi modificată cât timp există concedii sau alocări "
+"asociate țării respective."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
@@ -4145,7 +4175,8 @@ msgstr "Data de început trebuie să fie anterioară datei de sfârșit."
 #. module: hr_holidays
 #: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_date_check2
 msgid "The start date must be before or equal to the end date."
-msgstr "Data de început trebuie să fie anterioară sau egală cu data de sfârșit."
+msgstr ""
+"Data de început trebuie să fie anterioară sau egală cu data de sfârșit."
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_allocation__state
@@ -4176,8 +4207,8 @@ msgstr "Cererea de timp liber a fost anulată din următorul motiv:%(reason)s"
 msgid ""
 "The type with the smallest sequence is the default value in time off request"
 msgstr ""
-"Tipul cu cea mai mică secvență este valoarea implicită la cererea de "
-"concediu."
+"Tipul cu numărul de ordine cel mai mic este selectat implicit pentru cererea "
+"de concediu"
 
 #. module: hr_holidays
 #. odoo-python
@@ -4274,8 +4305,8 @@ msgid ""
 "This value is given by the sum of all time off requests with a negative "
 "value."
 msgstr ""
-"Această valoare este dată de suma tuturor solicitarilor de concediu cu o "
-"valoare negativă."
+"Această valoare este suma tuturor solicitărilor de concediu cu valoare "
+"negativă."
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_type__max_leaves
@@ -4354,6 +4385,12 @@ msgstr "Tablou de bord privind concediile"
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave__private_name
 msgid "Time Off Description"
 msgstr "Descriere Concediu"
+
+#. module: hr_holidays
+#. odoo-python
+#: code:addons/hr_holidays/wizard/hr_leave_generate_multi_wizard.py:0
+msgid "Time Off Generated"
+msgstr "Concedii generate"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_type__leave_notif_subtype_id
@@ -4628,7 +4665,8 @@ msgstr "De două ori pe an"
 #: code:addons/hr_holidays/models/resource.py:0
 msgid ""
 "Two public holidays cannot overlap each other for the same working hours."
-msgstr "Două sărbători legale nu se pot suprapune pentru aceleași ore de lucru."
+msgstr ""
+"Două sărbători legale nu se pot suprapune pentru aceleași ore de lucru."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
@@ -4666,7 +4704,7 @@ msgstr "Șomaj (Vreme / Situațional)"
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_leave_accrual_level__carryover_options__unlimited
 msgid "Unlimited"
-msgstr "Unlimited"
+msgstr "Nelimitat"
 
 #. module: hr_holidays
 #. odoo-python
@@ -4853,7 +4891,7 @@ msgstr "Vizibil pentru toți"
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_employee__current_leave_state__confirm
 msgid "Waiting Approval"
-msgstr "Asteapta aprobare"
+msgstr "În așteptarea aprobării"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.view_hr_holidays_filter
@@ -4864,7 +4902,7 @@ msgstr "În așteptarea mea"
 #. module: hr_holidays
 #: model:ir.model.fields.selection,name:hr_holidays.selection__hr_employee__current_leave_state__validate1
 msgid "Waiting Second Approval"
-msgstr "Se asteapta a doua aprobare"
+msgstr "În așteptarea celei de-a doua aprobări"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_report_calendar_view_search
@@ -4946,8 +4984,8 @@ msgid ""
 "Whether the employee is a member of the active user's department or one of "
 "it's child department."
 msgstr ""
-"Indica daca angajatul este membru al departamentului activ al utilizatorului "
-"sau al unui departament copil."
+"Indică dacă angajatul este membru al departamentului utilizatorului activ "
+"sau al unuia dintre departamentele sale descendente."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_holidays_cancel_leave_form
@@ -4990,12 +5028,14 @@ msgid ""
 "Yes, consider the worked hours, excluding any time off taken during that "
 "period."
 msgstr ""
+"Da, luați în considerare orele lucrate, excluzând concediul luat în această "
+"perioadă."
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "Yes, save changes"
-msgstr ""
+msgstr "Da, salvați modificările"
 
 #. module: hr_holidays
 #. odoo-python
@@ -5022,7 +5062,9 @@ msgstr "Nu aveți permisiunea să solicitați concediu într-o zi obligatorie"
 msgid ""
 "You can create a new allocation or follow the approval status of the current "
 "ones."
-msgstr "Nu puteți crea o alocare nouă sau urmăriți starea de aprobare a celor"
+msgstr ""
+"Puteți crea o alocare nouă sau puteți urmări starea de aprobare a celor "
+"existente."
 
 #. module: hr_holidays
 #: model:ir.model.fields,help:hr_holidays.field_hr_leave_accrual_level__accrual_validity_count
@@ -5048,6 +5090,8 @@ msgid ""
 "You can only cancel your own leave. You can cancel a leave only if this "
 "leave is approved, validated or refused."
 msgstr ""
+"Poți anula doar propriul concediu. Îl poți anula numai dacă este aprobat, "
+"validat sau refuzat."
 
 #. module: hr_holidays
 #. odoo-python
@@ -5198,7 +5242,7 @@ msgstr ""
 #. module: hr_holidays
 #: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_accrual_level_valid_postpone_max_days_value
 msgid "You cannot have a maximum quantity to carryover set to 0."
-msgstr ""
+msgstr "Nu puteți seta la 0 cantitatea maximă reportabilă."
 
 #. module: hr_holidays
 #: model:ir.model.constraint,message:hr_holidays.constraint_hr_leave_accrual_level_valid_accrual_validity_value
@@ -5242,7 +5286,8 @@ msgstr ""
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid ""
 "You don't have the rights to apply second approval on a time off request"
-msgstr "Nu aveți drepturile de a aplica a doua aprobare la o cerere de concediu"
+msgstr ""
+"Nu aveți drepturile de a aplica a doua aprobare la o cerere de concediu"
 
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.action_my_days_off_dashboard_calendar
@@ -5322,7 +5367,7 @@ msgstr "data alocării"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "and a balance cap is set to"
-msgstr ""
+msgstr "iar limita soldului este setată la"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5357,12 +5402,12 @@ msgstr "poate fi utilizat înainte de expirarea alocării."
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/dashboard/time_off_card.xml:0
 msgid "click here"
-msgstr "click aici"
+msgstr "Faceți clic aici"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_report_calendar_view_form
 msgid "dates"
-msgstr ""
+msgstr "date"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5389,7 +5434,7 @@ msgstr "zile)"
 #. module: hr_holidays
 #: model_terms:ir.actions.act_window,help:hr_holidays.hr_leave_mandatory_day_action
 msgid "e.g. Company Event"
-msgstr ""
+msgstr "de exemplu, eveniment al companiei"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_generate_multi_wizard_view_form
@@ -5399,12 +5444,12 @@ msgstr "de exemplu, recuperare suplimentară, indisponibilitate companie, ..."
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.resource_calendar_leaves_tree_inherit
 msgid "e.g. New Year's Day"
-msgstr ""
+msgstr "de exemplu, prima zi a anului"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
 msgid "e.g. Seniority Plan, PTO, RTT, ..."
-msgstr ""
+msgstr "de exemplu, plan de vechime, concediu de odihnă, RTT, ..."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_leave_allocation_view_form
@@ -5417,48 +5462,48 @@ msgstr ""
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.edit_holiday_status_form
 msgid "e.g. Yearly Vacation"
-msgstr ""
+msgstr "de exemplu, concediu de odihnă anual"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "every day."
-msgstr ""
+msgstr "în fiecare zi."
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "every hour."
-msgstr ""
+msgstr "în fiecare oră."
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "every month on the"
-msgstr ""
+msgstr "în fiecare lună, în ziua de"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "every week on"
-msgstr ""
+msgstr "în fiecare săptămână, în ziua de"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "every year on the"
-msgstr ""
+msgstr "în fiecare an, în ziua de"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "from the start of allocation"
-msgstr ""
+msgstr "de la începutul alocării"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "hour(s)"
-msgstr ""
+msgstr "oră (ore)"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5482,12 +5527,14 @@ msgstr "id"
 msgid ""
 "leaves of type 'Worked Time' should be always eligible for accrual rate."
 msgstr ""
+"concediile de tipul „Timp lucrat” trebuie să fie întotdeauna eligibile "
+"pentru rata de acumulare."
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "month(s)"
-msgstr ""
+msgstr "lună (luni)"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5506,7 +5553,7 @@ msgstr "de"
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "of available time."
-msgstr ""
+msgstr "din timpul disponibil."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.report_holidayssummary
@@ -5523,7 +5570,7 @@ msgstr "a lunii"
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "of the month."
-msgstr ""
+msgstr "a lunii."
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
@@ -5534,7 +5581,7 @@ msgstr "pe"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "on each"
-msgstr ""
+msgstr "la fiecare"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
@@ -5545,18 +5592,18 @@ msgstr "pe"
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
 msgid "select a day"
-msgstr ""
+msgstr "selectați o zi"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_plan_view_form
 msgid "select a month"
-msgstr ""
+msgstr "selectați o lună"
 
 #. module: hr_holidays
 #: model_terms:ir.ui.view,arch_db:hr_holidays.hr_accrual_level_view_form
 msgid "select a weekday"
-msgstr ""
+msgstr "selectați o zi a săptămânii"
 
 #. module: hr_holidays
 #: model:ir.model.fields,field_description:hr_holidays.field_hr_leave_accrual_level__sequence
@@ -5567,7 +5614,7 @@ msgstr "secvență"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "start of the year"
-msgstr ""
+msgstr "începutul anului"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5590,19 +5637,19 @@ msgstr "la"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "twice a month on the"
-msgstr ""
+msgstr "de două ori pe lună, în ziua de"
 
 #. module: hr_holidays
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.xml:0
 msgid "twice a year on the"
-msgstr ""
+msgstr "de două ori pe an, în ziua de"
 
 #. module: hr_holidays
 #. odoo-python
 #: code:addons/hr_holidays/models/hr_leave.py:0
 msgid "undefined"
-msgstr ""
+msgstr "nedefinit"
 
 #. module: hr_holidays
 #. odoo-javascript
@@ -5619,7 +5666,14 @@ msgstr "validare"
 #. odoo-javascript
 #: code:addons/hr_holidays/static/src/components/accrual_level/accrual_levels.js:0
 msgid "year(s)"
-msgstr ""
+msgstr "an (ani)"
+
+#~ msgid ""
+#~ "If checked, users request can exceed the allocated days and balance can "
+#~ "go in negative."
+#~ msgstr ""
+#~ "Dacă este bifată, solicitarea utilizatorilor poate depăși numărul de zile "
+#~ "alocate, iar soldul poate deveni negativ."
 
 #~ msgid ""
 #~ "(s)\n"

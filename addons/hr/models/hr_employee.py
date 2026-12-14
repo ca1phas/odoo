@@ -513,6 +513,13 @@ class HrEmployee(models.Model):
             else:
                 version = employee.current_version_id
             employee.version_id = version
+            contract_type_field = self._fields.get('contract_type_id')
+            structure_type_field = self._fields.get('structure_type_id')
+            # Ensure the fields are fully initialized as computed and stored to prevent crashes during database setup.
+            if contract_type_field and contract_type_field.compute and contract_type_field.store:
+                self.env.add_to_compute(contract_type_field, employee)
+            if structure_type_field and structure_type_field.compute and structure_type_field.store:
+                self.env.add_to_compute(structure_type_field, employee)
 
     @api.depends("version_id.work_location_id.name")
     def _compute_work_location_name(self):
@@ -836,10 +843,16 @@ class HrEmployee(models.Model):
                 employees_without_work_contact += employee
             else:
                 if len(employee.work_contact_id.employee_ids) <= 1:
-                    employee.work_contact_id.sudo().write({
-                        'email': employee.work_email,
-                        'phone': employee.work_phone,
-                    })
+                    partner = employee.work_contact_id
+                    vals = {
+                        fname: value for fname, value in [('email', employee.work_email), ('phone', employee.work_phone)]
+                        if partner[fname] != value
+                    }
+                    if not vals:
+                        continue
+                    if not employee.user_id and not partner.user_ids:
+                        partner = partner.sudo()
+                    partner.write(vals)
         if employees_without_work_contact:
             employees_without_work_contact.sudo()._create_work_contacts()
 
@@ -1168,10 +1181,15 @@ class HrEmployee(models.Model):
         # copy them to the cache of self; non-public data will be missing from
         # cache, and interpreted as an access error
         for fname in field_names:
-            values = self.env.cache.get_values(public, public._fields[fname])
+            public_field = public._fields[fname]
+            # only copy the values that are in cache: get_values() skips the
+            # missing ones, which would misalign values with self's ids
+            missing_ids = set(self.env.cache.get_missing_ids(public, public_field))
+            cached = public.browse(id_ for id_ in public._ids if id_ not in missing_ids) if missing_ids else public
+            values = self.env.cache.get_values(cached, public_field)
             if self._fields[fname].translate:
                 values = [(value.copy() if value else None) for value in values]
-            self.env.cache.update_raw(self, self._fields[fname], values)
+            self.env.cache.update_raw(self.browse(cached._ids), self._fields[fname], values)
 
     @api.model
     def notify_expiring_contract_work_permit(self):
@@ -1312,8 +1330,10 @@ We can redirect you to the public employee list."""
     def _verify_barcode(self):
         for employee in self:
             if employee.barcode:
-                if not (re.match(r'^[A-Za-z0-9]+$', employee.barcode) and len(employee.barcode) <= 18):
-                    raise ValidationError(_("The Badge ID must be alphanumeric without any accents and no longer than 18 characters."))
+                # [!-~] matches every printable ASCII character except the space,
+                # which is excluded because leading or trailing spaces are invisible
+                if not re.fullmatch(r'[!-~]{1,18}', employee.barcode):
+                    raise ValidationError(_("The Badge ID must contain only printable ASCII characters, without spaces, and be no longer than 18 characters."))
 
     @api.onchange('user_id')
     def _onchange_user(self):
@@ -1434,13 +1454,6 @@ We can redirect you to the public employee list."""
             self._remove_work_contact_id(user, vals.get('company_id'))
         if 'work_permit_expiration_date' in vals:
             vals['work_permit_scheduled_activity'] = False
-        if vals.get('tz'):
-            users_to_update = self.env['res.users']
-            for employee in self:
-                if employee.user_id and employee.company_id == employee.user_id.company_id and vals['tz'] != employee.user_id.tz:
-                    users_to_update |= employee.user_id
-            if users_to_update:
-                users_to_update.write({'tz': vals['tz']})
         if vals.get('departure_description'):
             for employee in self:
                 employee.message_post(body=_(
@@ -1450,6 +1463,13 @@ We can redirect you to the public employee list."""
         new_vals = vals.copy()
         version_vals = {val: new_vals.pop(val) for val in vals if val in self._fields and self._fields[val].inherited}
         res = super().write(new_vals)
+        if vals.get('tz'):
+            users_to_update = self.env['res.users']
+            for employee in self:
+                if employee.user_id and employee.company_id == employee.user_id.company_id and vals['tz'] != employee.user_id.tz:
+                    users_to_update |= employee.user_id
+            if users_to_update:
+                users_to_update.sudo().write({'tz': vals['tz']})
         if 'work_contact_id' in vals:
             account_ids = self.bank_account_ids.ids
             if account_ids:
@@ -1731,9 +1751,9 @@ We can redirect you to the public employee list."""
         return all_employees._get_versions_with_contract_overlap_with_period(date_from, date_to)
 
     def _get_unusual_days(self, date_from, date_to=None):
-        def _generate_unusual_days(date_from, date_to):
+        def _generate_unusual_days(date_from, date_to, value=True):
             return {
-                day.strftime('%Y-%m-%d'): True
+                day.strftime('%Y-%m-%d'): value
                 for day in rrule(DAILY, date_from, until=date_to - relativedelta(days=1))
             }
 
@@ -1744,7 +1764,7 @@ We can redirect you to the public employee list."""
         employee_versions = self.env['hr.version'].sudo().search([('employee_id', '=', self.id)]).filtered(
             lambda v: v._is_overlapping_period(date_from_date, date_to_date))
         if not employee_versions:
-            return _generate_unusual_days(date_from_date, date_to_date + timedelta(days=1))
+            return _generate_unusual_days(date_from_date, date_to_date + timedelta(days=1), value=False)
         unusual_days = {}
         next_date_to_generate = date_from_date
         for version in employee_versions:
@@ -1798,7 +1818,7 @@ We can redirect you to the public employee list."""
                 tz=employee_tz,
                 resources=self.resource_id,
                 compute_leaves=True,
-                domain=[('company_id', 'in', [False, self.company_id.id])])[self.resource_id.id]
+                domain=[('company_id', 'in', [False, self.company_id.id]), ('time_type', '=', 'leave')])[self.resource_id.id]
             return calendar_intervals
         duration_data = Intervals()
         version_prev = datetime.combine(valid_versions[0].date_start, time.min, employee_tz)

@@ -50,6 +50,7 @@ import { BuilderAction } from "@html_builder/core/builder_action";
 
 export const DYNAMIC_SNIPPET = SNIPPET_SPECIFIC_END;
 export const CONTAINER_CLASSES = ["container", "container-fluid", "o_container_small"];
+const DYNAMIC_SNIPPET_UNMOVABLE_SELECTOR = ".s_dynamic_snippet_title, .s_dynamic_snippet_content";
 
 class DynamicSnippetOptionPlugin extends Plugin {
     static id = "dynamicSnippetOption";
@@ -85,6 +86,8 @@ class DynamicSnippetOptionPlugin extends Plugin {
         },
         on_snippet_dropped_handlers: this.onSnippetDropped.bind(this),
         is_unremovable_selector: ".s_dynamic_snippet_title",
+        is_movable_selector: { exclude: DYNAMIC_SNIPPET_UNMOVABLE_SELECTOR, direction: "vertical" },
+        has_overlay_options: { hasOption: (el) => el.matches(DYNAMIC_SNIPPET_UNMOVABLE_SELECTOR) },
     };
     setup() {
         this.dynamicFiltersCache = new Cache(this._fetchDynamicFilters, JSON.stringify);
@@ -338,9 +341,11 @@ export class DynamicSnippetTemplateAction extends BuilderAction {
 }
 export class CustomizeTemplateAction extends BuilderAction {
     static id = "customizeTemplate";
-    isApplied({ editingElement: el, params: { mainParam: customDataKey } }) {
+    isApplied({ editingElement: el, params: { mainParam: customDataKey, defaultValue } }) {
         const customData = JSON.parse(el.dataset.customTemplateData);
-        return customData[customDataKey];
+        // Fall back to `defaultValue` when the key is absent, so snippets saved
+        // before the key existed (e.g. older cover option) keep the right state.
+        return customData[customDataKey] ?? defaultValue;
     }
     apply({ editingElement: el, params: { mainParam: customDataKey }, value }) {
         const customData = JSON.parse(el.dataset.customTemplateData);

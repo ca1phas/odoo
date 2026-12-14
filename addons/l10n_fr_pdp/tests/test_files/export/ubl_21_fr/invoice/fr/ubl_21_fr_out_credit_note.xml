@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <CreditNote xmlns="urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2" xmlns:ext="urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2">
-  <cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID>
+  <cbc:CustomizationID>urn:cen.eu:en16931:2017#conformant#urn.cpro.gouv.fr:1p0:extended-ctc-fr</cbc:CustomizationID>
   <cbc:ProfileID>B2</cbc:ProfileID>
   <cbc:ID>RINV/2024/00001</cbc:ID>
   <cbc:IssueDate>2024-12-05</cbc:IssueDate>
@@ -21,6 +21,7 @@
   </cac:BillingReference>
   <cac:AdditionalDocumentReference>
     <cbc:ID>RINV_2024_00001.pdf</cbc:ID>
+    <cbc:DocumentDescription>LISIBLE</cbc:DocumentDescription>
     <cac:Attachment>
       <cbc:EmbeddedDocumentBinaryObject mimeCode="application/pdf" filename="RINV_2024_00001.pdf">___ignore___</cbc:EmbeddedDocumentBinaryObject>
     </cac:Attachment>
@@ -43,7 +44,7 @@
         </cac:Country>
       </cac:PostalAddress>
       <cac:PartyTaxScheme>
-        <cbc:CompanyID>FR91746948785</cbc:CompanyID>
+        <cbc:CompanyID>FR74968515759</cbc:CompanyID>
         <cac:TaxScheme>
           <cbc:ID>VAT</cbc:ID>
         </cac:TaxScheme>
@@ -60,9 +61,9 @@
   </cac:AccountingSupplierParty>
   <cac:AccountingCustomerParty>
     <cac:Party>
-      <cbc:EndpointID schemeID="0225">968515759_96851575905823</cbc:EndpointID>
+      <cbc:EndpointID schemeID="0225">334175221_33417522105821</cbc:EndpointID>
       <cac:PartyIdentification>
-        <cbc:ID schemeID="0009">96851575905823</cbc:ID>
+        <cbc:ID schemeID="0009">33417522105821</cbc:ID>
       </cac:PartyIdentification>
       <cac:PartyName>
         <cbc:Name>SUPER FRENCH PARTNER</cbc:Name>
@@ -83,7 +84,7 @@
       </cac:PartyTaxScheme>
       <cac:PartyLegalEntity>
         <cbc:RegistrationName>SUPER FRENCH PARTNER</cbc:RegistrationName>
-        <cbc:CompanyID schemeID="0002">968515759</cbc:CompanyID>
+        <cbc:CompanyID schemeID="0002">334175221</cbc:CompanyID>
       </cac:PartyLegalEntity>
       <cac:Contact>
         <cbc:Name>SUPER FRENCH PARTNER</cbc:Name>

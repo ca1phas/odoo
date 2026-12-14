@@ -8,6 +8,7 @@ import {
     dropFiles,
     insertText,
     listenStoreFetch,
+    onRpcAfter,
     onRpcBefore,
     openFormView,
     patchUiSize,
@@ -17,19 +18,22 @@ import {
     triggerHotkey,
     waitStoreFetch,
 } from "@mail/../tests/mail_test_helpers";
-import { describe, expect, test } from "@odoo/hoot";
-import { Deferred, advanceTime } from "@odoo/hoot-mock";
+import { describe, expect, mockUserAgent, test } from "@odoo/hoot";
+import { Deferred, advanceTime, animationFrame } from "@odoo/hoot-mock";
 import {
     asyncStep,
     defineActions,
     getService,
+    makeServerError,
     mockService,
+    onRpc,
+    pagerNext,
     serverState,
     waitForSteps,
 } from "@web/../tests/web_test_helpers";
 
 import { DELAY_FOR_SPINNER } from "@mail/chatter/web_portal/chatter";
-import { queryFirst } from "@odoo/hoot-dom";
+import { queryFirst, waitFor } from "@odoo/hoot-dom";
 
 describe.current.tags("desktop");
 defineMailModels();
@@ -110,6 +114,29 @@ test("can post a message on a record thread", async () => {
     await waitForSteps(["/mail/message/post"]);
 });
 
+test("composer stays usable when posting a message fails", async () => {
+    expect.errors(1);
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
+    const postDef = new Deferred();
+    onRpc("/mail/message/post", async () => {
+        asyncStep("/mail/message/post");
+        await postDef;
+        throw makeServerError({ description: "Posting failed" });
+    });
+    await start();
+    await openFormView("res.partner", partnerId);
+    await click("button", { text: "Send message" });
+    await insertText(".o-mail-Composer-input", "hey");
+    await click(".o-mail-Composer button[aria-label='Send']:enabled");
+    await contains(".o-mail-Composer-input[readonly]", { value: "hey" });
+    await waitForSteps(["/mail/message/post"]);
+    postDef.resolve();
+    await contains(".o-mail-Composer-input:not([readonly])", { value: "hey" });
+    await contains(".o-mail-Composer button[aria-label='Send']:enabled");
+    await expect.waitForErrors(["RPC_ERROR"]);
+});
+
 test("can post a note on a record thread", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
@@ -139,6 +166,32 @@ test("can post a note on a record thread", async () => {
     await click(".o-mail-Composer button:enabled", { text: "Log" });
     await contains(".o-mail-Message");
     await waitForSteps(["/mail/message/post"]);
+});
+
+test("post with reload_on_post keeps the changes of an invalid record", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
+    onRpcBefore("/mail/message/post", () => expect.step("/mail/message/post"));
+    onRpc("res.partner", "web_read", () => expect.step("web_read"));
+    await start();
+    await openFormView("res.partner", partnerId, {
+        arch: `
+            <form>
+                <sheet>
+                    <field name="name" required="1"/>
+                </sheet>
+                <chatter reload_on_post="True"/>
+            </form>`,
+    });
+    await expect.waitForSteps(["web_read"]);
+    await insertText(".o_field_widget[name=name] input", "", { replace: true });
+    await click("button:text('Log note')");
+    await insertText(".o-mail-Composer-input", "hey");
+    await click(".o-mail-Composer button:enabled:text('Log')");
+    await contains(".o-mail-Message");
+    await contains(".o_notification:text('Missing required fields')");
+    await contains(".o_field_invalid[name=name] input:value(/^$/)");
+    await expect.waitForSteps(["/mail/message/post"]);
 });
 
 test("No attachment loading spinner when creating records", async () => {
@@ -313,6 +366,33 @@ test('post message with "CTRL-Enter" keyboard shortcut in chatter', async () => 
     await contains(".o-mail-Message", { count: 0 });
     await insertText(".o-mail-Composer-input", "Test");
     triggerHotkey("control+Enter");
+    await contains(".o-mail-Message");
+});
+
+test('post message with "CMD-Enter" keyboard shortcut in chatter (macOS)', async () => {
+    mockUserAgent("mac");
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({});
+    await start();
+    await openFormView("res.partner", partnerId);
+    await click("button", { text: "Send message" });
+    await contains(".o-mail-Message", { count: 0 });
+    await insertText(".o-mail-Composer-input", "Test");
+    await contains(".o-mail-Composer span", { text: "or press CMD + Enter" });
+    triggerHotkey("Enter", false, { metaKey: true });
+    await contains(".o-mail-Message");
+});
+
+test('post message with "CTRL-Enter" keyboard shortcut in chatter (macOS)', async () => {
+    mockUserAgent("mac");
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({});
+    await start();
+    await openFormView("res.partner", partnerId);
+    await click("button", { text: "Send message" });
+    await contains(".o-mail-Message", { count: 0 });
+    await insertText(".o-mail-Composer-input", "Test");
+    triggerHotkey("Enter", false, { ctrlKey: true });
     await contains(".o-mail-Message");
 });
 
@@ -707,6 +787,50 @@ test("Mentions in composer should still work when using pager", async () => {
     await contains(".o-mail-Composer-suggestion", { count: 3 });
 });
 
+test("open record from push notification", async () => {
+    const pyEnv = await startServer();
+    const [partnerId, otherPartnerId] = pyEnv["res.partner"].create([
+        { name: "John Doe" },
+        { name: "Jane Doe" },
+    ]);
+    pyEnv["mail.message"].create({ body: "Hello", model: "res.partner", res_id: partnerId });
+    await start();
+    // Show another record first: the push must open its record in place of this form view.
+    await openFormView("res.partner", otherPartnerId);
+    expect(".o_form_view .o_field_widget[name='name'] input").toHaveValue("Jane Doe");
+    navigator.serviceWorker.dispatchEvent(
+        new MessageEvent("message", {
+            data: { action: "OPEN_RECORD", data: { id: partnerId, model: "res.partner" } },
+        })
+    );
+    await waitFor(".o_form_view .o-mail-Chatter .o-mail-Message-body:text('Hello')");
+    expect(".o_form_view .o_field_widget[name='name'] input").toHaveValue("John Doe");
+});
+
+test("open record from push notification on mobile", async () => {
+    await patchUiSize({ size: SIZES.SM });
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "John Doe" });
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    navigator.serviceWorker.dispatchEvent(
+        new MessageEvent("message", {
+            data: { action: "OPEN_RECORD", data: { id: partnerId, model: "res.partner" } },
+        })
+    );
+    await waitFor(".o_form_view .o-mail-Chatter");
+    expect(".o_form_view .o_field_widget[name='name'] input").toHaveValue("John Doe");
+    expect(".o-mail-ChatWindow").toHaveCount(0);
+    // A channel push does open a chat window on mobile: proves the selector checked above.
+    navigator.serviceWorker.dispatchEvent(
+        new MessageEvent("message", {
+            data: { action: "OPEN_CHANNEL", data: { id: channelId } },
+        })
+    );
+    await waitFor(".o-mail-ChatWindow-header:text('General')");
+    expect(".o-mail-ChatWindow").toHaveCount(1);
+});
+
 test("form views in dialogs do not have chatter", async () => {
     defineActions([
         {
@@ -774,4 +898,39 @@ test("Update primary email in recipient without saving", async () => {
     await insertText("div[name='email_cc'] input", "test@test.be");
     document.querySelector("div[name='email_cc'] input").blur();
     await contains(".o-mail-RecipientsInput .o_tag_badge_text", { text: "test@test.be" });
+});
+
+test("late suggested recipients don't overwrite the next record's recipients", async () => {
+    const pyEnv = await startServer();
+    pyEnv["res.partner"].write([serverState.partnerId], { email: "mitchell@odoo.com" });
+    const [partnerId_1, partnerId_2] = pyEnv["res.partner"].create([
+        { name: "John Doe", email: "john@doe.be" },
+        { name: "Jane Doe", email: "jane@doe.be" },
+    ]);
+    const [fakeId_1, fakeId_2] = pyEnv["res.fake"].create([
+        { name: "Fake 1", partner_id: partnerId_1 },
+        { name: "Fake 2", partner_id: partnerId_2 },
+    ]);
+    const suggestions = Promise.withResolvers();
+    onRpcBefore("/mail/thread/recipients/get_suggested_recipients", async () => {
+        asyncStep("suggestions requested");
+        await suggestions.promise;
+    });
+    onRpcAfter("/mail/thread/recipients/get_suggested_recipients", () =>
+        asyncStep("suggestions returned")
+    );
+    await start();
+    await openFormView("res.fake", fakeId_1, { resIds: [fakeId_1, fakeId_2] });
+    await click("button", { text: "Send message" });
+    await contains(".o-mail-RecipientsInput .o_tag_badge_text", { text: "John Doe" });
+    await click(".o_field_many2one_selection input");
+    await click(".o-autocomplete--dropdown-item", { text: "Mitchell Admin" });
+    await waitForSteps(["suggestions requested"]);
+    await pagerNext();
+    await contains(".o-mail-RecipientsInput .o_tag_badge_text", { text: "Jane Doe" });
+    suggestions.resolve();
+    await waitForSteps(["suggestions returned"]);
+    await animationFrame();
+    expect(".o-mail-RecipientsInput .o_tag_badge_text:text('Jane Doe')").toHaveCount(1);
+    expect(".o-mail-RecipientsInput .o_tag_badge_text:text('Mitchell Admin')").toHaveCount(0);
 });

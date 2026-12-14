@@ -13,9 +13,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~15.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-25 18:36+0000\n"
-"PO-Revision-Date: 2026-08-07 22:03+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-10-24 17:37+0000\n"
+"PO-Revision-Date: 2026-11-25 13:51+0000\n"
+"Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-19/iap/fi/>"
 "\n"
 "Language: fi\n"
@@ -23,7 +23,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: iap
 #: model_terms:ir.ui.view,arch_db:iap.iap_account_view_form
@@ -77,6 +77,11 @@ msgid "Company"
 msgstr "Yritys"
 
 #. module: iap
+#: model:ir.model,name:iap.model_res_config_settings
+msgid "Config Settings"
+msgstr "Asetukset"
+
+#. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__create_uid
 #: model:ir.model.fields,field_description:iap.field_iap_service__create_uid
 msgid "Created by"
@@ -103,6 +108,7 @@ msgstr "Kuvaus"
 #: model:ir.model.fields,field_description:iap.field_iap_account__display_name
 #: model:ir.model.fields,field_description:iap.field_iap_enrich_api__display_name
 #: model:ir.model.fields,field_description:iap.field_iap_service__display_name
+#: model:ir.model.fields,field_description:iap.field_res_config_settings__display_name
 msgid "Display Name"
 msgstr "Näyttönimi"
 
@@ -141,7 +147,6 @@ msgstr "IAP Tili"
 
 #. module: iap
 #: model:ir.ui.menu,name:iap.iap_account_menu
-#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
 msgid "IAP Accounts"
 msgstr "IAP-tilit"
 
@@ -159,8 +164,14 @@ msgstr "IAP-palvelu"
 #: model:ir.model.fields,field_description:iap.field_iap_account__id
 #: model:ir.model.fields,field_description:iap.field_iap_enrich_api__id
 #: model:ir.model.fields,field_description:iap.field_iap_service__id
+#: model:ir.model.fields,field_description:iap.field_res_config_settings__id
 msgid "ID"
 msgstr "ID"
+
+#. module: iap
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid "In-App Purchase Accounts"
+msgstr "Sovelluksen sisäisten ostojen tilit"
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service__integer_balance
@@ -178,6 +189,11 @@ msgstr "Viimeksi päivittänyt"
 #: model:ir.model.fields,field_description:iap.field_iap_service__write_date
 msgid "Last Updated on"
 msgstr "Viimeksi päivitetty"
+
+#. module: iap
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid "Manage"
+msgstr "Hallinnoi"
 
 #. module: iap
 #. odoo-javascript
@@ -229,6 +245,11 @@ msgid "Registered"
 msgstr "Rekisteröitynyt"
 
 #. module: iap
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid "Rotate"
+msgstr "Vaihda"
+
+#. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_account__service_id
 msgid "Service"
 msgstr "Palvelu"
@@ -252,6 +273,16 @@ msgstr "Tekninen nimi"
 #. module: iap
 #. odoo-python
 #: code:addons/iap/models/iap_account.py:0
+msgid ""
+"The IAP server is unreachable and the information may not be up to date. "
+"Please try again later."
+msgstr ""
+"IAP-palvelimeen ei saada yhteyttä, eivätkä tiedot välttämättä ole ajan "
+"tasalla. Yritä myöhemmin uudelleen."
+
+#. module: iap
+#. odoo-python
+#: code:addons/iap/models/iap_account.py:0
 msgid "The IAP token provided is invalid or empty."
 msgstr "Annettu IAP-tunniste on virheellinen tai tyhjä."
 
@@ -264,6 +295,30 @@ msgid ""
 msgstr ""
 "Pyyntö palveluun päättyi. Ota yhteyttä sovelluksen tekijään. URL-osoite, "
 "johon se yritti ottaa yhteyttä, oli %s"
+
+#. module: iap
+#: model_terms:ir.ui.view,arch_db:iap.iap_account_view_tree
+msgid ""
+"This is useful if you think it may have leaked. It will also deactivate auto-"
+"refill if set. Are you sure to rotate your IAP token?"
+msgstr ""
+"Tämä on hyödyllistä, jos epäilet sen vuotaneen. Se poistaa käytöstä myös "
+"automaattisen täytön, jos se on määritetty. Haluatko varmasti vaihtaa IAP-"
+"tunnisteen?"
+
+#. module: iap
+#. odoo-python
+#: code:addons/iap/models/iap_account.py:0
+msgid "Unable to rotate token, another process is busy. Please try later."
+msgstr ""
+"Tunnuksen vaihtaminen ei onnistu, koska toinen prosessi on kesken. Yritä "
+"myöhemmin uudelleen."
+
+#. module: iap
+#. odoo-python
+#: code:addons/iap/models/iap_account.py:0
+msgid "Unexpected while contacting IAP. Please contact the support."
+msgstr "Odottamaton virhe yhdistettäessä IAP-palveluun. Ota yhteyttä tukeen."
 
 #. module: iap
 #: model:ir.model.fields,field_description:iap.field_iap_service__unit_name
@@ -292,9 +347,6 @@ msgstr "Tarkastele omia IAP-palveluja ja lataa krediittejä"
 
 #~ msgid "Cancel"
 #~ msgstr "Peruuta"
-
-#~ msgid "Config Settings"
-#~ msgstr "Asetukset"
 
 #~ msgid "Insufficient credit to perform this service."
 #~ msgstr "Krediitit eivät riitä tämän palvelun suorittamiseen."

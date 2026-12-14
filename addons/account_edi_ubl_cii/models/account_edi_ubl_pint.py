@@ -10,8 +10,27 @@ class AccountEdiUBLPint(models.AbstractModel):
     _description = "UBL PINT"
 
     # -------------------------------------------------------------------------
-    # EXPORT: NODES
+    # EXPORT
     # -------------------------------------------------------------------------
+
+    def _ubl_export_early_payment_discount_as(self, vals, base_line):
+        return 'allowances_charges'
+
+    def _ubl_export_global_discount_lines_as(self, vals, base_line):
+        return 'allowances_charges'
+
+    def _ubl_export_cash_rounding_as(self, vals, base_line):
+        return 'payable_rounding_amount'
+
+    def _ubl_add_profile_id_node(self, vals):
+        # Business process type (IBT-023), shared by every PINT jurisdiction.
+        # https://docs.peppol.eu/poac/pint/pint/trn-invoice/semantic-model/ibt-023/
+        super()._ubl_add_profile_id_node(vals)
+
+        if self._is_document(vals, 'invoice', 'credit_note'):
+            vals['document_node']['cbc:ProfileID']['_text'] = 'urn:peppol:bis:billing'
+        elif self._is_document(vals, 'self_invoice', 'self_credit_note'):
+            vals['document_node']['cbc:ProfileID']['_text'] = 'urn:peppol:bis:selfbilling'
 
     def _ubl_add_invoice_type_code_node(self, vals):
         super()._ubl_add_invoice_type_code_node(vals)
@@ -278,6 +297,14 @@ class AccountEdiUBLPint(models.AbstractModel):
         if self._is_document(vals, 'invoice', 'credit_note', 'self_invoice', 'self_credit_note'):
             self._ubl_add_payment_means_nodes_all_invoices(vals)
 
+    def _ubl_default_tax_category_grouping_key(self, base_line, tax_data, vals, currency):
+        # Cash rounding lines should not appear as lines but in PayableRoundingAmount.
+        # Since this method produces a default 0% tax automatically when no tax is set on the line by default,
+        # we have to do something here to avoid it.
+        if self._ubl_is_cash_rounding_base_line(base_line):
+            return
+        return super()._ubl_default_tax_category_grouping_key(base_line, tax_data, vals, currency)
+
     def _ubl_get_tax_subtotal_node(self, vals, tax_subtotal):
         # This override is a fix for the taxes engine.
         # Currently the taxes computation is not perfect for PINT and then,
@@ -524,7 +551,7 @@ class AccountEdiUBLPint(models.AbstractModel):
 
             # [IBR-022] - Each Invoice line (ibg-25) MUST have an invoiced quantity (ibt-129).
             qty_node = line['cbc:InvoicedQuantity'] if is_invoice else line.get('cbc:CreditedQuantity', {})
-            if qty_node.get('_text') in [None, False]:
+            if qty_node.get('_text') is None:
                 constraints[f'ibr_022_line_qty_required_{line_idx}'] = self.env._(
                     "Line %s: Invoiced quantity is missing [IBR-022].", line_idx
                 )
@@ -543,7 +570,7 @@ class AccountEdiUBLPint(models.AbstractModel):
 
             line_item = line['cac:Item']
             # [IBR-025] - Each Invoice line (ibg-25) MUST contain the Item name (ibt-153).
-            if not line_item['cbc:Name']['_text']:
+            if not (line_item.get('cbc:Name') or {}).get('_text'):
                 constraints[f'ibr_025_item_name_required_{line_idx}'] = self.env._(
                     "Line %s: Item name is missing [IBR-025].", line_idx
                 )

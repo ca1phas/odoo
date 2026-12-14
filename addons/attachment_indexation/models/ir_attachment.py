@@ -1,4 +1,5 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
+import contextlib
 import io
 import importlib.util
 import logging
@@ -33,7 +34,7 @@ def textToString(element):
 
 
 def _clean_text_content(buf):
-    """Clean PDF content: remove NULs, normalize whitespace and line breaks."""
+    """Clean text content: remove NULs, normalize whitespace and line breaks."""
     if not buf:
         return buf
     # Remove NULs, normalize CRLF/CR to LF, replace tabs with spaces
@@ -71,15 +72,13 @@ class IrAttachment(models.Model):
         '''Index Microsoft .docx documents'''
         buf = u""
         f = io.BytesIO(bin_data)
-        if zipfile.is_zipfile(f):
-            try:
+        with contextlib.suppress(Exception):
+            if zipfile.is_zipfile(f):
                 zf = zipfile.ZipFile(f)
                 content = xml.dom.minidom.parseString(zf.read("word/document.xml"))
                 for val in ["w:p", "w:h", "text:list"]:
                     for element in content.getElementsByTagName(val):
                         buf += textToString(element) + "\n"
-            except Exception:
-                pass
         return buf
 
     def _index_pptx(self, bin_data):
@@ -87,8 +86,8 @@ class IrAttachment(models.Model):
 
         buf = u""
         f = io.BytesIO(bin_data)
-        if zipfile.is_zipfile(f):
-            try:
+        with contextlib.suppress(Exception):
+            if zipfile.is_zipfile(f):
                 zf = zipfile.ZipFile(f)
                 zf_filelist = [x for x in zf.namelist() if x.startswith('ppt/slides/slide')]
                 for i in range(1, len(zf_filelist) + 1):
@@ -96,8 +95,6 @@ class IrAttachment(models.Model):
                     for val in ["a:t"]:
                         for element in content.getElementsByTagName(val):
                             buf += textToString(element) + "\n"
-            except Exception:
-                pass
         return buf
 
     def _index_xlsx(self, bin_data):
@@ -119,6 +116,8 @@ class IrAttachment(models.Model):
                 for sheet in workbook.worksheets:
                     sheet_name = sheet.title
                     sheet_name_escaped = _csv_escape(sheet_name)
+                    # prevent unnecessary memory bloat if sheet declares wrong dimensions
+                    sheet.reset_dimensions()
                     sheet_rows = []
                     for row in sheet.iter_rows(values_only=True):
                         if not any(row):
@@ -127,6 +126,7 @@ class IrAttachment(models.Model):
                             _csv_escape(str(cell) if cell is not None else '') for cell in row
                         ]
                         sheet_rows.append(','.join(row_cells))
+
                     sheet_data = '\n'.join(sheet_rows)
                     if sheet_data:
                         all_sheets.append(sheet_data)
@@ -197,8 +197,8 @@ class IrAttachment(models.Model):
                     lines.append(text)
             return lines
 
-        if zipfile.is_zipfile(f):
-            try:
+        with contextlib.suppress(Exception):
+            if zipfile.is_zipfile(f):
                 zf = zipfile.ZipFile(f)
                 content = etree.fromstring(zf.read('content.xml'))
                 mime_type = zf.read('mimetype').decode('utf-8').strip()
@@ -206,8 +206,6 @@ class IrAttachment(models.Model):
                     buf.extend(extract_spreadsheet(content))
                 else:
                     buf.extend(extract_text(content))
-            except Exception:
-                pass
 
         buf_str = '\n\n'.join(buf)
         return _clean_text_content(buf_str)

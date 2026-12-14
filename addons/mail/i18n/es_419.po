@@ -10,8 +10,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-07-17 17:37+0000\n"
-"PO-Revision-Date: 2026-09-04 17:04+0000\n"
+"POT-Creation-Date: 2026-12-04 17:48+0000\n"
+"PO-Revision-Date: 2026-12-10 20:33+0000\n"
 "Last-Translator: \"Fernanda Alvarez (mfar)\" <mfar@odoo.com>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
 "odoo-19/mail/es_419/>\n"
@@ -20,7 +20,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_ir_actions_server__followers_type
@@ -237,12 +237,12 @@ msgid ""
 "(bold_start)s:emoji:%(bold_end)s to insert an emoji in your message."
 msgstr ""
 "%(new_line)s%(new_line)sEscriba %(bold_start)s@nombredeusuario%(bold_end)s "
-"para mencionar a alguien.%(new_line)sEscriba %(bold_start)s#canal%(bold_end)"
-"s para mencionar un canal.%(new_line)sEscriba %(bold_start)s/comando%"
-"(bold_end)s para ejecutar un comando.%(new_line)sEscriba %(bold_start)"
-"s::atajo%(bold_end)s para insertar una respuesta predeterminada en el "
-"mensaje.%(new_line)sEscriba %(bold_start)s:emoji:%(bold_end)s para insertar "
-"un emoji en el mensaje."
+"para mencionar a alguien.%(new_line)sEscriba %(bold_start)s#canal%"
+"(bold_end)s para mencionar un canal.%(new_line)sEscriba %(bold_start)s/"
+"comando%(bold_end)s para ejecutar un comando.%(new_line)sEscriba %"
+"(bold_start)s::atajo%(bold_end)s para insertar una respuesta predeterminada "
+"en el mensaje.%(new_line)sEscriba %(bold_start)s:emoji:%(bold_end)s para "
+"insertar un emoji en el mensaje."
 
 #. module: mail
 #. odoo-javascript
@@ -259,8 +259,8 @@ msgid ""
 "(open_em)sto %(open_save)ssave%(close_save)s%(close_em)s"
 msgstr ""
 "%(open_samp)sESC%(close_samp)s %(open_em)spara %(open_cancel)scancelar%"
-"(close_cancel)s%(close_em)s, %(open_samp)sCTRL-Enter%(close_samp)s %(open_em)"
-"spara %(open_save)sguardar%(close_save)s%(close_em)s"
+"(close_cancel)s%(close_em)s, %(open_samp)sCTRL-Enter%(close_samp)s %"
+"(open_em)spara %(open_save)sguardar%(close_save)s%(close_em)s"
 
 #. module: mail
 #. odoo-javascript
@@ -271,8 +271,8 @@ msgid ""
 "(open_save)ssave%(close_save)s%(close_em)s"
 msgstr ""
 "%(open_samp)sESC%(close_samp)s %(open_em)spara %(open_cancel)scancelar%"
-"(close_cancel)s%(close_em)s, %(open_samp)sEnter%(close_samp)s %(open_em)"
-"spara %(open_save)sguardar%(close_save)s%(close_em)s"
+"(close_cancel)s%(close_em)s, %(open_samp)sEnter%(close_samp)s %"
+"(open_em)spara %(open_save)sguardar%(close_save)s%(close_em)s"
 
 #. module: mail
 #. odoo-python
@@ -491,6 +491,12 @@ msgstr "---------- Mensaje reenviado ----------"
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_result.js:0
+msgid "1 message found"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/thread_patch.js:0
 msgid "1 new message"
 msgstr "1 mensaje nuevo"
@@ -628,7 +634,8 @@ msgstr "<span class=\"fw-bold me-1\">Tipo:</span>"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_ice_server_kanban
 msgid "<span class=\"fw-bold me-1\">URI:</span>"
-msgstr "<span class=\"fw-bold me-1\">Identificador uniforme de recursos:</span>"
+msgstr ""
+"<span class=\"fw-bold me-1\">Identificador uniforme de recursos:</span>"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_ice_server_kanban
@@ -1582,7 +1589,8 @@ msgstr "Ocurrió un error al enviar un correo electrónico"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/common/failure_model.js:0
 msgid "An error occurred when sending an email on “%(record_name)s”"
-msgstr "Ocurrió un error al enviar un correo electrónico en \"%(record_name)s\""
+msgstr ""
+"Ocurrió un error al enviar un correo electrónico en \"%(record_name)s\""
 
 #. module: mail
 #. odoo-javascript
@@ -1768,6 +1776,12 @@ msgstr "Cargando el contador de archivos..."
 
 #. module: mail
 #. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_model.js:0
+msgid "Attachment not found"
+msgstr ""
+
+#. module: mail
+#. odoo-javascript
 #: code:addons/mail/static/src/discuss/core/common/attachment_panel.xml:0
 #: code:addons/mail/static/src/discuss/core/common/thread_actions.js:0
 #: model:ir.model.fields,field_description:mail.field_mail_activity__attachment_ids
@@ -1875,7 +1889,7 @@ msgstr "Auto: %(subject)s"
 #. odoo-javascript
 #: code:addons/mail/static/src/discuss/call/common/call_actions.js:0
 msgid "Autofocus speaker"
-msgstr "Altavoz con enfoque automático"
+msgstr "Enfocar al hablante en automático"
 
 #. module: mail
 #: model:ir.model.fields.selection,name:mail.selection__mail_compose_message__message_type__auto_comment
@@ -1964,6 +1978,12 @@ msgstr "Ausente"
 #: code:addons/mail/static/src/discuss/call/common/blur_performance_warning.xml:0
 msgid "Background Blur Performance Warning"
 msgstr "Advertencia del rendimiento del desenfoque de fondo"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/discuss/call/common/blur_manager.js:0
+msgid "Background blur could not be loaded"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -2136,8 +2156,8 @@ msgid ""
 "Bounce/Catchall '%(matching_alias_name)s' is already used by %"
 "(document_name)s. Choose another alias or change it on the other document."
 msgstr ""
-"Devolución/catchall '%(matching_alias_name)s' ya se usa por %(document_name)"
-"s. Elija otro seudónimo o cámbielo en el otro documento."
+"Devolución/catchall '%(matching_alias_name)s' ya se usa por %"
+"(document_name)s. Elija otro seudónimo o cámbielo en el otro documento."
 
 #. module: mail
 #. odoo-python
@@ -2221,6 +2241,12 @@ msgstr "Por correos"
 #: model_terms:ir.ui.view,arch_db:mail.email_template_form
 msgid "By order of server priority"
 msgstr "Por order de prioridad del servidor"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/composer.js:0
+msgid "CMD"
+msgstr ""
 
 #. module: mail
 #. odoo-javascript
@@ -2425,8 +2451,8 @@ msgstr ""
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "Cannot change initial message nor parent channel of: %(channels)s."
 msgstr ""
-"No se puede cambiar el mensaje inicial ni el canal principal de: %(channels)"
-"s."
+"No se puede cambiar el mensaje inicial ni el canal principal de: %"
+"(channels)s."
 
 #. module: mail
 #. odoo-python
@@ -3453,7 +3479,7 @@ msgstr "Días"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_duration_mixin__rotting_days
 msgid "Days Rotting"
-msgstr "Días de deterioro"
+msgstr "Días en inactividad"
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_activity_view_search
@@ -4662,8 +4688,8 @@ msgid ""
 "Failed to render inline_template template: %(template_txt)s\n"
 "Error details: %(error)s"
 msgstr ""
-"Ocurrió un error al renderizar la plantilla inline_template: %(template_txt)"
-"s\n"
+"Ocurrió un error al renderizar la plantilla inline_template: %"
+"(template_txt)s\n"
 "Detalles del error: %(error)s"
 
 #. module: mail
@@ -5153,7 +5179,8 @@ msgstr "Nombre del grupo"
 msgid ""
 "Group authorization and group auto-subscription are only supported on "
 "channels."
-msgstr "La autorización y autosuscripción de grupos solo es posible en canales."
+msgstr ""
+"La autorización y autosuscripción de grupos solo es posible en canales."
 
 #. module: mail
 #. odoo-javascript
@@ -5703,8 +5730,8 @@ msgid ""
 "If you don't recognize it, you should change your password immediately via "
 "this link:<br/>"
 msgstr ""
-"Si no la reconoces, cambia tu contraseña ahora mismo a través de este "
-"enlace:<br/>"
+"Si no la reconoces, cambia tu contraseña ahora mismo a través de este enlace:"
+"<br/>"
 
 #. module: mail
 #: model:ir.model.fields,help:mail.field_res_config_settings__alias_domain_id
@@ -6035,7 +6062,8 @@ msgstr ""
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid ""
 "Invalid value when creating a channel with members, only 4 or 6 are allowed."
-msgstr "Valor no válido al crear un canal con miembros, solo se permiten 4 o 6."
+msgstr ""
+"Valor no válido al crear un canal con miembros, solo se permiten 4 o 6."
 
 #. module: mail
 #. odoo-python
@@ -6144,8 +6172,8 @@ msgstr "Miembro invitado"
 #: code:addons/mail/models/discuss/discuss_channel.py:0
 msgid "Inviting by email is not allowed for this channel type (%s)."
 msgstr ""
-"Invitar por correo electrónico no está permitido para este tipo de canal (%s)"
-"."
+"Invitar por correo electrónico no está permitido para este tipo de canal "
+"(%s)."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_followers__is_active
@@ -6435,6 +6463,11 @@ msgstr "EN VIVO"
 #: model:ir.model.fields,field_description:mail.field_mail_template__lang
 msgid "Language"
 msgstr "Idioma"
+
+#. module: mail
+#: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
+msgid "Language code used as the target for the translation request."
+msgstr ""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.view_email_server_form
@@ -8404,9 +8437,9 @@ msgstr "Solo los administradores pueden exportar mensajes de correo"
 #. module: mail
 #. odoo-python
 #: code:addons/mail/models/mail_message.py:0
-msgid "Only administrators can modify 'model' and 'res_id' fields."
+msgid ""
+"Only administrators can modify 'model', 'res_id' and 'message_type' fields."
 msgstr ""
-"Solo los administradores pueden modificar los campos \"model\" y \"res_id\"."
 
 #. module: mail
 #. odoo-python
@@ -8643,7 +8676,8 @@ msgstr "Otras actividades"
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.account_security_alert
 msgid "Otherwise, you can safely ignore this email."
-msgstr "De lo contrario, puede ignorar este correo electrónico de forma segura."
+msgstr ""
+"De lo contrario, puede ignorar este correo electrónico de forma segura."
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_res_users__out_of_office_from
@@ -9183,6 +9217,12 @@ msgstr ""
 #: code:addons/mail/static/src/chatter/web/chatter.xml:0
 msgid "Pop out Attachments"
 msgstr "Abrir archivos adjuntos en otra ventana"
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/attachment_view.js:0
+msgid "Pop out is not supported on mobile."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_fetchmail_server__port
@@ -9759,7 +9799,8 @@ msgstr ""
 #: code:addons/mail/models/mail_composer_mixin.py:0
 #: code:addons/mail/models/mail_render_mixin.py:0
 msgid "Rendering of %(field_name)s is not possible as not defined on template."
-msgstr "No es posible visualizar %(field_name)s, no se definió en la plantilla."
+msgstr ""
+"No es posible visualizar %(field_name)s, no se definió en la plantilla."
 
 #. module: mail
 #. odoo-javascript
@@ -9979,7 +10020,7 @@ msgstr "Buscar roles"
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_tracking_duration_mixin__is_rotting
 msgid "Rotting"
-msgstr "Deterioro"
+msgstr "En inactividad"
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_discuss_channel__rtc_session_ids
@@ -10086,7 +10127,7 @@ msgstr "Programar líneas"
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/activity_list_popover.xml:0
 msgid "Schedule activities to help you get things done."
-msgstr "Programe actividades que le ayuden a terminar sus pendientes."
+msgstr "Programa actividades que te ayuden a terminar tus pendientes."
 
 #. module: mail
 #. odoo-javascript
@@ -10718,13 +10759,6 @@ msgid "Shortcut"
 msgstr "Acceso directo"
 
 #. module: mail
-#: model:ir.model.fields,help:mail.field_mail_message_translation__target_lang
-msgid "Shortened language code used as the target for the translation request."
-msgstr ""
-"Código abreviado del idioma utilizado como destino de la solicitud de "
-"traducción."
-
-#. module: mail
 #. odoo-javascript
 #: code:addons/mail/static/src/core/web/command_palette.js:0
 msgid "Show All Activities"
@@ -10804,6 +10838,14 @@ msgid ""
 msgstr ""
 "Mostrando %(result_count)s resultados de %(total_count)s. Refine su búsqueda "
 "para ver más opciones."
+
+#. module: mail
+#. odoo-javascript
+#: code:addons/mail/static/src/core/common/search_message_result.js:0
+msgid ""
+"Showing the first %(count)s messages found. Narrow your search or scroll to "
+"see more."
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_template__ref_ir_act_window
@@ -11416,6 +11458,12 @@ msgid "The avatar has been updated!"
 msgstr "Se actualizó el avatar"
 
 #. module: mail
+#. odoo-python
+#: code:addons/mail/models/discuss/discuss_channel_member.py:0
+msgid "The call invitation must belong to the member's channel."
+msgstr ""
+
+#. module: mail
 #: model:ir.model.constraint,message:mail.constraint_discuss_channel_uuid_unique
 msgid "The channel UUID must be unique"
 msgstr "El UUID del canal debe ser único"
@@ -11507,8 +11555,8 @@ msgid ""
 "contact us at %(default_email)s instead."
 msgstr ""
 "La dirección %(alias_display_name)s no pudo aceptar el siguiente mensaje.\n"
-"                 Solo %(contact_description)s puede ponerse en "
-"contacto.<br /><br />\n"
+"                 Solo %(contact_description)s puede ponerse en contacto.<br /"
+"><br />\n"
 "                 Asegúrese de que está utilizando la dirección correcta o "
 "póngase en contacto con nosotros en %(default_email)s."
 
@@ -11895,7 +11943,8 @@ msgstr "Esta semana"
 #: code:addons/mail/models/mail_render_mixin.py:0
 msgid ""
 "Those values are not supported as options when rendering: %(param_names)s"
-msgstr "Esos valores no se admiten como opciones al visualizar: %(param_names)s"
+msgstr ""
+"Esos valores no se admiten como opciones al visualizar: %(param_names)s"
 
 #. module: mail
 #. odoo-python
@@ -12206,6 +12255,12 @@ msgstr "Traducción del contenido"
 #: code:addons/mail/static/src/core/common/message.xml:0
 msgid "Translation Failure"
 msgstr "Error de traducción"
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/google_translate.py:0
+msgid "Translation service unavailable"
+msgstr ""
 
 #. module: mail
 #: model:ir.model.fields,field_description:mail.field_mail_activity_plan_template__delay_from
@@ -13164,9 +13219,10 @@ msgid ""
 "(alias_domain_name)s belongs to company %(alias_company_names)s while the "
 "owner document belongs to company %(company_name)s."
 msgstr ""
-"No se pudo crear el seudónimo %(alias_name)s. El dominio %(alias_domain_name)"
-"s le pertenece a la empresa %(alias_company_names)s mientras que el "
-"documento propietario pertenece a la empresa %(company_name)s."
+"No se pudo crear el seudónimo %(alias_name)s. El dominio %"
+"(alias_domain_name)s le pertenece a la empresa %(alias_company_names)s "
+"mientras que el documento propietario pertenece a la empresa %"
+"(company_name)s."
 
 #. module: mail
 #. odoo-python
@@ -13233,8 +13289,8 @@ msgid ""
 msgstr ""
 "Al imprimir documentos y exportar e importar datos, los valores de fechas y "
 "horas se calculan con base en esta zona horaria.\n"
-"Si no ha configurado una, entonces se usa UTC (Tiempo universal coordinado)"
-".\n"
+"Si no ha configurado una, entonces se usa UTC (Tiempo universal "
+"coordinado).\n"
 "En cualquier otro lugar, los valores de tiempo se calculan de acuerdo al "
 "desfase horario de su cliente web."
 
@@ -13391,6 +13447,12 @@ msgstr ""
 #: code:addons/mail/models/res_users.py:0
 msgid "You are not allowed to create a personal mail server."
 msgstr "No tienes permisos para crear un servidor de correo personal."
+
+#. module: mail
+#. odoo-python
+#: code:addons/mail/controllers/attachment.py:0
+msgid "You are not allowed to delete this attachment."
+msgstr ""
 
 #. module: mail
 #. odoo-python
@@ -13764,12 +13826,6 @@ msgid "created this channel."
 msgstr "creó este canal."
 
 #. module: mail
-#. odoo-javascript
-#: code:addons/mail/static/src/js/rotting_mixin/rotting_statusbar.xml:0
-msgid "d"
-msgstr "d"
-
-#. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.account_security_alert
 msgid "day, month dd, yyyy - hh:mm:ss (GMT)"
 msgstr "día, mes, año - hh:mm:ss (GMT)"
@@ -13853,8 +13909,8 @@ msgstr "Por ejemplo, \"Correo de bienvenida\""
 msgid ""
 "e.g. \"Welcome to MyCompany\" or \"Nice to meet you, {{ object.name }}\""
 msgstr ""
-"Por ejemplo, \"Le damos la bienvenida a MiEmpresa\" o \"Gusto en conocerle, {"
-"{ object.name }}\""
+"Por ejemplo, \"Le damos la bienvenida a MiEmpresa\" o \"Gusto en conocerle, "
+"{{ object.name }}\""
 
 #. module: mail
 #: model_terms:ir.ui.view,arch_db:mail.mail_alias_domain_view_form
@@ -14322,6 +14378,20 @@ msgstr "“%(member_name)s” en “%(channel_name)s”"
 #: code:addons/mail/static/src/core/web/activity.js:0
 msgid "“%s”"
 msgstr "\"%s\""
+
+#~ msgid "Only administrators can modify 'model' and 'res_id' fields."
+#~ msgstr ""
+#~ "Solo los administradores pueden modificar los campos \"model\" y "
+#~ "\"res_id\"."
+
+#~ msgid ""
+#~ "Shortened language code used as the target for the translation request."
+#~ msgstr ""
+#~ "Código abreviado del idioma utilizado como destino de la solicitud de "
+#~ "traducción."
+
+#~ msgid "d"
+#~ msgstr "d"
 
 #~ msgid "Search for a GIF"
 #~ msgstr "Buscar un GIF"

@@ -92,6 +92,8 @@ class WebsiteBlog(http.Controller):
                     return request.redirect(new_url, 301)
             domain &= Domain('tag_ids', 'in', active_tags.ids)
 
+        published_count = 0
+        unpublished_count = 0
         if request.env.user.has_group('website.group_website_designer'):
             count_domain = domain & Domain("website_published", "=", True) & Domain("post_date", "<=", fields.Datetime.now())
             published_count = BlogPost.search_count(count_domain)
@@ -209,7 +211,10 @@ class WebsiteBlog(http.Controller):
         v = {}
         v['blog'] = blog
         v['base_url'] = blog.get_base_url()
-        v['posts'] = request.env['blog.post'].search([('blog_id', '=', blog.id)], limit=min(int(limit), 50), order="post_date DESC")
+        domain = Domain('blog_id', '=', blog.id)
+        if not request.env.user.has_group('website.group_website_designer'):
+            domain &= Domain('post_date', '<=', fields.Datetime.now())
+        v['posts'] = request.env['blog.post'].search(domain, limit=min(int(limit), 50), order="post_date DESC")
         v['html2plaintext'] = html2plaintext
         r = request.render("website_blog.blog_feed", v, headers=[('Content-Type', 'application/atom+xml')])
         return r

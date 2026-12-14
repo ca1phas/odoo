@@ -13,14 +13,22 @@ patch(ControlButtons.prototype, {
             ["state", "!=", "cancel"],
             ["invoice_status", "!=", "invoiced"],
             ["currency_id", "=", this.pos.currency.id],
+            // A down payment still has to be deducted when settling the order, and
+            // amount_unpaid is floored at 0 so zero/negative orders must be kept too
+            "|",
+            "|",
             ["amount_unpaid", ">", 0],
+            ["amount_total", "<=", 0],
+            [
+                "order_line",
+                "any",
+                [
+                    ["is_downpayment", "=", true],
+                    ["qty_to_invoice", "<", 0],
+                ],
+            ],
         ];
-        if (this.pos.getOrder()?.getPartner()) {
-            domain = [
-                ...domain,
-                ["partner_id", "any", [["id", "child_of", [this.pos.getOrder().getPartner().id]]]],
-            ];
-        }
+
         const saleOrderIds = this.pos
             .getOrder()
             ?.lines?.map((l) => l.sale_order_origin_id?.id)

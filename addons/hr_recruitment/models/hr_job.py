@@ -328,7 +328,7 @@ class HrJob(models.Model):
         # Since the alias is created upon record creation, the default values do not reflect the current values unless
         # specifically rewritten
         # List of fields to keep synched with the alias
-        alias_fields = {'department_id', 'user_id'}
+        alias_fields = {'department_id', 'user_id', 'company_id'}
         if any(field for field in alias_fields if field in vals):
             for job in self:
                 alias_default_vals = job._alias_get_creation_values().get('alias_defaults', '{}')
@@ -348,6 +348,12 @@ class HrJob(models.Model):
     def _creation_subtype(self):
         return self.env.ref('hr_recruitment.mt_job_new')
 
+    def _get_attachments_domain(self):
+        return ['|',
+            '&', ('res_model', '=', 'hr.job'), ('res_id', 'in', self.ids),
+            '&', ('res_model', '=', 'hr.applicant'), ('res_id', 'in', self.application_ids.ids),
+        ]
+
     def action_open_attachments(self):
         return {
             'type': 'ir.actions.act_window',
@@ -363,10 +369,7 @@ class HrJob(models.Model):
                 (self.env.ref('hr_recruitment.ir_attachment_hr_recruitment_list_view').id, 'list')
             ],
             'search_view_id': self.env.ref('hr_recruitment.ir_attachment_view_search_inherit_hr_recruitment').ids,
-            'domain': ['|',
-                '&', ('res_model', '=', 'hr.job'), ('res_id', 'in', self.ids),
-                '&', ('res_model', '=', 'hr.applicant'), ('res_id', 'in', self.application_ids.ids),
-            ],
+            'domain': self._get_attachments_domain(),
         }
 
     def action_open_activities(self):

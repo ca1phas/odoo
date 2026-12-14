@@ -4,7 +4,7 @@
     'website': "https://www.odoo.com/documentation/18.0/applications/finance/fiscal_localizations/france.html#PDP",
     'description': """
         - Support for the mandatory electronic invoicing in France
-        - Send and receive documents via the Odoo approved platform
+        - Send and receive documents via the Odoo Approved Platform
 """,
     'depends': [
         'l10n_fr_account',
@@ -16,6 +16,7 @@
     'data': [
         'data/ir_cron.xml',
         'security/ir.model.access.csv',
+        'security/l10n_fr_pdp_reports_security.xml',
         'views/account_journal_dashboard_views.xml',
         'views/account_move_views.xml',
         'views/account_peppol_response_views.xml',

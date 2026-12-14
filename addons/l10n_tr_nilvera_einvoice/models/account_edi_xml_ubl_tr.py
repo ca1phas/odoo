@@ -1,5 +1,4 @@
-import math
-
+from lxml import etree
 from num2words import num2words
 
 from odoo import api, models
@@ -68,7 +67,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
             'cbc:CreditNoteTypeCode': {'_text': 'IADE'} if vals['document_type'] == 'credit_note' else None,
             'cbc:PricingCurrencyCode': {'_text': invoice.currency_id.name.upper()}
                 if vals['currency_id'] != vals['company_currency_id'] else None,
-            'cbc:LineCountNumeric': {'_text': len(invoice.line_ids)},
+            'cbc:LineCountNumeric': {'_text': len(invoice.line_ids.filtered(lambda line: line.display_type == 'product'))},
             'cbc:BuyerReference': None,  # Nilvera will reject any <BuyerReference> tag, so remove it
             'cbc:Note': {
                 '_text': html2plaintext(invoice.narration, include_references=False) if invoice.narration else None,
@@ -93,20 +92,19 @@ class AccountEdiXmlUblTr(models.AbstractModel):
             }
         document_node['cbc:Note'] = [
             document_node['cbc:Note'],
-            {'_text': self._l10n_tr_get_amount_integer_partn_text_note(invoice.amount_residual_signed, self.env.ref('base.TRY')), 'note_attrs': {}}
+            {'_text': self._l10n_tr_get_amount_integer_partn_text_note(invoice.amount_total_signed, self.env.ref('base.TRY')), 'note_attrs': {}}
         ]
         if vals['invoice'].currency_id.name != 'TRY':
-            document_node['cbc:Note'].append({'_text': self._l10n_tr_get_amount_integer_partn_text_note(invoice.amount_residual, vals['invoice'].currency_id), 'note_attrs': {}})
+            document_node['cbc:Note'].append({'_text': self._l10n_tr_get_amount_integer_partn_text_note(invoice.amount_total, vals['invoice'].currency_id), 'note_attrs': {}})
             document_node['cbc:Note'].append({'_text': f'KUR : {self._l10n_tr_get_currency_conversion_rate(invoice):.6f} TL'})
 
     @api.model
     def _l10n_tr_get_amount_integer_partn_text_note(self, amount, currency):
-        sign = math.copysign(1.0, amount)
         amount_integer_part, amount_decimal_part = divmod(abs(amount), 1)
         amount_decimal_part = round(amount_decimal_part * 100)
 
-        text_i = num2words(amount_integer_part * sign, lang="tr") or 'Sifir'
-        text_d = num2words(amount_decimal_part * sign, lang="tr") or 'Sifir'
+        text_i = num2words(amount_integer_part, lang="tr") or 'Sifir'
+        text_d = num2words(amount_decimal_part, lang="tr") or 'Sifir'
         return f'YALNIZ : {text_i} {currency.name} {text_d} {currency.with_context(lang="tr_TR").currency_subunit_label}'.upper()
 
     def _add_invoice_delivery_nodes(self, document_node, vals):
@@ -320,7 +318,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         # EXTENDS account.edi.xml.ubl_20
         partner_vals = super()._import_retrieve_partner_vals(tree, role)
         partner_vals.update({
-            'vat': self._find_value(f'.//cac:Accounting{role}Party/cac:Party//cac:PartyIdentification//cbc:ID[string-length(text()) > 5]', tree),
+            'vat': self._find_value(f".//cac:{role}Party/cac:Party/cac:PartyIdentification/cbc:ID[@schemeID='VKN' or @schemeID='TCKN']", tree),
         })
         return partner_vals
 
@@ -333,6 +331,15 @@ class AccountEdiXmlUblTr(models.AbstractModel):
             return 'refund', qty_factor
 
         return move_type, qty_factor
+
+    def _import_lines(self, record, tree, xpath, document_type=False, tax_type=False, qty_factor=1):
+        # EXTENDS account_edi_common
+        # In UBL-TR (GİB e-Fatura guide), IADE and TEVKIFATIADE refunds are <Invoice> documents with
+        # cac:InvoiceLine lines, see tests/test_files/refund/refund_iade.xml.
+        if xpath == './{*}CreditNoteLine' and etree.QName(tree).localname == 'Invoice':
+            xpath = './{*}InvoiceLine'
+            document_type = {'in_refund': 'in_invoice', 'out_refund': 'out_invoice'}.get(document_type, document_type)
+        return super()._import_lines(record, tree, xpath, document_type=document_type, tax_type=tax_type, qty_factor=qty_factor)
 
     def _l10n_tr_match_refund_reversed_entry(self, invoice, tree):
         if invoice.move_type not in {'in_refund', 'out_refund'}:
@@ -361,6 +368,8 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         # ==== Nilvera UUID ====
         if uuid_node := tree.findtext('./{*}UUID'):
             invoice.l10n_tr_nilvera_uuid = uuid_node
+            # Like the documents fetched from Nilvera, an imported document was already issued: never send it again.
+            invoice.l10n_tr_nilvera_send_status = 'succeed'
 
         self._l10n_tr_match_refund_reversed_entry(invoice, tree)
 
