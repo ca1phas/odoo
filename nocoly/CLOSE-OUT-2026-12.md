@@ -20,7 +20,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 8 | Delete *ZZ obsolete – Order Lines* | **Done** — the other 21 controls read back unchanged |
 | 9 | Build the Inventory receipt | **Done** — 6 tests pass, including your Validate on WH/IN/00386 (Received 5, Waiting Bills) and your Create Bill on P00003 (24 §8, tests 31 and 33) |
 | 10–13 | Purchase rules, `nullzero "1"`, the Tax rate filter, placement | **Yours, in the browser.** Placement now also covers *Receipts* (Purchase Orders), *Stock Moves* (Purchase Order Lines), *Purchase Orders* (Transfer), *Purchase Order Lines* (Stock Moves) and *Does not add up to 100%* (Payment Terms) |
-| 14–15 | Buttons' conditions and the browser re-runs, to the reviewer | **Conditions fixed** through hap-cli (Confirm Order and Cancel joined their statuses with AND; now OR) and checked per record by the server. **You pressed Confirm Order on P00004 at 19:19 — passes** (test 34: new receipt WH/IN/00388, Ready). Cancel is still unpressed in the browser; the browser re-runs stay with the reviewer |
+| 14–15 | Buttons' conditions and the browser re-runs, to the reviewer | **Conditions fixed** through hap-cli (Confirm Order and Cancel joined their statuses with AND; now OR) and checked per record by the server. **You pressed Confirm Order on P00004 at 19:19 — passes** (test 34: new receipt WH/IN/00388), **and Cancel at 19:27 — passes** (test 35: the order and WH/IN/00388 Cancelled). All four buttons pass in the browser; the other browser re-runs stay with the reviewer |
 | 16 | Auto-post fields stay hidden | **Recorded** |
 | 17 | Look for the Read-only role | **Yours, in the browser** |
 | 18 | Ask Teh Li Wei about the QA records | **Yours** |
@@ -48,7 +48,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | **Purchase Orders** (22 fields) | `6b1fa8816833155b66a6260a` | read back; field ids in `worksheets/24-purchase.md` §2 |
 | **Purchase Order Lines** (18 fields, hidden from the menu) | `6b1fa8ada62994a5e39a2c66` | read back |
 | Invoices › **Purchase Orders** (one append) | `6b1fa949a62994a5e39a2cba` | 148 → 149 controls, nothing else changed, id-by-id |
-| Buttons Confirm Order · Create Bill · Cancel · Set to Draft | `6b1fa991050e3b2a11d0b90c` · `6b1fa9917b41a95eb722a70c` · `6b1fa991050e3b2a11d0b90e` · `6b1fa9917b41a95eb722a70e` | button workflows published; pressed by the owner in the browser: Create Bill, Set to Draft and Confirm Order pass (tests 33, 24, 34); Cancel not yet pressed |
+| Buttons Confirm Order · Create Bill · Cancel · Set to Draft | `6b1fa991050e3b2a11d0b90c` · `6b1fa9917b41a95eb722a70c` · `6b1fa991050e3b2a11d0b90e` · `6b1fa9917b41a95eb722a70e` | button workflows published; pressed by the owner in the browser: Create Bill, Set to Draft, Confirm Order and Cancel all pass (tests 33, 24, 34, 35) |
 | Button workflows (write *Requested action*) | `6b1fa991a7d279fdd1b02596` · `6b1fa991406cffbe8aa21ec9` · `6b1fa9917550ca82e614b9e0` · Set to Draft `6b1fa9917550ca82e614b9e7` | published |
 | Purchase Orders: Confirm Order | `6b1fb7319f49f7a967f9e4cd` | tests 8, 11–14 pass |
 | Purchase Orders: Create Bill (v2) + sub-process *one order line* | `6b1fb7dfa7d279fdd1b116cd` + `6b1fb84c37de72479dfafc75` | tests 15–18 pass; bills add up to the order total |
@@ -157,8 +157,8 @@ nothing that matters.
 | Purchase Order Lines | *TEST note: deliver to the Shah Alam office* (P00002) | `b94e9f11-4f88-4f41-a959-89ec27423c96` |
 | Purchase Orders | **P00001**, Vendor Reference *TEST Purchase 24 - order 1* | `807ee541-cf8c-4f32-a2ba-de18a534ea61` |
 | Purchase Orders | **P00002**, Vendor Reference *TEST Purchase 24 - order 2* | `e5088479-bacc-41ba-882b-68953eb01630` |
-| Stock Moves | 3 × *TEST [TEST-PUR-RCPT] TEST Purchase receipt item* (WH/IN/00386 Done, WH/IN/00387 Cancelled, WH/IN/00388 Ready) | `791e3a1c-6bec-4af8-a9d8-9059185e8852` · `38c7b1dd-5f49-4a03-9750-e5555cc09b66` · `1c98a2e5-7f7f-4eaa-b681-8e2962448e65` |
-| Transfer | **WH/IN/00386** (P00003, **Done** — validated by the owner) · **WH/IN/00387** (P00004, Cancelled) · **WH/IN/00388** (P00004 confirmed again, Ready) | `432ae7e6-6fd8-4795-8e01-f60767987f64` · `e5e7666f-db18-455f-a482-bc9a412fa5e7` · `64993418-6c8d-4d3e-9d77-b7a9990a0c6e` |
+| Stock Moves | 3 × *TEST [TEST-PUR-RCPT] TEST Purchase receipt item* (WH/IN/00386 Done, WH/IN/00387 and WH/IN/00388 Cancelled) | `791e3a1c-6bec-4af8-a9d8-9059185e8852` · `38c7b1dd-5f49-4a03-9750-e5555cc09b66` · `1c98a2e5-7f7f-4eaa-b681-8e2962448e65` |
+| Transfer | **WH/IN/00386** (P00003, **Done** — validated by the owner) · **WH/IN/00387** (P00004, Cancelled) · **WH/IN/00388** (P00004 confirmed again, then Cancelled) | `432ae7e6-6fd8-4795-8e01-f60767987f64` · `e5e7666f-db18-455f-a482-bc9a412fa5e7` · `64993418-6c8d-4d3e-9d77-b7a9990a0c6e` |
 | Purchase Order Lines | *TEST [TEST-PUR-RCPT] …* on P00003 (5) and P00004 (2) | `0d5d8945-9762-4d1b-b580-dc535725d0a6` · `7dd3db0d-4a63-4188-9259-1b55a2523290` |
 | Purchase Orders | **P00003** (*TEST Purchase 24 - order 3*) · **P00004** (*… order 4*) | `f5534bed-95ec-42c7-8a12-c107beb13e81` · `c30b837d-e19d-4201-b841-b7c55a92c4ea` |
 | Product Variants · Products | *[TEST-PUR-RCPT] TEST Purchase receipt item* (cost 0, not for sale) | `217b0b25-0f47-4856-bac7-1b965260d2d5` · `e9a8ebce-3711-4f66-b9df-3be55c8e5033` |
