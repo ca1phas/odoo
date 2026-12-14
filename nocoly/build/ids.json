@@ -281,7 +281,12 @@
   "Contracts: name, expiry and status from the dates": "6b2039cea7d279fdd1c02a35",
   "Contracts: expiring and expired each night": "6b203a51a7d279fdd1c03310",
   "Contracts Sub - flag a contract expiring soon": "6b203a68a7d279fdd1c033e6",
-  "Contracts Sub - expire a contract": "6b203a68a7d279fdd1c033ea"
+  "Contracts Sub - expire a contract": "6b203a68a7d279fdd1c033ea",
+  "Analytic Lines: a timesheet's employee from its user": "6b203c8a406cffbe8aa949fc",
+  "Analytic Lines: a timesheet's cost from the employee's hourly cost (unpublished)": "6b203c8c9f49f7a9670037ec",
+  "Equipment: who uses it, and its owner": "6b203c8f9f49f7a967003811",
+  "Vehicles: the driver and the driver's employee follow each other": "6b203c91406cffbe8aa94a41",
+  "Time Off: approved time off is recorded as time spent": "6b203c94406cffbe8aa94a66"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -1348,7 +1353,21 @@
   "Services: Odometer Value": "6b203992a62994a5e39a533e",
   "Services: Odometer": "6b203992a62994a5e39a533f",
   "Services: Company": "6b203992a62994a5e39a5341",
-  "Services: Notes": "6b203992a62994a5e39a5343"
+  "Services: Notes": "6b203992a62994a5e39a5343",
+  "Analytic Lines: Employee (hr_employee_id)": "6b203c467b41a95eb722cc48",
+  "Analytic Lines: Hourly Cost": "6b203c467b41a95eb722cc4a",
+  "Analytic Lines: Time Off": "6b203c467b41a95eb722cc4b",
+  "Equipment: Used By": "6b203c4a050e3b2a11d0e2ed",
+  "Equipment: Assigned Employee": "6b203c4a050e3b2a11d0e2ee",
+  "Equipment: Assigned Department": "6b203c4a050e3b2a11d0e2f0",
+  "Vehicles: Driver (Employee)": "6b203c69050e3b2a11d0e301",
+  "Vehicles: Future Driver (Employee)": "6b203c69050e3b2a11d0e303",
+  "Employees: Equipment": "6b203c4a050e3b2a11d0e2ef",
+  "Employees: Vehicles": "6b203c69050e3b2a11d0e302",
+  "Employees: Equipment Count": "6b203c726833155b66a64d3d",
+  "Employees: Cars": "6b203c726833155b66a64d3e",
+  "Time Off Types: Timesheet Project": "6b203c75e65be97d24839446",
+  "Time Off Types: Timesheet Task": "6b203c75e65be97d24839448"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -2368,7 +2387,10 @@
   "Contracts: TEST Fleet 35 - insurance ending soon": "9ad20d1a-80cf-4ed1-a7cf-a8c93367f650",
   "Contracts: TEST Fleet 35 - old lease": "fa04b91a-66c9-4d8e-aa38-8aceeeac8aa9",
   "Contracts: TEST Fleet 35 - next lease": "18b83704-f42e-426c-b17a-3339e503002e",
-  "Contracts: TEST Fleet 35 - lapses tonight": "d72b1552-d5ff-4094-9f03-f7e2b12301d7"
+  "Contracts: TEST Fleet 35 - lapses tonight": "d72b1552-d5ff-4094-9f03-f7e2b12301d7",
+  "Analytic Lines: TEST HR Bridges 36 - planning": "f1da73ad-2526-4462-bd44-a0756f4c5cc9",
+  "Time Off: TEST HR Bridges 36 - three days off": "ea495bd5-6302-4620-bb40-4dc635207775",
+  "Analytic Lines: Time Off: TEST HR Bridges 36 - three days off": "2534872e-1350-496a-b90b-671f8c1cbd2b"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",

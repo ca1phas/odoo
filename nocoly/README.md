@@ -36,8 +36,8 @@ accounting and MyInvois e-invoicing, Inventory and Point of Sale are built and c
 that day and holds only test orders; CRM was finished that evening, though no listing shows its leads. Overnight, 14–15 Dec,
 **Phases 5–6 were built and tested through the API**: Analytic Accounting (built first, for timesheets), Manufacturing,
 Repair, Maintenance, Project and Timesheet — 18 worksheets and 33 workflows, holding only TEST records; the app then held
-**111 worksheets and 490 workflows** ([`CLOSE-OUT-PHASES-5-6-2026-12.md`](CLOSE-OUT-PHASES-5-6-2026-12.md)). Most of it was built in the browser after Sep 2026 by other administrators, and this directory's hand-offs and
-build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); every hand-off, 01–31,
+**111 worksheets and 490 workflows** ([`CLOSE-OUT-PHASES-5-6-2026-12.md`](CLOSE-OUT-PHASES-5-6-2026-12.md)). Early on 15 Dec **Phase 7, Human Resources, was built and tested through the API**: Employees, Time Off, Recruitment and Fleet, then bridges into Timesheet, Maintenance and Fleet — 33 worksheets and 54 workflows (one left unpublished for the owner), TEST records only; the app then held **144 worksheets and 544 workflows** ([`CLOSE-OUT-PHASE-7-2026-12.md`](CLOSE-OUT-PHASE-7-2026-12.md)). Most of it was built in the browser after Sep 2026 by other administrators, and this directory's hand-offs and
+build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); every hand-off, 01–36,
 is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.md).
 
 | Menu section | Worksheets | Workflows | Records | State, 14–15 Dec 2026 |
@@ -54,6 +54,10 @@ is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.m
 | Repair | 3 | 13 | 7 | Built and tested 15 Dec (`28-repair.md`) — repair orders whose added parts leave stock through an Inventory transfer. TEST records only |
 | Maintenance | 4 | 2 | 5 | Built and tested 15 Dec (`29-maintenance.md`) — equipment, teams, requests on a board by stage. TEST records only |
 | Project | 4 | 2 | 7 | Built and tested 15 Dec (`30-project.md`, `31-timesheet.md`) — projects with their own analytic account, tasks on a board by stage, time spent from timesheets. TEST records only |
+| Employees | 9 | 11 | 19 | Built and tested 15 Dec (`32-employees.md`) — employees with versions (contract details), departments, job positions, archive with a departure reason; a public view. TEST records only |
+| Time Off | 6 | 21 | 48 | Built and tested 15 Dec (`33-time-off.md`) — requests counted Monday–Friday, refused over the allocation or on a mandatory day, approved per type; allocations with remaining days; nightly accrual. TEST records only |
+| Recruitment | 7 | 6 | 10 | Built and tested 15 Dec (`34-recruitment.md`) — applicants on a board by stage, hire, refuse, create the employee; sources on CRM's. TEST records only |
+| Fleet | 11 | 11 | 16 | Built and tested 15 Dec (`35-fleet.md`, `36-hr-bridges.md`) — vehicles, models, odometer, contracts with nightly expiry, services, driver history; drivers as employees. TEST records only |
 
 Workflows as of 19:30 app time, 14 Dec 2026, CRM as of 22:18, Phases 5–6 as of 00:57 on 15 Dec; records from the morning read, Purchase and CRM from the evening, Phases 5–6 counted from their TEST records. The other 40
 workflows are sub-processes and schedules with no worksheet of their own; the Dashboards group holds

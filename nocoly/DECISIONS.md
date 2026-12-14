@@ -477,3 +477,26 @@ Manufacturing, Repair, Maintenance, Project and Timesheet, one at a time (`works
 | 15 Dec 2026 | **Timesheets live on Analytic Lines, in the Analytic Accounting section** — no Timesheets section | a worksheet sits in one section; the owner chooses where it shows | builder |
 | 15 Dec 2026 | **A faulty workflow of this run was switched off and renamed *ZZ obsolete*, not deleted** | deleting was not approved (CLAUDE.md: a mistake is disabled or renamed and reported) | builder |
 | 15 Dec 2026 | **The plan pages keep their own phase numbers**: there Manufacturing, Repair and Maintenance sit in Phase 4 *Inventory & Manufacturing* (renumbered on 14 Dec so Point of Sale follows Inventory), while `plan/phases.json` and the brief call it Phase 5; the hand-offs say *Phases 5–6* as the brief did | changing either numbering was outside this run | builder |
+
+
+## Phase 7 — Human Resources (15 Dec 2026)
+
+Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval of 14 Dec 2026, one module at a time
+(`worksheets/32-…` to `36-…`).
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 15 Dec 2026 | **Each module its own menu section at the foot of the menu** (Employees, Time Off, Recruitment, Fleet) | the brief; placement is the owner's | builder |
+| 15 Dec 2026 | **Only contract details are versioned** (Employee Versions); job, department, work location and departure fields stay on the employee | 19.0 versions all of them through `_inherits`; one worksheet cannot inherit another in HAP, and the brief named the contract details | builder |
+| 15 Dec 2026 | **Dates are compared as day numbers** (days since 2000-01-01, from HAP's date difference) in every workflow condition | this server stops a run on any Date-field comparison (`NumberFormatException`) and passes dates to code steps as empty text — found while building 32 and 33 | builder |
+| 15 Dec 2026 | **No manager default from the department** | 19.0 has none; only a department's new manager moves its employees (`hr_department.py:129-147`) | builder |
+| 15 Dec 2026 | **A refused time off request is saved Refused with Odoo's message**, not blocked | a workflow cannot refuse a save; a business rule cannot count another worksheet | builder |
+| 15 Dec 2026 | **A request is taken from one allocation, linked to it; remaining days are roll-ups of the linked requests** | the simplest form that refuses over-allocation and shows taken / remaining / available | builder |
+| 15 Dec 2026 | **Accrual Milestones is a real subtable of Accrual Plans** (`hap worksheet mount-subtable`) | the brief | builder |
+| 15 Dec 2026 | **Recruitment Sources point at CRM's Sources one-way**; no second sources list | the brief | builder |
+| 15 Dec 2026 | **A vehicle's model details are lookups** (read-only) | copying nine fields by workflow on every model change for little gain | builder |
+| 15 Dec 2026 | **Analytic Lines' new relation is labelled *Employee* with alias `hr_employee_id`**, beside the member *Employee* (`employee_id`) | the brief: add, never rename; the alias was taken | builder |
+| 15 Dec 2026 | **The timesheet cost workflow is built but not published** | it writes Amount, which an existing workflow also writes; the brief says such a workflow waits for the owner | builder |
+| 15 Dec 2026 | **Approved time off is recorded on the type's Timesheet Project and Task** (Odoo before 19.0), one line per request | 19.0 keeps them on the company: setting them would write to the real company record, which was not approved | builder |
+| 15 Dec 2026 | **No Odoo configuration seeded** (departure reasons, employment types, work locations, stages, refuse reasons, degrees, vehicle states, service types, manufacturers) | seeding non-TEST data was not approved; listed in the close-out | builder |
+| 15 Dec 2026 | **A misbuilt first Archive workflow and an unusable date formula were renamed *ZZ obsolete*, not deleted** | deleting was not approved | builder |
