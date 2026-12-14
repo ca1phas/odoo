@@ -63,7 +63,7 @@ not as the schedule.
 | | |
 |---|---|
 | Ground-up plan (interactive) | `artifacts/ground-up-build.html` · https://claude.ai/artifact/4nVCuuiwYdskSqNe4JwK8E — carries the live status of 14 Dec 2026 |
-| 中文 | `artifacts/ground-up-build.zh.html` · https://claude.ai/artifact/LqHorcQ9MVhgEnuQ8Fyqur — its status notes stop at 16 Sep 2026 |
+| 中文 | `artifacts/ground-up-build.zh.html` · https://claude.ai/artifact/LqHorcQ9MVhgEnuQ8Fyqur — carries the live status of 14 Dec 2026 |
 | Brownfield alternative | `artifacts/expansion-map.html` · https://claude.ai/artifact/M5eX6JHpiWgznmXsMKxTrG — 14 Sep 2026 |
 
 The three pages were republished from these files on 14 Dec 2026; the earlier links were private to another account

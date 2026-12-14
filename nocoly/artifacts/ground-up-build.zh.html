@@ -370,7 +370,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
   <h1>Nocoly 从零搭建</h1>
   <p class="lede">十一个阶段。第一个阶段搭的是所有 app 都要关联进去的 worksheet；其余十个就是 Odoo 自己的 app group，整组搬过来。每个阶段内部，worksheet 和它们的 Relation 按依赖顺序一张一张地加。</p>
   <div class="byline">
-    <span>11 个阶段</span><span>233 张 worksheet</span><span>约 38 周（每周 40 小时）</span><span>ca1phas/odoo @ 7bbce824</span>
+    <span>11 个阶段</span><span>233 张 worksheet</span><span>约 38 周（每周 40 小时）</span><span>ca1phas/odoo @ 7bbce824</span><span>计划 2026 年 9 月 14 日</span><span>状态 2026 年 12 月 14 日</span>
   </div>
 </header>
 
@@ -385,7 +385,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <div class="wctl">
       <div class="wslider">
         <label for="ph">阶段</label>
-        <input id="ph" type="range" min="1" max="11" value="1" step="1" aria-label="搭建阶段">
+        <input id="ph" type="range" min="1" max="11" value="4" step="1" aria-label="搭建阶段">
         <span class="wphl" id="phl">1 — Core Foundation</span>
       </div>
       <div class="wchips" id="chips"></div>
@@ -399,22 +399,13 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <p><b>Point of Sale 是唯一无法按编号顺序执行的阶段。</b><code>point_of_sale</code> 硬依赖 <code>stock_account</code>，所以它需要 Inventory 先立起来。要么把 Phase 5 挪到 Phase 4 之前，要么接受 Phase 4 会把 Inventory 的一部分一起拖进来。方案中其余所有阶段都可以按图示顺序搭建。</p>
   </div>
   <div class="note">
-    <p><b>实际进度 —— 2026 年 9 月 16 日。</b>本页是计划，应用是真的。第 1 阶段的七张核心工作表已在 Nocoly 应用
-    <b>ERP Master</b> 中建成，数据取自线上 Odoo 19.4 租户，已通过界面测试并交付评审：Contacts 13/13 ·
-    Units &amp; Packagings 18/19 · Products 15/17 · Product Variants 16/16 · Journals 20/21 · Invoices 25/25 ·
-    Invoice Lines 18/20。角色也已设好 —— 四个会计角色一一对应 Odoo 自身的权限组，暂未分配成员。因此滑块从
-    <b>1</b> 开始。</p>
-    <p>现正按此顺序为第 1 阶段补上六张功能包工作表：<b>Product Categories</b> · <b>Chart of Accounts</b> ·
-    <b>Payment Terms</b> · <b>Countries</b> · <b>States</b> · <b>Taxes</b> —— 即核心七表最依赖的几张。它们已在上方开启。
-    <b>六个功能包已全部建成。</b><b>Product Categories</b> —— 导入租户自身的七个分类，界面测试 17/18 —— 为 Products 补上了此前一直缺失的
-    Category 字段。<b>Chart of Accounts</b> —— 导入租户的 87 个会计科目，界面测试 27/28 —— 同时把应用里所有指向科目的字段带了进来：
-    Contacts、Products、Product Categories、Journals 与 Invoice Lines，并按角色隐藏，与 Odoo 一致。<b>Payment Terms</b> ——
-    导入租户的十个付款条件及其分期行，界面测试 21/22 —— 是第一个<b>替换占位字段</b>的功能包：发票上的 Payment Terms 文本字段先把值
-    迁入真正的关联字段，读回核对后删除；发票现在会从客户带出付款条件，并据此算出到期日。<b>Countries</b> —— 导入 Odoo 的 251 个
-    国家/地区，界面测试 23 项通过 21 项 —— 以同样方式替换了第二个占位字段：联系人的 Country 文本字段变成指向真实国家的关联，
-    并带上国际区号、税号标签，以及决定地址是否必须填写州属与邮编的两个开关。<b>States</b> —— 导入 Odoo 在 74 个国家/地区的
-    2,102 个州属，界面测试 17 项通过 15 项 —— 以同样方式替换了联系人的 State 文本字段，为每个国家/地区补上其州属清单，并带来
-    Odoo 的两条联动规则：选定州属会带出所属国家，更换国家则会清除不属于该国的州属。<b>Taxes</b> —— 导入 Odoo 的 35 个马来西亚 SST 税种，界面测试 23 项通过 19 项 —— 是六个功能包中的最后一个，也是让金额真正算出来的一个：产品带上销售与采购税，发票行带上所选税种，而发票上的 <b>Tax 不再是从租户抄来的数字</b>——它现在等于各行含税金额减去未税金额，与租户自身的 10,460.32、1,143.20 与 14,400.00 分毫不差。本页其余内容仍属计划。</p>
+    <p><b>实际进度 —— 2026 年 12 月 14 日。</b>以下读自线上应用（现名 <b>EMS</b>）：91 张 worksheet、418 个 workflow，其中大部分是 9 月之后在浏览器里手工搭建的。对照本方案，搭建<b>正处于 Phase 5，约完成一半</b>。滑块从 <b>4</b> 开始，已建成的十四个 bundle 都已打开。</p>
+    <p><b>Phase 1 —— 已建成，尚未收尾。</b>七张核心 worksheet 全部建成，十七个 bundle 中建成了十四个；未建的是<em>Product Variants</em>（属性）、<em>Analytic Accounting</em> 和 <em>Multi-currency</em>。仍待完成：评审签收、为四个会计角色分配成员（目前四个角色都没有成员）、清理 <code>TEST</code> 记录，以及 Payment Terms 中已建好但被停用的两条规则。</p>
+    <p><b>Phase 2 CRM —— 只有结构。</b>Stages、Lost Reasons、Recurring Plans 和 Leads 都已存在，但 Leads 没有任何记录，CRM 自 9 月 29 日以来没有改动。</p>
+    <p><b>Phase 3 Sales —— 已建成并在使用。</b>47 张订单，有 Pricelist 和 Fiscal Position；报价模板直接放在 Orders 上，没有另建 Quotation Templates、Template Lines 和 Headers / Footers 三张表；开票状态和发货状态由订单行算出。</p>
+    <p><b>Phase 4 Point of Sale —— 已建成。</b>十六张 worksheet 加一个收银终端；目前有四个营业班次（session）、十五张订单。上面所说的顺序例外是按建议解决的：Inventory 和它同时搭建，所以滑块在 4 时 Point of Sale 砖块显示的橙色是方案的提醒，不是应用的实际状态。</p>
+    <p><b>Phase 5 —— 完成一半。</b>Inventory 已建成并在运行：26 张 worksheet，有调拨、库存移动、库存余额和每日自动任务。<b>Purchase、Manufacturing、Maintenance 和 Repair 都还没有开始</b>，所以滑块在 5 及以上时这些砖块仍属计划。</p>
+    <p><b>Phase 8 Finance —— 部分提前建成。</b>Journal Items、Reconciliations、Accounting Reports 和 MyInvois 电子发票已经建成；Expenses 和银行对账单还没有。Phase 6、7、9、10、11 都还没有开始。</p>
   </div>
 </section>
 
@@ -478,27 +469,27 @@ figcaption b{color:var(--ink-2);font-weight:500}
   <div class="col">
     <p class="eyebrow">可推迟</p>
     <h2>十七个 optional bundle</h2>
-    <p>每个 bundle 对应一项功能，可以单独开关。凡是 Odoo 自己带了设置开关的，开关名都列了出来——那是这项功能确实可选的证据，而不是主观判断。等推进到最后一列所写的阶段时再建。</p>
+    <p>每个 bundle 对应一项功能，可以单独开关。凡是 Odoo 自己带了设置开关的，开关名都列了出来——那是这项功能确实可选的证据，而不是主观判断。等推进到最后一列所写的阶段时再建。</p><p><b>截至 2026 年 12 月 14 日，十七个中已有十四个建成</b>，下表标为“已建成”。还剩 <em>Product Variants</em>、<em>Analytic Accounting</em> 和 <em>Multi-currency</em>；其中 Product Variants 正是下面所说“现在做便宜、以后做很贵”的两个之一。</p>
   </div>
   <div class="tw"><table>
     <thead><tr><th>bundle</th><th>Odoo 开关</th><th class="n">表数</th><th>包含的 worksheet</th><th>何时需要</th></tr></thead><tbody>
-    <tr><td class="w"><b>Taxes</b></td><td class="m">—</td><td class="n">1</td><td class="r">Taxes</td><td class="r"><b>第一天</b>，任何真实法域都是 · <em>需要 Geography</em></td></tr>
-    <tr><td class="w"><b>Chart of Accounts</b></td><td class="m">—</td><td class="n">1</td><td class="r">Chart of Accounts</td><td class="r"><b>Phase 8</b> Finance · 真正的复式记账</td></tr>
-    <tr><td class="w"><b>Product Categories</b></td><td class="m">—</td><td class="n">1</td><td class="r">Product Categories</td><td class="r">产品报表 · 库存计价</td></tr>
-    <tr><td class="w"><b>Payment Terms</b></td><td class="m">—</td><td class="n">1</td><td class="r">Payment Terms</td><td class="r">任何非即时付款的到期日</td></tr>
-    <tr><td class="w"><b>Payments</b></td><td class="m">—</td><td class="n">2</td><td class="r">Payment Methods · Payments</td><td class="r">把收款做成 record 而不是一个字段</td></tr>
+    <tr><td class="w"><b>Taxes</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Taxes</td><td class="r"><b>第一天</b>，任何真实法域都是 · <em>需要 Geography</em></td></tr>
+    <tr><td class="w"><b>Chart of Accounts</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Chart of Accounts</td><td class="r"><b>Phase 8</b> Finance · 真正的复式记账</td></tr>
+    <tr><td class="w"><b>Product Categories</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Product Categories</td><td class="r">产品报表 · 库存计价</td></tr>
+    <tr><td class="w"><b>Payment Terms</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Payment Terms</td><td class="r">任何非即时付款的到期日</td></tr>
+    <tr><td class="w"><b>Payments</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">2</td><td class="r">Payment Methods · Payments</td><td class="r">把收款做成 record 而不是一个字段</td></tr>
     <tr><td class="w"><b>Product Variants</b></td><td class="m">product.group_product_variant</td><td class="n">4</td><td class="r">Attributes · Attribute Values · Product Attribute Lines · Template Attribute Values</td><td class="r">第一个带选项的 product</td></tr>
-    <tr><td class="w"><b>Pricelists</b></td><td class="m">product.group_product_pricelist</td><td class="n">2</td><td class="r">Pricelists · Price Rules</td><td class="r"><b>Phase 3</b> Sales</td></tr>
-    <tr><td class="w"><b>Marketing attribution</b></td><td class="m">—</td><td class="n">3</td><td class="r">Campaigns · Sources · Mediums</td><td class="r"><b>Phase 2</b> CRM</td></tr>
-    <tr><td class="w"><b>Sales Teams</b></td><td class="m">—</td><td class="n">1</td><td class="r">Sales Teams</td><td class="r"><b>Phase 2</b> CRM</td></tr>
+    <tr><td class="w"><b>Pricelists</b> <span class="pill have">已建成</span></td><td class="m">product.group_product_pricelist</td><td class="n">2</td><td class="r">Pricelists · Price Rules</td><td class="r"><b>Phase 3</b> Sales</td></tr>
+    <tr><td class="w"><b>Marketing attribution</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">3</td><td class="r">Campaigns · Sources · Mediums</td><td class="r"><b>Phase 2</b> CRM</td></tr>
+    <tr><td class="w"><b>Sales Teams</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Sales Teams</td><td class="r"><b>Phase 2</b> CRM</td></tr>
     <tr><td class="w"><b>Analytic Accounting</b></td><td class="m">analytic.group_analytic_accounting</td><td class="n">2</td><td class="r">Analytic Accounts · Analytic Lines</td><td class="r"><b>Phase 6</b> Services —— Project 和 Timesheet 都往这里记</td></tr>
-    <tr><td class="w"><b>Activities</b></td><td class="m">—</td><td class="n">3</td><td class="r">Activity Types · Activity Plans · Plan Steps</td><td class="r">第一次安排跟进</td></tr>
-    <tr><td class="w"><b>Geography</b></td><td class="m">—</td><td class="n">2</td><td class="r">Countries · States</td><td class="r">在 Fiscal Positions 之前；在那之前 Contacts 先用 Text</td></tr>
-    <tr><td class="w"><b>Fiscal Positions</b></td><td class="m">—</td><td class="n">1</td><td class="r">Fiscal Positions</td><td class="r">第一个免税或跨境客户 · <em>需要 Geography 与 Taxes</em></td></tr>
-    <tr><td class="w"><b>Incoterms</b></td><td class="m">—</td><td class="n">1</td><td class="r">Incoterms</td><td class="r">第一次国际发货</td></tr>
+    <tr><td class="w"><b>Activities</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">3</td><td class="r">Activity Types · Activity Plans · Plan Steps</td><td class="r">第一次安排跟进</td></tr>
+    <tr><td class="w"><b>Geography</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">2</td><td class="r">Countries · States</td><td class="r">在 Fiscal Positions 之前；在那之前 Contacts 先用 Text</td></tr>
+    <tr><td class="w"><b>Fiscal Positions</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Fiscal Positions</td><td class="r">第一个免税或跨境客户 · <em>需要 Geography 与 Taxes</em></td></tr>
+    <tr><td class="w"><b>Incoterms</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Incoterms</td><td class="r">第一次国际发货</td></tr>
     <tr><td class="w"><b>Multi-currency</b></td><td class="m">base.group_multi_currency</td><td class="n">1</td><td class="r">Currencies</td><td class="r">第二种币种 · 单币种时币种就在 Currency control 自己身上</td></tr>
-    <tr><td class="w"><b>Product Combos</b></td><td class="m">—</td><td class="n">2</td><td class="r">Combo Choices · Combo Items</td><td class="r"><b>Phase 4</b> Point of Sale</td></tr>
-    <tr><td class="w"><b>Contact Tags</b></td><td class="m">—</td><td class="n">1</td><td class="r">Contact Tags</td><td class="r">第一次做分群邮件或报表</td></tr>
+    <tr><td class="w"><b>Product Combos</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">2</td><td class="r">Combo Choices · Combo Items</td><td class="r"><b>Phase 4</b> Point of Sale</td></tr>
+    <tr><td class="w"><b>Contact Tags</b> <span class="pill have">已建成</span></td><td class="m">—</td><td class="n">1</td><td class="r">Contact Tags</td><td class="r">第一次做分群邮件或报表</td></tr>
   </tbody></table></div>
   <div class="note">
     <p><b>有两个 bundle 现在做便宜，以后做很贵。</b><em>Product Variants</em>——Order Lines、stock move、Invoice Lines 从一开始就指向 Product Variants，所以以后再打开 attributes 只是加表；但为了"简单一点"把这些 line 指向 Products 而不是 Variants，是整个方案里唯一一个要付出重建代价的决定。<em>Geography</em>——Odoo 的 Fiscal Positions 是按 Country 选的，所以只要你预计会有任何免税情形，就把 Countries 放在 Contacts 之前建，而不是之后。</p>
@@ -788,7 +779,7 @@ const PHASES=[
   const wall=$('wall'), chips=$('chips'), detail=$('detail'), stats=$('stats'), ph=$('ph'), phl=$('phl');
   if(!wall) return;
   const PHNAME={1:'Core Foundation'}; PHASES.forEach(p=>PHNAME[p[0]]=p[1]);
-  const on=new Set(['bcat','bcoa','bterm','bgeo','btax']);
+  const on=new Set(['bcat','bcoa','bterm','bgeo','btax','butm','bteam','bpay','bpl','bplan','bfp','binc','bcombo','btag']);
   const META={}; // id -> {name, sub, deps, kind, count, course}
   CORE.forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'core',count:1,course:1});
   BUNDLES.forEach(b=>b[4].forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'bundle',count:1,course:1,bundle:b[0]}));
