@@ -1117,7 +1117,8 @@ in for U while nothing was picked. On Purchase Order Lines, whose lines open as 
 browser. **Here it did not:** the owner's look at quotation S00154 showed the tax only after the save — a line edited
 inside the order's table does not fill the lookup until then. **Put back the same evening** by one version-pinned
 save: Subtotal, Tax Amount and Total read their old rate again, and the lookup is renamed *ZZ obsolete – Tax rate
-(first tax)* (hidden; deleting it is the owner's call). 67 controls compared, only those four changed. All 136 lines
+(first tax)*, hidden, and **deleted later that evening on the owner's word** (decision 32: one version-pinned save
+dropped only it; the other 66 controls and every line's and order's amounts read back unchanged). 67 controls compared, only those four changed. All 136 lines
 read back as before the change, and all 49 orders' totals equal the sum of their lines. The owner's test line on
 S00154 (myMouse, 379.00 + 37.90 = 416.90, `67de3cd8-34fa-4c50-b52a-80da385f932f`) is a TEST record. The build scripts match the app again.
 

@@ -39,6 +39,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 27 | Unit and Taxes from the product | **Done** — a hidden Product Template link and two form defaults, as Sales' lines do; new workflow K fills them for lines made through the API (24 tests 51–52). The browser look is test 53 |
 | 28 | The tax picker | **Done** — seen in the browser (24 test 48) |
 | 29 | Delete the empty leftover workflow | **Done** — `6b1ff9c9a7d279fdd1bd054a` deleted after a re-read (no steps, disabled, nothing refers to it); J and its per-line flow intact, test 49 re-run and passing |
+| 32 | Delete the hidden Sales helper *ZZ obsolete – Tax rate (first tax)* | **Done** — you said "delete the obsolete Sales field". Nothing referred to it (Order Lines' and Orders' controls, rules and views); one version-pinned save dropped only it, the other 66 controls read back unchanged, and all 137 Sales lines, 49 orders and 16 Purchase records read the same amounts before and after |
 
 ## Done
 
@@ -196,14 +197,14 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 30. **One browser look (24 test 53):** done by the owner — Unit *Units* and Taxes *10% G* filled from the product; a
     line can carry more than one tax, as in Odoo.
 
-### The tax on a new line (14 Dec 2026, late) — your choice: try it on Purchase and Sales
+### The tax on a new line (14 Dec 2026, late) — your choice: try it on Purchase and Sales; 32 answered: deleted
 
 31. **Purchase: done and seen working** (Tax 29.00 / Total 319.00 before saving). **Sales: put back** — a line inside
-    the order's table filled the tax only after the save, so the change did nothing there; its helper is renamed *ZZ
-    obsolete* and hidden. **Invoice Lines: nothing to do** (you confirmed, 14 Dec) — its taxes have no default, so they are always picked and
+    the order's table filled the tax only after the save, so the change did nothing there; its helper was renamed *ZZ
+    obsolete*, then deleted (32). **Invoice Lines: nothing to do** (you confirmed, 14 Dec) — its taxes have no default, so they are always picked and
     already show live; and its lines sit in the invoice's table, where this fallback does not act.
 32. **Delete the hidden helper on Sales' Order Lines** *ZZ obsolete – Tax rate (first tax)* `6b200122050e3b2a11d0d0f5`? Options: (a) delete;
-    (b) keep, hidden. **Recommend (a)** — nothing reads it.
+    (b) keep, hidden. **Recommend (a)** — nothing reads it. **Done:** deleted on your word (see the table at the top).
 
 ## TEST records to delete
 
