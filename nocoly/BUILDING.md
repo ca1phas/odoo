@@ -1,5 +1,9 @@
 # Building a worksheet
 
+> **Read `LIVE-STATE.md` first.** The app is now named **EMS** (first ERP Master, then CRM odoo) and holds 91 worksheets,
+> most built by hand after September 2026. The build scripts' name guard (`build/hap.py` `APP_NAMES`) refuses it under
+> that name, and what this file describes may have been changed by hand since.
+
 How ERP Master is built, for whoever builds or changes a worksheet — a person or an implementation agent. Why
 things are this way is in `DECISIONS.md`; how a worksheet is reviewed is in `REVIEWING.md`.
 

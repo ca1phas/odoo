@@ -20,7 +20,8 @@ below, then read **only** the specific functions the index points at.
 
 ## Never
 
-- **Never write to the Sales app `3e596740-d096-42cd-b948-0b62a0220927`.** It is a separate brownfield app.
+- **Never write to the Sales app `3e596740-d096-42cd-b948-0b62a0220927`.** It is a separate brownfield app — and it has
+  been deleted: on 14 Dec 2026 Nocoly answered "Application deleted". The rule stays in case it is ever restored.
   Reading it to identify a control is fine; writing to it is not.
 - **Never run `nocoly/build/products.py layout`.** Its places and permissions predate another administrator's
   hand changes and running it reverts them. `products.py perms` is the narrow step that is safe.
@@ -62,6 +63,7 @@ hand-edits these worksheets in the browser while builds run — three times in o
 | Need | Where |
 |---|---|
 | **What exists in the app** — worksheets, records, workflows, roles, pages | `nocoly/LIVE-STATE.md` (14 Dec 2026) |
+| **Orders, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Orders in detail* |
 | Helpers: `control` `save_controls` `controls_with_version` `add_fields` `append_controls` | `nocoly/build/common.py:85-205` |
 | Rules: `cond` `any_of` `item` `upsert_rules` | `common.py:233-275` |
 | Views: `sort_spec` `switch_filter` `upsert_views` `view_info` | `common.py:275-360` |
