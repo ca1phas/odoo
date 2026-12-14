@@ -409,3 +409,39 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 | 14 Dec 2026 | **New Quotation's first version was fixed in place, not deleted**: one step re-saved with hap-cli `save-action`, only its Opportunity entry changed, compared before and after, republished | The MCP stored the link as the trigger step's id; deleting was not approved, and the step is this run's own | builder |
 | 14 Dec 2026 | **The two appended controls carry no description** | The MCP's `addFields` takes none and writing one is a control save of Orders or Leads, not approved | builder |
 | 14 Dec 2026 | **Leads' empty listings are reported, not worked around**; the views were tested by counting through the pivot | The likely fix (the title field) changes existing controls; the owner decides (`CLOSE-OUT-CRM-2026-12.md`) | builder |
+
+## CRM close-out decisions (14 Dec 2026)
+
+The owner answered `CLOSE-OUT-CRM-2026-12.md` › *Decisions for me* with **"accept all recommendations"** — a blanket
+answer, recorded as given. Each line is the recommendation that was accepted; *Done* or *Owner* says who carries it.
+
+| # | Decision (the accepted recommendation) | Who | By |
+|---|---|---|---|
+| 1 | Make Opportunity Leads' title field again; if Leads still lists nothing, raise it with Nocoly support | Done; the support note is the owner's to send | owner |
+| 2 | Keep the invented Status as it is; a computed Won / Lost replaces it in a later tidy-up | — | owner |
+| 3 | Keep Recurring Plans hidden until a client sells subscriptions | — | owner |
+| 4 | Campaigns' Stage and Tags are *Not built now* until the Marketing apps; Campaigns, Mediums and Sources stay in CRM › Configuration | — | owner |
+| 5 | Members for the two CRM roles, and the new views granted to them | Owner (browser) | owner |
+| 6 | About ten demo opportunities, after 1; Teh Li Wei and Casimir asked about the existing test leads first | Waiting for 1 | owner |
+| 7 | The owner checks whether Leads shows anything; the reviewer takes the other browser checks | Owner / reviewer | owner |
+| 8 | The stage buttons and Restore show on more views | Done | owner |
+| 9 | The old *Quotation* button is disabled | Done | owner |
+| 10 | The two new controls placed and described in the browser | Owner | owner |
+| 11 | Leads' old one-way *Orders* renamed *ZZ obsolete – Orders (one-way)* | Done | owner |
+| 12 | The five Mediums ticked Active | Nothing to do — they were active; the finding came from a listing that misreads the box | owner |
+| 13 | Lost Reason shown on a lost lead | Done | owner |
+| 14 | One CRM tidy-up as a batch | Done | owner |
+
+How they were carried out:
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 14 Dec 2026 | **Every control change was one save pinned to the version it read** (title, rename, Lost Reason's permission, four *No duplicates* switches), proved by `common.control_signature` | `CLAUDE.md` › *Saving controls*; the owner edits these worksheets in the browser | builder |
+| 14 Dec 2026 | **The title change was made before any browser check**, then the listings were tested through the API | Odoo's title is the name, so the change is right whatever the browser shows; the web app's own `GetFilterRows` answered 0 before and after, which is what the browser would draw | builder |
+| 14 Dec 2026 | **Decision 6 waits** although 1 was carried out | 1's remedy did not make Leads listable, so seeded demo leads could not be seen | builder |
+| 14 Dec 2026 | **The old *Quotation* button shows in no view** rather than being deleted or renamed | "Disable" without deleting; the button keeps its settings and comes back by showing it in all views | builder |
+| 14 Dec 2026 | **Buttons' views were changed through hap-cli** (each button re-saved whole, compared key by key), not left for the browser | The recommendation was accepted; a re-save restored from the backup when the first one emptied the stage conditions | builder |
+| 14 Dec 2026 | **The Lost Reason rule reads Status**, as the recommendation said, and is stored with filter type 2 | The other rules on single selects that were proved in the browser store 2; hap-cli's `eq` stored 51 | builder |
+| 14 Dec 2026 | **Archive / Unarchive follow Payment Terms' pattern** — the same confirmation text, a one-step workflow, an *Archived* view, and the main view filtered to active records | The app's existing pattern (hand-off 10); Odoo's lists hide archived records by default | builder |
+| 14 Dec 2026 | **Sales Teams seeded from the tenant, Website and Point of Sale archived; *Test* left alone** | Odoo's seven (`reference/odoo-19.4/crm.team.md`); *Test* is Teh Li Wei's, decision 18 of the December close-out | builder |
+| 14 Dec 2026 | **Role permissions were not touched** | The recommendation put the view grant in the browser, and hap-cli's role command does not show a per-view change | builder |

@@ -34,6 +34,11 @@ button, a **Pipeline** board and two workflows. **Correction: Leads is not empty
 hap-cli, the MCP and the web app's own list call all answer 0 — but the worksheet holds **22** (18 from before, 4
 TEST), counted by the pivot and read one by one. The morning's "0 records" was the listing's answer.
 
+**At 22:35–22:50, the owner's CRM decisions** ("accept all recommendations") were carried out: Leads' title is
+Opportunity again (the listing still returns nothing), Lost Reason shows on a lost lead, the stage buttons and Restore
+show on more views, the old *Quotation* button is off, and a tidy-up of the configuration worksheets (stages, sources,
+sales teams, Archive / Unarchive) — `worksheets/25-crm.md` §8.
+
 ## The app
 
 | | |
@@ -41,7 +46,7 @@ TEST), counted by the pivot and read one by one. The morning's "0 records" was t
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **93 worksheets · 447 workflows (419 published, 28 closed) · 11 custom pages · 14 roles** — re-read at 22:18 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 3 and 3 from a Purchase session working at the same time (one of them closed). The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **93 worksheets · 457 workflows (430 published, 27 closed) · 11 custom pages · 14 roles** — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -59,7 +64,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 |---|---:|---:|---:|---:|
 | Dashboards | 1 | 0 | 0 | 1 |
 | Sales | 2 | 50 | 3 | 183 |
-| CRM | 8 | 11 | 0 | 46 (Leads 22, of them 4 TEST) |
+| CRM | 8 | 21 | 0 | 59 (Leads 22, of them 4 TEST) |
 | Inventory | 26 | 128 | 19 | 1,995 |
 | Contacts | 7 | 17 | 0 | 3,600 |
 | Products | 6 | 19 | 0 | 96 |
@@ -369,17 +374,18 @@ workflows added on 14 Dec. `*` marks a required field.
 
 **No listing returns a lead** — hap-cli, the MCP and the web app's own `GetFilterRows`, with or without a view —
 while each reads by id and the pivot counts 22: 18 from 21 Sep–17 Nov 2026 (15 *TEST MY - …*, *new test*, *test
-newly gen*, *Nocoly SDN BHD*; 3 Won, 1 Lost, 14 Open) and 4 TEST. **The worksheet's title field is the *Stage Name*
-lookup**, not Opportunity, so a lead is shown by its stage wherever it is linked. Cause of the listing not found.
+newly gen*, *Nocoly SDN BHD*; 3 Won, 1 Lost, 14 Open) and 4 TEST. The title field was the *Stage Name* lookup until
+the owner's decision 1 put it back on Opportunity; **the listing still returns nothing**, so that was not the cause.
+A note for Nocoly support is drafted in `CLOSE-OUT-CRM-2026-12.md`.
 
 | Group | Fields |
 |---|---|
 | Header | *Opportunity · *Stage (hidden, read-only, default New) · Expected Revenue · Probability (0–100 %) · Contact · Salesperson · Email · Phone · Expected Closing · Tags (→ CRM Tags) · Priority (stars) |
-| Won / lost (all hidden) | Lost Reason · **Status** — Open, Won, Lost (invented; Odoo computes `won_status`) · Closed On · Active |
-| Links | **Orders** (→ Orders, the reverse of Opportunity, added 14 Dec) · Orders (one-way, hidden, from Sep) · Activities · Activity Plan Launches · Parent · Similar Leads |
+| Won / lost | Lost Reason (shown only while Status is Lost) · hidden: **Status** — Open, Won, Lost (invented; Odoo computes `won_status`) · Closed On · Active |
+| Links | **Orders** (→ Orders, the reverse of Opportunity, added 14 Dec) · *ZZ obsolete – Orders (one-way)* (hidden, from Sep) · Activities · Activity Plan Launches · Parent · Similar Leads |
 | Extra Info tab | Campaign · Medium · Source · Sales Team · Referred By |
 | Notes tab | Notes |
-| Hidden helpers | Stage Name (the title) · Stage Days to Rot · Month |
+| Hidden helpers | Stage Name · Stage Days to Rot · Month |
 
 | Views — 5 | Type | Shows |
 |---|---|---|
@@ -389,10 +395,12 @@ lookup**, not Opportunity, so a lead is shown by its stage wherever it is linked
 | Lost | table grouped by Lost Reason | Status Lost |
 | **Pipeline** (added 14 Dec) | kanban by Stage, columns in Sequence order | every active lead — not yet visible to the two CRM roles |
 
-**Buttons — 11.** Won · Lost (asks the Lost Reason) · Quotation (an order through the Contact, not linked) ·
+**Buttons — 11.** Won · Lost (asks the Lost Reason) ·
 Schedule Activity · Apply Activity Plan · **New Quotation** (added 14 Dec: a quotation for the Contact, linked to the
-lead; off without a Contact or on a lost lead) — in every view; **Restore** only from *Lost*; **New · Qualified ·
-Proposition · Won** (stage buttons, Probability 10 / 40 / 70 / 100) only from *My Pipeline*.
+lead; off without a Contact or on a lost lead) — in every view; **Restore** from *Lost* and *All Opportunities*; **New ·
+Qualified · Proposition · Won** (stage buttons, Probability 10 / 40 / 70 / 100) from *My Pipeline*, *Pipeline* and *All
+Opportunities*; the old **Quotation** (an order through the Contact, not linked) in no view since 14 Dec.
+**Rules — 2.** *show child table* (Similar Leads when it has records) · *Lost Reason shows on a lost opportunity* (14 Dec).
 
 **Workflows — 11, all published.** The seven button workflows of Won, Lost, Restore and the four stages (each writes
 Stage or Status, Active, Closed On, Probability, Lost Reason) · *New Quotation* (14 Dec) · *A won stage wins the
@@ -403,14 +411,18 @@ opportunity; leaving it reopens it* (14 Dec, Odoo's `write`) · *A restored oppo
 
 | Worksheet | Records | Note |
 |---|---|---|
-| Stages | 4 | New 1 · Qualified 2 · Proposition 3 (folded) · Won 4 (Is Won; Odoo: 70) |
-| Lost Reasons | 3 | all active |
-| Sales Teams | 2 | *Test*, *Sales* |
-| Campaigns | 1 | *test campaign*, inactive; no Stage or Tags |
-| Mediums | 5 | **all five read Active unticked** |
-| Sources | 8 | Odoo has 14 |
+| Stages | 4 | New 1 · Qualified 2 · Proposition 3 · Won 70 (Is Won) — Odoo's, since 14 Dec |
+| Lost Reasons | 4 | all active; one is *TEST CRM 25 lost reason* |
+| Sales Teams | 8 | *Sales*, Enterprise, SMB, Channel Partners, Online, Website and Point of Sale (both archived) — Odoo's 7 — and Teh Li Wei's *Test* |
+| Campaigns | 1 | *test campaign*, active; no Stage or Tags (*Not built now*, decision 4) |
+| Mediums | 5 | Odoo's five, all active — a listing shows Active as 0, wrongly |
+| Sources | 14 | Odoo's 14, since 14 Dec |
 | CRM Tags | 1 | *testtest* |
 | Recurring Plans | 0 | under Activities, hidden; nothing points at it |
+
+Lost Reasons, Recurring Plans, Sales Teams, Campaigns and Mediums have **Archive** and **Unarchive** buttons and an
+**Archived** view since 14 Dec, and their main view shows active records only. *No duplicates* stays only where Odoo
+has it (CRM Tags, Mediums, Sources; Campaigns' on the name).
 
 **On Orders:** **Opportunity** `6b1ff60ce65be97d24838107` (→ Leads, single, two-way), appended at row 10000 —
 placement is the owner's; 82 → 83 controls, nothing else changed (id by id).
@@ -436,12 +448,12 @@ placement is the owner's; 82 → 83 controls, nothing else changed (id by id).
 | Worksheet | Records | Fields | Workflows | Closed |
 |---|---:|---:|---:|---:|
 | Leads | 22 (no listing shows them; 4 TEST) | 30 (+1 Orders) | 11 |  |
-| Sales Teams | 2 | 7 | 0 |  |
-| Campaigns | 1 | 4 | 0 |  |
-| Mediums | 5 | 2 | 0 |  |
-| Sources | 8 | 1 | 0 |  |
+| Sales Teams | 8 | 7 | 2 |  |
+| Campaigns | 1 | 4 | 2 |  |
+| Mediums | 5 | 2 | 2 |  |
+| Sources | 14 | 1 | 0 |  |
 | CRM Tags | 1 | 2 | 0 |  |
-| Lost Reasons | 3 | 2 | 0 |  |
+| Lost Reasons | 4 (1 TEST) | 2 | 2 |  |
 | Stages | 4 | 7 | 0 |  |
 
 ### Inventory
@@ -529,7 +541,7 @@ placement is the owner's; 82 → 83 controls, nothing else changed (id by id).
 | Activities | 25 | 26 | 6 |  |
 | Activity Types | 5 | 17 | 0 |  |
 | Activity Plans | 2 | 5 | 0 |  |
-| Recurring Plans | 0 | 4 | 0 |  |
+| Recurring Plans | 0 | 4 | 2 |  |
 | Activity Plan Steps | 4 | 10 | 1 |  |
 | Activity Plan Launches | 22 | 23 | 6 | 4 |
 

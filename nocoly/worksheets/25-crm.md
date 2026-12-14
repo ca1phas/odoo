@@ -5,7 +5,7 @@
 | Odoo models | `crm.lead` · `crm.stage` · `crm.lost.reason` (+ `sale.order.opportunity_id` from `sale_crm`) |
 | Odoo menus | CRM › Sales › **My Pipeline** (the kanban) · CRM › Configuration › Pipeline › Stages, Tags, Lost Reasons |
 | Reference | **[19.0]** the source under `addons/crm/`, `addons/sale_crm/` · **[tenant]** `nocoly/reference/odoo-19.4/crm.*.md`, extracted from casimir.odoo.com (saas~19.4) before it closed. Each fact below says which |
-| Status | **Phase 2 built and tested through the API on 14 Dec 2026** — on top of Teh Li Wei's September build, append-only; 14 tests pass, 1 failed and was fixed, 2 fail and are the owner's (§2.3: **no listing shows a lead**; the new board not granted to the CRM roles), 1 not run. **Not UI-verified**: no browser was used. See §6 |
+| Status | **Phase 2 built and tested through the API on 14 Dec 2026** — on top of Teh Li Wei's September build, append-only; then the owner's decisions carried out the same evening (§8). 24 tests: 19 pass, 1 failed and was fixed, 3 fail and are the owner's (§2.3: **no listing shows a lead**, even with the title fixed; the new views not granted to the CRM roles), 1 not run. **Not UI-verified**: no browser was used. See §6 |
 | Live | App **EMS** `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, menu section **CRM** `6aacb0cd5255d30a7632278a` |
 | Built by | Teh Li Wei by hand, 18–29 Sep 2026 (hand-off 14 reviewed it); this run added §3 through the Nocoly MCP and hap-cli 0.9.24 |
 | Date | 14 Dec 2026 |
@@ -24,8 +24,8 @@ hand-off 14 saw** — Teh Li Wei kept building until 29 Sep 2026:
 | Stages | `6aacb0f0805aef7032869597` | 4 | New 1 · Qualified 2 · Proposition 3 (folded) · Won 4 (Is Won) |
 | Lost Reasons | `6aacb149e43d174ab374e721` | 3 | Not enough stock · We don't have people/skills · Too expensive — all active |
 | Sales Teams | `6aad0f727d58b0f4493141c4` | 2 | *Test*, *Sales* |
-| Campaigns | `6aad0f8f7d58b0f4493141ce` | 1 | *test campaign* (inactive) |
-| Mediums | `6aad0f92e54d2a34fa4e5808` | 5 | Direct · Email · Phone · Social Media · Website — **all five read Active unticked** |
+| Campaigns | `6aad0f8f7d58b0f4493141ce` | 1 | *test campaign* (active — the listing reads it as inactive, §8) |
+| Mediums | `6aad0f92e54d2a34fa4e5808` | 5 | Direct · Email · Phone · Social Media · Website — all active (the listing reads them as unticked, §8) |
 | Sources | `6aad0f95bd43f55762c75833` | 8 | Google · Mass Mailing · Newsletter · Monster · Glassdoor · Craigslist · Survey · Referral |
 | CRM Tags | `6aad0f99e43d174ab374fb05` | 1 | *testtest* |
 | Recurring Plans | `6aacfa43e43d174ab374f862` | 0 | now under **Activities**, hidden from the menu |
@@ -114,8 +114,7 @@ Leads, Orders and all CRM configuration, add, no delete, no export. **Neither ha
 | 23 | Sales Teams and Campaigns open on a table (Odoo: kanban) | Stands |
 | 24 | No Archive / Unarchive buttons on the six worksheets with Active | Stands |
 
-**Found since 14:** all five Mediums read Active **unticked** (the control's default is ticked — added after the
-records, or archived); Won's Sequence is 4 where Odoo's is 70 (same order); Leads' hidden one-way *Orders*; the
+**Found since 14:** Won's Sequence is 4 where Odoo's is 70 (same order); Leads' hidden one-way *Orders*; the
 *Quotation* button does not link its order to the lead; nothing runs on a stage change made outside the buttons;
 *Restore* keeps the Lost Reason and shows only from the *Lost* view.
 
@@ -201,12 +200,12 @@ them), reads each one by id, and filters them correctly in a pivot by view. So "
 (21–25 Sep 2026), *new test* (23 Sep), *test newly gen* (28 Sep) and **Nocoly SDN BHD** (17 Nov 2026) — 3 Won,
 1 Lost, 14 Open.
 
-**Cause not found.** One candidate: the worksheet's **title field is the *Stage Name* lookup**
-`6ab34d17e54d2a34faaaa6bd`, not *Opportunity* — so a lead is shown by its stage everywhere (the workflow runs are
+**Cause not found.** The worksheet's **title field was the *Stage Name* lookup**
+`6ab34d17e54d2a34faaaa6bd`, not *Opportunity* — so a lead was shown by its stage everywhere (the workflow runs are
 titled "Won", "Proposition"; an order's Opportunity reads "Proposition"). *Lead Rotting Alert*'s runs of 23 Sep
 were still titled by the opportunity's name, so the title moved after that. Whether the browser shows the boards and
-tables empty is the first browser check (§6); moving the title back is a change to existing controls and is the
-owner's (`CLOSE-OUT-CRM-2026-12.md`).
+tables empty is the first browser check (§6). **The title is back on Opportunity since the owner's decision 1, and the
+listings still return nothing** — so the title was not the cause (§8).
 
 ## 3 · What this run built — 14 Dec 2026
 
@@ -296,12 +295,11 @@ Role permissions were not approved, so it is the owner's.
 | What | Why |
 |---|---|
 | `type` and the lead half (*Convert to Opportunity*, lead views) | `crm.group_use_lead` was off on the tenant (§1.1) |
-| Moving the stage from the *Pipeline* board's record | the four stage buttons show only on a record opened from *My Pipeline*, and *Restore* only from *Lost* (`detailviews`); changing an existing button's views was not approved |
 | A customer made from the opportunity when there is none (Odoo's *New Quotation* wizard) | Leads has no company or address fields to make one from (14 #15); the button is off until Contact is set |
 | UTM (Campaign, Medium, Source) on the quotation | Orders has none of them |
 | *Quotations* / *Orders* counts and *Sum of Orders* on the lead | the lead's *Orders* table lists them; a filtered roll-up needs a control save of Leads |
 | Expected Revenue raised by a confirmed order (`_update_revenues_from_so`) | not asked for; testing it means confirming a TEST order, which makes Inventory deliveries |
-| Lost Reason shown on a lost opportunity | the control is hidden by its permission; a rule cannot be shown to override that without a browser check |
+| Archived Sales Teams, Mediums and Campaigns left out of Leads' pickers | the pickers on Leads have no filter; adding one is a control save of Leads, and a picker filter can be proved only in the browser |
 | The column sums of Expected Revenue | not a HAP board feature |
 
 1. **Status is typed, not computed** — kept in step by the buttons and §3.4 (§2.1).
@@ -310,7 +308,7 @@ Role permissions were not approved, so it is the owner's.
 3. **New Quotation saves the quotation at once** and lists it under the lead's *Orders*; Odoo opens an unsaved form.
    So it asks for confirmation first.
 4. **Lost asks for the Lost Reason as required**; Odoo's wizard lets it be empty and adds a closing note.
-5. **A lead is shown by its stage** wherever it is picked or linked (§2.3).
+5. ~~A lead is shown by its stage~~ — fixed by decision 1 (§8): the title is Opportunity again.
 
 ## 5 · Tests — 14 Dec 2026, through the API
 
@@ -380,3 +378,71 @@ Not done in this run — no browser was used.
 - **The MCP's `create_view` takes no column order for a board**; `view update … --edit-ad-keys navsorts` sets it.
 - **Another session worked in the app at the same time** (Purchase workflows changed 22:14–22:17 by the owner's
   account) — the controls of Orders and Leads were compared again at the end and had not moved.
+
+## 8 · The owner's decisions — 14 Dec 2026, late: "accept all recommendations"
+
+Recorded as given (`DECISIONS.md` › *CRM close-out decisions*). Carried out the same evening through hap-cli; each
+control change was one save pinned to the version it read and proved by `common.control_signature`.
+
+| # | Decision | What was done | Proof |
+|---|---|---|---|
+| 1 | Make *Opportunity* the title field again; if Leads still lists nothing, raise it with Nocoly support | **Done**: Opportunity `attribute` 1, Stage Name 0 (pinned save, 32 controls compared, only these two moved). **The listings still return 0** — hap-cli, the MCP and `GetFilterRows`, with and without a view; Leads' feature switches match Lost Reasons', which lists fine. So the title was not the cause. **The support note is drafted for the owner to send** (`CLOSE-OUT-CRM-2026-12.md`) | test 19 |
+| 8 | Stage buttons and Restore on the other views | **Done**: New, Qualified, Proposition and Won (stage) now show on a lead opened from *My Pipeline*, *Pipeline* and *All Opportunities*; Restore from *Lost* and *All Opportunities*. Each button re-saved whole with only `isAllView` and its views changed | test 21 |
+| 9 | Disable the old *Quotation* button | **Done**: it shows in no view (`isAllView` 0, no views); the button and its settings are kept. To bring it back, show it in all views | test 21 |
+| 11 | Rename Leads' old one-way *Orders* | **Done**: *ZZ obsolete – Orders (one-way)* `6ab0cb5de43d174ab375368d` (pinned save; *Parent* and *Similar Leads*, relations to Leads itself, differ only in their copy of that name) | — |
+| 12 | Tick Active on the five Mediums | **No change was needed** — the record log shows Active was already ticked on all five (my writes stored 1 over 1). **The finding was wrong**: the listing returns this checkbox as 0, `record get` and the filters read 1. *test campaign* likewise | test 23 |
+| 13 | Show the Lost Reason on a lost lead | **Done**: Lost Reason's permission hidden → visible (pinned save); rule **Lost Reason shows on a lost opportunity** `6b1fffa66833155b66a6378e` (show · Status is Lost) | test 20 |
+| 14 | One CRM tidy-up as a batch | **Done**: see below | tests 22, 24 |
+| 2 · 3 · 4 | Status kept; Recurring Plans kept hidden; Campaigns' Stage and Tags *Not built now* until the Marketing apps (Phase 9), the three UTM worksheets left in CRM › Configuration | recorded | — |
+| 5 · 7 · 10 | Role members and the *Pipeline* view grant; the browser checks; placement and descriptions | **the owner's** (in the browser) | — |
+| 6 | Demo leads after 1 | **waiting** — 1 is not settled, so seeded leads could not be seen | — |
+
+**The tidy-up (decision 14):**
+
+- **Stages**: Proposition unfolded; Won's Sequence 4 → 70 — now Odoo's four exactly.
+- ***No duplicates* off** on Stages' Stage Name, Lost Reasons' Description, Recurring Plans' Plan Name and Sales Teams'
+  Sales Team (one pinned save each, 7 · 2 · 4 · 7 controls compared, only that switch moved). CRM Tags, Mediums and
+  Sources keep it, as Odoo does; Campaigns' stays on the name (14 #13, left as recorded in decision 4).
+- **Sources**: Livechat, Facebook, X, LinkedIn, Instagram, YouTube added — Odoo's 14.
+- **Sales Teams**: Enterprise, SMB, Channel Partners, Online added, and Website and Point of Sale added archived —
+  Odoo's 7, plus Teh Li Wei's *Test* (the owner's to ask about).
+- **Archive / Unarchive** on Lost Reasons, Recurring Plans, Sales Teams, Campaigns and Mediums, as Payment Terms has
+  them: *Archive* asks "Are you sure that you want to archive this record?" and is on while Active is ticked;
+  *Unarchive* while it is not; each runs a one-step workflow that writes Active. An **Archived** view beside each, and
+  **the main view now shows active records only** (its filter was empty; nothing else in it changed).
+
+| Worksheet | Archive · workflow | Unarchive · workflow | Archived view |
+|---|---|---|---|
+| Lost Reasons | `6b2001166833155b66a637ab` · `6b200116a7d279fdd1bd534e` | `6b20011b6833155b66a637b1` · `6b20011ba7d279fdd1bd5385` | `6b2001217b41a95eb722bc1b` |
+| Recurring Plans | `6b200130e65be97d2483838a` · `6b2001309f49f7a967fd099c` | `6b2001366833155b66a637f2` · `6b2001367550ca82e61e9635` | `6b20013c6833155b66a637f6` |
+| Sales Teams | `6b200143050e3b2a11d0d123` · `6b2001439f49f7a967fd0a3b` | `6b2001497b41a95eb722bc4d` · `6b2001499f49f7a967fd0a72` | `6b20014fe65be97d248383ac` |
+| Campaigns | `6b200157a62994a5e39a3f20` · `6b200157a7d279fdd1bd555c` | `6b20015ca62994a5e39a3f22` · `6b20015c37de72479dfef3f9` | `6b2001626833155b66a637fe` |
+| Mediums | `6b200169a62994a5e39a3f4e` · `6b2001697550ca82e61e9920` | `6b20016fe65be97d248383c4` · `6b20016fa7d279fdd1bd562b` | `6b200175050e3b2a11d0d156` |
+
+The new Archived views, like *Pipeline*, are **not granted to the two CRM roles** (views are granted one by one —
+decision 5).
+
+### 8.1 · Tests of the decisions
+
+| # | What | Expected | Result |
+|---|---|---|---|
+| 19 | Every Leads listing after the title change | the 22 leads | **Fail, not fixed** — still 0 everywhere; raise with Nocoly support |
+| 20 | hap-cli's form check on Lost Reason: lost lead B, then open lead A | B accepts a reason; A refuses it, naming the new rule | **Pass** — A's write was refused by *Lost Reason shows on a lost opportunity* and nothing stored |
+| 21 | Buttons per record (`custom-actions --record-id`) on lead A (Proposition) from *All Opportunities* and *Pipeline* | the stage buttons there, Proposition off; Restore off; *Quotation* gone | **Pass** — after one fix: the first re-save **emptied the stage buttons' Stage condition** (values sent back as `{"id","name"}` text) and dropped *Quotation*'s relation (`addRelationControl` must go back as `addRelationControlId`); both re-saved from the backup with plain ids, then every key matched the original apart from the views. The conditions were empty for about a minute |
+| 22 | Archive and Unarchive on *TEST CRM 25 lost reason* | Archive: Active 0, main view 4 → 3, Archived 1, only Unarchive offered; Unarchive: back | **Pass** |
+| 23 | Mediums' Active by `record get`, by a filter, and in the record log | 1 everywhere | **Pass** — the listing alone shows 0 |
+| 24 | Sales Teams' views after the seed | main 6, Archived = Website and Point of Sale | **Pass** |
+
+**All tests, 1–24: 19 pass · 4 fail (11 fixed; 16, 18 and 19 the owner's) · 1 not run.**
+
+### 8.2 · Found while carrying them out
+
+- **The title field does not decide whether Leads lists** — ruled out by changing it.
+- **A record listing can misread a checkbox**: Mediums' and Campaigns' Active come back 0 from every listing while
+  `record get`, a filter on Active and the record log say 1. Never take a checkbox's value from a listing alone.
+- **Re-saving a custom button through `create-custom-action --config` is not round-trip safe**: a relation condition's
+  values come back as `{"id","name"}` text and must be sent as record ids, or the condition is emptied; and the read's
+  `addRelationControl` must be sent as `addRelationControlId`, or the button loses its relation. Read the button back
+  and compare every key.
+- **A rule saved with hap-cli's `eq` on a single select stores filter type 51**; the Purchase rules, proved in the
+  browser, store 2. Save the stored shape with `filterType` 2.
