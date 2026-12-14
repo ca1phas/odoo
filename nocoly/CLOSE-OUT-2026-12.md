@@ -196,6 +196,14 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 30. **One browser look (24 test 53):** done by the owner — Unit *Units* and Taxes *10% G* filled from the product; a
     line can carry more than one tax, as in Odoo.
 
+### The tax on a new line (14 Dec 2026, late) — your choice: try it on Purchase and Sales
+
+31. **Built on Purchase Order Lines and Sales' Order Lines**: the open form now falls back to the first tax's rate when
+    the taxes came from the product rather than the picker. Every saved figure read back unchanged (201 records).
+    **Yours — two looks, nothing saved:** (1) P00006, *+ Record* in Order Lines, pick myMouse: Tax **29.00**, Total
+    **319.00** before saving; (2) quotation S00154, add a line with myMouse: its Tax Amount **37.90** (10% of 379.00)
+    before saving. If both show, Invoice Lines gets the same; if not, both are put back.
+
 ## TEST records to delete
 
 The hand-off builds left **none**; the three CRM test records in hand-off 14's worksheets are someone else's

@@ -1107,6 +1107,23 @@ and every line's Subtotal, Tax rate, Tax Amount and Total, read through both pat
 `6ab354ac…807`); nothing was deleted. **TEST records**: order `TEST live tax order` (S00038) with six `TEST live
 tax –` lines (ids in `ids.json` under `Order Lines: TEST live tax …`).
 
+### 13.1 · A tax filled in by a default — 14 Dec 2026 (owner's choice, Purchase and Sales)
+
+**The gap (owner, in the browser, on a purchase line).** The live sum U counts only taxes **picked** in the form —
+the picker's rows carry their Amount. A tax filled in by a **default** (the product's taxes, §14's template copy)
+never passes the picker, so the open form showed Tax 0.00 until the save.
+
+**What was built.** A hidden lookup **Tax rate (first tax)** `tax_rate_first` (`6b200122050e3b2a11d0d0f5`) of the taxes' Amount — the
+form shows the first tax's value however it got there (§13's measurement) — and the rate in Subtotal, Tax Amount and
+Total became `R + (U + L × (1 − min(1, |U| × 10000))) × (1 − min(1, |R| × 10000)) × (1 − min(1, N))`: L stands in for U while nothing was picked by hand. One append (66 controls unchanged)
+and one version-pinned save of the three formulas (67 compared, no other change). **Saved figures cannot move**: a
+lookup over a multi-record relation stores nothing, so L reads 0 on the server — all 136 lines and 49 orders read
+back identical. **Limits:** while the line is open only the **first** defaulted tax counts; a non-percentage first
+tax would show its Amount as a rate until the save (none is active). The same was built on Purchase Order Lines
+(`24-purchase.md` test 54). `common.LIVE_RATE_TEMPLATE` and `orderlines.py`'s formula templates are now **behind**
+the app: run as they are, they would put the old rate back (they refuse the app today, CLAUDE.md).
+**Not yet seen in the browser** — the owner's look decides whether it stays and whether Invoice Lines gets it.
+
 ## 14 · Start a quotation from a template — built 23 Sep 2026 (`templates.py`)
 
 The owner's design: a toggle **Create from Template** on a new quotation; ticking it shows **Quotation Template**, a

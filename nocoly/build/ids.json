@@ -576,7 +576,9 @@
   "Leads: Expected Revenue": "6aad111d7d58b0f449314222",
   "Stages: Is Won Stage?": "6aacb148e54d2a34fa4e403d",
   "Stages: Sequence": "6aacb148e54d2a34fa4e403b",
-  "Purchase Order Lines: Product Template": "6b1ffba2e65be97d24838315"
+  "Purchase Order Lines: Product Template": "6b1ffba2e65be97d24838315",
+  "Purchase Order Lines: Tax rate (first tax)": "6b2001117b41a95eb722bc13",
+  "Order Lines: Tax rate (first tax)": "6b200122050e3b2a11d0d0f5"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
