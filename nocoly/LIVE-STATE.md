@@ -39,6 +39,11 @@ Opportunity again (the listing still returns nothing), Lost Reason shows on a lo
 show on more views, the old *Quotation* button is off, and a tidy-up of the configuration worksheets (stages, sources,
 sales teams, Archive / Unarchive) — `worksheets/25-crm.md` §8.
 
+**From 23:15 app time, Phases 5–6** were built through the MCP and hap-cli, one module at a time, each in its own new
+section at the foot of the menu: **Analytic Accounting** first (`worksheets/26-analytic.md`, *Analytic Accounting in
+detail* below), then Manufacturing, Repair, Maintenance, Project and Timesheet as each section below says. Every
+change to an existing worksheet was an append, proved control by control.
+
 ## The app
 
 | | |
@@ -46,7 +51,7 @@ sales teams, Archive / Unarchive) — `worksheets/25-crm.md` §8.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **93 worksheets · 457 workflows (430 published, 27 closed) · 11 custom pages · 14 roles** — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **95 worksheets · 459 workflows (432 published, 27 closed) · 11 custom pages · 14 roles** after Analytic Accounting (23:25 app time, 14 Dec 2026); before it — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -72,6 +77,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | Activities | 6 | 13 | 4 | 58 |
 | Point of Sale (POS) | 16 | 41 | 0 | 78 |
 | **Purchase** (added later on 14 Dec) | 2 | 15 (+1 on Stock Moves) | 0 | 10 (all TEST) |
+| **Analytic Accounting** (added late on 14 Dec) | 2 | 2 | 0 | 5 (all TEST) |
 | (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
 
 ### What each section amounts to
@@ -429,6 +435,20 @@ placement is the owner's; 82 → 83 controls, nothing else changed (id by id).
 **Roles:** *Salesperson - Personal Pipeline* (own leads and orders, configuration read-only) and *Sales Manager*
 (every lead and order, configuration editable); neither deletes or exports; **neither has a member**.
 
+## Analytic Accounting in detail
+
+Built late on 14 Dec 2026 through the Nocoly MCP, tested through the API, not in the browser (`worksheets/26-analytic.md`,
+8 tests pass). Section **Analytic Accounting** `6b20092baf1ecb19308246c9`. From Odoo's 19.0 source only.
+
+| | Analytic Accounts `6b200945a62994a5e39a40f3` | Analytic Lines `6b20095c6833155b66a63998` |
+|---|---|---|
+| Records | 2, both TEST | 3, all TEST |
+| Fields | *Analytic Account (title) · Reference · Customer (→ Contacts) · *Plan — Projects, Departments, Internal · Active · Debit · Credit · Balance (roll-ups) · Analytic Lines | *Description (title) · *Date · *Analytic Account · *Amount · Quantity · Unit · Partner · User · Product · Financial Account (→ Chart of Accounts) · Category — Other, Customer Invoice, Vendor Bill · Ref. · hidden Debit part, Credit part |
+| Views | **Analytic Accounts** (active) · **Archived** · All | **Analytic Items** · All |
+| Workflows | an account made without the form gets the form's defaults | a line made without the form gets the form's defaults |
+
+No buttons, no rules. Roles: the new worksheets sit at HAP's default for every role (the owner's).
+
 ## Worksheets
 ### Dashboards
 
@@ -572,6 +592,13 @@ placement is the owner's; 82 → 83 controls, nothing else changed (id by id).
 |---|---:|---:|---:|---:|
 | Purchase Orders | 6 | 22 | 12 |  |
 | Purchase Order Lines | 10 | 23 | 5 |  |
+
+### Analytic Accounting (added late on 14 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Analytic Accounts | 2 (TEST) | 9 | 1 |  |
+| Analytic Lines | 3 (TEST) | 14 | 1 |  |
 
 
 ## Closed workflows

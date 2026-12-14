@@ -450,3 +450,17 @@ How they were carried out:
 | 14 Dec 2026 | **Archive / Unarchive follow Payment Terms' pattern** — the same confirmation text, a one-step workflow, an *Archived* view, and the main view filtered to active records | The app's existing pattern (hand-off 10); Odoo's lists hide archived records by default | builder |
 | 14 Dec 2026 | **Sales Teams seeded from the tenant, Website and Point of Sale archived; *Test* left alone** | Odoo's seven (`reference/odoo-19.4/crm.team.md`); *Test* is Teh Li Wei's, decision 18 of the December close-out | builder |
 | 14 Dec 2026 | **Role permissions were not touched** | The recommendation put the view grant in the browser, and hap-cli's role command does not show a per-view change | builder |
+
+## Phases 5–6 and Analytic Accounting (14 Dec 2026, late)
+
+Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval of 14 Dec 2026: Analytic Accounting,
+Manufacturing, Repair, Maintenance, Project and Timesheet, one at a time (`worksheets/26-…` to `31-…`).
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 14 Dec 2026 | **owner, 14 Dec 2026: build Analytic Accounting now, for Phase 6** — reverses close-out decision 6 for this one bundle; the other three unbuilt bundles stay as decided | Project and Timesheet stand on analytic accounts and lines | owner |
+| 14 Dec 2026 | **Each module gets its own menu section, appended at the foot of the menu**: Analytic Accounting, Manufacturing, Repair, Maintenance, Project, Timesheets | Menu groups follow Odoo's apps (15 Sep 2026), as Purchase did; moving one is the owner's, in the browser | builder |
+| 14 Dec 2026 | **Analytic Plan is a dropdown of Odoo's three shipped plans** (Projects, Departments, Internal), not a worksheet | The bundle is two worksheets; a plan tree with per-plan columns is not needed by Project or Timesheet | builder |
+| 14 Dec 2026 | **Debit and Credit roll up two hidden formulas on the line** (`(|Amount| ∓ Amount)/2`) | A roll-up's filter cannot be set through the MCP; the sums equal Odoo's filtered ones | builder |
+| 14 Dec 2026 | **No analytic records are seeded** — not Odoo's *Time Off* and *Operating Costs* accounts | Seeding non-TEST data was not approved | builder |
+| 14 Dec 2026 | **Analytic distribution on invoice, order and purchase lines is not built** | It means appends on three line worksheets and changes to the posting workflows another administrator owns | builder |

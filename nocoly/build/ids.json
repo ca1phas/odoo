@@ -7,7 +7,8 @@
   "Invoicing": "6aa8f3ecbf00c316381dbbe8",
   "Sales": "6ab098785d273c4a416772f5",
   "Purchase": "6b1fa86eaf1ecb19308211b1",
-  "CRM": "6aacb0cd5255d30a7632278a"
+  "CRM": "6aacb0cd5255d30a7632278a",
+  "Analytic Accounting": "6b20092baf1ecb19308246c9"
  },
  "worksheets": {
   "Contacts": "6aa8a3b34a22ad87b728c4fe",
@@ -38,7 +39,9 @@
   "Campaigns": "6aad0f8f7d58b0f4493141ce",
   "Mediums": "6aad0f92e54d2a34fa4e5808",
   "Sources": "6aad0f95bd43f55762c75833",
-  "CRM Tags": "6aad0f99e43d174ab374fb05"
+  "CRM Tags": "6aad0f99e43d174ab374fb05",
+  "Analytic Accounts": "6b200945a62994a5e39a40f3",
+  "Analytic Lines": "6b20095c6833155b66a63998"
  },
  "workflows": {
   "Archive": "6aa8a565e589b8933dd4cc6d",
@@ -148,7 +151,9 @@
   "Campaigns: Archive (button)": "6b200157a7d279fdd1bd555c",
   "Campaigns: Unarchive (button)": "6b20015c37de72479dfef3f9",
   "Mediums: Archive (button)": "6b2001697550ca82e61e9920",
-  "Mediums: Unarchive (button)": "6b20016fa7d279fdd1bd562b"
+  "Mediums: Unarchive (button)": "6b20016fa7d279fdd1bd562b",
+  "Analytic Lines: a line made without the form gets the form's defaults": "6b200985a7d279fdd1bd9654",
+  "Analytic Accounts: an account made without the form gets the form's defaults": "6b20099837de72479dff5d89"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -261,7 +266,12 @@
   "Campaigns: Campaigns": "6aad0f8f7d58b0f4493141d2",
   "Campaigns: Archived": "6b2001626833155b66a637fe",
   "Mediums: Mediums": "6aad0f92e54d2a34fa4e580c",
-  "Mediums: Archived": "6b200175050e3b2a11d0d156"
+  "Mediums: Archived": "6b200175050e3b2a11d0d156",
+  "Analytic Accounts: Analytic Accounts": "6b20099d050e3b2a11d0d31d",
+  "Analytic Accounts: Archived": "6b20099d6833155b66a639be",
+  "Analytic Accounts: All": "6b200945a62994a5e39a40f7",
+  "Analytic Lines: Analytic Items": "6b2009a16833155b66a639c0",
+  "Analytic Lines: All": "6b20095c6833155b66a6399c"
  },
  "controls": {
   "Journals: Journal Name": "6aa8f6c81204328eb1af1676",
@@ -613,7 +623,30 @@
   "Recurring Plans: Active": "6aad104abd43f55762c75856",
   "Sales Teams: Active": "6aad0f72bd43f55762c75810",
   "Campaigns: Active": "6aad0f8fe54d2a34fa4e57f8",
-  "Mediums: Active": "6aad0f92bd43f55762c75827"
+  "Mediums: Active": "6aad0f92bd43f55762c75827",
+  "Analytic Accounts: Analytic Account": "6b200946050e3b2a11d0d2c2",
+  "Analytic Accounts: Reference": "6b200946050e3b2a11d0d2c3",
+  "Analytic Accounts: Customer": "6b200946050e3b2a11d0d2c4",
+  "Analytic Accounts: Plan": "6b200946050e3b2a11d0d2c6",
+  "Analytic Accounts: Active": "6b200946050e3b2a11d0d2c7",
+  "Analytic Accounts: Debit": "6b200965050e3b2a11d0d2e4",
+  "Analytic Accounts: Credit": "6b200965050e3b2a11d0d2e5",
+  "Analytic Accounts: Balance": "6b200965050e3b2a11d0d2e6",
+  "Analytic Accounts: Analytic Lines": "6b20095da62994a5e39a410a",
+  "Analytic Lines: Description": "6b20095da62994a5e39a4107",
+  "Analytic Lines: Date": "6b20095da62994a5e39a4108",
+  "Analytic Lines: Analytic Account": "6b20095da62994a5e39a4109",
+  "Analytic Lines: Amount": "6b20095da62994a5e39a410b",
+  "Analytic Lines: Quantity": "6b20095da62994a5e39a410c",
+  "Analytic Lines: Unit": "6b20095da62994a5e39a410d",
+  "Analytic Lines: Partner": "6b20095da62994a5e39a410f",
+  "Analytic Lines: User": "6b20095da62994a5e39a4111",
+  "Analytic Lines: Product": "6b20095da62994a5e39a4112",
+  "Analytic Lines: Financial Account": "6b20095da62994a5e39a4114",
+  "Analytic Lines: Category": "6b20095da62994a5e39a4116",
+  "Analytic Lines: Ref.": "6b20095da62994a5e39a4117",
+  "Analytic Lines: Debit part": "6b20095da62994a5e39a4118",
+  "Analytic Lines: Credit part": "6b20095da62994a5e39a4119"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -1491,7 +1524,12 @@
   "Sales Teams: Website": "6370f6d6-0118-45a3-a448-48a0ae0a1c39",
   "Sales Teams: Point of Sale": "f4dba89b-59d8-4d5a-a35c-5db60afbc536",
   "Lost Reasons: TEST CRM 25 lost reason": "0907d074-4385-48b8-a96d-079aaa36e29c",
-  "Order Lines: TEST S00154 myMouse (owner's browser look)": "67de3cd8-34fa-4c50-b52a-80da385f932f"
+  "Order Lines: TEST S00154 myMouse (owner's browser look)": "67de3cd8-34fa-4c50-b52a-80da385f932f",
+  "Analytic Accounts: TEST Analytic 26 - account A": "c0c7179e-4a14-4cd2-bcda-e3d9426f2fcf",
+  "Analytic Accounts: TEST Analytic 26 - account B (archived)": "4e60b7b5-09d2-42b7-93e1-ed7a8f78368e",
+  "Analytic Lines: TEST Analytic 26 - cost": "9470e489-679e-4584-87eb-a962ca41df7b",
+  "Analytic Lines: TEST Analytic 26 - revenue": "ab354c2d-f4a1-48df-9ec0-d69230c7acd1",
+  "Analytic Lines: TEST Analytic 26 - no defaults": "79300fbe-d43a-4bb2-90e4-6edbc729d808"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",
