@@ -279,7 +279,7 @@ footer{padding-block:36px 0;font-family:"IBM Plex Mono",monospace;font-size:12px
   <p class="lede">Odoo looks like a tangle of interconnected apps. It isn't — half its codebase exists purely to hold apps apart. That same seam is where the Nocoly build grows, one app at a time, without touching what already works.</p>
   <div class="byline">
     <span>ca1phas/odoo @ 7bbce824</span><span>662 modules parsed</span>
-    <span>Nocoly app 3e596740 · 40 worksheets</span><span>14 Sep 2026</span>
+    <span>Nocoly app 3e596740 · 40 worksheets</span><span>analysis 14 Sep 2026</span><span>status 14 Dec 2026</span>
   </div>
 </header>
 
@@ -298,6 +298,23 @@ footer{padding-block:36px 0;font-family:"IBM Plex Mono",monospace;font-size:12px
     <div class="stat"><span class="n">0</span><span class="l">references to stock, mrp<br>or purchase in addons/sale</span></div>
     <div class="stat"><span class="n">0</span><span class="l">new models added<br>by any sale_* bridge</span></div>
     <div class="stat hav"><span class="n">29</span><span class="l">of Nocoly's 36 worksheets<br>are reusable backbone</span></div>
+  </div>
+  <div class="note col">
+    <p><b>Where this stands — 14 December 2026.</b> This page was the <b>brownfield alternative</b>, and it was not the
+    route taken. On 14 September the owner chose to rebuild Odoo's apps from the ground up instead of extending the Sales
+    app, and on 15 September to hold every Odoo app in one master app, now named <b>EMS</b>. The <em>Nocoly Ground-Up
+    Build</em> page is the plan that was followed. The Sales app this page measured (<code>3e596740</code>) has since
+    been deleted: Nocoly now answers "Application deleted".</p>
+    <p><b>The towers, as they stand in EMS.</b> <em>CRM</em>: Leads, Stages, Lost Reasons and Recurring Plans exist, but
+    Leads holds no records. <em>Purchase</em>: not built. <em>Inventory</em>: built and running, 26 worksheets; as Phase 3
+    below foresaw, the hand-built <b>Deliver</b> button is switched off and a confirmed order now makes its delivery
+    through Inventory's workflows. <em>Project</em>, <em>Manufacturing</em> and <em>Employees</em>: not built.
+    <em>Point of Sale</em>: built, with Inventory beside it.</p>
+    <p><b>The Invoices question was settled the way this page advised</b>: one Invoices worksheet with a Type field, and
+    vendor bills shown in a Bills view of it.</p>
+    <p><b>The Odoo figures still hold.</b> Against Odoo's 19.0 as synced on 14 December, the repository has 673 modules
+    (241 of them localisations), 392 business modules and the same 190 bridges, now 48% rather than 49%. No app gained or
+    lost a model, so every finding on this page stands.</p>
   </div>
 </section>
 

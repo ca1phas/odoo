@@ -64,7 +64,7 @@ not as the schedule.
 |---|---|
 | Ground-up plan (interactive) | `artifacts/ground-up-build.html` · https://claude.ai/artifact/4nVCuuiwYdskSqNe4JwK8E — carries the live status of 14 Dec 2026 |
 | 中文 | `artifacts/ground-up-build.zh.html` · https://claude.ai/artifact/LqHorcQ9MVhgEnuQ8Fyqur — carries the live status of 14 Dec 2026 |
-| Brownfield alternative | `artifacts/expansion-map.html` · https://claude.ai/artifact/M5eX6JHpiWgznmXsMKxTrG — 14 Sep 2026 |
+| Brownfield alternative | `artifacts/expansion-map.html` · https://claude.ai/artifact/M5eX6JHpiWgznmXsMKxTrG — analysis of 14 Sep 2026, with its status of 14 Dec 2026 |
 
 The three pages were republished from these files on 14 Dec 2026; the earlier links were private to another account
 and no longer open. They are private to their owner until shared from each page on claude.ai.
@@ -155,5 +155,5 @@ Same for `ground-up-build.zh.html` with the `-zh` sources. `expansion-map.html` 
 ## Related
 
 The brownfield tooling — `lib/` helpers, the existing Sales app's captured ids, the parity trackers — lives in
-`ca1phas/nocoly-odoo-sales`. That repo assumes the current Sales app (`3e596740-d096-42cd-b948-0b62a0220927`);
-this directory assumes nothing about it.
+`ca1phas/nocoly-odoo-sales`. That repo assumes the Sales app `3e596740-d096-42cd-b948-0b62a0220927`, which has since been deleted (Nocoly answered
+"Application deleted" on 14 Dec 2026); this directory assumes nothing about it.
