@@ -64,6 +64,7 @@ hand-edits these worksheets in the browser while builds run — three times in o
 |---|---|
 | **What exists in the app** — worksheets, records, workflows, roles, pages | `nocoly/LIVE-STATE.md` (14 Dec 2026) |
 | **Orders, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Orders in detail* |
+| **Invoices, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Invoices in detail* |
 | Helpers: `control` `save_controls` `controls_with_version` `add_fields` `append_controls` | `nocoly/build/common.py:85-205` |
 | Rules: `cond` `any_of` `item` `upsert_rules` | `common.py:233-275` |
 | Views: `sort_spec` `switch_filter` `upsert_views` `view_info` | `common.py:275-360` |

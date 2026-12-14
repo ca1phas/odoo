@@ -133,6 +133,64 @@ Most were built by Casimir Chiong Ming Yuan between 21 Sep and 3 Dec 2026; the t
 Move* copies and *Sales Order creates Delivery* are Teh Li Wei's (16 Nov 2026). This read lists fields, buttons and
 workflows; it does not show form placement, field permissions or the rules on the form.
 
+## Invoices in detail
+
+Read on 14 Dec 2026 (worksheet `6aa90facf363582dd37a62f7`, alias `account_move`). **67 documents, 93 invoice lines.**
+As in Odoo, invoices, bills, credit notes and journal entries are one table, split by **Type**. Views: *Invoices*,
+*Bills*, *Journal Entries* and *Posted, items differ*. `*` marks a required field.
+
+| By type | Count | By status | Count | By payment (customer and vendor documents) | Count |
+|---|---:|---|---:|---|---:|
+| Customer Invoice | 29 | Posted | 54 | Paid | 22 |
+| Journal Entry | 29 | Draft | 8 | Partially Paid | 1 |
+| Vendor Bill | 5 | Cancelled | 5 | Not Paid | 15 |
+| Customer Credit Note | 4 | | | | |
+
+### Fields, by what they are for
+
+| Group | Fields |
+|---|---|
+| Header | *Type — Journal Entry, Customer Invoice, Customer Credit Note, Vendor Bill, Vendor Credit Note, Sales Receipt, Purchase Receipt · Status (read-only) — Draft, Posted, Cancelled · Number (read-only) · Customer / Vendor · Invoice Date · *Accounting Date · Delivery Address · Due Date · Payment Terms · Tax mode — Tax Excluded, Tax Included · *Journal |
+| Lines and totals | Lines (the Invoice Lines subtable) · Untaxed Amount · Tax · Total · Amount Due (formula) · Terms and Conditions |
+| Payment | Payment Status (read-only) — Not Paid, Partially Paid, Paid, Reversed · Amount Paid (roll-up) · Last Payment Date · Payment Link · Payments and Payment (→ Payments) · Reconciliations · Outstanding Credits and Outstanding Debits (→ Journal Items), each with a notice |
+| Accounting | Items (the Journal Items subtable) · Journal Type · Lock Date Notice · Fiscal Position |
+| Credit notes | Reversal of · Credit Notes (both → Invoices) |
+| Other Info | Customer Reference · Salesperson · Recipient Bank · Payment Reference · Delivery Date · Source Document · Incoterm · Incoterm Location · Preferred Payment Method · Sales Orders (→ Orders) · Auto-post — No, At Date, Monthly, Quarterly, Yearly (now hidden) · Auto-post until (hidden) |
+| Point of Sale | POS Orders · POS Session |
+| MyInvois | MyInvois State — Validation In Progress, Valid, Rejected, Invalid, Cancelled · Tax Exemption Reason · Customs Form Reference Number · MyInvois Messages · MyInvois Documents |
+| Hidden helpers | About 60, at the foot of the form: the Register Payment inputs (amount, method, date, memo, early-discount and difference handling), printing fields, the fiscal-position swap, journal-item checks, payment-link ids, MyInvois ids and consolidation, POS and inventory-closing markers |
+
+### Buttons — 13
+
+Confirm · Cancel · Reset to Draft · Register Payment · Send · Generate a Payment Link · Update Taxes and Accounts ·
+Credit Note · Send To MyInvois · Request Cancel · Update MyInvois Status · Switch into invoice/credit note · Add.
+All published.
+
+### Automations on Invoices — 23
+
+| What they do | Workflows |
+|---|---|
+| Terms and dates | Due Date follows the Payment Terms · Payment Terms follow the Customer / Vendor · Due Date of a new invoice with no Customer / Vendor · Payment Terms follow a change of Customer / Vendor · The Accounting Date follows the Invoice Date |
+| Tax and fiscal position | Printed tax lines follow the invoice's tax mode · Roll the lines up when the tax mode changes · Fiscal position from the customer · Swap the taxes of lines saved before the fiscal position |
+| Payment | The payment method follows the customer · Switch off the payment link once paid |
+| Accounting | Journal items follow their document · Sub-processes: Book one document · Match a document · Cancel one document · A journal entry's Total |
+| Batch actions | Sub-processes: Confirm one document · Reset one document · Send one invoice |
+| MyInvois | Send To MyInvois on Confirm · Sub-process: MyInvois Documents — the invoice follows |
+| Other apps | Orders: Invoice Status when an invoice's Status changes · POS: the orders follow their invoice |
+
+### Automations on Invoice Lines — 12
+
+| What they do | Workflows |
+|---|---|
+| Totals and printing | Roll the lines up into the invoice · … when a line is deleted · Printed tax lines follow the invoice lines · … when an invoice line is deleted |
+| Accounts, taxes and price | Fill the account of a new line · Fill the account when the Product changes · The price follows the Unit · Keep the line's tax ids · Sub-process: Account Mapping for a line without a product |
+| Credit notes | Sub-processes: Credit Note — one line · Turn a product line's quantity around |
+| Other apps | Orders: Invoice Status when an invoice line is deleted |
+
+All 48 workflows are published and all are Casimir Chiong Ming Yuan's, built between 16 Sep and 9 Dec 2026. This read
+lists fields, buttons and workflows; it does not show form placement beyond the row order, field permissions or the
+rules on the form.
+
 ## Worksheets
 ### Dashboards
 
