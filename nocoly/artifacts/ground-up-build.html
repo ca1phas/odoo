@@ -399,13 +399,14 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <p><b>Point of Sale is the one phase that can't run in its numbered order.</b> <code>point_of_sale</code> hard-depends on <code>stock_account</code>, so it needs Inventory standing before it. Either build phase 5 before phase 4, or accept that phase 4 drags a subset of Inventory in with it. Every other phase in the plan is buildable in the order shown.</p>
   </div>
   <div class="note">
-    <p><b>Where the build actually is — 14 December 2026.</b> Read from the live app, now named <b>EMS</b>: 91 worksheets
-    and 418 workflows, most of them built in the browser after September. Measured against this plan, the build is
-    <b>in Phase 5, about half done</b>. The slider starts at <b>4</b>, with the fourteen bundles that stand switched on.</p>
-    <p><b>Phase 1 — built, not closed.</b> All seven core worksheets, and fourteen of the eighteen bundles. Not built:
-    <em>Product Variants</em> (attributes), <em>Analytic Accounting</em>, <em>Multi-currency</em> and <em>Quote Builder</em>.
-    Still open: reviewer sign-off, people in the four accounting roles (all four are empty), removing the
-    <code>TEST</code> records, and Payment Terms' two rules that are built but switched off.</p>
+    <p><b>Where the build actually is — 14 December 2026.</b> Read from the live app, now named <b>EMS</b>: 93 worksheets
+    and 441 workflows, most of them built in the browser after September. Measured against this plan, the build is
+    <b>in Phase 5: Inventory and Purchase are built; Manufacturing, Maintenance and Repair are not</b>. The slider starts at <b>4</b>, with the fourteen bundles that stand switched on.</p>
+    <p><b>Phase 1 — built; close-out under way.</b> All seven core worksheets, and fourteen of the eighteen
+    bundles; the other four are not needed now (decided 14 December). Re-checked live that day: none of the five defects
+    found in September is known to be open, no <code>TEST</code> record from the hand-offs is left, and Payment Terms now
+    marks a term that does not add up to 100 %. Still open: people in the four accounting roles (all four are empty), the
+    same role settings on the worksheets built since, and a reviewer's sign-off.</p>
     <p><b>Phase 2 CRM — structure only.</b> Stages, Lost Reasons, Recurring Plans and Leads exist, but Leads holds no
     records and nothing in CRM has changed since 29 September.</p>
     <p><b>Phase 3 Sales — built and in use.</b> 47 orders, with pricelists, fiscal positions, templates kept on Orders
@@ -413,8 +414,10 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <p><b>Phase 4 Point of Sale — built.</b> Sixteen worksheets and a till terminal; four sessions and fifteen orders so
     far. The ordering exception was met the way the note above suggests: Inventory was built alongside it, so the
     orange Point of Sale bricks at slider 4 are the plan's warning, not the app's state.</p>
-    <p><b>Phase 5 — half.</b> Inventory is built and running: 26 worksheets with transfers, stock moves, balances and
-    daily jobs. <b>Purchase, Manufacturing, Maintenance and Repair are not started</b>, so their bricks at slider 5 and
+    <p><b>Phase 5 — Inventory and Purchase stand.</b> Inventory is built and running: 26 worksheets with transfers,
+    stock moves, balances and daily jobs. <b>Purchase was built on 14 December</b>: requests for quotation and purchase
+    orders, a receipt into Inventory on Confirm Order, and a vendor bill into Invoices from Create Bill; it holds only
+    test orders so far. <b>Manufacturing, Maintenance and Repair are not started</b>, so their bricks at slider 5 and
     above are still plan.</p>
     <p><b>Phase 8 Finance — partly, early.</b> Journal Items, Reconciliations, Accounting Reports and MyInvois
     e-invoicing stand; Expenses and bank statements do not. Phases 6, 7, 9, 10 and 11 are not started.</p>
