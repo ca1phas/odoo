@@ -370,7 +370,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
   <h1>Nocoly Ground-Up Build</h1>
   <p class="lede">Eleven phases. One builds the worksheets every app relates into; the other ten are Odoo's own app groups, added whole. Within each phase, worksheets and their relations go in one at a time, in dependency order.</p>
   <div class="byline">
-    <span>11 phases</span><span>232 worksheets</span><span>~37 weeks at 40 h/wk</span><span>ca1phas/odoo @ 7bbce824</span><span>14 Sep 2026</span>
+    <span>11 phases</span><span>232 worksheets</span><span>~37 weeks at 40 h/wk</span><span>ca1phas/odoo @ 7bbce824</span><span>plan 14 Sep 2026</span><span>status 14 Dec 2026</span>
   </div>
 </header>
 
@@ -385,7 +385,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <div class="wctl">
       <div class="wslider">
         <label for="ph">Phase</label>
-        <input id="ph" type="range" min="1" max="11" value="1" step="1" aria-label="Build phase">
+        <input id="ph" type="range" min="1" max="11" value="4" step="1" aria-label="Build phase">
         <span class="wphl" id="phl">1 — Core Foundation</span>
       </div>
       <div class="wchips" id="chips"></div>
@@ -399,37 +399,25 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <p><b>Point of Sale is the one phase that can't run in its numbered order.</b> <code>point_of_sale</code> hard-depends on <code>stock_account</code>, so it needs Inventory standing before it. Either build phase 5 before phase 4, or accept that phase 4 drags a subset of Inventory in with it. Every other phase in the plan is buildable in the order shown.</p>
   </div>
   <div class="note">
-    <p><b>Where the build actually is — 21 September 2026.</b> This page is the plan; the app is real. <b>Phase 1 is
-    built.</b> Fourteen worksheets stand in the Nocoly app <b>ERP Master</b>, seeded from a live Odoo 19.4 tenant,
-    UI-tested one at a time and out for review — the seven core, and seven more from six bundles the owner pulled
-    forward into Phase 1 rather than deferring. The slider therefore starts at <b>1</b>, with those six switched on.</p>
-    <p><b>Since then, three days of a different kind of work.</b> Every one of the seven core worksheets was put beside
-    Odoo's own screen and then <b>driven</b> — each rule tripped, each button pressed, a record created and updated —
-    which found five defects in Invoices and Journals and nine controls leaking onto create forms. All are fixed and
-    re-tested. In parallel <b>Teh Li Wei built Phase 2 CRM by hand</b>, and two of the nineteen bundles came with it:
-    <em>Marketing attribution</em> and <em>Sales Teams</em>, taking the bundles built to <b>seven of the nineteen</b>. The owner has also
-    started <b>Phase 3 Sales</b> by hand — <em>Orders</em> and <em>Order Lines</em> both now stand, seeded from the tenant — and built <em>Template</em> and <em>Headers/Footers</em>, then <b>deleted both on 21 Sep</b>. Headers/Footers became the optional <em>Quote Builder</em> bundle — nothing built — and <b>Quotation Templates was dropped from the plan entirely</b> — HAP’s own <em>Recreate</em> already does what it does, so the table would be a second way to do one thing. So the first three phases are all live at once rather than in sequence.</p>
-    <p><b>The seven core.</b> Contacts 13/13 · Units &amp; Packagings 18 of 19 · Products 15 of 17 ·
-    Product Variants 16/16 · Journals 20 of 21 · Invoices 25/25 · Invoice Lines 19 of 20.</p>
-    <p><b>The six bundles, in build order.</b> <b>Product Categories</b> — the tenant's seven categories, 17 of 18 —
-    gave Products the Category it never had. <b>Chart of Accounts</b> — 87 accounts, 28/28 — brought every account
-    field in the app with it, on Contacts, Products, Product Categories, Journals and Invoice Lines, hidden by role
-    as Odoo hides them. <b>Payment Terms</b> — ten terms with their lines, 21 of 22 — is the first that
-    <b>replaced a stand-in</b>: an invoice's Payment Terms text became a real link, the values carried over and the
-    text field deleted, and an invoice now takes its term from the customer and works its Due Date out from it.
-    <b>Countries</b> — Odoo's 251, 22 of 23 — replaced the second stand-in the same way, bringing each country's
-    calling code, VAT label and the two switches that say whether an address needs a state or a postcode.
-    <b>States</b> — 2,102 in 74 countries, 20 of 21 — did the same for a contact's State, gave every country the list
-    of its states, and brought Odoo's two rules with it: a state sets its country, and a country clears a state that
-    belongs elsewhere. <b>Taxes</b> — 35 Malaysian SST taxes, 19 of 23 — is the last of the six and the one that made
-    the arithmetic real: a product carries its sales and purchase taxes, a line carries the taxes it was given, and an
-    invoice's <b>Tax stopped being a figure copied from the tenant</b>. It is now the lines' total less their subtotal,
-    landing on the tenant's own 10,460.32, 1,143.20 and 14,400.00 to the cent.</p>
-    <p><b>What Phase 1 still owes.</b> Roles are set — four accounting roles mapped one-to-one onto Odoo's own
-    accounting groups, each one's screens checked with HAP's role debugging — but <b>nobody is assigned to any of
-    them</b>; who belongs where is the owner's call. And <b>nothing has been signed off</b>: all thirteen hand-offs are
-    out for review and none has come back, so the <code>TEST</code> records each review page points at stay where they
-    are. Everything on this page after Phase 1 is still plan.</p>
+    <p><b>Where the build actually is — 14 December 2026.</b> Read from the live app, now named <b>EMS</b>: 91 worksheets
+    and 418 workflows, most of them built in the browser after September. Measured against this plan, the build is
+    <b>in Phase 5, about half done</b>. The slider starts at <b>4</b>, with the fourteen bundles that stand switched on.</p>
+    <p><b>Phase 1 — built, not closed.</b> All seven core worksheets, and fourteen of the eighteen bundles. Not built:
+    <em>Product Variants</em> (attributes), <em>Analytic Accounting</em>, <em>Multi-currency</em> and <em>Quote Builder</em>.
+    Still open: reviewer sign-off, people in the four accounting roles (all four are empty), removing the
+    <code>TEST</code> records, and Payment Terms' two rules that are built but switched off.</p>
+    <p><b>Phase 2 CRM — structure only.</b> Stages, Lost Reasons, Recurring Plans and Leads exist, but Leads holds no
+    records and nothing in CRM has changed since 29 September.</p>
+    <p><b>Phase 3 Sales — built and in use.</b> 47 orders, with pricelists, fiscal positions, templates kept on Orders
+    itself, and invoicing and delivery status worked out from the lines.</p>
+    <p><b>Phase 4 Point of Sale — built.</b> Sixteen worksheets and a till terminal; four sessions and fifteen orders so
+    far. The ordering exception was met the way the note above suggests: Inventory was built alongside it, so the
+    orange Point of Sale bricks at slider 4 are the plan's warning, not the app's state.</p>
+    <p><b>Phase 5 — half.</b> Inventory is built and running: 26 worksheets with transfers, stock moves, balances and
+    daily jobs. <b>Purchase, Manufacturing, Maintenance and Repair are not started</b>, so their bricks at slider 5 and
+    above are still plan.</p>
+    <p><b>Phase 8 Finance — partly, early.</b> Journal Items, Reconciliations, Accounting Reports and MyInvois
+    e-invoicing stand; Expenses and bank statements do not. Phases 6, 7, 9, 10 and 11 are not started.</p>
   </div>
 </section>
 
@@ -505,7 +493,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
   <div class="col">
     <p class="eyebrow">Deferred</p>
     <h2>Eighteen optional bundles</h2>
-    <p>Each bundle is one feature, switchable on its own. Where Odoo ships a settings toggle, the toggle is named — that is evidence the feature is genuinely optional rather than a judgment call. Build a bundle when you reach the phase in the last column.</p><p><b>Seven of the eighteen now stand</b>, eleven worksheets in all — five pulled forward into Phase 1 by the build loop, and <em>Marketing attribution</em> and <em>Sales Teams</em> built alongside them by Teh Li Wei for Phase 2 CRM. <i>The prose elsewhere on this page says “six bundles” for Phase 1 because it counts Countries and States separately; this table counts them as one, Geography.</i> Eleven remain, and the two the plan calls cheap-now-expensive-later — <em>Product Variants</em> and <em>Pricelists</em> — are both still among them.</p>
+    <p>Each bundle is one feature, switchable on its own. Where Odoo ships a settings toggle, the toggle is named — that is evidence the feature is genuinely optional rather than a judgment call. Build a bundle when you reach the phase in the last column.</p><p><b>Fourteen of the eighteen now stand</b>, as of 14 December 2026. Four remain: <em>Product Variants</em>, <em>Analytic Accounting</em>, <em>Multi-currency</em> and <em>Quote Builder</em> — and Product Variants, one of the two the plan calls cheap now and expensive later, is still among them.</p>
   </div>
   <div class="tw"><table>
     <thead><tr><th>Bundle</th><th>Odoo toggle</th><th class="n">WS</th><th>Worksheets</th><th>Needed by</th></tr></thead><tbody>
@@ -513,19 +501,19 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <tr><td class="w"><b>Chart of Accounts</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">1</td><td class="r">Chart of Accounts</td><td class="r"><b>Phase 1</b> — built second, well before Phase 8; every account field in the app came with it</td></tr>
     <tr><td class="w"><b>Product Categories</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">1</td><td class="r">Product Categories</td><td class="r"><b>Phase 1</b> — built first of the six</td></tr>
     <tr><td class="w"><b>Payment Terms</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">2</td><td class="r">Payment Terms · Payment Term Lines</td><td class="r"><b>Phase 1</b> — built third. <b>Two worksheets, not one</b>: Odoo's due terms are rows of their own</td></tr>
-    <tr><td class="w"><b>Payments</b></td><td class="m">—</td><td class="n">2</td><td class="r">Payment Methods · Payments</td><td class="r">receipts as records rather than a field</td></tr>
+    <tr><td class="w"><b>Payments</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">2</td><td class="r">Payment Methods · Payments</td><td class="r">receipts as records rather than a field</td></tr>
     <tr><td class="w"><b>Product Variants</b></td><td class="m">product.group_product_variant</td><td class="n">4</td><td class="r">Attributes · Attribute Values · Product Attribute Lines · Template Attribute Values</td><td class="r">first product with options</td></tr>
-    <tr><td class="w"><b>Pricelists</b></td><td class="m">product.group_product_pricelist</td><td class="n">2</td><td class="r">Pricelists · Price Rules</td><td class="r"><b>Phase 3</b> Sales</td></tr>
+    <tr><td class="w"><b>Pricelists</b> <span class="pill have">built</span></td><td class="m">product.group_product_pricelist</td><td class="n">2</td><td class="r">Pricelists · Price Rules</td><td class="r"><b>Phase 3</b> Sales</td></tr>
     <tr><td class="w"><b>Marketing attribution</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">3</td><td class="r">Campaigns · Sources · Mediums</td><td class="r"><b>Phase 2</b> — built by Teh Li Wei, not by the Phase 1 loop. The conformance check found <b>Campaigns short two required relations</b>, and Odoo files it under Link Tracker rather than CRM</td></tr>
     <tr><td class="w"><b>Sales Teams</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">1</td><td class="r">Sales Teams</td><td class="r"><b>Phase 2</b> — built by Teh Li Wei. Live fields only; the assignment-rule internals are deferred</td></tr>
     <tr><td class="w"><b>Analytic Accounting</b></td><td class="m">analytic.group_analytic_accounting</td><td class="n">2</td><td class="r">Analytic Accounts · Analytic Lines</td><td class="r"><b>Phase 6</b> Services — Project and Timesheet both post here</td></tr>
-    <tr><td class="w"><b>Activities</b></td><td class="m">—</td><td class="n">3</td><td class="r">Activity Types · Activity Plans · Plan Steps</td><td class="r">first scheduled follow-up</td></tr>
+    <tr><td class="w"><b>Activities</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">3</td><td class="r">Activity Types · Activity Plans · Plan Steps</td><td class="r">first scheduled follow-up</td></tr>
     <tr><td class="w"><b>Geography</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">2</td><td class="r">Countries · States</td><td class="r"><b>Phase 1</b> — built fourth and fifth, because Taxes could not stand without it</td></tr>
-    <tr><td class="w"><b>Fiscal Positions</b></td><td class="m">—</td><td class="n">1</td><td class="r">Fiscal Positions</td><td class="r">first exempt or cross-border customer · <em>requires Geography and Taxes</em></td></tr>
-    <tr><td class="w"><b>Incoterms</b></td><td class="m">—</td><td class="n">1</td><td class="r">Incoterms</td><td class="r">first international shipment</td></tr>
+    <tr><td class="w"><b>Fiscal Positions</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">1</td><td class="r">Fiscal Positions</td><td class="r">first exempt or cross-border customer · <em>requires Geography and Taxes</em></td></tr>
+    <tr><td class="w"><b>Incoterms</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">1</td><td class="r">Incoterms</td><td class="r">first international shipment</td></tr>
     <tr><td class="w"><b>Multi-currency</b></td><td class="m">base.group_multi_currency</td><td class="n">1</td><td class="r">Currencies</td><td class="r">second currency · single-currency lives in the Currency control itself</td></tr>
-    <tr><td class="w"><b>Product Combos</b></td><td class="m">—</td><td class="n">2</td><td class="r">Combo Choices · Combo Items</td><td class="r"><b>Phase 4</b> Point of Sale</td></tr>
-    <tr><td class="w"><b>Contact Tags</b></td><td class="m">—</td><td class="n">1</td><td class="r">Contact Tags</td><td class="r">first segmented mailing or report. <b>Still unbuilt</b> — the app’s <em>CRM Tags</em> is <code>crm.tag</code>, a different model, and its own remark reads “Do not substitute Contact Tags”</td></tr>
+    <tr><td class="w"><b>Product Combos</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">2</td><td class="r">Combo Choices · Combo Items</td><td class="r"><b>Phase 4</b> Point of Sale</td></tr>
+    <tr><td class="w"><b>Contact Tags</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">1</td><td class="r">Contact Tags</td><td class="r">first segmented mailing or report. <b>Built</b>: ten tags, on Contacts as <em>Tags</em>. The app’s <em>CRM Tags</em> is a separate model, <code>crm.tag</code></td></tr>
         <tr><td class="w"><b>Quote Builder</b></td><td class="m">sale_pdf_quote_builder · Enterprise</td><td class="n">1</td><td class="r">Headers / Footers</td><td class="r">branded cover and terms pages on a quotation. <b>It records which PDFs the quotation carries and does not assemble them</b> — HAP generates no quotation PDF, which is why this left Phase 3. <b>Nothing is built.</b> The owner hand-built the worksheet (5 controls, 3 records) and then <b>deleted it on 21 Sep</b>, once it was clear nothing downstream could consume it. What that build learned is kept in the worksheet notes: Print Order rather than Odoo’s global <code>sequence</code>, no Active control because Odoo surfaces no archive action, and the templates relation pointing at Orders filtered to Is Template</td></tr>
   </tbody></table></div>
   <div class="note">
@@ -824,7 +812,7 @@ const PHASES=[
   const wall=$('wall'), chips=$('chips'), detail=$('detail'), stats=$('stats'), ph=$('ph'), phl=$('phl');
   if(!wall) return;
   const PHNAME={1:'Core Foundation'}; PHASES.forEach(p=>PHNAME[p[0]]=p[1]);
-  const on=new Set(['bcat','bcoa','bterm','bgeo','btax','butm','bteam']);
+  const on=new Set(['bcat','bcoa','bterm','bgeo','btax','butm','bteam','bpay','bpl','bplan','bfp','binc','bcombo','btag']);
   const META={}; // id -> {name, sub, deps, kind, count, course}
   CORE.forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'core',count:1,course:1});
   BUNDLES.forEach(b=>b[4].forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'bundle',count:1,course:1,bundle:b[0]}));

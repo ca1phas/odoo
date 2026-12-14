@@ -62,7 +62,7 @@ not as the schedule.
 
 | | |
 |---|---|
-| Ground-up plan (interactive) | `artifacts/ground-up-build.html` · https://claude.ai/artifact/4nVCuuiwYdskSqNe4JwK8E — its status notes stop at 21 Sep 2026 |
+| Ground-up plan (interactive) | `artifacts/ground-up-build.html` · https://claude.ai/artifact/4nVCuuiwYdskSqNe4JwK8E — carries the live status of 14 Dec 2026 |
 | 中文 | `artifacts/ground-up-build.zh.html` · https://claude.ai/artifact/LqHorcQ9MVhgEnuQ8Fyqur — its status notes stop at 16 Sep 2026 |
 | Brownfield alternative | `artifacts/expansion-map.html` · https://claude.ai/artifact/M5eX6JHpiWgznmXsMKxTrG — 14 Sep 2026 |
 
@@ -138,7 +138,9 @@ The other scripts in `analysis/` print a table and write nothing. Re-run on 15 S
 
 ## Rebuilding a plan page
 
-The two ground-up pages are concatenated from `sources/`; the result is byte-identical to `artifacts/`:
+The two ground-up pages were concatenated from `sources/`. **The Chinese page still rebuilds byte for byte; the English one
+does not** — `artifacts/ground-up-build.html` has been edited in place since (status of 21 Sep, then 14 Dec 2026), so
+running the first recipe below would overwrite it with an older page. Edit the English page in place:
 
 ```bash
 cd nocoly
