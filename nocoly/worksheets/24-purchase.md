@@ -317,9 +317,10 @@ cost 0, not for sale; lines at price 0):
 | 38 | The four Purchase Orders rules in the browser | a new order shows no Received or Billed column; P00001 shows them, with Product and Unit greyed; P00002 (Cancelled) lets no line be changed | **Not run** — interaction rules act in the browser only, and rules on a relation table's columns are new to this app |
 | 39 | `nullzero "1"`: Discount cleared on P00002's service line (3 × 900, no tax) | Subtotal and Total 2,700.00, Tax 0.00 — with `"0"` all three would be empty | **Pass**; Discount put back to 0, P00002's totals unchanged |
 | 40 | Tax rate filter and live rate, on the same line: *25 Per Card* (Custom Formula) alone; with *10% G*; no tax | rate 0, count 1, Total 2,700 · rate 10, count 1, Total 2,970, Tax 270 · 0, 0, 2,700 | **Pass** — put back to no tax. The app has no Fixed tax and its three Custom Formula taxes have no Amount, so today the filter changes no figure; it guards the next one |
+| 42 | The dates on Purchase Orders in the browser (owner's screenshot of P00001) | the day of the month | **Fail, fixed** — Confirmation Date read *2026-12-Mo 17:39*: Order Deadline, Expected Arrival and Confirmation Date carried a custom display format `yyyy-MM-dd HH:mm`, whose `dd` the browser reads as the weekday. Set to the app's standard `showformat "0"`, as every date on Orders and Invoices (version-pinned, 22 controls compared, only the three changed); to be seen again in the browser. The same screenshot shows the buttons right: on a Fully Billed Purchase Order only Cancel is enabled. P00001's Order Deadline was empty — it was made through the API before workflow E existed — and was filled with its creation time, 14 Dec 16:29 |
 | 41 | Every TEST amount after the three saves | unchanged | **Pass** — 6 lines and 4 orders compared; the note line's Total and Tax went from empty to 0.00 (`nullzero`; Odoo gives a note line 0) |
 
-**33 pass · 2 fail (test 9, replaced and deleted; test 24, two button conditions — fixed, and all four buttons then pass in the browser, tests 33–35) · 6 not run.** No journal item was booked by the
+**33 pass · 3 fail (test 9, replaced and deleted; test 24, two button conditions — fixed, and all four buttons then pass in the browser, tests 33–35; test 42, a date format — fixed) · 6 not run.** No journal item was booked by the
 four draft bills or the receipts (Journal Items re-checked after test 34: the newest is from 9 Dec 2026, 192 in all).
 
 ### Found while building
@@ -343,6 +344,8 @@ four draft bills or the receipts (Journal Items re-checked after test 34: the ne
   ignores both.
 - **The rules, `nullzero` and live-tax steps ran from one-off scripts** built on `common.py` (`upsert_rules`,
   `pinned_write`, `ensure_live_rate`), not committed — only `.md` files and `ids.json` were approved for commits.
+- **The date-time controls `create_worksheet` made carry `showformat "yyyy-MM-dd HH:mm"`**, which the browser renders
+  with the weekday in place of the day (*2026-12-Mo*). The app's own dates carry `"0"`; set that (test 42).
 - **The listing drops a relation appended after the fact** — Invoices' Purchase Orders reads empty in
   `get_record_list` while a filter on it matches and the order's Bills lists the bill. Cross-check, as CLAUDE.md says.
 
