@@ -11,20 +11,22 @@ from.
 | You are | Read |
 |---|---|
 | **Asking what exists** | [`LIVE-STATE.md`](LIVE-STATE.md) — every worksheet, its records and workflows, read from the app on 14 Dec 2026 |
-| **Reviewing a worksheet** | [`REVIEWING.md`](REVIEWING.md) — access, how to review, the status of every worksheet |
-| **Building or changing one** | [`BUILDING.md`](BUILDING.md) — setup, the per-worksheet loop, conventions, HAP traps |
+| **Reviewing a worksheet** | [`REVIEWING.md`](REVIEWING.md) — access, how to review, and the status of the Phase 1 worksheets, 01–15 |
+| **Building or changing one** | [`BUILDING.md`](BUILDING.md) — setup, the per-worksheet loop, conventions, HAP traps. The scripts in `build/` refuse the app under its current name; see below |
 | **Asking why** | [`DECISIONS.md`](DECISIONS.md) — every decision, with its reason and who made it |
 
 ```
-worksheets/  one hand-off per worksheet: requirements, build, test results
-reference/   read-only extracts of each Odoo model from casimir.odoo.com (saas~19.4)
-build/       the scripts that build each worksheet with the hap CLI, and ids.json
-artifacts/   published pages: worksheet review pages, and the original plans
-tools/       bootstrap, the Odoo extract snippet, and the checks behind the plan
-plan/        phases.json — the original plan, machine-readable
-analysis/    the one-off scripts behind the figures in the plan pages
-data/        their output
-sources/     page sources the two ground-up plan pages are built from
+LIVE-STATE.md     what the app holds, read live on 14 Dec 2026
+worksheets/       one hand-off per worksheet (01–23): requirements, build, test results — the Sep 2026 work
+reference/        read-only extracts of each Odoo model from casimir.odoo.com (saas~19.4), taken before it expired
+build/            the scripts that build each worksheet with the hap CLI, and ids.json
+print-templates/  the three Word quotation/order templates; quotation_order_template.docx is the one uploaded (22 Sep 2026)
+artifacts/        published pages: worksheet review pages, the demo-readiness tracker, and the original plans
+tools/            bootstrap, the Odoo extract snippet, and the checks behind the plan
+plan/             phases.json — the original plan, machine-readable
+analysis/         the one-off scripts behind the figures in the plan pages
+data/             their output, the casimir-*.json extracts the seed steps read, and demo.json, the demo dataset
+sources/          page sources the two ground-up plan pages are built from
 ```
 
 ## Where the build stands
@@ -35,10 +37,28 @@ only. Most of it was built in the browser after Sep 2026 by other administrators
 build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); the Phase 1 hand-off
 record is the **Status** table in [`REVIEWING.md`](REVIEWING.md).
 
+| Menu section | Worksheets | Workflows | Records | State, 14 Dec 2026 |
+|---|---:|---:|---:|---|
+| Sales | 2 | 50 | 183 | Built and in use — 47 orders; Invoice and Delivery Status computed by workflows |
+| Invoicing | 19 | 102 | 766 | Built and in use — invoices, payments, journal items, reconciliation, accounting reports, MyInvois |
+| Inventory | 26 | 128 | 1,995 | Built with working stock data; daily reservation, replenishment and report jobs. 19 workflows closed |
+| Point of Sale | 16 | 41 | 78 | Built, lightly exercised — 4 sessions, 15 orders |
+| Contacts · Products | 13 | 36 | 3,696 | Built; countries and states seeded; Pricelists has no price rules |
+| CRM · Activities | 14 | 21 | 82 | Structure only — Leads has no records; 4 workflows closed |
+
+The other 40 workflows are sub-processes and schedules with no worksheet of their own; the Dashboards group holds
+seven chart pages and the POS terminal worksheet.
+
+**The build scripts refuse the app today.** `build/hap.py` accepts only the names *ERP Master* and *CRM odoo*, so
+every guarded step stops on **EMS**. Leave it that way until a script has been re-read against the live app: most of
+what the scripts touch has been changed by hand since Sep 2026.
+
 ## Background: the original plan
 
 Published 14 Sep 2026 and derived from this checkout at `7bbce824`. Where it differs from `DECISIONS.md` — notably,
-it planned one HAP app per Odoo app — the decisions win.
+it planned one HAP app per Odoo app — the decisions win. **It is history now:** the app was built past it, out of
+its phase order — Inventory and Point of Sale stand while CRM is still a structure — so read it for the reasoning,
+not as the schedule.
 
 | | |
 |---|---|
