@@ -899,7 +899,7 @@ save** instead of refused. The two rules of test 5 stay built and disabled.
 | 24 | The line changed to 100 | unticked — **pass** |
 | 25 | A Fixed line of 10 added | still unticked: Fixed lines do not count — **pass** |
 | 26 | A TEST term saved with no line | ticked 65 s later — **pass** |
-| 27 | A line deleted | **not run** — deleting was not approved |
+| 27 | A line deleted | **pass** (owner's decision 24 (b), 14 Dec, late) — deleting the 100 % Percent line of *TEST does not add up* left only its 10 Fixed line; the workflow ran at 20:27:30 and ticked the term (Percent total 0) |
 
 Both TEST terms (*TEST does not add up* `bc7bc41b-5619-4f96-82be-1a68eca26c78`, *TEST term with no line*
 `37265abf-edc6-45c5-a56f-7ec0f56033a5`) were archived so they stay out of the pickers; they are on the TEST list in

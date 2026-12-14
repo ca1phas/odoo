@@ -5,7 +5,7 @@ Nocoly MCP only. Two parts: **A** closed Phase 1 (read-only); **B** built Purcha
 and `19.0`; this file was last brought up to date by the audit late on 14 Dec 2026 (Part A re-read, every item of
 the brief checked).
 
-## Your answer — 14 Dec 2026: "accept all recommendations"
+## Your answer — 14 Dec 2026: "accept all recommendations" (and again late that evening, for 22–25)
 
 Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 
@@ -31,6 +31,10 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 19 | Accept the two Purchase differences | **Recorded** |
 | 20 | Purchase ids into `build/ids.json` | **Done** — 90 keys, nothing overwritten |
 | **21 (new)** | **Delete two more empty leftovers**: unpublished sub-processes named *Purchase Orders: Billing Status (one order)*, `6b1fa9f19f49f7a967edbb60` and `6b1faa14a7d279fdd1b02e4e`, made by the first session's failed batches. Options: (a) delete; (b) keep. **Recommend (a).** Not covered by decision 7, so not deleted until asked | **Done** — you said "delete them"; both deleted and read back gone |
+| 22 | Descriptions on the four appended controls | **Done** — one version-pinned save each, every other control unchanged: Invoices (134 compared), Payment Terms (13), Transfer (60), Stock Moves (80) |
+| 23 | Keep Order Lines as a relation table | **Recorded** |
+| 24 | Test the delete paths by deleting two TEST lines, no posting | **Done** — workflow D and Payment Terms' line-deleted workflow both pass (24 test 25, 10 test 27). Cancel with a posted bill stays untested, as chosen |
+| 25 | A TEST vendor to test the fiscal-position default | **Done** — workflow E gave TEST P00006 the vendor's Fiscal Position (24 test 5) |
 
 ## Done
 
@@ -66,7 +70,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | Views *Requests for Quotation* · *Purchase Orders* | `6b1fb87d6833155b66a62c06` · `6b1fb87ee65be97d248375c5` | tests 22–23 pass |
 | Rules (decision 10) | Purchase Orders `6b1fd573a62994a5e39a352e` · `6b1fd575050e3b2a11d0c53f` · `6b1fd577a62994a5e39a3530` · `6b1fd578050e3b2a11d0c541`; Purchase Order Lines `6b1fd5816833155b66a62ed7` · `6b1fd5836833155b66a62ed9` · `6b1fda32e65be97d24837980` · `6b1fda34e65be97d24837982` · `6b1fda36e65be97d24837984` · `6b1fda377b41a95eb722affc`; lookup *Order Status* `6b1fda2ca62994a5e39a35a6` | read back; the six line rules pass hap-cli's form check on TEST P00005; the order rules seen in part in the browser |
 | `nullzero` and Tax rate (decisions 11–12) | four formulas; Tax rate's filter; helpers `6b1fd6fb7b41a95eb722afa8` · `6b1fd6fb7b41a95eb722afa9`; Total on the live rate | version-pinned saves, signature diff clean; tests 39–41 pass |
-| Tests | **36 pass · 4 fail (all fixed) · 5 not run** | `worksheets/24-purchase.md` §8 |
+| Tests | **40 pass · 4 fail (all fixed) · 2 not run** (21 by your choice, 45 the browser) | `worksheets/24-purchase.md` §8 |
 | Docs | `worksheets/24-purchase.md` (new) · `LIVE-STATE.md` · `15-ui-conformance.md` · `REVIEWING.md` · `DECISIONS.md` · `CLAUDE.md` · `CONTEXT.md` marked superseded | commit `f632dc352`, both branches, fast-forward |
 
 ## Decisions for me
@@ -145,7 +149,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
     `worksheets/24-purchase.md`. Options: (a) allow adding them under `"Purchase Orders: …"` keys; (b) leave them in
     the hand-off. **Recommend (a).**
 
-### Still open — found after your answer (14 Dec 2026, late evening)
+### Found after your answer (14 Dec 2026, late evening) — answered: accept all, carried out as in the table above
 
 22. **Descriptions on the four controls appended to existing worksheets.** Invoices' *Purchase Orders*, Payment
     Terms' *Does not add up to 100%*, Transfer's *Purchase Orders* and Stock Moves' *Purchase Order Lines* have none.
@@ -192,10 +196,13 @@ nothing that matters.
 | Transfer | **WH/IN/00386** (P00003, **Done** — validated by the owner) · **WH/IN/00387** (P00004, Cancelled) · **WH/IN/00388** (P00004 confirmed again, then Cancelled) | `432ae7e6-6fd8-4795-8e01-f60767987f64` · `e5e7666f-db18-455f-a482-bc9a412fa5e7` · `64993418-6c8d-4d3e-9d77-b7a9990a0c6e` |
 | Purchase Order Lines | *TEST [TEST-PUR-RCPT] …* on P00003 (5) and P00004 (2) | `0d5d8945-9762-4d1b-b580-dc535725d0a6` · `7dd3db0d-4a63-4188-9259-1b55a2523290` |
 | Purchase Orders · Purchase Order Lines | **P00005** (*TEST Purchase 24 - order 5 (services only)*, Cancelled) and its line *TEST [MYS-ONSITE] Onsite Support Day* | `011ca266-6bc4-4455-a60d-460f8e4436f7` · `c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858` |
+| Purchase Orders | **P00006** (*TEST Purchase 24 - order 6 (fiscal position from the vendor)*, RFQ, no lines) | `1c395976-69ee-4603-9213-c7874338f524` |
+| Contacts | *TEST Purchase vendor with a fiscal position* (Foreign Trade) — delete after P00006 | `c8ab9ba0-1a66-4054-a39a-44706f87dacf` |
+| Purchase Order Lines (deleted) | *TEST line to delete (workflow D)* on P00001 — deleted for 24 test 25, in the recycle bin | `a1d0be86-df12-4cd1-8891-fba8dd6c908d` |
 | Purchase Orders | **P00003** (*TEST Purchase 24 - order 3*) · **P00004** (*… order 4*) | `f5534bed-95ec-42c7-8a12-c107beb13e81` · `c30b837d-e19d-4201-b841-b7c55a92c4ea` |
 | Stock Move Lines · Stock · Stock Ledger | WH/IN/00386's move line *SML/00504* (5, Done); the TEST product's two stock rows (Vendors −5, WH/Stock +5, value 0.00); its ledger row (On Hand 5) | `6bcd8d66-2c00-4211-b977-10f7a5f2c336` · `8674275c-efd6-4dcc-a7a7-e4082566d496` · `eac8146b-b7f7-4de8-96c2-a030643aeab5` · `4d6517e8-e2a9-45de-b1ac-1494d3b4b283` |
 | Product Variants · Products | *[TEST-PUR-RCPT] TEST Purchase receipt item* (cost 0, not for sale) | `217b0b25-0f47-4856-bac7-1b965260d2d5` · `e9a8ebce-3711-4f66-b9df-3be55c8e5033` |
-| Payment Term Lines | 50 → 100 % Percent and 10 Fixed, on *TEST does not add up* | `66710192-0c77-435b-afb0-a38e9b784d06` · `bed1e72f-45ad-4ac3-bf2b-160f83f0c5c1` |
+| Payment Term Lines | 10 Fixed, on *TEST does not add up* (its 100 % Percent line `66710192-0c77-435b-afb0-a38e9b784d06` was deleted for 10 test 27, decision 24 — in the recycle bin) | `bed1e72f-45ad-4ac3-bf2b-160f83f0c5c1` |
 | Payment Terms | *TEST does not add up* · *TEST term with no line* (both archived) | `bc7bc41b-5619-4f96-82be-1a68eca26c78` · `37265abf-edc6-45c5-a56f-7ec0f56033a5` |
 
 WH/IN/00386 is validated, so its move line, stock rows and ledger row (above) are posted stock; deleting them is for

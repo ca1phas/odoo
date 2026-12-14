@@ -1365,7 +1365,9 @@
   "Payment Terms: TEST does not add up": "bc7bc41b-5619-4f96-82be-1a68eca26c78",
   "Payment Terms: TEST term with no line": "37265abf-edc6-45c5-a56f-7ec0f56033a5",
   "Purchase Orders: TEST P00005": "011ca266-6bc4-4455-a60d-460f8e4436f7",
-  "Purchase Order Lines: TEST P00005 service line": "c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858"
+  "Purchase Order Lines: TEST P00005 service line": "c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858",
+  "Purchase Orders: TEST P00006": "1c395976-69ee-4603-9213-c7874338f524",
+  "Contacts: TEST Purchase vendor with a fiscal position": "c8ab9ba0-1a66-4054-a39a-44706f87dacf"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",

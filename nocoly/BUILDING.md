@@ -558,7 +558,9 @@ What decides is **whether the value being compared is in the write**.
   opened as its own record ignored them (owner's screenshot) — give the child the rule too, on a lookup of the
   parent's status. Such a lookup fills when a child is created and follows the parent's changes. hap-cli runs a
   worksheet's **own** rules before a record write and refuses what the form would (`hap guide record 7.2`), so a
-  line-level rule can be tested from the terminal — the refused write sends nothing.
+  line-level rule can be tested from the terminal — the refused write sends nothing. But `record update` re-applies
+  the form's follow-on defaults unless given `--no-defaults`: rewriting a line's unchanged Product reset its
+  Description and Unit Price.
 - **Deleting a control does not take it out of the rules that name it.** Invoices' *A posted or cancelled document is
   closed for editing* still listed the deleted text stand-in `6aa920d74a73a3142152e68d` among its read-only controls
   after the full save that removed it (bundle 3). Give the rule its replacement **before** the deletion — the build
@@ -1456,7 +1458,8 @@ line's Subtotal; not found → create it. A second sub-process then prices each 
   filled every line at once, and so did Invoice Lines' lookups. The difference is not in the control: apart from
   `sourceControlType` the four read back identical. **Re-saving a line's unchanged Orders link does not fill them**
   (coordinator's test). **A new line fills them when it is created.** So an appended lookup holds values only on
-  records made after it, until the records are re-created. Read a few rows before counting on one.
+  records made after it, until the records are re-created — **or until the link is changed**: moving a Purchase
+  Order Line to another order and back filled its *Order Status* with its own order's value (14 Dec 2026, six lines). Read a few rows before counting on one.
 - **A chart's `dotFormat` "1" drops trailing zeros** ("RM 1,383,107.2"); **"0" keeps `dot` decimals.** Use "0" for
   money.
 
