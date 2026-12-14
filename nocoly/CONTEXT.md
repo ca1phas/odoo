@@ -32,8 +32,8 @@ Odoo specs extracted by two research agents into the scratchpad (`spec-hr-timeof
 | 1 | Employees | **Done 02:10 (15 Dec)** — 9 worksheets, 11 workflows, 14 tests (11 pass, 3 fixed) | `worksheets/32-employees.md` |
 | 2 | Time Off | **Done 02:36** — 6 worksheets, 21 workflows, 20 tests (19 pass, 1 fixed) | `worksheets/33-time-off.md` |
 | 3 | Recruitment | **Done 02:45** — 7 worksheets, 6 workflows, 11 tests pass | `worksheets/34-recruitment.md` |
-| 4 | Fleet | **next** | |
-| 5 | Bridges | — | Analytic Lines' member field `employee_id` stays; the new relation needs another alias (`hr_employee_id`?) |
+| 4 | Fleet | **Done 02:58** — 11 worksheets, 9 workflows (+2 sub), 11 tests pass | `worksheets/35-fleet.md` |
+| 5 | Bridges | **next** | Analytic Lines' member field `employee_id` stays; the new relation needs another alias (`hr_employee_id`?) |
 
 ## Rules learned this run (all in `32-employees.md` §7) — follow them
 
