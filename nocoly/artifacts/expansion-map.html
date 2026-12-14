@@ -315,7 +315,11 @@ footer{padding-block:36px 0;font-family:"IBM Plex Mono",monospace;font-size:12px
     through Inventory's workflows. <em>Manufacturing</em>, with Repair and Maintenance, and <em>Project</em>, with
     Timesheet and the Analytic Accounting it needs: built on 14–15 December 2026, their core models only, and tested
     through the API with test records — a manufacturing order uses and makes stock through Inventory's own transfers, and
-    time on a task is an analytic line. <em>Employees</em>: not built.
+    time on a task is an analytic line. <em>Employees</em>, with <em>Time Off</em>, <em>Recruitment</em> and <em>Fleet</em>:
+    built on 15 December 2026 (Phase 7), tested through the API with test records — and bridged the way Odoo's
+    <code>hr_timesheet</code>, <code>hr_maintenance</code>, <code>hr_fleet</code> and <code>project_timesheet_holidays</code> do: a
+    timesheet's employee is now a real employee, equipment and vehicles point at employees, and approved time off is
+    recorded as time spent.
     <em>Point of Sale</em>: built, with Inventory beside it.</p>
     <p><b>The Invoices question was settled the way this page advised</b>: one Invoices worksheet with a Type field, and
     vendor bills shown in a Bills view of it.</p>

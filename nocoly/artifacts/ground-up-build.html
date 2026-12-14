@@ -405,10 +405,11 @@ figcaption b{color:var(--ink-2);font-weight:500}
   </div>
   <p class="figcap"><b>Live</b>, on when the page opens, shows what stands in the app on 15 December 2026: solid bricks are built, dashed ones are not. Switch it off to use the plan itself — drag the slider to add phases. Switch a feature bundle off and the worksheets that use it turn dotted; switch off one another phase hard-depends on and they turn orange. Every phase can be built in its numbered order.</p>
   <div class="note">
-    <p><b>Where the build actually is — 15 December 2026.</b> Read from the live app, now named <b>EMS</b>: 111 worksheets
-    and 490 workflows, most of them built in the browser after September. Measured against this plan, <b>Phases 1 to 6
-    all stand</b>: overnight on 14–15 December Manufacturing, Repair and Maintenance finished Phase 4, and Project and
-    Timesheet built Phase 6 on the Analytic Accounting bundle — their core only, tested through the API with TEST records,
+    <p><b>Where the build actually is — 15 December 2026.</b> Read from the live app, now named <b>EMS</b>: 144 worksheets
+    and 544 workflows, most of the early ones built in the browser after September. Measured against this plan, <b>Phases 1 to 7
+    all stand</b>: overnight on 14–15 December Manufacturing, Repair and Maintenance finished Phase 4, Project and
+    Timesheet built Phase 6 on the Analytic Accounting bundle, and early on 15 December <b>Phase 7, Human Resources</b> —
+    Employees, Time Off, Recruitment and Fleet — was built; all of it tested through the API with TEST records,
     not yet checked in a browser. Phase 5, Point of Sale, is built. The wall below opens on <b>Live</b>: what stands in the app today, solid when built and dashed when not.</p>
     <p><b>Phase 1 — built; close-out under way.</b> All seven core worksheets, and fifteen of the eighteen
     bundles: Analytic Accounting was built on 15 December for Phase 6, and the other three are not needed now (decided 14 December). Re-checked live that day: none of the five defects
@@ -435,8 +436,14 @@ figcaption b{color:var(--ink-2);font-weight:500}
     far. It was built alongside Inventory, which it needs.</p>
     <p><b>Phase 6 Services — built 15 December; tested through the API.</b> Projects, each with its own analytic
     account, and tasks on a board by stage. Time is entered as analytic lines against a task, and a task shows the time
-    spent and remaining. There is no Employees worksheet yet (Phase 7), so a timesheet's employee is a member of the app.
+    spent and remaining. Since Phase 7 a timesheet's employee is a real employee, filled from the user; its cost
+    (minus hours times the employee's hourly cost) is built and waits for the owner.
     The Analytic Accounting bundle was built first for it. Not yet checked in the browser.</p>
+    <p><b>Phase 7 Human Resources — built 15 December; tested through the API.</b> Employees with versions for their
+    contract details, departments and job positions; time off counted Monday to Friday, refused beyond the allocation or
+    on a mandatory day, approved by the type's rule, with allocations and a nightly accrual; applicants on a board by
+    stage, hired into employees; vehicles with odometer, contracts that flag their expiry each night, services and driver
+    history. Linked to timesheets, equipment and vehicles. Not yet checked in the browser.</p>
     <p><b>Phase 8 Finance — partly, early.</b> Journal Items, Reconciliations, Accounting Reports and MyInvois
     e-invoicing stand; Expenses and bank statements do not. Phases 7, 9, 10 and 11 are not started.</p>
   </div>
@@ -832,7 +839,7 @@ const PHASES=[
   const PHNAME={1:'Core Foundation'}; PHASES.forEach(p=>PHNAME[p[0]]=p[1]);
   const on=new Set(['bcat','bcoa','bterm','bgeo','btax','butm','bteam','bpay','bpl','bplan','bfp','binc','bcombo','btag']);
   let live=true;
-  const LIVE=new Set(["contacts", "units", "products", "variants", "journals", "invoices", "invlines", "taxes", "accounts", "categories", "terms", "termlines", "paymeth", "payments", "pricelists", "pricerules", "campaigns", "sources", "mediums", "teams", "countries", "states", "fiscal", "incoterms", "combos", "comboitems", "acttypes", "actplans", "actsteps", "tags", "stages", "lost", "recur", "leads", "orders", "ordl", "pospm", "poscfg", "possess", "posord", "posline", "pospay", "poscat", "posbill", "posnote", "pospre", "posprn", "poslot", "purchase", "stock", "recon", "anaacc", "analine", "mrp", "maint", "repair", "project", "timesheet"]);
+  const LIVE=new Set(["contacts", "units", "products", "variants", "journals", "invoices", "invlines", "taxes", "accounts", "categories", "terms", "termlines", "paymeth", "payments", "pricelists", "pricerules", "campaigns", "sources", "mediums", "teams", "countries", "states", "fiscal", "incoterms", "combos", "comboitems", "acttypes", "actplans", "actsteps", "tags", "stages", "lost", "recur", "leads", "orders", "ordl", "pospm", "poscfg", "possess", "posord", "posline", "pospay", "poscat", "posbill", "posnote", "pospre", "posprn", "poslot", "purchase", "stock", "recon", "anaacc", "analine", "mrp", "maint", "repair", "project", "timesheet", "hr", "timeoff", "recruit", "fleet"]);
   const LIVELBL='Live — what stands in the app, 15 Dec 2026', LIVEBTN='Live — the app on 15 Dec 2026', LIVESTATS=(b,d)=>`<span>plan worksheets standing in the app <b>${b}</b> of 234</span><span>solid = built · dashed = not built</span>`+(d?`<span>degraded <b>${d}</b> — an optional bundle they use is not built</span>`:``), LIVESAY=id=>`<br><span class="k">in the app</span> ${LIVE.has(id)?`built`:`<span class="miss">not built</span>`}`;
   const META={}; // id -> {name, sub, deps, kind, count, course}
   CORE.forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'core',count:1,course:1});

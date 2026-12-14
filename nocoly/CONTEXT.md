@@ -34,7 +34,7 @@ Odoo specs extracted by two research agents into the scratchpad (`spec-hr-timeof
 | 3 | Recruitment | **Done 02:45** — 7 worksheets, 6 workflows, 11 tests pass | `worksheets/34-recruitment.md` |
 | 4 | Fleet | **Done 02:58** — 11 worksheets, 9 workflows (+2 sub), 11 tests pass | `worksheets/35-fleet.md` |
 | 5 | Bridges | **Done 03:12** — 6 appended controls, 5 workflows (1 unpublished), 9 tests (8 pass, 1 not run) | `worksheets/36-hr-bridges.md` |
-| — | Finish | **in progress** | README, CLAUDE.md, DECISIONS, three pages, close-out |
+| — | Finish | **Done 03:25** — README, CLAUDE.md, DECISIONS; pages republished (English `1797289865-00bf`, Chinese `1797289887-209a`, Expansion Map `1797289896-ef35`); `CLOSE-OUT-PHASE-7-2026-12.md` | Next: the owner's decisions; browser checks; deleting TEST records |
 
 ## Rules learned this run (all in `32-employees.md` §7) — follow them
 
