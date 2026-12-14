@@ -25,8 +25,8 @@ the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one l
 | # | Module | State | Note |
 |---|---|---|---|
 | 1 | Analytic Accounting | **Done 23:25** — built, 8 tests pass, docs written | `worksheets/26-analytic.md` |
-| 2 | Manufacturing | next | |
-| 3 | Repair | — | |
+| 2 | Manufacturing | **Done 00:20 (15 Dec)** — built, 19 tests (15 pass, 4 failed and fixed), docs written | `worksheets/27-manufacturing.md` |
+| 3 | Repair | next | plan: Repair Orders + Repair Parts lines; parts move through one transfer per order, Validate called as in 27 |
 | 4 | Maintenance | — | |
 | 5 | Project | — | |
 | 6 | Timesheet | — | |
@@ -43,7 +43,24 @@ the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one l
   `6b10e8bf37de72479dccc18e` **calls the Transfer Validate button workflow `6ac5a9a7a7d67805999c1b2e` as a
   sub-process** (`specialNode.subProcessId`) — the way to validate from a workflow without editing his.
 
+## Patterns proved in Manufacturing (27 › Found while building) — reuse them
+
+- Call Inventory's workflows as sub-processes: `callsub.py <process> <after_node> <select_node> <sub_id> <name> [executeType] [fromTrigger]`
+  (Validate `6ac5a9a7a7d67805999c1b2e` type 3; reserve `6ac628f6f43c1c6efbfc45cd` type 2 fromTrigger 1; Cancel Transfer
+  `6ac5b022acc2cad9b0352570` type 3). `waitrun.sh <process> <title>` waits for a run; `audit.py <process>` lists conditions.
+- Query conditions: `rowid` = a relation field, or relation = a node's `rowid`. Never relation = relation field.
+  Branch on an empty relation before querying by it. A text field must not be written from a relation in a template.
+- Buttons: after `create_custom_actions`, re-save conditions with `fixbtn.py` (type 2, one value each, OR); add the
+  buttons to views with `create_view` › `actions.detailActions`; test them with `hap workflow trigger <button wf> -s <row>`.
+- TEST stock: a TEST purchase order (TEST vendor `c8ab9ba0-…`) → Requested action "Confirm Order" → its receipt →
+  `hap worksheet record run-action <Transfer> -b Validate --row-ids <receipt> -y` (about 2 minutes).
+- TEST operation type `ee9fca6f-da38-4787-b2f7-88e18d9274ca` (WH/Stock → WH/Stock, WH/TESTMO/); location Production
+  `b9867f5a-0378-4ebe-a0fe-a2a76c5d3e14`, WH/Stock `d7233fc4-bf8f-4a10-b156-5cb6b1f00d70`. TEST variants: stool
+  `bccd60ca-…`, leg `a506bdda-…` (2 in stock), seat `e9595f63-…` (6 in stock).
+
 ## Open decisions (collected for the close-out)
+
+- A real **Manufacturing operation type** for Shah Alam (and a *Manufacturing* option on *Type of Operation*).
 
 - Placement of the new sections (all appended at the foot of the menu).
 - Roles: every new worksheet sits at HAP's default for every role.
