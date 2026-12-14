@@ -14,7 +14,7 @@ Recorded as given (`DECISIONS.md` › *CRM close-out decisions*). What came of e
 
 | # | Recommendation accepted | State |
 |---|---|---|
-| 1 | Title back on Opportunity; if Leads still lists nothing, raise it with Nocoly support | **Title done** (pinned save, proved). **Leads still lists nothing** — so the title was not the cause. **Yours: send the support note below** |
+| 1 | Title back on Opportunity; if Leads still lists nothing, raise it with Nocoly support | **Title done** (pinned save, proved). **Leads still lists nothing** — so the title was not the cause. **The ticket is drafted in Chinese for mingdao.com 服务管理 › 工单反馈 and held at your request** until you add a full-screen screenshot of the empty Leads view (below) |
 | 2 | Keep the invented Status as it is | **Recorded** |
 | 3 | Keep Recurring Plans hidden | **Recorded** |
 | 4 | Campaigns' Stage and Tags *Not built now*; the three UTM worksheets stay in CRM › Configuration | **Recorded** (25 §8) |
@@ -37,6 +37,36 @@ Recorded as given (`DECISIONS.md` › *CRM close-out decisions*). What came of e
 > record's own id. The MCP's `get_record_list` and the CLI's listing give the same. Other worksheets in the app list
 > normally (Lost Reasons `6aacb149e43d174ab374e721`, same feature switches). Changing the title field from a lookup
 > back to a text control did not help. When did listing break, and how do we get it back?
+
+
+### The ticket draft (Chinese, for 工单反馈) — held for your screenshot
+
+Fields: 反馈类型 BUG · 环境 SaaS · 终端 Web · 国际化相关 勾（涉及 Nocoly）· 处理状态 待受理 · 提交人 谢文宏 Travis · 公司 上海万企明道软件有限公司 ·
+邮箱 boonhong.chai@nocoly.com · 示意图: your full-screen screenshot of the empty Leads view. Filed with the `mingdao-ticket` skill once you say so.
+
+**标题**
+Nocoly 应用中 Leads 工作表的列表查询始终返回 0 行（实际有 22 条记录）
+
+**描述**
+【谁/何时/做了什么】Nocoly（www.nocoly.com，组织 Nocoly f887b7cc-6832-416c-8e7e-c730aec70a21）的谢文宏 Travis，2026-12-14 晚在应用 EMS（6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9）中查询工作表 Leads（6aad111de43d174ab374fb5f）的记录。
+
+【复现步骤】
+1. 调用 GetFilterRows：worksheetId = 6aad111de43d174ab374fb5f，appId = 6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9，viewId 为空，pageSize 50，status 1。
+2. 再分别用该工作表的 5 个视图（如 My Pipeline 6aad1284bd43f55762c7588b、All Opportunities 6aad1284e54d2a34fa4e5862）查询，或按某条记录自己的 rowid 筛选（如 c23d82b3-a6fc-4e77-b49a-086beadb70b9）。
+3. 用 MCP 的 get_record_list、hap-cli 的 record list 查询同一工作表。
+4. 对比：工作表设置里的 rowCount、透视表（get_record_pivot_data）的计数、按 rowid 打开单条记录。
+
+【预期结果】列表返回 22 条记录，与 rowCount 和透视表一致；视图（看板、表格）显示这些记录。
+
+【实际结果】
+- 第 1–3 步全部返回 resultCode 1、count 0、data 为空。
+- rowCount = 22，透视表计数 22（含按视图筛选），按 rowid 打开单条记录正常。
+- 同一应用的其他工作表列表正常，例如 Lost Reasons（6aacb149e43d174ab374e721），两表的功能开关完全相同。
+- 已尝试把标题字段从查找字段（Stage Name）改回文本字段（Opportunity），列表仍为 0。
+
+【影响】Leads 的所有视图（两个看板、两个表格）在界面上很可能都显示为空，CRM 销售管道无法使用；从其他工作表关联选择商机时也可能选不到记录。表里最早的记录创建于 2026-09-21，何时开始无法列出不清楚。
+
+【请协助】确认列表查询为何返回 0 行，以及如何恢复。
 
 ## Done
 
