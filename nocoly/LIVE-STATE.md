@@ -51,7 +51,7 @@ change to an existing worksheet was an append, proved control by control.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **Phase 7 (15 Dec 2026, from 01:43 app time), each module adding to the last: after Employees 120 worksheets · 501 workflows (+9 worksheets, +11 workflows: 10 published, 1 never published).** Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -83,6 +83,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Maintenance** (added 15 Dec) | 4 | 2 | 0 | 5 (all TEST) |
 | **Project** (added 15 Dec) | 4 | 2 | 0 | 7 (all TEST) |
 | **Timesheet** (added 15 Dec, on Analytic Lines, Tasks, Projects) | 0 | 1 (+1 switched off) | 1 | 5 timesheet lines (TEST) |
+| **Employees** (Phase 7, added 15 Dec) | 9 | 9 (+1 schedule, +1 sub-process) | 1 never published (ZZ obsolete) | 19 (all TEST) |
 | (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
 
 ### What each section amounts to
@@ -529,6 +530,27 @@ Timesheets* on Analytic Lines. Workflow *a timesheet takes its task's project an
 `6b201ea07550ca82e62038a3`; its first version `6b201de4a7d279fdd1be7ac4` is **switched off and renamed ZZ obsolete** (a trigger
 condition stored wrong), not deleted. Timesheet amounts are 0: no hourly cost without employees.
 
+## Employees in detail
+
+Phase 7, module 1. Built 15 Dec 2026, 01:43–02:10 app time, tested through the API (`worksheets/32-employees.md`: 14 tests,
+11 pass, 3 failed and fixed). New section **Employees** `6b202b267d1d8660ac2b8e4f` at the foot of the menu:
+
+| Worksheet | Id | Notes |
+|---|---|---|
+| **Employees** (`hr.employee`) | `6b202bb1a62994a5e39a4e6f` | 28 business fields + Current Version and six read-only lookups from it; buttons **Archive** (asks the departure reason and date) and **Unarchive**; views *Employees*, *By Department* (board), *Archived*, **Employees (public)** — Odoo's `hr.employee.public` as a view that hides the private fields |
+| **Employee Versions** (`hr.version`, hidden from the menu) | `6b202bbd7b41a95eb722c7ad` | Effective Date, contract dates, wage, contract type, salary structure type, working hours; the latest that has started is the employee's Current Version |
+| **Departments** · **Job Positions** | `6b202b54050e3b2a11d0dcda` · `6b202b61050e3b2a11d0dcea` | complete name, manager, active-employee counts; job target and forecast |
+| Employee Tags · Work Locations · Employment Types · Departure Reasons · Salary Structure Types | `6b202b2c7b41a95eb722c78b` · `6b202b326833155b66a644fe` · `6b202b36050e3b2a11d0dcc7` · `6b202b39e65be97d24838df6` · `6b202b3de65be97d24838e12` | configuration; Odoo's shipped records **not seeded** |
+
+Workflows (all published): first version for a new employee `6b202d30a7d279fdd1bf5347`; current version on a version's
+change `6b202d0aa7d279fdd1bf5188` and **every night at 00:20** `6b202d77a7d279fdd1bf57a7` (+ sub-process
+`6b202d84a7d279fdd1bf5824`); coach follows the manager `6b202cd4a7d279fdd1bf4f79`; a department's new manager takes over its
+employees `6b202d44a7d279fdd1bf545d`; complete name `6b202d5fa7d279fdd1bf55d2`; job title follows the position
+`6b202d69a7d279fdd1bf564c`; Archive `6b202c7d37de72479d009b0e` and Unarchive `6b202c247550ca82e620fc69` buttons. One misbuilt
+first Archive (`6b202c24a7d279fdd1bf41f8`, button `6b202c246833155b66a645eb`) is **renamed ZZ obsolete, shown nowhere, never
+published — not deleted**. No existing worksheet changed. TEST records: 1 departure reason, 2 departments, 1 job, 5
+employees, 7 versions.
+
 ## Worksheets
 ### Dashboards
 
@@ -715,6 +737,17 @@ condition stored wrong), not deleted. Timesheet amounts are 0: no hourly cost wi
 | Tasks | 3 (TEST) | 13 | 1 |  |
 | Task Stages | 2 (TEST) | 4 | 0 |  |
 | Project Tags | 0 | 1 | 0 |  |
+
+### Employees (Phase 7, added 15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Employees | 5 (TEST) | 36 | 5 (2 buttons, 1 never published) | 1 |
+| Employee Versions | 7 (TEST) | 13 | 1 |  |
+| Departments | 2 (TEST) | 13 | 2 |  |
+| Job Positions | 1 (TEST) | 13 | 0 |  |
+| Employee Tags · Work Locations · Employment Types · Salary Structure Types | 0 | 2 · 6 · 4 · 3 | 0 |  |
+| Departure Reasons | 1 (TEST) | 3 | 0 |  |
 
 
 ## Closed workflows

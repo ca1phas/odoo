@@ -1,3 +1,59 @@
+# CONTEXT — Phase 7 (Human Resources) run, 15 Dec 2026 — **read this first to resume**
+
+**The brief (owner, 14 Dec 2026, evening):** build all of Phase 7 in EMS `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9` (org Nocoly),
+one module at a time, each built, tested and checkpointed before the next: **1 Employees · 2 Time Off · 3 Recruitment ·
+4 Fleet · 5 Bridges** (hr_timesheet: a NEW Employee relation on Analytic Lines + a NEW amount workflow; hr_maintenance:
+Employee, Department, used by on Equipment; hr_fleet: driver's employee on Vehicles, vehicles + private car plate on
+Employees; project_timesheet_holidays: approved time off → timesheet lines, only as a NEW workflow). Odoo facts from the
+19.0 source (`addons/hr`, `hr_hourly_cost`, `hr_holidays`, `hr_recruitment`, `fleet`, the bridges). Hand-offs
+`worksheets/32-employees.md` … `36-hr-bridges.md`. Checkpoint per module: LIVE-STATE *<Module> in detail* + header counts,
+REVIEWING row, ids.json, this file, commit + push to `travis/status_updated` and `19.0` after fetch + merge of both.
+Finish: README *Where the build stands*, CLAUDE.md index, DECISIONS, the three pages (English `1ea5448f-…` edit
+`artifacts/ground-up-build.html`; Chinese `a09bb196-…` from `sources/gbody1-zh.html` + `wall-zh.js`; Expansion Map
+`a29cdebd-…`; LIVE set gets hr, timeoff, recruit, fleet; status box: Phase 7 built, the timesheet's employee is a real
+employee), then `CLOSE-OUT-PHASE-7-2026-12.md` (Done · Decisions for me · TEST records to delete) and a table per module.
+**Pre-approved:** reads; new sections / worksheets / controls / views / buttons / rules / workflows for the four modules;
+append-only controls on Contacts, Companies, Sources, Analytic Lines, Analytic Accounts, Projects, Tasks, Equipment,
+Maintenance Teams, Products (proved before/after); TEST records (a TEST employee's member: any existing member, read only).
+**Not approved:** deleting anything, changing existing controls or workflows, role members or permissions, non-TEST data
+(Odoo's shipped stages, types, reasons are NOT seeded — collected for the owner), messages / emails / invitations.
+
+**Tooling this run:** hap-cli 0.9.24 in `~/.hap-venv` (`pip install hap-cli`; `hap auth login nocoly --token <placeholder>
+--profile nocoly`; `hap app select <EMS id>`). Scratchpad scripts (not committed): `sumws.py` (controls one per line),
+`snap.py save|diff`, `rec.py new|get|set` (records through hap-cli, `--no-defaults --ignore-rules`), `addids.py <spec>`
+(ids.json, new keys only), `rollfilter.py` (a roll-up filtered to ticked records, pinned save), `cond_ver.py`.
+Odoo specs extracted by two research agents into the scratchpad (`spec-hr-timeoff.md`, `spec-recruit-fleet.md`) —
+**gone in a new session**; re-read the source if needed.
+
+## Progress
+
+| # | Module | State | Note |
+|---|---|---|---|
+| 1 | Employees | **Done 02:10 (15 Dec)** — 9 worksheets, 11 workflows, 14 tests (11 pass, 3 fixed) | `worksheets/32-employees.md` |
+| 2 | Time Off | next | Time Off Types, Allocations, Time Off, Accrual Plans (+ Accrual Milestones subtable), Mandatory Days; add *Time Off* approver (`leave_manager_id`) to Employees |
+| 3 | Recruitment | — | Sources (CRM) reused; Recruiter already on Job Positions (19.0 has it in `hr`) |
+| 4 | Fleet | — | |
+| 5 | Bridges | — | Analytic Lines' member field `employee_id` stays; the new relation needs another alias (`hr_employee_id`?) |
+
+## Rules learned this run (all in `32-employees.md` §7) — follow them
+
+- **Every node gets `prevNode`** (inside a path: the path alias).
+- **Relations in workflow writes: `{kind: "field", node, fieldId: "rowid"}`**, never `{kind: "record"}`.
+- **Options: write the key**, not the name. **Sorts: re-save with `controlType`** (`save-search --sorts`).
+- **Never compare a Date (type 15) field in a workflow condition** — the run dies with `NumberFormatException`. Use a
+  `dateDiff` compute step (days) and compare the number, or store a day number in a Number field.
+- **hap-cli `save-search --condition` plain form stores relation "is" as 9 (broken)**; send the stored form with
+  `conditionId 33` and every condition.
+- Button form fields required: `writeControls[].type = 3` via `create-custom-action --btn-id --config` round trip.
+
+## Open decisions (for the close-out)
+
+- Seeding Odoo's shipped HR configuration (departure reasons, employment types, work locations, structure types).
+- Roles for HR: who sees hourly cost, wages, versions, private fields (a view hides only in itself).
+- Placement of the Employees section (foot of the menu).
+
+---
+
 # CONTEXT — Phases 5–6 run, 14 Dec 2026 (late) — **read this first to resume**
 
 **The brief (owner, 14 Dec 2026):** finish Phase 5 (Manufacturing, Repair, Maintenance) and build Phase 6 (Project,
