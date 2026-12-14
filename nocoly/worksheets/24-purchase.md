@@ -5,7 +5,7 @@
 | Odoo model | `purchase.order` (+ `purchase.order.line`) |
 | Odoo menus | Purchase › Orders › **Requests for Quotation** (`purchase_rfq`) and **Purchase Orders** (`purchase_form_action`) — two views of one table |
 | Reference | The 19.0 source only: `addons/purchase/models/purchase_order.py`, `purchase_order_line.py`, `views/purchase_views.xml`; `addons/purchase_stock/models/` for receipts. casimir had no Purchase app and is gone, so **there is no tenant extract for this model** |
-| Status | **Built and tested through the API on 14 Dec 2026** — 20 tests pass, 1 fails (a workflow that was replaced), 5 not run (browser, deletion or a posted bill needed). **Not UI-verified**: no browser was used |
+| Status | **Built and tested through the API on 14 Dec 2026** — 24 tests pass, 1 fails (a workflow since replaced and deleted), 7 not run (browser, deletion or a posted bill needed). The **Inventory receipt** was added the same evening on the owner's go-ahead (§6.1). **Not UI-verified**: no browser was used |
 | Live | App **EMS** `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, section **Purchase** `6b1fa86eaf1ecb19308211b1`, appended at the foot of the menu |
 | Built by | Claude, through the Nocoly MCP only (no hap CLI in the container), over two sessions on 14 Dec 2026 |
 | Date | 14 Dec 2026 |
@@ -54,7 +54,8 @@ What Odoo does, read from the 19.0 source:
 | Source | `origin` | Text | `…2c2f` | |
 | Billing Status | `invoice_status` | Dropdown, read-only, off the create form | `…2c30` | Nothing to Bill `1029312e-7868-47ae-9040-87c7f3df74aa` · Waiting Bills `e4503163-fbf4-4c15-a2b1-1a7e44216f2d` · Fully Billed `2d1515c2-ddbc-4426-b364-1d8a3d5dea80`. Kept by workflows (§4) |
 | Order Lines | `order_line` | Relation → Purchase Order Lines, two-way, inline table | `6b1fa8d9a62994a5e39a2c83` | paired with the lines' Order Reference |
-| ZZ obsolete – Order Lines (unlinked subtable) | — | Subtable, hidden | `6b1fa8c2e65be97d24836fb8` | the MCP cannot pair a subtable; retired, not deleted |
+| ~~ZZ obsolete – Order Lines (unlinked subtable)~~ | — | Subtable, hidden | `6b1fa8c2e65be97d24836fb8` | **deleted 14 Dec 2026** (owner's decision 8); the other 21 controls read back unchanged |
+| Receipts | `picking_ids` | Relation → Transfer, two-way, read-only, off the create form | `6b1fcacf050e3b2a11d0c49e` | reverse: **Transfer › Purchase Orders** `6b1fcacf050e3b2a11d0c49f` (single). Added 14 Dec 2026 for the receipt (§6.1) |
 | Untaxed Amount · Total | `amount_untaxed` · `amount_total` | Roll-ups Σ Subtotal · Σ Total | `6b1fa92e6833155b66a62666` · `…2667` | |
 | Taxes | `amount_tax` | Formula Total − Untaxed | `6b1fa932050e3b2a11d0b8eb` | |
 | Terms and Conditions | `note` | Rich text | `6b1fa881a62994a5e39a2c31` | carried onto the bill |
@@ -82,6 +83,7 @@ What Odoo does, read from the 19.0 source:
 | Product Type | — | Lookup of the product's type, hidden, stored | `6b1fa8b77b41a95eb722a6d0` | Goods / Service / Combo |
 | Subtotal · Total · Tax | `price_subtotal` · `price_total` · `price_tax` | Formulas | `6b1fa8b77b41a95eb722a6d1` · `6b1fa8baa62994a5e39a2c71` · `6b1fa8be050e3b2a11d0b8d1` | Total = `cROUND(Subtotal×(1+rate/100),2)` |
 | *Order Reference | `order_id` | Relation → Purchase Orders | `6b1fa8d9a62994a5e39a2c82` | |
+| Stock Moves | `move_ids` | Relation → Stock Moves, two-way, read-only, off the create form | `6b1fcae8050e3b2a11d0c4ac` | reverse: **Stock Moves › Purchase Order Lines** `6b1fcae8050e3b2a11d0c4ad` (single). Added 14 Dec 2026 (§6.1) |
 
 The three line formulas and Taxes store `nullzero "0"`: an **empty** Discount leaves Subtotal, Total and Tax empty.
 The form fills 0; a line made through the API gets 0 from a workflow (§4, F). Setting `nullzero "1"` needs the
@@ -135,12 +137,21 @@ workflow.
 | **F** · Purchase Order Lines: a line made without the form gets the form's defaults | `6b1fb91e7550ca82e61acb11` | a line made | Discount, Received Qty and Billed Qty 0 where empty, so the formulas compute |
 | Confirm Order · Cancel · Create Bill | §3 | Requested action | §3 |
 
-**Two left over, for the owner to delete** (deleting was not approved this run):
+**Inventory, added 14 Dec 2026 (§6.1):**
 
-| Workflow | Id | State | Why it is there |
+| Workflow | Id | Trigger | Does |
 |---|---|---|---|
-| Purchase Order Lines: what is left to bill | `6b1fa9ce7550ca82e614beee` | **never published** — never runs | The first batch placed the goods and heading nodes inside the service path (the MCP's default `prevNode` overrode `parentNode`); an existing node cannot be edited without deleting it. Rebuilt as **A** |
-| Purchase Orders: Billing Status follows the Status | `6b1fb7679f49f7a967f9e752`, with its copied sub-process `6b1fb76b9f49f7a967f9e78e` | **published, does nothing** (test 9) | The MCP refuses to call a published sub-process from another workflow (*"内部流程不是草稿，不能追加节点"*); its *copy* mode made a copy that runs without effect. Rebuilt as **C**. It cannot be switched off through the Nocoly MCP |
+| **G** · Inventory - Purchase Order creates Receipt, with *Inventory Sub - Purchase line to Stock Move* | `6b1fcb097550ca82e61c1ab7` + `6b1fcb3c7550ca82e61c1d24` | Status becomes Purchase Order | unless a receipt that is not cancelled exists: one receipt on *Shah Alam: Receipts* (Vendors → WH/Stock), a move per goods line, both Ready |
+| **H** · Inventory - Received quantity to Purchase | `6b1fcb477550ca82e61c367e` | a move with a Purchase Order Line becomes Done | the line's Received Qty = the Quantity of its done moves; A then moves To Bill |
+| **I** · Inventory - A cancelled purchase order cancels its open receipts, with *Inventory Sub - Cancel one purchase receipt* | `6b1fcb4a7550ca82e61c36a6` + `6b1fcb5e7550ca82e61c3789` | Status becomes Cancelled | its receipts not done or cancelled, and their moves not done, become Cancelled |
+
+**The two leftovers were deleted on 14 Dec 2026** (owner's decision 7): *Purchase Order Lines: what is left to bill*
+`6b1fa9ce7550ca82e614beee` (never published — the first batch put the goods and heading nodes inside the service
+path) and *Purchase Orders: Billing Status follows the Status* `6b1fb7679f49f7a967f9e752` with its copied
+sub-process `6b1fb76b9f49f7a967f9e78e` (published, did nothing — test 9). The original sub-process
+`6b1fb68c7550ca82e6155170`, which shares node ids with the copy, read back intact. **Two more were found and not
+deleted**: empty, unpublished sub-processes also named *Purchase Orders: Billing Status (one order)*,
+`6b1fa9f19f49f7a967edbb60` and `6b1faa14a7d279fdd1b02e4e`, left by the first session's failed batches — for the owner.
 
 ## 5 · Views
 
@@ -158,7 +169,7 @@ Received* and *My Orders* filters.
 
 | What | Why |
 |---|---|
-| **Inventory receipt** (`purchase_stock`: `_create_picking` `:377`, `_prepare_picking` `:360`, `_prepare_stock_moves` `purchase_order_line.py:206`, `_compute_qty_received` `:52` with `qty_received_method = 'stock_moves'`) | Append-only would fit, but testing it would validate a receipt that posts **real stock and stock value** in the live app (Stock Balances, Stock Ledger, *Invoicing - A done stock move gets its value*), which cannot be undone without deleting records. What it needs is written out below |
+| ~~Inventory receipt~~ | **Built 14 Dec 2026** on the owner's go-ahead — §6.1 |
 | Send RFQ · Send PO · Print · Acknowledge · Upload Bill | Not asked for; RFQ Sent is reachable only by hand until Send RFQ exists |
 | Two-step approval (To Approve, Approve Order) and Lock / Unlock | Odoo's defaults are off (`po_double_validation`, `lock_confirmed_po`) |
 | Bill line → order line link (`purchase_line_id`) | Would be a second append on Invoice Lines; Billed Qty is stored instead (DECISIONS, 14 Dec) |
@@ -167,7 +178,24 @@ Received* and *My Orders* filters.
 | Interaction rules (lines read-only on a confirmed order; Received and Billed columns only on a purchase order) | The Nocoly MCP has no business-rule tool — browser |
 | Field permissions for the four accounting roles | Role permissions were not approved; Purchase sits at HAP's default for all four (own records, add, delete own, export) |
 
-### What an Inventory receipt needs
+### 6.1 · The Inventory receipt — built 14 Dec 2026
+
+From `purchase_stock`: `_create_picking` (`purchase_order.py:377`), `_prepare_picking` (`:360`),
+`_prepare_stock_moves` (`purchase_order_line.py:206`) and `_compute_qty_received` (`:52`, `qty_received_method =
+'stock_moves'`). Built as planned below, through the MCP: the two appends (Transfer gained *Purchase Orders*, Stock
+Moves gained *Purchase Order Lines* — each worksheet's earlier controls and views read back with the same ids,
+names and settings; their listing came back in form order rather than creation order, and no before-snapshot of
+layout was taken), and workflows **G**, **H** and **I** (§4).
+
+- **Validate is a button**, and the API cannot press one. So the posting itself — and with it **H**, Received Qty
+  and the Billing Status that follows — is **not tested**. TEST receipt **WH/IN/00386** (P00003, 5 units) is left
+  **Ready** for a browser Validate; the product costs 0 and the line's price is 0, so no stock value is posted.
+- **Not built:** Odoo's refusal to cancel an order whose receipt is done (`purchase_stock` `button_cancel`, `:188`);
+  returns to the vendor subtracted from Received Qty; a warehouse on the order (always Shah Alam); the receipt's
+  Scheduled Date from Expected Arrival (it is the time of confirmation).
+- **Not tested:** a services-only order makes no receipt (path built).
+
+What follows is the plan it was built from.
 
 Mirror the two sales-side workflows: *Inventory - Sales Order creates Delivery* `6afaa371714186313dc33390` and
 *Inventory - Delivered quantity to Sales* `6afaa3f6714186313dc344f9`.
@@ -199,7 +227,8 @@ Mirror the two sales-side workflows: *Inventory - Sales Order creates Delivery* 
 3. **Only Product lines with something to bill go onto the bill**; Odoo 19.0 carries every line, at `qty_to_invoice`
    (zero included), and a section before the next line.
 4. **The *Requests for Quotation* view shows every order**, as Odoo's action does — not only RFQs.
-5. **Received Qty is typed** until a receipt exists (§6).
+5. **Received Qty comes from receipts since 14 Dec 2026** (§6.1) and can still be typed. Every receipt goes to the
+   Shah Alam warehouse; a done receipt does not stop Cancel; returns are not subtracted.
 6. **A refusal is a notice** to the person who asked, not a dialog. Whether it reaches the person who pressed the
    button (rather than "the workflow") is a browser check.
 7. **The bill's owner is the order's Buyer**; Odoo has no owner. The first test bill (from P00002, made before this
@@ -239,8 +268,20 @@ Records named `TEST …` or with Vendor Reference `TEST Purchase 24 - order N`. 
 | 25 | A line deleted (D) | Billing Status worked out again | **Not run** — deleting was not approved |
 | 26 | The notices reach the person who pressed the button | — | **Not run** — browser |
 
-**20 pass · 1 fail (replaced and re-tested) · 5 not run.** No journal item was booked by the three draft bills
-(Journal Items checked for 14 Dec 2026).
+**Inventory receipt — 14 Dec 2026, evening** (TEST product *[TEST-PUR-RCPT] TEST Purchase receipt item*, Goods,
+cost 0, not for sale; lines at price 0):
+
+| # | What | Expected | Result |
+|---|---|---|---|
+| 27 | Confirm P00003 (5 units, no Unit on the line) | receipt WH/IN/00386 on *Shah Alam: Receipts*, Vendors → WH/Stock, linked to P00003, Ready; one move of 5 in **Units, the product's unit**, linked to the line, Ready | **Pass** (the record read and the line's *Stock Moves* show the links; the listing shows them empty) |
+| 28 | Confirm P00004 (2 units, Unit = Units on the line) | receipt WH/IN/00387, one move of 2 in the line's Unit | **Pass** |
+| 29 | Cancel P00004 | WH/IN/00387 and its move Cancelled; WH/IN/00386 untouched | **Pass** |
+| 30 | P00003 to To Approve and back to Purchase Order by API, with a Ready receipt | no second receipt; Billing Status Nothing to Bill | **Pass** |
+| 31 | Validate WH/IN/00386 in the browser | stock posted; Received Qty 5 (H); To Bill 5; Waiting Bills | **Not run** — Validate is a button |
+| 32 | A services-only order confirmed | no receipt | **Not run** |
+
+**24 pass · 1 fail (replaced; the failed workflow since deleted) · 7 not run.** No journal item was booked by the
+three draft bills (Journal Items checked for 14 Dec 2026).
 
 ### Found while building
 

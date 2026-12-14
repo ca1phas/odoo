@@ -7,7 +7,7 @@ specified and tested in Sep 2026; most of the app was built after them, in the b
 
 Re-check live before acting on any figure here: the app moves under you.
 
-**Later on 14 Dec 2026** two things were added, with writes: the **Purchase** section (two worksheets, 18 workflows,
+**Later on 14 Dec 2026** two things were added, with writes: the **Purchase** section (two worksheets, 22 workflows,
 two views — *Purchase in detail* below and `worksheets/24-purchase.md`), and the **Phase 1 re-check** (read-only —
 *Phase 1 re-checked live* below). Everything else in this file is the morning's read-only pass.
 
@@ -18,7 +18,7 @@ two views — *Purchase in detail* below and `worksheets/24-purchase.md`), and t
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **91 worksheets · 418 workflows (391 published, 27 closed) · 11 custom pages · 14 roles** — before Purchase. With it: **93 worksheets · 436 workflows** (Purchase adds 18: 17 published, 1 never published) |
+| Size | **91 worksheets · 418 workflows (391 published, 27 closed) · 11 custom pages · 14 roles** — before Purchase. With the day's later work: **93 worksheets · 443 workflows** — Purchase 22 (20 published, 2 empty unpublished leftovers) and Payment Terms 3 |
 | Last workflow change | 10 Dec 2026. 349 of the 418 workflows changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 15 |
 
@@ -43,8 +43,8 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | Invoicing | 19 | 102 | 0 | 766 |
 | Activities | 6 | 13 | 4 | 58 |
 | Point of Sale (POS) | 16 | 41 | 0 | 78 |
-| **Purchase** (added later on 14 Dec) | 2 | 15 | 1 | 6 (all TEST) |
-| (no worksheet: sub-processes, schedules) | — | 40 + 3 Purchase | 1 | — |
+| **Purchase** (added later on 14 Dec) | 2 | 15 (+1 on Stock Moves) | 0 | 10 (all TEST) |
+| (no worksheet: sub-processes, schedules) | — | 40 + 6 Purchase (2 unpublished) | 1 | — |
 
 ### What each section amounts to
 
@@ -56,7 +56,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Point of Sale** | Built and lightly exercised: 1 config, 4 sessions, 15 orders, 15 payments, plus the *POS System* terminal worksheet. Categories, Combos, Notes, Printers, Cash Moves and Counted by Method have no records. Nightly job: *Post the sessions each night* |
 | **Contacts · Products** | Built. Countries 251 and States 2,130 are seeded. Pricelists has 1 list and **no price rules** |
 | **CRM · Activities** | **Structure only.** Leads has **0 records** (one read path only — cross-check before relying on it). No CRM workflow has changed since 29 Sep 2026; the 4 closed workflows are the activity-plan launch steps |
-| **Purchase** | **Built 14 Dec 2026 through the MCP and tested through the API, not in the browser**: Purchase Orders and Purchase Order Lines, Confirm Order, Create Bill (draft vendor bills in Invoices), Cancel, Set to Draft, Billing Status kept by workflows, views *Requests for Quotation* and *Purchase Orders*. No Inventory receipt — Received Qty is typed. Two TEST orders. See *Purchase in detail* |
+| **Purchase** | **Built 14 Dec 2026 through the MCP and tested through the API, not in the browser**: Purchase Orders and Purchase Order Lines, Confirm Order, Create Bill (draft vendor bills in Invoices), Cancel, Set to Draft, Billing Status kept by workflows, views *Requests for Quotation* and *Purchase Orders*. A confirmed order makes its **Inventory receipt** (Shah Alam, Vendors → WH/Stock); a done receipt fills Received Qty (untested — Validate is a button). Four TEST orders. See *Purchase in detail* |
 
 ### Custom pages
 
@@ -107,8 +107,8 @@ can be neither read nor changed through it, so every finding that hangs on a rul
 **not readable through the MCP**. **No workflow took their place** — Payment Terms has only Archive / Unarchive
 (17 Sep), Payment Term Lines none. Their roll-ups *Percent total* `6aab89a6e54d2a34fa4e28ac` and *Line count*
 `6aab89a6e54d2a34fa4e28ad` are still there, hidden. The data holds: all 10 terms read Percent total 100.000000, the
-one early-discount term (2/7 Net 30) has one line, and no term was made after 17 Sep 2026. Today nothing stops a
-new term that does not add up to 100 % — a decision for the owner (`CLOSE-OUT-2026-12.md`).
+one early-discount term (2/7 Net 30) has one line, and no term was made after 17 Sep 2026. Since the evening of 14 Dec 2026 (owner's decision 1) a term whose Percent lines do not
+come to 100 is ticked *Does not add up to 100%* and listed in a view of that name — it still saves (`10-payment-terms.md` §4).
 
 ### TEST records left by hand-offs 01–23
 
@@ -280,12 +280,12 @@ ever had Purchase). Full requirements, ids and the 26 tests: `worksheets/24-purc
 
 | | Purchase Orders `6b1fa8816833155b66a6260a` | Purchase Order Lines `6b1fa8ada62994a5e39a2c66` (hidden from the menu) |
 |---|---|---|
-| Records | 2, both TEST (P00001 Purchase Order, Fully Billed, 2 bills; P00002 Cancelled, 1 bill) | 4, all TEST |
-| Fields | Order Reference (P + 5 digits, title) · Status (read-only) — RFQ, RFQ Sent, To Approve, Purchase Order, Cancelled · *Vendor · Vendor Reference · *Order Deadline · Expected Arrival · Confirmation Date · Buyer · Payment Terms · Fiscal Position · Incoterm · Source · Billing Status (read-only) — Nothing to Bill, Waiting Bills, Fully Billed · Order Lines (inline table) · Untaxed Amount · Taxes · Total · Terms and Conditions · Bills (→ Invoices) · Bill Count · Requested action (hidden) · *ZZ obsolete – Order Lines* (hidden, unlinked subtable) | Description (title) · Sequence · *Display Type — Product, Section, Subsection, Note · Product (→ Variants) · Quantity · Unit · Unit Price · Discount (%) · Taxes · Received Qty · Billed Qty (read-only) · To Bill (read-only) · Subtotal · Total · Tax · *Order Reference · hidden: Tax rate, Product Type |
+| Records | 4, all TEST (P00001 Purchase Order, Fully Billed, 2 bills; P00002 Cancelled, 1 bill; P00003 Purchase Order with receipt WH/IN/00386 Ready; P00004 Cancelled, receipt WH/IN/00387 Cancelled) | 6, all TEST |
+| Fields | Order Reference (P + 5 digits, title) · Status (read-only) — RFQ, RFQ Sent, To Approve, Purchase Order, Cancelled · *Vendor · Vendor Reference · *Order Deadline · Expected Arrival · Confirmation Date · Buyer · Payment Terms · Fiscal Position · Incoterm · Source · Billing Status (read-only) — Nothing to Bill, Waiting Bills, Fully Billed · Order Lines (inline table) · Untaxed Amount · Taxes · Total · Terms and Conditions · Bills (→ Invoices) · Bill Count · Requested action (hidden) · Receipts (→ Transfer) | Description (title) · Sequence · *Display Type — Product, Section, Subsection, Note · Product (→ Variants) · Quantity · Unit · Unit Price · Discount (%) · Taxes · Received Qty · Billed Qty (read-only) · To Bill (read-only) · Subtotal · Total · Tax · *Order Reference · Stock Moves (→ Stock Moves) · hidden: Tax rate, Product Type |
 | Buttons | Confirm Order · Create Bill · Cancel · Set to Draft | — |
 | Views | All · **Requests for Quotation** (every order) · **Purchase Orders** (Status Purchase Order) | All |
 
-### Automations — 18 workflows
+### Automations — 22 workflows
 
 | What they do | Workflows |
 |---|---|
@@ -293,9 +293,10 @@ ever had Purchase). Full requirements, ids and the 26 tests: `worksheets/24-purc
 | What the buttons do | Purchase Orders: Confirm Order · Create Bill (with the sub-process *Create Bill - one order line*) · Cancel |
 | Billing | Purchase Order Lines: To Bill follows the quantities · Purchase Orders: Billing Status follows the lines (with the sub-process *Billing Status (one order)*) · Billing Status when the Status changes · Billing Status when a line is deleted |
 | Data entry | An order made without the form gets the form's defaults · A line made without the form gets the form's defaults |
-| **Left over, to delete** | *Purchase Order Lines: what is left to bill* — never published · *Purchase Orders: Billing Status follows the Status* and its copied sub-process — published, do nothing |
+| Inventory | Purchase Order creates Receipt (with a sub-process per line) · Received quantity to Purchase · A cancelled purchase order cancels its open receipts (with a sub-process per receipt) |
+| Left over | Two empty, unpublished sub-processes named *Billing Status (one order)* — for the owner. The two misbuilt workflows were deleted on the owner's decision |
 
-Not built: the Inventory receipt (what it needs is in 24 §6), Send RFQ / Send PO / Print, two-step approval,
+Not built: Send RFQ / Send PO / Print, two-step approval,
 Lock / Unlock, interaction rules (no rule tool in the MCP) and role cells (not approved — all four accounting roles
 are at HAP's default on both worksheets).
 
@@ -391,7 +392,7 @@ are at HAP's default on both worksheets).
 | Fiscal Position Accounts | 0 | 9 | 0 |  |
 | Payment Methods | 3 | 6 | 0 |  |
 | Payment Method Lines | 7 | 16 | 0 |  |
-| Payment Terms | 10 | 12 | 2 |  |
+| Payment Terms | 10 (+2 archived TEST) | 13 | 5 |  |
 | Invoices | 67 (+3 TEST draft bills later on 14 Dec) | 120 (+1 Purchase Orders) | 36 |  |
 | Invoice Lines | 93 | 46 | 12 |  |
 | MyInvois Documents | 2 | 26 | 9 |  |
@@ -440,8 +441,8 @@ are at HAP's default on both worksheets).
 
 | Worksheet | Records | Fields | Workflows | Closed |
 |---|---:|---:|---:|---:|
-| Purchase Orders | 2 | 22 | 10 |  |
-| Purchase Order Lines | 4 | 18 | 5 | 1 |
+| Purchase Orders | 4 | 22 | 11 |  |
+| Purchase Order Lines | 6 | 19 | 4 |  |
 
 
 ## Closed workflows
@@ -462,7 +463,6 @@ are at HAP's default on both worksheets).
 | Order Lines | Inventory Sub - Sales line to Stock Move | 2026-11-16 |
 | Orders | Deliver | 2026-11-16 |
 | Package Types | Add a Capacity | 2026-10-07 |
-| Purchase Order Lines | Purchase Order Lines: what is left to bill — **never published**, misbuilt; to delete | 2026-12-14 |
 | Scrap | Stock Operation | 2026-10-07 |
 | Stock Move Lines | Inventory Sub - ledger rows for one posted line | 2026-11-17 |
 | Stock Move Lines | Inventory Sub - ledger rows for one posted line | 2026-11-17 |

@@ -346,3 +346,37 @@ Built through the Nocoly MCP only, on the owner's brief and pre-approval of 14 D
 | 14 Dec 2026 | **The *Requests for Quotation* view shows every order; *Purchase Orders* shows Status Purchase Order** | Odoo 19.0's `purchase_rfq` action has `domain []`; `purchase_form_action` has `state = purchase` | planner |
 | 14 Dec 2026 | **No Inventory receipt.** What it needs is written down (24 §6) | Testing it would post real stock and stock value in the live app, which cannot be undone without deletions — not approved | planner |
 | 14 Dec 2026 | **Two misbuilt workflows are left in place, not deleted**: the never-published *Purchase Order Lines: what is left to bill* and the published but ineffective *Purchase Orders: Billing Status follows the Status* | Deleting was not approved; an existing node cannot be edited through the MCP. Listed for the owner | planner |
+
+## Close-out decisions (14 Dec 2026)
+
+The owner answered `CLOSE-OUT-2026-12.md` › *Decisions for me* with **"accept all recommendations"** — a blanket
+answer, recorded as given. Each line is the recommendation that was accepted; *Done* or *Owner* says who carries it.
+
+| # | Decision (the accepted recommendation) | Who | By |
+|---|---|---|---|
+| 1 | Payment Terms: a tick *Does not add up to 100%*, kept by workflows, and a view listing those terms — visible, not blocking | Done | owner |
+| 2 | The four accounting roles get members, once the owner says who does what | Owner | owner |
+| 3 | The four roles get the Phase 1 pattern on the 58 later worksheets, group by group, after 2 | Owner (no role tool in the MCP) | owner |
+| 4 | TEST records are deleted after a reviewer signs off 24 | Owner / reviewer | owner |
+| 5 | One reviewer works through `REVIEWING.md`, 01–13 then 24, with the browser re-runs | Owner names the reviewer | owner |
+| 6 | The four unbuilt bundles (Variants' attributes, Analytic, Multi-currency, Quote Builder) are built only when a client needs them | — | owner |
+| 7 | The two leftover Purchase workflows are deleted | Done, with the copied sub-process | owner |
+| 8 | *ZZ obsolete – Order Lines* is deleted | Done | owner |
+| 9 | The Inventory receipt is built, TEST stock may be posted and is deleted after the test | Done; posting needs Validate in the browser | owner |
+| 10–13 | Purchase rules, `nullzero "1"`, the Tax rate filter, and placing the new controls and the Purchase section — in the browser | Owner | owner |
+| 14–15 | The buttons' conditions and the browser re-runs go to the reviewer | Owner | owner |
+| 16 | Auto-post and Auto-post until stay hidden | — | owner |
+| 17 | Look for the Read-only role in the browser; recreate it only if a seat needs it | Owner | owner |
+| 18 | Ask Teh Li Wei about the Inventory QA records | Owner | owner |
+| 19 | Create Bill's guard and the stored Billed Qty are accepted as differences from Odoo | — | owner |
+| 20 | The Purchase ids go into `build/ids.json` | Done | owner |
+
+How 1, 7, 8 and 9 were carried out:
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 14 Dec 2026 | **Payment Terms' check is three workflows over one appended tick** — a line added or changed, a line deleted, and a new term (after a one-minute wait, so lines saved with it count). Each sums the term's **Percent** lines and ticks the box unless they come to exactly 100, as Odoo's `_check_lines` (`account_payment_term.py:157`) does. The two disabled rules stay as they are | A roll-up does not follow unsaved rows, so a rule refuses correct terms; a workflow after save sees the stored lines | planner |
+| 14 Dec 2026 | **Two more empty, unpublished sub-processes named *Billing Status (one order)*** (`6b1fa9f19f49f7a967edbb60`, `6b1faa14a7d279fdd1b02e4e`) were found and **not** deleted | They are left over from the first session's failed batches and were not in decision 7. Listed for the owner | planner |
+| 14 Dec 2026 | **A confirmed purchase order makes one receipt into Shah Alam** (operation type *Shah Alam: Receipts*, Vendors → WH/Stock), with a move per goods line in the line's Unit or else the product's, and sets both to **Ready**. An order with an open receipt gets no second one | Odoo `purchase_stock` `_create_picking`; an incoming move from a vendor needs no reservation. Purchase Orders has no warehouse field, so the warehouse is fixed, as the sales side defaults to Shah Alam | planner |
+| 14 Dec 2026 | **Received Qty is the quantity of the line's done moves**, set when a move is done | Odoo `_compute_qty_received` with `qty_received_method = 'stock_moves'`. Returns to the vendor are not subtracted yet | planner |
+| 14 Dec 2026 | **A cancelled purchase order cancels its open receipts and their moves.** Odoo's refusal to cancel an order whose receipt is done is **not** built | Mirrors the sales side. The refusal would mean inserting a check into the published Cancel workflow, which the MCP cannot do without deleting nodes | planner |

@@ -4,6 +4,30 @@ Run of 14 Dec 2026, in the live app **EMS** (`6cb4d051-a33c-4bf9-b56f-5f47f0e85d
 Nocoly MCP only. Two parts: **A** closed Phase 1 (read-only); **B** built Purchase. Commit `f632dc352` holds the
 docs, on `travis/status_updated` and `19.0`.
 
+## Your answer — 14 Dec 2026: "accept all recommendations"
+
+Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
+
+| # | Recommendation accepted | State |
+|---|---|---|
+| 1 | Payment Terms: tick and view | **Done** — `worksheets/10-payment-terms.md` §4; 4 tests pass, the line-deleted case not run |
+| 2 | Members for the four accounting roles | **Yours** — say who does what and I can add them (adding members needs your approval) |
+| 3 | The Phase 1 pattern on the 58 later worksheets | **Yours, in the browser** — the Nocoly MCP cannot change role permissions |
+| 4 | Delete the TEST records after a reviewer signs off 24 | **Waiting** for the sign-off; the list below is complete |
+| 5 | One reviewer, 01–13 then 24 | **Yours** — name the reviewer |
+| 6 | No unbuilt bundle now | **Recorded** |
+| 7 | Delete the two leftover Purchase workflows | **Done** — and the copied sub-process; the original read back intact |
+| 8 | Delete *ZZ obsolete – Order Lines* | **Done** — the other 21 controls read back unchanged |
+| 9 | Build the Inventory receipt | **Done** — 4 tests pass. **Yours:** press **Validate** on TEST receipt **WH/IN/00386** (P00003) in the browser; then Received Qty should read 5, To Bill 5 and P00003 *Waiting Bills* (24 §8, test 31) |
+| 10–13 | Purchase rules, `nullzero "1"`, the Tax rate filter, placement | **Yours, in the browser.** Placement now also covers *Receipts* (Purchase Orders), *Stock Moves* (Purchase Order Lines), *Purchase Orders* (Transfer), *Purchase Order Lines* (Stock Moves) and *Does not add up to 100%* (Payment Terms) |
+| 14–15 | Buttons' conditions and the browser re-runs, to the reviewer | **Yours** |
+| 16 | Auto-post fields stay hidden | **Recorded** |
+| 17 | Look for the Read-only role | **Yours, in the browser** |
+| 18 | Ask Teh Li Wei about the QA records | **Yours** |
+| 19 | Accept the two Purchase differences | **Recorded** |
+| 20 | Purchase ids into `build/ids.json` | **Done** — 90 keys, nothing overwritten |
+| **21 (new)** | **Delete two more empty leftovers**: unpublished sub-processes named *Purchase Orders: Billing Status (one order)*, `6b1fa9f19f49f7a967edbb60` and `6b1faa14a7d279fdd1b02e4e`, made by the first session's failed batches. Options: (a) delete; (b) keep. **Recommend (a).** Not covered by decision 7, so not deleted | **Yours** |
+
 ## Done
 
 ### A · Phase 1 close-out — read live, nothing written
@@ -132,9 +156,16 @@ nothing that matters.
 | Purchase Order Lines | *TEST note: deliver to the Shah Alam office* (P00002) | `b94e9f11-4f88-4f41-a959-89ec27423c96` |
 | Purchase Orders | **P00001**, Vendor Reference *TEST Purchase 24 - order 1* | `807ee541-cf8c-4f32-a2ba-de18a534ea61` |
 | Purchase Orders | **P00002**, Vendor Reference *TEST Purchase 24 - order 2* | `e5088479-bacc-41ba-882b-68953eb01630` |
+| Stock Moves | 2 × *TEST [TEST-PUR-RCPT] TEST Purchase receipt item* (WH/IN/00386 Ready, WH/IN/00387 Cancelled) | `791e3a1c-6bec-4af8-a9d8-9059185e8852` · `38c7b1dd-5f49-4a03-9750-e5555cc09b66` |
+| Transfer | **WH/IN/00386** (P00003, Ready — validate it first, decision 9) · **WH/IN/00387** (P00004, Cancelled) | `432ae7e6-6fd8-4795-8e01-f60767987f64` · `e5e7666f-db18-455f-a482-bc9a412fa5e7` |
+| Purchase Order Lines | *TEST [TEST-PUR-RCPT] …* on P00003 (5) and P00004 (2) | `0d5d8945-9762-4d1b-b580-dc535725d0a6` · `7dd3db0d-4a63-4188-9259-1b55a2523290` |
+| Purchase Orders | **P00003** (*TEST Purchase 24 - order 3*) · **P00004** (*… order 4*) | `f5534bed-95ec-42c7-8a12-c107beb13e81` · `c30b837d-e19d-4201-b841-b7c55a92c4ea` |
+| Product Variants · Products | *[TEST-PUR-RCPT] TEST Purchase receipt item* (cost 0, not for sale) | `217b0b25-0f47-4856-bac7-1b965260d2d5` · `e9a8ebce-3711-4f66-b9df-3be55c8e5033` |
+| Payment Term Lines | 50 → 100 % Percent and 10 Fixed, on *TEST does not add up* | `66710192-0c77-435b-afb0-a38e9b784d06` · `bed1e72f-45ad-4ac3-bf2b-160f83f0c5c1` |
+| Payment Terms | *TEST does not add up* · *TEST term with no line* (both archived) | `bc7bc41b-5619-4f96-82be-1a68eca26c78` · `37265abf-edc6-45c5-a56f-7ec0f56033a5` |
 
-No journal item was booked by these (Journal Items checked for 14 Dec 2026); no Purchase workflow writes payments
-or stock.
+Once WH/IN/00386 is validated, its move lines, stock balance and ledger rows for the TEST product are TEST records too
+(value 0). No journal item was booked by any of these (Journal Items checked for 14 Dec 2026).
 Not ours, for decision 18: the Inventory QA products `17fc6c38-7c32-451f-87b3-813eb2cbdbc2`,
 `d48a8008-14e3-4c52-8465-308536af830a`, `64e7cce7-1f3d-4194-88dd-471e1a7835be`, `83cfeb81-fbde-4351-9d8d-9f5e9d8ac899` and
 their variants `d8ef1719-adf4-43f7-a02d-fb52d97a39bb`, `2fd3cd84-16bd-4089-8f0c-91aa1986d397`,
