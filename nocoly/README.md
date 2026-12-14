@@ -40,7 +40,7 @@ is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.m
 | Menu section | Worksheets | Workflows | Records | State, 14 Dec 2026 |
 |---|---:|---:|---:|---|
 | Sales | 2 | 50 | 183 | Built and in use — 47 orders; Invoice and Delivery Status computed by workflows |
-| Purchase | 2 | 18 | 10 | Built and tested 14 Dec — RFQs and purchase orders, a receipt into Inventory on Confirm Order, a vendor bill into Invoices from Create Bill; only test orders so far |
+| Purchase | 2 | 18 | 13 | Built and tested 14 Dec — RFQs and purchase orders, a receipt into Inventory on Confirm Order, a vendor bill into Invoices from Create Bill, ten form rules; browser check passes. Only test orders so far (6 orders, 7 lines) |
 | Invoicing | 19 | 105 | 766 | Built and in use — invoices, payments, journal items, reconciliation, accounting reports, MyInvois |
 | Inventory | 26 | 130 | 1,995 | Built with working stock data; daily reservation, replenishment and report jobs. 19 workflows closed |
 | Point of Sale | 16 | 41 | 78 | Built, lightly exercised — 4 sessions, 15 orders |
