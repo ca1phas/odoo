@@ -1,8 +1,9 @@
 # Close-out — December 2026
 
 Run of 14 Dec 2026, in the live app **EMS** (`6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org Nocoly), through the
-Nocoly MCP only. Two parts: **A** closed Phase 1 (read-only); **B** built Purchase. Commit `f632dc352` holds the
-docs, on `travis/status_updated` and `19.0`.
+Nocoly MCP only. Two parts: **A** closed Phase 1 (read-only); **B** built Purchase. The docs are on `travis/status_updated`
+and `19.0`; this file was last brought up to date by the audit late on 14 Dec 2026 (Part A re-read, every item of
+the brief checked).
 
 ## Your answer — 14 Dec 2026: "accept all recommendations"
 
@@ -37,10 +38,10 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 
 | What | Result | Where |
 |---|---|---|
-| 15's five defects | None known to be open. 1.1: two of four controls now hidden for everyone; the other two depend on a rule the MCP cannot read. 1.2: Auto-post until hidden everywhere. 1.3: the Journal picker is now filtered by type (built by someone since Sep). 1.4: moot. 6.6: still fixed | `worksheets/15-ui-conformance.md` §7 |
-| Payment Terms' two disabled rules | Not readable through the MCP; no workflow replaced them; all 10 terms add up to 100 % | `LIVE-STATE.md` › *Phase 1 re-checked live* |
-| TEST records from hand-offs 01–23 | **None left** (18 worksheets searched; search proved on States) | same |
-| The four accounting roles | Designed cells hold on every Sep worksheet; no members; HAP's default on 56 later worksheets; Read-only (只读) no longer listed | same |
+| 15's five defects | None known to be open. 1.1: two of four controls now hidden for everyone; the other two still locked by their rule (enabled, read through hap-cli). 1.2: Auto-post until hidden everywhere. 1.3: the Journal picker is now filtered by type (built by someone since Sep). 1.4: moot. 6.6: still fixed | `worksheets/15-ui-conformance.md` §7 |
+| Payment Terms' two disabled rules | **Still disabled** (read through hap-cli, the MCP cannot read rules); no rule replaced them; all 10 terms add up to 100 %; decision 1's workflows now flag a term that does not | `LIVE-STATE.md` › *Phase 1 re-checked live* |
+| TEST records from hand-offs 01–23 | **None from the hand-off builds.** Three in hand-off 14's CRM worksheets, made by hand by the CRM's builder: Sales Teams *Test* `4b29825d-fd4a-4a5c-89c2-4298b436356f`, CRM Tags *testtest* `04e9e5d7-c422-46a2-bb4e-758c225d812c`, Campaigns *test campaign* `d6a90389-6e3d-43b3-b919-ea913aef42ae`. Whole app scanned (93 worksheets): everything else is other people's Inventory, POS and CRM-activity QA | same |
+| The four accounting roles | Per-role table of worksheets and fields, re-read that evening; designed cells hold on every Sep worksheet; no members; HAP's default on 58 worksheets; Read-only (只读) no longer listed | same |
 | REVIEWING | Phase 1 close-out section; live state on rows 01–15; row 24 | `REVIEWING.md` |
 
 ### B · Purchase — built through the MCP and hap-cli, tested through the API and partly in the browser by the owner
@@ -130,8 +131,11 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
     auto-posting; (b) show them again with the 21 Sep rule. **Recommend (a).**
 17. **Read-only (只读) is no longer listed** among the system roles. Options: (a) look in the browser and recreate it
     if a read-only seat is needed; (b) accept its removal. **Recommend (a)**, a two-minute check.
-18. **The Inventory QA records** (4 products and 4 variants named *QA TEST-INV…*, made by Teh Li Wei on 7–8 Oct
-    2026). Not from any hand-off. Options: (a) ask Teh whether they are still needed; (b) delete; (c) keep.
+18. **Other people's test records** — Teh Li Wei's Inventory QA (4 products and 4 variants named *QA TEST-INV…*,
+    7–8 Oct 2026, with their lots and moves), Teh's CRM activity tests (Sep), the three CRM test records in hand-off
+    14's worksheets (*Test*, *testtest*, *test campaign*), Casimir's Inventory tests (Nov–Dec) and the owner's own
+    POS QA (Nov) — all listed in `LIVE-STATE.md` › *TEST records left by hand-offs 01–23*. Options: (a) ask Teh and
+    Casimir which are still needed; (b) delete; (c) keep.
     **Recommend (a).**
 19. **Two Purchase differences from Odoo to confirm**: Create Bill refuses when nothing is waiting (19.0 makes a
     zero-quantity bill), and a cancelled bill does not lower Billed Qty (no bill-line → order-line link).
@@ -141,9 +145,31 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
     `worksheets/24-purchase.md`. Options: (a) allow adding them under `"Purchase Orders: …"` keys; (b) leave them in
     the hand-off. **Recommend (a).**
 
+### Still open — found after your answer (14 Dec 2026, late evening)
+
+22. **Descriptions on the four controls appended to existing worksheets.** Invoices' *Purchase Orders*, Payment
+    Terms' *Does not add up to 100%*, Transfer's *Purchase Orders* and Stock Moves' *Purchase Order Lines* have none.
+    Writing one is a full control save of that worksheet, which this run may not make. Proposed: "The purchase
+    orders this bill was made from." · "Ticked when this term's percentage lines do not add up to 100%." · "The
+    purchase order this receipt is for." · "The purchase order line this move brings in." Options: (a) approve one
+    version-pinned save per worksheet, proved by signature diff; (b) type them in the browser; (c) leave them empty.
+    **Recommend (a).**
+23. **Order Lines as a real subtable.** The lines are a two-way relation shown as an editable table, because the MCP
+    could not mount a subtable; hap-cli now can. Options: (a) keep the relation table — built and tested; (b) rebuild
+    as a mounted subtable, which moves the roll-ups, ten rules and nine workflows onto it. **Recommend (a).**
+24. **Three paths need a deletion or a posting to test:** workflow D (a line deleted), Payment Terms' line-deleted
+    workflow, and Cancel refused while a bill is posted. Options: (a) approve deleting one TEST purchase line and one
+    TEST payment-term line, and posting then cancelling one TEST bill; (b) approve only the two deletions; (c) leave
+    them untested. **Recommend (b)** — posting writes journal items into the live ledger.
+25. **Fiscal Position from the vendor (workflow E) is untested:** no contact has one — the listing, the record read
+    and a filter agree. Testing needs a TEST vendor with one, and Contacts' own workflows, MyInvois included, would
+    run on it. Options: (a) approve a TEST vendor, deleted with the other TEST records; (b) leave it untested.
+    **Recommend (a).**
+
 ## TEST records to delete
 
-Hand-offs 01–23 left **none**. Everything below was made by this run, on 14 Dec 2026. Delete the bills' lines and
+The hand-off builds left **none**; the three CRM test records in hand-off 14's worksheets are someone else's
+(decision 18). Everything below was made by this run, on 14 Dec 2026. Delete the bills' lines and
 the bills first, then the order lines, then the orders; workflow D will run on each deleted line and change
 nothing that matters.
 
@@ -167,13 +193,14 @@ nothing that matters.
 | Purchase Order Lines | *TEST [TEST-PUR-RCPT] …* on P00003 (5) and P00004 (2) | `0d5d8945-9762-4d1b-b580-dc535725d0a6` · `7dd3db0d-4a63-4188-9259-1b55a2523290` |
 | Purchase Orders · Purchase Order Lines | **P00005** (*TEST Purchase 24 - order 5 (services only)*, Cancelled) and its line *TEST [MYS-ONSITE] Onsite Support Day* | `011ca266-6bc4-4455-a60d-460f8e4436f7` · `c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858` |
 | Purchase Orders | **P00003** (*TEST Purchase 24 - order 3*) · **P00004** (*… order 4*) | `f5534bed-95ec-42c7-8a12-c107beb13e81` · `c30b837d-e19d-4201-b841-b7c55a92c4ea` |
+| Stock Move Lines · Stock · Stock Ledger | WH/IN/00386's move line *SML/00504* (5, Done); the TEST product's two stock rows (Vendors −5, WH/Stock +5, value 0.00); its ledger row (On Hand 5) | `6bcd8d66-2c00-4211-b977-10f7a5f2c336` · `8674275c-efd6-4dcc-a7a7-e4082566d496` · `eac8146b-b7f7-4de8-96c2-a030643aeab5` · `4d6517e8-e2a9-45de-b1ac-1494d3b4b283` |
 | Product Variants · Products | *[TEST-PUR-RCPT] TEST Purchase receipt item* (cost 0, not for sale) | `217b0b25-0f47-4856-bac7-1b965260d2d5` · `e9a8ebce-3711-4f66-b9df-3be55c8e5033` |
 | Payment Term Lines | 50 → 100 % Percent and 10 Fixed, on *TEST does not add up* | `66710192-0c77-435b-afb0-a38e9b784d06` · `bed1e72f-45ad-4ac3-bf2b-160f83f0c5c1` |
 | Payment Terms | *TEST does not add up* · *TEST term with no line* (both archived) | `bc7bc41b-5619-4f96-82be-1a68eca26c78` · `37265abf-edc6-45c5-a56f-7ec0f56033a5` |
 
-WH/IN/00386 is validated, so its move line and the TEST product's stock balance and ledger rows (5 units in WH/Stock,
-value 0) are TEST records too; deleting them is for the Inventory owner to sequence. No journal item was booked by any of these (Journal Items checked for 14 Dec 2026).
-Not ours, for decision 18: the Inventory QA products `17fc6c38-7c32-451f-87b3-813eb2cbdbc2`,
+WH/IN/00386 is validated, so its move line, stock rows and ledger row (above) are posted stock; deleting them is for
+the Inventory owner to sequence. No journal item was booked by any of these (Journal Items checked for 14 Dec 2026).
+Not ours, for decision 18 (all listed in `LIVE-STATE.md` › *TEST records left by hand-offs 01–23*), among them the Inventory QA products `17fc6c38-7c32-451f-87b3-813eb2cbdbc2`,
 `d48a8008-14e3-4c52-8465-308536af830a`, `64e7cce7-1f3d-4194-88dd-471e1a7835be`, `83cfeb81-fbde-4351-9d8d-9f5e9d8ac899` and
 their variants `d8ef1719-adf4-43f7-a02d-fb52d97a39bb`, `2fd3cd84-16bd-4089-8f0c-91aa1986d397`,
 `c20b992d-d59e-453c-8112-8d94d7deb7f1`, `1449e289-dca1-4554-8bc8-75ecaf5d8f2e`.

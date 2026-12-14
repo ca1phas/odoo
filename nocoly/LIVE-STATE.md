@@ -116,7 +116,7 @@ can be neither read nor changed through it, so every finding that hangs on a rul
 ### Payment Terms' two disabled rules
 
 *Percent total must be 100* `6aab8a2be54d2a34fa4e28c2` and *one line with an early discount* `6aab8a2cbd43f55762c7281a`:
-**not readable through the MCP**. **No workflow took their place** — Payment Terms has only Archive / Unarchive
+**still disabled, unchanged** — not readable through the MCP; read through hap-cli later that evening. **No workflow took their place** — Payment Terms has only Archive / Unarchive
 (17 Sep), Payment Term Lines none. Their roll-ups *Percent total* `6aab89a6e54d2a34fa4e28ac` and *Line count*
 `6aab89a6e54d2a34fa4e28ad` are still there, hidden. The data holds: all 10 terms read Percent total 100.000000, the
 one early-discount term (2/7 Net 30) has one line, and no term was made after 17 Sep 2026. Since the evening of 14 Dec 2026 (owner's decision 1) a term whose Percent lines do not
@@ -124,43 +124,72 @@ come to 100 is ticked *Does not add up to 100%* and listed in a view of that nam
 
 ### TEST records left by hand-offs 01–23
 
-**None.** The keyword "TEST" returns 0 on Contacts, Units, Journals, Invoices, Invoice Lines, Product Categories,
-Chart of Accounts, Payment Terms, Payment Term Lines, Countries, States, Taxes, Order Lines, Incoterms, Contact
-Tags, Payments, Leads and Pricelists (the search was proved on States: "Selangor" returns 1). The demo reseed (22)
-removed them, INV/2026/00011 included. What still matches is **not from a hand-off** and is the owner's to judge:
-4 Products made by Teh Li Wei on 7–8 Oct 2026 for Inventory QA — *QA TEST-INV TRACK-UI-20261008 SERIAL-SKU*
-`17fc6c38-7c32-451f-87b3-813eb2cbdbc2` and *… LOT-SKU* `d48a8008-14e3-4c52-8465-308536af830a`; *QA TEST-INV
-TRACK-ENABLED-20261007 SERIAL-SKU* `64e7cce7-1f3d-4194-88dd-471e1a7835be` and *… LOT-SKU*
-`83cfeb81-fbde-4351-9d8d-9f5e9d8ac899` (both archived) — with their 4 variants `d8ef1719-adf4-43f7-a02d-fb52d97a39bb`,
-`2fd3cd84-16bd-4089-8f0c-91aa1986d397`, `c20b992d-d59e-453c-8112-8d94d7deb7f1`, `1449e289-dca1-4554-8bc8-75ecaf5d8f2e`.
-The 8 Orders (S00119–S00137, Teh, Nov–Dec) and 21 Transfers match only through related records and carry no TEST
-text of their own.
+**From the hand-off builds: none.** The keyword "TEST" returns 0 on Contacts, Units, Journals, Invoices, Invoice
+Lines, Product Categories, Chart of Accounts, Payment Terms, Payment Term Lines, Countries, States, Taxes, Order
+Lines, Incoterms, Contact Tags, Payments, Leads and Pricelists (the search was proved on States: "Selangor" returns
+1). The demo reseed (22) removed them, INV/2026/00011 included.
+
+**In hand-off 14's CRM worksheets** — built by hand by Teh Li Wei, reviewed by 14 — three test records remain, none
+named `TEST …` (a whole-app scan that evening, below). 14 flagged the first two and asked for them to be renamed or
+removed:
+
+| Worksheet | Record | Row id | Made |
+|---|---|---|---|
+| Sales Teams | *Test* | `4b29825d-fd4a-4a5c-89c2-4298b436356f` | Teh Li Wei, 18 Sep 2026 |
+| CRM Tags | *testtest* | `04e9e5d7-c422-46a2-bb4e-758c225d812c` | Teh Li Wei, 18 Sep 2026 |
+| Campaigns | *test campaign* | `d6a90389-6e3d-43b3-b919-ea913aef42ae` | Teh Li Wei, 21 Sep 2026 |
+
+**The whole app, scanned the same evening** (hap-cli, the "TEST" fuzzy search on all 93 worksheets: 485 matches, any
+field). Apart from the three above, none comes from a hand-off, and all are the owner's to judge:
+
+| Whose | What | Where |
+|---|---|---|
+| Teh Li Wei, 21–28 Sep | CRM activity tests: *TEST - Initial follow-up*, *TEST - Qualification call*, *TEST - Lead Follow-up Plan* and the activities and launches they started (≈50); one *test* activity by the *Nocoly Test* account | Activities, Activity Plans, Activity Plan Steps, Activity Plan Launches |
+| Teh Li Wei, 7 Oct – Dec | Inventory QA: the 4 *QA TEST-INV…* products — *TRACK-UI-20261008 SERIAL-SKU* `17fc6c38-7c32-451f-87b3-813eb2cbdbc2` and *LOT-SKU* `d48a8008-14e3-4c52-8465-308536af830a`, *TRACK-ENABLED-20261007 SERIAL-SKU* `64e7cce7-1f3d-4194-88dd-471e1a7835be` and *LOT-SKU* `83cfeb81-fbde-4351-9d8d-9f5e9d8ac899` (both archived) — their 4 variants `d8ef1719-adf4-43f7-a02d-fb52d97a39bb`, `2fd3cd84-16bd-4089-8f0c-91aa1986d397`, `c20b992d-d59e-453c-8112-8d94d7deb7f1`, `1449e289-dca1-4554-8bc8-75ecaf5d8f2e`, and their lots, moves and stock | Products, Product Variants, Lots & Serial Numbers, Stock Moves, Stock Move Lines, Stock |
+| Casimir Chiong Ming Yuan, Nov–Dec | Inventory tests: *TEST 2C receipt*, *TEST 3E in/out/inside/up/scrap* moves on WH and KUA transfers, lot *TEST-12345* | Transfer, Stock Moves, Lots & Serial Numbers, Valuation Adjustments |
+| The owner, 3–4 Nov | POS/Inventory QA: serials *TEST-SN-0001…0006*, *TEST serial assignment for untracked QA stock* (6 stock rows), 2 pack operation lots | Lots & Serial Numbers, Stock, Pack Operation Lots |
+| This run, 14 Dec | Purchase and Payment Terms TEST data | listed in `CLOSE-OUT-2026-12.md` › *TEST records to delete* |
+
+The rest match only through a related record or a word like "testing" (8 Orders S00119–S00137, Transfers, 3 MSIC
+Codes) and carry no test text of their own.
 
 ### The four accounting roles
 
 Read with `get_role_details`. **None of the four has a member.** Scopes: 100 every record · 20 own · 0 none.
 
-- **The designed cells hold** on every September worksheet: Orders, Order Lines, Contacts, Contact Tags, Countries,
-  States, Products, Product Variants, Units, Product Categories, Chart of Accounts, Taxes, Journals, Payment Terms,
-  Payment Term Lines, Invoices, Invoice Lines, Incoterms.
-- **Set deliberately later, by someone:** Companies (Accounting Administrator edits, no delete, 38 fields read-only;
-  the others view) · Country Groups (like States) · MSIC Codes, Pricelists and Price Rules (view for all,
-  Accounting Administrator too) · Fiscal Positions, Fiscal Position Accounts, Payment Methods, Payment Method Lines
-  (Accountant edits) · MyInvois Documents (Accounting Administrator, Accountant and Invoicing edit; no add, no
-  delete) · Payments (like Invoices) · Journal Items (Accountant edits; **Invoicing at the default "own"**) ·
-  Reconciliations (Accounting Administrator full, the others view) · Accounting Reports (Accountant add and edit;
-  **Accounting Read-only add and edit**; Invoicing at the default) · Report Lines (view; Invoicing at the default) ·
-  Valuation Adjustments (Accounting Administrator view; the others at the default) · POS Configs (three roles view;
-  Accounting Read-only at the default).
-- **At HAP's default — own records, add, delete own, export — for all four roles on 56 worksheets:** POS System,
-  Leads and the 7 CRM configuration worksheets, all 26 Inventory worksheets, the 6 Activities worksheets, and the 15
-  POS worksheets; and since 14 Dec the 2 Purchase worksheets. That contradicts "only Accounting Administrator deletes
-  and exports". Changing it needs the owner — role permissions were not approved.
-- **Hidden fields, as designed:** Invoicing — Contacts 3 (Account Receivable, Account Payable, their tab), Products 3
-  and Product Categories 3 (Income and Expense Account, the Accounting tab), Chart of Accounts 7 (Journal Items,
-  Debit, Credit, Balance, Opening Debit, Credit and Balance), Journals' 5 accounts, Invoices 2 (the Items subtable,
-  the Journal Items tab), Invoice Lines 1 (Account). Accounting Read-only — Contacts 3. Custom pages: Accounting
-  Administrator 1 of 11 enabled, the others 0.
+**Per role — re-read on the evening of 14 Dec 2026** (the four roles' `get_role_details`, 93 worksheets each, parsed
+in full). *all* = every record · *own* = HAP's default: its own records, and add, delete own, export · *full* = read,
+edit and delete every record, add, export.
+
+| Worksheets | Accounting Administrator | Accountant | Invoicing | Accounting Read-only |
+|---|---|---|---|---|
+| Contacts · Contact Tags · States · Country Groups · Orders · Order Lines · Invoices · Invoice Lines · Payments | full | read, edit all · add | read, edit all · add | read all |
+| Journals · Payment Method Lines | full | read, edit all · add | read all | read all |
+| Journal Items | full | read, edit all · add | **own** | read all |
+| Accounting Reports | full | read, edit all · add | **own** | read, edit all · add |
+| Chart of Accounts · Fiscal Positions · Fiscal Position Accounts · Incoterms · MSIC Codes · Payment Methods · Payment Terms · Payment Term Lines · Product Categories · Products · Product Variants · Reconciliations · Taxes · Units & Packagings | full | read all | read all | read all |
+| Countries · Pricelists · Price Rules | read all · export | read all | read all | read all |
+| Companies | read, edit all · export (no add, no delete) | read all | read all | read all |
+| MyInvois Documents | read, edit all · export (no add, no delete) | read, edit all | read, edit all | read all |
+| Report Lines | read all · export | read all | **own** | read all |
+| Valuation Adjustments | read all · export | **own** | **own** | **own** |
+| POS Configs | read all · export | read all | read all | **own** |
+| **58 at HAP's default:** Leads, Stages, Lost Reasons, Recurring Plans, Sales Teams, Campaigns, Mediums, Sources, CRM Tags · Activities, Activity Types, Activity Plans, Activity Plan Steps, Activity Plan Launches · Warehouses, Locations, Routes, Stock Rules, Operation Types, Transfer, Stock Moves, Stock Move Lines, Stock, Stock Ledger, Stock References, Lots & Serial Numbers, Pack Operation Lots, Packages, Package Types, Package History, Putaway Rules, Storage Categories, Storage Capacity Lines, Reordering Rules, Inventory Policies, Inventory Commands, Counted by Method, Scrap, Scrap Reasons, Return Reasons, Batch Transfers, Scan Requests · POS System, POS Orders, POS Order Lines, POS Payments, POS Payment Methods, POS Categories, POS Notes, POS Presets, POS Printers, Sessions, Cash Moves, Coins & Bills, Product Combos, Combo Items · Purchase Orders, Purchase Order Lines | own | own | own | own |
+
+**Fields, per role.** *Accounting Administrator* — nothing hidden; Companies' 38 fields read-only. *Accountant* — no
+field restriction. *Invoicing* — hidden: Contacts' Account Receivable, Account Payable and Invoicing tab; Products'
+and Product Categories' Income Account, Expense Account and Accounting tab; Chart of Accounts' Journal Items, Debit,
+Credit, Balance, Opening Debit, Opening Credit and Opening Balance; Journals' Default, Suspense, Profit, Loss and
+Private Share Account; Invoices' Items and Journal Items; Invoice Lines' Account. *Accounting Read-only* — hidden:
+Contacts' Account Receivable, Account Payable and Invoicing tab. No role has any other hidden or read-only field.
+Custom pages: Accounting Administrator 1 of 11, the others none.
+
+- **The September design holds** (`REVIEWING.md` › Phase 1 · Roles) on every September worksheet. Everything else
+  was set later, by someone, or left at HAP's default. **Corrected from the morning's summary:** Fiscal Positions,
+  Fiscal Position Accounts and Payment Methods are read-only for the Accountant — only Journals and Payment Method
+  Lines give it edit — and MSIC Codes is full for Accounting Administrator.
+- **The 58 worksheets at HAP's default** contradict "only Accounting Administrator deletes and exports". Changing
+  them needs the owner — role permissions were not approved.
 - **System roles:** `get_role_list` shows 管理员 (5 members: Casimir, Teh Li Wei, Oscar Wong, Nocoly Test, Travis),
   运营者, 开发者 and Member (Nocoly Test). **Read-only (只读) is no longer listed.** The Chinese labels may be the
   API's built-in labels rather than the stored English names (`REVIEWING.md` › Phase 1 · Roles); the missing

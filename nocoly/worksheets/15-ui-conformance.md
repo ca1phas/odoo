@@ -416,21 +416,24 @@ refuse to save either from the form until its Journal is corrected.
 Read live through the Nocoly MCP, read-only, to close Phase 1. **Two limits shape every line below.** The reference
 tenant is gone (expired 22 Sep 2026), so nothing was compared with Odoo's screens again; and **the Nocoly MCP has
 no business-rule tool**, so no interaction or validation rule could be read — a finding that hangs on a rule is a
-browser check. Nothing was clicked: no browser was used.
+browser check. Nothing was clicked: no browser was used. **Later the same evening the rules were read through
+hap-cli** (read-only, `hap worksheet rules`), which settles what each rule now is; what a rule does on screen is
+still a browser check.
 
 | § | Defect (21 Sep 2026) | Resolved 21 Sep? | Live, 14 Dec 2026 | Still owed |
 |---|---|---|---|---|
-| 1.1 | Delivery Address, Delivery Date, Auto-post and Auto-post until editable on a posted or cancelled document | yes, by rule | **Auto-post** `6aa9f847e54d2a34fa4dfef8` and **Auto-post until** `…fef9` are now **hidden for everyone** by field permission — two of the four never show. **Delivery Address** `6aa9f848805aef703286517a` and **Delivery Date** `6aa920d74a73a3142152e696` depend on the read-only rule, which cannot be read here | 06 test 12 in the browser, for those two |
-| 1.2 | Auto-post until shown at At Date | yes, by rule | **Changed by someone:** the field is hidden outright. The defect is gone; the field is now also hidden where Odoo shows it (Monthly, Quarterly, Yearly) | owner: keep it hidden, or show it again with the 21 Sep rule |
-| 1.3 | Journal picker unfiltered | partly — a gap plus two validation rules | **Built by someone since 21 Sep:** the Journal relation `6aa9f848805aef703286517c` filters Journals' hidden formula *Journal type name* `6ab517d0e54d2a34fa4ebbd7` (`CONCAT(Type,"")`) equal to Invoices' hidden formula *Journal kind* `6ab517d57d58b0f449559348` (Customer Invoice, Credit Note, Sales Receipt → Sales; Vendor Bill, Credit Note, Purchase Receipt → Purchase; else Miscellaneous), **and** Active = 1; and a default journal found by a worksheet query (which also closes gap 5). This is the "pair of text bridges" the block under §1.3 named as the only possible shape | 06 test 26 in the browser: the picker narrows as the Type changes |
-| 1.4 | Auto-post offered on receipts | yes, by rule | **Moot:** Auto-post is hidden on every Type | — |
+| 1.1 | Delivery Address, Delivery Date, Auto-post and Auto-post until editable on a posted or cancelled document | yes, by rule | **Auto-post** `6aa9f847e54d2a34fa4dfef8` and **Auto-post until** `…fef9` are now **hidden for everyone** by field permission — two of the four never show. **Delivery Address** `6aa9f848805aef703286517a` and **Delivery Date** `6aa920d74a73a3142152e696` are still locked by *A posted or cancelled document is closed for editing* `6aa9f86f805aef7032865184` — read through hap-cli: **enabled**, Status is Posted or Cancelled, read-only on 14 controls, both among them | 06 test 12 in the browser, for those two |
+| 1.2 | Auto-post until shown at At Date | yes, by rule | **Changed by someone:** the field is hidden outright, and its rule *Auto-post until follows Auto-post* `6aa9f86fe54d2a34fa4dff25` is **disabled**. The defect is gone; the field is now also hidden where Odoo shows it (Monthly, Quarterly, Yearly) | owner: keep it hidden, or show it again with the 21 Sep rule |
+| 1.3 | Journal picker unfiltered | partly — a gap plus two validation rules | **Built by someone since 21 Sep:** the Journal relation `6aa9f848805aef703286517c` filters Journals' hidden formula *Journal type name* `6ab517d0e54d2a34fa4ebbd7` (`CONCAT(Type,"")`) equal to Invoices' hidden formula *Journal kind* `6ab517d57d58b0f449559348` (Customer Invoice, Credit Note, Sales Receipt → Sales; Vendor Bill, Credit Note, Purchase Receipt → Purchase; else Miscellaneous), **and** Active = 1; and a default journal found by a worksheet query (which also closes gap 5). The two validation rules (*A sale document must be in a sale journal*, *A purchase document must be in a purchase journal*) are **enabled and checked on the server** (hap-cli). This is the "pair of text bridges" the block under §1.3 named as the only possible shape | 06 test 26 in the browser: the picker narrows as the Type changes |
+| 1.4 | Auto-post offered on receipts | yes, by rule | **Moot:** Auto-post is hidden on every Type, and its rule *Auto-post is not offered on a receipt* `6ab0a730805aef703286d2da` is **disabled** | — |
 | 6.6 | The abort toast reads 中止 | yes | **Still fixed.** Journals' *Archive* `6aa9db3116473257ad4c471e`, published v6, last changed 21 Sep 2026: a roll-up of draft entries, then Yes → notice "Cannot archive this journal", No → archive. No abort node | 05 test 19 in the browser. §6.7 (a green "Operation completed" on a refusal) is structural and stays |
 
 **The two evidence documents.** **MISC/2026/00002 no longer exists**, and **INV/2026/00004** is now a posted
 Customer Invoice on Sales — the demo reseed (22) replaced both. Nothing is left for the owner to decide about them.
 
 **Test data (§5 item 4).** The keyword "TEST" now returns nothing from hand-offs 01–23 on any of the 18 worksheets
-they touched; INV/2026/00011 is gone with the reseed. The full read is in `LIVE-STATE.md` › *Phase 1 re-checked live*.
+they touched; INV/2026/00011 is gone with the reseed. A whole-app scan that evening (93 worksheets, hap-cli) found
+three test records in hand-off 14's CRM worksheets — made by hand by the CRM's builder, not by a hand-off build. The full read is in `LIVE-STATE.md` › *Phase 1 re-checked live*.
 
-**Verdict for Phase 1:** no defect of §1 is known to be open; two need a browser to confirm (1.1 for two controls,
-1.3's picker), and 1.2 has turned into a different choice — hidden everywhere — which is the owner's to keep or undo.
+**Verdict for Phase 1:** no defect of §1 is known to be open; the rules behind 1.1 and 1.3 read back as built, and the
+browser is needed only to see them act (1.1 for two controls, 1.3's picker), and 1.2 has turned into a different choice — hidden everywhere — which is the owner's to keep or undo.

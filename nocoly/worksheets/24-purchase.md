@@ -277,7 +277,7 @@ Records named `TEST …` or with Vendor Reference `TEST Purchase 24 - order N`. 
 | 2 | P00002 service line made by API, Quantity 3 | To Bill 3 (ordered − billed) | **Pass** |
 | 3 | P00002 note line made by API with only Description and Display Type | Discount, Received Qty, Billed Qty 0 (F); To Bill 0 (A) | **Pass** |
 | 4 | P00002 made by API with Vendor and Vendor Reference only | Status RFQ, Nothing to Bill, Order Deadline now, Buyer = maker, Payment Terms 15 Days (the vendor's) | **Pass** |
-| 5 | Fiscal Position from the vendor | — | **Not run** — no contact has a Fiscal Position |
+| 5 | Fiscal Position from the vendor | — | **Not run** — no contact has a Fiscal Position (listing, record read and a filter agree, re-read late on 14 Dec); a TEST vendor would run Contacts' own workflows — decision 25 |
 | 6 | A line change on an order with no Status (P00001) | Nothing to Bill (B) | **Pass** |
 | 7 | A line change on a Purchase Order with 6 to bill (P00001) | Waiting Bills (B) | **Pass** |
 | 8 | Confirm Order from RFQ Sent (P00001) | Purchase Order, Confirmation Date now, request cleared | **Pass** — so the stored "RFQ or RFQ Sent" condition holds both values, though it reads back as RFQ only |
@@ -293,11 +293,11 @@ Records named `TEST …` or with Vendor Reference `TEST Purchase 24 - order N`. 
 | 18 | Received 6 → 10, then Create Bill on P00001 | Waiting Bills; a second bill 4 × 290.00 with 10% G = 1,276.00; Billed 10, To Bill 0; Fully Billed; Bill Count 2; the two bills add up to the order's 3,190.00 | **Pass** |
 | 19 | Cancel P00002, whose bill is a draft | Cancelled, Nothing to Bill | **Pass** |
 | 20 | Cancel P00002 again | nothing changes, request cleared | **Pass** |
-| 21 | Cancel an order with a Posted bill | refused, notice | **Not run** — posting books journal items in the live ledger |
+| 21 | Cancel an order with a Posted bill | refused, notice | **Not run** — posting books journal items in the live ledger (decision 24) |
 | 22 | View *Purchase Orders* | only Status Purchase Order | **Pass** — P00001 only, while P00002 was To Approve and later Cancelled |
 | 23 | View *Requests for Quotation* | every order | **Pass** |
 | 24 | The four buttons in the browser (owner, 19:05–19:10) | each enabled only at the right Status; each writes Requested action (Set to Draft acts itself) | **Failed, then fixed.** Create Bill (test 33) and **Set to Draft** (P00004, Cancelled → RFQ at 19:07:50) work. On an RFQ, **Confirm Order and Cancel were greyed out** (owner's screenshot): their conditions listed the right statuses but joined them with **AND** inside the group, so they could never hold. **Fixed 14 Dec 2026 through hap-cli** — the joins set to OR, nothing else changed (field-by-field diff of all four buttons against the backup). The server's per-record check now gives RFQ → Confirm Order, Cancel · Cancelled → Set to Draft · Purchase Order → Cancel, plus Create Bill while Waiting Bills. **Re-run:** the owner pressed Confirm Order on P00004 at 19:19:14 — passes (test 34), and Cancel on P00004 at 19:27:22 — passes (test 35). **All four buttons now pass in the browser** |
-| 25 | A line deleted (D) | Billing Status worked out again | **Not run** — deleting was not approved |
+| 25 | A line deleted (D) | Billing Status worked out again | **Not run** — deleting was not approved (decision 24) |
 | 26 | The notices reach the person who pressed the button | — | **Not run** — browser |
 
 **Inventory receipt — 14 Dec 2026, evening** (TEST product *[TEST-PUR-RCPT] TEST Purchase receipt item*, Goods,
