@@ -19,7 +19,10 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 7 | Delete the two leftover Purchase workflows | **Done** — and the copied sub-process; the original read back intact |
 | 8 | Delete *ZZ obsolete – Order Lines* | **Done** — the other 21 controls read back unchanged |
 | 9 | Build the Inventory receipt | **Done** — 6 tests pass, including your Validate on WH/IN/00386 (Received 5, Waiting Bills) and your Create Bill on P00003 (24 §8, tests 31 and 33) |
-| 10–13 | Purchase rules, `nullzero "1"`, the Tax rate filter, placement | **Yours, in the browser.** Placement now also covers *Receipts* (Purchase Orders), *Stock Moves* (Purchase Order Lines), *Purchase Orders* (Transfer), *Purchase Order Lines* (Stock Moves) and *Does not add up to 100%* (Payment Terms) |
+| 10 | Purchase rules | **Done through hap-cli** — six rules from Odoo's 19.0 form (24 §3.1); the two on the lines pass hap-cli's form check. **Yours:** a look in the browser at the four on the order (24 test 38): open [P00001](https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b1fa8816833155b66a6260a/6b1fb87d6833155b66a62c06/row/807ee541-cf8c-4f32-a2ba-de18a534ea61) — Received and Billed columns shown, Product and Unit greyed; [P00002](https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b1fa8816833155b66a6260a/6b1fb87d6833155b66a62c06/row/e5088479-bacc-41ba-882b-68953eb01630) — no line can be changed; a new order — no Received or Billed column |
+| 11 | `nullzero "1"` | **Done** — Subtotal, Total, Tax and the order's Taxes; tested (24 test 39) |
+| 12 | Tax rate filter "Percentage only" | **Done, with your choice of the live fix** (asked 14 Dec): two hidden helpers and Total on the live rate, as Order Lines and Invoice Lines; every TEST amount unchanged (24 tests 40–41) |
+| 13 | Placement | **Yours, in the browser.** Covers Invoices' *Purchase Orders*, *Receipts* (Purchase Orders), *Stock Moves* (Purchase Order Lines), *Purchase Orders* (Transfer), *Purchase Order Lines* (Stock Moves), *Does not add up to 100%* (Payment Terms) and the Purchase section's place in the menu. The two new helpers on Purchase Order Lines are hidden, so their row does not show |
 | 14–15 | Buttons' conditions and the browser re-runs, to the reviewer | **Conditions fixed** through hap-cli (Confirm Order and Cancel joined their statuses with AND; now OR) and checked per record by the server. **You pressed Confirm Order on P00004 at 19:19 — passes** (test 34: new receipt WH/IN/00388), **and Cancel at 19:27 — passes** (test 35: the order and WH/IN/00388 Cancelled). All four buttons pass in the browser; the other browser re-runs stay with the reviewer |
 | 16 | Auto-post fields stay hidden | **Recorded** |
 | 17 | Look for the Read-only role | **Yours, in the browser** |
@@ -40,7 +43,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | The four accounting roles | Designed cells hold on every Sep worksheet; no members; HAP's default on 56 later worksheets; Read-only (只读) no longer listed | same |
 | REVIEWING | Phase 1 close-out section; live state on rows 01–15; row 24 | `REVIEWING.md` |
 
-### B · Purchase — built and tested through the API (not in the browser)
+### B · Purchase — built through the MCP and hap-cli, tested through the API and partly in the browser by the owner
 
 | What | Ids | Verified |
 |---|---|---|
@@ -60,7 +63,9 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | E · An order made without the form gets the form's defaults | `6b1fb6bc7550ca82e6157160` | test 4 pass |
 | F · A line made without the form gets the form's defaults | `6b1fb91e7550ca82e61acb11` | test 3 pass |
 | Views *Requests for Quotation* · *Purchase Orders* | `6b1fb87d6833155b66a62c06` · `6b1fb87ee65be97d248375c5` | tests 22–23 pass |
-| Tests | **20 pass · 1 fail (a workflow replaced by C) · 5 not run** | `worksheets/24-purchase.md` §8 |
+| Rules (decision 10) | Purchase Orders `6b1fd573a62994a5e39a352e` · `6b1fd575050e3b2a11d0c53f` · `6b1fd577a62994a5e39a3530` · `6b1fd578050e3b2a11d0c541`; Purchase Order Lines `6b1fd5816833155b66a62ed7` · `6b1fd5836833155b66a62ed9` | read back; the line rules pass hap-cli's form check; the order rules need the browser |
+| `nullzero` and Tax rate (decisions 11–12) | four formulas; Tax rate's filter; helpers `6b1fd6fb7b41a95eb722afa8` · `6b1fd6fb7b41a95eb722afa9`; Total on the live rate | version-pinned saves, signature diff clean; tests 39–41 pass |
+| Tests | **33 pass · 2 fail (both fixed) · 6 not run** | `worksheets/24-purchase.md` §8 |
 | Docs | `worksheets/24-purchase.md` (new) · `LIVE-STATE.md` · `15-ui-conformance.md` · `REVIEWING.md` · `DECISIONS.md` · `CLAUDE.md` · `CONTEXT.md` marked superseded | commit `f632dc352`, both branches, fast-forward |
 
 ## Decisions for me

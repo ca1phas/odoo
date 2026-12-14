@@ -280,15 +280,17 @@ was added or changed.
 
 ## Purchase in detail
 
-Built on 14 Dec 2026 through the Nocoly MCP and tested through the API — **not in the browser**. Section
+Built on 14 Dec 2026 through the Nocoly MCP and hap-cli and tested through the API; the owner pressed Validate on a
+receipt and the four buttons in the browser. Section
 **Purchase** `6b1fa86eaf1ecb19308211b1`, at the foot of the menu. Odoo's 19.0 source is the reference (no tenant
-ever had Purchase). Full requirements, ids and the 26 tests: `worksheets/24-purchase.md`. `*` marks a required field.
+ever had Purchase). Full requirements, ids and the 41 tests: `worksheets/24-purchase.md`. `*` marks a required field.
 
 | | Purchase Orders `6b1fa8816833155b66a6260a` | Purchase Order Lines `6b1fa8ada62994a5e39a2c66` (hidden from the menu) |
 |---|---|---|
 | Records | 4, all TEST (P00001 Purchase Order, Fully Billed, 2 bills; P00002 Cancelled, 1 bill; P00003 Purchase Order with receipt WH/IN/00386 Ready; P00004 Cancelled, receipts WH/IN/00387 and WH/IN/00388 both Cancelled) | 6, all TEST |
-| Fields | Order Reference (P + 5 digits, title) · Status (read-only) — RFQ, RFQ Sent, To Approve, Purchase Order, Cancelled · *Vendor · Vendor Reference · *Order Deadline · Expected Arrival · Confirmation Date · Buyer · Payment Terms · Fiscal Position · Incoterm · Source · Billing Status (read-only) — Nothing to Bill, Waiting Bills, Fully Billed · Order Lines (inline table) · Untaxed Amount · Taxes · Total · Terms and Conditions · Bills (→ Invoices) · Bill Count · Requested action (hidden) · Receipts (→ Transfer) | Description (title) · Sequence · *Display Type — Product, Section, Subsection, Note · Product (→ Variants) · Quantity · Unit · Unit Price · Discount (%) · Taxes · Received Qty · Billed Qty (read-only) · To Bill (read-only) · Subtotal · Total · Tax · *Order Reference · Stock Moves (→ Stock Moves) · hidden: Tax rate, Product Type |
+| Fields | Order Reference (P + 5 digits, title) · Status (read-only) — RFQ, RFQ Sent, To Approve, Purchase Order, Cancelled · *Vendor · Vendor Reference · *Order Deadline · Expected Arrival · Confirmation Date · Buyer · Payment Terms · Fiscal Position · Incoterm · Source · Billing Status (read-only) — Nothing to Bill, Waiting Bills, Fully Billed · Order Lines (inline table) · Untaxed Amount · Taxes · Total · Terms and Conditions · Bills (→ Invoices) · Bill Count · Requested action (hidden) · Receipts (→ Transfer) | Description (title) · Sequence · *Display Type — Product, Section, Subsection, Note · Product (→ Variants) · Quantity · Unit · Unit Price · Discount (%) · Taxes · Received Qty · Billed Qty (read-only) · To Bill (read-only) · Subtotal · Total · Tax · *Order Reference · Stock Moves (→ Stock Moves) · hidden: Tax rate (Percentage taxes only), Tax rate (all taxes), Non-percentage taxes, Product Type |
 | Buttons | Confirm Order · Create Bill · Cancel · Set to Draft | — |
+| Rules | 4 — a cancelled order's lines closed; Received and Billed shown only on a Purchase Order; Product, then Unit, fixed once confirmed | 2 — Unit Price and Discount fixed once billed; Received Qty read-only for goods |
 | Views | All · **Requests for Quotation** (every order) · **Purchase Orders** (Status Purchase Order) | All |
 
 ### Automations — 20 workflows
@@ -303,7 +305,7 @@ ever had Purchase). Full requirements, ids and the 26 tests: `worksheets/24-purc
 | Left over | None. Two misbuilt workflows and two empty sub-processes were deleted on the owner's decisions 7 and 21 |
 
 Not built: Send RFQ / Send PO / Print, two-step approval,
-Lock / Unlock, interaction rules (no rule tool in the MCP) and role cells (not approved — all four accounting roles
+Lock / Unlock and role cells (not approved — all four accounting roles
 are at HAP's default on both worksheets).
 
 ## Worksheets
@@ -448,7 +450,7 @@ are at HAP's default on both worksheets).
 | Worksheet | Records | Fields | Workflows | Closed |
 |---|---:|---:|---:|---:|
 | Purchase Orders | 4 | 22 | 11 |  |
-| Purchase Order Lines | 6 | 19 | 4 |  |
+| Purchase Order Lines | 6 | 21 | 4 |  |
 
 
 ## Closed workflows

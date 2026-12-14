@@ -57,7 +57,7 @@ What Odoo does, read from the 19.0 source:
 | ~~ZZ obsolete – Order Lines (unlinked subtable)~~ | — | Subtable, hidden | `6b1fa8c2e65be97d24836fb8` | **deleted 14 Dec 2026** (owner's decision 8); the other 21 controls read back unchanged |
 | Receipts | `picking_ids` | Relation → Transfer, two-way, read-only, off the create form | `6b1fcacf050e3b2a11d0c49e` | reverse: **Transfer › Purchase Orders** `6b1fcacf050e3b2a11d0c49f` (single). Added 14 Dec 2026 for the receipt (§6.1) |
 | Untaxed Amount · Total | `amount_untaxed` · `amount_total` | Roll-ups Σ Subtotal · Σ Total | `6b1fa92e6833155b66a62666` · `…2667` | |
-| Taxes | `amount_tax` | Formula Total − Untaxed | `6b1fa932050e3b2a11d0b8eb` | |
+| Taxes | `amount_tax` | Formula Total − Untaxed | `6b1fa932050e3b2a11d0b8eb` | an empty operand counts as 0 since 14 Dec 2026 |
 | Terms and Conditions | `note` | Rich text | `6b1fa881a62994a5e39a2c31` | carried onto the bill |
 | Bills | `invoice_ids` | Relation → Invoices, two-way, read-only | `6b1fa949a62994a5e39a2cb9` | reverse: **Invoices › Purchase Orders** `6b1fa949a62994a5e39a2cba` (single, appended at row 9999 — placement is the owner's) |
 | Bill Count | `invoice_count` | Roll-up, count | `6b1fa9597b41a95eb722a705` | |
@@ -79,15 +79,20 @@ What Odoo does, read from the 19.0 source:
 | Received Qty | `qty_received` | Number | `…2625` | 0 — typed until an Inventory receipt exists (§6) |
 | Billed Qty | `qty_invoiced` | Number, read-only | `…2626` | 0 — written by Create Bill |
 | To Bill | `qty_to_invoice` | Number, read-only | `…2627` | kept by a workflow (§4) |
-| Tax rate | — | Roll-up Σ tax Amount, hidden | `6b1fa8b77b41a95eb722a6cf` | |
+| Tax rate | — | Roll-up Σ Amount of the line's **Percentage** taxes, hidden | `6b1fa8b77b41a95eb722a6cf` | filter copied from Invoice Lines, 14 Dec 2026 (decision 12) |
+| Tax rate (all taxes) · Non-percentage taxes | — | Roll-ups, hidden: Σ Amount of every tax · count of the taxes that are not Percentage | `6b1fd6fb7b41a95eb722afa8` · `6b1fd6fb7b41a95eb722afa9` | added 14 Dec 2026 so the open form shows tax (below); at row 9999, which a hidden field never shows |
 | Product Type | — | Lookup of the product's type, hidden, stored | `6b1fa8b77b41a95eb722a6d0` | Goods / Service / Combo |
-| Subtotal · Total · Tax | `price_subtotal` · `price_total` · `price_tax` | Formulas | `6b1fa8b77b41a95eb722a6d1` · `6b1fa8baa62994a5e39a2c71` · `6b1fa8be050e3b2a11d0b8d1` | Total = `cROUND(Subtotal×(1+rate/100),2)` |
+| Subtotal · Total · Tax | `price_subtotal` · `price_total` · `price_tax` | Formulas | `6b1fa8b77b41a95eb722a6d1` · `6b1fa8baa62994a5e39a2c71` · `6b1fa8be050e3b2a11d0b8d1` | Total = `cROUND(Subtotal×(1+rate/100),2)`, the rate being the *live* one (below) |
 | *Order Reference | `order_id` | Relation → Purchase Orders | `6b1fa8d9a62994a5e39a2c82` | |
 | Stock Moves | `move_ids` | Relation → Stock Moves, two-way, read-only, off the create form | `6b1fcae8050e3b2a11d0c4ac` | reverse: **Stock Moves › Purchase Order Lines** `6b1fcae8050e3b2a11d0c4ad` (single). Added 14 Dec 2026 (§6.1) |
 
-The three line formulas and Taxes store `nullzero "0"`: an **empty** Discount leaves Subtotal, Total and Tax empty.
-The form fills 0; a line made through the API gets 0 from a workflow (§4, F). Setting `nullzero "1"` needs the
-browser.
+**Since 14 Dec 2026 (decisions 11–12, through hap-cli):** the three line formulas and the order's Taxes carry
+`nullzero "1"`, so an empty Discount counts as 0 — before, it emptied Subtotal, Total and Tax (workflow F still
+fills 0 on lines made through the API). **Tax rate counts only Percentage taxes** — Invoice Lines' stored filter,
+byte for byte — and, because the open form never computes a filtered roll-up, **Total reads the live rate** of
+`common.LIVE`: `R + U×(1−min(1,|R|×10000))×(1−min(1,N))`, with R Tax rate, U *Tax rate (all taxes)* and N
+*Non-percentage taxes*, as Order Lines and Invoice Lines do. On every saved line it equals Tax rate; Tax is still
+Total − Subtotal. Each change was one version-pinned save, proved by `common`'s signature diff (tests 39–41).
 
 ## 3 · Buttons
 
@@ -124,6 +129,24 @@ Invoice, Display Type Product, Product, Label = the line's Description, Quantity
 Discount, Taxes, Sequence; and the order line's Billed Qty grows by that quantity. Invoice Lines' own workflow fills
 the account (610200 Trade Costs in the tests); the bill's Due Date follows its Payment Terms through Invoices' own
 workflow.
+
+### 3.1 · Rules — built 14 Dec 2026 (decision 10), through hap-cli
+
+From `purchase_views.xml:242-294` (19.0). All six are interaction rules: they act in the form, not on API or
+workflow writes. Each is written *action · is*, so the opposite applies while the condition fails.
+
+| Rule | Id | On | When | Does | Odoo |
+|---|---|---|---|---|---|
+| A cancelled order's lines are closed for editing | `6b1fd573a62994a5e39a352e` | Purchase Orders | Status is Cancelled | Order Lines read-only | `order_line` `readonly="state == 'cancel' or locked"` (no Lock here) |
+| Received and Billed show only on a Purchase Order | `6b1fd575050e3b2a11d0c53f` | Purchase Orders | Status is Purchase Order | shows the Order Lines columns Received Qty and Billed Qty; hidden otherwise | `column_invisible="parent.state != 'purchase'"` |
+| Product is fixed once the order goes for approval | `6b1fd577a62994a5e39a3530` | Purchase Orders | Status is To Approve, Purchase Order or Cancelled | the Order Lines column Product read-only | `product_id` `readonly="state in ('purchase', 'to approve', 'cancel')"` |
+| Unit is fixed once the order is confirmed | `6b1fd578050e3b2a11d0c541` | Purchase Orders | Status is Purchase Order or Cancelled | the Order Lines column Unit read-only | `product_uom_id` `readonly="state in ('purchase', 'cancel')"` |
+| Unit Price and Discount are fixed once billed | `6b1fd5816833155b66a62ed7` | Purchase Order Lines | Billed Qty > 0 | Unit Price, Discount read-only | `readonly="qty_invoiced != 0"` — > 0 here: nothing bills a negative quantity, and an empty Billed Qty must not lock the price |
+| Received Qty comes from the receipt for goods | `6b1fd5836833155b66a62ed9` | Purchase Order Lines | Product Type is Goods or Combo | Received Qty read-only | `readonly="qty_received_method != 'manual'"` — `stock_moves` for goods with `purchase_stock`, none for a combo |
+
+The four on Purchase Orders name **columns of the Order Lines table** (`childControlIds` on the relation's entry),
+which no rule in this app had done before: stored and read back, **not yet seen in the browser** (test 38). The two
+on the lines sit on the lines worksheet, as Sales' and Invoices' line rules do, and pass hap-cli's form check (test 37).
 
 ## 4 · Automations
 
@@ -176,7 +199,7 @@ Received* and *My Orders* filters.
 | Bill line → order line link (`purchase_line_id`) | Would be a second append on Invoice Lines; Billed Qty is stored instead (DECISIONS, 14 Dec) |
 | Sections and notes carried onto the bill | Odoo carries a section just before the next billed line; here only Product lines with something to bill go across |
 | `_add_supplier_to_product` (the vendor added to the product's vendor list on confirmation) | Products has no vendor list |
-| Interaction rules (lines read-only on a confirmed order; Received and Billed columns only on a purchase order) | The Nocoly MCP has no business-rule tool — browser |
+| ~~Interaction rules~~ | **Built 14 Dec 2026** through hap-cli — §3.1 |
 | Field permissions for the four accounting roles | Role permissions were not approved; Purchase sits at HAP's default for all four (own records, add, delete own, export) |
 
 ### 6.1 · The Inventory receipt — built 14 Dec 2026
@@ -228,7 +251,8 @@ Mirror the two sales-side workflows: *Inventory - Sales Order creates Delivery* 
 3. **Only Product lines with something to bill go onto the bill**; Odoo 19.0 carries every line, at `qty_to_invoice`
    (zero included), and a section before the next line.
 4. **The *Requests for Quotation* view shows every order**, as Odoo's action does — not only RFQs.
-5. **Received Qty comes from receipts since 14 Dec 2026** (§6.1) and can still be typed. Every receipt goes to the
+5. **Received Qty comes from receipts since 14 Dec 2026** (§6.1); since the rules of §3.1 it can be typed only on a
+   service line or a line with no product (Odoo: service lines only). Every receipt goes to the
    Shah Alam warehouse; a done receipt does not stop Cancel; returns are not subtracted.
 6. **A refusal is a notice** to the person who asked, not a dialog. Whether it reaches the person who pressed the
    button (rather than "the workflow") is a browser check.
@@ -284,7 +308,18 @@ cost 0, not for sale; lines at price 0):
 | 35 | **Cancel pressed in the browser** on P00004, a Purchase Order with a Ready receipt and no bill (owner, 19:27:22) | the button writes Requested action; Cancelled; the open receipt and its move Cancelled; the cancelled WH/IN/00387 and P00003's done WH/IN/00386 untouched; Nothing to Bill | **Pass** — the record log shows the request written by the owner and cleared by *Cancel* at 19:27:27, Status Purchase Order → Cancelled; WH/IN/00388 and its move `1c98a2e5-…` Cancelled at 19:27:33; WH/IN/00387 last changed 18:58:10, WH/IN/00386 still Done, last changed 19:05:01; Billing Status Nothing to Bill |
 | 32 | A services-only order confirmed | no receipt | **Not run** |
 
-**28 pass · 2 fail (test 9, replaced and deleted; test 24, two button conditions — fixed, and all four buttons then pass in the browser, tests 33–35) · 5 not run.** No journal item was booked by the
+**Rules, `nullzero` and the Tax rate filter — 14 Dec 2026, evening, through hap-cli** (§2, §3.1):
+
+| # | What | Expected | Result |
+|---|---|---|---|
+| 36 | The six rules saved with `save-rule` | each reads back with its condition and targets; the four on Purchase Orders keep their column targets | **Pass** |
+| 37 | hap-cli's form check — `record update` without `--ignore-rules`, which runs the worksheet's rules before sending — on TEST lines | refused: Unit Price on P00001's myMouse line (Billed 10), Discount on P00002's service line (Billed 3), Received Qty on P00004's goods line; let through: Unit Price on P00004's line (Billed 0), Received Qty on a note line | **Pass** — the three refusals each name the right rule and send nothing; the two writes stored the value already there and the lines read back unchanged |
+| 38 | The four Purchase Orders rules in the browser | a new order shows no Received or Billed column; P00001 shows them, with Product and Unit greyed; P00002 (Cancelled) lets no line be changed | **Not run** — interaction rules act in the browser only, and rules on a relation table's columns are new to this app |
+| 39 | `nullzero "1"`: Discount cleared on P00002's service line (3 × 900, no tax) | Subtotal and Total 2,700.00, Tax 0.00 — with `"0"` all three would be empty | **Pass**; Discount put back to 0, P00002's totals unchanged |
+| 40 | Tax rate filter and live rate, on the same line: *25 Per Card* (Custom Formula) alone; with *10% G*; no tax | rate 0, count 1, Total 2,700 · rate 10, count 1, Total 2,970, Tax 270 · 0, 0, 2,700 | **Pass** — put back to no tax. The app has no Fixed tax and its three Custom Formula taxes have no Amount, so today the filter changes no figure; it guards the next one |
+| 41 | Every TEST amount after the three saves | unchanged | **Pass** — 6 lines and 4 orders compared; the note line's Total and Tax went from empty to 0.00 (`nullzero`; Odoo gives a note line 0) |
+
+**33 pass · 2 fail (test 9, replaced and deleted; test 24, two button conditions — fixed, and all four buttons then pass in the browser, tests 33–35) · 6 not run.** No journal item was booked by the
 four draft bills or the receipts (Journal Items re-checked after test 34: the newest is from 9 Dec 2026, 192 in all).
 
 ### Found while building
@@ -298,6 +333,16 @@ four draft bills or the receipts (Journal Items re-checked after test 34: the ne
   `allMatch` runs every matching path, and a path with no filter always matches — both defaults workflows use that.
 - **A condition `in [a, b]` reads back as `eq a`** but stores both (test 8).
 - **A record made by a workflow has no owner** unless a node sets it.
+- **hap-cli runs a worksheet's rules before it sends a record write** and refuses what the form would
+  (`hap guide record 7.2`), so a line rule can be tested from the terminal; the refused write sends nothing.
+  `--no-workflow` is refused on these writes (*"workflows will run whatever this command does"*).
+- **A version-pinned control save also stores the relation's copy of its target's controls** (`relationControls`)
+  as sent: after the Purchase Order Lines save, the copy of Purchase Orders' Buyer default read back with different
+  JSON spacing while Purchase Orders' own Buyer control was unchanged. A roll-up's `sourceControl` and a relation's
+  copy also echo a change made on the other worksheet (`nullzero`). Neither is a change; `common.control_signature`
+  ignores both.
+- **The rules, `nullzero` and live-tax steps ran from one-off scripts** built on `common.py` (`upsert_rules`,
+  `pinned_write`, `ensure_live_rate`), not committed — only `.md` files and `ids.json` were approved for commits.
 - **The listing drops a relation appended after the fact** — Invoices' Purchase Orders reads empty in
   `get_record_list` while a filter on it matches and the order's Bills lists the bill. Cross-check, as CLAUDE.md says.
 
@@ -315,7 +360,7 @@ From the first session (carried over from the superseded `CONTEXT.md`):
   worksheet's custom buttons** once made. hap-cli can (above).
 - **`trigger_workflow` cannot run a button workflow** (*"text must not be null"*) — hence *Requested action*.
 - **`create_worksheet` cannot set** a relation's picker filter, a roll-up's filter or a formula's `nullzero`
-  (formulas store `nullzero "0"`); those need the browser.
+  (formulas store `nullzero "0"`); those need the browser — or hap-cli's version-pinned save, as decisions 11–12 did.
 - **Form defaults** (static, from a relation, now, the current user) **do not apply to API-made records** — hence
   workflows E and F.
 - **`update_worksheet` refuses a type change** (*"不允许修改字段类型"*) and saves nothing.

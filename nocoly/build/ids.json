@@ -515,7 +515,9 @@
   "Transfer: Purchase Orders": "6b1fcacf050e3b2a11d0c49f",
   "Purchase Order Lines: Stock Moves": "6b1fcae8050e3b2a11d0c4ac",
   "Stock Moves: Purchase Order Lines": "6b1fcae8050e3b2a11d0c4ad",
-  "Payment Terms: Does not add up to 100%": "6b1fc9d7050e3b2a11d0c47d"
+  "Payment Terms: Does not add up to 100%": "6b1fc9d7050e3b2a11d0c47d",
+  "Purchase Order Lines: Tax rate (all taxes)": "6b1fd6fb7b41a95eb722afa8",
+  "Purchase Order Lines: Non-percentage taxes": "6b1fd6fb7b41a95eb722afa9"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -567,7 +569,13 @@
   "Incoterms: Code has at most three characters": "6ab28f04bd43f55762240042",
   "Invoices: Incoterm is not offered on a receipt": "6ab29fefbd43f557622400f7",
   "Invoices: A payment cannot be more than the amount due": "6ab35816e43d174ab3cd8082",
-  "Invoices: A payment must be more than zero": "6ab35817bd43f55762240ca1"
+  "Invoices: A payment must be more than zero": "6ab35817bd43f55762240ca1",
+  "Purchase Orders: A cancelled order's lines are closed for editing": "6b1fd573a62994a5e39a352e",
+  "Purchase Orders: Received and Billed show only on a Purchase Order": "6b1fd575050e3b2a11d0c53f",
+  "Purchase Orders: Product is fixed once the order goes for approval": "6b1fd577a62994a5e39a3530",
+  "Purchase Orders: Unit is fixed once the order is confirmed": "6b1fd578050e3b2a11d0c541",
+  "Purchase Order Lines: Unit Price and Discount are fixed once billed": "6b1fd5816833155b66a62ed7",
+  "Purchase Order Lines: Received Qty comes from the receipt for goods": "6b1fd5836833155b66a62ed9"
  },
  "records": {
   "Invoices: customer Sunway Construction Group": "a4935a3f-0262-4d68-9b3b-6049d32e390b",
