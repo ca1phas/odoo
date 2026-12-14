@@ -549,6 +549,11 @@ What decides is **whether the value being compared is in the write**.
   **None of that is readable from the CLI** — the stored rule looks the same whether the browser greys the table,
   hides the row controls or ignores it — so a rule acting on a control type this app has not used before has to
   be proved in the UI before it is written down as working.
+- **A rule on a parent can name a relation table's columns** — `childControlIds` on the relation's entry in
+  `ruleItems[].controls` — and the server stores and returns them (Purchase Orders' four rules on Order Lines, a
+  type-29 relation shown as an editable table, 14 Dec 2026). **Not yet seen in the browser.** hap-cli runs a
+  worksheet's **own** rules before a record write and refuses what the form would (`hap guide record 7.2`), so a
+  line-level rule can be tested from the terminal — the refused write sends nothing.
 - **Deleting a control does not take it out of the rules that name it.** Invoices' *A posted or cancelled document is
   closed for editing* still listed the deleted text stand-in `6aa920d74a73a3142152e68d` among its read-only controls
   after the full save that removed it (bundle 3). Give the rule its replacement **before** the deletion — the build
