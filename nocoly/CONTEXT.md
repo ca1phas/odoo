@@ -30,8 +30,8 @@ Odoo specs extracted by two research agents into the scratchpad (`spec-hr-timeof
 | # | Module | State | Note |
 |---|---|---|---|
 | 1 | Employees | **Done 02:10 (15 Dec)** — 9 worksheets, 11 workflows, 14 tests (11 pass, 3 fixed) | `worksheets/32-employees.md` |
-| 2 | Time Off | next | Time Off Types, Allocations, Time Off, Accrual Plans (+ Accrual Milestones subtable), Mandatory Days; add *Time Off* approver (`leave_manager_id`) to Employees |
-| 3 | Recruitment | — | Sources (CRM) reused; Recruiter already on Job Positions (19.0 has it in `hr`) |
+| 2 | Time Off | **Done 02:36** — 6 worksheets, 21 workflows, 20 tests (19 pass, 1 fixed) | `worksheets/33-time-off.md` |
+| 3 | Recruitment | **next** | Sources (CRM) reused; Recruiter already on Job Positions (19.0 has it in `hr`) |
 | 4 | Fleet | — | |
 | 5 | Bridges | — | Analytic Lines' member field `employee_id` stays; the new relation needs another alias (`hr_employee_id`?) |
 
@@ -44,6 +44,9 @@ Odoo specs extracted by two research agents into the scratchpad (`spec-hr-timeof
   `dateDiff` compute step (days) and compare the number, or store a day number in a Number field.
 - **hap-cli `save-search --condition` plain form stores relation "is" as 9 (broken)**; send the stored form with
   `conditionId 33` and every condition.
+- **Dates never reach a code step** (empty text): feed day numbers from `dateDiff` steps (which count both ends: base 1999-12-31).
+- **A query filter `{and: [a, {or: [b, c]}]}` is stored as `(a) or (b and c)`** — write `or` of full `and` groups.
+- **MCP button conditions in an OR group are stored as AND** — `fixbtn.py` sets `spliceType` 2.
 - Button form fields required: `writeControls[].type = 3` via `create-custom-action --btn-id --config` round trip.
 
 ## Open decisions (for the close-out)

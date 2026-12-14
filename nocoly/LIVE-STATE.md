@@ -51,7 +51,7 @@ change to an existing worksheet was an append, proved control by control.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **Phase 7 (15 Dec 2026, from 01:43 app time), each module adding to the last: after Employees 120 worksheets · 501 workflows (+9 worksheets, +11 workflows: 10 published, 1 never published).** Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **Phase 7 (15 Dec 2026, from 01:43 app time), each module adding to the last: after Time Off 126 worksheets · 522 workflows (+6 worksheets, +21 workflows, all published, with 2 sub-processes); after Employees 120 worksheets · 501 workflows (+9 worksheets, +11 workflows: 10 published, 1 never published).** Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -84,6 +84,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Project** (added 15 Dec) | 4 | 2 | 0 | 7 (all TEST) |
 | **Timesheet** (added 15 Dec, on Analytic Lines, Tasks, Projects) | 0 | 1 (+1 switched off) | 1 | 5 timesheet lines (TEST) |
 | **Employees** (Phase 7, added 15 Dec) | 9 | 9 (+1 schedule, +1 sub-process) | 1 never published (ZZ obsolete) | 19 (all TEST) |
+| **Time Off** (Phase 7, added 15 Dec) | 6 | 18 (+1 schedule, +1 sub-process; 1 more on Employees) | 0 | 48 (all TEST) |
 | (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
 
 ### What each section amounts to
@@ -551,6 +552,21 @@ first Archive (`6b202c24a7d279fdd1bf41f8`, button `6b202c246833155b66a645eb`) is
 published — not deleted**. No existing worksheet changed. TEST records: 1 departure reason, 2 departments, 1 job, 5
 employees, 7 versions.
 
+## Time Off in detail
+
+Phase 7, module 2. Built 15 Dec 2026, 02:11–02:36 app time, tested through the API (`worksheets/33-time-off.md`: 20 tests,
+19 pass, 1 failed and fixed). New section **Time Off** `6b2031b61d1b1d1d415e394e`:
+
+| Worksheet | Id | Notes |
+|---|---|---|
+| **Time Off** (`hr.leave`) | `6b203231050e3b2a11d0deb0` | a request: working days counted Monday–Friday on save; refused on a mandatory day or beyond the allocation (Status Refused + *Refused because*); linked to the allocation it uses; buttons **Approve · Validate · Refuse · Cancel**; views *Time Off*, *To Approve*, *By Status* |
+| **Allocations** (`hr.leave.allocation`) | `6b203223a62994a5e39a4fee` | Time off Taken / Remaining / Available by roll-ups of the linked requests; buttons **Approve · Validate · Refuse**; accrual allocations grow **every night at 00:40** |
+| **Time Off Types** · **Accrual Plans** (+ **Accrual Milestones** as its subtable) · **Mandatory Days** | `6b2031c4a62994a5e39a4fc4` · `6b2031db050e3b2a11d0de69` (`6b2031f4050e3b2a11d0dea5`) · `6b2031e2050e3b2a11d0de73` | approval per type: *None needed*, *By Time Off Officer*, *By Employee's Approver*, *both* |
+
+Employees gained **Time Off Approver** (member), which follows the manager's user. 21 workflows, all published (ids in
+33 §3). No worksheet from before Phase 7 changed. TEST records: 5 types, 6 allocations, 2 mandatory days, 1 plan + 1
+milestone, 15 requests.
+
 ## Worksheets
 ### Dashboards
 
@@ -748,6 +764,16 @@ employees, 7 versions.
 | Job Positions | 1 (TEST) | 13 | 0 |  |
 | Employee Tags · Work Locations · Employment Types · Salary Structure Types | 0 | 2 · 6 · 4 · 3 | 0 |  |
 | Departure Reasons | 1 (TEST) | 3 | 0 |  |
+
+### Time Off (Phase 7, added 15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Time Off | 15 (TEST) | 19 | 5 (4 buttons) |  |
+| Allocations | 6 (TEST) | 27 | 4 (3 buttons) + nightly accrual |  |
+| Time Off Types | 5 (TEST) | 15 | 0 |  |
+| Accrual Plans · Accrual Milestones | 1 · 1 (TEST) | 7 · 11 | 0 · 1 |  |
+| Mandatory Days | 2 (TEST) | 9 | 1 |  |
 
 
 ## Closed workflows
