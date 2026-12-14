@@ -19,7 +19,9 @@ four accounting roles are still empty.
 
 **After that read**, Purchase decisions 10–12 were carried out (six form rules, empty amounts read as zero, the
 tax rate counting percentage taxes only — `worksheets/24-purchase.md` §3.1). They changed fields and rules, not
-workflows: a fresh workflow read matched the 19:30 one byte for byte.
+workflows: a fresh workflow read matched the 19:30 one byte for byte. **Later still**, after the owner's browser check,
+four more rules went onto Purchase Order Lines with a hidden *Order Status* lookup (ten rules in all), and a fifth
+TEST order, P00005 (services only, Cancelled, one line), proved them — so Purchase now holds 5 orders and 7 lines.
 
 ## The app
 
