@@ -1,0 +1,141 @@
+# Close-out — December 2026
+
+Run of 14 Dec 2026, in the live app **EMS** (`6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org Nocoly), through the
+Nocoly MCP only. Two parts: **A** closed Phase 1 (read-only); **B** built Purchase. Commit `f632dc352` holds the
+docs, on `travis/status_updated` and `19.0`.
+
+## Done
+
+### A · Phase 1 close-out — read live, nothing written
+
+| What | Result | Where |
+|---|---|---|
+| 15's five defects | None known to be open. 1.1: two of four controls now hidden for everyone; the other two depend on a rule the MCP cannot read. 1.2: Auto-post until hidden everywhere. 1.3: the Journal picker is now filtered by type (built by someone since Sep). 1.4: moot. 6.6: still fixed | `worksheets/15-ui-conformance.md` §7 |
+| Payment Terms' two disabled rules | Not readable through the MCP; no workflow replaced them; all 10 terms add up to 100 % | `LIVE-STATE.md` › *Phase 1 re-checked live* |
+| TEST records from hand-offs 01–23 | **None left** (18 worksheets searched; search proved on States) | same |
+| The four accounting roles | Designed cells hold on every Sep worksheet; no members; HAP's default on 56 later worksheets; Read-only (只读) no longer listed | same |
+| REVIEWING | Phase 1 close-out section; live state on rows 01–15; row 24 | `REVIEWING.md` |
+
+### B · Purchase — built and tested through the API (not in the browser)
+
+| What | Ids | Verified |
+|---|---|---|
+| Section **Purchase** | `6b1fa86eaf1ecb19308211b1` | read back |
+| **Purchase Orders** (22 fields) | `6b1fa8816833155b66a6260a` | read back; field ids in `worksheets/24-purchase.md` §2 |
+| **Purchase Order Lines** (18 fields, hidden from the menu) | `6b1fa8ada62994a5e39a2c66` | read back |
+| Invoices › **Purchase Orders** (one append) | `6b1fa949a62994a5e39a2cba` | 148 → 149 controls, nothing else changed, id-by-id |
+| Buttons Confirm Order · Create Bill · Cancel · Set to Draft | `6b1fa991050e3b2a11d0b90c` · `6b1fa9917b41a95eb722a70c` · `6b1fa991050e3b2a11d0b90e` · `6b1fa9917b41a95eb722a70e` | button workflows published; the buttons themselves not pressed (browser) |
+| Button workflows (write *Requested action*) | `6b1fa991a7d279fdd1b02596` · `6b1fa991406cffbe8aa21ec9` · `6b1fa9917550ca82e614b9e0` · Set to Draft `6b1fa9917550ca82e614b9e7` | published |
+| Purchase Orders: Confirm Order | `6b1fb7319f49f7a967f9e4cd` | tests 8, 11–14 pass |
+| Purchase Orders: Create Bill (v2) + sub-process *one order line* | `6b1fb7dfa7d279fdd1b116cd` + `6b1fb84c37de72479dfafc75` | tests 15–18 pass; bills add up to the order total |
+| Purchase Orders: Cancel | `6b1fb79aa7d279fdd1b11166` | tests 19–20 pass; the posted-bill refusal not run |
+| A · Purchase Order Lines: To Bill follows the quantities | `6b1fb644a7d279fdd1b0fe7e` | tests 1–3 pass |
+| B · Purchase Orders: Billing Status follows the lines + sub-process *Billing Status (one order)* | `6b1fb673a7d279fdd1b105a4` + `6b1fb68c7550ca82e6155170` | tests 6–7 pass |
+| C · Purchase Orders: Billing Status when the Status changes | `6b1fb7f737de72479dfaf7d8` | tests 10, 12, 19 pass |
+| D · Purchase Orders: Billing Status when a line is deleted | `6b1fb8897550ca82e615834a` | published, **not tested** (deleting not approved) |
+| E · An order made without the form gets the form's defaults | `6b1fb6bc7550ca82e6157160` | test 4 pass |
+| F · A line made without the form gets the form's defaults | `6b1fb91e7550ca82e61acb11` | test 3 pass |
+| Views *Requests for Quotation* · *Purchase Orders* | `6b1fb87d6833155b66a62c06` · `6b1fb87ee65be97d248375c5` | tests 22–23 pass |
+| Tests | **20 pass · 1 fail (a workflow replaced by C) · 5 not run** | `worksheets/24-purchase.md` §8 |
+| Docs | `worksheets/24-purchase.md` (new) · `LIVE-STATE.md` · `15-ui-conformance.md` · `REVIEWING.md` · `DECISIONS.md` · `CLAUDE.md` · `CONTEXT.md` marked superseded | commit `f632dc352`, both branches, fast-forward |
+
+## Decisions for me
+
+1. **Payment Terms' 100 % check.** The two rules are built and disabled because a roll-up does not follow unsaved
+   rows (10 §3, test 5); nothing replaced them, so a term that does not add up to 100 % saves today.
+   Options: (a) a workflow after save that ticks *Does not add up* and shows the term in a view, as States does for
+   duplicate codes — visible, not blocking; (b) switch the rules on and accept that a correct new term is refused
+   until saved twice; (c) leave it — the data is clean today.
+   **Recommend (a).**
+2. **Members for the four accounting roles** (Accounting Administrator, Accountant, Invoicing, Accounting
+   Read-only). All four are empty; everyone works as an app administrator.
+   Options: (a) name who belongs in each; (b) leave them empty until a client copy needs them.
+   **Recommend (a)** once you say who does what — I cannot choose the people.
+3. **The four roles on 58 worksheets at HAP's default** (own records, add, delete own, export): the 56 built after
+   September plus the 2 Purchase worksheets. That breaks "only Accounting Administrator deletes and exports".
+   Options: (a) give them the Phase 1 pattern — view for the accounting roles outside accounting, delete and export
+   for Accounting Administrator only; (b) leave the defaults.
+   **Recommend (a)**, worksheet group by group, after decision 2.
+4. **Delete the TEST records** listed below.
+   Options: (a) after a reviewer signs off 24; (b) now; (c) keep them as demo data.
+   **Recommend (a).**
+5. **Reviewer sign-off on 01–13.** None is recorded.
+   Options: (a) name a reviewer to work through `REVIEWING.md`, including the browser re-runs in 15 §7; (b) sign
+   them off yourself on the strength of the Phase 1 close-out; (c) leave them open.
+   **Recommend (a)** — one person, one pass, 01–13 then 24.
+6. **The four unbuilt bundles** in `plan/phases.json`: Product Variants' attributes (`bvar`: Attributes, Attribute
+   Values, Product Attribute Lines, Template Attribute Values), Analytic Accounting (`bana`), Multi-currency
+   (`bcur`) and Quote Builder (`bqb`, hand-off 17).
+   Options: (a) build none now, each when a client needs it; (b) build all four; (c) build some.
+   **Recommend (a)** — Variants' attributes with the first product that has options, Multi-currency with the first
+   foreign-currency client, Analytic with Phase 6 Services, Quote Builder as a priced option.
+7. **Delete the two leftover Purchase workflows**: *Purchase Order Lines: what is left to bill*
+   `6b1fa9ce7550ca82e614beee` (never published) and *Purchase Orders: Billing Status follows the Status*
+   `6b1fb7679f49f7a967f9e752` with its copied sub-process `6b1fb76b9f49f7a967f9e78e` (published, does nothing).
+   Options: (a) delete both; (b) close the second and keep both as records.
+   **Recommend (a).**
+8. **Delete *ZZ obsolete – Order Lines*** `6b1fa8c2e65be97d24836fb8`, the hidden unlinked subtable on Purchase
+   Orders. Options: (a) delete; (b) keep hidden. **Recommend (a).**
+9. **An Inventory receipt for Purchase** (24 §6 lists exactly what it needs: two appends, three workflows).
+   Options: (a) build it, with your approval to post TEST stock and to delete it after the test; (b) keep Received
+   Qty typed by hand. **Recommend (a)** — it is the main gap left in Purchase.
+10. **Interaction rules on Purchase** (browser only — the MCP has no rule tool): lines read-only on a confirmed or
+    cancelled order; Received Qty and Billed Qty shown only on a Purchase Order.
+    Options: (a) add them in the browser; (b) leave the form open. **Recommend (a).**
+11. **`nullzero "1"` on the three line formulas (Subtotal, Total, Tax) and on Taxes** (browser only). Today an empty
+    Discount leaves the amounts empty; workflow F fills 0 for API-made lines.
+    Options: (a) switch it on; (b) rely on F and the form default. **Recommend (a)**, and keep F.
+12. **The Tax rate roll-up's filter "Percentage only"** (browser only). It sums every tax's Amount, so a fixed-amount
+    tax would read as a percentage. Options: (a) add the filter; (b) leave it — every tax in the app is a percentage
+    today. **Recommend (a).**
+13. **Placement**: Invoices' *Purchase Orders* control sits at row 9999; the *Purchase* section sits last in the menu.
+    Options: (a) place the control in Other Info beside *Sales Orders* and move Purchase after Sales; (b) leave them.
+    **Recommend (a)** — yours, in the browser.
+14. **The buttons' enable conditions** cannot be read through the MCP. Options: (a) check them in the browser against
+    Confirm Order: RFQ or RFQ Sent · Create Bill: Purchase Order and Waiting Bills · Cancel: not Cancelled · Set to
+    Draft: Cancelled; (b) rely on the workflows' own checks. **Recommend (a)**, together with Purchase tests 24 and
+    26 (the buttons and their notices).
+15. **Browser re-runs owed by Phase 1**: 06 tests 12, 13 and 26; 05 test 19; the create forms of 03, 07, 08, 11.
+    Options: (a) give them to the reviewer of decision 5; (b) run them yourself. **Recommend (a).**
+16. **Auto-post until is hidden everywhere** (15 §1.2), as is Auto-post. Options: (a) keep both hidden — nobody uses
+    auto-posting; (b) show them again with the 21 Sep rule. **Recommend (a).**
+17. **Read-only (只读) is no longer listed** among the system roles. Options: (a) look in the browser and recreate it
+    if a read-only seat is needed; (b) accept its removal. **Recommend (a)**, a two-minute check.
+18. **The Inventory QA records** (4 products and 4 variants named *QA TEST-INV…*, made by Teh Li Wei on 7–8 Oct
+    2026). Not from any hand-off. Options: (a) ask Teh whether they are still needed; (b) delete; (c) keep.
+    **Recommend (a).**
+19. **Two Purchase differences from Odoo to confirm**: Create Bill refuses when nothing is waiting (19.0 makes a
+    zero-quantity bill), and a cancelled bill does not lower Billed Qty (no bill-line → order-line link).
+    Options: (a) accept both; (b) follow Odoo — build the link as a second append on Invoice Lines.
+    **Recommend (a)** for now.
+20. **`build/ids.json` does not hold the Purchase ids** — only `.md` files were approved this run; the ids are in
+    `worksheets/24-purchase.md`. Options: (a) allow adding them under `"Purchase Orders: …"` keys; (b) leave them in
+    the hand-off. **Recommend (a).**
+
+## TEST records to delete
+
+Hand-offs 01–23 left **none**. Everything below was made by this run, on 14 Dec 2026. Delete the bills' lines and
+the bills first, then the order lines, then the orders; workflow D will run on each deleted line and change
+nothing that matters.
+
+| Worksheet | Record | Id |
+|---|---|---|
+| Invoice Lines | 3 × 900.00 *TEST [MYS-ONSITE] Onsite Support Day* (bill of P00002) | `4cbc879c-3738-4e36-b003-4e0313b9cc3d` |
+| Invoice Lines | 6 × 290.00 *TEST [MYA-MOUSE] myMouse* (first bill of P00001) | `b526d5ba-18a9-40ac-b481-661258daa454` |
+| Invoice Lines | 4 × 290.00 *TEST [MYA-MOUSE] myMouse* (second bill of P00001) | `68a82070-47b3-4117-8815-c84e607f8b86` |
+| Invoices | Draft Vendor Bill, Source Document P00002, 2,700.00 (no owner) | `9c485014-ebe9-451f-b956-77323899d313` |
+| Invoices | Draft Vendor Bill, Source Document P00001, 1,914.00 | `613435b7-bfbf-404d-aaa6-43f0ce836232` |
+| Invoices | Draft Vendor Bill, Source Document P00001, 1,276.00 | `a9aa3bfb-97fe-46e7-a448-e6c6762e0161` |
+| Purchase Order Lines | *TEST [MYA-MOUSE] myMouse* (P00001) | `622edb1e-e1af-4b7b-a3c5-81f8115b9cf4` |
+| Purchase Order Lines | *TEST [MYS-ONSITE] Onsite Support Day* (P00002) | `11fd6c46-e255-4f8b-99cf-d6870021477f` |
+| Purchase Order Lines | *TEST line with no product* (P00002, now a note) | `96e78b12-178c-4fc3-a136-c610c747fd92` |
+| Purchase Order Lines | *TEST note: deliver to the Shah Alam office* (P00002) | `b94e9f11-4f88-4f41-a959-89ec27423c96` |
+| Purchase Orders | **P00001**, Vendor Reference *TEST Purchase 24 - order 1* | `807ee541-cf8c-4f32-a2ba-de18a534ea61` |
+| Purchase Orders | **P00002**, Vendor Reference *TEST Purchase 24 - order 2* | `e5088479-bacc-41ba-882b-68953eb01630` |
+
+No journal item was booked by these (Journal Items checked for 14 Dec 2026); no Purchase workflow writes payments
+or stock.
+Not ours, for decision 18: the Inventory QA products `17fc6c38-7c32-451f-87b3-813eb2cbdbc2`,
+`d48a8008-14e3-4c52-8465-308536af830a`, `64e7cce7-1f3d-4194-88dd-471e1a7835be`, `83cfeb81-fbde-4351-9d8d-9f5e9d8ac899` and
+their variants `d8ef1719-adf4-43f7-a02d-fb52d97a39bb`, `2fd3cd84-16bd-4089-8f0c-91aa1986d397`,
+`c20b992d-d59e-453c-8112-8d94d7deb7f1`, `1449e289-dca1-4554-8bc8-75ecaf5d8f2e`.
