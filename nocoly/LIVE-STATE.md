@@ -318,7 +318,8 @@ was added or changed.
 ## Purchase in detail
 
 Built on 14 Dec 2026 through the Nocoly MCP and hap-cli and tested through the API; the owner pressed Validate on a
-receipt and the four buttons in the browser. Section
+receipt and the four buttons in the browser, and a 16-point browser check (Claude in Chrome) of the rules, dates,
+live tax and notices passed. Section
 **Purchase** `6b1fa86eaf1ecb19308211b1`, at the foot of the menu. Odoo's 19.0 source is the reference (no tenant
 ever had Purchase). Full requirements, ids and the 45 tests: `worksheets/24-purchase.md`. `*` marks a required field.
 

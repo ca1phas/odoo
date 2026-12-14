@@ -20,7 +20,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 7 | Delete the two leftover Purchase workflows | **Done** — and the copied sub-process; the original read back intact |
 | 8 | Delete *ZZ obsolete – Order Lines* | **Done** — the other 21 controls read back unchanged |
 | 9 | Build the Inventory receipt | **Done** — 6 tests pass, including your Validate on WH/IN/00386 (Received 5, Waiting Bills) and your Create Bill on P00003 (24 §8, tests 31 and 33) |
-| 10 | Purchase rules | **Done through hap-cli** — from Odoo's 19.0 form (24 §3.1). Your browser check found that the four on the order did not reach a line opened as its own record (Product could be changed); so the same four now also sit on the lines, on a hidden *Order Status* lookup, and were proved on TEST P00005 through RFQ, Confirm and Cancel (24 tests 43–44). **Yours, one more look** (24 test 45): [P00002](https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b1fa8816833155b66a6260a/6b1fb87d6833155b66a62c06/row/e5088479-bacc-41ba-882b-68953eb01630) — no Received or Billed column, no line can be changed; a new order — no Received or Billed column; [P00005](https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b1fa8816833155b66a6260a/6b1fb87d6833155b66a62c06/row/011ca266-6bc4-4455-a60d-460f8e4436f7) — open its line: nothing can be changed. P00001–P00004's lines predate the lookup, so on their own they still let Product be changed |
+| 10 | Purchase rules | **Done through hap-cli** — from Odoo's 19.0 form (24 §3.1). Your browser check found that the four on the order did not reach a line opened as its own record (Product could be changed); so the same four now also sit on the lines, on a hidden *Order Status* lookup, and were proved on TEST P00005 through RFQ, Confirm and Cancel (24 tests 43–44). **Seen in the browser** (the browser check by Claude in Chrome, late on 14 Dec, 16 checks, all pass) — test 45 done |
 | 11 | `nullzero "1"` | **Done** — Subtotal, Total, Tax and the order's Taxes; tested (24 test 39) |
 | 12 | Tax rate filter "Percentage only" | **Done, with your choice of the live fix** (asked 14 Dec): two hidden helpers and Total on the live rate, as Order Lines and Invoice Lines; every TEST amount unchanged (24 tests 40–41) |
 | 13 | Placement | **Yours, in the browser.** Covers Invoices' *Purchase Orders*, *Receipts* (Purchase Orders), *Stock Moves* (Purchase Order Lines), *Purchase Orders* (Transfer), *Purchase Order Lines* (Stock Moves), *Does not add up to 100%* (Payment Terms) and the Purchase section's place in the menu. The two new helpers on Purchase Order Lines are hidden, so their row does not show |
@@ -70,7 +70,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | Views *Requests for Quotation* · *Purchase Orders* | `6b1fb87d6833155b66a62c06` · `6b1fb87ee65be97d248375c5` | tests 22–23 pass |
 | Rules (decision 10) | Purchase Orders `6b1fd573a62994a5e39a352e` · `6b1fd575050e3b2a11d0c53f` · `6b1fd577a62994a5e39a3530` · `6b1fd578050e3b2a11d0c541`; Purchase Order Lines `6b1fd5816833155b66a62ed7` · `6b1fd5836833155b66a62ed9` · `6b1fda32e65be97d24837980` · `6b1fda34e65be97d24837982` · `6b1fda36e65be97d24837984` · `6b1fda377b41a95eb722affc`; lookup *Order Status* `6b1fda2ca62994a5e39a35a6` | read back; the six line rules pass hap-cli's form check on TEST P00005; the order rules seen in part in the browser |
 | `nullzero` and Tax rate (decisions 11–12) | four formulas; Tax rate's filter; helpers `6b1fd6fb7b41a95eb722afa8` · `6b1fd6fb7b41a95eb722afa9`; Total on the live rate | version-pinned saves, signature diff clean; tests 39–41 pass |
-| Tests | **40 pass · 4 fail (all fixed) · 2 not run** (21 by your choice, 45 the browser) | `worksheets/24-purchase.md` §8 |
+| Tests | **42 pass · 4 fail (all fixed) · 2 not run** (21 by your choice; 48, the tax picker, the browser) | `worksheets/24-purchase.md` §8 |
 | Docs | `worksheets/24-purchase.md` (new) · `LIVE-STATE.md` · `15-ui-conformance.md` · `REVIEWING.md` · `DECISIONS.md` · `CLAUDE.md` · `CONTEXT.md` marked superseded | commit `f632dc352`, both branches, fast-forward |
 
 ## Decisions for me
@@ -169,6 +169,20 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
     and a filter agree. Testing needs a TEST vendor with one, and Contacts' own workflows, MyInvois included, would
     run on it. Options: (a) approve a TEST vendor, deleted with the other TEST records; (b) leave it untested.
     **Recommend (a).**
+
+### Found by the browser check (14 Dec 2026, late)
+
+26. **To Bill on a line of an order that is not a Purchase Order** reads the quantities (a cancelled order's service
+    line shows 1); Odoo makes it 0 (`purchase_order_line.py:177-184`). No bill or Billing Status is wrong. Options:
+    (a) workflow A writes 0 unless the order is a Purchase Order, and the Status-change workflow C works the lines' To
+    Bill out again — two published workflows edited; (b) leave it. **Recommend (a).**
+27. **A new line takes no Unit and no Taxes from its product**; Odoo fills both (`:402`, `:153`). Sales' Order Lines
+    fills its Taxes from the product's Sales Taxes, but not its Unit either. Options: (a) fill both — the Taxes from
+    the product's Purchase Taxes, the Unit from the product's Unit — with whatever controls that needs on Purchase
+    Order Lines; (b) the Taxes only, as Sales does; (c) leave it. **Recommend (a).**
+28. **The tax picker was changed already** (only active purchase taxes, as Sales offers only sales taxes) after the
+    browser showed two *10% G* — one Sales, one Purchases. **Yours:** one look — on P00006, *+ Record* in Order Lines,
+    open Taxes: one *10% G*; close without saving (24 test 48).
 
 ## TEST records to delete
 
