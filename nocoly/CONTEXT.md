@@ -43,20 +43,19 @@ the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one l
   `6b10e8bf37de72479dccc18e` **calls the Transfer Validate button workflow `6ac5a9a7a7d67805999c1b2e` as a
   sub-process** (`specialNode.subProcessId`) — the way to validate from a workflow without editing his.
 
-## NEXT — the Finish phase (not started at 00:57, 15 Dec)
+## Finish — done 15 Dec 2026, about 01:10 app time
 
-1. `CLOSE-OUT-PHASES-5-6-2026-12.md`: Done (per module, ids from 26–31), Decisions for me (numbered, options +
-   recommendation: roles for the six modules — every new worksheet is at HAP's default for every role; placement of the
-   six sections (all at the foot) and of appended controls (Stock Moves' two at rows 10001–10002); a Manufacturing and a
-   Repair operation type; Maintenance stages and *Internal Maintenance*; Odoo's shipped analytic accounts; a Timesheets
-   menu; the browser checks of 26–31; deleting the TEST records; the ZZ obsolete timesheet workflow), TEST records to delete
-   (all in ids.json under `records` with TEST names; plus transfers/moves/lines Inventory made).
-2. README *Where the build stands*, CLAUDE.md index rows (26–31, `callsub`-style sub-process calls), DECISIONS already done.
-3. Pages: English `artifacts/ground-up-build.html` (slug 1ea5448f-…), Chinese `sources/gbody1-zh.html` + `wall-zh.js` rebuilt
-   per README (slug a09bb196-…), Expansion Map (a29cdebd-…). LIVE set gets anaacc, analine, mrp, maint, repair, project,
-   timesheet; status box updated. **Another chat changed the plan pages on 14 Dec ("build Inventory before Point of Sale")
-   — re-read before editing.** get_artifact for base versions.
-4. Commit, fetch + merge both branches, push both. Final table per module.
+- `CLOSE-OUT-PHASES-5-6-2026-12.md` written: Done per module with ids, nine *Decisions for me*, 79 TEST records to delete
+  (plus the move lines, stock and ledger rows Inventory wrote for WH/IN/00392 and WH/TESTMO/00389–00400), a table per module.
+- README *Where the build stands* (five new section rows, 111 · 490), CLAUDE.md index (26–31, the sub-process pattern,
+  the new close-out), DECISIONS (section header fixed; the plan pages' phase numbers recorded).
+- The three pages republished at their links by `edit_version` (only the changed text): English `1797267720-533c`,
+  Chinese `1797267755-4fb2` (rebuilt from `sources/` first, byte for byte), Expansion Map `1797267777-c388`. Live view:
+  108 of 234 plan worksheets (was 73), no degraded brick; no script error in a headless render.
+- **Next:** nothing in this brief. The owner's answers to the close-out's decisions; browser checks; deleting TEST records.
+
+**Phase numbers:** the brief and `plan/phases.json` say Phase 5 for Manufacturing, Repair and Maintenance; the plan pages,
+renumbered by another chat on 14 Dec, show them in Phase 4 *Inventory & Manufacturing*. Both are recorded, neither changed.
 
 ## Patterns proved in Manufacturing (27 › Found while building) — reuse them
 

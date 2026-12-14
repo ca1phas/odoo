@@ -33,11 +33,14 @@ sources/          page sources the two ground-up plan pages are built from
 
 Well past Phase 1. On 14 Dec 2026 the app held **93 worksheets and 447 workflows**: Sales, Invoicing with
 accounting and MyInvois e-invoicing, Inventory and Point of Sale are built and carry working data; Purchase was built
-that day and holds only test orders; CRM was finished that evening, though no listing shows its leads. Most of it was built in the browser after Sep 2026 by other administrators, and this directory's hand-offs and
-build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); every hand-off, 01–25,
+that day and holds only test orders; CRM was finished that evening, though no listing shows its leads. Overnight, 14–15 Dec,
+**Phases 5–6 were built and tested through the API**: Analytic Accounting (built first, for timesheets), Manufacturing,
+Repair, Maintenance, Project and Timesheet — 18 worksheets and 33 workflows, holding only TEST records; the app then held
+**111 worksheets and 490 workflows** ([`CLOSE-OUT-PHASES-5-6-2026-12.md`](CLOSE-OUT-PHASES-5-6-2026-12.md)). Most of it was built in the browser after Sep 2026 by other administrators, and this directory's hand-offs and
+build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); every hand-off, 01–31,
 is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.md).
 
-| Menu section | Worksheets | Workflows | Records | State, 14 Dec 2026 |
+| Menu section | Worksheets | Workflows | Records | State, 14–15 Dec 2026 |
 |---|---:|---:|---:|---|
 | Sales | 2 | 50 | 183 | Built and in use — 47 orders; Invoice and Delivery Status computed by workflows |
 | Purchase | 2 | 18 | 13 | Built and tested 14 Dec — RFQs and purchase orders, a receipt into Inventory on Confirm Order, a vendor bill into Invoices from Create Bill, ten form rules; browser check passes. Only test orders so far (6 orders, 7 lines) |
@@ -46,8 +49,13 @@ is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.m
 | Point of Sale | 16 | 41 | 78 | Built, lightly exercised — 4 sessions, 15 orders |
 | Contacts · Products | 13 | 36 | 3,696 | Built; countries and states seeded; Pricelists has no price rules |
 | CRM · Activities | 14 | 34 | 117 | Finished through the API 14 Dec (`worksheets/25-crm.md`) — the pipeline board, Won / Lost / Restore, New Quotation linked to Orders' new *Opportunity*; the owner's decisions and a configuration tidy-up carried out that evening. **Leads holds 22 records (4 TEST) that no listing shows** — a browser check decides whether the boards are empty. 4 workflows closed |
+| Analytic Accounting | 2 | 4 | 12 | Built and tested 14–15 Dec (`worksheets/26-analytic.md`, `31-timesheet.md`) — accounts with debit, credit and balance; analytic lines that are also timesheets. TEST records only; 1 workflow switched off |
+| Manufacturing | 5 | 12 | 12 | Built and tested 14–15 Dec (`27-manufacturing.md`) — bills of materials, orders that consume and produce through Inventory transfers, work centers, operations. No real operation type yet; TEST records only |
+| Repair | 3 | 13 | 7 | Built and tested 15 Dec (`28-repair.md`) — repair orders whose added parts leave stock through an Inventory transfer. TEST records only |
+| Maintenance | 4 | 2 | 5 | Built and tested 15 Dec (`29-maintenance.md`) — equipment, teams, requests on a board by stage. TEST records only |
+| Project | 4 | 2 | 7 | Built and tested 15 Dec (`30-project.md`, `31-timesheet.md`) — projects with their own analytic account, tasks on a board by stage, time spent from timesheets. TEST records only |
 
-Workflows as of 19:30 app time, 14 Dec 2026, CRM as of 22:18; records from the morning read, Purchase and CRM from the evening. The other 40
+Workflows as of 19:30 app time, 14 Dec 2026, CRM as of 22:18, Phases 5–6 as of 00:57 on 15 Dec; records from the morning read, Purchase and CRM from the evening, Phases 5–6 counted from their TEST records. The other 40
 workflows are sub-processes and schedules with no worksheet of their own; the Dashboards group holds
 seven chart pages and the POS terminal worksheet.
 
@@ -64,11 +72,12 @@ not as the schedule.
 
 | | |
 |---|---|
-| Ground-up plan (interactive) | `artifacts/ground-up-build.html` · https://claude.ai/artifact/4nVCuuiwYdskSqNe4JwK8E — carries the live status of 14 Dec 2026 |
-| 中文 | `artifacts/ground-up-build.zh.html` · https://claude.ai/artifact/LqHorcQ9MVhgEnuQ8Fyqur — carries the live status of 14 Dec 2026 |
-| Brownfield alternative | `artifacts/expansion-map.html` · https://claude.ai/artifact/M5eX6JHpiWgznmXsMKxTrG — analysis of 14 Sep 2026, with its status of 14 Dec 2026 |
+| Ground-up plan (interactive) | `artifacts/ground-up-build.html` · https://claude.ai/artifact/4nVCuuiwYdskSqNe4JwK8E — carries the live status of 15 Dec 2026 |
+| 中文 | `artifacts/ground-up-build.zh.html` · https://claude.ai/artifact/LqHorcQ9MVhgEnuQ8Fyqur — carries the live status of 15 Dec 2026 |
+| Brownfield alternative | `artifacts/expansion-map.html` · https://claude.ai/artifact/M5eX6JHpiWgznmXsMKxTrG — analysis of 14 Sep 2026, with its status of 15 Dec 2026 |
 
-The three pages were republished from these files on 14 Dec 2026; the earlier links were private to another account
+The three pages were republished from these files on 14 Dec 2026, and again on 15 Dec 2026 (about 01:02 app time) with the
+status of Phases 4 and 6, by `edit_version` replacing only the changed text; the earlier links were private to another account
 and no longer open. They are private to their owner until shared from each page on claude.ai.
 
 Eleven phases. Phase 1 builds the seven worksheets nothing else can exist without; the other ten are Odoo's own app

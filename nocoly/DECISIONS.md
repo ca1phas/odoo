@@ -459,7 +459,7 @@ Manufacturing, Repair, Maintenance, Project and Timesheet, one at a time (`works
 | Date | Decision | Why | By |
 |---|---|---|---|
 | 14 Dec 2026 | **owner, 14 Dec 2026: build Analytic Accounting now, for Phase 6** — reverses close-out decision 6 for this one bundle; the other three unbuilt bundles stay as decided | Project and Timesheet stand on analytic accounts and lines | owner |
-| 14 Dec 2026 | **Each module gets its own menu section, appended at the foot of the menu**: Analytic Accounting, Manufacturing, Repair, Maintenance, Project, Timesheets | Menu groups follow Odoo's apps (15 Sep 2026), as Purchase did; moving one is the owner's, in the browser | builder |
+| 14 Dec 2026 | **Each module gets its own menu section, appended at the foot of the menu**: Analytic Accounting, Manufacturing, Repair, Maintenance, Project (Timesheet got none — see 15 Dec below) | Menu groups follow Odoo's apps (15 Sep 2026), as Purchase did; moving one is the owner's, in the browser | builder |
 | 14 Dec 2026 | **Analytic Plan is a dropdown of Odoo's three shipped plans** (Projects, Departments, Internal), not a worksheet | The bundle is two worksheets; a plan tree with per-plan columns is not needed by Project or Timesheet | builder |
 | 14 Dec 2026 | **Debit and Credit roll up two hidden formulas on the line** (`(|Amount| ∓ Amount)/2`) | A roll-up's filter cannot be set through the MCP; the sums equal Odoo's filtered ones | builder |
 | 14 Dec 2026 | **No analytic records are seeded** — not Odoo's *Time Off* and *Operating Costs* accounts | Seeding non-TEST data was not approved | builder |
@@ -476,3 +476,4 @@ Manufacturing, Repair, Maintenance, Project and Timesheet, one at a time (`works
 | 15 Dec 2026 | **Timesheet's employee is a member (HAP user)** | the brief: no Employees worksheet until Phase 7; recorded as a difference | owner |
 | 15 Dec 2026 | **Timesheets live on Analytic Lines, in the Analytic Accounting section** — no Timesheets section | a worksheet sits in one section; the owner chooses where it shows | builder |
 | 15 Dec 2026 | **A faulty workflow of this run was switched off and renamed *ZZ obsolete*, not deleted** | deleting was not approved (CLAUDE.md: a mistake is disabled or renamed and reported) | builder |
+| 15 Dec 2026 | **The plan pages keep their own phase numbers**: there Manufacturing, Repair and Maintenance sit in Phase 4 *Inventory & Manufacturing* (renumbered on 14 Dec so Point of Sale follows Inventory), while `plan/phases.json` and the brief call it Phase 5; the hand-offs say *Phases 5–6* as the brief did | changing either numbering was outside this run | builder |

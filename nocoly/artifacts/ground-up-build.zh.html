@@ -379,7 +379,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
   <h1>Nocoly 从零搭建</h1>
   <p class="lede">十一个阶段。第一个阶段搭的是所有 app 都要关联进去的 worksheet；其余十个就是 Odoo 自己的 app group，整组搬过来。每个阶段内部，worksheet 和它们的 Relation 按依赖顺序一张一张地加。</p>
   <div class="byline">
-    <span>11 个阶段</span><span>233 张 worksheet</span><span>约 38 周（每周 40 小时）</span><span>ca1phas/odoo @ 7bbce824</span><span>计划 2026 年 9 月 14 日</span><span>状态 2026 年 12 月 14 日</span>
+    <span>11 个阶段</span><span>233 张 worksheet</span><span>约 38 周（每周 40 小时）</span><span>ca1phas/odoo @ 7bbce824</span><span>计划 2026 年 9 月 14 日</span><span>状态 2026 年 12 月 15 日</span>
   </div>
 </header>
 
@@ -403,15 +403,16 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <div class="wall" id="wall"></div>
     <div class="wdetail" id="detail"></div>
   </div>
-  <p class="figcap"><b>“实际”</b>在打开页面时默认开启，显示 2026 年 12 月 14 日应用中实际建成的部分：实线砖块已建成，虚线砖块未建。关掉它即可使用方案本身——拖动滑块可以逐阶段往上加。关掉某个 feature bundle，用到它的 worksheet 会变成虚线；关掉某个阶段硬依赖的东西，它们会变成橙色。每个阶段都可以按编号顺序搭建。</p>
+  <p class="figcap"><b>“实际”</b>在打开页面时默认开启，显示 2026 年 12 月 15 日应用中实际建成的部分：实线砖块已建成，虚线砖块未建。关掉它即可使用方案本身——拖动滑块可以逐阶段往上加。关掉某个 feature bundle，用到它的 worksheet 会变成虚线；关掉某个阶段硬依赖的东西，它们会变成橙色。每个阶段都可以按编号顺序搭建。</p>
   <div class="note">
-    <p><b>实际进度 —— 2026 年 12 月 14 日。</b>以下读自线上应用（现名 <b>EMS</b>）：93 张 worksheet、457 个 workflow，其中大部分是 9 月之后在浏览器里手工搭建的。对照本方案，搭建<b>正处于 Phase 4：Inventory 和 Purchase 已建成，Manufacturing、Maintenance 和 Repair 尚未开始</b>。Phase 5 Point of Sale 已建成。下方的砖墙默认显示<b>实际</b>状态：已建成的为实线，未建的为虚线。</p>
-    <p><b>Phase 1 —— 已建成，正在收尾。</b>七张核心 worksheet 全部建成，十七个 bundle 中建成了十四个；其余三个暂不建（12 月 14 日决定）。当天线上复查：9 月发现的五个缺陷目前都没有发现仍然存在，各交接留下的 <code>TEST</code> 记录已经没有了，Payment Terms 现在会标出比例加起来不等于 100% 的付款条件。仍待完成：为四个会计角色分配成员（目前四个角色都没有成员）、把同样的角色设置套用到之后搭建的 worksheet 上，以及评审签收。</p>
+    <p><b>实际进度 —— 2026 年 12 月 15 日。</b>以下读自线上应用（现名 <b>EMS</b>）：111 张 worksheet、490 个 workflow，其中大部分是 9 月之后在浏览器里手工搭建的。对照本方案，<b>Phase 1 到 Phase 6 都已建成</b>：12 月 14 日至 15 日夜间，Manufacturing、Repair 和 Maintenance 补齐了 Phase 4，Project 和 Timesheet 在 Analytic Accounting bundle 之上建成了 Phase 6——只建了核心部分，已用 TEST 记录通过 API 测试，尚未在浏览器中检查。Phase 5 Point of Sale 已建成。下方的砖墙默认显示<b>实际</b>状态：已建成的为实线，未建的为虚线。</p>
+    <p><b>Phase 1 —— 已建成，正在收尾。</b>七张核心 worksheet 全部建成，十七个 bundle 中建成了十五个：Analytic Accounting 于 12 月 15 日为 Phase 6 建成，其余两个暂不建（12 月 14 日决定）。当天线上复查：9 月发现的五个缺陷目前都没有发现仍然存在，各交接留下的 <code>TEST</code> 记录已经没有了，Payment Terms 现在会标出比例加起来不等于 100% 的付款条件。仍待完成：为四个会计角色分配成员（目前四个角色都没有成员）、把同样的角色设置套用到之后搭建的 worksheet 上，以及评审签收。</p>
     <p><b>Phase 2 CRM —— 已建成，已通过 API 测试。</b>Stages、Lost Reasons 和 Leads 已建成：有按阶段分组的 pipeline 看板，以及 Won、Lost（需选择丢单原因）和 Restore。12 月 14 日，订单新增了 <b>Opportunity</b> 字段，Leads 新增了 <b>New Quotation</b> 按钮，生成的报价单会关联回该商机；在按钮之外改变阶段时，商机会像 Odoo 一样被标为赢单或重新打开。<b>有一个问题影响签收：</b>Leads 实际有 22 条记录（18 条来自之前的测试，4 条来自这次测试），但任何列表都读不出来，所以浏览器里的看板可能是空的。Recurring Plans 已隐藏，因为 Odoo 里这个功能是关闭的。尚未在浏览器中检查。</p>
     <p><b>Phase 3 Sales —— 已建成并在使用。</b>47 张订单，有 Pricelist 和 Fiscal Position；报价模板直接放在 Orders 上，没有另建 Quotation Templates、Template Lines 和 Headers / Footers 三张表；开票状态和发货状态由订单行算出。</p>
-    <p><b>Phase 4 —— Inventory 和 Purchase 已建成。</b>Inventory 已建成并在运行：26 张 worksheet，有调拨、库存移动、库存余额和每日自动任务。<b>Purchase 于 12 月 14 日建成</b>：询价单和采购订单，确认订单时在 Inventory 生成收货单，按 Create Bill 时在 Invoices 生成供应商账单；目前只有测试订单。<b>Manufacturing、Maintenance 和 Repair 还没有开始</b>，所以滑块在 4 及以上时这些砖块仍属计划。</p>
+    <p><b>Phase 4 Inventory &amp; Manufacturing —— 已建成。</b>Inventory 已建成并在运行：26 张 worksheet，有调拨、库存移动、库存余额和每日自动任务。<b>Purchase 于 12 月 14 日建成</b>：询价单和采购订单，确认订单时在 Inventory 生成收货单，按 Create Bill 时在 Invoices 生成供应商账单；目前只有测试订单。<b>Manufacturing、Repair 和 Maintenance 于 12 月 14 日至 15 日建成</b>，只建了核心模型：物料清单（BoM）和制造订单，通过 Inventory 自己的调拨单消耗和产出库存；工作中心和工序；维修单的配件同样经调拨单出库；设备和看板上的维护请求。已用 TEST 记录通过 API 测试；Shah Alam 还没有正式的制造作业类型。</p>
     <p><b>Phase 5 Point of Sale —— 已建成。</b>十六张 worksheet 加一个收银终端；目前有四个营业班次（session）、十五张订单。它是和它所依赖的 Inventory 同时搭建的。</p>
-    <p><b>Phase 8 Finance —— 部分提前建成。</b>Journal Items、Reconciliations、Accounting Reports 和 MyInvois 电子发票已经建成；Expenses 和银行对账单还没有。Phase 6、7、9、10、11 都还没有开始。</p>
+    <p><b>Phase 6 Services —— 12 月 15 日建成，已通过 API 测试。</b>项目（每个项目有自己的分析账户）和按阶段分组的任务看板。工时以分析明细的形式记在任务上，任务会显示已用工时和剩余工时。目前还没有 Employees worksheet（Phase 7），所以工时单上的员工用应用成员表示。为此先建成了 Analytic Accounting bundle。尚未在浏览器中检查。</p>
+    <p><b>Phase 8 Finance —— 部分提前建成。</b>Journal Items、Reconciliations、Accounting Reports 和 MyInvois 电子发票已经建成；Expenses 和银行对账单还没有。Phase 7、9、10、11 都还没有开始。</p>
   </div>
 </section>
 
@@ -785,8 +786,8 @@ const PHASES=[
   const on=new Set(['bcat','bcoa','bterm','bgeo','btax','butm','bteam','bpay','bpl','bplan','bfp','binc','bcombo','btag']);
   let live=true;
   const DROPPED=new Set(["qtpl","qtpll","hdr"]);
-  const LIVE=new Set(["contacts", "units", "products", "variants", "journals", "invoices", "invlines", "taxes", "accounts", "categories", "terms", "termlines", "paymeth", "payments", "pricelists", "pricerules", "campaigns", "sources", "mediums", "teams", "countries", "states", "fiscal", "incoterms", "combos", "comboitems", "acttypes", "actplans", "actsteps", "tags", "stages", "lost", "recur", "leads", "orders", "ordl", "pospm", "poscfg", "possess", "posord", "posline", "pospay", "poscat", "posbill", "posnote", "pospre", "posprn", "poslot", "purchase", "stock", "recon"]);
-  const LIVELBL='实际 —— 应用中已建成的部分（2026 年 12 月 14 日）', LIVEBTN='实际 —— 2026 年 12 月 14 日的应用', LIVESTATS=(b,d)=>`<span>本方案的 worksheet 中已在应用里建成 <b>${b}</b> / 233</span><span>实线 = 已建成 · 虚线 = 未建</span>`+(d?`<span>功能缺失 <b>${d}</b> —— 它用到的 optional bundle 未建</span>`:``), LIVESAY=id=>`<br><span class="k">应用中</span> ${LIVE.has(id)?`已建成`:DROPPED.has(id)?`<span class="miss">未建 —— 9 月 21 日已从方案中移除，模板改放在 Orders 上</span>`:`<span class="miss">未建</span>`}`;
+  const LIVE=new Set(["contacts", "units", "products", "variants", "journals", "invoices", "invlines", "taxes", "accounts", "categories", "terms", "termlines", "paymeth", "payments", "pricelists", "pricerules", "campaigns", "sources", "mediums", "teams", "countries", "states", "fiscal", "incoterms", "combos", "comboitems", "acttypes", "actplans", "actsteps", "tags", "stages", "lost", "recur", "leads", "orders", "ordl", "pospm", "poscfg", "possess", "posord", "posline", "pospay", "poscat", "posbill", "posnote", "pospre", "posprn", "poslot", "purchase", "stock", "recon", "anaacc", "analine", "mrp", "maint", "repair", "project", "timesheet"]);
+  const LIVELBL='实际 —— 应用中已建成的部分（2026 年 12 月 15 日）', LIVEBTN='实际 —— 2026 年 12 月 15 日的应用', LIVESTATS=(b,d)=>`<span>本方案的 worksheet 中已在应用里建成 <b>${b}</b> / 233</span><span>实线 = 已建成 · 虚线 = 未建</span>`+(d?`<span>功能缺失 <b>${d}</b> —— 它用到的 optional bundle 未建</span>`:``), LIVESAY=id=>`<br><span class="k">应用中</span> ${LIVE.has(id)?`已建成`:DROPPED.has(id)?`<span class="miss">未建 —— 9 月 21 日已从方案中移除，模板改放在 Orders 上</span>`:`<span class="miss">未建</span>`}`;
   const META={}; // id -> {name, sub, deps, kind, count, course}
   CORE.forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'core',count:1,course:1});
   BUNDLES.forEach(b=>b[4].forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'bundle',count:1,course:1,bundle:b[0]}));

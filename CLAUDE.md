@@ -7,7 +7,7 @@ today**; widen it only after re-reading what a script will save. "ERP Master" be
 
 **The app is much bigger than this directory's notes.** On 14 Dec 2026 it held 91 worksheets and 418 workflows —
 Inventory, Point of Sale, MyInvois, accounting reports — mostly built in the browser by other administrators after
-Sep 2026. Read **`nocoly/LIVE-STATE.md`** for what exists before trusting a hand-off or a build script. Nothing here asks you to change Odoo itself; `addons/` is read as the
+Sep 2026; by 15 Dec, after Purchase, CRM and Phases 5–6 were built through the API, 111 worksheets and 490 workflows. Read **`nocoly/LIVE-STATE.md`** for what exists before trusting a hand-off or a build script. Nothing here asks you to change Odoo itself; `addons/` is read as the
 reference for Odoo's own behaviour.
 
 **The reference tenant casimir.odoo.com is gone** — its trial expired on 22 Sep 2026 and it answers only with a
@@ -67,9 +67,11 @@ hand-edits these worksheets in the browser while builds run — three times in o
 | **Invoices, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Invoices in detail* |
 | **Purchase — requirements, every id, the tests** | `nocoly/worksheets/24-purchase.md`; summary in `LIVE-STATE.md` › *Purchase in detail* |
 | **CRM — requirements, every id, the tests** | `nocoly/worksheets/25-crm.md`; summary in `LIVE-STATE.md` › *CRM in detail* |
+| **Phases 5–6 — Analytic Accounting, Manufacturing, Repair, Maintenance, Project, Timesheet: requirements, every id, the tests** | `nocoly/worksheets/26-analytic.md` … `31-timesheet.md`; summaries in `LIVE-STATE.md` › *<Module> in detail* |
+| **Using Inventory's own workflows without editing them** — a sub-process step that calls an existing workflow; a guard branch before steps that must not run; button conditions and visibility the MCP saves wrong; a trigger's *or* saved as *and* | `27-manufacturing.md` › *Found while building* · `28-repair.md` › *Found while building* · `31-timesheet.md` › *Found while building*; helper scripts are not committed, the commands are in those sections |
 | **Building through the Nocoly MCP (no hap CLI)** — node placement, sub-processes, what it cannot do | `24-purchase.md` › *Found while building*; a relation set to the trigger record, `record run-action`, a workflow step fixed in place: `25-crm.md` §7 |
 | **Phase 1 close-out** — 15's defects, Payment Terms' rules, TEST records, the four roles, re-read 14 Dec 2026 | `LIVE-STATE.md` › *Phase 1 re-checked live*; `REVIEWING.md` › *Phase 1 close-out* |
-| **What is waiting for the owner** | `nocoly/CLOSE-OUT-2026-12.md` (Phase 1, Purchase) · `nocoly/CLOSE-OUT-CRM-2026-12.md` (CRM) |
+| **What is waiting for the owner** | `nocoly/CLOSE-OUT-2026-12.md` (Phase 1, Purchase) · `nocoly/CLOSE-OUT-CRM-2026-12.md` (CRM) · `nocoly/CLOSE-OUT-PHASES-5-6-2026-12.md` (Phases 5–6) |
 | Helpers: `control` `save_controls` `controls_with_version` `add_fields` `append_controls` | `nocoly/build/common.py:85-205` |
 | Rules: `cond` `any_of` `item` `upsert_rules` | `common.py:233-275` |
 | Views: `sort_spec` `switch_filter` `upsert_views` `view_info` | `common.py:275-360` |
