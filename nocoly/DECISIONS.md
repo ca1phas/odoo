@@ -471,3 +471,4 @@ Manufacturing, Repair, Maintenance, Project and Timesheet, one at a time (`works
 | 15 Dec 2026 | **Work orders are *Not built now*** | the brief's core is bills, orders, work centers and operations | builder |
 | 15 Dec 2026 | **Repair parts are lines of their own worksheet** that become stock moves on Confirm Repair; only **Add** parts move stock | users fill a part, not a stock move's locations; Remove and Recycle need destinations the app has not set up | builder |
 | 15 Dec 2026 | **Repair changes no existing worksheet**: a part points one-way at its stock move | keeps appends on Inventory's worksheets to what Manufacturing needed | builder |
+| 15 Dec 2026 | **Maintenance Stage is a dropdown of Odoo's four shipped stages**, not a worksheet | a stages worksheet would be empty until seeded, and seeding non-TEST data was not approved; the close date follows the two done stages | builder |

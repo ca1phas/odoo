@@ -41,7 +41,7 @@ sales teams, Archive / Unarchive) — `worksheets/25-crm.md` §8.
 
 **From 23:15 app time, Phases 5–6** were built through the MCP and hap-cli, one module at a time, each in its own new
 section at the foot of the menu: **Analytic Accounting** first (`worksheets/26-analytic.md`, *Analytic Accounting in
-detail* below), then **Manufacturing** (*Manufacturing in detail*), **Repair** (*Repair in detail*), then Maintenance, Project and Timesheet as each section below says. Every
+detail* below), then **Manufacturing** (*Manufacturing in detail*), **Repair** (*Repair in detail*), **Maintenance** (*Maintenance in detail*), then Maintenance, Project and Timesheet as each section below says. Every
 change to an existing worksheet was an append, proved control by control.
 
 ## The app
@@ -51,7 +51,7 @@ change to an existing worksheet was an append, proved control by control.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **103 worksheets · 484 workflows (457 published, 27 closed) · 11 custom pages · 14 roles** after Repair (00:35 app time, 15 Dec 2026); after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **107 worksheets · 486 workflows (459 published, 27 closed) · 11 custom pages · 14 roles** after Maintenance (00:42 app time, 15 Dec 2026); after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -80,6 +80,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Analytic Accounting** (added late on 14 Dec) | 2 | 2 | 0 | 5 (all TEST) |
 | **Manufacturing** (added 14–15 Dec) | 5 | 11 (+1 sub-process) | 0 | 15 (all TEST) |
 | **Repair** (added 15 Dec) | 3 | 12 (+1 sub-process) | 0 | 7 (all TEST) |
+| **Maintenance** (added 15 Dec) | 4 | 2 | 0 | 5 (all TEST) |
 | (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
 
 ### What each section amounts to
@@ -488,6 +489,20 @@ Parts of type Add move through one Inventory transfer per order (Location → Pr
 posted by Inventory's own Validate on End Repair; Remove and Recycle parts are recorded only. **No existing worksheet was
 changed.** TEST stock used: 1 leg and 1 seat.
 
+## Maintenance in detail
+
+Built 15 Dec 2026, 00:36–00:42 app time, tested through the API (`worksheets/29-maintenance.md`: 10 tests, all pass).
+Section **Maintenance** `6b201b3e7d1d8660ac2b8895`. From Odoo's 19.0 source only.
+
+| Worksheet | Id | Records | What it holds |
+|---|---|---:|---|
+| **Maintenance Requests** | `6b201b646833155b66a63e15` | 2 TEST | Subjects · Stage (New Request, In Progress, Repaired, Scrap — a dropdown of Odoo's four, no stages worksheet) · Equipment · Request Date · Maintenance Type · Priority · Team · Technician · Created by User · Scheduled Date · Duration · Close Date · Description. Views: a board by Stage, *All Requests*, *Calendar*. Workflows: the form's defaults (team and technician from the equipment), and the close date set on Repaired / Scrap |
+| **Equipment** | `6b201b567b41a95eb722c1dc` | 1 TEST | Equipment Name · Category · Maintenance Team · Technician · Owner · Assigned Date · Vendor · Vendor Reference · Model · Serial Number · Cost · Warranty Expiration Date · Scrap Date · Note · Maintenance |
+| Equipment Categories | `6b201b457b41a95eb722c1d2` | 1 TEST | Category Name · Responsible · Comments · Equipment |
+| Maintenance Teams | `6b201b41050e3b2a11d0d681` | 1 TEST | Team Name · Team Members |
+
+No existing worksheet changed. Odoo's shipped team *Internal Maintenance* is not seeded — the owner's.
+
 ## Worksheets
 ### Dashboards
 
@@ -656,6 +671,15 @@ changed.** TEST stock used: 1 leg and 1 seat.
 | Repair Orders | 3 (TEST) | 18 | 11 (5 buttons, 6 others, + 1 sub-process) |  |
 | Repair Parts | 4 (TEST) | 7 | 1 |  |
 | Repair Tags | 0 | 1 | 0 |  |
+
+### Maintenance (added 15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Maintenance Requests | 2 (TEST) | 13 | 2 |  |
+| Equipment | 1 (TEST) | 15 | 0 |  |
+| Equipment Categories | 1 (TEST) | 4 | 0 |  |
+| Maintenance Teams | 1 (TEST) | 2 | 0 |  |
 
 
 ## Closed workflows

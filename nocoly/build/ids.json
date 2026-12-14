@@ -10,7 +10,8 @@
   "CRM": "6aacb0cd5255d30a7632278a",
   "Analytic Accounting": "6b20092baf1ecb19308246c9",
   "Manufacturing": "6b200b58c315743199b3efce",
-  "Repair": "6b2017357d1d8660ac2b871b"
+  "Repair": "6b2017357d1d8660ac2b871b",
+  "Maintenance": "6b201b3e7d1d8660ac2b8895"
  },
  "worksheets": {
   "Contacts": "6aa8a3b34a22ad87b728c4fe",
@@ -51,7 +52,11 @@
   "Manufacturing Orders": "6b200bba6833155b66a63a2e",
   "Repair Orders": "6b20174da62994a5e39a4485",
   "Repair Parts": "6b201759050e3b2a11d0d64e",
-  "Repair Tags": "6b20173a050e3b2a11d0d643"
+  "Repair Tags": "6b20173a050e3b2a11d0d643",
+  "Maintenance Teams": "6b201b41050e3b2a11d0d681",
+  "Equipment Categories": "6b201b457b41a95eb722c1d2",
+  "Equipment": "6b201b567b41a95eb722c1dc",
+  "Maintenance Requests": "6b201b646833155b66a63e15"
  },
  "workflows": {
   "Archive": "6aa8a565e589b8933dd4cc6d",
@@ -188,7 +193,9 @@
   "Repair Orders: Start Repair (button)": "6b2018a737de72479dffd2f3",
   "Repair Orders: End Repair (button)": "6b2018a7a7d279fdd1be32ad",
   "Repair Orders: Cancel Repair (button)": "6b2018a79f49f7a967fe0d94",
-  "Repair Orders: Set to Draft (button)": "6b2018a7406cffbe8aa6bb45"
+  "Repair Orders: Set to Draft (button)": "6b2018a7406cffbe8aa6bb45",
+  "Maintenance Requests: a request made without the form gets the form's defaults": "6b201b7f406cffbe8aa6f75c",
+  "Maintenance Requests: a done stage sets the close date; leaving it clears it": "6b201b82406cffbe8aa6f771"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -325,7 +332,11 @@
   "Work Centers: Archived": "6b20130e7b41a95eb722c038",
   "Operations: Operations": "6b2013116833155b66a63c6c",
   "Repair Orders: Repair Orders": "6b2018f97b41a95eb722c1ac",
-  "Repair Orders: By Status": "6b2018f9a62994a5e39a44ed"
+  "Repair Orders: By Status": "6b2018f9a62994a5e39a44ed",
+  "Maintenance Requests: Maintenance Requests": "6b201ba9e65be97d24838802",
+  "Maintenance Requests: All Requests": "6b201ba9a62994a5e39a454b",
+  "Maintenance Requests: Calendar": "6b201ba97b41a95eb722c221",
+  "Equipment: Equipment": "6b201bac6833155b66a63e5c"
  },
  "controls": {
   "Journals: Journal Name": "6aa8f6c81204328eb1af1676",
@@ -786,7 +797,41 @@
   "Repair Parts: Demand": "6b2017596833155b66a63daf",
   "Repair Parts: Unit": "6b2017596833155b66a63db0",
   "Repair Parts: Stock Move": "6b2017596833155b66a63db2",
-  "Repair Tags: Tag Name": "6b20173b6833155b66a63d9f"
+  "Repair Tags: Tag Name": "6b20173b6833155b66a63d9f",
+  "Maintenance Teams: Team Name": "6b201b41e65be97d248387e6",
+  "Maintenance Teams: Team Members": "6b201b41e65be97d248387e7",
+  "Equipment Categories: Category Name": "6b201b456833155b66a63e03",
+  "Equipment Categories: Responsible": "6b201b456833155b66a63e04",
+  "Equipment Categories: Comments": "6b201b456833155b66a63e05",
+  "Equipment Categories: Equipment": "6b201b567b41a95eb722c1e8",
+  "Equipment: Equipment Name": "6b201b567b41a95eb722c1e6",
+  "Equipment: Equipment Category": "6b201b567b41a95eb722c1e7",
+  "Equipment: Maintenance Team": "6b201b567b41a95eb722c1e9",
+  "Equipment: Technician": "6b201b567b41a95eb722c1eb",
+  "Equipment: Owner": "6b201b567b41a95eb722c1ec",
+  "Equipment: Assigned Date": "6b201b567b41a95eb722c1ed",
+  "Equipment: Vendor": "6b201b567b41a95eb722c1ee",
+  "Equipment: Vendor Reference": "6b201b567b41a95eb722c1f0",
+  "Equipment: Model": "6b201b567b41a95eb722c1f1",
+  "Equipment: Serial Number": "6b201b567b41a95eb722c1f2",
+  "Equipment: Cost": "6b201b567b41a95eb722c1f3",
+  "Equipment: Warranty Expiration Date": "6b201b567b41a95eb722c1f4",
+  "Equipment: Scrap Date": "6b201b567b41a95eb722c1f5",
+  "Equipment: Note": "6b201b567b41a95eb722c1f6",
+  "Equipment: Maintenance": "6b201b64a62994a5e39a4510",
+  "Maintenance Requests: Subjects": "6b201b64a62994a5e39a450d",
+  "Maintenance Requests: Stage": "6b201b64a62994a5e39a450e",
+  "Maintenance Requests: Equipment": "6b201b64a62994a5e39a450f",
+  "Maintenance Requests: Request Date": "6b201b64a62994a5e39a4511",
+  "Maintenance Requests: Maintenance Type": "6b201b64a62994a5e39a4512",
+  "Maintenance Requests: Priority": "6b201b64a62994a5e39a4513",
+  "Maintenance Requests: Team": "6b201b64a62994a5e39a4514",
+  "Maintenance Requests: Technician": "6b201b64a62994a5e39a4516",
+  "Maintenance Requests: Created by User": "6b201b64a62994a5e39a4517",
+  "Maintenance Requests: Scheduled Date": "6b201b64a62994a5e39a4518",
+  "Maintenance Requests: Duration": "6b201b64a62994a5e39a4519",
+  "Maintenance Requests: Close Date": "6b201b64a62994a5e39a451a",
+  "Maintenance Requests: Description": "6b201b64a62994a5e39a451b"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -1725,7 +1770,12 @@
   "Stock Moves: WH/RO/00001 [TEST-MRP-LEG] TEST MRP 27 - leg Done": "c23b168d-193d-4918-9ca4-165e72892523",
   "Stock Moves: WH/RO/00001 [TEST-MRP-SEAT] TEST MRP 27 - seat Done": "918a4db5-1302-4d9a-a63f-d71fbe11279e",
   "Transfer: WH/RO/00003 WH/TESTMO/00400": "7a960d50-a644-4cb6-8684-6c6b079a5da0",
-  "Stock Moves: WH/RO/00003 [TEST-MRP-LEG] TEST MRP 27 - leg Cancelled": "280a9325-751d-4f6a-8ada-648f458d50ea"
+  "Stock Moves: WH/RO/00003 [TEST-MRP-LEG] TEST MRP 27 - leg Cancelled": "280a9325-751d-4f6a-8ada-648f458d50ea",
+  "Maintenance Teams: TEST Maintenance 29 - team": "d7a2d972-d030-4fc8-9399-c3c5ee2ae770",
+  "Equipment Categories: TEST Maintenance 29 - machines": "20c57aaf-18cb-49c5-964d-e4b2575b8d14",
+  "Equipment: TEST Maintenance 29 - drill press": "4a648f9d-0272-41a8-b098-d03c7c43cd27",
+  "Maintenance Requests: TEST Maintenance 29 - the drill wobbles": "e2c764af-b34a-45af-a9d3-3267e0c24e8e",
+  "Maintenance Requests: TEST Maintenance 29 - no equipment": "858486f7-fb81-47f5-a714-b33a51942154"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",

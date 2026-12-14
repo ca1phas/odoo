@@ -27,8 +27,8 @@ the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one l
 | 1 | Analytic Accounting | **Done 23:25** — built, 8 tests pass, docs written | `worksheets/26-analytic.md` |
 | 2 | Manufacturing | **Done 00:20 (15 Dec)** — built, 19 tests (15 pass, 4 failed and fixed), docs written | `worksheets/27-manufacturing.md` |
 | 3 | Repair | **Done 00:35 (15 Dec)** — built, 12 tests pass, docs written | `worksheets/28-repair.md` |
-| 4 | Maintenance | next | plan: Equipment, Equipment Categories, Maintenance Teams, Maintenance Requests (Stage as a dropdown of Odoo's four stages — no seeding) |
-| 5 | Project | — | |
+| 4 | Maintenance | **Done 00:42 (15 Dec)** — built, 10 tests pass, docs written | `worksheets/29-maintenance.md` |
+| 5 | Project | next | plan: Projects (→ Analytic Account, made by a workflow), Tasks, Task Stages (per project, TEST stages only), Project Tags |
 | 6 | Timesheet | — | |
 
 ## How stock is moved (for Manufacturing and Repair) — found this run
@@ -65,7 +65,7 @@ the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one l
 
 - Placement of the new sections (all appended at the foot of the menu).
 - Roles: every new worksheet sits at HAP's default for every role.
-- Seeding: Odoo's shipped analytic accounts (*Time Off*, *Operating Costs*) not seeded.
+- Seeding: Odoo's shipped analytic accounts (*Time Off*, *Operating Costs*) not seeded; nor Maintenance's *Internal Maintenance* team; Maintenance Stage is a dropdown.
 
 ---
 
