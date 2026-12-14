@@ -78,6 +78,61 @@ Inventory User · Inventory Administrator. **Only the two POS roles have a membe
 - Stock References and Inventory Policies have no records; Price Rules, Fiscal Position Accounts and Recurring
   Plans have none either.
 
+## Orders in detail
+
+Read on 14 Dec 2026 (worksheet `6ab09897e43d174ab3752d7b`, alias `quotation`). **47 orders, 136 order lines.**
+Odoo's quotations and sales orders are one table here, as in Odoo, split by **Status**. Views: *Quotations & Orders*
+and *Templates*. `*` marks a required field.
+
+### Fields, by what they are for
+
+| Group | Fields |
+|---|---|
+| Header | Number (auto-number, title) · Customer · Invoice Address · Delivery Address · *Quotation/Order Date · Expiration · Payment Terms · *Status — Quotation, Quotation Sent, Sales Order, Cancelled · *Salesperson · *Tax Mode — Tax Excluded, Tax Included · Tags (→ CRM Tags) · Sales Teams |
+| Pricing and tax | Pricelist (changing it re-prices the lines) · Fiscal Position (swaps the lines' taxes) · Discount Type — Global Discount (%), Fixed Amount (Whole) · Discount Value |
+| Lines and totals | Order Lines (subtable) · Untaxed Amount · Tax · Total (roll-ups of the lines) |
+| Invoicing | Journal · Payment Method · Invoice Status — Upselling Opportunity, To Invoice, Fully Invoiced, Nothing to Invoice · Invoices · Invoice Count · Invoicing Closed |
+| Delivery | Warehouse (a new quotation starts on Shah Alam) · Delivery Date · Delivery Status — Nothing to Deliver, Not Delivered, Partially Delivered, Fully Delivered · Incoterm · Incoterm Location · Delivery Check |
+| Confirmation and signing | Online Signature · Online Payment · Prepayment Percentage · Prepayment Amount · Signing Link · Signature · Signed By · Signed On · Expired · Locked |
+| Templates | Create — Create Quotation, Create Template · Is Template · Template Name · Create from Template · Quotation Template (→ Orders) |
+| Other | Customer Reference · Source Document · Terms and conditions |
+| Printing helpers | Printed tax lines · Printed tax amounts · Printed terms heading · Printed payment terms · Printed expiration label · Printed expiration |
+| Hidden helpers | Line counts for invoicing and delivery (Lines to invoice, Lines invoiced, Goods lines, Units left to deliver and others) · template and pricelist lookups · Prices include tax |
+
+### Buttons — 9
+
+Send Quotation · Confirm · Cancel · Set to Quotation · Mark as Sent · Apply Discount · Share for Signature ·
+Create Invoice · **Deliver — switched off** since Inventory took over deliveries (closed, last changed 16 Nov 2026).
+
+### Automations on Orders — 19
+
+| What they do | Workflows |
+|---|---|
+| Status fields | Invoice Status follows the order's own Status · Delivery Status follows the order's own Status |
+| Signing | Signed: confirm the order |
+| Templates | A record created as a template is ticked Is Template |
+| Prepayment | Prepayment Amount follows the Prepayment · Prepayment follows a typed Prepayment Amount |
+| Pricing and tax | Printed tax lines follow the order's tax mode · Re-price the lines when the pricelist changes · A pricelist for an order without one · Fiscal position from the customer · Swap the lines' taxes when the fiscal position changes |
+| Invoicing | Invoice one order (sub-process of Create Invoice) |
+| Stock and delivery | Sales Order creates Delivery · Stock availability: one quotation (sub-process) · Stock availability: a quotation's delivery date or status changed · A cancelled sales order cancels its open deliveries · A new delivery address reaches its open deliveries · The deliveries of a confirmed sales order follow its lines |
+| Data entry | An order made without the form gets what the form fills |
+
+### Automations on Order Lines — 22, 2 switched off
+
+| What they do | Workflows |
+|---|---|
+| Order status | Invoice Status follows its lines · Invoice Status when a line is deleted · Delivery Status follows its lines · Delivery Status when a line is deleted |
+| Totals and printing | Printed tax lines follow the order lines · … when an order line is deleted · Prepayment Amount follows the order lines · … when an order line is deleted |
+| Pricing | Price from the pricelist · **Tax-included price from the product — switched off** |
+| Discounts and delivery | Discount lines count as delivered · Apply Discount: one product line · Apply Discount: one tax group · Deliver: one product line |
+| Invoicing | Create Invoice: one order line |
+| Stock and delivery | Stock availability: a quotation line changed · Stock availability: one line · A changed line on a confirmed sales order asks for a delivery check · One line of a confirmed sales order reaches its delivery · Sales line to Stock Move (**one of its two copies is switched off**) |
+| Data entry | An order line made without the form gets what the form fills |
+
+Most were built by Casimir Chiong Ming Yuan between 21 Sep and 3 Dec 2026; the two *Inventory Sub - Sales line to Stock
+Move* copies and *Sales Order creates Delivery* are Teh Li Wei's (16 Nov 2026). This read lists fields, buttons and
+workflows; it does not show form placement, field permissions or the rules on the form.
+
 ## Worksheets
 ### Dashboards
 
