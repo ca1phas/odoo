@@ -280,7 +280,7 @@ ever had Purchase). Full requirements, ids and the 26 tests: `worksheets/24-purc
 
 | | Purchase Orders `6b1fa8816833155b66a6260a` | Purchase Order Lines `6b1fa8ada62994a5e39a2c66` (hidden from the menu) |
 |---|---|---|
-| Records | 4, all TEST (P00001 Purchase Order, Fully Billed, 2 bills; P00002 Cancelled, 1 bill; P00003 Purchase Order with receipt WH/IN/00386 Ready; P00004 Cancelled, receipt WH/IN/00387 Cancelled) | 6, all TEST |
+| Records | 4, all TEST (P00001 Purchase Order, Fully Billed, 2 bills; P00002 Cancelled, 1 bill; P00003 Purchase Order with receipt WH/IN/00386 Ready; P00004 Purchase Order again, receipt WH/IN/00388 Ready, its first WH/IN/00387 Cancelled) | 6, all TEST |
 | Fields | Order Reference (P + 5 digits, title) · Status (read-only) — RFQ, RFQ Sent, To Approve, Purchase Order, Cancelled · *Vendor · Vendor Reference · *Order Deadline · Expected Arrival · Confirmation Date · Buyer · Payment Terms · Fiscal Position · Incoterm · Source · Billing Status (read-only) — Nothing to Bill, Waiting Bills, Fully Billed · Order Lines (inline table) · Untaxed Amount · Taxes · Total · Terms and Conditions · Bills (→ Invoices) · Bill Count · Requested action (hidden) · Receipts (→ Transfer) | Description (title) · Sequence · *Display Type — Product, Section, Subsection, Note · Product (→ Variants) · Quantity · Unit · Unit Price · Discount (%) · Taxes · Received Qty · Billed Qty (read-only) · To Bill (read-only) · Subtotal · Total · Tax · *Order Reference · Stock Moves (→ Stock Moves) · hidden: Tax rate, Product Type |
 | Buttons | Confirm Order · Create Bill · Cancel · Set to Draft | — |
 | Views | All · **Requests for Quotation** (every order) · **Purchase Orders** (Status Purchase Order) | All |
