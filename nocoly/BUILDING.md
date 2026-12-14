@@ -554,7 +554,9 @@ What decides is **whether the value being compared is in the write**.
   own dates store `"0"`; a version-pinned save of that key fixes it.
 - **A rule on a parent can name a relation table's columns** — `childControlIds` on the relation's entry in
   `ruleItems[].controls` — and the server stores and returns them (Purchase Orders' four rules on Order Lines, a
-  type-29 relation shown as an editable table, 14 Dec 2026). **Not yet seen in the browser.** hap-cli runs a
+  type-29 relation shown as an editable table, 14 Dec 2026). **They act only in the parent's form**: the same line
+  opened as its own record ignored them (owner's screenshot) — give the child the rule too, on a lookup of the
+  parent's status. Such a lookup fills when a child is created and follows the parent's changes. hap-cli runs a
   worksheet's **own** rules before a record write and refuses what the form would (`hap guide record 7.2`), so a
   line-level rule can be tested from the terminal — the refused write sends nothing.
 - **Deleting a control does not take it out of the rules that name it.** Invoices' *A posted or cancelled document is

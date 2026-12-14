@@ -85,6 +85,7 @@ What Odoo does, read from the 19.0 source:
 | Subtotal · Total · Tax | `price_subtotal` · `price_total` · `price_tax` | Formulas | `6b1fa8b77b41a95eb722a6d1` · `6b1fa8baa62994a5e39a2c71` · `6b1fa8be050e3b2a11d0b8d1` | Total = `cROUND(Subtotal×(1+rate/100),2)`, the rate being the *live* one (below) |
 | *Order Reference | `order_id` | Relation → Purchase Orders | `6b1fa8d9a62994a5e39a2c82` | |
 | Stock Moves | `move_ids` | Relation → Stock Moves, two-way, read-only, off the create form | `6b1fcae8050e3b2a11d0c4ac` | reverse: **Stock Moves › Purchase Order Lines** `6b1fcae8050e3b2a11d0c4ad` (single). Added 14 Dec 2026 (§6.1) |
+| Order Status | `state` | Lookup of the order's Status, hidden, stored | `6b1fda2ca62994a5e39a35a6` | filled when a line is made and follows the order's Status (test 44); the six lines made before 14 Dec 20:00 hold none — an appended lookup did not backfill (BUILDING). The line rules of §3.1 stand on it |
 
 **Since 14 Dec 2026 (decisions 11–12, through hap-cli):** the three line formulas and the order's Taxes carry
 `nullzero "1"`, so an empty Discount counts as 0 — before, it emptied Subtotal, Total and Tax (workflow F still
@@ -132,7 +133,7 @@ workflow.
 
 ### 3.1 · Rules — built 14 Dec 2026 (decision 10), through hap-cli
 
-From `purchase_views.xml:242-294` (19.0). All six are interaction rules: they act in the form, not on API or
+From `purchase_views.xml:242-294` (19.0). All ten are interaction rules: they act in the form, not on API or
 workflow writes. Each is written *action · is*, so the opposite applies while the condition fails.
 
 | Rule | Id | On | When | Does | Odoo |
@@ -143,10 +144,16 @@ workflow writes. Each is written *action · is*, so the opposite applies while t
 | Unit is fixed once the order is confirmed | `6b1fd578050e3b2a11d0c541` | Purchase Orders | Status is Purchase Order or Cancelled | the Order Lines column Unit read-only | `product_uom_id` `readonly="state in ('purchase', 'cancel')"` |
 | Unit Price and Discount are fixed once billed | `6b1fd5816833155b66a62ed7` | Purchase Order Lines | Billed Qty > 0 | Unit Price, Discount read-only | `readonly="qty_invoiced != 0"` — > 0 here: nothing bills a negative quantity, and an empty Billed Qty must not lock the price |
 | Received Qty comes from the receipt for goods | `6b1fd5836833155b66a62ed9` | Purchase Order Lines | Product Type is Goods or Combo | Received Qty read-only | `readonly="qty_received_method != 'manual'"` — `stock_moves` for goods with `purchase_stock`, none for a combo |
+| A cancelled order's lines are closed for editing | `6b1fda32e65be97d24837980` | Purchase Order Lines | Order Status is Cancelled | the whole line read-only | as the first row, for a line opened as its own record |
+| Received and Billed show only on a Purchase Order | `6b1fda34e65be97d24837982` | Purchase Order Lines | Order Status is Purchase Order | shows Received Qty and Billed Qty; hidden otherwise | the line form's `invisible="parent.state != 'purchase'"` (`:316-317`) |
+| Product is fixed once the order goes for approval | `6b1fda36e65be97d24837984` | Purchase Order Lines | Order Status is To Approve, Purchase Order or Cancelled | Product read-only | as above |
+| Unit is fixed once the order is confirmed | `6b1fda377b41a95eb722affc` | Purchase Order Lines | Order Status is Purchase Order or Cancelled | Unit read-only | as above |
 
 The four on Purchase Orders name **columns of the Order Lines table** (`childControlIds` on the relation's entry),
-which no rule in this app had done before: stored and read back, **not yet seen in the browser** (test 38). The two
-on the lines sit on the lines worksheet, as Sales' and Invoices' line rules do, and pass hap-cli's form check (test 37).
+which no rule in this app had done before. **They act only in the order's form**: the owner's browser check showed
+the myMouse line, opened as its own record, letting Product be changed (test 38). So the same four also sit on
+Purchase Order Lines, standing on a hidden *Order Status* lookup of the order — Sales' Order Lines carry the same
+lookup — as Odoo's line carries its order's `state`. The six line rules pass hap-cli's form check (tests 37, 44).
 
 ## 4 · Automations
 
@@ -306,7 +313,7 @@ cost 0, not for sale; lines at price 0):
 | 33 | **Create Bill pressed in the browser** on P00003 (owner, 19:05:31) | the button writes Requested action; a draft bill of 5 × 0.00, owner the Buyer; Billed 5, To Bill 0; Fully Billed | **Pass** — the record log shows the request written by the owner, cleared by *Create Bill*, bill `d1196d04-4943-4ef2-bc7e-62d63c3d60d0` linked, Fully Billed at 19:05:48. The first test of a Purchase button in the browser |
 | 34 | **Confirm Order pressed in the browser** on P00004 after Set to Draft (owner, 19:19:14) | the button writes Requested action; Purchase Order; a **new** receipt with one move of 2, Ready, while the cancelled WH/IN/00387 is kept (Odoo's `_create_picking`, `purchase_stock` `:382`, makes a new picking only when every old one is done or cancelled); Nothing to Bill, as nothing is received yet | **Pass** — the record log shows the request written by the owner and cleared by *Confirm Order* at 19:19:19 (Status Purchase Order, Confirmation Date 19:19:19); receipt **WH/IN/00388** `64993418-6c8d-4d3e-9d77-b7a9990a0c6e` made at 19:19:24, Ready, on P00004's *Receipts* beside WH/IN/00387; move `1c98a2e5-7f7f-4eaa-b681-8e2962448e65`, 2 Units, Vendors → WH/Stock, Ready, on the line's *Stock Moves* beside the cancelled one; Billing Status Nothing to Bill |
 | 35 | **Cancel pressed in the browser** on P00004, a Purchase Order with a Ready receipt and no bill (owner, 19:27:22) | the button writes Requested action; Cancelled; the open receipt and its move Cancelled; the cancelled WH/IN/00387 and P00003's done WH/IN/00386 untouched; Nothing to Bill | **Pass** — the record log shows the request written by the owner and cleared by *Cancel* at 19:27:27, Status Purchase Order → Cancelled; WH/IN/00388 and its move `1c98a2e5-…` Cancelled at 19:27:33; WH/IN/00387 last changed 18:58:10, WH/IN/00386 still Done, last changed 19:05:01; Billing Status Nothing to Bill |
-| 32 | A services-only order confirmed | no receipt | **Not run** |
+| 32 | A services-only order confirmed | no receipt | **Pass** — P00005 (test 44): confirmed, no transfer names it |
 
 **Rules, `nullzero` and the Tax rate filter — 14 Dec 2026, evening, through hap-cli** (§2, §3.1):
 
@@ -314,13 +321,16 @@ cost 0, not for sale; lines at price 0):
 |---|---|---|---|
 | 36 | The six rules saved with `save-rule` | each reads back with its condition and targets; the four on Purchase Orders keep their column targets | **Pass** |
 | 37 | hap-cli's form check — `record update` without `--ignore-rules`, which runs the worksheet's rules before sending — on TEST lines | refused: Unit Price on P00001's myMouse line (Billed 10), Discount on P00002's service line (Billed 3), Received Qty on P00004's goods line; let through: Unit Price on P00004's line (Billed 0), Received Qty on a note line | **Pass** — the three refusals each name the right rule and send nothing; the two writes stored the value already there and the lines read back unchanged |
-| 38 | The four Purchase Orders rules in the browser | a new order shows no Received or Billed column; P00001 shows them, with Product and Unit greyed; P00002 (Cancelled) lets no line be changed | **Not run** — interaction rules act in the browser only, and rules on a relation table's columns are new to this app |
+| 38 | The four Purchase Orders rules in the browser (owner, 14 Dec, evening) | a new order shows no Received or Billed column; P00001 shows them, with Product and Unit locked; P00002 (Cancelled) lets no line be changed | **Fail, fixed** — P00001's Order Lines show Received Qty and Billed Qty (screenshot); but the myMouse line **opened as its own record let Product be changed** (screenshot, the picker open): the order rules reach only the order's form. Fixed by tests 43–44; the rest is test 45 |
+| 43 | *Order Status* lookup on Purchase Order Lines and the four order-status rules there | appended with every existing control unchanged; rules read back | **Pass** — `6b1fda2ca62994a5e39a35a6` appended (21 existing controls unchanged); the four rules read back. The six existing lines read empty on both read paths and a filter on it matches none: **not backfilled** (BUILDING, 23 Sep) |
+| 44 | TEST **P00005** (*TEST Purchase 24 - order 5 (services only)*, `011ca266-6bc4-4455-a60d-460f8e4436f7`) with one service line (`c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858`), through RFQ → Confirm Order → Cancel, by *Requested action*; hap-cli's form check at each step | Order Status RFQ → Purchase Order → Cancelled on the line; Product accepted on the RFQ; Product and Unit refused, Sequence accepted on the Purchase Order; everything refused once Cancelled; no receipt; Waiting Bills, then Nothing to Bill | **Pass** — the lookup filled at creation and followed both changes; each refusal named the right rule; no transfer for P00005 (test 32); Billing Status Waiting Bills at confirmation, Nothing to Bill a few seconds after Cancel |
+| 45 | The browser again: P00002 (no Received or Billed column, no line can be changed), a new order (no Received or Billed column), P00005's line opened as its own record (fully read-only) | — | **Not run** — the owner's |
 | 39 | `nullzero "1"`: Discount cleared on P00002's service line (3 × 900, no tax) | Subtotal and Total 2,700.00, Tax 0.00 — with `"0"` all three would be empty | **Pass**; Discount put back to 0, P00002's totals unchanged |
 | 40 | Tax rate filter and live rate, on the same line: *25 Per Card* (Custom Formula) alone; with *10% G*; no tax | rate 0, count 1, Total 2,700 · rate 10, count 1, Total 2,970, Tax 270 · 0, 0, 2,700 | **Pass** — put back to no tax. The app has no Fixed tax and its three Custom Formula taxes have no Amount, so today the filter changes no figure; it guards the next one |
 | 42 | The dates on Purchase Orders in the browser (owner's screenshot of P00001) | the day of the month | **Fail, fixed** — Confirmation Date read *2026-12-Mo 17:39*: Order Deadline, Expected Arrival and Confirmation Date carried a custom display format `yyyy-MM-dd HH:mm`, whose `dd` the browser reads as the weekday. Set to the app's standard `showformat "0"`, as every date on Orders and Invoices (version-pinned, 22 controls compared, only the three changed); to be seen again in the browser. The same screenshot shows the buttons right: on a Fully Billed Purchase Order only Cancel is enabled. P00001's Order Deadline was empty — it was made through the API before workflow E existed — and was filled with its creation time, 14 Dec 16:29 |
 | 41 | Every TEST amount after the three saves | unchanged | **Pass** — 6 lines and 4 orders compared; the note line's Total and Tax went from empty to 0.00 (`nullzero`; Odoo gives a note line 0) |
 
-**33 pass · 3 fail (test 9, replaced and deleted; test 24, two button conditions — fixed, and all four buttons then pass in the browser, tests 33–35; test 42, a date format — fixed) · 6 not run.** No journal item was booked by the
+**36 pass · 4 fail (test 9, replaced and deleted; test 24, two button conditions — fixed, and all four buttons then pass in the browser, tests 33–35; test 38, the order rules did not reach a line opened as its own record — fixed by 43–44; test 42, a date format — fixed) · 5 not run.** No journal item was booked by the
 four draft bills or the receipts (Journal Items re-checked after test 34: the newest is from 9 Dec 2026, 192 in all).
 
 ### Found while building
@@ -346,6 +356,12 @@ four draft bills or the receipts (Journal Items re-checked after test 34: the ne
   `pinned_write`, `ensure_live_rate`), not committed — only `.md` files and `ids.json` were approved for commits.
 - **The date-time controls `create_worksheet` made carry `showformat "yyyy-MM-dd HH:mm"`**, which the browser renders
   with the weekday in place of the day (*2026-12-Mo*). The app's own dates carry `"0"`; set that (test 42).
+- **hap-cli's form defaults use the machine's clock**: *now* came out 8 hours early (the cloud container runs on
+  UTC) — P00005's Order Deadline read 12:01 for an order made at 20:01, corrected by hand. And `record create`
+  fills the form's defaults into fields a rule hides (Received and Billed on a new line), then refuses its own
+  write; `--ignore-rules` creates the line as the API would, and workflow F fills the two.
+- **A rule on the order naming the lines' columns acts only in the order's form** — open the line on its own and
+  it is gone. Put the rule on the lines as well, standing on a lookup of the order's Status (test 38, 43–44).
 - **The listing drops a relation appended after the fact** — Invoices' Purchase Orders reads empty in
   `get_record_list` while a filter on it matches and the order's Bills lists the bill. Cross-check, as CLAUDE.md says.
 

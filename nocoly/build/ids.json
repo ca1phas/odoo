@@ -517,7 +517,8 @@
   "Stock Moves: Purchase Order Lines": "6b1fcae8050e3b2a11d0c4ad",
   "Payment Terms: Does not add up to 100%": "6b1fc9d7050e3b2a11d0c47d",
   "Purchase Order Lines: Tax rate (all taxes)": "6b1fd6fb7b41a95eb722afa8",
-  "Purchase Order Lines: Non-percentage taxes": "6b1fd6fb7b41a95eb722afa9"
+  "Purchase Order Lines: Non-percentage taxes": "6b1fd6fb7b41a95eb722afa9",
+  "Purchase Order Lines: Order Status": "6b1fda2ca62994a5e39a35a6"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -575,7 +576,11 @@
   "Purchase Orders: Product is fixed once the order goes for approval": "6b1fd577a62994a5e39a3530",
   "Purchase Orders: Unit is fixed once the order is confirmed": "6b1fd578050e3b2a11d0c541",
   "Purchase Order Lines: Unit Price and Discount are fixed once billed": "6b1fd5816833155b66a62ed7",
-  "Purchase Order Lines: Received Qty comes from the receipt for goods": "6b1fd5836833155b66a62ed9"
+  "Purchase Order Lines: Received Qty comes from the receipt for goods": "6b1fd5836833155b66a62ed9",
+  "Purchase Order Lines: A cancelled order's lines are closed for editing": "6b1fda32e65be97d24837980",
+  "Purchase Order Lines: Received and Billed show only on a Purchase Order": "6b1fda34e65be97d24837982",
+  "Purchase Order Lines: Product is fixed once the order goes for approval": "6b1fda36e65be97d24837984",
+  "Purchase Order Lines: Unit is fixed once the order is confirmed": "6b1fda377b41a95eb722affc"
  },
  "records": {
   "Invoices: customer Sunway Construction Group": "a4935a3f-0262-4d68-9b3b-6049d32e390b",
@@ -1358,7 +1363,9 @@
   "Transfer: TEST WH/IN/00387 (P00004)": "e5e7666f-db18-455f-a482-bc9a412fa5e7",
   "Transfer: TEST WH/IN/00388 (P00004)": "64993418-6c8d-4d3e-9d77-b7a9990a0c6e",
   "Payment Terms: TEST does not add up": "bc7bc41b-5619-4f96-82be-1a68eca26c78",
-  "Payment Terms: TEST term with no line": "37265abf-edc6-45c5-a56f-7ec0f56033a5"
+  "Payment Terms: TEST term with no line": "37265abf-edc6-45c5-a56f-7ec0f56033a5",
+  "Purchase Orders: TEST P00005": "011ca266-6bc4-4455-a60d-460f8e4436f7",
+  "Purchase Order Lines: TEST P00005 service line": "c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",
