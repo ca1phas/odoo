@@ -7,6 +7,7 @@
 | Bundle | **Incoterms**, `binc`, 1 worksheet, 1.1 h — ground-up build page |
 | Source | the 19.0 source only. casimir.odoo.com expired on 22 Sep 2026, and no extract of this model was taken |
 | Status | **Built and self-checked 22 Sep 2026** (`build/incoterms.py`), not yet UI-tested. **Wiring (§5) built the same day** (§8): Incoterm on Orders and Invoices, Incoterm Location on Invoices, the alias on Orders' own Incoterm Location — the new controls parked at row 9999 for the owner to place |
+| Live, 14 Dec 2026 | **Built as described**: 11 terms; the five controls (Name, Code, Display Name, Active, Code length); Archive and Unarchive, both published; views *Incoterms* and *Archived*. Orders carries Incoterm and Incoterm Location. Invoices carries both, now **placed** on the form at row 31; only the hidden *Incoterm code* lookup still sits at row 9999. No later record of a UI test was found. See `LIVE-STATE.md` |
 | Date | 22 Sep 2026 |
 
 ---

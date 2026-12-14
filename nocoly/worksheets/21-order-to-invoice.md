@@ -8,7 +8,7 @@
 | Bundle | **Order → Invoice**, `bo2i`, 0 new worksheets, 4 worksheets touched — a wiring bundle, not a ground-up build |
 | Depends on | 16 Orders, 07 Invoice Lines, 06 Invoices, 13 Taxes, 09 Chart of Accounts — all built |
 | Status | **Requirements only, 23 Sep 2026. Nothing built. No app write was made while writing this.** |
-| Live, 14 Dec 2026 | **Built.** The Invoice Status workflows are published — *follows the order's own Status*, *follows its lines*, *when a line is deleted*, plus *when an invoice's Status changes* (Invoices) and *when an invoice line is deleted* (Invoice Lines) — all last changed 3 Dec 2026. The rows above describe the Sep plan; see `LIVE-STATE.md` |
+| Live, 14 Dec 2026 | **Built.** The Invoice Status workflows are published — *follows the order's own Status*, *follows its lines*, *when a line is deleted*, plus *when an invoice's Status changes* (Invoices) and *when an invoice line is deleted* (Invoice Lines) — all last changed 3 Dec 2026. So are the **Create Invoice** button and its sub-process *Invoice one order*. Orders carries *Invoices* and *Invoice Count*; Invoices carries *Sales Orders* and *Sales Order Count*. The rows above describe the Sep plan; see `LIVE-STATE.md` |
 | Date | 23 Sep 2026 |
 
 ---

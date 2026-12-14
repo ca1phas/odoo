@@ -6,6 +6,7 @@
 | Odoo menus | Sales › Orders › **Quotations** (action 497) and **Orders** (action 496) — two filtered views of one table |
 | Reference | `nocoly/reference/odoo-19.4/sale.order.md` |
 | Status | **Requirements, plus §6 — the three interaction rules are built.** The owner is building the rest of this worksheet by hand; `build/orders.py` owns the rules and nothing else. Since then §8–§11 (22 Sep 2026) and **§12 Incoterm** (22 Sep 2026) |
+| Live, 14 Dec 2026 | **Built and in use**, by hand after this hand-off: 47 orders and 136 order lines. Orders has about 75 business fields and 28 workflows (one closed: *Deliver*); Order Lines has 22 (two closed: *Tax-included price from the product* and one copy of *Inventory Sub - Sales line to Stock Move*). Added after §12: **Pricelist** (changing it re-prices the lines), **Fiscal Position** (swaps the lines' taxes), **Payment Method**, **Warehouse**, quotation templates on Orders itself (see 17), stock availability on quotations, and the links to Inventory deliveries (Nov–Dec 2026). Views read live: *Quotations & Orders* and *Templates*. See `LIVE-STATE.md` |
 | Date | 21 Sep 2026, read from casimir before the trial expires; rules built 21 Sep 2026 |
 
 ---
