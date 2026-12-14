@@ -469,3 +469,5 @@ Manufacturing, Repair, Maintenance, Project and Timesheet, one at a time (`works
 | 15 Dec 2026 | **Stock Moves gains two relations to Manufacturing Orders** (Odoo's `raw_material_production_id`, `production_id`); the orders point one-way at their two transfers | the order must list its components and finished moves; a one-way relation to Transfer changes nothing there | builder |
 | 15 Dec 2026 | **Buttons with logic write *Requested action*** on Manufacturing Orders, as on Purchase | every path testable through the API | builder |
 | 15 Dec 2026 | **Work orders are *Not built now*** | the brief's core is bills, orders, work centers and operations | builder |
+| 15 Dec 2026 | **Repair parts are lines of their own worksheet** that become stock moves on Confirm Repair; only **Add** parts move stock | users fill a part, not a stock move's locations; Remove and Recycle need destinations the app has not set up | builder |
+| 15 Dec 2026 | **Repair changes no existing worksheet**: a part points one-way at its stock move | keeps appends on Inventory's worksheets to what Manufacturing needed | builder |

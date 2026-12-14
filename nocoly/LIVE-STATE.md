@@ -41,7 +41,7 @@ sales teams, Archive / Unarchive) — `worksheets/25-crm.md` §8.
 
 **From 23:15 app time, Phases 5–6** were built through the MCP and hap-cli, one module at a time, each in its own new
 section at the foot of the menu: **Analytic Accounting** first (`worksheets/26-analytic.md`, *Analytic Accounting in
-detail* below), then **Manufacturing** (*Manufacturing in detail*), then Repair, Maintenance, Project and Timesheet as each section below says. Every
+detail* below), then **Manufacturing** (*Manufacturing in detail*), **Repair** (*Repair in detail*), then Maintenance, Project and Timesheet as each section below says. Every
 change to an existing worksheet was an append, proved control by control.
 
 ## The app
@@ -51,7 +51,7 @@ change to an existing worksheet was an append, proved control by control.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **100 worksheets · 471 workflows (444 published, 27 closed) · 11 custom pages · 14 roles** after Manufacturing (00:20 app time, 15 Dec 2026); after Analytic Accounting 95 · 459; before both — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **103 worksheets · 484 workflows (457 published, 27 closed) · 11 custom pages · 14 roles** after Repair (00:35 app time, 15 Dec 2026); after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -79,6 +79,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Purchase** (added later on 14 Dec) | 2 | 15 (+1 on Stock Moves) | 0 | 10 (all TEST) |
 | **Analytic Accounting** (added late on 14 Dec) | 2 | 2 | 0 | 5 (all TEST) |
 | **Manufacturing** (added 14–15 Dec) | 5 | 11 (+1 sub-process) | 0 | 15 (all TEST) |
+| **Repair** (added 15 Dec) | 3 | 12 (+1 sub-process) | 0 | 7 (all TEST) |
 | (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
 
 ### What each section amounts to
@@ -472,6 +473,21 @@ nothing else changed, id by id). **Shah Alam has no Manufacturing operation type
 owner's to create. TEST stock posted: 10 legs and 3 seats received (TEST P00007), 8 legs and 2 seats used, 2 stools and
 5 seats made; no journal item booked.
 
+## Repair in detail
+
+Built 15 Dec 2026, 00:22–00:33 app time, tested through the API (`worksheets/28-repair.md`: 12 tests, all pass). Section
+**Repair** `6b2017357d1d8660ac2b871b`. From Odoo's 19.0 source only.
+
+| Worksheet | Id | Records | What it holds |
+|---|---|---:|---|
+| **Repair Orders** | `6b20174da62994a5e39a4485` | 3, all TEST | Repair Reference (WH/RO/ + 5) · Status (New, Confirmed, Under Repair, Repaired, Cancelled) · Customer · Product to Repair · Product Quantity · Unit · Under Warranty · Scheduled Date · Responsible · Priority · Tags · Operation Type · Location · Parts Transfer · Repair Description · Internal Notes · Parts (table) · hidden Requested action. Buttons **Confirm Repair · Start Repair · End Repair · Cancel Repair · Set to Draft**; views *Repair Orders*, *By Status* |
+| Repair Parts (hidden) | `6b201759050e3b2a11d0d64e` | 4 TEST | Repair Order · Type (Add, Remove, Recycle) · Product · Demand · Unit · Stock Move |
+| Repair Tags | `6b20173a050e3b2a11d0d643` | 0 | Tag Name |
+
+Parts of type Add move through one Inventory transfer per order (Location → Production), reserved on Confirm Repair and
+posted by Inventory's own Validate on End Repair; Remove and Recycle parts are recorded only. **No existing worksheet was
+changed.** TEST stock used: 1 leg and 1 seat.
+
 ## Worksheets
 ### Dashboards
 
@@ -632,6 +648,14 @@ owner's to create. TEST stock posted: 10 legs and 3 seats received (TEST P00007)
 | BoM Lines | 3 (TEST) | 7 | 1 |  |
 | Operations | 1 (TEST) | 8 | 0 |  |
 | Work Centers | 1 (TEST) | 10 | 0 |  |
+
+### Repair (added 15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Repair Orders | 3 (TEST) | 18 | 11 (5 buttons, 6 others, + 1 sub-process) |  |
+| Repair Parts | 4 (TEST) | 7 | 1 |  |
+| Repair Tags | 0 | 1 | 0 |  |
 
 
 ## Closed workflows

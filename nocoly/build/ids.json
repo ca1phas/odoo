@@ -9,7 +9,8 @@
   "Purchase": "6b1fa86eaf1ecb19308211b1",
   "CRM": "6aacb0cd5255d30a7632278a",
   "Analytic Accounting": "6b20092baf1ecb19308246c9",
-  "Manufacturing": "6b200b58c315743199b3efce"
+  "Manufacturing": "6b200b58c315743199b3efce",
+  "Repair": "6b2017357d1d8660ac2b871b"
  },
  "worksheets": {
   "Contacts": "6aa8a3b34a22ad87b728c4fe",
@@ -47,7 +48,10 @@
   "Bills of Materials": "6b200b77050e3b2a11d0d347",
   "Operations": "6b200b816833155b66a63a10",
   "BoM Lines": "6b200b8a6833155b66a63a1a",
-  "Manufacturing Orders": "6b200bba6833155b66a63a2e"
+  "Manufacturing Orders": "6b200bba6833155b66a63a2e",
+  "Repair Orders": "6b20174da62994a5e39a4485",
+  "Repair Parts": "6b201759050e3b2a11d0d64e",
+  "Repair Tags": "6b20173a050e3b2a11d0d643"
  },
  "workflows": {
   "Archive": "6aa8a565e589b8933dd4cc6d",
@@ -171,7 +175,20 @@
   "Manufacturing Orders: Confirm (button)": "6b2012bc406cffbe8aa6717d",
   "Manufacturing Orders: Check availability (button)": "6b2012bc37de72479dffa55d",
   "Manufacturing Orders: Produce All (button)": "6b2012bc37de72479dffa564",
-  "Manufacturing Orders: Cancel (button)": "6b2012bc406cffbe8aa67184"
+  "Manufacturing Orders: Cancel (button)": "6b2012bc406cffbe8aa67184",
+  "Repair Orders: an order made without the form gets the form's defaults": "6b201781406cffbe8aa69535",
+  "Repair Parts: a part made without the form gets the form's defaults": "6b201783406cffbe8aa6954a",
+  "Repair Orders: Confirm Repair": "6b201800406cffbe8aa698e9",
+  "Repair Orders Sub - Part to Stock Move": "6b201828406cffbe8aa69e3b",
+  "Repair Orders: Start Repair": "6b20184b9f49f7a967fdfbee",
+  "Repair Orders: End Repair": "6b20184f9f49f7a967fdfc0d",
+  "Repair Orders: Cancel Repair": "6b201852406cffbe8aa6b94e",
+  "Repair Orders: Set to Draft": "6b2018549f49f7a967fdfc44",
+  "Repair Orders: Confirm Repair (button)": "6b2018a79f49f7a967fe0d8d",
+  "Repair Orders: Start Repair (button)": "6b2018a737de72479dffd2f3",
+  "Repair Orders: End Repair (button)": "6b2018a7a7d279fdd1be32ad",
+  "Repair Orders: Cancel Repair (button)": "6b2018a79f49f7a967fe0d94",
+  "Repair Orders: Set to Draft (button)": "6b2018a7406cffbe8aa6bb45"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -231,7 +248,12 @@
   "Manufacturing Orders: Confirm": "6b2012bc6833155b66a63bfb",
   "Manufacturing Orders: Check availability": "6b2012bce65be97d248386a7",
   "Manufacturing Orders: Produce All": "6b2012bc050e3b2a11d0d503",
-  "Manufacturing Orders: Cancel": "6b2012bc050e3b2a11d0d505"
+  "Manufacturing Orders: Cancel": "6b2012bc050e3b2a11d0d505",
+  "Repair Orders: Confirm Repair": "6b2018a7050e3b2a11d0d667",
+  "Repair Orders: Start Repair": "6b2018a77b41a95eb722c1a7",
+  "Repair Orders: End Repair": "6b2018a76833155b66a63de0",
+  "Repair Orders: Cancel Repair": "6b2018a7a62994a5e39a44ea",
+  "Repair Orders: Set to Draft": "6b2018a7050e3b2a11d0d669"
  },
  "views": {
   "Units & Packagings: Units & Packagings": "6aa8d14d4a73a3142152d3fa",
@@ -301,7 +323,9 @@
   "Bills of Materials: Archived": "6b20130c6833155b66a63c48",
   "Work Centers: Work Centers": "6b20130ea62994a5e39a4360",
   "Work Centers: Archived": "6b20130e7b41a95eb722c038",
-  "Operations: Operations": "6b2013116833155b66a63c6c"
+  "Operations: Operations": "6b2013116833155b66a63c6c",
+  "Repair Orders: Repair Orders": "6b2018f97b41a95eb722c1ac",
+  "Repair Orders: By Status": "6b2018f9a62994a5e39a44ed"
  },
  "controls": {
   "Journals: Journal Name": "6aa8f6c81204328eb1af1676",
@@ -736,7 +760,33 @@
   "Manufacturing Orders: Components": "6b200bc17b41a95eb722be59",
   "Manufacturing Orders: Finished Products": "6b200bc17b41a95eb722be5b",
   "Stock Moves: Production Order for components": "6b200bc17b41a95eb722be58",
-  "Stock Moves: Production Order for finished products": "6b200bc17b41a95eb722be5a"
+  "Stock Moves: Production Order for finished products": "6b200bc17b41a95eb722be5a",
+  "Repair Orders: Repair Reference": "6b20174da62994a5e39a448f",
+  "Repair Orders: Status": "6b20174da62994a5e39a4490",
+  "Repair Orders: Customer": "6b20174da62994a5e39a4491",
+  "Repair Orders: Product to Repair": "6b20174da62994a5e39a4493",
+  "Repair Orders: Product Quantity": "6b20174da62994a5e39a4495",
+  "Repair Orders: Unit": "6b20174da62994a5e39a4496",
+  "Repair Orders: Under Warranty": "6b20174da62994a5e39a4498",
+  "Repair Orders: Scheduled Date": "6b20174da62994a5e39a4499",
+  "Repair Orders: Responsible": "6b20174da62994a5e39a449a",
+  "Repair Orders: Priority": "6b20174da62994a5e39a449b",
+  "Repair Orders: Tags": "6b20174da62994a5e39a449c",
+  "Repair Orders: Operation Type": "6b20174da62994a5e39a449e",
+  "Repair Orders: Location": "6b20174da62994a5e39a44a0",
+  "Repair Orders: Parts Transfer": "6b20174da62994a5e39a44a2",
+  "Repair Orders: Repair Description": "6b20174da62994a5e39a44a4",
+  "Repair Orders: Internal Notes": "6b20174da62994a5e39a44a5",
+  "Repair Orders: Requested action": "6b20174da62994a5e39a44a6",
+  "Repair Orders: Parts": "6b2017596833155b66a63daa",
+  "Repair Parts: Repair Order": "6b2017596833155b66a63da9",
+  "Repair Parts: Type": "6b2017596833155b66a63dab",
+  "Repair Parts: Product": "6b2017596833155b66a63dac",
+  "Repair Parts: Description": "6b2017596833155b66a63dae",
+  "Repair Parts: Demand": "6b2017596833155b66a63daf",
+  "Repair Parts: Unit": "6b2017596833155b66a63db0",
+  "Repair Parts: Stock Move": "6b2017596833155b66a63db2",
+  "Repair Tags: Tag Name": "6b20173b6833155b66a63d9f"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -1663,7 +1713,19 @@
   "Stock Moves: WH/MO/00006 [TEST-MRP-SEAT] TEST MRP 27 - seat 2.0000": "b631542f-760e-4bcc-b9bc-4e03263e6dbe",
   "Transfer: WH/IN/00392 (P00007)": "80b0bbb1-59b7-42c5-a418-5138094fdf1f",
   "Stock Moves: P00007 TEST MRP 27 - seat 3.0000": "6c9e9e1a-ad80-44b2-888a-76a361d31238",
-  "Stock Moves: P00007 TEST MRP 27 - leg 10.0000": "313a40c6-21fe-45b1-b43e-f53cffea35fe"
+  "Stock Moves: P00007 TEST MRP 27 - leg 10.0000": "313a40c6-21fe-45b1-b43e-f53cffea35fe",
+  "Repair Orders: WH/RO/00001": "5596bd1f-7535-4d1b-901d-10a0aa72895f",
+  "Repair Orders: WH/RO/00002": "6c047877-23cc-4b9d-8929-02ec91e0e499",
+  "Repair Orders: WH/RO/00003": "8bc4bf53-e5e8-4e6e-8bd4-6506d5b87276",
+  "Repair Parts: WH/RO/00001 add leg": "13c3440e-05fb-4e85-97ad-0c80d490c21d",
+  "Repair Parts: WH/RO/00001 add seat": "63a5388b-480f-4fad-af95-088b8cbb530b",
+  "Repair Parts: WH/RO/00001 remove seat": "fd6a87e3-ab51-4f72-8f12-2578d6db141b",
+  "Repair Parts: WH/RO/00003 add leg": "0649c92d-70c0-45c8-99fc-42e8c2496cd8",
+  "Transfer: WH/RO/00001 WH/TESTMO/00399": "4ae9e621-1b66-42cb-b189-5e59a408700e",
+  "Stock Moves: WH/RO/00001 [TEST-MRP-LEG] TEST MRP 27 - leg Done": "c23b168d-193d-4918-9ca4-165e72892523",
+  "Stock Moves: WH/RO/00001 [TEST-MRP-SEAT] TEST MRP 27 - seat Done": "918a4db5-1302-4d9a-a63f-d71fbe11279e",
+  "Transfer: WH/RO/00003 WH/TESTMO/00400": "7a960d50-a644-4cb6-8684-6c6b079a5da0",
+  "Stock Moves: WH/RO/00003 [TEST-MRP-LEG] TEST MRP 27 - leg Cancelled": "280a9325-751d-4f6a-8ada-648f458d50ea"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",

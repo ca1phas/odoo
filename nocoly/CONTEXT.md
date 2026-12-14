@@ -26,8 +26,8 @@ the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one l
 |---|---|---|---|
 | 1 | Analytic Accounting | **Done 23:25** — built, 8 tests pass, docs written | `worksheets/26-analytic.md` |
 | 2 | Manufacturing | **Done 00:20 (15 Dec)** — built, 19 tests (15 pass, 4 failed and fixed), docs written | `worksheets/27-manufacturing.md` |
-| 3 | Repair | next | plan: Repair Orders + Repair Parts lines; parts move through one transfer per order, Validate called as in 27 |
-| 4 | Maintenance | — | |
+| 3 | Repair | **Done 00:35 (15 Dec)** — built, 12 tests pass, docs written | `worksheets/28-repair.md` |
+| 4 | Maintenance | next | plan: Equipment, Equipment Categories, Maintenance Teams, Maintenance Requests (Stage as a dropdown of Odoo's four stages — no seeding) |
 | 5 | Project | — | |
 | 6 | Timesheet | — | |
 
@@ -60,7 +60,8 @@ the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one l
 
 ## Open decisions (collected for the close-out)
 
-- A real **Manufacturing operation type** for Shah Alam (and a *Manufacturing* option on *Type of Operation*).
+- A real **Manufacturing operation type** for Shah Alam (and a *Manufacturing* option on *Type of Operation*); likewise **Repair** (WH/RO/).
+- Buttons: `fixbtn.py` now also sets `showType` 2 (a button made without a condition is stored always-on). Guard a workflow whose first steps look up a relation with `guard.py`.
 
 - Placement of the new sections (all appended at the foot of the menu).
 - Roles: every new worksheet sits at HAP's default for every role.
