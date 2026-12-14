@@ -62,9 +62,12 @@ not as the schedule.
 
 | | |
 |---|---|
-| Ground-up plan (interactive) | `artifacts/ground-up-build.html` · https://claude.ai/artifact/NETamnjsBHnD5nPXDxL9QB — republished 16 Sep 2026 with the real state; the older link `…/code/artifact/abf0f678…` is the 14 Sep version and is no longer updated |
-| 中文 | `artifacts/ground-up-build.zh.html` · https://claude.ai/artifact/Vi6s67D4YmcSoVx3LXoQNY — same, 16 Sep 2026 |
-| Brownfield alternative | `artifacts/expansion-map.html` · https://claude.ai/code/artifact/927b65c6-5401-46f1-80de-3b0f2566568c |
+| Ground-up plan (interactive) | `artifacts/ground-up-build.html` · https://claude.ai/artifact/4nVCuuiwYdskSqNe4JwK8E — its status notes stop at 21 Sep 2026 |
+| 中文 | `artifacts/ground-up-build.zh.html` · https://claude.ai/artifact/LqHorcQ9MVhgEnuQ8Fyqur — its status notes stop at 16 Sep 2026 |
+| Brownfield alternative | `artifacts/expansion-map.html` · https://claude.ai/artifact/M5eX6JHpiWgznmXsMKxTrG — 14 Sep 2026 |
+
+The three pages were republished from these files on 14 Dec 2026; the earlier links were private to another account
+and no longer open. They are private to their owner until shared from each page on claude.ai.
 
 Eleven phases. Phase 1 builds the seven worksheets nothing else can exist without; the other ten are Odoo's own app
 groups, added whole — **233 worksheets, ~38 weeks at 40 h/week**. `plan/phases.json` carries every worksheet, its Odoo
