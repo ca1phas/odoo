@@ -82,13 +82,21 @@ def _mock_button_verify_partner_endpoint(func, self, company=None):
     company = company or self.env.company
     endpoint, eas, edi_format = self.peppol_endpoint, self.peppol_eas, self._get_peppol_edi_format()
     state = _mock_get_peppol_verification_state(ResPartner._get_peppol_verification_state, self, endpoint, eas, edi_format)
-    self.with_company(company).peppol_verification_state = state
+    self.sudo().with_company(company).peppol_verification_state = state
     self._log_verification_state_update(company, old_value, state)
 
 
 def _mock_button_trigger_authentication(func, self):
     self.pdp_kyc_status = 'success'
     return self._action_open_pdp_form()
+
+
+def _mock_fetch_active_annuaire_lines(func, self, siren):
+    return {
+            'in_annuaire': False,
+            'identifiers': [],
+            'count': 0,
+        }
 
 
 _demo_behaviour = {
@@ -99,6 +107,7 @@ _demo_behaviour = {
     '_pdp_annuaire_lookup_participant': _mock_pdp_annuaire_lookup_participant,  # res.partner
     '_get_peppol_verification_state': _mock_get_peppol_verification_state,  # res.partner
     'button_trigger_authentication': _mock_button_trigger_authentication,  # pdp.registration
+    '_fetch_active_annuaire_lines': _mock_fetch_active_annuaire_lines,  # res.partner
 }
 
 # -------------------------------------------------------------------------

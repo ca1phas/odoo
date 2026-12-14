@@ -131,13 +131,13 @@ class TestExpenses(TestExpenseCommon):
             # own_account expense 1 move
             {'balance':  1391.30, 'account_id': self.expense_account.id,    'name': 'expense_employee: Employee PA 2*800 + 15%', 'date': date(2021, 10, 31), 'invoice_date': date(2021, 10, 10)},
             {'balance':   208.70, 'account_id': tax_account_id,             'name': '15%',                                       'date': date(2021, 10, 31), 'invoice_date': date(2021, 10, 10)},
-            {'balance': -1600.00, 'account_id': default_account_payable_id, 'name': False,                                       'date': date(2021, 10, 31), 'invoice_date': date(2021, 10, 10)},
+            {'balance': -1600.00, 'account_id': default_account_payable_id, 'name': 'Employee PA 2*800 + 15%',                   'date': date(2021, 10, 31), 'invoice_date': date(2021, 10, 10)},
 
             # own_account expense 2 move
             {'balance':   123.08, 'account_id': product_b_account_id,       'name': 'expense_employee: Employee PB 160 + 2*15%', 'date': date(2021, 10, 31), 'invoice_date': date(2021, 10, 31)},
             {'balance':    18.46, 'account_id': tax_account_id,             'name': '15%',                                       'date': date(2021, 10, 31), 'invoice_date': date(2021, 10, 31)},
             {'balance':    18.46, 'account_id': tax_account_id,             'name': '15% (copy)',                                'date': date(2021, 10, 31), 'invoice_date': date(2021, 10, 31)},
-            {'balance':  -160.00, 'account_id': default_account_payable_id, 'name': False,                                       'date': date(2021, 10, 31), 'invoice_date': date(2021, 10, 31)},
+            {'balance':  -160.00, 'account_id': default_account_payable_id, 'name': 'Employee PB 160 + 2*15%',                   'date': date(2021, 10, 31), 'invoice_date': date(2021, 10, 31)},
 
             # company_account expense 1 move
             {'balance':   869.57, 'account_id': product_c_account_id,       'name': 'expense_employee: Company PC 1000 + 15%',   'date': date(2021, 10, 12), 'invoice_date': False},
@@ -217,6 +217,24 @@ class TestExpenses(TestExpenseCommon):
         first_expense_by_employee.unlink()
         # Only possible if no expense linked to the account
         self.analytic_account_1.unlink()
+
+    def test_expense_no_cost_product_zero_quantity(self):
+        """ A zero quantity on a product without cost must not zero the receipt line """
+        expense = self.create_expenses({
+            'product_id': self.product_c.id,
+            'quantity': 0,
+            'total_amount_currency': 100.0,
+            'tax_ids': [Command.clear()],
+        })
+        self.assertEqual(expense.price_unit, 100.0)
+
+        expense.action_submit()
+        expense.action_approve()
+        self.post_expenses_with_wizard(expense)
+        self.assertRecordValues(expense.account_move_id.invoice_line_ids, [
+            {'quantity': 1.0, 'price_unit': 100.0, 'price_total': 100.0},
+        ])
+        self.assertEqual(expense.account_move_id.amount_total, 100.0)
 
     def test_expense_split_flow(self):
         """ Check Split Expense flow. """
@@ -318,6 +336,27 @@ class TestExpenses(TestExpenseCommon):
                 'split_expense_origin_id': expense.id,
             }
         ])
+
+    def test_expense_split_approved_with_attachment(self):
+        """ Check splitting an approved expense with attachments does not raise an Access Error. """
+        expense = self.create_expenses({
+            'tax_ids': [Command.set(self.tax_purchase_a.ids)],
+            'analytic_distribution': {self.analytic_account_1.id: 100}
+        })
+        self.env['ir.attachment'].create({
+            'raw': b"receipt content",
+            'name': 'receipt.png',
+            'res_model': 'hr.expense',
+            'res_id': expense.id,
+        })
+        expense.action_submit()
+        expense.action_approve()
+        wizard = self.env['hr.expense.split.wizard'].browse(expense.action_split_wizard()['res_id'])
+        wizard.action_split_expense()
+        expenses_after_split = self.env['hr.expense'].search([('split_expense_origin_id', '=', expense.id)])
+
+        self.assertEqual(len(expenses_after_split), 2)
+        self.assertEqual(len(expenses_after_split.attachment_ids), 2)
 
     #############################################
     #  Test Multi-currency
@@ -705,6 +744,30 @@ class TestExpenses(TestExpenseCommon):
         expense_data = self.env['hr.expense'].with_user(self.expense_user_employee).get_expense_dashboard()
         self.assertEqual(expense_data['draft']['amount'], 3000.00)
 
+    def test_dashboard_waiting_reimbursement_posted_expense(self):
+        """ Check that an employee-paid expense stays in the "Waiting Reimbursement"
+            total once its move is posted, until the payment is actually made.
+        """
+        expense = self.create_expenses({
+            'name': 'Employee expense',
+            'payment_mode': 'own_account',
+            'total_amount_currency': 1000.00,
+            'employee_id': self.expense_employee.id,
+        })
+        expense.action_submit()
+        expense.action_approve()
+        self.post_expenses_with_wizard(expense)
+
+        self.assertEqual(expense.state, 'posted')
+        expense_data = self.env['hr.expense'].with_user(self.expense_user_employee).get_expense_dashboard()
+        self.assertEqual(expense_data['to_pay']['amount'], 1000.00)
+
+        self.get_new_payment(expense, 1000.00)
+
+        self.assertIn(expense.state, ('in_payment', 'paid'))
+        expense_data = self.env['hr.expense'].with_user(self.expense_user_employee).get_expense_dashboard()
+        self.assertEqual(expense_data['to_pay']['amount'], 0.00)
+
     def test_update_expense_price_on_product_standard_price(self):
         """
         Tests that updating the standard price of a product will update all the un-submitted
@@ -743,7 +806,7 @@ class TestExpenses(TestExpenseCommon):
             {'name':    'test update', 'price_unit': 1000.0, 'quantity': 1, 'total_amount': 1000.0},  # quantity & price_unit only are updated
         ])
 
-        expenses.action_submit()  # This expense should not be updated any more
+        expense_update.action_submit()  # This expense should not be updated any more
         product.standard_price = 300.0
         self.assertRecordValues(expenses.sorted('name'), [
             {'name': 'test no update', 'price_unit':  100.0, 'quantity': 1, 'total_amount':  100.0},
@@ -1239,3 +1302,60 @@ class TestExpenses(TestExpenseCommon):
         expense.unlink()
         self.assertFalse(expense.exists())
         self.assertFalse(attachment.exists())
+
+    def test_post_wizard_submitted_twice(self):
+        """ Submitting the same post wizard twice must not create a second receipt and orphan the first one """
+        expenses = self.create_expenses([{'name': 'Expense 1'}, {'name': 'Expense 2'}])
+        expenses.action_submit()
+        expenses._do_approve()  # Skip duplicate wizard
+        action = expenses.action_post()
+        wizard = self.env['hr.expense.post.wizard'].with_context(action['context']).browse(action['res_id'])
+        wizard.action_post_entry()
+        move = expenses.account_move_id
+
+        with self.assertRaises(UserError):
+            wizard.action_post_entry()
+        self.assertEqual(expenses.account_move_id, move)
+        self.assertEqual(move.expense_ids, expenses)
+
+    def test_expense_split_preserves_manager_and_department(self):
+        """ Test that when an expense is split, the resulting expenses inherit the manager and department of the original expense."""
+
+        department = self.env['hr.department'].sudo().create({'name': 'R&D Department'})
+        custom_manager = self.expense_user_manager_2
+
+        expense = self.create_expenses({'total_amount_currency': 100.0})
+        expense.write({
+            'department_id': department.id,
+            'manager_id': custom_manager.id,
+            'state': 'approved',
+        })
+
+        if 'approval_state' in expense:
+            expense.write({'approval_state': 'approved'})
+
+        self.assertNotEqual(expense.state, 'draft', "La dépense ne doit plus être en draft.")
+
+        line_vals = {
+            'expense_id': expense.id,
+            'product_id': self.product_c.id,
+            'employee_id': self.expense_employee.id,
+        }
+        if 'approval_state' in self.env['hr.expense.split']._fields:
+            line_vals['approval_state'] = 'approved'
+
+        wizard = self.env['hr.expense.split.wizard'].with_context(active_ids=expense.ids, active_model='hr.expense').create({
+            'expense_id': expense.id,
+            'expense_split_line_ids': [
+                Command.create(dict(line_vals, name='Split 1', total_amount_currency=40.0)),
+                Command.create(dict(line_vals, name='Split 2', total_amount_currency=60.0)),
+            ]
+        })
+
+        wizard.action_split_expense()
+        split_expenses = self.env['hr.expense'].search([('employee_id', '=', self.expense_employee.id)])
+
+        self.assertTrue(len(split_expenses) >= 2)
+        for split_expense in split_expenses:
+            self.assertEqual(split_expense.department_id, department)
+            self.assertEqual(split_expense.manager_id, custom_manager)

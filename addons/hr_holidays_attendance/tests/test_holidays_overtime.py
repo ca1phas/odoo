@@ -4,7 +4,7 @@ from datetime import datetime
 
 from odoo import Command
 from odoo.tests import new_test_user
-from odoo.tests.common import TransactionCase, tagged
+from odoo.tests.common import HttpCase, tagged
 
 from odoo.exceptions import ValidationError
 
@@ -12,7 +12,7 @@ from freezegun import freeze_time
 import time
 
 @tagged('post_install', '-at_install', 'holidays_attendance')
-class TestHolidaysOvertime(TransactionCase):
+class TestHolidaysOvertime(HttpCase):
 
     @classmethod
     def setUpClass(cls):
@@ -479,6 +479,22 @@ class TestHolidaysOvertime(TransactionCase):
             "get_overtime_data_by_employee() did not return the expected values",
         )
 
+    def test_get_overtime_data_by_employee_approved_only(self):
+        """Check that the extra hours balance only counts approved extra hours."""
+        self.company.attendance_overtime_validation = 'by_manager'
+        self.new_attendance(check_in=datetime(2021, 1, 2, 8), check_out=datetime(2021, 1, 2, 12))
+        self.new_attendance(check_in=datetime(2021, 1, 3, 8), check_out=datetime(2021, 1, 3, 12))
+        self.new_attendance(check_in=datetime(2021, 1, 9, 8), check_out=datetime(2021, 1, 9, 12))
+        approved_overtime, refused_overtime, _pending_overtime = self.employee.overtime_ids.sorted('date')
+        approved_overtime.action_approve()
+        refused_overtime.action_refuse()
+
+        self.assertDictEqual(self.employee.get_overtime_data_by_employee()[self.employee.id], {
+            'compensable_overtime': 4.0,
+            'not_compensable_overtime': 0,
+            'unspent_compensable_overtime': 4.0,
+        })
+
     def test_overtime_update_after_leave(self):
         self.employee.ruleset_id = self.ruleset_with_timing_rule
 
@@ -499,6 +515,38 @@ class TestHolidaysOvertime(TransactionCase):
 
         leave.action_refuse()
         self.assertEqual(self.employee.total_overtime, 0, 'Should have 0 hours of overtime as the leave has been refused.')
+
+    def test_timing_leave_overtime_without_break(self):
+        """ Ensure that the scheduled break is not counted as extra hours when the employee works while off. """
+        ruleset = self.env['hr.attendance.overtime.ruleset'].create({
+            'name': 'Ruleset employee is off',
+            'company_id': self.company.id,
+            'rule_ids': [
+                Command.create({
+                    'name': 'Rule employee is off',
+                    'base_off': 'timing',
+                    'timing_type': 'leave',
+                }),
+            ],
+        })
+        self.employee.ruleset_id = ruleset
+        # Keep the schedule in UTC so it matches the attendance hours below
+        self.employee.tz = 'UTC'
+        self.employee.resource_calendar_id.tz = 'UTC'
+
+        leave = self.env['hr.leave'].create({
+            'name': 'Vacation Yippie',
+            'employee_id': self.employee.id,
+            'holiday_status_id': self.regular_leave_type.id,
+            'request_date_from': datetime(2026, 1, 13),
+            'request_date_to': datetime(2026, 1, 13),
+        })
+        leave.action_approve()
+
+        # The employee works the whole shift, the one hour break included.
+        self.new_attendance(check_in=datetime(2026, 1, 13, 8), check_out=datetime(2026, 1, 13, 17))
+        # Only the 8 scheduled work hours are extra hours, the break is not worked.
+        self.assertEqual(self.employee.total_overtime, 8, 'The break should not be counted as extra hours.')
 
     def test_absence_management_with_timeoff(self):
         self.company.write({
@@ -566,3 +614,151 @@ class TestHolidaysOvertime(TransactionCase):
         leave.action_approve()
 
         self.assertAlmostEqual(self.employee.total_overtime, 0.0, 2)
+
+    def test_employee_kiosk_remaining_overtime(self):
+        self.new_attendance(check_in=datetime(2021, 1, 2, 8), check_out=datetime(2021, 1, 2, 17))
+        self.new_attendance(check_in=datetime(2021, 1, 3, 8), check_out=datetime(2021, 1, 3, 17))
+        self.assertEqual(self.employee.total_overtime, 18, 'Should have 18 hours of overtime')
+
+        self.env['hr.leave'].create({
+            'name': 'overtime leave',
+            'employee_id': self.employee.id,
+            'holiday_status_id': self.leave_type_no_alloc.id,
+            'request_date_from': datetime(2021, 1, 4),
+            'request_date_to': datetime(2021, 1, 4),
+        })
+
+        self._check_deductible(10)
+        response = self.make_jsonrpc_request(
+            '/hr_attendance/attendance_employee_data',
+            {
+                'token': self.employee.company_id.attendance_kiosk_key,
+                'employee_id': self.employee.id,
+            },
+        )
+        self.assertEqual(
+            response.get('total_overtime'),
+            10,
+            "Kiosk should show remaining deductible overtime after leave deduction",
+        )
+
+    def test_overtime_flexible_leave_attendance(self):
+        calendar_flex = self.env['resource.calendar'].create({
+            'name': 'Flexible Schedule',
+            'flexible_hours': 'True',
+            'hours_per_week': 40.0,
+            'hours_per_day': 8.0,
+        })
+
+        self.env.user.tz = 'Europe/Brussels'
+        employee = self.env['hr.employee'].create({
+            'name': 'Flex Employee',
+            'tz': 'Europe/Brussels',
+            'resource_calendar_id': calendar_flex.id,
+        })
+        employee.company_id.absence_management = True
+
+        leave_type = self.env['hr.leave.type'].create({
+            'name': 'Leave Type Hours',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+        })
+
+        leave = self.env['hr.leave'].create({
+            'name': 'Leave',
+            'employee_id': employee.id,
+            'holiday_status_id': leave_type.id,
+            'request_date_from': datetime(2026, 1, 9),
+            'request_date_to': datetime(2026, 1, 9),
+            'request_hour_from': 17,
+            'request_hour_to': 18,
+            'request_unit_hours': True,
+        })
+
+        leave.action_approve()
+
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': employee.id,
+            'check_in': datetime(2026, 1, 9, 10),
+            'check_out': datetime(2026, 1, 9, 17),
+        })
+
+        self.assertEqual(attendance.validated_overtime_hours, 0.0)
+        self.assertEqual(attendance.worked_hours, 7.0)
+
+    def _create_flexible_employee_with_hour_leave(self, hour_from, hour_to):
+        calendar_flex = self.env['resource.calendar'].create({
+            'name': 'Flexible Schedule',
+            'flexible_hours': True,
+            'hours_per_week': 40.0,
+            'hours_per_day': 8.0,
+        })
+        employee = self.env['hr.employee'].create({
+            'name': 'Flex Employee',
+            'resource_calendar_id': calendar_flex.id,
+        })
+
+        employee.company_id.absence_management = True
+
+        leave_type = self.env['hr.leave.type'].create({
+            'name': 'Leave Type Hours',
+            'requires_allocation': False,
+            'request_unit': 'hour',
+        })
+        leave = self.env['hr.leave'].create({
+            'name': 'Leave',
+            'employee_id': employee.id,
+            'holiday_status_id': leave_type.id,
+            'request_date_from': datetime(2026, 1, 9),
+            'request_date_to': datetime(2026, 1, 9),
+            'request_hour_from': hour_from,
+            'request_hour_to': hour_to,
+            'request_unit_hours': True,
+        })
+        leave.action_approve()
+        return employee
+
+    def test_overtime_flexible_leave_inside_virtual_attendance(self):
+        # The virtual attendance of an 8h flexible day is 08:00-16:00
+        employee = self._create_flexible_employee_with_hour_leave(10, 11)
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': employee.id,
+            'check_in': datetime(2026, 1, 9, 8),
+            'check_out': datetime(2026, 1, 9, 15),
+        })
+        self.assertEqual(attendance.worked_hours, 7.0)
+        self.assertEqual(attendance.overtime_hours, 0.0)
+
+    def test_overtime_flexible_leave_covering_virtual_attendance(self):
+        employee = self._create_flexible_employee_with_hour_leave(8, 16)
+        attendance = self.env['hr.attendance'].create({
+            'employee_id': employee.id,
+            'check_in': datetime(2026, 1, 9, 17),
+            'check_out': datetime(2026, 1, 9, 19),
+        })
+        self.assertEqual(attendance.worked_hours, 2.0)
+        self.assertEqual(attendance.overtime_hours, 2.0)
+
+    def test_refuse_overtime_leave_when_negative_balance(self):
+        self.company.absence_management = True
+        self.new_attendance(check_in=datetime(2021, 1, 4, 8), check_out=datetime(2021, 1, 4, 21))
+        self.assertEqual(self.employee.total_overtime, 4, 'Should have 4 hours of overtime')
+
+        self.leave_type_no_alloc.request_unit = 'half_day'
+
+        leave = self.env['hr.leave'].create({
+            'name': 'overtime leave',
+            'employee_id': self.employee.id,
+            'holiday_status_id': self.leave_type_no_alloc.id,
+            'request_date_from': datetime(2021, 1, 5),
+            'request_date_to': datetime(2021, 1, 5),
+            'request_date_from_period': 'am',
+            'request_date_to_period': 'am',
+        })
+        leave.action_approve()
+
+        self.new_attendance(check_in=datetime(2021, 1, 6, 8), check_out=datetime(2021, 1, 6, 10))
+        self._check_deductible(-6)
+
+        leave.action_refuse()
+        self.assertEqual(leave.state, 'refuse')

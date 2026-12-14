@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 
 class HrExpensePostWizard(models.TransientModel):
@@ -43,8 +43,13 @@ class HrExpensePostWizard(models.TransientModel):
 
     def action_post_entry(self):
         expenses = self.env['hr.expense'].browse(self.env.context['active_ids'])
+        if not expenses.has_access('write'):
+            raise AccessError(self.env._("You don't have the access rights to modify this expense."))
         if not self.env['account.move'].has_access('create'):
             raise UserError(_("You don't have the rights to create accounting entries."))
+        expenses._check_can_create_move()
+        if 'company_account' in expenses.mapped('payment_mode'):
+            raise UserError(_("Only expense paid by the employee can be posted with the wizard"))
         expense_receipt_vals_list = [
             {
                 **new_receipt_vals,
@@ -62,7 +67,7 @@ class HrExpensePostWizard(models.TransientModel):
             self.sudo().company_id.expense_journal_id = self.employee_journal_id.id
 
         # Add the company_paid ids to the redirect
-        moves_ids = moves_sudo.ids + self.env.context.get('company_paid_move_ids', tuple())
+        moves_ids = moves_sudo.ids + self.env.context.get('company_paid_move_ids', [])
 
         action = {
             'type': 'ir.actions.act_window',

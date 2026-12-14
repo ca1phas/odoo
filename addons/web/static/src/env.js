@@ -190,6 +190,10 @@ export const customDirectives = {
         )}')`;
         node.setAttribute(`t-on-click${mods}`, handlerFunction);
         node.setAttribute(`t-on-auxclick${mods}`, handlerFunction);
+        node.setAttribute(
+            "t-on-mousedown",
+            "(ev) => ev.button === 1 && !ev.target.closest('input,textarea') && (ev.preventDefault(), ev.target.ownerDocument.activeElement?.blur())"
+        );
     },
 };
 

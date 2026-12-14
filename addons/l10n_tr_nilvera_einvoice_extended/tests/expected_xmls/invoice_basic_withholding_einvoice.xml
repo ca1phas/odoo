@@ -14,7 +14,7 @@
   <cbc:Note>3 products</cbc:Note>
   <cbc:Note>YALNIZ : YÜZOTUZDÖRT TRY ALTMIŞDÖRT KURUŞ</cbc:Note>
   <cbc:DocumentCurrencyCode>TRY</cbc:DocumentCurrencyCode>
-  <cbc:LineCountNumeric>4</cbc:LineCountNumeric>
+  <cbc:LineCountNumeric>1</cbc:LineCountNumeric>
   <cac:OrderReference>
     <cbc:ID>EIN/2025/1</cbc:ID>
     <cbc:IssueDate>2025-03-03</cbc:IssueDate>
@@ -106,6 +106,7 @@
     <cac:TaxSubtotal>
       <cbc:TaxableAmount currencyID="TRY">132.00</cbc:TaxableAmount>
       <cbc:TaxAmount currencyID="TRY">26.40</cbc:TaxAmount>
+      <cbc:CalculationSequenceNumeric>1</cbc:CalculationSequenceNumeric>
       <cbc:Percent>20.0</cbc:Percent>
       <cac:TaxCategory>
         <cac:TaxScheme>
@@ -120,6 +121,7 @@
     <cac:TaxSubtotal>
       <cbc:TaxableAmount currencyID="TRY">26.40</cbc:TaxableAmount>
       <cbc:TaxAmount currencyID="TRY">23.76</cbc:TaxAmount>
+      <cbc:CalculationSequenceNumeric>1</cbc:CalculationSequenceNumeric>
       <cbc:Percent>90</cbc:Percent>
       <cac:TaxCategory>
         <cac:TaxScheme>
@@ -150,6 +152,7 @@
       <cac:TaxSubtotal>
         <cbc:TaxableAmount currencyID="TRY">132.00</cbc:TaxableAmount>
         <cbc:TaxAmount currencyID="TRY">26.40</cbc:TaxAmount>
+        <cbc:CalculationSequenceNumeric>1</cbc:CalculationSequenceNumeric>
         <cbc:Percent>20.0</cbc:Percent>
         <cac:TaxCategory>
           <cac:TaxScheme>
@@ -164,6 +167,7 @@
       <cac:TaxSubtotal>
         <cbc:TaxableAmount currencyID="TRY">26.40</cbc:TaxableAmount>
         <cbc:TaxAmount currencyID="TRY">23.76</cbc:TaxAmount>
+        <cbc:CalculationSequenceNumeric>1</cbc:CalculationSequenceNumeric>
         <cbc:Percent>90</cbc:Percent>
         <cac:TaxCategory>
           <cac:TaxScheme>
@@ -174,7 +178,6 @@
       </cac:TaxSubtotal>
     </cac:WithholdingTaxTotal>
     <cac:Item>
-      <cbc:Description>product_a</cbc:Description>
       <cbc:Name>product_a</cbc:Name>
     </cac:Item>
     <cac:Price>

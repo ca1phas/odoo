@@ -913,6 +913,16 @@
                                            invisible="adjusting_entry_origin_moves_count == 1"
                                            string="Invoices" widget="statinfo"/>
                             </button>
+                            <button name="action_open_journal_items"
+                                    groups="account.group_account_invoice,account.group_account_readonly"
+                                    invisible="move_type == 'entry'"
+                                    class="oe_stat_button"
+                                    icon="fa-bars"
+                                    type="object">
+                                    <div class="o_stat_info">
+                                        <span class="o_stat_text">Journal Items</span>
+                                    </div>
+                            </button>
                         </div>
 
                         <widget name="web_ribbon" title="Sent"
@@ -1057,7 +1067,7 @@
                                        invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt')"/>
                                 <field name="invoice_date" nolabel="1" options="{'warn_future': true}"
                                        invisible="move_type not in ('in_invoice', 'in_refund', 'in_receipt')"
-                                       required="move_type in ('in_invoice', 'in_refund', 'in_receipt')"
+                                       required="move_type in ('in_invoice', 'in_refund', 'in_receipt') and invoice_line_ids"
                                        readonly="state != 'draft'"/>
 
                                 <field name="date" string="Accounting Date"
@@ -1181,9 +1191,11 @@
                                                optional="conditional"
                                                widget="product_label_section_and_note_field"
                                                domain="
-                                                    context.get('default_move_type') in ('out_invoice', 'out_refund', 'out_receipt')
-                                                    and [('sale_ok', '=', True)]
-                                                    or [('purchase_ok', '=', True)]
+                                                    [('sale_ok', '=', True)]
+                                                    if parent.move_type in ('out_invoice', 'out_refund', 'out_receipt')
+                                                    else [('purchase_ok', '=', True)]
+                                                    if parent.move_type in ('in_invoice', 'in_refund', 'in_receipt')
+                                                    else []
                                                "/>
                                         <field name="name" widget="section_and_note_text" optional="show"/>
                                         <field name="account_id"
@@ -1351,7 +1363,7 @@
                                 </field>
                                 <group col="12" class="oe_invoice_lines_tab overflow-hidden">
                                     <group colspan="8">
-                                        <field name="narration" placeholder="Terms and Conditions" nolabel="1"/>
+                                        <field name="narration" placeholder="Terms and Conditions" nolabel="1" colspan="2"/>
                                     </group>
                                     <!-- Totals (only invoices / receipts) -->
                                     <group colspan="4">

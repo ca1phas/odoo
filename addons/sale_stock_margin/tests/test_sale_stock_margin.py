@@ -68,6 +68,29 @@ class TestSaleStockMargin(TestStockValuationCommon):
     # TESTS #
     #########
 
+    def test_margin_split_done_move_line(self):
+        """Splitting the move line of a done delivery (move quantity and
+        move lines saved together, as the detailed operations form does)
+        must keep the move value and the SO line cost unchanged."""
+        self._make_in_move(self.product_avco, 20, 100)
+        sale_order = self._create_sale_order()
+        order_line = self._create_sale_order_line(sale_order, self.product_avco, 10, 150)
+        sale_order.action_confirm()
+        picking = sale_order.picking_ids
+        picking.button_validate()
+        picking.move_ids.write({
+            'quantity': 10,
+            'move_line_ids': [
+                Command.create({
+                    'product_id': self.product_avco.id,
+                    'quantity': 6,
+                }),
+                Command.update(picking.move_ids.move_line_ids.id, {'quantity': 4}),
+            ]
+        })
+        self.assertRecordValues(picking.move_ids, [{'quantity': 10, 'value': 1000}])
+        self.assertRecordValues(order_line, [{'qty_delivered': 10, 'purchase_price': 100, 'margin': 500}])
+
     def test_sale_stock_margin_1(self):
         sale_order = self._create_sale_order()
         product = self._create_product()
@@ -633,7 +656,8 @@ class TestSaleStockMargin(TestStockValuationCommon):
 
     def test_dropship_fifo_purchase_price(self):
         """ Check that when the product is dropshipped, the purchase_price used is based on the unit
-        price of the purchase order.
+        price of the purchase order. A second dropship at 40 that is returned is deducted: 1 unit
+        is delivered at 20 and 1 is still to deliver at the standard price of 10.
         """
         try:
             dropship_route = self.env.ref('stock_dropshipping.route_drop_shipping')
@@ -667,3 +691,29 @@ class TestSaleStockMargin(TestStockValuationCommon):
         so.picking_ids.button_validate()
         self.assertEqual(po.order_line.price_unit, 20)
         self.assertEqual(so.order_line.purchase_price, 20)
+
+        self.product_fifo_auto.seller_ids.price = 40
+        with Form(so) as so_form:
+            with so_form.order_line.edit(0) as line:
+                line.product_uom_qty = 2
+        self.env['purchase.order'].search([('origin', '=', so.name), ('state', '=', 'draft')]).button_confirm()  # noqa: OLS03001
+        dropship_2 = so.picking_ids.filtered(lambda picking: picking.state != 'done')
+        dropship_2.button_validate()
+        self._make_return(dropship_2.move_ids, 1)
+        self.assertRecordValues(so.order_line, [{'qty_delivered': 1, 'purchase_price': 15}])
+
+    def test_fifo_return_and_redelivery_purchase_price(self):
+        """ A FIFO delivery valued at 1000 is returned, then the return is returned to the customer
+        and consumes the receipt at 2. The cost of the 10 delivered units is the one of the second
+        delivery, as the first one is cancelled by its return.
+        """
+        self._make_in_move(self.product_fifo_auto, 10, 1000)
+        self._make_in_move(self.product_fifo_auto, 10, 2)
+        sale_order = self._create_sale_order()
+        order_line = self._create_sale_order_line(sale_order, self.product_fifo_auto, 10)
+        sale_order.action_confirm()
+        delivery = sale_order.picking_ids
+        delivery.button_validate()
+        return_move = self._make_return(delivery.move_ids, 10)
+        self._make_return(return_move, 10)
+        self.assertRecordValues(order_line, [{'qty_delivered': 10, 'purchase_price': 2}])

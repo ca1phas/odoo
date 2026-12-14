@@ -238,7 +238,7 @@ class IrUiView(models.Model):
 
     @api.model
     def _get_allowed_root_attrs(self):
-        return ['style', 'class', 'target', 'href']
+        return ['style', 'class', 'target', 'href', 'data-oe-zws-empty-inline']
 
     def replace_arch_section(self, section_xpath, replacement, replace_tail=False):
         # the root of the arch section shouldn't actually be replaced as it's
@@ -355,7 +355,14 @@ class IrUiView(models.Model):
         if not self._are_archs_equal(old_arch, new_arch):
             self._set_noupdate()
             self.write({'arch': etree.tostring(new_arch, encoding='unicode')})
-            self._copy_custom_snippet_translations(self, 'arch_db')
+            # TODO: on master, use `_get_template_view` instead (and add the
+            # website in the context where we call `save`)
+            view = self._get_written_view()
+            view._copy_custom_snippet_translations(view, 'arch_db')
+
+    # TODO: remove on master
+    def _get_written_view(self):
+        return self
 
     @api.model
     def _view_get_inherited_children(self, view):

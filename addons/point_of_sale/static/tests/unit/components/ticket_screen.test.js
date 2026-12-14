@@ -1,5 +1,6 @@
 import { test, expect } from "@odoo/hoot";
-import { advanceTime } from "@odoo/hoot-mock";
+import { advanceTime, animationFrame } from "@odoo/hoot-mock";
+import { click, queryOne, queryRect, resize } from "@odoo/hoot-dom";
 import { mountWithCleanup, patchWithCleanup } from "@web/../tests/web_test_helpers";
 import { session } from "@web/session";
 import { barcodeService } from "@barcodes/barcode_service";
@@ -113,4 +114,48 @@ test("scanning a barcode on the ticket screen does not feed the refund quantity"
 
     expect(comp.getToRefundDetail(line).qty).toBe(0);
     expect(dialogTitles).toEqual([]);
+});
+
+test("searching by customer keeps the orders of a nameless address contact", async () => {
+    const store = await setupPosEnv();
+    const company = store.models["res.partner"].get(3);
+    const address = store.models["res.partner"].create({
+        name: false,
+        parent_name: company.name,
+    });
+    const companyOrder = store.addNewOrder({ partner_id: company });
+    const addressOrder = store.addNewOrder({ partner_id: address });
+    expect(addressOrder.getPartnerName()).toBe(company.name);
+
+    const comp = await mountWithCleanup(TicketScreen, {
+        props: { stateOverride: { search: { fieldName: "PARTNER", searchTerm: company.name } } },
+    });
+    expect(comp.getFilteredOrderList().map((order) => order.id)).toEqual(
+        [companyOrder.id, addressOrder.id],
+        { message: "the address contact is searched by its company name" }
+    );
+});
+
+test("many presets keep the search bar and its filter menu usable", async () => {
+    await resize({ width: 1024, height: 768 });
+    const store = await setupPosEnv();
+    for (let i = 1; i <= 8; i++) {
+        store.models["pos.preset"].create({ name: `Delivery ${i}` });
+    }
+    await mountWithCleanup(TicketScreen, { props: {} });
+
+    const input = queryRect(".pos-search-bar input");
+    const filter = queryRect(".pos-search-bar .filter");
+    expect(input.width).toBeGreaterThan(100);
+    expect(filter.top).toBe(input.top, { message: "the filter stays next to the input" });
+    const controls = queryOne(".ticket-screen .controls");
+    expect(controls.scrollWidth).toBe(controls.clientWidth, {
+        message: "the presets scroll inside their own strip",
+    });
+
+    await click(".pos-search-bar .filter");
+    await animationFrame();
+    expect(queryRect(".pos-search-bar .options").left).toBeGreaterThan(
+        queryRect(".ticket-screen").left
+    );
 });

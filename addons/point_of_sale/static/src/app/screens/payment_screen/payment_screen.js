@@ -2,12 +2,13 @@ import { _t } from "@web/core/l10n/translation";
 import { parseFloat } from "@web/views/fields/parsers";
 import { useErrorHandlers, useAsyncLockedMethod } from "@point_of_sale/app/hooks/hooks";
 import { registry } from "@web/core/registry";
-import { useService } from "@web/core/utils/hooks";
+import { useOwnedDialogs, useService } from "@web/core/utils/hooks";
 
 import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { NumberPopup } from "@point_of_sale/app/components/popups/number_popup/number_popup";
 import { PriceFormatter } from "@point_of_sale/app/components/price_formatter/price_formatter";
 import { DatePickerPopup } from "@point_of_sale/app/components/popups/date_picker_popup/date_picker_popup";
+import { ForcePaymentDialog } from "@point_of_sale/app/screens/payment_screen/force_payment_dialog/force_payment_dialog";
 
 import { PaymentScreenPaymentLines } from "@point_of_sale/app/screens/payment_screen/payment_lines/payment_lines";
 import { PaymentScreenStatus } from "@point_of_sale/app/screens/payment_screen/payment_status/payment_status";
@@ -34,6 +35,7 @@ export class PaymentScreen extends Component {
         this.pos = usePos();
         this.ui = useService("ui");
         this.dialog = useService("dialog");
+        this.addOwnedDialog = useOwnedDialogs();
         this.invoiceService = useService("account_move");
         this.notification = useService("notification");
         this.hardwareProxy = useService("hardware_proxy");
@@ -74,12 +76,18 @@ export class PaymentScreen extends Component {
         }
 
         //Activate the invoice option for refund orders if the original order was invoiced.
-        if (
-            this.currentOrder.isRefund &&
-            this.currentOrder.lines[0].refunded_orderline_id?.order_id?.isToInvoice()
-        ) {
-            this.currentOrder.setToInvoice(true);
+        const currentOrder = this.currentOrder;
+        if (currentOrder.isRefund) {
+            return this.pos.ensureRefundedOrderLoaded(currentOrder).then(() => {
+                if (this.shouldInvoiceRefund(currentOrder)) {
+                    currentOrder.setToInvoice(true);
+                }
+            });
         }
+    }
+
+    shouldInvoiceRefund(order) {
+        return Boolean(order.refunded_order_id?.isToInvoice());
     }
 
     getNumpadButtons() {
@@ -207,6 +215,9 @@ export class PaymentScreen extends Component {
             this.selectedPaymentLine.setAmount(amount);
         }
     }
+    disableInvoiceBtn() {
+        return Boolean(this.currentOrder?.refunded_order_id?.isToInvoice());
+    }
     async toggleIsToInvoice() {
         if (!this.pos.config.canInvoice) {
             this.notification.add(
@@ -276,7 +287,8 @@ export class PaymentScreen extends Component {
         // If a paymentline with a payment terminal linked to
         // it is removed, the terminal should get a cancel
         // request.
-        if (["waiting", "waitingCard", "timeout"].includes(line.getPaymentStatus())) {
+        const preCancelStatus = line.getPaymentStatus();
+        if (["waiting", "waitingCard", "timeout"].includes(preCancelStatus)) {
             line.setPaymentStatus("waitingCancel");
             line.payment_method_id.payment_terminal
                 .sendPaymentCancel(this.currentOrder, uuid)
@@ -284,6 +296,8 @@ export class PaymentScreen extends Component {
                     if (success) {
                         this.currentOrder.removePaymentline(line);
                         this.numberBuffer.reset();
+                    } else {
+                        line.setPaymentStatus(preCancelStatus);
                     }
                 });
         } else if (line.getPaymentStatus() !== "waitingCancel") {
@@ -366,18 +380,41 @@ export class PaymentScreen extends Component {
             line.setPaymentStatus("done");
         }
     }
-    async sendForceDone(line) {
-        line.setPaymentStatus("done");
-        this.pos.paymentTerminalInProgress = false;
-        const config = this.pos.config;
-        const currentOrder = line.pos_order_id;
-        if (
-            currentOrder.isPaid() &&
-            config.auto_validate_terminal_payment &&
-            !currentOrder.isRefundInProcess()
-        ) {
-            this.validateOrder(false);
-        }
+    confirmForceAction(line, body, action) {
+        this.addOwnedDialog(ForcePaymentDialog, {
+            title: _t("Warning"),
+            body,
+            line,
+            confirmLabel: _t("Discard"),
+            cancelLabel: _t("Validate"),
+            cancel: action,
+            dismiss: () => {},
+        });
+    }
+    sendForceDone(line) {
+        this.confirmForceAction(
+            line,
+            _t("Are you sure you want to force the ongoing payment?"),
+            () => {
+                line.forceDone();
+                this.pos.paymentTerminalInProgress = false;
+                const currentOrder = line.pos_order_id;
+                if (
+                    currentOrder.isPaid() &&
+                    this.pos.config.auto_validate_terminal_payment &&
+                    !currentOrder.isRefundInProcess()
+                ) {
+                    this.validateOrder(false);
+                }
+            }
+        );
+    }
+    sendForceCancel(line) {
+        this.confirmForceAction(
+            line,
+            _t("Are you sure you want to cancel the ongoing payment?"),
+            () => line.forceCancel()
+        );
     }
     async clickTableGuests() {
         this.pos.setCustomerCount();

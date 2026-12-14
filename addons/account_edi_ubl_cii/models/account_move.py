@@ -320,6 +320,7 @@ class AccountMove(models.Model):
         if attachment_node is None:
             return '', None
 
+        content_1 = ''
         attachment_binary_data = attachment_node.find('./{*}EmbeddedDocumentBinaryObject')
         if attachment_binary_data is not None \
                 and attachment_binary_data.attrib.get('mimeCode') in ('application/xml', 'text/xml'):
@@ -333,7 +334,7 @@ class AccountMove(models.Model):
             mime_code = external_reference.findtext('./{*}MimeCode')
 
             if description and mime_code in ('application/xml', 'text/xml'):
-                content_2 = description.encode('utf-8')
+                content_2 = description.strip().encode('utf-8')
                 with suppress(etree.XMLSyntaxError):
                     return content_2, etree.fromstring(content_2)
 
@@ -348,16 +349,25 @@ class AccountMove(models.Model):
                 child_models.update(_get_child_models(child))
             return child_models
 
+        # Old implem
         importable_models = [
             *_get_child_models('account.edi.xml.ubl_20'),
             *_get_child_models('account.edi.xml.cii'),
         ]
-
         if file_data['import_file_type'] in importable_models:
             return {
                 'priority': 20,
                 'decoder': self.env[file_data['import_file_type']]._import_invoice_ubl_cii,
             }
+
+        # New implem
+        importable_models = _get_child_models('account.edi.ubl')
+        if file_data['import_file_type'] in importable_models:
+            return {
+                'priority': 20,
+                'decoder': self.env[file_data['import_file_type']]._ubl_import_invoice,
+            }
+
         return super()._get_edi_decoder(file_data, new)
 
     def _need_ubl_cii_xml(self, ubl_cii_format):

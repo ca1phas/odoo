@@ -220,6 +220,44 @@ class TestPointOfSaleFlow(CommonPosTest):
                 with self.assertRaises(ValidationError, msg="You cannot refund more than the original order."):
                     line.qty = -3
 
+    def test_backend_refund_edit_qty_keeps_refund_sign(self):
+        """ Editing the quantity of a backend refund line must keep the refund
+        amounts positive, like the lines created by refund(), so that the margin
+        of the refund stays negative."""
+        self.pos_config_usd.open_ui()
+        self.ten_dollars_with_10_incl.standard_price = 5
+        self.twenty_dollars_with_15_incl.standard_price = 10
+
+        order, _ = self.create_backend_pos_order({
+            'line_data': [
+                {'product_id': self.ten_dollars_with_10_incl.product_variant_id.id, 'qty': 6},
+                {'product_id': self.twenty_dollars_with_15_incl.product_variant_id.id, 'qty': 2},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.cash_payment_method.id, 'amount': 100},
+            ]
+        })
+
+        refund_action = order.refund()
+        refund = self.env['pos.order'].browse(refund_action['res_id'])
+
+        with Form(refund) as refund_form:
+            with refund_form.lines.edit(0) as line:
+                line.qty = -1
+        refund = refund_form.save()
+
+        edited_line, untouched_line = refund.lines
+        self.assertAlmostEqual(edited_line.price_subtotal_incl, 10.0)
+        self.assertAlmostEqual(edited_line.price_subtotal, 9.09)
+        self.assertAlmostEqual(untouched_line.price_subtotal_incl, 40.0)
+        self.assertAlmostEqual(untouched_line.price_subtotal, 34.78)
+        self.assertAlmostEqual(refund.amount_total, -50.0)
+
+        refund._compute_total_cost_in_real_time()
+        self.assertAlmostEqual(edited_line.margin, -4.09)
+        self.assertAlmostEqual(untouched_line.margin, -14.78)
+        self.assertAlmostEqual(refund.margin, -18.87)
+
     def test_order_to_picking(self):
         """
             In order to test the Point of Sale in module, I will do three orders
@@ -1085,6 +1123,29 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.assertEqual(credit_notes.ref, "Reversal of: "+invoices.name)
         self.assertEqual(credit_notes.reversed_entry_id.id, invoices.id)
 
+    def test_backend_refund_of_invoiced_order_creates_credit_note(self):
+        """Paying the refund of an invoiced order from the backend must create
+        a credit note reversing the invoice, even if to_invoice was not set."""
+        order, _ = self.create_backend_pos_order({
+            'order_data': {'partner_id': self.partner_adgu.id},
+            'line_data': [
+                {'product_id': self.twenty_dollars_with_15_incl.product_variant_id.id}
+            ],
+            'payment_data': [
+                {'payment_method_id': self.bank_payment_method.id, 'amount': 20}
+            ],
+        })
+        order.action_pos_order_invoice()
+
+        refund = self.env['pos.order'].browse(order.refund()['res_id'])
+        payment_context = {"active_ids": refund.ids, "active_id": refund.id}
+        self.env['pos.make.payment'].with_context(**payment_context).create({
+            'payment_method_id': self.bank_payment_method.id,
+        }).check()
+
+        self.assertEqual(refund.account_move.move_type, 'out_refund')
+        self.assertEqual(refund.account_move.reversed_entry_id, order.account_move)
+
     def test_multi_exp_account_real_time(self):
         self.real_time_categ = self.env['product.category'].create({
             'name': 'test category',
@@ -1706,6 +1767,112 @@ class TestPointOfSaleFlow(CommonPosTest):
             "stock moves have zero valuation",
         )
 
+    def test_no_serial_total_cost_fallback_to_standard_price(self):
+        self.pos_config_usd.open_ui()
+        current_session = self.pos_config_usd.current_session_id
+        stock_location = self.company_data['default_warehouse'].lot_stock_id
+
+        categ = self.env['product.category'].create({
+            'name': 'FIFO Serial Category',
+            'property_cost_method': 'fifo',
+            'property_valuation': 'real_time',
+        })
+        # needed in the order so total quantity is not 0 and backorder is created
+        available_product = self.env['product.product'].create({
+            'name': 'Available Product',
+            'categ_id': categ.id,
+            'lst_price': 5,
+            'standard_price': 2,
+            'is_storable': True,
+        })
+        self.env['stock.quant']._update_available_quantity(available_product, stock_location, 5)
+        serial_product = self.env['product.product'].create({
+            'name': 'Out of Stock Serial Product',
+            'categ_id': categ.id,
+            'lst_price': 15,
+            'standard_price': 10,
+            'is_storable': True,
+            'tracking': 'serial',
+        })
+
+        order_data = {
+            'company_id': self.env.company.id,
+            'session_id': current_session.id,
+            'partner_id': self.partner.id,
+            'lines': [Command.create({
+                'name': "OL/0001",
+                'product_id': available_product.id,
+                'price_unit': 5,
+                'discount': 0,
+                'qty': 1,
+                'tax_ids': [Command.clear()],
+                'price_subtotal': 5,
+                'price_subtotal_incl': 5,
+            }), Command.create({
+                'name': "OL/0002",
+                'product_id': serial_product.id,
+                'price_unit': 15,
+                'discount': 0,
+                'qty': 1,
+                'pack_lot_ids': [],
+                'tax_ids': [Command.clear()],
+                'price_subtotal': 15,
+                'price_subtotal_incl': 15,
+            })],
+            'payment_ids': [Command.create({
+                'amount': 20,
+                'name': fields.Datetime.now(),
+                'payment_method_id': self.cash_payment_method.id,
+            })],
+            'amount_paid': 20.0,
+            'amount_total': 20.0,
+            'amount_tax': 0.0,
+            'amount_return': 0.0,
+            'last_order_preparation_change': '{}',
+        }
+        self.env['pos.order'].sync_from_ui([order_data])
+        order = current_session.order_ids[0]
+        serial_line = order.lines.filtered(lambda l: l.product_id == serial_product)
+
+        self.assertTrue(order.picking_ids.backorder_ids, "A backorder should have been created for the missing serial")
+        self.assertEqual(
+            serial_line.total_cost, 10,
+            "total_cost should equal qty * standard_price (1 * 10 = 10) when the serial "
+            "line has no valued stock move because it was sold out of stock",
+        )
+
+    def test_zero_cost_delivered_stock_not_overridden_by_standard_price(self):
+        categ = self.env['product.category'].create({
+            'name': 'FIFO Category',
+            'property_cost_method': 'fifo',
+            'property_valuation': 'real_time',
+        })
+        product = self.env['product.product'].create({
+            'name': 'Free Sample Product',
+            'categ_id': categ.id,
+            'standard_price': 10,
+            'is_storable': True,
+        })
+        self.env['stock.quant']._update_available_quantity(
+            product, self.company_data['default_warehouse'].lot_stock_id, 1)
+
+        order, _ = self.create_backend_pos_order({
+            'line_data': [{'product_id': product.id}],
+            'payment_data': [{'payment_method_id': self.cash_payment_method.id}],
+        })
+        out_move = order.picking_ids.move_ids
+        self.assertTrue(out_move._get_valued_qty(), "The move should have a real delivered quantity")
+        out_move.value = 0
+        order.lines.is_total_cost_computed = False
+        order.lines._compute_total_cost(out_move)
+
+        self.assertEqual(
+            order.lines.total_cost, 0,
+            "total_cost should stay 0 for a move that was actually delivered and genuinely "
+            "costs 0, even though the product's standard_price is non-zero: only moves with "
+            "no valued quantity at all should fall back to standard_price",
+        )
+
     def test_cancel_order_with_past_preset(self):
         # Test that cancelling an order with a past preset does not raise an error and does cancel the order.
         preset_takeaway = self.env['pos.preset'].create({
@@ -1759,6 +1926,30 @@ class TestPointOfSaleFlow(CommonPosTest):
         })
         order.action_pos_order_cancel()
         self.assertEqual(order.state, 'cancel')
+
+    def test_order_of_closed_session_keeps_preset_slot(self):
+        """Book a slot an hour later, close the session, then check the slot is still booked."""
+        preset = self.env['pos.preset'].create({'name': 'Delivery'})
+        slot = fields.Datetime.to_string(fields.Datetime.now() + timedelta(hours=1))
+        order, _ = self.create_backend_pos_order({
+            'order_data': {'preset_id': preset.id, 'preset_time': slot},
+        })
+        self.pos_config_usd.current_session_id.action_pos_session_closing_control()
+        usage = preset.get_available_slots()['usage_utc']
+        self.assertEqual(usage[slot], [order.id])
+
+    def test_order_older_than_a_day_keeps_preset_slot(self):
+        """Book a slot in 3 days, then check 2 days later the slot is still booked."""
+        preset = self.env['pos.preset'].create({'name': 'Delivery'})
+        self.pos_config_usd.open_ui()
+        self.pos_config_usd.current_session_id.set_opening_control(0, None)
+        slot = fields.Datetime.to_string(fields.Datetime.now() + timedelta(days=3))
+        order, _ = self.create_backend_pos_order({
+            'order_data': {'preset_id': preset.id, 'preset_time': slot},
+        })
+        with freeze_time(fields.Datetime.now() + timedelta(days=2)):
+            usage = preset.get_available_slots()['usage_utc']
+        self.assertEqual(usage[slot], [order.id])
 
     def _create_and_invoice_order(self):
         current_session = self.pos_config_usd.current_session_id
@@ -1821,6 +2012,16 @@ class TestPointOfSaleFlow(CommonPosTest):
             invoice.partner_bank_id,
             "Invoice should not have a partner bank when out payment is not allowed."
         )
+
+    def test_invoiced_order_keeps_preset_slot(self):
+        preset = self.env['pos.preset'].create({'name': 'Delivery'})
+        self.pos_config_usd.open_ui()
+        self.pos_config_usd.current_session_id.set_opening_control(0, None)
+        slot = fields.Datetime.to_string(fields.Datetime.now() + timedelta(days=1))
+        order = self._create_and_invoice_order().pos_order_ids
+        order.write({'preset_id': preset.id, 'preset_time': slot})
+        usage = preset.get_available_slots()['usage_utc']
+        self.assertEqual(usage[slot], [order.id])
 
     def test_sum_only_pos_locations(self):
         """Test that quantities are summed only from POS source locations"""
@@ -2532,6 +2733,45 @@ class TestPointOfSaleFlow(CommonPosTest):
             self.assertEqual(line.debit, reverse_line.credit)
             self.assertEqual(line.credit, reverse_line.debit)
 
+    def test_valuation_consumable_order_invoiced_after_session_closed(self):
+        """The closing entry has no stock lines for a non-storable product, so the
+        reversal created when invoicing after closing must not have any either."""
+        self.env.company.inventory_valuation = 'real_time'
+        real_time_categ = self.env['product.category'].create({
+            'name': 'test category',
+            'property_cost_method': 'average',
+            'property_valuation': 'real_time',
+        })
+        consumable_product = self.env['product.product'].create({
+            'name': 'Consumable Product',
+            'is_storable': False,
+            'available_in_pos': True,
+            'lst_price': 100.0,
+            'standard_price': 50.0,
+            'categ_id': real_time_categ.id,
+            'taxes_id': False,
+        })
+        stock_valuation_account = consumable_product._get_product_accounts()['stock_valuation']
+
+        self.pos_config_usd.open_ui()
+        current_session = self.pos_config_usd.current_session_id
+        order, _ = self.create_backend_pos_order({
+            'line_data': [{'product_id': consumable_product.id}],
+            'payment_data': [{'payment_method_id': self.bank_payment_method.id, 'amount': 100}],
+            'order_data': {'to_invoice': False},
+        })
+        current_session.close_session_from_ui()
+        self.assertEqual(current_session.state, 'closed')
+        self.assertFalse(current_session.move_id.line_ids.filtered(lambda l: l.account_id == stock_valuation_account))
+
+        order.partner_id = self.partner
+        order.action_pos_order_invoice()
+
+        reversal_move = self.env['account.move'].search([('reversed_pos_order_id', '=', order.id)], limit=1)
+        self.assertTrue(reversal_move)
+        self.assertFalse(reversal_move.line_ids.filtered(lambda l: l.account_id == stock_valuation_account))
+        self.assertEqual(len(reversal_move.line_ids), 2)
+
     def test_reversal_move_tax_base_amount_sign(self):
         """When a POS order is invoiced after its session is closed, `_create_misc_reversal_move`
         creates a reversal misc entry by negating `balance` and `amount_currency`. It must also
@@ -2609,6 +2849,102 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.assertTrue(customer_account_receivable_entry.reconciled)
         self.assertTrue(reversal_receivable_entry.reconciled)
         self.assertEqual(customer_account_receivable_entry.reconciled_lines_ids, reversal_receivable_entry)
+
+    def test_reinvoice_order_after_session_closed(self):
+        """Re-invoicing an order whose invoice was deleted after closing must only
+        reverse the closing entry if that entry booked the order's sale."""
+        order_data = {
+            'line_data': [
+                {'product_id': self.twenty_dollars_with_10_incl.product_variant_id.id},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.credit_payment_method.id, 'amount': 20},
+            ],
+            'order_data': {
+                'partner_id': self.partner.id,
+            },
+        }
+
+        def partner_balance():
+            return sum(self.env['account.move.line'].search([
+                ('partner_id', '=', self.partner.id),
+                ('account_id', '=', self.partner.property_account_receivable_id.id),
+                ('parent_state', '=', 'posted'),
+            ]).mapped('balance'))
+
+        def delete_invoice(order):
+            invoice = order.account_move
+            invoice.button_draft()
+            invoice.unlink()
+
+        self.pos_config_usd.open_ui()
+        current_session = self.pos_config_usd.current_session_id
+        order_invoiced, _ = self.create_backend_pos_order({
+            **order_data,
+            'order_data': {**order_data['order_data'], 'to_invoice': True},
+        })
+        order_not_invoiced, _ = self.create_backend_pos_order(order_data)
+        self.assertTrue(order_invoiced.account_move)
+        self.assertFalse(order_not_invoiced.account_move)
+        current_session.close_session_from_ui()
+        self.assertEqual(current_session.state, 'closed')
+        self.assertTrue(current_session.move_id)
+        self.assertEqual(partner_balance(), 40)
+
+        # Invoiced at closing: the closing entry never booked it, nothing to reverse
+        delete_invoice(order_invoiced)
+        order_invoiced.action_pos_order_invoice()
+        self.assertTrue(order_invoiced.account_move)
+        self.assertFalse(order_invoiced.reversed_move_ids)
+        self.assertEqual(partner_balance(), 40)
+
+        # Invoiced after closing: reversed once, not again when re-invoiced
+        order_not_invoiced.action_pos_order_invoice()
+        self.assertEqual(len(order_not_invoiced.reversed_move_ids), 1)
+        self.assertEqual(partner_balance(), 40)
+        delete_invoice(order_not_invoiced)
+        order_not_invoiced.action_pos_order_invoice()
+        self.assertEqual(len(order_not_invoiced.reversed_move_ids), 1)
+        self.assertEqual(partner_balance(), 40)
+
+    def test_reinvoice_order_invoiced_from_wizard_after_session_closed(self):
+        """An order invoiced from the "Create Invoices" wizard while its session is open is
+        left out of the closing entry, so re-invoicing it after closing reverses nothing."""
+        order_data = {
+            'line_data': [
+                {'product_id': self.twenty_dollars_with_10_incl.product_variant_id.id},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.credit_payment_method.id, 'amount': 20},
+            ],
+            'order_data': {
+                'partner_id': self.partner.id,
+            },
+        }
+        self.pos_config_usd.open_ui()
+        current_session = self.pos_config_usd.current_session_id
+        order, _ = self.create_backend_pos_order(order_data)
+        # Uninvoiced order so that the session has a closing entry
+        self.create_backend_pos_order(order_data)
+        self.env['pos.make.invoice'].create({}).with_context(active_ids=order.ids).action_create_invoices()
+        self.assertTrue(order.account_move)
+        self.assertTrue(order.to_invoice)
+        current_session.close_session_from_ui()
+        self.assertEqual(current_session.state, 'closed')
+        self.assertTrue(current_session.move_id)
+
+        invoice = order.account_move
+        invoice.button_draft()
+        invoice.unlink()
+        order.action_pos_order_invoice()
+        self.assertTrue(order.account_move)
+        self.assertFalse(order.reversed_move_ids)
+        receivable_lines = self.env['account.move.line'].search([
+            ('partner_id', '=', self.partner.id),
+            ('account_id', '=', self.partner.property_account_receivable_id.id),
+            ('parent_state', '=', 'posted'),
+        ])
+        self.assertEqual(sum(receivable_lines.mapped('balance')), 40)
 
     def test_add_two_lines_with_same_uuid_through_sync_from_ui(self):
         """Test that adding two lines with the same UUID doesn't cause issues."""
@@ -2831,6 +3167,128 @@ class TestPointOfSaleFlow(CommonPosTest):
             "item modified after last_server_date must be fetched on incremental load")
         self.assertNotIn(item_future_start.id, loaded_ids,
             "item with date_start still in the future must not be fetched")
+
+    def test_incremental_load_attribute_values_of_old_attribute(self):
+        """Attribute values created after the last sync must be loaded even if
+        their attribute was not modified since (it is not part of the delta)."""
+        self.pos_config_usd.open_ui()
+        session = self.pos_config_usd.current_session_id
+        now = fields.Datetime.now()
+
+        attribute = self.env['product.attribute'].create({
+            'name': 'Vintage',
+            'create_variant': 'always',
+            'value_ids': [Command.create({'name': '2023'}), Command.create({'name': '2024'})],
+        })
+        # The attribute predates the last sync: backdate its write_date.
+        attribute.flush_model()
+        self.env.cr.execute(
+            "UPDATE product_attribute SET write_date = %s WHERE id = %s",
+            (now - timedelta(days=30), attribute.id),
+        )
+        attribute.invalidate_recordset(['write_date'])
+        last_server_date = fields.Datetime.to_string(now - timedelta(days=10))
+
+        # A configurable product created after the last sync, on that old attribute.
+        template = self.env['product.template'].create({
+            'name': 'Sèvre-et-Maine',
+            'available_in_pos': True,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': attribute.id,
+                'value_ids': [Command.set(attribute.value_ids.ids)],
+            })],
+        })
+        ptavs = template.attribute_line_ids.product_template_value_ids
+        self.assertEqual(len(ptavs), 2)
+
+        data = session.with_context(pos_last_server_date=last_server_date).load_data([])
+        self.assertNotIn(attribute.id, {a['id'] for a in data['product.attribute']},
+            "unchanged attribute is not part of the incremental load")
+        self.assertTrue(set(template.attribute_line_ids.ids) <= {p['id'] for p in data['product.template.attribute.line']})
+        self.assertTrue(set(template.product_variant_ids.ids) <= {p['id'] for p in data['product.product']})
+        self.assertTrue(set(ptavs.ids) <= {v['id'] for v in data['product.template.attribute.value']},
+            "attribute values of the new line must be loaded even if their attribute is unchanged")
+
+        # A full load still returns them.
+        data = session.load_data([])
+        self.assertTrue(set(ptavs.ids) <= {v['id'] for v in data['product.template.attribute.value']})
+
+    def test_load_product_from_pos_skips_archived_attribute_values(self):
+        """A product loaded on demand (search, barcode) must not bring the
+        archived values of its attribute lines, as the initial load does not."""
+        self.pos_config_usd.open_ui()
+        attribute = self.env['product.attribute'].create({
+            'name': 'Grape',
+            'create_variant': 'no_variant',
+            'value_ids': [Command.create({'name': 'Chardonnay'}), Command.create({'name': 'Merlot'})],
+        })
+        template = self.env['product.template'].create({
+            'name': 'Cuvee Wine',
+            'available_in_pos': True,
+            'attribute_line_ids': [Command.create({
+                'attribute_id': attribute.id,
+                'value_ids': [Command.set(attribute.value_ids.ids)],
+            })],
+        })
+        chardonnay, merlot = template.attribute_line_ids.product_template_value_ids
+        # Kept archived instead of deleted when the value is still referenced (e.g. on an order)
+        chardonnay.ptav_active = False
+
+        data = self.env['product.template'].load_product_from_pos(
+            self.pos_config_usd.id, [('id', '=', template.id)],
+        )
+        self.assertEqual([v['id'] for v in data['product.template.attribute.value']], [merlot.id])
+
+    def test_incremental_load_pricelist_of_changed_item(self):
+        """The PoS only applies the rules listed in the item_ids of its cached
+        pricelist: a rule created or edited after the last sync must resend its pricelist."""
+        pricelist = self.env['product.pricelist'].create({'name': 'Premium'})
+        edited_pricelist = self.env['product.pricelist'].create({
+            'name': 'Edited',
+            'item_ids': [Command.create({'compute_price': 'fixed', 'fixed_price': 10})],
+        })
+        other_pricelist = self.env['product.pricelist'].create({'name': 'Other'})
+        pricelists = pricelist | edited_pricelist | other_pricelist
+        self.pos_config_usd.write({
+            'use_pricelist': True,
+            'available_pricelist_ids': [Command.set(pricelists.ids)],
+            'pricelist_id': other_pricelist.id,
+        })
+        self.pos_config_usd.open_ui()
+        session = self.pos_config_usd.current_session_id
+        now = fields.Datetime.now()
+        pricelists.flush_model()
+        pricelists.item_ids.flush_model()
+        old_date = now - timedelta(days=30)
+        self.env.cr.execute(
+            "UPDATE product_pricelist SET write_date = %s WHERE id IN %s",
+            (old_date, tuple(pricelists.ids)),
+        )
+        self.env.cr.execute(
+            "UPDATE product_pricelist_item SET write_date = %s WHERE id IN %s",
+            (old_date, tuple(pricelists.item_ids.ids)),
+        )
+        self.env.invalidate_all()
+        last_server_date = fields.Datetime.to_string(now - timedelta(days=10))
+
+        item = self.env['product.pricelist.item'].create({
+            'pricelist_id': pricelist.id,
+            'compute_price': 'fixed',
+            'fixed_price': 12,
+        })
+        edited_pricelist.item_ids.fixed_price = 15
+
+        data = session.with_context(pos_last_server_date=last_server_date).load_data([])
+        self.assertIn(item.id, {i['id'] for i in data['product.pricelist.item']})
+        loaded_pricelists = {p['id']: p for p in data['product.pricelist']}
+        self.assertIn(pricelist.id, loaded_pricelists,
+            "pricelist of a rule created after the last sync must be resent")
+        self.assertIn(item.id, loaded_pricelists[pricelist.id]['item_ids'])
+        self.assertIn(edited_pricelist.id, loaded_pricelists,
+            "pricelist of a rule edited after the last sync must be resent")
+        self.assertIn(edited_pricelist.item_ids.id, {i['id'] for i in data['product.pricelist.item']})
+        self.assertNotIn(other_pricelist.id, loaded_pricelists,
+            "unchanged pricelist is not part of the incremental load")
 
     def test_sequence_dynamic_prefix_suffix(self):
         """Test that sequence_number is correctly extracted when sequence has dynamic prefix/suffix."""
@@ -3183,6 +3641,22 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.assertEqual(len(order), 1)
         self.assertTrue(order.account_move)
 
+    def test_cash_in_out_has_no_partner(self):
+        """The cashier is not the counterpart of a cash move: it must not be set as
+        partner on the statement line nor on its journal items."""
+        self.pos_config_usd.open_ui()
+        session = self.pos_config_usd.current_session_id
+        session.set_opening_control(0, False)
+        session.try_cash_in_out('in', 10, 'Float', self.env.user.partner_id.id, {'translatedType': 'in'})
+
+        cash_move = session.statement_line_ids
+        self.assertFalse(cash_move.partner_id)
+        self.assertFalse(cash_move.move_id.line_ids.partner_id)
+        self.assertEqual(session.get_cash_in_out_list()[0]['cashier_name'], self.env.user.name)
+
+        session.delete_cash_in_out(cash_move.id, self.env.user.partner_id.id)
+        self.assertIn(f'{self.env.user.name}: 10.0', session.message_ids[0].body)
+
     def test_close_session_cash_out_without_accounting_rights(self):
         """A PoS manager without any accounting group cashes out, then closes
         the session with the counted cash matching the expected cash: the
@@ -3234,4 +3708,125 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.assertRecordValues(session.sudo().statement_line_ids.sorted('id'), [
             {'amount': -4},
             {'amount': 10},
+        ])
+
+    def test_refund_of_a_global_discount(self):
+        """ The global discount line pins in 'extra_tax_data' base and tax amounts that cannot be
+        recomputed from its price. The UI does not refund that line, it applies the discount again
+        on the refund order, where the refunded lines are negative and the discount is therefore
+        positive. Those pinned amounts have to be booked as they are on both orders, otherwise an
+        order and its refund do not cancel each other in the closing entry of the session.
+        """
+        AccountTax = self.env['account.tax']
+        company = self.env.company
+        product = self.twenty_dollars_with_10_incl.product_variant_id
+
+        def discount_line(quantity):
+            """ The values the UI stores for a 25% global discount on 'quantity' x that product. """
+            base_lines = [AccountTax._prepare_base_line_for_taxes_computation(
+                None, product_id=product, tax_ids=product.taxes_id, price_unit=product.lst_price,
+                quantity=quantity, currency_id=company.currency_id, rate=1.0,
+            )]
+            AccountTax._add_tax_details_in_base_lines(base_lines, company)
+            AccountTax._round_base_lines_tax_details(base_lines, company)
+            line = AccountTax._prepare_global_discount_lines(base_lines, company, 'percent', 25.0)[0]
+            return {
+                'product_id': product.id,
+                'qty': line['quantity'],
+                'price_unit': company.currency_id.round(line['price_unit']),
+                'extra_tax_data': AccountTax._export_base_line_extra_tax_data(line),
+            }
+
+        self.pos_config_usd.open_ui()
+        for quantity in (1, -1):
+            self.create_backend_pos_order({
+                'order_data': {'is_refund': quantity < 0},
+                'line_data': [{'product_id': product.id, 'qty': quantity}, discount_line(quantity)],
+                'payment_data': [{'payment_method_id': self.cash_payment_method.id}],
+            })
+
+        session = self.pos_config_usd.current_session_id
+        session.post_closing_cash_details(sum(session.order_ids.payment_ids.mapped('amount')))
+        session.close_session_from_ui()
+        tax_lines = session.move_id.line_ids.filtered(lambda line: line.display_type == 'tax')
+        self.assertAlmostEqual(
+            sum(tax_lines.mapped('balance')), 0.0,
+            msg="The taxes of an order and of its refund should cancel each other.",
+        )
+
+    def test_no_delivery_confirmation_for_counter_sales(self):
+        """
+        No delivery confirmation is sent for orders picked up over the counter
+        """
+        self.env.company.stock_move_email_validation = True
+        self.pos_config_usd.picking_type_id = self.pos_config_usd.picking_type_id.copy()
+        self.pos_config_usd.open_ui()
+        current_session = self.pos_config_usd.current_session_id
+
+        order = self.env['pos.order'].create({
+            'company_id': self.env.company.id,
+            'session_id': current_session.id,
+            'partner_id': self.partner.id,
+            'lines': [(0, 0, {
+                'name': "OL/0001",
+                'product_id': self.ten_dollars_no_tax.product_variant_id.id,
+                'price_unit': 450,
+                'discount': 0,
+                'qty': 1,
+                'tax_ids': [[6, False, []]],
+                'price_subtotal': 450,
+                'price_subtotal_incl': 450,
+            })],
+            'pricelist_id': self.pos_config_usd.pricelist_id.id,
+            'amount_paid': 450.0,
+            'amount_total': 450.0,
+            'amount_tax': 0.0,
+            'amount_return': 0.0,
+            'to_invoice': False,
+            'last_order_preparation_change': '{}'
+        })
+
+        payment_context = {"active_ids": order.ids, "active_id": order.id}
+        order_payment = self.env['pos.make.payment'].with_context(payment_context).create({
+            'amount': order.amount_total,
+            'payment_method_id': self.bank_payment_method.id,
+        })
+        order_payment.with_context(payment_context).check()
+
+        self.assertEqual(order.picking_ids.state, 'done')
+        self.assertFalse(order.picking_ids.message_ids.filtered(lambda m: m.subtype_id == self.env.ref('mail.mt_comment')))
+
+    def test_pos_invoice_in_multiple_active_company(self):
+        """ Invoicing with another active company uses the order company's receivable and reconciles the reversal. """
+        company_a = self.env.company
+        company_b = self.setup_other_company(name='Company B')['company']
+        partner_a = self.env['res.partner'].create({'name': 'Partner A'})
+        receivable_account = partner_a.with_company(company_a).property_account_receivable_id
+
+        self.pos_config_usd.open_ui()
+        session = self.pos_config_usd.current_session_id
+        order, _ = self.create_backend_pos_order({
+            'order_data': {
+                'partner_id': partner_a.id,
+            },
+            'line_data': [
+                {'product_id': self.twenty_dollars_with_15_incl.product_variant_id.id},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.credit_payment_method.id, 'amount': 20},
+            ],
+        })
+        self.assertEqual(order.state, 'paid')
+        session.close_session_from_ui()
+        self.assertEqual(session.state, 'closed')
+
+        order.with_context(allowed_company_ids=[company_b.id, company_a.id]).action_pos_order_invoice()
+
+        session_line = session.move_id.line_ids.filtered(lambda l: l.partner_id == partner_a)
+        reversal_line = order.reversed_move_ids.line_ids.filtered(lambda l: l.account_id == receivable_account)
+        invoice_line = order.account_move.line_ids.filtered(lambda l: l.display_type == 'payment_term')
+        self.assertRecordValues(session_line + reversal_line + invoice_line, [
+            {'account_id': receivable_account.id, 'reconciled': True, 'reconciled_lines_ids': reversal_line.ids, 'amount_residual': 0},
+            {'account_id': receivable_account.id, 'reconciled': True, 'reconciled_lines_ids': session_line.ids, 'amount_residual': 0},
+            {'account_id': receivable_account.id, 'reconciled': False, 'reconciled_lines_ids': [], 'amount_residual': 20},
         ])

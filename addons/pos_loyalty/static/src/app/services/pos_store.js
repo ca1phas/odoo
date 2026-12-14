@@ -76,7 +76,7 @@ patch(PosStore.prototype, {
         if (!order || order.finalized) {
             return;
         }
-        updateRewardsMutex.exec(() =>
+        return updateRewardsMutex.exec(() =>
             this.orderUpdateLoyaltyPrograms().then(async () => {
                 // Try auto claiming rewards
                 const claimableRewards = order.getClaimableRewards(false, false, true);
@@ -242,6 +242,11 @@ patch(PosStore.prototype, {
             })
         );
         order._code_activated_coupon_ids = [["unlink", ...toUnlink]];
+
+        if (order.relinkRewardLines) {
+            order.relinkRewardLines = false;
+            order._relinkRewardLinesWithoutCoupon();
+        }
     },
     async activateCode(code) {
         const order = this.getOrder();
@@ -338,7 +343,7 @@ patch(PosStore.prototype, {
                 !claimableRewards[0].reward.multi_product
             ) {
                 order._applyReward(claimableRewards[0].reward, claimableRewards[0].coupon_id);
-                this.updateRewards();
+                await this.updateRewards();
             }
         }
         if (!rule && order.lines.length === 0 && coupon) {
@@ -359,6 +364,9 @@ patch(PosStore.prototype, {
                     this.models["loyalty.card"].get(pe.coupon_id)
                 )
             );
+            order._restoreCodeActivatedCoupons();
+            // The point changes are only known after `updatePrograms`.
+            order.relinkRewardLines = true;
         });
     },
     async applyDiscount(percent, order = this.getOrder()) {
@@ -383,21 +391,23 @@ patch(PosStore.prototype, {
                     .filter((p) => ["gift_card", "ewallet"].includes(p.program_type))
             ),
         ];
-        let selectedProgram = null;
-        if (linkedPrograms.length > 1) {
-            selectedProgram = await makeAwaitable(this.dialog, SelectionPopup, {
-                title: _t("Select program"),
-                list: linkedPrograms.map((program) => ({
-                    id: program.id,
-                    item: program,
-                    label: program.name,
-                })),
-            });
-            if (!selectedProgram) {
-                return;
+        let selectedProgram = opt.eWalletGiftCardProgram || null;
+        if (!selectedProgram) {
+            if (linkedPrograms.length > 1) {
+                selectedProgram = await makeAwaitable(this.dialog, SelectionPopup, {
+                    title: _t("Select program"),
+                    list: linkedPrograms.map((program) => ({
+                        id: program.id,
+                        item: program,
+                        label: program.name,
+                    })),
+                });
+                if (!selectedProgram) {
+                    return;
+                }
+            } else if (linkedPrograms.length === 1) {
+                selectedProgram = linkedPrograms[0];
             }
-        } else if (linkedPrograms.length === 1) {
-            selectedProgram = linkedPrograms[0];
         }
 
         if (selectedProgram) {
@@ -446,7 +456,7 @@ patch(PosStore.prototype, {
                 product: result.product_id,
             });
         }
-        this.updateRewards();
+        await this.updateRewards();
 
         return result;
     },
@@ -636,7 +646,7 @@ patch(PosStore.prototype, {
     async initServerData() {
         await super.initServerData(...arguments);
         if (this.selectedOrderUuid) {
-            this.updateRewards();
+            await this.updateRewards();
         }
     },
     /**
@@ -778,6 +788,9 @@ patch(PosStore.prototype, {
             return agg;
         }, {});
         for (const line of rewardLines) {
+            if (!line.coupon_id) {
+                continue;
+            }
             const reward = line.reward_id;
             const couponId = line.coupon_id.id;
             if (!couponData[couponId]) {

@@ -1056,6 +1056,7 @@ class PosOrder(models.Model):
         if self.picking_ids.ids:
             stock_moves = self.env['stock.move'].sudo().search([
                 ('picking_id', 'in', self.picking_ids.ids),
+                ('product_id.is_storable', '=', True),
                 ('product_id.valuation', '=', 'real_time'),
             ])
             for stock_move in stock_moves:
@@ -1084,7 +1085,7 @@ class PosOrder(models.Model):
         for payment_id in self.payment_ids:
             is_split_transaction = payment_id.payment_method_id.split_transactions
             if is_split_transaction:
-                reversed_move_receivable_account_id = self.partner_id.property_account_receivable_id
+                reversed_move_receivable_account_id = self.partner_id.with_company(self.company_id).property_account_receivable_id
             else:
                 reversed_move_receivable_account_id = payment_id.payment_method_id.receivable_account_id or self.company_id.account_default_pos_receivable_account_id
 
@@ -1170,14 +1171,27 @@ class PosOrder(models.Model):
         for lines in lines_by_account.values():
             lines.reconcile()
 
+    def _is_sale_in_closing_entry(self):
+        """ Whether the closing entry still books this order's sale, so invoicing must reverse it. """
+        self.ensure_one()
+        return bool(
+            self.session_id.state == 'closed'
+            and self.session_move_id
+            and not self.to_invoice
+            and not self.payment_ids.account_move_id
+            and not self.reversed_move_ids.filtered(lambda m: m.state == 'posted')
+        )
+
     def action_pos_order_invoice(self):
         self.ensure_one()
         if not (move := self.account_move):
+            # Read before to_invoice is forced below
+            in_closing_entry = self._is_sale_in_closing_entry()
             is_picking_created = self._should_create_picking_real_time()
             self.write({'to_invoice': True})
             if not is_picking_created and self._should_create_picking_real_time() and self.session_id.state != 'closed':
                 self._create_order_picking()
-            move = self._generate_pos_order_invoice()
+            move = self.with_context(pos_order_ids_in_closing_entry=self.ids if in_closing_entry else [])._generate_pos_order_invoice()
         return {
             'name': _('Customer Invoice'),
             'view_mode': 'form',
@@ -1199,6 +1213,10 @@ class PosOrder(models.Model):
         if not self.env['res.company']._with_locked_records(self, allow_raising=False):
             raise UserError(_("Some orders are already being invoiced. Please try again later."))
         self.state = 'done'
+        if (order_ids := self.env.context.get('pos_order_ids_in_closing_entry')) is not None:
+            orders_in_closing_entry = self.browse(order_ids)
+        else:
+            orders_in_closing_entry = self.filtered(lambda o: o._is_sale_in_closing_entry())
 
         company = self.company_id
         invoice_vals = self._prepare_invoice_vals()
@@ -1221,7 +1239,8 @@ class PosOrder(models.Model):
 
         # reverse payment moves from closed sessions
         for order, payment_moves in payment_moves_from_closed_sessions.items():
-            order._create_misc_reversal_move(payment_moves)
+            if order in orders_in_closing_entry:
+                order.with_company(order.company_id)._create_misc_reversal_move(payment_moves)
 
         if self.env.context.get('generate_pdf', True):
             invoice.with_context(skip_invoice_sync=True)._generate_and_send()
@@ -1400,6 +1419,7 @@ class PosOrder(models.Model):
             'is_total_cost_computed': False,
             'is_refund': True,
             'tracking_number': tracking_number,
+            'to_invoice': bool(self.account_move),
         }
 
     def _prepare_mail_values(self, email, ticket, basic_ticket):
@@ -1551,9 +1571,8 @@ class PosOrder(models.Model):
             '&',
             ('state', '!=', 'draft'),
             ('is_refund', '=', True),
-            ('config_id', 'in', [config_id] + pos_config.trusted_config_ids.ids),
             ('config_id.currency_id', '=', pos_config.currency_id.id)
-        ])
+        ]) & pos_config._get_paid_orders_config_domain()
         orders = self.search(paid_order_domain, limit=limit, offset=offset, order='create_date desc')
         PosOrderLineModel = self.env['pos.order.line']
         line_queries = [
@@ -1830,10 +1849,12 @@ class PosOrderLine(models.Model):
             if abs(self.refunded_orderline_id.qty) - total_refunded_qty < 0:
                 raise ValidationError(_("You cannot refund more than the outstanding quantity for this product."))
         if self.product_id:
+            # refund lines store positive amounts, see _compute_amount_line_all
+            qty = -self.qty if self.order_id.is_refund else self.qty
             price = self.price_unit * (1 - (self.discount or 0.0) / 100.0)
-            self.price_subtotal = self.price_subtotal_incl = price * self.qty
+            self.price_subtotal = self.price_subtotal_incl = price * qty
             if (self.tax_ids):
-                taxes = self.tax_ids_after_fiscal_position.compute_all(price, self.order_id.currency_id, self.qty, product=self.product_id, partner=False)
+                taxes = self.tax_ids_after_fiscal_position.compute_all(price, self.order_id.currency_id, qty, product=self.product_id, partner=False)
                 self.price_subtotal = taxes['total_excluded']
                 self.price_subtotal_incl = taxes['total_included']
 
@@ -1937,7 +1958,7 @@ class PosOrderLine(models.Model):
             moves = line._get_stock_moves_to_consider(stock_moves, product) if stock_moves else None
             if moves and line._is_product_storable_fifo_avco():
                 product_cost = line._get_product_cost_with_moves(moves)
-                if cost_currency.is_zero(product_cost) and line.order_id.shipping_date:
+                if cost_currency.is_zero(product_cost) and not sum(m._get_valued_qty() for m in moves):
                     if line.refunded_orderline_id:
                         product_cost = line.refunded_orderline_id.total_cost / line.refunded_orderline_id.qty
                     else:
@@ -1998,6 +2019,12 @@ class PosOrderLine(models.Model):
 
         if line.product_id.description_sale:
             product_name += '\n' + line.product_id.with_context(lang=lang).description_sale
+
+        quantity = line.qty * (-1 if is_refund_order else 1)
+        extra_tax_data = line.extra_tax_data
+        if extra_tax_data and quantity * extra_tax_data.get('quantity', quantity) < 0:
+            extra_tax_data = self.env['account.tax']._reverse_quantity_base_line_extra_tax_data(extra_tax_data)
+
         return {
             **self.env['account.tax']._prepare_base_line_for_taxes_computation(
                 line,
@@ -2007,11 +2034,12 @@ class PosOrderLine(models.Model):
                 product_id=line.product_id,
                 tax_ids=line.tax_ids_after_fiscal_position,
                 price_unit=line.price_unit,
-                quantity=line.qty * (-1 if is_refund_order else 1),
+                quantity=quantity,
                 discount=line.discount,
                 account_id=account,
                 is_refund=is_refund_line,
                 sign=1 if is_refund_order else -1,
+                extra_tax_data=extra_tax_data,
             ),
             'uom_id': line.product_uom_id,
             'name': product_name,

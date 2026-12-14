@@ -14,9 +14,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-06-12 17:37+0000\n"
-"PO-Revision-Date: 2026-08-02 23:25+0000\n"
-"Last-Translator: Weblate <noreply-mt-weblate@weblate.org>\n"
+"POT-Creation-Date: 2026-10-24 17:38+0000\n"
+"PO-Revision-Date: 2026-12-04 20:34+0000\n"
+"Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-19/sms/es/>"
 "\n"
 "Language: es\n"
@@ -25,7 +25,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=3; plural=(n == 1) ? 0 : ((n != 0 && n % 1000000 == "
 "0) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.6.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_composer__recipient_invalid_count
@@ -163,8 +163,8 @@ msgstr ""
 "                                    nota interna en el historial de "
 "mensajes.\n"
 "                                </span>\n"
-"                                <span invisible=\"sms_method != 'comment'\">"
-"\n"
+"                                <span invisible=\"sms_method != "
+"'comment'\">\n"
 "                                    El mensaje se enviará como un SMS a los "
 "destinatarios de la plantilla\n"
 "                                    y también se publicará como una nota "
@@ -354,12 +354,6 @@ msgid "Country-specific Registration Required"
 msgstr "Se requiere un registro específico para el país"
 
 #. module: sms
-#. odoo-python
-#: code:addons/sms/tools/sms_api.py:0
-msgid "Country-specific registration required."
-msgstr "Se requiere un registro específico para el país."
-
-#. module: sms
 #: model:ir.model.fields,field_description:sms.field_sms_account_code__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_account_phone__create_uid
 #: model:ir.model.fields,field_description:sms.field_sms_account_sender__create_uid
@@ -435,7 +429,7 @@ msgstr "Descartar"
 #: model:ir.model.fields,field_description:sms.field_sms_template_reset__display_name
 #: model:ir.model.fields,field_description:sms.field_sms_tracker__display_name
 msgid "Display Name"
-msgstr "Nombre para mostrar"
+msgstr "Nombre a mostrar"
 
 #. module: sms
 #: model:ir.model,name:sms.model_mail_followers
@@ -633,8 +627,8 @@ msgid ""
 msgstr ""
 "El número de teléfono no es válido. Asegúrese de usar el formato "
 "internacional, es decir, un signo más (+), luego el código del país, el "
-"código de la ciudad y el número de teléfono local. Por ejemplo: +1 555-555-"
-"555"
+"código de la ciudad y el número de teléfono local. Por ejemplo: +1 "
+"555-555-555"
 
 #. module: sms
 #. odoo-python
@@ -897,12 +891,6 @@ msgstr "Registrar"
 #: code:addons/sms/wizard/sms_account_phone.py:0
 msgid "Register Account"
 msgstr "Registrar cuenta"
-
-#. module: sms
-#. odoo-python
-#: code:addons/sms/tools/sms_api.py:0
-msgid "Register now."
-msgstr "Regístrese ahora."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_account_code_view_form
@@ -1419,7 +1407,8 @@ msgstr ""
 #. odoo-python
 #: code:addons/sms/tools/sms_api.py:0
 msgid "This phone number/account has been banned from our service."
-msgstr "Este número de teléfono o cuenta tiene prohibido usar nuestro servicio."
+msgstr ""
+"Este número de teléfono o cuenta tiene prohibido usar nuestro servicio."
 
 #. module: sms
 #: model_terms:ir.ui.view,arch_db:sms.sms_composer_view_form
@@ -1698,6 +1687,12 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sms.sms_template_preview_form
 msgid "record:"
 msgstr "registro:"
+
+#~ msgid "Country-specific registration required."
+#~ msgstr "Se requiere un registro específico para el país."
+
+#~ msgid "Register now."
+#~ msgstr "Regístrese ahora."
 
 #~ msgid "+1 555-555-555"
 #~ msgstr "+1 555-555-555"

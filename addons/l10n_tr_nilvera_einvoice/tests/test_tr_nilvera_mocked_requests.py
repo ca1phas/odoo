@@ -160,6 +160,13 @@ class TestTRNilveraMockedRequests(TestUBLTRCommon):
         )
         self.assertEqual(note, 'YALNIZ : ÜÇBINDOKUZYÜZSEKSENDOKUZ TRY OTUZÜÇ KURUŞ')
 
+    def test_amount_in_words_ignores_sign(self):
+        note_model = self.env["account.edi.xml.ubl.tr"]
+        try_currency = self.env.ref("base.TRY")
+        note = note_model._l10n_tr_get_amount_integer_partn_text_note(-158.40, try_currency)
+        self.assertEqual(note, note_model._l10n_tr_get_amount_integer_partn_text_note(158.40, try_currency))
+        self.assertNotIn("EKSI", note)
+
     @patch_nilvera_request
     def test_which_service_to_call(self):
         _, invoice = self._generate_invoice_xml(self.einvoice_partner, include_invoice=True)
@@ -268,6 +275,21 @@ class TestTRNilveraMockedRequests(TestUBLTRCommon):
             "The invoice status couldn't be retrieved from Nilvera.",
         )
 
+    def test_cancel_succeeded_invoice(self):
+        _, invoice = self._generate_invoice_xml(self.einvoice_partner, include_invoice=True)
+        invoice.l10n_tr_nilvera_send_status = "succeed"
+
+        self.assertFalse(invoice.show_reset_to_draft_button)
+        invoice.with_context(l10n_tr_nilvera_force_cancel=True).button_cancel()
+        self.assertEqual(invoice.state, "cancel")
+        self.assertFalse(invoice.show_reset_to_draft_button)
+
+    def test_sent_invoice_cannot_be_reset_to_draft(self):
+        _, invoice = self._generate_invoice_xml(self.einvoice_partner, include_invoice=True)
+        invoice.l10n_tr_nilvera_send_status = "succeed"
+        with self.assertRaisesRegex(UserError, "reset to draft an entry that has been sent"):
+            invoice.button_draft()
+
     @freeze_time('2026-02-02T12:00:00')
     @patch_nilvera_request
     def test_fetching_einvoices(self, mocked_request):
@@ -317,3 +339,26 @@ class TestTRNilveraMockedRequests(TestUBLTRCommon):
                 invoice.attachment_ids.raw.startswith(b'%PDF-'),
                 "PDF attachment must contain decoded PDF bytes, not base64 text",
             )
+
+    def test_missing_mersis_and_trade_registry_blocks_send(self):
+        Category = self.env['res.partner.category']
+        mersis_code = Category.create({'name': '0-123456780100019', 'parent_id': self.env.ref('l10n_tr_nilvera_einvoice.res_partner_category_mersisno').id})
+        trade_registry_code = Category.create({'name': '12345', 'parent_id': self.env.ref('l10n_tr_nilvera_einvoice.res_partner_category_ticaretsicilno').id})
+        other_code = Category.create({'name': '123', 'parent_id': Category.create({'name': 'Other'}).id})
+        invoice = self.init_invoice('out_invoice', partner=self.einvoice_partner, amounts=[100], post=True)
+
+        for status, tags, expected_codes_level, expected_verify_level in [
+            ('einvoice', Category, 'danger', None),
+            ('einvoice', other_code, 'danger', None),
+            ('einvoice', mersis_code, None, None),
+            ('einvoice', trade_registry_code, None, None),
+            ('earchive', Category, None, None),
+            ('earchive', other_code, None, None),
+            ('not_checked', Category, None, 'danger'),
+        ]:
+            with self.subTest(status=status, tags=tags.mapped('display_name')):
+                self.company_data['company'].partner_id.l10n_tr_nilvera_customer_status = status
+                self.company_data['company'].partner_id.category_id = tags
+                alerts = self.env['account.move.send.wizard'].with_context(active_model='account.move', active_ids=invoice.ids).create({}).alerts
+                self.assertEqual((alerts.get('tr_companies_missing_required_codes') or {}).get('level'), expected_codes_level)
+                self.assertEqual((alerts.get('tr_companies_not_verified') or {}).get('level'), expected_verify_level)

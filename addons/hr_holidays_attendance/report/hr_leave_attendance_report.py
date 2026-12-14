@@ -80,13 +80,40 @@ class HrLeaveAttendanceReport(models.Model):
         """)
 
     def _cte_cal_workday(self):
-        """Reduce split shifts to the only property the report needs: a working weekday."""
+        """Aggregate scheduled hours per calendar/day key, summing split shifts on the same day.
+        The day key (see `_sql_day_key`) gives each day of a two-weeks cycle its own number,
+        so two-weeks calendars keep both weeks apart. Attendances that apply every week
+        (`week_type` NULL) are listed under the keys of both weeks. The joins in `_from`/
+        `_cte_leave_day` can then match on the day key alone, instead of an `OR` on
+        `week_type` whose row count PostgreSQL cannot estimate.
+        """
         return SQL("""
-            SELECT DISTINCT
-                   calendar_id,
-                   dayofweek::integer AS dayofweek
-              FROM resource_calendar_attendance
+            SELECT rca.calendar_id,
+                   rca.dayofweek::integer + 7 * p.parity AS day_key,
+                   SUM(rca.duration_hours) AS hours_per_day
+              FROM resource_calendar_attendance AS rca
+              JOIN (VALUES (0), (1)) AS p(parity)
+                ON rca.week_type IS NULL
+                OR rca.week_type::integer = p.parity
+             WHERE rca.display_type IS NULL
+          GROUP BY rca.calendar_id, day_key
         """)
+
+    def _sql_day_key(self, day_column):
+        """Day key of `day_column` (an SQL expression for a date column) matching
+        `cal_workday.day_key`:
+
+            First week:  Monday 0, Tuesday 1, ..., Sunday 6
+            Second week: Monday 7, Tuesday 8, ..., Sunday 13
+
+        The week is computed like resource.calendar.attendance.get_week_type(): the
+        parity of the number of weeks since 0001-01-01, the same for every two-weeks
+        calendar, with no per-calendar reference date needed.
+        """
+        return SQL(
+            "EXTRACT(ISODOW FROM %s)::integer - 1 + 7 * MOD((%s::date - DATE '0001-01-01') / 7, 2)",
+            day_column, day_column,
+        )
 
     def _cte_emp_day(self):
         """Resolve the effective version once for every employee/day."""
@@ -204,7 +231,9 @@ class HrLeaveAttendanceReport(models.Model):
         """)
 
     def _cte_leave_day(self):
-        """Compute leave pro-ration once per leave/calendar/timezone."""
+        """Compute leave pro-ration once per leave/calendar/timezone, weighted
+        by the hours scheduled on each day so uneven schedules are respected.
+        """
         return SQL("""
             SELECT charge.employee_id,
                    charge.calendar_id,
@@ -216,10 +245,10 @@ class HrLeaveAttendanceReport(models.Model):
                            ec.calendar_id,
                            ec.tz,
                            d.day::date AS day,
-                           lv.number_of_hours
-                               / COUNT(*) OVER (
+                           lv.number_of_hours * cw.hours_per_day
+                               / NULLIF(SUM(cw.hours_per_day) OVER (
                                      PARTITION BY lv.id, ec.calendar_id, ec.tz
-                                 ) AS leave_hours
+                                 ), 0) AS leave_hours
                       FROM leave AS lv
                       JOIN emp_cal AS ec
                         ON ec.employee_id = lv.employee_id
@@ -230,9 +259,9 @@ class HrLeaveAttendanceReport(models.Model):
                            ) AS d(day)
                       JOIN cal_workday AS cw
                         ON cw.calendar_id = ec.calendar_id
-                       AND cw.dayofweek = EXTRACT(ISODOW FROM d.day)::integer - 1
+                       AND cw.day_key = %s
                  LEFT JOIN holiday AS h
-                        ON NOT lv.include_public_holidays_in_duration
+                        ON NOT COALESCE(lv.include_public_holidays_in_duration, FALSE)
                        AND h.company_id = ec.company_id
                        AND h.calendar_id = ec.calendar_id
                        AND h.tz = ec.tz
@@ -240,20 +269,20 @@ class HrLeaveAttendanceReport(models.Model):
                      WHERE h.day IS NULL
                    ) AS charge
           GROUP BY charge.employee_id, charge.calendar_id, charge.tz, charge.day
-        """)
+        """, self._sql_day_key(SQL("d.day")))
 
     def _select(self):
         return SQL("""
             SELECT row_number() OVER (ORDER BY ed.day DESC, ed.employee_id) AS id,
                    ed.day AS date,
                    ed.employee_id,
-                   rc.id AS schedule_id,
+                   ed.resource_calendar_id AS schedule_id,
                    ROUND(COALESCE(att.worked_hours, 0.0)::numeric, 2) AS worked_hours,
-                   ROUND(COALESCE(rc.hours_per_day, 0.0)::numeric, 2) AS expected_hours,
+                   ROUND(COALESCE(cw.hours_per_day, 0.0)::numeric, 2) AS expected_hours,
                    ROUND(COALESCE(ld.leave_hours, 0.0)::numeric, 2) AS leave_hours,
                    (
                        ROUND(COALESCE(att.worked_hours, 0.0)::numeric, 2)
-                       - ROUND(COALESCE(rc.hours_per_day, 0.0)::numeric, 2)
+                       - ROUND(COALESCE(cw.hours_per_day, 0.0)::numeric, 2)
                        + ROUND(COALESCE(ld.leave_hours, 0.0)::numeric, 2)
                    ) AS difference_hours
         """)
@@ -261,11 +290,9 @@ class HrLeaveAttendanceReport(models.Model):
     def _from(self):
         return SQL("""
               FROM emp_day AS ed
-              JOIN resource_calendar AS rc
-                ON rc.id = ed.resource_calendar_id
               JOIN cal_workday AS cw
                 ON cw.calendar_id = ed.resource_calendar_id
-               AND cw.dayofweek = EXTRACT(ISODOW FROM ed.day)::integer - 1
+               AND cw.day_key = %s
          LEFT JOIN attendance AS att
                 ON att.employee_id = ed.employee_id
                AND att.check_date = ed.day
@@ -274,7 +301,7 @@ class HrLeaveAttendanceReport(models.Model):
                AND ld.calendar_id = ed.resource_calendar_id
                AND ld.tz = ed.tz
                AND ld.day = ed.day
-        """)
+        """, self._sql_day_key(SQL("ed.day")))
 
     def _where(self):
         return SQL("""

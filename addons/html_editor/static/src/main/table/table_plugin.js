@@ -33,7 +33,6 @@ import { getColumnIndex, getRowIndex, getTableCells } from "@html_editor/utils/t
 import { isBrowserFirefox } from "@web/core/browser/feature_detection";
 import { getActiveHotkey } from "@web/core/hotkeys/hotkey_service";
 import { isHtmlContentSupported } from "@html_editor/core/selection_plugin";
-import { rgbaToHex } from "@web/core/utils/colors";
 
 export const BORDER_SENSITIVITY = 5;
 
@@ -190,15 +189,20 @@ export class TablePlugin extends Plugin {
         this.onMousemove = this.onMousemove.bind(this);
 
         this.normalizeTableStructure(this.editable);
-        // Move table width and margin to tbody to prevent scrollbars on the editable.
+        // A previous version set the width and margin on tbody, move them back.
         this.editable.querySelectorAll("table").forEach((table) => {
+            // A previous version removed both properties from the table when it moved
+            // them, so a table that still has one of them was never migrated.
+            if (table.style.width || table.style.marginLeft) {
+                return;
+            }
             const tBody = table.tBodies[0];
-            for (const property of ["width", "marginLeft"]) {
-                if (table.style[property]) {
-                    tBody.style[property] = table.style[property];
+            for (const property of ["width", "margin-left"]) {
+                if (tBody.style[property]) {
+                    table.style[property] = tBody.style[property];
+                    removeStyle(tBody, property);
                 }
             }
-            removeStyle(table, "width", "margin-left");
         });
     }
 
@@ -278,28 +282,28 @@ export class TablePlugin extends Plugin {
      */
     addColumn(position, reference) {
         const columnIndex = getColumnIndex(reference);
-        const tBody = closestElement(reference, "tbody");
-        const tBodyWidth = tBody.style.width && parseFloat(tBody.style.width);
-        const referenceColumn = tBody.querySelectorAll(
+        const table = closestElement(reference, "table");
+        const tableWidth = table.style.width && parseFloat(table.style.width);
+        const referenceColumn = table.querySelectorAll(
             `tr :is(td, th):nth-of-type(${columnIndex + 1})`
         );
         const referenceCellWidth = reference.style.width
             ? parseFloat(reference.style.width)
             : reference.clientWidth;
         // Temporarily set widths so proportions are respected.
-        const firstRow = tBody.querySelector("tr");
+        const firstRow = table.querySelector("tr");
         const firstRowCells = [...firstRow.children].filter(
             (child) => child.nodeName === "TD" || child.nodeName === "TH"
         );
         let totalWidth = 0;
-        if (tBodyWidth) {
+        if (tableWidth) {
             for (const cell of firstRowCells) {
                 const width = parseFloat(cell.style.width);
                 cell.style.width = width + "px";
                 // Spread the widths to preserve proportions.
                 // -1 for the width of the border of the new column.
                 const newWidth = Math.max(
-                    Math.round((width * tBodyWidth) / (tBodyWidth + referenceCellWidth - 1)),
+                    Math.round((width * tableWidth) / (tableWidth + referenceCellWidth - 1)),
                     13
                 );
                 cell.style.width = newWidth + "px";
@@ -317,21 +321,21 @@ export class TablePlugin extends Plugin {
             if (rowIndex === 0 && cell.classList.contains("o_table_header")) {
                 newCell.classList.add("o_table_header");
             }
-            if (rowIndex === 0 && tBodyWidth) {
+            if (rowIndex === 0 && tableWidth) {
                 newCell.style.width = cell.style.width;
                 totalWidth += parseFloat(cell.style.width);
             }
         });
-        if (tBodyWidth) {
-            if (totalWidth !== tBodyWidth - 1) {
+        if (tableWidth) {
+            if (totalWidth !== tableWidth - 1) {
                 // -1 for the width of the border of the new column.
                 firstRowCells[firstRowCells.length - 1].style.width =
                     parseFloat(firstRowCells[firstRowCells.length - 1].style.width) +
-                    (tBodyWidth - totalWidth - 1) +
+                    (tableWidth - totalWidth - 1) +
                     "px";
             }
             // Fix the table and row's width so it doesn't change.
-            tBody.style.width = tBodyWidth + "px";
+            table.style.width = tableWidth + "px";
         }
     }
     /**
@@ -522,12 +526,12 @@ export class TablePlugin extends Plugin {
     /**
      * @param {HTMLTableElement} table
      */
-    normalizeColumnWidth(tBody) {
-        const rows = [...tBody.rows];
+    normalizeColumnWidth(table) {
+        const rows = [...table.rows];
         const firstRowCells = [...rows[0].cells];
-        const tBodyWidth = parseFloat(tBody.style.width);
-        if (tBodyWidth) {
-            const expectedCellWidth = tBodyWidth / firstRowCells.length;
+        const tableWidth = parseFloat(table.style.width);
+        if (tableWidth) {
+            const expectedCellWidth = tableWidth / firstRowCells.length;
             firstRowCells.forEach((cell, i) => {
                 const cellWidth = parseFloat(cell.style.width);
                 if (cellWidth && Math.abs(cellWidth - expectedCellWidth) <= 1) {
@@ -546,12 +550,12 @@ export class TablePlugin extends Plugin {
             return;
         }
 
-        const tBody = closestElement(cell, "tbody");
-        const tBodyWidth = parseFloat(tBody.style.width);
+        const table = closestElement(cell, "table");
+        const tableWidth = parseFloat(table.style.width);
         const currentRow = cell.parentElement;
         const currentRowCells = [...currentRow.cells];
         const rowCellCount = currentRowCells.length;
-        const expectedCellWidth = tBodyWidth / rowCellCount;
+        const expectedCellWidth = tableWidth / rowCellCount;
         const widthDifference = currentCellWidth - expectedCellWidth;
         const currentColumnIndex = getColumnIndex(cell);
 
@@ -612,15 +616,15 @@ export class TablePlugin extends Plugin {
                 adjCellWidth + (widthDifference > 0 ? adjustmentWidth : -adjustmentWidth)
             }px`;
         });
-        this.normalizeColumnWidth(tBody);
+        this.normalizeColumnWidth(table);
     }
 
     /**
      * @param {HTMLTableElement} table
      */
-    resetTableSize(tBody) {
-        tBody.removeAttribute("style");
-        const cells = [...tBody.querySelectorAll("tr, td, th")];
+    resetTableSize(table) {
+        table.removeAttribute("style");
+        const cells = [...table.querySelectorAll("tr, td, th")];
         cells.forEach((cell) => {
             const cStyle = cell.style;
             if (cell.tagName === "TR") {
@@ -1362,25 +1366,21 @@ export class TablePlugin extends Plugin {
             return null;
         }
 
-        const firstStyle = getComputedStyle(selectedTds[0]);
-        const backgroundColor = firstStyle.backgroundColor;
-        const backgroundImage = firstStyle.backgroundImage;
-        // If the first selected cell doesn't have any background style, we
-        // consider that there's no common background style.
-        if (backgroundImage === "none" && backgroundColor === "rgba(0, 0, 0, 0)") {
-            return null;
-        }
-
-        const allSameStyle = selectedTds.slice(1).every((td) => {
-            const s = getComputedStyle(td);
-            return s.backgroundColor === backgroundColor && s.backgroundImage === backgroundImage;
-        });
+        const backgroundColor = this.dependencies.color.getElementColors(
+            selectedTds[0]
+        ).backgroundColor;
+        const allSameStyle = selectedTds
+            .slice(1)
+            .every(
+                (td) =>
+                    this.dependencies.color.getElementColors(td).backgroundColor === backgroundColor
+            );
 
         if (!allSameStyle) {
             return "#00000000";
         }
 
-        return backgroundImage !== "none" ? backgroundImage : rgbaToHex(backgroundColor);
+        return backgroundColor;
     }
 
     adjustTargetedNodes(targetedNodes) {
@@ -1421,7 +1421,8 @@ export class TablePlugin extends Plugin {
     /**
      * Normalize the structure of all tables contained in `container`.
      *
-     * Ensures every table has a `<tbody>` and merges or converts `<thead>`
+     * Ensures every table has a `<tbody>`, wraps the rows that are direct
+     * children of the table in one, and merges or converts `<thead>`
      * elements when necessary. Table operations rely on the presence of a
      * `<tbody>`, so every table must contain one.
      *
@@ -1430,6 +1431,12 @@ export class TablePlugin extends Plugin {
      */
     normalizeTableStructure(container) {
         container.querySelectorAll("table").forEach((table) => {
+            const looseRows = table.querySelectorAll(":scope > tr");
+            if (looseRows.length) {
+                const looseRowsTbody = table.ownerDocument.createElement("tbody");
+                looseRows[0].before(looseRowsTbody);
+                looseRowsTbody.append(...looseRows);
+            }
             let tbody = table.tBodies[0];
             const thead = table.tHead;
 

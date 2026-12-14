@@ -1,7 +1,10 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 import ast
+import json
 
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
+from odoo.tools.misc import clean_context
 
 
 class IrFilters(models.Model):
@@ -39,6 +42,33 @@ class IrFilters(models.Model):
         "Invalid sort definition",
     )
 
+    @api.constrains('sort', 'model_id')
+    def _check_sort(self):
+        for ir_filter in self:
+            if ir_filter.model_id not in self.env:
+                continue
+            try:
+                sort = json.loads(ir_filter.sort)
+            except (TypeError, ValueError):
+                continue  # invalid JSON is rejected by _check_sort_json
+            Model = self.env[ir_filter.model_id].sudo()
+            for term in sort:
+                try:
+                    Model._order_to_sql(term, Model._as_query(ordered=False))
+                except ValueError:
+                    raise ValidationError(self.env._(
+                        "The filter %(filter_name)s cannot be sorted by \"%(sort_term)s\": this field does not exist or cannot be used for sorting (e.g. One2many and Many2many fields).",
+                        filter_name=ir_filter.name, sort_term=term,
+                    )) from None
+
+    def _sanitize_shared_context(self):
+        for shared_filter in self.filtered(lambda f: f.user_ids != self.env.user and f.context.strip()):
+            context = ast.literal_eval(shared_filter.context.strip())
+            cleaned = clean_context(context)
+            defaults = context.keys() - cleaned.keys()
+            if defaults:
+                shared_filter.context = repr(cleaned)
+
     @api.model
     def _list_all_models(self):
         lang = self.env.lang or 'en_US'
@@ -57,9 +87,17 @@ class IrFilters(models.Model):
                 del vals['embedded_parent_res_id']
         return [dict(vals, name=self.env._("%s (copy)", ir_filter.name)) for ir_filter, vals in zip(self, vals_list)]
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        filters = super().create(vals_list)
+        filters._sanitize_shared_context()
+        return filters
+
     def write(self, vals):
         new_filter = super().write(vals)
         self.check_access('write')
+        if 'context' in vals or 'user_ids' in vals:
+            self._sanitize_shared_context()
         return new_filter
 
     def _get_eval_domain(self):

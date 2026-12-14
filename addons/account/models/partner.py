@@ -7,7 +7,7 @@ from collections import defaultdict
 from psycopg2 import errors as pgerrors
 
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.fields import Domain
 from odoo.tools import SQL, unique
 from odoo.addons.account.models.account_move import BYPASS_LOCK_CHECK
@@ -26,7 +26,7 @@ _ref_company_registry = {
 class AccountFiscalPosition(models.Model):
     _name = 'account.fiscal.position'
     _description = 'Fiscal Position'
-    _order = 'sequence'
+    _order = 'sequence, id'
     _check_company_auto = True
     _check_company_domain = models.check_company_domain_parent_of
 
@@ -296,6 +296,8 @@ class AccountFiscalPosition(models.Model):
         }
 
     def action_create_foreign_taxes(self):
+        if not (self.env.is_admin() or self.env.user.has_group('account.group_account_manager')):
+            raise AccessError(_("Only Accounting managers can create foreign taxes."))
         self.ensure_one()
         template_code = self.env['account.chart.template']._guess_chart_template(self.country_id)
         template = self.env['account.chart.template']._get_chart_template_mapping()[template_code]
@@ -633,6 +635,7 @@ class ResPartner(models.Model):
         for partner in self:
             partner.bank_account_count = mapped_data.get(partner.id, 0)
 
+    @api.depends_context('allowed_company_ids')
     def _compute_supplier_invoice_count(self):
         # retrieve all children partners and prefetch 'parent_id' on them
         all_partners = self.with_context(active_test=False).search_fetch(
@@ -641,7 +644,7 @@ class ResPartner(models.Model):
         )
         supplier_invoice_groups = self.env['account.move']._read_group(
             domain=[('partner_id', 'in', all_partners.ids),
-                    *self.env['account.move']._check_company_domain(self.env.company),
+                    *self.env['account.move']._check_company_domain(self.env.companies),
                     ('move_type', 'in', ('in_invoice', 'in_refund'))],
             groupby=['partner_id'], aggregates=['__count']
         )
@@ -774,6 +777,15 @@ class ResPartner(models.Model):
                 # Update the commercial partner on account.move that were *entirely* dedicated to that partner (exclude moves shared between partners, e.g misc entries or batch bank payments)
                 move_lines.move_id.filtered(lambda m: m.partner_id == partner).with_context(bypass_lock_check=BYPASS_LOCK_CHECK).commercial_partner_id = partner.commercial_partner_id
                 partner._message_log(body=_("The commercial partner has been updated for all related accounting entries."))
+
+        if 'lang' in vals:
+            Move = self.env['account.move']
+            draft_invoices = Move.sudo().search([
+                ('partner_id', 'in', self.ids),
+                ('state', '=', 'draft'),
+                ('move_type', 'in', Move.get_sale_types(include_receipts=True)),
+            ])
+            self.env.add_to_compute(Move._fields['narration'], draft_invoices)
         return res
 
     @api.model_create_multi
@@ -787,6 +799,10 @@ class ResPartner(models.Model):
                     vals['customer_rank'] = 1
                 elif is_supplier and 'supplier_rank' not in vals:
                     vals['supplier_rank'] = 1
+        for vals in vals_list:
+            if 'invoice_edi_format' in vals:
+                # The constraints on stored fields run before the inverse, so store the format they must see
+                vals['invoice_edi_format_store'] = vals['invoice_edi_format'] or 'none'
         return super().create(vals_list)
 
     @api.ondelete(at_uninstall=False)
@@ -829,7 +845,7 @@ class ResPartner(models.Model):
                 with self.env.registry.cursor() as cr:
                     partners = (
                         self.env(cr=cr)[self._name]
-                        .sudo().browse(data)
+                        .sudo().browse(data).exists()
                         .with_context(prefetch_fields=False)
                     )
                     for partner in partners:
@@ -896,30 +912,36 @@ class ResPartner(models.Model):
     @api.model
     def _import_retrieve_customer_from_vat(self, customer_values):
         vat = customer_values.get('vat')
-        if not vat:
+        if not vat or vat in ('/', 'na', 'NA'):
             return
+
+        criteria = []
+        name = (customer_values.get('name') or '').strip()
+
+        def add_vat_criteria(vat_domain):
+            if name:
+                criteria.append({'domain': [*vat_domain, ('name', '=ilike', name)]})
+            criteria.append({'domain': vat_domain})
 
         # Sometimes, the vat is specified with some whitespaces or dots.
         normalized_vat = vat.replace(' ', '').replace('.', '')
         country_prefix = re.match('^[a-zA-Z]{2}|^', vat).group()
 
-        criteria = [{'domain': [('vat', 'in', (normalized_vat, vat))]}]
+        if country_code := customer_values.get('country_code'):
+            add_vat_criteria([('vat', 'in', (normalized_vat, vat)), ('country_id.code', '=', country_code.upper())])
+        add_vat_criteria([('vat', 'in', (normalized_vat, vat))])
         extra_vat_values = self._get_country_specific_vat_variants(normalized_vat, country_prefix)
         if extra_vat_values:
-            criteria.append({'domain': [('vat', 'in', extra_vat_values)]})
+            add_vat_criteria([('vat', 'in', extra_vat_values)])
         if country_prefix:
-            criteria.append({
-                'domain': [
-                    ('vat', 'in', (normalized_vat[2:], vat[2:])),
-                    ('country_id.code', '=', country_prefix.upper()),
-                ],
-            })
-            criteria.append({
-                'domain': [
-                    ('vat', 'in', (normalized_vat[2:], vat[2:])),
-                    ('country_id.code', '=', False),
-                ],
-            })
+            add_vat_criteria([
+                ('vat', 'in', (normalized_vat[2:], vat[2:])),
+                ('country_id.code', '=', country_prefix.upper()),
+            ])
+            add_vat_criteria([
+                ('vat', 'in', (normalized_vat[2:], vat[2:])),
+                ('country_id.code', '=', False),
+            ])
 
         try:
             vat_only_numeric = str(int(re.sub(r'^\D{2}', '', normalized_vat) or 0))
@@ -931,7 +953,10 @@ class ResPartner(models.Model):
                 static_domain = values['static_domain']
                 vat_prefix_regex = values['vat_prefix_regex']
 
-                query = self._search(static_domain + [('active', '=', True)], limit=2)
+                domain = static_domain + [('active', '=', True)]
+                if values.get('name'):
+                    domain += [('name', '=ilike', values['name'])]
+                query = self._search(domain, limit=2)
                 query.add_where(SQL(
                     "%s ~ %s",
                     self._field_to_sql(self._table, 'vat'),
@@ -946,10 +971,13 @@ class ResPartner(models.Model):
             else:
                 vat_prefix_regex = '([A-z]{2})?'
 
-            criteria.append({
+            regex_criterion = {
                 'vat_prefix_regex': vat_prefix_regex,
                 'search_method': search_vat_regex,
-            })
+            }
+            if name:
+                criteria.append({**regex_criterion, 'name': name})
+            criteria.append(regex_criterion)
 
         return {
             'criteria': criteria,

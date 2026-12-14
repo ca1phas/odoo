@@ -18,6 +18,7 @@ export class AttachmentUploadService {
         this.nextId = -1;
         this.abortByAttachmentId = new Map();
         this.deferredByAttachmentId = new Map();
+        this.deletingAttachmentIds = new Set();
         this.uploadingAttachmentIds = new Set();
         this._fileUploadBus = new EventBus();
         /** @type {Map<number, {composer: import("models").Composer, thread: import("models").Thread}>} */
@@ -121,7 +122,16 @@ export class AttachmentUploadService {
             abort();
             return;
         }
-        await attachment.remove();
+        if (this.deletingAttachmentIds.has(attachment.id)) {
+            return;
+        }
+        this.deletingAttachmentIds.add(attachment.id);
+
+        try {
+            await attachment.remove();
+        } finally {
+            this.deletingAttachmentIds.delete(attachment.id);
+        }
     }
 
     async upload(thread, composer, file, options) {
@@ -152,13 +162,16 @@ export class AttachmentUploadService {
     /**
      * @param {import("models").Thread} thread
      * @param {() => void} onFileUploaded
+     * @returns {() => void} function to remove the listener
      */
     onFileUploaded(thread, onFileUploaded) {
-        this._fileUploadBus.addEventListener("UPLOAD", ({ detail }) => {
+        const listener = ({ detail }) => {
             if (thread.eq(detail)) {
                 onFileUploaded();
             }
-        });
+        };
+        this._fileUploadBus.addEventListener("UPLOAD", listener);
+        return () => this._fileUploadBus.removeEventListener("UPLOAD", listener);
     }
 
     _buildFormData(formData, tmpURL, thread, composer, tmpId, options) {
