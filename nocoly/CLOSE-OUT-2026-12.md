@@ -38,6 +38,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 26 | To Bill only on a Purchase Order | **Done** — A checks the order's Status; new workflow J works the lines out again when the Status changes (24 tests 49–50) |
 | 27 | Unit and Taxes from the product | **Done** — a hidden Product Template link and two form defaults, as Sales' lines do; new workflow K fills them for lines made through the API (24 tests 51–52). The browser look is test 53 |
 | 28 | The tax picker | **Done** — seen in the browser (24 test 48) |
+| 29 | Delete the empty leftover workflow | **Done** — `6b1ff9c9a7d279fdd1bd054a` deleted after a re-read (no steps, disabled, nothing refers to it); J and its per-line flow intact, test 49 re-run and passing |
 
 ## Done
 
@@ -187,7 +188,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
     browser showed two *10% G* — one Sales, one Purchases. **Seen in the browser:** the picker offers exactly the four
     active purchase taxes (24 test 48, pass).
 
-### Found while fixing 26–27 (14 Dec 2026, late)
+### Found while fixing 26–27 (14 Dec 2026, late) — 29 answered: deleted
 
 29. **An empty leftover workflow**: *ZZ obsolete – Purchase Order Lines: To Bill (one line), empty leftover of a
     rolled-back build* `6b1ff9c9a7d279fdd1bd054a` — disabled, no steps, left by a refused hap-cli build. Options: (a) delete it; (b) keep it

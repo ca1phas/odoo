@@ -25,8 +25,8 @@ TEST order, P00005 (services only, Cancelled, one line), proved them — so Purc
 tested the fiscal-position default, two TEST lines were deleted to test the delete paths, descriptions went onto the
 four appended controls, and the six older lines got their Order Status: 6 orders, 7 lines. **Last, decisions 26–27**:
 To Bill now follows the order's Status (A changed, new workflow J with a sub-process), and a line takes its Unit and
-Taxes from the product (a hidden Product Template link, two defaults, new workflow K); one empty leftover workflow is
-kept disabled. Purchase holds 6 orders and 10 lines.
+Taxes from the product (a hidden Product Template link, two defaults, new workflow K); one empty leftover workflow was
+deleted on the owner's word. Purchase holds 6 orders and 10 lines.
 
 **At 22:00–22:18 app time, CRM (Phase 2)** was re-read and finished through the API (`worksheets/25-crm.md`, *CRM in
 detail* below): Orders gained **Opportunity** and Leads its reverse **Orders**, Leads gained a **New Quotation**
@@ -342,7 +342,7 @@ ever had Purchase). Full requirements, ids and the 45 tests: `worksheets/24-purc
 | Rules | 4 — a cancelled order's lines closed; Received and Billed shown only on a Purchase Order; Product, then Unit, fixed once confirmed | 6 — the same four on the order's status (through the hidden Order Status lookup), so they hold on a line opened on its own; Unit Price and Discount fixed once billed; Received Qty read-only for goods |
 | Views | All · **Requests for Quotation** (every order) · **Purchase Orders** (Status Purchase Order) | All |
 
-### Automations — 23 workflows (and one disabled leftover)
+### Automations — 23 workflows
 
 | What they do | Workflows |
 |---|---|

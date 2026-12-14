@@ -178,8 +178,10 @@ lookup — as Odoo's line carries its order's `state`. The six line rules pass h
 | **H** · Inventory - Received quantity to Purchase | `6b1fcb477550ca82e61c367e` | a move with a Purchase Order Line becomes Done | the line's Received Qty = the Quantity of its done moves; A then moves To Bill |
 | **I** · Inventory - A cancelled purchase order cancels its open receipts, with *Inventory Sub - Cancel one purchase receipt* | `6b1fcb4a7550ca82e61c36a6` + `6b1fcb5e7550ca82e61c3789` | Status becomes Cancelled | its receipts not done or cancelled, and their moves not done, become Cancelled |
 
-**One more leftover, kept disabled:** *ZZ obsolete – Purchase Order Lines: To Bill (one line), empty leftover of a
-rolled-back build* `6b1ff9c9a7d279fdd1bd054a` — an empty, unpublished inner flow a refused hap-cli batch left behind; not deleted (decision 29).
+**One more leftover, deleted 14 Dec, late** (owner's decision 29): *ZZ obsolete – Purchase Order Lines: To Bill (one
+line), empty leftover of a rolled-back build* `6b1ff9c9a7d279fdd1bd054a` — an empty, unpublished inner flow a refused hap-cli batch left
+behind. Re-read empty and unreferenced first; J and its own per-line flow read back intact after, and the P00005
+Status cycle (test 49) passed again once J's per-line paths were named and J republished.
 
 **The two leftovers were deleted on 14 Dec 2026** (owner's decision 7): *Purchase Order Lines: what is left to bill*
 `6b1fa9ce7550ca82e614beee` (never published — the first batch put the goods and heading nodes inside the service
