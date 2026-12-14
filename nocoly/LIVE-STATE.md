@@ -25,8 +25,8 @@ TEST order, P00005 (services only, Cancelled, one line), proved them — so Purc
 tested the fiscal-position default, two TEST lines were deleted to test the delete paths, descriptions went onto the
 four appended controls, and the six older lines got their Order Status: 6 orders, 7 lines. **Last, decisions 26–27**:
 To Bill now follows the order's Status (A changed, new workflow J with a sub-process), and a line takes its Unit and
-Taxes from the product (a hidden Product Template link, two defaults, new workflow K); one empty leftover workflow is
-kept disabled. Purchase holds 6 orders and 10 lines.
+Taxes from the product (a hidden Product Template link, two defaults, new workflow K); one empty leftover workflow was
+deleted on the owner's word. Purchase holds 6 orders and 10 lines.
 
 **At 22:00–22:18 app time, CRM (Phase 2)** was re-read and finished through the API (`worksheets/25-crm.md`, *CRM in
 detail* below): Orders gained **Opportunity** and Leads its reverse **Orders**, Leads gained a **New Quotation**
@@ -342,12 +342,12 @@ ever had Purchase). Full requirements, ids and the 45 tests: `worksheets/24-purc
 | | Purchase Orders `6b1fa8816833155b66a6260a` | Purchase Order Lines `6b1fa8ada62994a5e39a2c66` (hidden from the menu) |
 |---|---|---|
 | Records | 6, all TEST (P00001 Purchase Order, Fully Billed, 2 bills; P00002 Cancelled, 1 bill; P00003 Purchase Order with receipt WH/IN/00386 Ready; P00004 Cancelled, receipts WH/IN/00387 and WH/IN/00388 both Cancelled; P00005 services only, Cancelled, no receipt; P00006 RFQ, from a TEST vendor with a fiscal position) | 10, all TEST |
-| Fields | Order Reference (P + 5 digits, title) · Status (read-only) — RFQ, RFQ Sent, To Approve, Purchase Order, Cancelled · *Vendor · Vendor Reference · *Order Deadline · Expected Arrival · Confirmation Date · Buyer · Payment Terms · Fiscal Position · Incoterm · Source · Billing Status (read-only) — Nothing to Bill, Waiting Bills, Fully Billed · Order Lines (inline table) · Untaxed Amount · Taxes · Total · Terms and Conditions · Bills (→ Invoices) · Bill Count · Requested action (hidden) · Receipts (→ Transfer) | Description (title) · Sequence · *Display Type — Product, Section, Subsection, Note · Product (→ Variants) · Quantity · Unit · Unit Price · Discount (%) · Taxes · Received Qty · Billed Qty (read-only) · To Bill (read-only) · Subtotal · Total · Tax · *Order Reference · Stock Moves (→ Stock Moves) · hidden: Tax rate (Percentage taxes only), Tax rate (all taxes), Non-percentage taxes, Product Type, Order Status |
+| Fields | Order Reference (P + 5 digits, title) · Status (read-only) — RFQ, RFQ Sent, To Approve, Purchase Order, Cancelled · *Vendor · Vendor Reference · *Order Deadline · Expected Arrival · Confirmation Date · Buyer · Payment Terms · Fiscal Position · Incoterm · Source · Billing Status (read-only) — Nothing to Bill, Waiting Bills, Fully Billed · Order Lines (inline table) · Untaxed Amount · Taxes · Total · Terms and Conditions · Bills (→ Invoices) · Bill Count · Requested action (hidden) · Receipts (→ Transfer) | Description (title) · Sequence · *Display Type — Product, Section, Subsection, Note · Product (→ Variants) · Quantity · Unit · Unit Price · Discount (%) · Taxes · Received Qty · Billed Qty (read-only) · To Bill (read-only) · Subtotal · Total · Tax · *Order Reference · Stock Moves (→ Stock Moves) · hidden: Tax rate (Percentage taxes only), Tax rate (all taxes), Non-percentage taxes, Tax rate (first tax), Product Type, Order Status, Product Template |
 | Buttons | Confirm Order · Create Bill · Cancel · Set to Draft | — |
 | Rules | 4 — a cancelled order's lines closed; Received and Billed shown only on a Purchase Order; Product, then Unit, fixed once confirmed | 6 — the same four on the order's status (through the hidden Order Status lookup), so they hold on a line opened on its own; Unit Price and Discount fixed once billed; Received Qty read-only for goods |
 | Views | All · **Requests for Quotation** (every order) · **Purchase Orders** (Status Purchase Order) | All |
 
-### Automations — 23 workflows (and one disabled leftover)
+### Automations — 23 workflows
 
 | What they do | Workflows |
 |---|---|

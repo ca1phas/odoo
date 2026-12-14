@@ -38,6 +38,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 26 | To Bill only on a Purchase Order | **Done** — A checks the order's Status; new workflow J works the lines out again when the Status changes (24 tests 49–50) |
 | 27 | Unit and Taxes from the product | **Done** — a hidden Product Template link and two form defaults, as Sales' lines do; new workflow K fills them for lines made through the API (24 tests 51–52). The browser look is test 53 |
 | 28 | The tax picker | **Done** — seen in the browser (24 test 48) |
+| 29 | Delete the empty leftover workflow | **Done** — `6b1ff9c9a7d279fdd1bd054a` deleted after a re-read (no steps, disabled, nothing refers to it); J and its per-line flow intact, test 49 re-run and passing |
 
 ## Done
 
@@ -73,7 +74,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | Views *Requests for Quotation* · *Purchase Orders* | `6b1fb87d6833155b66a62c06` · `6b1fb87ee65be97d248375c5` | tests 22–23 pass |
 | Rules (decision 10) | Purchase Orders `6b1fd573a62994a5e39a352e` · `6b1fd575050e3b2a11d0c53f` · `6b1fd577a62994a5e39a3530` · `6b1fd578050e3b2a11d0c541`; Purchase Order Lines `6b1fd5816833155b66a62ed7` · `6b1fd5836833155b66a62ed9` · `6b1fda32e65be97d24837980` · `6b1fda34e65be97d24837982` · `6b1fda36e65be97d24837984` · `6b1fda377b41a95eb722affc`; lookup *Order Status* `6b1fda2ca62994a5e39a35a6` | read back; the six line rules pass hap-cli's form check on TEST P00005; the order rules seen in part in the browser |
 | `nullzero` and Tax rate (decisions 11–12) | four formulas; Tax rate's filter; helpers `6b1fd6fb7b41a95eb722afa8` · `6b1fd6fb7b41a95eb722afa9`; Total on the live rate | version-pinned saves, signature diff clean; tests 39–41 pass |
-| Tests | **47 pass · 4 fail (all fixed) · 2 not run** (21 by your choice; 53 the browser) | `worksheets/24-purchase.md` §8 |
+| Tests | **48 pass · 4 fail (all fixed) · 1 not run** (21, by your choice) | `worksheets/24-purchase.md` §8 |
 | Docs | `worksheets/24-purchase.md` (new) · `LIVE-STATE.md` · `15-ui-conformance.md` · `REVIEWING.md` · `DECISIONS.md` · `CLAUDE.md` · `CONTEXT.md` marked superseded | commit `f632dc352`, both branches, fast-forward |
 
 ## Decisions for me
@@ -187,13 +188,21 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
     browser showed two *10% G* — one Sales, one Purchases. **Seen in the browser:** the picker offers exactly the four
     active purchase taxes (24 test 48, pass).
 
-### Found while fixing 26–27 (14 Dec 2026, late)
+### Found while fixing 26–27 (14 Dec 2026, late) — 29 answered: deleted
 
 29. **An empty leftover workflow**: *ZZ obsolete – Purchase Order Lines: To Bill (one line), empty leftover of a
     rolled-back build* `6b1ff9c9a7d279fdd1bd054a` — disabled, no steps, left by a refused hap-cli build. Options: (a) delete it; (b) keep it
     disabled. **Recommend (a).**
-30. **One browser look (24 test 53):** on P00006, *+ Record* in Order Lines, pick myMouse — Unit should read *Units*
-    and Taxes *10% G* before saving; close without saving.
+30. **One browser look (24 test 53):** done by the owner — Unit *Units* and Taxes *10% G* filled from the product; a
+    line can carry more than one tax, as in Odoo.
+
+### The tax on a new line (14 Dec 2026, late) — your choice: try it on Purchase and Sales
+
+31. **Built on Purchase Order Lines and Sales' Order Lines**: the open form now falls back to the first tax's rate when
+    the taxes came from the product rather than the picker. Every saved figure read back unchanged (201 records).
+    **Yours — two looks, nothing saved:** (1) P00006, *+ Record* in Order Lines, pick myMouse: Tax **29.00**, Total
+    **319.00** before saving; (2) quotation S00154, add a line with myMouse: its Tax Amount **37.90** (10% of 379.00)
+    before saving. If both show, Invoice Lines gets the same; if not, both are put back.
 
 ## TEST records to delete
 
