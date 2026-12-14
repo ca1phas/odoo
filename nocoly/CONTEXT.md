@@ -1,5 +1,12 @@
 # CONTEXT — work in progress, 14 Dec 2026
 
+> **SUPERSEDED on 14 Dec 2026 — do not work from this file.** Everything below was finished and folded into the
+> lasting docs: Part A into `LIVE-STATE.md` › *Phase 1 re-checked live*, `worksheets/15-ui-conformance.md` §7 and
+> `REVIEWING.md` › *Phase 1 close-out*; Part B and the tooling facts into `worksheets/24-purchase.md`; the decisions
+> into `DECISIONS.md` › *Purchase*; what waits for the owner into `CLOSE-OUT-2026-12.md`. Some plans below changed
+> while building (the lines workflow `6b1fa9ce…` was rebuilt as `6b1fb644…`; the shared sub-process could not be
+> reused). Kept, not deleted, as the record of the interrupted run.
+
 Written when the cloud session ran out of resources mid-run. **Read this first in the next session.** It holds
 everything learned and built so far; nothing below is in the other docs yet.
 

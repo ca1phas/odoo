@@ -4,7 +4,7 @@
 casimir tenant (saas~19.4+e) against ERP Master, and — for Invoices and Invoice Lines — a **functional** pass
 that actually pressed the buttons, ran the workflow, created a document and updated it.
 
-| Date | 21 Sep 2026 · **defect resolutions appended the same day** (§1, §5, §6.6) |
+| Date | 21 Sep 2026 · **defect resolutions appended the same day** (§1, §5, §6.6) · **re-checked live 14 Dec 2026** (§7) |
 |---|---|
 | Tenant | casimir.odoo.com · Invoicing · **free trial expires in 1 day** |
 | App | ERP Master `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9` |
@@ -410,3 +410,27 @@ new test:
 Operations) and **INV/2026/00004** (a Vendor Bill numbered from the Sales journal) are on journals their Type
 does not allow. They are evidence for 06's tests 15 and 17, so they were left alone — but the new rules now
 refuse to save either from the form until its Journal is corrected.
+
+## 7 · Re-checked 14 Dec 2026
+
+Read live through the Nocoly MCP, read-only, to close Phase 1. **Two limits shape every line below.** The reference
+tenant is gone (expired 22 Sep 2026), so nothing was compared with Odoo's screens again; and **the Nocoly MCP has
+no business-rule tool**, so no interaction or validation rule could be read — a finding that hangs on a rule is a
+browser check. Nothing was clicked: no browser was used.
+
+| § | Defect (21 Sep 2026) | Resolved 21 Sep? | Live, 14 Dec 2026 | Still owed |
+|---|---|---|---|---|
+| 1.1 | Delivery Address, Delivery Date, Auto-post and Auto-post until editable on a posted or cancelled document | yes, by rule | **Auto-post** `6aa9f847e54d2a34fa4dfef8` and **Auto-post until** `…fef9` are now **hidden for everyone** by field permission — two of the four never show. **Delivery Address** `6aa9f848805aef703286517a` and **Delivery Date** `6aa920d74a73a3142152e696` depend on the read-only rule, which cannot be read here | 06 test 12 in the browser, for those two |
+| 1.2 | Auto-post until shown at At Date | yes, by rule | **Changed by someone:** the field is hidden outright. The defect is gone; the field is now also hidden where Odoo shows it (Monthly, Quarterly, Yearly) | owner: keep it hidden, or show it again with the 21 Sep rule |
+| 1.3 | Journal picker unfiltered | partly — a gap plus two validation rules | **Built by someone since 21 Sep:** the Journal relation `6aa9f848805aef703286517c` filters Journals' hidden formula *Journal type name* `6ab517d0e54d2a34fa4ebbd7` (`CONCAT(Type,"")`) equal to Invoices' hidden formula *Journal kind* `6ab517d57d58b0f449559348` (Customer Invoice, Credit Note, Sales Receipt → Sales; Vendor Bill, Credit Note, Purchase Receipt → Purchase; else Miscellaneous), **and** Active = 1; and a default journal found by a worksheet query (which also closes gap 5). This is the "pair of text bridges" the block under §1.3 named as the only possible shape | 06 test 26 in the browser: the picker narrows as the Type changes |
+| 1.4 | Auto-post offered on receipts | yes, by rule | **Moot:** Auto-post is hidden on every Type | — |
+| 6.6 | The abort toast reads 中止 | yes | **Still fixed.** Journals' *Archive* `6aa9db3116473257ad4c471e`, published v6, last changed 21 Sep 2026: a roll-up of draft entries, then Yes → notice "Cannot archive this journal", No → archive. No abort node | 05 test 19 in the browser. §6.7 (a green "Operation completed" on a refusal) is structural and stays |
+
+**The two evidence documents.** **MISC/2026/00002 no longer exists**, and **INV/2026/00004** is now a posted
+Customer Invoice on Sales — the demo reseed (22) replaced both. Nothing is left for the owner to decide about them.
+
+**Test data (§5 item 4).** The keyword "TEST" now returns nothing from hand-offs 01–23 on any of the 18 worksheets
+they touched; INV/2026/00011 is gone with the reseed. The full read is in `LIVE-STATE.md` › *Phase 1 re-checked live*.
+
+**Verdict for Phase 1:** no defect of §1 is known to be open; two need a browser to confirm (1.1 for two controls,
+1.3's picker), and 1.2 has turned into a different choice — hidden everywhere — which is the owner's to keep or undo.

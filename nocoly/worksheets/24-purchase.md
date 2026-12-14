@@ -1,0 +1,274 @@
+# 24 · Purchase — requirements, build and tests
+
+| | |
+|---|---|
+| Odoo model | `purchase.order` (+ `purchase.order.line`) |
+| Odoo menus | Purchase › Orders › **Requests for Quotation** (`purchase_rfq`) and **Purchase Orders** (`purchase_form_action`) — two views of one table |
+| Reference | The 19.0 source only: `addons/purchase/models/purchase_order.py`, `purchase_order_line.py`, `views/purchase_views.xml`; `addons/purchase_stock/models/` for receipts. casimir had no Purchase app and is gone, so **there is no tenant extract for this model** |
+| Status | **Built and tested through the API on 14 Dec 2026** — 20 tests pass, 1 fails (a workflow that was replaced), 5 not run (browser, deletion or a posted bill needed). **Not UI-verified**: no browser was used |
+| Live | App **EMS** `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, section **Purchase** `6b1fa86eaf1ecb19308211b1`, appended at the foot of the menu |
+| Built by | Claude, through the Nocoly MCP only (no hap CLI in the container), over two sessions on 14 Dec 2026 |
+| Date | 14 Dec 2026 |
+
+---
+
+## 1 · Shape
+
+`purchase.order` is the mirror of `sale.order` (16): one table holding both requests and orders, split by
+**Status**, a table of lines with sections and notes, and a totals block. Odoo's states are
+`draft` **RFQ** → `sent` **RFQ Sent** → `to approve` **To Approve** → `purchase` **Purchase Order**, with `cancel`
+**Cancelled** off the bar. The name is given at creation from the sequence **P** + five digits (`P00001`), not on
+confirmation as a sales order's is.
+
+What Odoo does, read from the 19.0 source:
+
+| Odoo | Where | What it does |
+|---|---|---|
+| `button_confirm` | `purchase_order.py:631` | Only from `draft`/`sent`. Refuses with *"Some order lines are missing a product, you need to correct them before going further."* (`_confirmation_error_message`, `:663`) when a line that is not a section or note has no product. Then `button_approve` (`:621`) writes `state = purchase` and `date_approve = now`, unless two-step approval sends it to `to approve` |
+| `button_cancel` | `:647` | Refuses a locked order, and an order with a bill that is neither draft nor cancelled: *"Unable to cancel purchase order(s): %s. You must first cancel their related vendor bills."* Otherwise `state = cancel` |
+| `button_draft` | `:627` | `state = draft` |
+| `_get_invoiced` | `:47` | Billing Status: **Nothing to Bill** unless `state = purchase`; **Waiting Bills** if any line that is not a section or note has `qty_to_invoice ≠ 0`; **Fully Billed** if none has and the order has bills; else Nothing to Bill |
+| `qty_to_invoice` | `purchase_order_line.py` | With the default control policy `receive`: goods bill **received − billed**; services bill **ordered − billed** |
+| `action_create_invoice` | `:766` | One `in_invoice` per order: vendor, fiscal position, payment term, `invoice_origin` = order name, `narration` = the order's terms (`_prepare_invoice`, `:930`), plus the Incoterm from `purchase_stock` (`purchase_stock/models/purchase_order.py:289`). One bill line per order line at `qty_to_invoice`, with price, discount and taxes (`_prepare_account_move_line`, `purchase_order_line.py:630`); a section or subsection is carried just before the next line. **19.0 has no "no invoiceable line" error any more** — it survives only as obsolete `#~` entries in the translations |
+| Form header | `purchase_views.xml:131-149` | Send RFQ · Confirm Order · Approve Order · Send PO · Acknowledge · Set to Draft (cancelled only) · Print · Cancel (not locked) · Lock / Unlock. **19.0's form has no Create Bill button**: bills come from *Upload Bill* (the file uploader widget) and from the list's *Create Bills* |
+| Actions | `:688`, `:710` | *Requests for Quotation*: `domain []` — every order — with `quotation_only` in the context, which only hides list columns. *Purchase Orders*: `domain [('state','=','purchase')]` |
+| Lists | `:583-653` | Reference · Confirmation Date (orders) · Vendor · Expected Arrival (orders) · Buyer · Order Deadline (RFQs) · Source · Total · Status; Vendor Reference, Untaxed and Billing Status optional and hidden |
+
+## 2 · Fields
+
+### Purchase Orders — `6b1fa8816833155b66a6260a` (`purchase_order`)
+
+| Field | Odoo | Type | Id | Notes |
+|---|---|---|---|---|
+| Order Reference | `name` | AutoNumber `P`+5, title | `6b1fa881a62994a5e39a2c20` | given at creation, also through the API |
+| Status | `state` | Dropdown, read-only | `…2c21` | RFQ `471bb0aa-7888-41a0-b7db-724e16ecf9f4` · RFQ Sent `a81da702-5b16-4874-8ff9-69cc6da89aeb` · To Approve `be6cad1e-61f6-47a0-82f4-15bce413470c` · Purchase Order `0a9b5b45-1744-4211-b0e2-084338acd1d6` · Cancelled `c96f9a65-04af-4134-b7ae-fb294fad0202`. Form default RFQ |
+| *Vendor | `partner_id` | Relation → Contacts, one-way | `…2c22` | |
+| Vendor Reference | `partner_ref` | Text | `…2c24` | |
+| *Order Deadline | `date_order` | Date-time | `…2c25` | form default now |
+| Expected Arrival | `date_planned` | Date-time | `…2c26` | |
+| Confirmation Date | `date_approve` | Date-time, read-only, off the create form | `…2c27` | written by Confirm Order |
+| Buyer | `user_id` | Member | `…2c28` | form default the current user |
+| Payment Terms | `payment_term_id` | Relation → Payment Terms, one-way | `…2c29` | form default the vendor's *Vendor Payment Terms* |
+| Fiscal Position | `fiscal_position_id` | Relation → Fiscal Positions, one-way | `…2c2b` | form default the vendor's Fiscal Position |
+| Incoterm | `incoterm_id` | Relation → Incoterms, one-way | `…2c2d` | |
+| Source | `origin` | Text | `…2c2f` | |
+| Billing Status | `invoice_status` | Dropdown, read-only, off the create form | `…2c30` | Nothing to Bill `1029312e-7868-47ae-9040-87c7f3df74aa` · Waiting Bills `e4503163-fbf4-4c15-a2b1-1a7e44216f2d` · Fully Billed `2d1515c2-ddbc-4426-b364-1d8a3d5dea80`. Kept by workflows (§4) |
+| Order Lines | `order_line` | Relation → Purchase Order Lines, two-way, inline table | `6b1fa8d9a62994a5e39a2c83` | paired with the lines' Order Reference |
+| ZZ obsolete – Order Lines (unlinked subtable) | — | Subtable, hidden | `6b1fa8c2e65be97d24836fb8` | the MCP cannot pair a subtable; retired, not deleted |
+| Untaxed Amount · Total | `amount_untaxed` · `amount_total` | Roll-ups Σ Subtotal · Σ Total | `6b1fa92e6833155b66a62666` · `…2667` | |
+| Taxes | `amount_tax` | Formula Total − Untaxed | `6b1fa932050e3b2a11d0b8eb` | |
+| Terms and Conditions | `note` | Rich text | `6b1fa881a62994a5e39a2c31` | carried onto the bill |
+| Bills | `invoice_ids` | Relation → Invoices, two-way, read-only | `6b1fa949a62994a5e39a2cb9` | reverse: **Invoices › Purchase Orders** `6b1fa949a62994a5e39a2cba` (single, appended at row 9999 — placement is the owner's) |
+| Bill Count | `invoice_count` | Roll-up, count | `6b1fa9597b41a95eb722a705` | |
+| Requested action | `x_purchase__action` | Text, hidden | `6b1fa9b6a62994a5e39a2cd6` | a button writes it, a workflow acts on it and clears it (§3) |
+
+### Purchase Order Lines — `6b1fa8ada62994a5e39a2c66` (`purchase_order_line`, hidden from the menu)
+
+| Field | Odoo | Type | Id | Form default |
+|---|---|---|---|---|
+| Description | `name` | Text, title | `6b1fa8ae6833155b66a62619` | the product's display name |
+| Sequence | `sequence` | Number | `…261a` | 10 |
+| *Display Type | `display_type` | Dropdown | `…261b` | Product `47ed5696-840a-4396-98c4-61a270944020` · Section `ed92914b-f399-4af2-9401-3c11c881926d` · Subsection `80be7933-8d9f-4910-be31-d19241fef352` · Note `8c71095d-58ec-4edc-8325-d403b01e0e67`; default Product |
+| Product | `product_id` | Relation → Product Variants, one-way | `…261c` | |
+| Quantity | `product_qty` | Number | `…261e` | 1 |
+| Unit | `product_uom_id` | Relation → Units & Packagings | `…261f` | |
+| Unit Price | `price_unit` | Number | `…2621` | the product's cost |
+| Discount (%) | `discount` | Number | `…2622` | 0 |
+| Taxes | `tax_ids` | Relation → Taxes, multiple | `…2623` | |
+| Received Qty | `qty_received` | Number | `…2625` | 0 — typed until an Inventory receipt exists (§6) |
+| Billed Qty | `qty_invoiced` | Number, read-only | `…2626` | 0 — written by Create Bill |
+| To Bill | `qty_to_invoice` | Number, read-only | `…2627` | kept by a workflow (§4) |
+| Tax rate | — | Roll-up Σ tax Amount, hidden | `6b1fa8b77b41a95eb722a6cf` | |
+| Product Type | — | Lookup of the product's type, hidden, stored | `6b1fa8b77b41a95eb722a6d0` | Goods / Service / Combo |
+| Subtotal · Total · Tax | `price_subtotal` · `price_total` · `price_tax` | Formulas | `6b1fa8b77b41a95eb722a6d1` · `6b1fa8baa62994a5e39a2c71` · `6b1fa8be050e3b2a11d0b8d1` | Total = `cROUND(Subtotal×(1+rate/100),2)` |
+| *Order Reference | `order_id` | Relation → Purchase Orders | `6b1fa8d9a62994a5e39a2c82` | |
+
+The three line formulas and Taxes store `nullzero "0"`: an **empty** Discount leaves Subtotal, Total and Tax empty.
+The form fills 0; a line made through the API gets 0 from a workflow (§4, F). Setting `nullzero "1"` needs the
+browser.
+
+## 3 · Buttons
+
+Each button with logic runs a one-node workflow that writes **Requested action**; a worksheet-event workflow
+triggered by that value does the work and clears it. That way every path can be run through the API, which cannot
+press a button (`trigger_workflow` refuses a button workflow).
+
+| Button | Custom action | Button workflow (writes) | Action workflow | Odoo |
+|---|---|---|---|---|
+| Confirm Order | `6b1fa991050e3b2a11d0b90c` | `6b1fa991a7d279fdd1b02596` → "Confirm Order" | `6b1fb7319f49f7a967f9e4cd` *Purchase Orders: Confirm Order* | `button_confirm` |
+| Create Bill | `6b1fa9917b41a95eb722a70c` | `6b1fa991406cffbe8aa21ec9` → "Create Bill" | `6b1fb7dfa7d279fdd1b116cd` *Purchase Orders: Create Bill* (v2) | `action_create_invoice` |
+| Cancel | `6b1fa991050e3b2a11d0b90e` | `6b1fa9917550ca82e614b9e0` → "Cancel" | `6b1fb79aa7d279fdd1b11166` *Purchase Orders: Cancel* | `button_cancel` |
+| Set to Draft | `6b1fa9917b41a95eb722a70e` | `6b1fa9917550ca82e614b9e7` — does the work itself: Status RFQ, Billing Status Nothing to Bill | — | `button_draft` |
+
+The buttons' enable conditions were set by the first session and **cannot be read through the Nocoly MCP**; each
+action workflow checks the Status itself, so a button pressed at the wrong time does nothing.
+
+**Confirm Order.** Only from RFQ or RFQ Sent. If a Product line has no product: a notice to whoever asked, with
+Odoo's message, and nothing else. Otherwise Status Purchase Order and Confirmation Date now. Two-step approval
+(To Approve) is not built — Odoo's default confirms straight away.
+
+**Cancel.** Only an order that is not cancelled yet. If one of its bills is **Posted**: a notice with Odoo's message
+*"Unable to cancel purchase order(s): P0000x. You must first cancel their related vendor bills."* Otherwise Status
+Cancelled. A draft bill does not block it, as in Odoo.
+
+**Create Bill.** Only a Purchase Order whose Billing Status is Waiting Bills; otherwise a notice *"No bill was made
+for P0000x: there is nothing to bill…"* (our guard — 19.0 has none, §1). It makes a **draft Vendor Bill**: Type
+Vendor Bill, Status Draft, Number "Draft", Customer / Vendor, Payment Terms, Fiscal Position, Incoterm, Source
+Document = the order's reference, Terms and Conditions, Accounting Date now, Tax mode Tax Excluded, Auto-post No,
+Payment Status Not Paid, Journal = the first active Purchase journal by Sequence (today **Purchases**, BILL),
+Purchase Orders = the order, owner = the Buyer. Then, through the sub-process *Purchase Orders: Create Bill - one
+order line* `6b1fb84c37de72479dfafc75`, one bill line per Product line with To Bill ≠ 0, in Sequence order:
+Invoice, Display Type Product, Product, Label = the line's Description, Quantity = To Bill, Unit, Unit Price,
+Discount, Taxes, Sequence; and the order line's Billed Qty grows by that quantity. Invoice Lines' own workflow fills
+the account (610200 Trade Costs in the tests); the bill's Due Date follows its Payment Terms through Invoices' own
+workflow.
+
+## 4 · Automations
+
+| Workflow | Id | Trigger | Does |
+|---|---|---|---|
+| **A** · Purchase Order Lines: To Bill follows the quantities | `6b1fb644a7d279fdd1b0fe7e` | a line made, or its Quantity, Received Qty, Billed Qty, Product or Display Type changed | A Product line whose Product Type is Service: To Bill = Quantity − Billed. Any other Product line: To Bill = Received − Billed. Section, subsection or note: 0 |
+| **B** · Purchase Orders: Billing Status follows the lines | `6b1fb673a7d279fdd1b105a4` | a line made, or its To Bill changed (so A starts it) | gets the line's order and runs the sub-process **Purchase Orders: Billing Status (one order)** `6b1fb68c7550ca82e6155170`: not a Purchase Order → Nothing to Bill; a Product line with To Bill ≠ 0 → Waiting Bills; else a bill exists → Fully Billed; else Nothing to Bill |
+| **C** · Purchase Orders: Billing Status when the Status changes | `6b1fb7f737de72479dfaf7d8` | the order's Status changed | the same logic as B's sub-process, written out in the workflow |
+| **D** · Purchase Orders: Billing Status when a line is deleted | `6b1fb8897550ca82e615834a` | a line deleted | gets the order; if it is a Purchase Order, the same logic. **Not tested** — deleting was not approved |
+| **E** · Purchase Orders: an order made without the form gets the form's defaults | `6b1fb6bc7550ca82e6157160` | an order made with no Status (only the API does that) | Status RFQ and Billing Status Nothing to Bill; and, each only where empty: Order Deadline now, Buyer = who made it, Payment Terms and Fiscal Position from the vendor |
+| **F** · Purchase Order Lines: a line made without the form gets the form's defaults | `6b1fb91e7550ca82e61acb11` | a line made | Discount, Received Qty and Billed Qty 0 where empty, so the formulas compute |
+| Confirm Order · Cancel · Create Bill | §3 | Requested action | §3 |
+
+**Two left over, for the owner to delete** (deleting was not approved this run):
+
+| Workflow | Id | State | Why it is there |
+|---|---|---|---|
+| Purchase Order Lines: what is left to bill | `6b1fa9ce7550ca82e614beee` | **never published** — never runs | The first batch placed the goods and heading nodes inside the service path (the MCP's default `prevNode` overrode `parentNode`); an existing node cannot be edited without deleting it. Rebuilt as **A** |
+| Purchase Orders: Billing Status follows the Status | `6b1fb7679f49f7a967f9e752`, with its copied sub-process `6b1fb76b9f49f7a967f9e78e` | **published, does nothing** (test 9) | The MCP refuses to call a published sub-process from another workflow (*"内部流程不是草稿，不能追加节点"*); its *copy* mode made a copy that runs without effect. Rebuilt as **C**. It cannot be switched off through the Nocoly MCP |
+
+## 5 · Views
+
+| View | Id | Filter | Columns | Odoo |
+|---|---|---|---|---|
+| All | `6b1fa8816833155b66a6260e` | — | every field | (made with the worksheet) |
+| **Requests for Quotation** | `6b1fb87d6833155b66a62c06` | none — every order | Order Reference · Vendor · Buyer · Order Deadline · Source · Total · Status | `purchase_rfq`, domain `[]` |
+| **Purchase Orders** | `6b1fb87ee65be97d248375c5` | Status = Purchase Order | Order Reference · Confirmation Date · Vendor · Expected Arrival · Buyer · Source · Total · Billing Status | `purchase_form_action`, domain `state = purchase` |
+
+Both sort by Order Reference, newest first (Odoo: priority, then newest), carry the four buttons on the record, and
+have quick filters on Status / Billing Status, Vendor and Buyer — the nearest to Odoo's *Waiting Bills*, *Bills
+Received* and *My Orders* filters.
+
+## 6 · Not built now
+
+| What | Why |
+|---|---|
+| **Inventory receipt** (`purchase_stock`: `_create_picking` `:377`, `_prepare_picking` `:360`, `_prepare_stock_moves` `purchase_order_line.py:206`, `_compute_qty_received` `:52` with `qty_received_method = 'stock_moves'`) | Append-only would fit, but testing it would validate a receipt that posts **real stock and stock value** in the live app (Stock Balances, Stock Ledger, *Invoicing - A done stock move gets its value*), which cannot be undone without deleting records. What it needs is written out below |
+| Send RFQ · Send PO · Print · Acknowledge · Upload Bill | Not asked for; RFQ Sent is reachable only by hand until Send RFQ exists |
+| Two-step approval (To Approve, Approve Order) and Lock / Unlock | Odoo's defaults are off (`po_double_validation`, `lock_confirmed_po`) |
+| Bill line → order line link (`purchase_line_id`) | Would be a second append on Invoice Lines; Billed Qty is stored instead (DECISIONS, 14 Dec) |
+| Sections and notes carried onto the bill | Odoo carries a section just before the next billed line; here only Product lines with something to bill go across |
+| `_add_supplier_to_product` (the vendor added to the product's vendor list on confirmation) | Products has no vendor list |
+| Interaction rules (lines read-only on a confirmed order; Received and Billed columns only on a purchase order) | The Nocoly MCP has no business-rule tool — browser |
+| Field permissions for the four accounting roles | Role permissions were not approved; Purchase sits at HAP's default for all four (own records, add, delete own, export) |
+
+### What an Inventory receipt needs
+
+Mirror the two sales-side workflows: *Inventory - Sales Order creates Delivery* `6afaa371714186313dc33390` and
+*Inventory - Delivered quantity to Sales* `6afaa3f6714186313dc344f9`.
+
+1. **Two appends.** On **Transfer** `6ac303825e337edf2bf1b7b4`: a relation **Purchase Order** (`purchase_id`) →
+   Purchase Orders, two-way, whose reverse on Purchase Orders is **Receipts** with a **Receipt Count** roll-up. On
+   **Stock Moves** `6ac3228d6f62fbbb4fe6e613`: a relation **Purchase Order Line** (`purchase_line_id`) → Purchase
+   Order Lines, two-way. Both are additions only — Transfer already has *Sales Order*, Stock Moves *Sales Order Line*.
+2. **"Purchase Order creates Receipt"** — on Status = Purchase Order, unless the order has a receipt that is not
+   cancelled: the goods lines (Display Type Product, Product Type Goods, Quantity > 0); the warehouse's operation
+   type with Operation Category **Receipt** and Active; a Transfer in Draft with Contact = Vendor, Scheduled Date =
+   Expected Arrival (or now), Source Document = the reference, Purchase Order, Operation Type, and the type's default
+   source (Vendors) and destination (WH/Stock) locations, Stock Validation Message "OK"; one Stock Move per goods
+   line (Description, Demand = Quantity, Product, Unit, the two locations, Transfer, Operation Type, Purchase Order
+   Line, Unit Price (Service) = the line's price, Source Document); then moves and transfer to **Ready** — an
+   incoming move from a vendor needs no reservation.
+3. **"Received quantity to Purchase"** — when a receipt becomes Done: for each done move with a Purchase Order Line,
+   Received Qty = the sum of the line's done move quantities (in the line's unit). Workflow A then moves To Bill
+   and the Billing Status follows.
+4. **"A cancelled purchase order cancels its open receipts"**, mirroring `6b10ae657550ca82e6bcedd7`.
+5. Tests on a TEST product, with the owner's approval to post TEST stock — and to delete it afterwards.
+
+## 7 · Differences from Odoo
+
+1. **Billed Qty is stored**, grown by Create Bill. A bill cancelled or deleted later does **not** lower it, where
+   Odoo recomputes `qty_invoiced` from the bill lines that are not cancelled.
+2. **Create Bill refuses** when nothing is waiting, with a notice. Odoo 19.0 makes a bill anyway (with zero
+   quantities).
+3. **Only Product lines with something to bill go onto the bill**; Odoo 19.0 carries every line, at `qty_to_invoice`
+   (zero included), and a section before the next line.
+4. **The *Requests for Quotation* view shows every order**, as Odoo's action does — not only RFQs.
+5. **Received Qty is typed** until a receipt exists (§6).
+6. **A refusal is a notice** to the person who asked, not a dialog. Whether it reaches the person who pressed the
+   button (rather than "the workflow") is a browser check.
+7. **The bill's owner is the order's Buyer**; Odoo has no owner. The first test bill (from P00002, made before this
+   was added) has no owner.
+8. **RFQ Sent and To Approve exist but nothing moves an order into them** (no Send RFQ, no double validation).
+
+## 8 · Tests — 14 Dec 2026, through the Nocoly MCP
+
+Records named `TEST …` or with Vendor Reference `TEST Purchase 24 - order N`. Every write was read back.
+
+| # | What | Expected | Result |
+|---|---|---|---|
+| 1 | P00001 goods line: Received Qty 0 → 4 → 5 → 6 | To Bill 4, 5, 6 (received − billed) | **Pass** |
+| 2 | P00002 service line made by API, Quantity 3 | To Bill 3 (ordered − billed) | **Pass** |
+| 3 | P00002 note line made by API with only Description and Display Type | Discount, Received Qty, Billed Qty 0 (F); To Bill 0 (A) | **Pass** |
+| 4 | P00002 made by API with Vendor and Vendor Reference only | Status RFQ, Nothing to Bill, Order Deadline now, Buyer = maker, Payment Terms 15 Days (the vendor's) | **Pass** |
+| 5 | Fiscal Position from the vendor | — | **Not run** — no contact has a Fiscal Position |
+| 6 | A line change on an order with no Status (P00001) | Nothing to Bill (B) | **Pass** |
+| 7 | A line change on a Purchase Order with 6 to bill (P00001) | Waiting Bills (B) | **Pass** |
+| 8 | Confirm Order from RFQ Sent (P00001) | Purchase Order, Confirmation Date now, request cleared | **Pass** — so the stored "RFQ or RFQ Sent" condition holds both values, though it reads back as RFQ only |
+| 9 | Billing Status after test 8 through *Billing Status follows the Status* (copied sub-process) | Waiting Bills | **Fail** — it did nothing; replaced by C |
+| 10 | Status → To Approve (C) | Nothing to Bill | **Pass** |
+| 11 | Confirm Order on P00002 with a Product line without product | stays RFQ, no Confirmation Date, request cleared, notice | **Pass** (the notice cannot be seen through the API) |
+| 12 | The line turned into a note, Confirm Order again (P00002) | Purchase Order, Confirmation Date, Waiting Bills (C: 3 service days) | **Pass** |
+| 13 | Confirm Order from RFQ (P00001) | Purchase Order, Waiting Bills | **Pass** |
+| 14 | Confirm Order on a Purchase Order (P00001) | nothing changes, request cleared | **Pass** |
+| 15 | Create Bill on P00002 | draft Vendor Bill: vendor, 15 Days, source P00002, Purchases journal, today, Tax Excluded, Auto-post No, Not Paid; one line 3 × 900.00, account 610200, 2,700.00; line Billed 3, To Bill 0; order Fully Billed, Bill Count 1 | **Pass** — owner empty; fixed by v2 |
+| 16 | Create Bill on P00002 again (Fully Billed) | no bill, request cleared | **Pass** |
+| 17 | Create Bill on P00001 (6 received × 290.00, 10% G) | 1,740.00 + 174.00 = 1,914.00; due 13 Jan 2027 from 30 Days; owner = Buyer; Fully Billed | **Pass** |
+| 18 | Received 6 → 10, then Create Bill on P00001 | Waiting Bills; a second bill 4 × 290.00 with 10% G = 1,276.00; Billed 10, To Bill 0; Fully Billed; Bill Count 2; the two bills add up to the order's 3,190.00 | **Pass** |
+| 19 | Cancel P00002, whose bill is a draft | Cancelled, Nothing to Bill | **Pass** |
+| 20 | Cancel P00002 again | nothing changes, request cleared | **Pass** |
+| 21 | Cancel an order with a Posted bill | refused, notice | **Not run** — posting books journal items in the live ledger |
+| 22 | View *Purchase Orders* | only Status Purchase Order | **Pass** — P00001 only, while P00002 was To Approve and later Cancelled |
+| 23 | View *Requests for Quotation* | every order | **Pass** |
+| 24 | The four buttons in the browser | each writes Requested action (Set to Draft acts itself) | **Not run** — the API cannot press a button |
+| 25 | A line deleted (D) | Billing Status worked out again | **Not run** — deleting was not approved |
+| 26 | The notices reach the person who pressed the button | — | **Not run** — browser |
+
+**20 pass · 1 fail (replaced and re-tested) · 5 not run.** No journal item was booked by the three draft bills
+(Journal Items checked for 14 Dec 2026).
+
+### Found while building
+
+- **`batch_create_process_nodes`: give every node an explicit `prevNode`.** Without it a node follows the previous
+  item in the array, and that overrides `parentNode` — the first lines workflow lost its branch structure that way.
+  A path is addressed by its alias as `prevNode`. An existing node cannot be edited (*"如需修改请先删除原节点"*).
+- **A published sub-process cannot be reused** from another workflow (`use_existing` refused), and `copy` made a
+  sub-process that runs without effect. Write the logic out, or give each workflow its own `create` sub-process.
+- **A workflow's update starts other workflows** (A → B, Confirm → C, Create Bill → A → B). A branch with
+  `allMatch` runs every matching path, and a path with no filter always matches — both defaults workflows use that.
+- **A condition `in [a, b]` reads back as `eq a`** but stores both (test 8).
+- **A record made by a workflow has no owner** unless a node sets it.
+- **The listing drops a relation appended after the fact** — Invoices' Purchase Orders reads empty in
+  `get_record_list` while a filter on it matches and the order's Bills lists the bill. Cross-check, as CLAUDE.md says.
+
+From the first session (carried over from the superseded `CONTEXT.md`):
+
+- **No hap CLI in the cloud container**; everything went through the Nocoly MCP.
+- **The Nocoly MCP has no business-rule tool** — rules can be neither read nor created — and **cannot read a
+  worksheet's custom buttons** once made.
+- **`trigger_workflow` cannot run a button workflow** (*"text must not be null"*) — hence *Requested action*.
+- **`create_worksheet` cannot set** a relation's picker filter, a roll-up's filter or a formula's `nullzero`
+  (formulas store `nullzero "0"`); those need the browser.
+- **Form defaults** (static, from a relation, now, the current user) **do not apply to API-made records** — hence
+  workflows E and F.
+- **`update_worksheet` refuses a type change** (*"不允许修改字段类型"*) and saves nothing.
+- **A roll-up node:** `count` with `worksheetId` was refused (*"config.target 必填"*) and `filled` is not a valid
+  method here; `count` with `target` = a `get_multiple` node works.
+- **Appending to Invoices proved clean**: 148 → 149 controls, the only new one *Purchase Orders*, nothing changed,
+  views unchanged — compared id by id before and after. Contacts, Payment Terms and Taxes gained nothing from the
+  one-way relations (re-read).

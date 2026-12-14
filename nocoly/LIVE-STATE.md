@@ -7,6 +7,10 @@ specified and tested in Sep 2026; most of the app was built after them, in the b
 
 Re-check live before acting on any figure here: the app moves under you.
 
+**Later on 14 Dec 2026** two things were added, with writes: the **Purchase** section (two worksheets, 18 workflows,
+two views — *Purchase in detail* below and `worksheets/24-purchase.md`), and the **Phase 1 re-check** (read-only —
+*Phase 1 re-checked live* below). Everything else in this file is the morning's read-only pass.
+
 ## The app
 
 | | |
@@ -14,7 +18,7 @@ Re-check live before acting on any figure here: the app moves under you.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **91 worksheets · 418 workflows (391 published, 27 closed) · 11 custom pages · 14 roles** |
+| Size | **91 worksheets · 418 workflows (391 published, 27 closed) · 11 custom pages · 14 roles** — before Purchase. With it: **93 worksheets · 436 workflows** (Purchase adds 18: 17 published, 1 never published) |
 | Last workflow change | 10 Dec 2026. 349 of the 418 workflows changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 15 |
 
@@ -39,7 +43,8 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | Invoicing | 19 | 102 | 0 | 766 |
 | Activities | 6 | 13 | 4 | 58 |
 | Point of Sale (POS) | 16 | 41 | 0 | 78 |
-| (no worksheet: sub-processes, schedules) | — | 40 | 1 | — |
+| **Purchase** (added later on 14 Dec) | 2 | 15 | 1 | 6 (all TEST) |
+| (no worksheet: sub-processes, schedules) | — | 40 + 3 Purchase | 1 | — |
 
 ### What each section amounts to
 
@@ -51,6 +56,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Point of Sale** | Built and lightly exercised: 1 config, 4 sessions, 15 orders, 15 payments, plus the *POS System* terminal worksheet. Categories, Combos, Notes, Printers, Cash Moves and Counted by Method have no records. Nightly job: *Post the sessions each night* |
 | **Contacts · Products** | Built. Countries 251 and States 2,130 are seeded. Pricelists has 1 list and **no price rules** |
 | **CRM · Activities** | **Structure only.** Leads has **0 records** (one read path only — cross-check before relying on it). No CRM workflow has changed since 29 Sep 2026; the 4 closed workflows are the activity-plan launch steps |
+| **Purchase** | **Built 14 Dec 2026 through the MCP and tested through the API, not in the browser**: Purchase Orders and Purchase Order Lines, Confirm Order, Create Bill (draft vendor bills in Invoices), Cancel, Set to Draft, Billing Status kept by workflows, views *Requests for Quotation* and *Purchase Orders*. No Inventory receipt — Received Qty is typed. Two TEST orders. See *Purchase in detail* |
 
 ### Custom pages
 
@@ -68,15 +74,85 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 Four system roles (管理员, 运营者, 开发者, Member) and ten business roles: Accounting Administrator · Accountant ·
 Invoicing · Accounting Read-only · Salesperson - Personal Pipeline · Sales Manager · POS Cashier · POS Manager ·
 Inventory User · Inventory Administrator. **Only the two POS roles have a member.** The other eight are empty.
+The four accounting roles are read cell by cell under *Phase 1 re-checked live* below.
 
 ### Loose ends seen in passing
 
 - Test records remain: the keyword search "TEST" matches up to 8 Orders, 4 Products and 21 Transfers (any field,
-  so an upper bound).
+  so an upper bound). **None of them comes from hand-offs 01–23** — see *Phase 1 re-checked live* › TEST records.
+  Purchase added its own TEST records later the same day (`worksheets/24-purchase.md` §8).
 - Products carries a relation named **ZZ obsolete – Subform (Legacy Operations)** — retired, not deleted.
 - Scrap's description says its Product and Scrap Reason relations are pending; both exist.
 - Stock References and Inventory Policies have no records; Price Rules, Fiscal Position Accounts and Recurring
   Plans have none either.
+
+## Phase 1 re-checked live (14 Dec 2026)
+
+Read-only, through the Nocoly MCP. **The Nocoly MCP has no business-rule tool**: interaction and validation rules
+can be neither read nor changed through it, so every finding that hangs on a rule says so.
+
+### The five defects of `worksheets/15-ui-conformance.md`
+
+| § | Defect (21 Sep 2026) | Live, 14 Dec 2026 |
+|---|---|---|
+| 1.1 | Four controls stay editable on a posted document | **Partly re-checkable.** *Auto-post* `6aa9f847e54d2a34fa4dfef8` and *Auto-post until* `…fef9` are now **hidden for everyone** by field permission, so two of the four never show. *Delivery Address* `6aa9f848805aef703286517a` and *Delivery Date* `6aa920d74a73a3142152e696` hang on a rule the MCP cannot read — **browser check** |
+| 1.2 | *Auto-post until* shows at At Date | **Changed**: the field is hidden outright. The defect is gone; it is now hidden where Odoo shows it (Monthly, Quarterly, Yearly) |
+| 1.3 | The Journal picker is unfiltered | **Built by someone since 21 Sep**: the Journal relation `6aa9f848805aef703286517c` now filters Journals' hidden formula *Journal type name* `6ab517d0e54d2a34fa4ebbd7` (`CONCAT(Type,"")`) equal to Invoices' hidden formula *Journal kind* `6ab517d57d58b0f449559348` (Customer Invoice / Credit Note / Sales Receipt → Sales; Vendor Bill / Credit Note / Purchase Receipt → Purchase; else Miscellaneous), **and** Active = 1, plus a default journal found by a worksheet query. That is the "pair of text bridges" §1.3 called the only possible shape. Not seen in the browser. The two evidence documents: **MISC/2026/00002 no longer exists**; **INV/2026/00004** is now a posted Customer Invoice on Sales (demo data) |
+| 1.4 | Auto-post offered on receipts | **Moot**: Auto-post is hidden on every Type |
+| 6.6 | The abort toast reads 中止 | **Still fixed.** Journals' *Archive* workflow `6aa9db3116473257ad4c471e`, published v6, last changed 21 Sep 2026: a roll-up of draft entries, then Yes → notice "Cannot archive this journal" / No → archive. No abort node. §6.7 (a green "Operation completed" on a refusal) remains — it is structural |
+
+### Payment Terms' two disabled rules
+
+*Percent total must be 100* `6aab8a2be54d2a34fa4e28c2` and *one line with an early discount* `6aab8a2cbd43f55762c7281a`:
+**not readable through the MCP**. **No workflow took their place** — Payment Terms has only Archive / Unarchive
+(17 Sep), Payment Term Lines none. Their roll-ups *Percent total* `6aab89a6e54d2a34fa4e28ac` and *Line count*
+`6aab89a6e54d2a34fa4e28ad` are still there, hidden. The data holds: all 10 terms read Percent total 100.000000, the
+one early-discount term (2/7 Net 30) has one line, and no term was made after 17 Sep 2026. Today nothing stops a
+new term that does not add up to 100 % — a decision for the owner (`CLOSE-OUT-2026-12.md`).
+
+### TEST records left by hand-offs 01–23
+
+**None.** The keyword "TEST" returns 0 on Contacts, Units, Journals, Invoices, Invoice Lines, Product Categories,
+Chart of Accounts, Payment Terms, Payment Term Lines, Countries, States, Taxes, Order Lines, Incoterms, Contact
+Tags, Payments, Leads and Pricelists (the search was proved on States: "Selangor" returns 1). The demo reseed (22)
+removed them, INV/2026/00011 included. What still matches is **not from a hand-off** and is the owner's to judge:
+4 Products made by Teh Li Wei on 7–8 Oct 2026 for Inventory QA — *QA TEST-INV TRACK-UI-20261008 SERIAL-SKU*
+`17fc6c38-7c32-451f-87b3-813eb2cbdbc2` and *… LOT-SKU* `d48a8008-14e3-4c52-8465-308536af830a`; *QA TEST-INV
+TRACK-ENABLED-20261007 SERIAL-SKU* `64e7cce7-1f3d-4194-88dd-471e1a7835be` and *… LOT-SKU*
+`83cfeb81-fbde-4351-9d8d-9f5e9d8ac899` (both archived) — with their 4 variants `d8ef1719-adf4-43f7-a02d-fb52d97a39bb`,
+`2fd3cd84-16bd-4089-8f0c-91aa1986d397`, `c20b992d-d59e-453c-8112-8d94d7deb7f1`, `1449e289-dca1-4554-8bc8-75ecaf5d8f2e`.
+The 8 Orders (S00119–S00137, Teh, Nov–Dec) and 21 Transfers match only through related records and carry no TEST
+text of their own.
+
+### The four accounting roles
+
+Read with `get_role_details`. **None of the four has a member.** Scopes: 100 every record · 20 own · 0 none.
+
+- **The designed cells hold** on every September worksheet: Orders, Order Lines, Contacts, Contact Tags, Countries,
+  States, Products, Product Variants, Units, Product Categories, Chart of Accounts, Taxes, Journals, Payment Terms,
+  Payment Term Lines, Invoices, Invoice Lines, Incoterms.
+- **Set deliberately later, by someone:** Companies (Accounting Administrator edits, no delete, 38 fields read-only;
+  the others view) · Country Groups (like States) · MSIC Codes, Pricelists and Price Rules (view for all,
+  Accounting Administrator too) · Fiscal Positions, Fiscal Position Accounts, Payment Methods, Payment Method Lines
+  (Accountant edits) · MyInvois Documents (Accounting Administrator, Accountant and Invoicing edit; no add, no
+  delete) · Payments (like Invoices) · Journal Items (Accountant edits; **Invoicing at the default "own"**) ·
+  Reconciliations (Accounting Administrator full, the others view) · Accounting Reports (Accountant add and edit;
+  **Accounting Read-only add and edit**; Invoicing at the default) · Report Lines (view; Invoicing at the default) ·
+  Valuation Adjustments (Accounting Administrator view; the others at the default) · POS Configs (three roles view;
+  Accounting Read-only at the default).
+- **At HAP's default — own records, add, delete own, export — for all four roles on 56 worksheets:** POS System,
+  Leads and the 7 CRM configuration worksheets, all 26 Inventory worksheets, the 6 Activities worksheets, and the 15
+  POS worksheets; and since 14 Dec the 2 Purchase worksheets. That contradicts "only Accounting Administrator deletes
+  and exports". Changing it needs the owner — role permissions were not approved.
+- **Hidden fields, as designed:** Invoicing — Contacts 3 (Account Receivable, Account Payable, their tab), Products 3
+  and Product Categories 3 (Income and Expense Account, the Accounting tab), Chart of Accounts 7 (Journal Items,
+  Debit, Credit, Balance, Opening Debit, Credit and Balance), Journals' 5 accounts, Invoices 2 (the Items subtable,
+  the Journal Items tab), Invoice Lines 1 (Account). Accounting Read-only — Contacts 3. Custom pages: Accounting
+  Administrator 1 of 11 enabled, the others 0.
+- **System roles:** `get_role_list` shows 管理员 (5 members: Casimir, Teh Li Wei, Oscar Wong, Nocoly Test, Travis),
+  运营者, 开发者 and Member (Nocoly Test). **Read-only (只读) is no longer listed.** The Chinese labels may be the
+  API's built-in labels rather than the stored English names (`REVIEWING.md` › Phase 1 · Roles); the missing
+  Read-only is not explained by that.
 
 ## Orders in detail
 
@@ -191,6 +267,38 @@ All 48 workflows are published and all are Casimir Chiong Ming Yuan's, built bet
 lists fields, buttons and workflows; it does not show form placement beyond the row order, field permissions or the
 rules on the form.
 
+**Added later on 14 Dec 2026 by Purchase:** one control, **Purchase Orders** `6b1fa949a62994a5e39a2cba` (single
+relation, the reverse of a purchase order's Bills), appended at row 9999 — 148 → 149 controls, nothing else changed,
+proved by an id-by-id comparison. Its place on the form is the owner's. No workflow on Invoices or Invoice Lines
+was added or changed.
+
+## Purchase in detail
+
+Built on 14 Dec 2026 through the Nocoly MCP and tested through the API — **not in the browser**. Section
+**Purchase** `6b1fa86eaf1ecb19308211b1`, at the foot of the menu. Odoo's 19.0 source is the reference (no tenant
+ever had Purchase). Full requirements, ids and the 26 tests: `worksheets/24-purchase.md`. `*` marks a required field.
+
+| | Purchase Orders `6b1fa8816833155b66a6260a` | Purchase Order Lines `6b1fa8ada62994a5e39a2c66` (hidden from the menu) |
+|---|---|---|
+| Records | 2, both TEST (P00001 Purchase Order, Fully Billed, 2 bills; P00002 Cancelled, 1 bill) | 4, all TEST |
+| Fields | Order Reference (P + 5 digits, title) · Status (read-only) — RFQ, RFQ Sent, To Approve, Purchase Order, Cancelled · *Vendor · Vendor Reference · *Order Deadline · Expected Arrival · Confirmation Date · Buyer · Payment Terms · Fiscal Position · Incoterm · Source · Billing Status (read-only) — Nothing to Bill, Waiting Bills, Fully Billed · Order Lines (inline table) · Untaxed Amount · Taxes · Total · Terms and Conditions · Bills (→ Invoices) · Bill Count · Requested action (hidden) · *ZZ obsolete – Order Lines* (hidden, unlinked subtable) | Description (title) · Sequence · *Display Type — Product, Section, Subsection, Note · Product (→ Variants) · Quantity · Unit · Unit Price · Discount (%) · Taxes · Received Qty · Billed Qty (read-only) · To Bill (read-only) · Subtotal · Total · Tax · *Order Reference · hidden: Tax rate, Product Type |
+| Buttons | Confirm Order · Create Bill · Cancel · Set to Draft | — |
+| Views | All · **Requests for Quotation** (every order) · **Purchase Orders** (Status Purchase Order) | All |
+
+### Automations — 18 workflows
+
+| What they do | Workflows |
+|---|---|
+| Buttons (each writes *Requested action*; Set to Draft acts itself) | Confirm Order · Create Bill · Cancel · Set to Draft |
+| What the buttons do | Purchase Orders: Confirm Order · Create Bill (with the sub-process *Create Bill - one order line*) · Cancel |
+| Billing | Purchase Order Lines: To Bill follows the quantities · Purchase Orders: Billing Status follows the lines (with the sub-process *Billing Status (one order)*) · Billing Status when the Status changes · Billing Status when a line is deleted |
+| Data entry | An order made without the form gets the form's defaults · A line made without the form gets the form's defaults |
+| **Left over, to delete** | *Purchase Order Lines: what is left to bill* — never published · *Purchase Orders: Billing Status follows the Status* and its copied sub-process — published, do nothing |
+
+Not built: the Inventory receipt (what it needs is in 24 §6), Send RFQ / Send PO / Print, two-step approval,
+Lock / Unlock, interaction rules (no rule tool in the MCP) and role cells (not approved — all four accounting roles
+are at HAP's default on both worksheets).
+
 ## Worksheets
 ### Dashboards
 
@@ -284,7 +392,7 @@ rules on the form.
 | Payment Methods | 3 | 6 | 0 |  |
 | Payment Method Lines | 7 | 16 | 0 |  |
 | Payment Terms | 10 | 12 | 2 |  |
-| Invoices | 67 | 120 | 36 |  |
+| Invoices | 67 (+3 TEST draft bills later on 14 Dec) | 120 (+1 Purchase Orders) | 36 |  |
 | Invoice Lines | 93 | 46 | 12 |  |
 | MyInvois Documents | 2 | 26 | 9 |  |
 | Payments | 25 | 23 | 11 |  |
@@ -328,6 +436,13 @@ rules on the form.
 | Pack Operation Lots | 2 | 6 | 2 |  |
 | Combo Items | 0 | 5 | 0 |  |
 
+### Purchase (added later on 14 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Purchase Orders | 2 | 22 | 10 |  |
+| Purchase Order Lines | 4 | 18 | 5 | 1 |
+
 
 ## Closed workflows
 
@@ -347,6 +462,7 @@ rules on the form.
 | Order Lines | Inventory Sub - Sales line to Stock Move | 2026-11-16 |
 | Orders | Deliver | 2026-11-16 |
 | Package Types | Add a Capacity | 2026-10-07 |
+| Purchase Order Lines | Purchase Order Lines: what is left to bill — **never published**, misbuilt; to delete | 2026-12-14 |
 | Scrap | Stock Operation | 2026-10-07 |
 | Stock Move Lines | Inventory Sub - ledger rows for one posted line | 2026-11-17 |
 | Stock Move Lines | Inventory Sub - ledger rows for one posted line | 2026-11-17 |
