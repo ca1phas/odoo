@@ -66,9 +66,10 @@ hand-edits these worksheets in the browser while builds run — three times in o
 | **Orders, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Orders in detail* |
 | **Invoices, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Invoices in detail* |
 | **Purchase — requirements, every id, the tests** | `nocoly/worksheets/24-purchase.md`; summary in `LIVE-STATE.md` › *Purchase in detail* |
-| **Building through the Nocoly MCP (no hap CLI)** — node placement, sub-processes, what it cannot do | `24-purchase.md` › *Found while building* |
+| **CRM — requirements, every id, the tests** | `nocoly/worksheets/25-crm.md`; summary in `LIVE-STATE.md` › *CRM in detail* |
+| **Building through the Nocoly MCP (no hap CLI)** — node placement, sub-processes, what it cannot do | `24-purchase.md` › *Found while building*; a relation set to the trigger record, `record run-action`, a workflow step fixed in place: `25-crm.md` §7 |
 | **Phase 1 close-out** — 15's defects, Payment Terms' rules, TEST records, the four roles, re-read 14 Dec 2026 | `LIVE-STATE.md` › *Phase 1 re-checked live*; `REVIEWING.md` › *Phase 1 close-out* |
-| **What is waiting for the owner** | `nocoly/CLOSE-OUT-2026-12.md` |
+| **What is waiting for the owner** | `nocoly/CLOSE-OUT-2026-12.md` (Phase 1, Purchase) · `nocoly/CLOSE-OUT-CRM-2026-12.md` (CRM) |
 | Helpers: `control` `save_controls` `controls_with_version` `add_fields` `append_controls` | `nocoly/build/common.py:85-205` |
 | Rules: `cond` `any_of` `item` `upsert_rules` | `common.py:233-275` |
 | Views: `sort_spec` `switch_filter` `upsert_views` `view_info` | `common.py:275-360` |
@@ -137,6 +138,10 @@ these notes.
 
 Neither path is complete — see the table above. `common.records` drops hidden fields; `record get` dropped
 controls added after the record existed. **Read both before concluding a field is empty.**
+
+**Leads lists nothing at all** (14 Dec 2026): every listing — hap-cli, the MCP, the web app's `GetFilterRows` — returns
+0 rows while 22 leads exist. Count them with the pivot (`get_record_pivot_data`, which also applies a view's filter)
+and read them by id. Never report a worksheet empty from a listing alone (`worksheets/25-crm.md` §2.3).
 
 ## Working with the owner
 

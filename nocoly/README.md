@@ -31,10 +31,10 @@ sources/          page sources the two ground-up plan pages are built from
 
 ## Where the build stands
 
-Well past Phase 1. On 14 Dec 2026 the app held **93 worksheets and 441 workflows**: Sales, Invoicing with
+Well past Phase 1. On 14 Dec 2026 the app held **93 worksheets and 447 workflows**: Sales, Invoicing with
 accounting and MyInvois e-invoicing, Inventory and Point of Sale are built and carry working data; Purchase was built
-that day and holds only test orders; CRM is structure only. Most of it was built in the browser after Sep 2026 by other administrators, and this directory's hand-offs and
-build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); every hand-off, 01–23,
+that day and holds only test orders; CRM was finished that evening, though no listing shows its leads. Most of it was built in the browser after Sep 2026 by other administrators, and this directory's hand-offs and
+build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); every hand-off, 01–25,
 is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.md).
 
 | Menu section | Worksheets | Workflows | Records | State, 14 Dec 2026 |
@@ -45,9 +45,9 @@ is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.m
 | Inventory | 26 | 130 | 1,995 | Built with working stock data; daily reservation, replenishment and report jobs. 19 workflows closed |
 | Point of Sale | 16 | 41 | 78 | Built, lightly exercised — 4 sessions, 15 orders |
 | Contacts · Products | 13 | 36 | 3,696 | Built; countries and states seeded; Pricelists has no price rules |
-| CRM · Activities | 14 | 21 | 82 | Structure only — Leads has no records; 4 workflows closed |
+| CRM · Activities | 14 | 24 | 104 | Finished through the API 14 Dec (`worksheets/25-crm.md`) — the pipeline board, Won / Lost / Restore, New Quotation linked to Orders' new *Opportunity*. **Leads holds 22 records (4 TEST) that no listing shows** — a browser check decides whether the boards are empty. 4 workflows closed |
 
-Workflows as of 19:30 app time, 14 Dec 2026; records from the morning read, Purchase from the evening. The other 40
+Workflows as of 19:30 app time, 14 Dec 2026, CRM as of 22:18; records from the morning read, Purchase and CRM from the evening. The other 40
 workflows are sub-processes and schedules with no worksheet of their own; the Dashboards group holds
 seven chart pages and the POS terminal worksheet.
 
@@ -59,7 +59,7 @@ what the scripts touch has been changed by hand since Sep 2026.
 
 Published 14 Sep 2026 and derived from this checkout at `7bbce824`. Where it differs from `DECISIONS.md` — notably,
 it planned one HAP app per Odoo app — the decisions win. **It is history now:** the app was built past it, out of
-its phase order — Inventory and Point of Sale stand while CRM is still a structure — so read it for the reasoning,
+its phase order — Inventory and Point of Sale stood before CRM was finished (14 Dec 2026) — so read it for the reasoning,
 not as the schedule.
 
 | | |

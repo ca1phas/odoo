@@ -28,6 +28,12 @@ To Bill now follows the order's Status (A changed, new workflow J with a sub-pro
 Taxes from the product (a hidden Product Template link, two defaults, new workflow K); one empty leftover workflow is
 kept disabled. Purchase holds 6 orders and 10 lines.
 
+**At 22:00–22:18 app time, CRM (Phase 2)** was re-read and finished through the API (`worksheets/25-crm.md`, *CRM in
+detail* below): Orders gained **Opportunity** and Leads its reverse **Orders**, Leads gained a **New Quotation**
+button, a **Pipeline** board and two workflows. **Correction: Leads is not empty.** No listing returns a lead —
+hap-cli, the MCP and the web app's own list call all answer 0 — but the worksheet holds **22** (18 from before, 4
+TEST), counted by the pivot and read one by one. The morning's "0 records" was the listing's answer.
+
 ## The app
 
 | | |
@@ -35,7 +41,7 @@ kept disabled. Purchase holds 6 orders and 10 lines.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **93 worksheets · 441 workflows (414 published, 27 closed) · 11 custom pages · 14 roles** — re-read at 19:30 app time, 14 Dec 2026. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **93 worksheets · 447 workflows (419 published, 28 closed) · 11 custom pages · 14 roles** — re-read at 22:18 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 3 and 3 from a Purchase session working at the same time (one of them closed). The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -53,7 +59,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 |---|---:|---:|---:|---:|
 | Dashboards | 1 | 0 | 0 | 1 |
 | Sales | 2 | 50 | 3 | 183 |
-| CRM | 8 | 8 | 0 | 24 |
+| CRM | 8 | 11 | 0 | 46 (Leads 22, of them 4 TEST) |
 | Inventory | 26 | 128 | 19 | 1,995 |
 | Contacts | 7 | 17 | 0 | 3,600 |
 | Products | 6 | 19 | 0 | 96 |
@@ -72,7 +78,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Inventory** | Built with working stock data: 263 transfers, 340 moves, 358 move lines, 215 balances, 312 ledger rows. Daily jobs: reservation run, replenishment run, stock report sync, lot expiry alerts, package contents refresh. 19 of its workflows are closed — mostly the sub-steps of Transfers, Warehouses, Locations and Storage Categories. Pages: *Barcode Scanner*, *Inventory at Date*, *Forecast* |
 | **Point of Sale** | Built and lightly exercised: 1 config, 4 sessions, 15 orders, 15 payments, plus the *POS System* terminal worksheet. Categories, Combos, Notes, Printers, Cash Moves and Counted by Method have no records. Nightly job: *Post the sessions each night* |
 | **Contacts · Products** | Built. Countries 251 and States 2,130 are seeded. Pricelists has 1 list and **no price rules** |
-| **CRM · Activities** | **Structure only.** Leads has **0 records** (one read path only — cross-check before relying on it). No CRM workflow has changed since 29 Sep 2026; the 4 closed workflows are the activity-plan launch steps |
+| **CRM · Activities** | **Built; finished through the API on 14 Dec 2026** (`worksheets/25-crm.md`). Leads holds **22** — 18 from Sep–Nov 2026 (15 *TEST MY - …*, 2 other tests, *Nocoly SDN BHD*) and 4 TEST — but **no listing shows any of them**, so its boards and tables may be empty in the browser (see *CRM in detail*). The 4 closed workflows are the activity-plan launch steps |
 | **Purchase** | **Built 14 Dec 2026 through the MCP and tested through the API, not in the browser**: Purchase Orders and Purchase Order Lines, Confirm Order, Create Bill (draft vendor bills in Invoices), Cancel, Set to Draft, Billing Status kept by workflows, views *Requests for Quotation* and *Purchase Orders*. A confirmed order makes its **Inventory receipt** (Shah Alam, Vendors → WH/Stock); a done receipt fills Received Qty (untested — Validate is a button). Four TEST orders. See *Purchase in detail* |
 
 ### Custom pages
@@ -132,7 +138,9 @@ come to 100 is ticked *Does not add up to 100%* and listed in a view of that nam
 **From the hand-off builds: none.** The keyword "TEST" returns 0 on Contacts, Units, Journals, Invoices, Invoice
 Lines, Product Categories, Chart of Accounts, Payment Terms, Payment Term Lines, Countries, States, Taxes, Order
 Lines, Incoterms, Contact Tags, Payments, Leads and Pricelists (the search was proved on States: "Selangor" returns
-1). The demo reseed (22) removed them, INV/2026/00011 included.
+1). The demo reseed (22) removed them, INV/2026/00011 included. **Leads' 0 proves nothing** — no listing of Leads
+returns any record (found that evening, `worksheets/25-crm.md` §2.3); the pivot finds 15 leads named *TEST MY - …*
+(Teh Li Wei's, 21–25 Sep), *new test* and *test newly gen*, none from a hand-off.
 
 **In hand-off 14's CRM worksheets** — built by hand by Teh Li Wei, reviewed by 14 — three test records remain, none
 named `TEST …` (a whole-app scan that evening, below). 14 flagged the first two and asked for them to be renamed or
@@ -349,6 +357,66 @@ Not built: Send RFQ / Send PO / Print, two-step approval,
 Lock / Unlock and role cells (not approved — all four accounting roles
 are at HAP's default on both worksheets).
 
+## CRM in detail
+
+Read and finished on 14 Dec 2026, 22:00–22:18 app time, through the Nocoly MCP and hap-cli, tested through the API
+(`worksheets/25-crm.md`). Menu section **CRM** `6aacb0cd5255d30a7632278a`: Leads, then a *Configuration* group of
+Sales Teams, Campaigns, Mediums, Sources, CRM Tags, Lost Reasons and Stages. Recurring Plans is hidden under
+Activities. Built by Teh Li Wei, 18–29 Sep 2026; the Opportunity link, New Quotation, the Pipeline board and two
+workflows added on 14 Dec. `*` marks a required field.
+
+### Leads `6aad111de43d174ab374fb5f` (`crm_lead`) — 22 records, none listable
+
+**No listing returns a lead** — hap-cli, the MCP and the web app's own `GetFilterRows`, with or without a view —
+while each reads by id and the pivot counts 22: 18 from 21 Sep–17 Nov 2026 (15 *TEST MY - …*, *new test*, *test
+newly gen*, *Nocoly SDN BHD*; 3 Won, 1 Lost, 14 Open) and 4 TEST. **The worksheet's title field is the *Stage Name*
+lookup**, not Opportunity, so a lead is shown by its stage wherever it is linked. Cause of the listing not found.
+
+| Group | Fields |
+|---|---|
+| Header | *Opportunity · *Stage (hidden, read-only, default New) · Expected Revenue · Probability (0–100 %) · Contact · Salesperson · Email · Phone · Expected Closing · Tags (→ CRM Tags) · Priority (stars) |
+| Won / lost (all hidden) | Lost Reason · **Status** — Open, Won, Lost (invented; Odoo computes `won_status`) · Closed On · Active |
+| Links | **Orders** (→ Orders, the reverse of Opportunity, added 14 Dec) · Orders (one-way, hidden, from Sep) · Activities · Activity Plan Launches · Parent · Similar Leads |
+| Extra Info tab | Campaign · Medium · Source · Sales Team · Referred By |
+| Notes tab | Notes |
+| Hidden helpers | Stage Name (the title) · Stage Days to Rot · Month |
+
+| Views — 5 | Type | Shows |
+|---|---|---|
+| My Pipeline (opens first) | kanban by Stage | Status Open or Won, and Salesperson is me |
+| Forecast | kanban by Month | two date conditions on Expected Closing (not decoded) |
+| All Opportunities | table grouped by Stage | every lead |
+| Lost | table grouped by Lost Reason | Status Lost |
+| **Pipeline** (added 14 Dec) | kanban by Stage, columns in Sequence order | every active lead — not yet visible to the two CRM roles |
+
+**Buttons — 11.** Won · Lost (asks the Lost Reason) · Quotation (an order through the Contact, not linked) ·
+Schedule Activity · Apply Activity Plan · **New Quotation** (added 14 Dec: a quotation for the Contact, linked to the
+lead; off without a Contact or on a lost lead) — in every view; **Restore** only from *Lost*; **New · Qualified ·
+Proposition · Won** (stage buttons, Probability 10 / 40 / 70 / 100) only from *My Pipeline*.
+
+**Workflows — 11, all published.** The seven button workflows of Won, Lost, Restore and the four stages (each writes
+Stage or Status, Active, Closed On, Probability, Lost Reason) · *New Quotation* (14 Dec) · *A won stage wins the
+opportunity; leaving it reopens it* (14 Dec, Odoo's `write`) · *A restored opportunity drops its lost reason*
+(14 Dec) · *Lead Rotting Alert* (waits the stage's Days to rot — 0 on every stage — and did not start on 14 Dec).
+
+### Configuration
+
+| Worksheet | Records | Note |
+|---|---|---|
+| Stages | 4 | New 1 · Qualified 2 · Proposition 3 (folded) · Won 4 (Is Won; Odoo: 70) |
+| Lost Reasons | 3 | all active |
+| Sales Teams | 2 | *Test*, *Sales* |
+| Campaigns | 1 | *test campaign*, inactive; no Stage or Tags |
+| Mediums | 5 | **all five read Active unticked** |
+| Sources | 8 | Odoo has 14 |
+| CRM Tags | 1 | *testtest* |
+| Recurring Plans | 0 | under Activities, hidden; nothing points at it |
+
+**On Orders:** **Opportunity** `6b1ff60ce65be97d24838107` (→ Leads, single, two-way), appended at row 10000 —
+placement is the owner's; 82 → 83 controls, nothing else changed (id by id).
+**Roles:** *Salesperson - Personal Pipeline* (own leads and orders, configuration read-only) and *Sales Manager*
+(every lead and order, configuration editable); neither deletes or exports; **neither has a member**.
+
 ## Worksheets
 ### Dashboards
 
@@ -360,14 +428,14 @@ are at HAP's default on both worksheets).
 
 | Worksheet | Records | Fields | Workflows | Closed |
 |---|---:|---:|---:|---:|
-| Orders | 47 | 75 | 28 | 1 |
+| Orders | 47 (+2 TEST quotations from CRM, S00154–S00155) | 76 (+1 Opportunity) | 28 | 1 |
 | Order Lines | 136 | 66 | 22 | 2 |
 
 ### CRM
 
 | Worksheet | Records | Fields | Workflows | Closed |
 |---|---:|---:|---:|---:|
-| Leads | 0 | 29 | 8 |  |
+| Leads | 22 (no listing shows them; 4 TEST) | 30 (+1 Orders) | 11 |  |
 | Sales Teams | 2 | 7 | 0 |  |
 | Campaigns | 1 | 4 | 0 |  |
 | Mediums | 5 | 2 | 0 |  |
