@@ -1,3 +1,11 @@
+<style>
+.brk.off{background:transparent;border:1px dashed var(--line-2);color:var(--ink-3)}
+.wall:not(.sel) .brk.off{opacity:.8}
+.livebtn{align-self:flex-start;font-weight:600}
+.livebtn[aria-pressed="true"]{background:var(--acc);border:1px solid var(--acc);color:var(--on-s-hi)}
+.dim{opacity:.4}
+.bchip:disabled,#ph:disabled{cursor:default}
+</style>
 <div class="page">
 <header class="mast">
   <p class="kicker">从零搭建方案 · Odoo 19.0 Community → Nocoly HAP</p>
@@ -28,12 +36,12 @@
     <div class="wall" id="wall"></div>
     <div class="wdetail" id="detail"></div>
   </div>
-  <p class="figcap">拖动滑块可以逐阶段往上加。关掉某个 feature bundle，用到它的 worksheet 会变成虚线；关掉某个阶段硬依赖的东西，它们会变成橙色。Phase 4 的 Point of Sale 在 Inventory 于 Phase 5 落地之前一直是橙色——这就是整个方案里唯一的顺序例外，它自己显现了出来。</p>
+  <p class="figcap"><b>“实际”</b>在打开页面时默认开启，显示 2026 年 12 月 14 日应用中实际建成的部分：实线砖块已建成，虚线砖块未建。关掉它即可使用方案本身——拖动滑块可以逐阶段往上加。关掉某个 feature bundle，用到它的 worksheet 会变成虚线；关掉某个阶段硬依赖的东西，它们会变成橙色。Phase 4 的 Point of Sale 在 Inventory 于 Phase 5 落地之前一直是橙色——这就是整个方案里唯一的顺序例外，它自己显现了出来。</p>
   <div class="note">
     <p><b>Point of Sale 是唯一无法按编号顺序执行的阶段。</b><code>point_of_sale</code> 硬依赖 <code>stock_account</code>，所以它需要 Inventory 先立起来。要么把 Phase 5 挪到 Phase 4 之前，要么接受 Phase 4 会把 Inventory 的一部分一起拖进来。方案中其余所有阶段都可以按图示顺序搭建。</p>
   </div>
   <div class="note">
-    <p><b>实际进度 —— 2026 年 12 月 14 日。</b>以下读自线上应用（现名 <b>EMS</b>）：93 张 worksheet、447 个 workflow，其中大部分是 9 月之后在浏览器里手工搭建的。对照本方案，搭建<b>正处于 Phase 5：Inventory 和 Purchase 已建成，Manufacturing、Maintenance 和 Repair 尚未开始</b>。滑块从 <b>4</b> 开始，已建成的十四个 bundle 都已打开。</p>
+    <p><b>实际进度 —— 2026 年 12 月 14 日。</b>以下读自线上应用（现名 <b>EMS</b>）：93 张 worksheet、457 个 workflow，其中大部分是 9 月之后在浏览器里手工搭建的。对照本方案，搭建<b>正处于 Phase 5：Inventory 和 Purchase 已建成，Manufacturing、Maintenance 和 Repair 尚未开始</b>。下方的砖墙默认显示<b>实际</b>状态：已建成的为实线，未建的为虚线。</p>
     <p><b>Phase 1 —— 已建成，正在收尾。</b>七张核心 worksheet 全部建成，十七个 bundle 中建成了十四个；其余三个暂不建（12 月 14 日决定）。当天线上复查：9 月发现的五个缺陷目前都没有发现仍然存在，各交接留下的 <code>TEST</code> 记录已经没有了，Payment Terms 现在会标出比例加起来不等于 100% 的付款条件。仍待完成：为四个会计角色分配成员（目前四个角色都没有成员）、把同样的角色设置套用到之后搭建的 worksheet 上，以及评审签收。</p>
     <p><b>Phase 2 CRM —— 已建成，已通过 API 测试。</b>Stages、Lost Reasons 和 Leads 已建成：有按阶段分组的 pipeline 看板，以及 Won、Lost（需选择丢单原因）和 Restore。12 月 14 日，订单新增了 <b>Opportunity</b> 字段，Leads 新增了 <b>New Quotation</b> 按钮，生成的报价单会关联回该商机；在按钮之外改变阶段时，商机会像 Odoo 一样被标为赢单或重新打开。<b>有一个问题影响签收：</b>Leads 实际有 22 条记录（18 条来自之前的测试，4 条来自这次测试），但任何列表都读不出来，所以浏览器里的看板可能是空的。Recurring Plans 已隐藏，因为 Odoo 里这个功能是关闭的。尚未在浏览器中检查。</p>
     <p><b>Phase 3 Sales —— 已建成并在使用。</b>47 张订单，有 Pricelist 和 Fiscal Position；报价模板直接放在 Orders 上，没有另建 Quotation Templates、Template Lines 和 Headers / Footers 三张表；开票状态和发货状态由订单行算出。</p>
