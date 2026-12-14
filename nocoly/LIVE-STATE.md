@@ -51,7 +51,7 @@ change to an existing worksheet was an append, proved control by control.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **Phase 7 (15 Dec 2026, from 01:43 app time), each module adding to the last: after Time Off 126 worksheets · 522 workflows (+6 worksheets, +21 workflows, all published, with 2 sub-processes); after Employees 120 worksheets · 501 workflows (+9 worksheets, +11 workflows: 10 published, 1 never published).** Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **Phase 7 (15 Dec 2026, from 01:43 app time), each module adding to the last: after Recruitment 133 worksheets · 528 workflows (+7, +6); after Time Off 126 worksheets · 522 workflows (+6 worksheets, +21 workflows, all published, with 2 sub-processes); after Employees 120 worksheets · 501 workflows (+9 worksheets, +11 workflows: 10 published, 1 never published).** Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -85,6 +85,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Timesheet** (added 15 Dec, on Analytic Lines, Tasks, Projects) | 0 | 1 (+1 switched off) | 1 | 5 timesheet lines (TEST) |
 | **Employees** (Phase 7, added 15 Dec) | 9 | 9 (+1 schedule, +1 sub-process) | 1 never published (ZZ obsolete) | 19 (all TEST) |
 | **Time Off** (Phase 7, added 15 Dec) | 6 | 18 (+1 schedule, +1 sub-process; 1 more on Employees) | 0 | 48 (all TEST) |
+| **Recruitment** (Phase 7, added 15 Dec) | 7 | 6 | 0 | 9 (all TEST) + 1 TEST employee |
 | (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
 
 ### What each section amounts to
@@ -566,6 +567,16 @@ Phase 7, module 2. Built 15 Dec 2026, 02:11–02:36 app time, tested through the
 Employees gained **Time Off Approver** (member), which follows the manager's user. 21 workflows, all published (ids in
 33 §3). No worksheet from before Phase 7 changed. TEST records: 5 types, 6 allocations, 2 mandatory days, 1 plan + 1
 milestone, 15 requests.
+
+## Recruitment in detail
+
+Phase 7, module 3. Built 15 Dec 2026, 02:37–02:45 app time, tested through the API (`worksheets/34-recruitment.md`: 11
+tests, all pass). New section **Recruitment** `6b203750fe722508bbb60059`: **Applicants** `6b2037886833155b66a649f8` (board by
+stage; a hired stage sets the Hire Date and lowers the job's Target; buttons **Refuse** with a reason, **Restore**, **Create
+Employee**), Recruitment Stages (Hired Stage flag), Applicant Tags, Refuse Reasons, Degrees, Job Boards (a list), and
+Recruitment Sources on the **existing CRM Sources** (one-way; Sources, Mediums and Contacts proved unchanged). Job
+Positions gained Interviewers, Job Location, Application Count, Hired; Employees gained Applicants. 6 workflows, all
+published.
 
 ## Worksheets
 ### Dashboards
