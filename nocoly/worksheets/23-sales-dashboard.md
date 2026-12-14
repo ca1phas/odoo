@@ -8,6 +8,7 @@
 | Builder | `nocoly/build/dashboard.py` — `page` · `charts` · `layout` · `all` · `check` · `data "<chart>"` |
 | Depends on | 16 Orders, Order Lines, 06 Invoices; Invoices' payment controls (another agent, 23 Sep) for two headlines |
 | Status | **Built 23 Sep 2026**, all eleven charts; every figure checked against the records (§4). **UI not verified** — the building agent has no browser |
+| Live, 14 Dec 2026 | The page (`6ab353b77e7f0f2333bec7d2`) is now **Sales Performance Dashboard**, moved out of the Sales menu into a **Dashboards** group with six other pages. Its charts were not re-read. See `LIVE-STATE.md` |
 | Date | 23 Sep 2026 |
 
 ---

@@ -1,14 +1,16 @@
 # Nocoly — building Odoo's apps from the ground up
 
-We are rebuilding Odoo's apps, worksheet by worksheet, inside one Nocoly HAP app, **ERP Master**
-(https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9). The reference is the company's live Odoo,
-casimir.odoo.com (Odoo saas~19.4). This directory sits inside a checkout of Odoo 19 Community on purpose: the source
-is where Odoo's behaviour is read from.
+We are rebuilding Odoo's apps, worksheet by worksheet, inside one Nocoly HAP app, **EMS** — first named ERP Master,
+then CRM odoo (https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9). The reference was the company's
+Odoo, casimir.odoo.com (Odoo saas~19.4), until its trial expired on 22 Sep 2026; its extracts are in `reference/`.
+This directory sits inside a checkout of Odoo 19 Community on purpose: the source is where Odoo's behaviour is read
+from.
 
 ## Start here
 
 | You are | Read |
 |---|---|
+| **Asking what exists** | [`LIVE-STATE.md`](LIVE-STATE.md) — every worksheet, its records and workflows, read from the app on 14 Dec 2026 |
 | **Reviewing a worksheet** | [`REVIEWING.md`](REVIEWING.md) — access, how to review, the status of every worksheet |
 | **Building or changing one** | [`BUILDING.md`](BUILDING.md) — setup, the per-worksheet loop, conventions, HAP traps |
 | **Asking why** | [`DECISIONS.md`](DECISIONS.md) — every decision, with its reason and who made it |
@@ -27,9 +29,11 @@ sources/     page sources the two ground-up plan pages are built from
 
 ## Where the build stands
 
-Phase 1 — the seven core worksheets — is in progress, one worksheet at a time; optional feature bundles are excluded
-for now. The per-worksheet state, with links to each hand-off, is kept in one place: the **Status** table in
-[`REVIEWING.md`](REVIEWING.md).
+Well past Phase 1. On 14 Dec 2026 the app held **91 worksheets and 418 workflows**: Sales, Invoicing with
+accounting and MyInvois e-invoicing, Inventory and Point of Sale are built and carry working data; CRM is structure
+only. Most of it was built in the browser after Sep 2026 by other administrators, and this directory's hand-offs and
+build scripts cover only the Sep work. What exists is in [`LIVE-STATE.md`](LIVE-STATE.md); the Phase 1 hand-off
+record is the **Status** table in [`REVIEWING.md`](REVIEWING.md).
 
 ## Background: the original plan
 

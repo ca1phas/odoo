@@ -1,8 +1,13 @@
 # CLAUDE.md
 
 This is an Odoo 19.0 fork. **Everything Claude works on lives in `nocoly/`** — building the Nocoly HAP app
-**ERP Master** as a replica of Odoo. (The owner renamed the app **"CRM odoo"** on 23 Sep 2026; guards accept
-both through `hap.APP_NAMES`. "ERP Master" below means that app.) Nothing here asks you to change Odoo itself; `addons/` is read as the
+**ERP Master** as a replica of Odoo. (The owner renamed the app **"CRM odoo"** on 23 Sep 2026 and later
+**"EMS"** — seen 14 Dec 2026. `hap.APP_NAMES` accepts only the first two, so **every build script refuses the app
+today**; widen it only after re-reading what a script will save. "ERP Master" below means that app.)
+
+**The app is much bigger than this directory's notes.** On 14 Dec 2026 it held 91 worksheets and 418 workflows —
+Inventory, Point of Sale, MyInvois, accounting reports — mostly built in the browser by other administrators after
+Sep 2026. Read **`nocoly/LIVE-STATE.md`** for what exists before trusting a hand-off or a build script. Nothing here asks you to change Odoo itself; `addons/` is read as the
 reference for Odoo's own behaviour.
 
 **The reference tenant casimir.odoo.com is gone** — its trial expired on 22 Sep 2026 and it answers only with a
@@ -56,6 +61,7 @@ hand-edits these worksheets in the browser while builds run — three times in o
 
 | Need | Where |
 |---|---|
+| **What exists in the app** — worksheets, records, workflows, roles, pages | `nocoly/LIVE-STATE.md` (14 Dec 2026) |
 | Helpers: `control` `save_controls` `controls_with_version` `add_fields` `append_controls` | `nocoly/build/common.py:85-205` |
 | Rules: `cond` `any_of` `item` `upsert_rules` | `common.py:233-275` |
 | Views: `sort_spec` `switch_filter` `upsert_views` `view_info` | `common.py:275-360` |

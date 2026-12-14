@@ -1,14 +1,15 @@
 # Reviewing a worksheet
 
-We are rebuilding Odoo's apps, one worksheet at a time, inside a Nocoly HAP app called **ERP Master**. Each finished
+We are rebuilding Odoo's apps, one worksheet at a time, inside a Nocoly HAP app called **EMS** (first named ERP
+Master, then CRM odoo). Each finished
 worksheet comes with a hand-off, and a reviewer checks it against Odoo before it counts as done. This page is
 everything a reviewer needs.
 
 ## What you need
 
-- **Access to ERP Master** in the Nocoly organisation — https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9
-- **Access to the reference Odoo**, casimir.odoo.com (Odoo saas~19.4) — the reference for every worksheet, Journals
-  included. Treat it as read-only: don't create or change records there while reviewing.
+- **Access to EMS** in the Nocoly organisation — https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9
+- **The reference Odoo.** casimir.odoo.com (Odoo saas~19.4) expired on 22 Sep 2026 and is blocked. Use the extracts in
+  `reference/odoo-19.4/`, taken from it while it lived, and the 19.0 source under `addons/`.
 - **This folder** of the repository (`nocoly/`, branch `19.0`). Ask Casimir for either account.
 
 ## Where things are
@@ -43,6 +44,11 @@ Records named `TEST …` were left in the worksheet for you to inspect; they are
 record was seeded from the Odoo tenant.
 
 ## Status
+
+**This table is the Phase 1 hand-off record (Sep 2026) and covers 01–15 only.** It is not what exists today. The live
+app has 91 worksheets — Sales, Invoicing and accounting, Inventory, Point of Sale, MyInvois — most built after this
+table by other administrators. For what is actually built, read [`LIVE-STATE.md`](LIVE-STATE.md) (read from the app on
+14 Dec 2026).
 
 | # | Worksheet | Odoo model | State | Hand-off |
 |---|---|---|---|---|
