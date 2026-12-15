@@ -100,7 +100,9 @@
   "Driver History": "6b203978a62994a5e39a5325",
   "Contracts": "6b2039876833155b66a64c48",
   "Services": "6b2039917b41a95eb722cc0b",
-  "Expenses": "6b20b4bb050e3b2a11d0f8e8"
+  "Expenses": "6b20b4bb050e3b2a11d0f8e8",
+  "Bank Statements": "6b20c87a050e3b2a11d0fd2d",
+  "Bank Transactions": "6b20c896a62994a5e39a7940"
  },
  "workflows": {
   "Archive": "6aa8a565e589b8933dd4cc6d",
@@ -309,7 +311,11 @@
   "Payments: the expense follows its payments": "6b20c01ca7d279fdd1c72b68",
   "Expenses: one expense follows its journal entry (sub-process)": "6b20c035a7d279fdd1c7313b",
   "Expenses: statuses follow their journal entries (hourly)": "6b20c127406cffbe8ab1e47e",
-  "Expenses: ZZ obsolete – unused copy of the sub-process": "6b20c1789f49f7a967071b75"
+  "Expenses: ZZ obsolete – unused copy of the sub-process": "6b20c1789f49f7a967071b75",
+  "Bank Statements: a statement takes its place in the journal": "6b20c97d7550ca82e627a668",
+  "Bank Statements Sub - A statement finds the one before it": "6b20c9ce9f49f7a96707cdbe",
+  "Bank Transactions: a transaction keeps its journal entry": "6b20cdc87550ca82e627ec4a",
+  "Bank Transactions: a deleted transaction cancels its journal entry": "6b20d0667550ca82e6281694"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -506,7 +512,12 @@
   "Expenses: To Post": "6b20c48ae65be97d2483afc2",
   "Expenses: To Reimburse": "6b20c48a6833155b66a667ee",
   "Expenses: By Status": "6b20c48aa62994a5e39a7881",
-  "Products: Expense Categories": "6b20b5166833155b66a66477"
+  "Products: Expense Categories": "6b20b5166833155b66a66477",
+  "Bank Statements: All": "6b20c87a050e3b2a11d0fd31",
+  "Bank Statements: With a Problem": "6b20d082050e3b2a11d0fe91",
+  "Bank Transactions: All": "6b20c896a62994a5e39a7944",
+  "Bank Transactions: To Reconcile": "6b20d082e65be97d2483b1be",
+  "Bank Transactions: Needs Attention": "6b20d082e65be97d2483b1c0"
  },
  "controls": {
   "Journals: Journal Name": "6aa8f6c81204328eb1af1676",
@@ -1437,7 +1448,40 @@
   "Expenses: Expense Approver (lookup)": "6b20b5cf7b41a95eb722e17f",
   "Expenses: Related User (lookup)": "6b20b5cf7b41a95eb722e180",
   "Employees: Expense Approver": "6b20b4f5e65be97d2483ac76",
-  "Products: Expenses": "6b20b4fc6833155b66a66470"
+  "Products: Expenses": "6b20b4fc6833155b66a66470",
+  "Bank Statements: Reference": "6b20c87aa62994a5e39a7918",
+  "Bank Statements: Date": "6b20c87aa62994a5e39a7919",
+  "Bank Statements: Journal": "6b20c87aa62994a5e39a791a",
+  "Bank Statements: External Reference": "6b20c87aa62994a5e39a791c",
+  "Bank Statements: Starting Balance": "6b20c87aa62994a5e39a791d",
+  "Bank Statements: Ending Balance": "6b20c87aa62994a5e39a791e",
+  "Bank Statements: Computed Balance": "6b20c8e8a62994a5e39a794c",
+  "Bank Statements: Is Complete": "6b20c8f8a62994a5e39a794f",
+  "Bank Statements: Is Valid": "6b20c8f8a62994a5e39a7950",
+  "Bank Statements: Problem": "6b20c8f8a62994a5e39a7951",
+  "Bank Statements: Previous Statement": "6b20c8cde65be97d2483b066",
+  "Bank Statements: Previous Ending Balance": "6b20c8e8a62994a5e39a794b",
+  "Bank Statements: Statement lines": "6b20c8976833155b66a6687e",
+  "Bank Statements: Attachments": "6b20c87aa62994a5e39a791f",
+  "Bank Statements: Order key": "6b20c87aa62994a5e39a7920",
+  "Bank Statements: Statement sequence": "6b20c87aa62994a5e39a7921",
+  "Bank Statements: Transactions total": "6b20c8cde65be97d2483b068",
+  "Bank Statements: Transactions count": "6b20c8cde65be97d2483b069",
+  "Bank Transactions: Label": "6b20c8976833155b66a66875",
+  "Bank Transactions: Date": "6b20c8976833155b66a66876",
+  "Bank Transactions: Amount": "6b20c8976833155b66a66877",
+  "Bank Transactions: Partner": "6b20c8976833155b66a66878",
+  "Bank Transactions: Reference": "6b20c8976833155b66a6687a",
+  "Bank Transactions: Journal": "6b20c8976833155b66a6687b",
+  "Bank Transactions: Statement": "6b20c8976833155b66a6687d",
+  "Bank Transactions: Journal Currency": "6b20c8976833155b66a6687f",
+  "Bank Transactions: Partner Name": "6b20c8976833155b66a66880",
+  "Bank Transactions: Bank Account Number": "6b20c8976833155b66a66881",
+  "Bank Transactions: Journal Entry": "6b20c8976833155b66a66882",
+  "Bank Transactions: Is Reconciled": "6b20c8976833155b66a66884",
+  "Bank Transactions: Residual Amount": "6b20c8976833155b66a66885",
+  "Bank Transactions: Message": "6b20c8976833155b66a66886",
+  "Bank Transactions: Date day": "6b20c8976833155b66a66887"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -2527,7 +2571,16 @@
   "Invoices: TEST E3 receipt BILL/2026/00006": "8927690e-fbcb-4b5b-968b-cde26afdaa04",
   "Invoices: TEST E2 entry BNK1/2026/00001": "d55fe409-6757-4632-ba75-48a37da2f93a",
   "Payments: TEST E1 part payment PBNK1/2026/00012": "4d3c3e45-fea1-4a16-9d2e-d67a42dea1bc",
-  "Payments: TEST E1 final payment PBNK1/2026/00013": "6fd99c75-3c09-4112-b8be-e86acb9aa926"
+  "Payments: TEST E1 final payment PBNK1/2026/00013": "6fd99c75-3c09-4112-b8be-e86acb9aa926",
+  "Bank Statements: TEST St A": "66a43f83-4d70-4ac0-97d7-64df631c6153",
+  "Bank Statements: TEST St B": "6cdbfa5c-99ac-48db-872c-a48d7334b104",
+  "Bank Statements: TEST St C": "12696dcb-5808-4163-b693-9f63f1d88f9c",
+  "Bank Transactions: TEST Tx 1 deposit edited": "717c180a-32a0-46c8-a0ac-2f470fa224e5",
+  "Bank Transactions: TEST Tx 2 withdrawal": "652ae48c-32d1-4cdc-a8ea-0a0a0d59fc81",
+  "Bank Transactions: TEST Tx 3 no journal": "82b6f51f-3921-46a1-8a0c-9869f8d67db6",
+  "Bank Transactions: TEST Tx 4 journal without suspense": "43306ca3-d120-48dd-83f2-fd04f8727a47",
+  "Invoices: BNK1/2026/00002 (TEST Tx 1 entry)": "80d9ac97-6aa1-447c-ad31-52b6eb83b971",
+  "Invoices: BNK1/2026/00003 (TEST Tx 2 entry)": "d71e850a-10bc-4602-99c6-218e8185ac9c"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",

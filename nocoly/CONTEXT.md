@@ -30,12 +30,12 @@ field list saved raw, keeps `isClear`), `scanwf.py` (a workflow's nodes, conditi
 | # | Module | State | Note |
 |---|---|---|---|
 | 1 | Expenses | **Done 12:40 (15 Dec)** — 1 worksheet, 5 buttons, 16 workflows (15 published, 1 closed ZZ obsolete copy), 5 views + Products' *Expense Categories*, 2 appended controls (Employees *Expense Approver*, Products *Expenses*); 31 tests (29 pass, 2 failed and fixed) | `worksheets/37-expenses.md` |
-| 2 | Bank Statements | next | `worksheets/38-bank-statements.md` |
-| 3 | Bank Reconciliation | to do | `worksheets/39-bank-reconciliation.md` |
+| 2 | Bank Statements | **Done 13:34 (15 Dec)** — 2 worksheets in Invoicing (Bank Statements, Bank Transactions), 4 workflows (all published; 1 sub-process), 5 views; no existing control changed; 17 tests, all pass after 3 fixes | `worksheets/38-bank-statements.md` |
+| 3 | Bank Reconciliation | **next** — start by re-reading Reconciliations, *Match a document*, *Match two documents*, *Unreconcile* and the Invoices *Add* / outstanding mechanism | `worksheets/39-bank-reconciliation.md` |
 | — | Finish | to do | |
 
-Counts after Expenses (live, `get_app_info` + `get_workflow_list`, 12:40): **145 worksheets · 551 workflows (524
-published, 27 closed)**. Before Phase 8: 144 · 535 (509 published, 26 closed).
+Counts after Bank Statements (live, 13:34): **147 worksheets · 555 workflows (528 published, 27 closed)**. After
+Expenses (12:40): 145 · 551 (524 published, 27 closed). Before Phase 8: 144 · 535 (509 published, 26 closed).
 
 ## Rules learned this run (all in `37-expenses.md` §7) — follow them
 
@@ -48,6 +48,13 @@ published, 27 closed)**. Before Phase 8: 144 · 535 (509 published, 26 closed).
 - **MCP sub-process step: `use_existing` fails on a published target, `copy` is broken** — create, then point the
   step with `hap workflow node save <wf> <node> --type 16 -c '{"subProcessId": …}'`.
 - **MCP buttons are created with `isAllView` 0** — re-save each with `isAllView` 1, compare every other key.
+- **Date conditions in a search step are dropped** (it then finds every record) — compare a number key instead: a
+  `dateDiff` step from 2000-01-01 (it counts both ends) × 100000 + a sequence (`38-bank-statements.md` §7).
+- **"Record ID is not" in a search must be `conditionId` 10**; the MCP stores 2, which excludes nothing.
+- **A checkbox function formula needs a bare boolean** (`IF(x,1,0)` stores 0); a relation inside a function formula is
+  unreliable (use a stored lookup); a text formula with an apostrophe or `ROUND` inside `CONCAT` computed empty.
+- Owner workflows used as sub-processes so far: *Confirm one document* `6aed2a4a25c83a31540eb6aa`, *A journal
+  entry's Total* `6b18d41d37de72479d8a1a09`, *Cancel one document* `6b16c493406cffbe8aedefcd`.
 - TEST records take the real sequence numbers (BILL/2026/00004–6, BNK1/2026/00001, PBNK1/2026/00012–13).
 
 ## Open decisions (for the close-out)
@@ -55,10 +62,13 @@ published, 27 closed)**. Before Phase 8: 144 · 535 (509 published, 26 closed).
 - Roles: who submits, approves and posts expenses; who reconciles the bank; and who belongs in them.
 - The expense journal and accounts (Purchases BILL, 660600 today); tax accounts (taxes have none, so tax lines go to the
   expense account as Odoo does).
-- The real bank journals and their opening balances.
 - Placement of the row-9999 controls (Employees *Expense Approver*, Products *Expenses*, and Phase 8's later appends).
 - Following *Match a document*: ask its owner to add the expense workflow to its `processIds`, or keep the hourly sync.
 - Analytic lines from expenses; the payment-method default; the draft entry left after a reset.
+- The real bank journals and their opening balances; delete the TEST statements before the first real BNK1 statement
+  (they would be its "previous statement").
+- The reverse list *Statements* on Invoices (a two-way Journal Entry relation) — not added, it writes to Invoices.
+- Bank Transactions' unused hidden *Date day* — may be deleted.
 - Browser checks of every button and view.
 
 ---
