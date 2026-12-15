@@ -1,4 +1,4 @@
-const HOURS={"core":47.9,"bundles":{"btax":3.0,"bcoa":4.2,"bcat":1.1,"bterm":4.9,"bpay":15.4,"bvar":12.0,"bpl":9.8,"butm":3.4,"bteam":3.0,"bana":6.0,"bplan":3.4,"bgeo":3.5,"bfp":6.8,"binc":1.1,"bcur":1.1,"bcombo":4.1,"btag":1.1},"bundleApp":16.2,"phases":{"2":35.8,"3":73.1,"4":76.6,"5":287.5,"6":96.6,"7":184.4,"8":48.9,"9":164.6,"10":367.0,"11":19.6},"week":40.0};
+const HOURS={"core":47.9,"bundles":{"btax":3.0,"bcoa":4.2,"bcat":1.1,"bterm":4.9,"bpay":15.4,"bvar":12.0,"bpl":9.8,"butm":3.4,"bteam":3.0,"bana":6.0,"bplan":3.4,"bgeo":3.5,"bfp":6.8,"binc":1.1,"bcur":1.1,"bcombo":4.1,"btag":1.1},"bundleApp":16.2,"phases":{"2":35.8,"3":73.1,"4":287.5,"5":76.6,"6":96.6,"7":184.4,"8":48.9,"9":164.6,"10":367.0,"11":19.6},"week":40.0};
 /* [id, name, sublabel, deps, count] */
 const CORE=[
  ['contacts','Contacts','res.partner',[]],
@@ -47,7 +47,7 @@ const BUNDLES=[
    ['incoterms','Incoterms','account.incoterms',[]]]],
  ['bcur','Multi-currency','base.group_multi_currency','second currency',[
    ['currencies','Currencies','res.currency',[]]]],
- ['bcombo','Product Combos','—','Phase 4 · Point of Sale',[
+ ['bcombo','Product Combos','—','Phase 5 · Point of Sale',[
    ['combos','Combo Choices','product.combo',[]],
    ['comboitems','Combo Items','product.combo.item',['combos','variants']]]],
  ['bplan','Activities','—','first scheduled follow-up',[
@@ -69,7 +69,13 @@ const PHASES=[
    ['orders','Orders','sale.order',['contacts','pricelists','terms','fiscal','incoterms','teams','campaigns','qtpl','anaacc','leads','invoices']],
    ['ordl','Order Lines','sale.order.line',['orders','variants','units','taxes']],
    ['hdr','Headers / Footers','sale.pdf.form.field',[]]]],
- [4,'Point of Sale',[
+ [4,'Inventory & Manufacturing',[
+   ['purchase','Purchase','3 worksheets',['contacts','variants','units','taxes','terms','invoices'],3],
+   ['stock','Inventory','21 worksheets',['variants','units','contacts'],21],
+   ['mrp','Manufacturing','14 worksheets',['variants','units','stock'],14],
+   ['maint','Maintenance','5 worksheets',['contacts'],5],
+   ['repair','Repair','2 worksheets',['variants','contacts','stock'],2]]],
+ [5,'Point of Sale',[
    ['pospm','POS Payment Methods','pos.payment.method',['journals']],
    ['poscfg','POS Configs','pos.config',['journals','pospm','stock']],
    ['possess','Sessions','pos.session',['poscfg']],
@@ -82,12 +88,6 @@ const PHASES=[
    ['pospre','Presets','pos.preset',[]],
    ['posprn','Printers','pos.printer',[]],
    ['poslot','Pack Operation Lots','pos.pack.operation.lot',['posline','stock']]]],
- [5,'Inventory & Manufacturing',[
-   ['purchase','Purchase','3 worksheets',['contacts','variants','units','taxes','terms','invoices'],3],
-   ['stock','Inventory','21 worksheets',['variants','units','contacts'],21],
-   ['mrp','Manufacturing','14 worksheets',['variants','units','stock'],14],
-   ['maint','Maintenance','5 worksheets',['contacts'],5],
-   ['repair','Repair','2 worksheets',['variants','contacts','stock'],2]]],
  [6,'Services',[
    ['project','Project','11 worksheets',['contacts','anaacc'],11],
    ['timesheet','Timesheet','1 worksheet',['anaacc','project'],1]]],

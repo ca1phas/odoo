@@ -1,4 +1,5 @@
 <title>Nocoly Expansion Map</title>
+<meta name="claude:search" content="A map of how an existing sales app could grow into other Odoo apps, and why that route was not taken. Apps stand as towers on a shared base, with a chart of the bridge modules between apps, tables of reusable worksheets, a phase-by-phase expansion plan and a status note. Also called an expansion plan or dependency diagram.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
@@ -279,7 +280,7 @@ footer{padding-block:36px 0;font-family:"IBM Plex Mono",monospace;font-size:12px
   <p class="lede">Odoo looks like a tangle of interconnected apps. It isn't — half its codebase exists purely to hold apps apart. That same seam is where the Nocoly build grows, one app at a time, without touching what already works.</p>
   <div class="byline">
     <span>ca1phas/odoo @ 7bbce824</span><span>662 modules parsed</span>
-    <span>Nocoly app 3e596740 · 40 worksheets</span><span>analysis 14 Sep 2026</span><span>status 14 Dec 2026</span>
+    <span>Nocoly app 3e596740 · 40 worksheets</span><span>analysis 14 Sep 2026</span><span>status 15 Dec 2026</span>
   </div>
 </header>
 
@@ -300,16 +301,25 @@ footer{padding-block:36px 0;font-family:"IBM Plex Mono",monospace;font-size:12px
     <div class="stat hav"><span class="n">29</span><span class="l">of Nocoly's 36 worksheets<br>are reusable backbone</span></div>
   </div>
   <div class="note col">
-    <p><b>Where this stands — 14 December 2026.</b> This page was the <b>brownfield alternative</b>, and it was not the
+    <p><b>Where this stands — 15 December 2026.</b> This page was the <b>brownfield alternative</b>, and it was not the
     route taken. On 14 September the owner chose to rebuild Odoo's apps from the ground up instead of extending the Sales
     app, and on 15 September to hold every Odoo app in one master app, now named <b>EMS</b>. The <em>Nocoly Ground-Up
     Build</em> page is the plan that was followed. The Sales app this page measured (<code>3e596740</code>) has since
     been deleted: Nocoly now answers "Application deleted".</p>
-    <p><b>The towers, as they stand in EMS.</b> <em>CRM</em>: Leads, Stages, Lost Reasons and Recurring Plans exist, but
-    Leads holds no records. <em>Purchase</em>: built on 14 December 2026 — vendor bills land in the Invoices worksheet as Phase 2
+    <p><b>The towers, as they stand in EMS.</b> <em>CRM</em>: built, and finished through the API on 14 December 2026 —
+    the pipeline board, Won, Lost and Restore, and the one-control bridge Phase 1 below names: <b>Opportunity</b> on
+    Orders, with a New Quotation button on Leads that makes the quotation and links back. Leads holds 22 records, but no
+    listing shows them yet. <em>Purchase</em>: built on 14 December 2026 — vendor bills land in the Invoices worksheet as Phase 2
     below laid out, and a confirmed order makes its receipt in Inventory; only test orders so far. <em>Inventory</em>: built and running, 26 worksheets; as Phase 3
     below foresaw, the hand-built <b>Deliver</b> button is switched off and a confirmed order now makes its delivery
-    through Inventory's workflows. <em>Project</em>, <em>Manufacturing</em> and <em>Employees</em>: not built.
+    through Inventory's workflows. <em>Manufacturing</em>, with Repair and Maintenance, and <em>Project</em>, with
+    Timesheet and the Analytic Accounting it needs: built on 14–15 December 2026, their core models only, and tested
+    through the API with test records — a manufacturing order uses and makes stock through Inventory's own transfers, and
+    time on a task is an analytic line. <em>Employees</em>, with <em>Time Off</em>, <em>Recruitment</em> and <em>Fleet</em>:
+    built on 15 December 2026 (Phase 7), tested through the API with test records — and bridged the way Odoo's
+    <code>hr_timesheet</code>, <code>hr_maintenance</code>, <code>hr_fleet</code> and <code>project_timesheet_holidays</code> do: a
+    timesheet's employee is now a real employee, equipment and vehicles point at employees, and approved time off is
+    recorded as time spent.
     <em>Point of Sale</em>: built, with Inventory beside it.</p>
     <p><b>The Invoices question was settled the way this page advised</b>: one Invoices worksheet with a Type field, and
     vendor bills shown in a Bills view of it.</p>

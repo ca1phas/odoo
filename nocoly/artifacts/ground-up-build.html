@@ -1,4 +1,5 @@
 <title>Nocoly Ground-Up Build</title>
+<meta name="claude:search" content="A plan for rebuilding Odoo's business apps inside one no-code app, phase by phase. Drag a slider to add phases and switch feature bundles on or off; a wall of bricks shows the worksheets each phase needs. A status note says how far the build has got, with phase tables and a timeline below. Also called a roadmap or dependency map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
@@ -364,13 +365,21 @@ figcaption b{color:var(--ink-2);font-weight:500}
 .mdl span{display:block;font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-3);
   margin-top:6px;line-height:1.45}
 </style>
+<style>
+.brk.off{background:transparent;border:1px dashed var(--line-2);color:var(--ink-3)}
+.wall:not(.sel) .brk.off{opacity:.8}
+.livebtn{align-self:flex-start;font-weight:600}
+.livebtn[aria-pressed="true"]{background:var(--acc);border:1px solid var(--acc);color:var(--on-s-hi)}
+.dim{opacity:.4}
+.bchip:disabled,#ph:disabled{cursor:default}
+</style>
 <div class="page">
 <header class="mast">
   <p class="kicker">Greenfield build plan · Odoo 19.0 Community → Nocoly HAP</p>
   <h1>Nocoly Ground-Up Build</h1>
   <p class="lede">Eleven phases. One builds the worksheets every app relates into; the other ten are Odoo's own app groups, added whole. Within each phase, worksheets and their relations go in one at a time, in dependency order.</p>
   <div class="byline">
-    <span>11 phases</span><span>232 worksheets</span><span>~37 weeks at 40 h/wk</span><span>ca1phas/odoo @ 7bbce824</span><span>plan 14 Sep 2026</span><span>status 14 Dec 2026</span>
+    <span>11 phases</span><span>232 worksheets</span><span>~37 weeks at 40 h/wk</span><span>ca1phas/odoo @ 7bbce824</span><span>plan 14 Sep 2026</span><span>status 15 Dec 2026</span>
   </div>
 </header>
 
@@ -394,33 +403,49 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <div class="wall" id="wall"></div>
     <div class="wdetail" id="detail"></div>
   </div>
-  <p class="figcap">Drag the slider to add phases. Switch a feature bundle off and the worksheets that use it turn dotted; switch off one another phase hard-depends on and they turn orange. Point of Sale at phase 4 is orange until Inventory lands at phase 5 — that is the one ordering exception in the plan, showing itself.</p>
+  <p class="figcap"><b>Live</b>, on when the page opens, shows what stands in the app on 15 December 2026: solid bricks are built, dashed ones are not. Switch it off to use the plan itself — drag the slider to add phases. Switch a feature bundle off and the worksheets that use it turn dotted; switch off one another phase hard-depends on and they turn orange. Every phase can be built in its numbered order.</p>
   <div class="note">
-    <p><b>Point of Sale is the one phase that can't run in its numbered order.</b> <code>point_of_sale</code> hard-depends on <code>stock_account</code>, so it needs Inventory standing before it. Either build phase 5 before phase 4, or accept that phase 4 drags a subset of Inventory in with it. Every other phase in the plan is buildable in the order shown.</p>
-  </div>
-  <div class="note">
-    <p><b>Where the build actually is — 14 December 2026.</b> Read from the live app, now named <b>EMS</b>: 93 worksheets
-    and 441 workflows, most of them built in the browser after September. Measured against this plan, the build is
-    <b>in Phase 5: Inventory and Purchase are built; Manufacturing, Maintenance and Repair are not</b>. The slider starts at <b>4</b>, with the fourteen bundles that stand switched on.</p>
-    <p><b>Phase 1 — built; close-out under way.</b> All seven core worksheets, and fourteen of the eighteen
-    bundles; the other four are not needed now (decided 14 December). Re-checked live that day: none of the five defects
+    <p><b>Where the build actually is — 15 December 2026.</b> Read from the live app, now named <b>EMS</b>: 144 worksheets
+    and 536 workflows, most of the early ones built in the browser after September. Measured against this plan, <b>Phases 1 to 7
+    all stand</b>: overnight on 14–15 December Manufacturing, Repair and Maintenance finished Phase 4, Project and
+    Timesheet built Phase 6 on the Analytic Accounting bundle, and early on 15 December <b>Phase 7, Human Resources</b> —
+    Employees, Time Off, Recruitment and Fleet — was built; all of it tested through the API with TEST records,
+    not yet checked in a browser. Phase 5, Point of Sale, is built. The wall below opens on <b>Live</b>: what stands in the app today, solid when built and dashed when not.</p>
+    <p><b>Phase 1 — built; close-out under way.</b> All seven core worksheets, and fifteen of the eighteen
+    bundles: Analytic Accounting was built on 15 December for Phase 6, and the other three are not needed now (decided 14 December). Re-checked live that day: none of the five defects
     found in September is known to be open, no <code>TEST</code> record from the hand-offs is left, and Payment Terms now
     marks a term that does not add up to 100 %. Still open: people in the four accounting roles (all four are empty), the
     same role settings on the worksheets built since, and a reviewer's sign-off.</p>
-    <p><b>Phase 2 CRM — structure only.</b> Stages, Lost Reasons, Recurring Plans and Leads exist, but Leads holds no
-    records and nothing in CRM has changed since 29 September.</p>
+    <p><b>Phase 2 CRM — built; tested through the API.</b> Stages, Lost Reasons and Leads stand, with the pipeline
+    board grouped by stage and Won, Lost (with a lost reason) and Restore. On 14 December an order gained its
+    <b>Opportunity</b>, and a lead a <b>New Quotation</b> button that makes a quotation linked back to it; a stage moved
+    outside the buttons now wins or reopens the opportunity, as Odoo does. <b>One finding holds up sign-off:</b> Leads
+    holds 22 records — 18 from earlier tests, 4 from this one — but no listing returns them, so the boards may be empty
+    in the browser. Recurring Plans is hidden, as the feature is off in Odoo. Not yet checked in the browser.</p>
     <p><b>Phase 3 Sales — built and in use.</b> 47 orders, with pricelists, fiscal positions, templates kept on Orders
     itself, and invoicing and delivery status worked out from the lines.</p>
-    <p><b>Phase 4 Point of Sale — built.</b> Sixteen worksheets and a till terminal; four sessions and fifteen orders so
-    far. The ordering exception was met the way the note above suggests: Inventory was built alongside it, so the
-    orange Point of Sale bricks at slider 4 are the plan's warning, not the app's state.</p>
-    <p><b>Phase 5 — Inventory and Purchase stand.</b> Inventory is built and running: 26 worksheets with transfers,
+    <p><b>Phase 4 Inventory &amp; Manufacturing — built.</b> Inventory is built and running: 26 worksheets with transfers,
     stock moves, balances and daily jobs. <b>Purchase was built on 14 December</b>: requests for quotation and purchase
     orders, a receipt into Inventory on Confirm Order, and a vendor bill into Invoices from Create Bill; it holds only
-    test orders so far. <b>Manufacturing, Maintenance and Repair are not started</b>, so their bricks at slider 5 and
-    above are still plan.</p>
+    test orders so far. <b>Manufacturing, Repair and Maintenance were built on 14–15
+    December</b>, core models only: bills of materials and manufacturing orders that use and make stock through
+    Inventory's own transfers, work centers and operations; repair orders whose parts leave stock the same way; equipment
+    and maintenance requests on a board. Tested through the API with TEST records; Shah Alam has no real manufacturing
+    operation type yet.</p>
+    <p><b>Phase 5 Point of Sale — built.</b> Sixteen worksheets and a till terminal; four sessions and fifteen orders so
+    far. It was built alongside Inventory, which it needs.</p>
+    <p><b>Phase 6 Services — built 15 December; tested through the API.</b> Projects, each with its own analytic
+    account, and tasks on a board by stage. Time is entered as analytic lines against a task, and a task shows the time
+    spent and remaining. Since Phase 7 a timesheet's employee is a real employee, filled from the user; its cost
+    (minus hours times the employee's hourly cost) is filled in automatically, switched on by the owner on 15 December.
+    The Analytic Accounting bundle was built first for it. Not yet checked in the browser.</p>
+    <p><b>Phase 7 Human Resources — built 15 December; tested through the API.</b> Employees with versions for their
+    contract details, departments and job positions; time off counted Monday to Friday, refused beyond the allocation or
+    on a mandatory day, approved by the type's rule, with allocations and a nightly accrual; applicants on a board by
+    stage, hired into employees; vehicles with odometer, contracts that flag their expiry each night, services and driver
+    history. Linked to timesheets, equipment and vehicles. Not yet checked in the browser.</p>
     <p><b>Phase 8 Finance — partly, early.</b> Journal Items, Reconciliations, Accounting Reports and MyInvois
-    e-invoicing stand; Expenses and bank statements do not. Phases 6, 7, 9, 10 and 11 are not started.</p>
+    e-invoicing stand; Expenses and bank statements do not. Phases 9, 10 and 11 are not started.</p>
   </div>
 </section>
 
@@ -515,7 +540,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <tr><td class="w"><b>Fiscal Positions</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">1</td><td class="r">Fiscal Positions</td><td class="r">first exempt or cross-border customer · <em>requires Geography and Taxes</em></td></tr>
     <tr><td class="w"><b>Incoterms</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">1</td><td class="r">Incoterms</td><td class="r">first international shipment</td></tr>
     <tr><td class="w"><b>Multi-currency</b></td><td class="m">base.group_multi_currency</td><td class="n">1</td><td class="r">Currencies</td><td class="r">second currency · single-currency lives in the Currency control itself</td></tr>
-    <tr><td class="w"><b>Product Combos</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">2</td><td class="r">Combo Choices · Combo Items</td><td class="r"><b>Phase 4</b> Point of Sale</td></tr>
+    <tr><td class="w"><b>Product Combos</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">2</td><td class="r">Combo Choices · Combo Items</td><td class="r"><b>Phase 5</b> Point of Sale</td></tr>
     <tr><td class="w"><b>Contact Tags</b> <span class="pill have">built</span></td><td class="m">—</td><td class="n">1</td><td class="r">Contact Tags</td><td class="r">first segmented mailing or report. <b>Built</b>: ten tags, on Contacts as <em>Tags</em>. The app’s <em>CRM Tags</em> is a separate model, <code>crm.tag</code></td></tr>
         <tr><td class="w"><b>Quote Builder</b></td><td class="m">sale_pdf_quote_builder · Enterprise</td><td class="n">1</td><td class="r">Headers / Footers</td><td class="r">branded cover and terms pages on a quotation. <b>It records which PDFs the quotation carries and does not assemble them</b> — HAP generates no quotation PDF, which is why this left Phase 3. <b>Nothing is built.</b> The owner hand-built the worksheet (5 controls, 3 records) and then <b>deleted it on 21 Sep</b>, once it was clear nothing downstream could consume it. What that build learned is kept in the worksheet notes: Print Order rather than Odoo’s global <code>sequence</code>, no Active control because Odoo surfaces no archive action, and the templates relation pointing at Orders filtered to Is Template</td></tr>
   </tbody></table></div>
@@ -559,9 +584,9 @@ figcaption b{color:var(--ink-2);font-weight:500}
 
 <section>
   <div class="col">
-    <p class="eyebrow">Phases 2–4</p>
+    <p class="eyebrow">Phases 2–3</p>
     <h2>The Sales group, app by app</h2>
-    <p>Three apps, each shipped on its own. Every worksheet below relates <em>down</em> into phase 1 and never sideways into another app — except the one control that links an order to its opportunity, which is free here because CRM was built first.</p>
+    <p>Two apps, each shipped on its own. Every worksheet below relates <em>down</em> into phase 1 and never sideways into another app — except the one control that links an order to its opportunity, which is free here because CRM was built first.</p>
   </div>
 
   <div class="pgroup">
@@ -588,21 +613,18 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <p class="pintro">Then the workflows that make it an app: pricing a line from the pricelist, Confirm, Create Invoice (writing Invoices with Move Type = Customer Invoice), Register Payment, Lock and Cancel — plus the Formula and Rollup chain that turns line Taxes into an order total.</p>
   </div>
 
-  <div class="pgroup">
-    <div class="phead"><span class="pn">Phase 4</span><h3>Point of Sale</h3><span class="pc">12 worksheets · new app</span></div>
-    <p class="pintro"><b>Blocked until phase 5.</b> <code>point_of_sale</code> hard-depends on <code>stock_account</code> — every POS order moves stock and posts a journal entry. Build Inventory first and this phase is ordinary; build it here and it drags a stock subset along. The worksheets are POS Configs, Sessions, POS Orders and Lines, POS Payments and Payment Methods, POS Categories, Bills, Notes, Printers and Combos, all relating into the phase-1 catalogue and, once Inventory exists, into Transfers.</p>
-  </div>
 </section>
 
 <section>
   <div class="col">
-    <p class="eyebrow">Phases 5–11</p>
+    <p class="eyebrow">Phases 4–11</p>
     <h2>The remaining groups</h2>
-    <p>Ordered so each group's hard dependencies are already standing. Every one expands into the same shape as phases 2–4: worksheets first in dependency order, Relation controls wired as each is created, then views, roles and workflows.</p>
+    <p>Ordered so each group's hard dependencies are already standing. Every one expands into the same shape as phases 2–3: worksheets first in dependency order, Relation controls wired as each is created, then views, roles and workflows.</p>
   </div>
   <div class="tw"><table>
     <thead><tr><th class="s">#</th><th>Group</th><th class="n">Worksheets</th><th>Apps inside it</th><th>Why here</th></tr></thead><tbody>
-    <tr><td class="s">5</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="r">Purchase 3 · Inventory 21 · Manufacturing 14 · Maintenance 5 · Repair 2</td><td class="r">Unblocks phase 4; Purchase closes procure-to-pay against the Invoices worksheet already built</td></tr>
+    <tr><td class="s">4</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="r">Purchase 3 · Inventory 21 · Manufacturing 14 · Maintenance 5 · Repair 2</td><td class="r">Purchase closes procure-to-pay against the Invoices worksheet already built; Inventory is what Point of Sale stands on</td></tr>
+    <tr><td class="s">5</td><td class="w"><b>Point of Sale</b></td><td class="n">12</td><td class="r">Point of Sale 12</td><td class="r"><code>point_of_sale</code> hard-depends on <code>stock_account</code> — every POS order moves stock and posts a journal entry — so it follows Inventory</td></tr>
     <tr><td class="s">6</td><td class="w"><b>Services</b></td><td class="n">12</td><td class="r">Project 11 · Timesheet 1</td><td class="r">Needs Analytic Accounts and Lines, which phase 1 already laid down</td></tr>
     <tr><td class="s">7</td><td class="w"><b>Human Resources</b></td><td class="n">35</td><td class="r">Employees 10 · Recruitment 8 · Time Off 6 · Fleet 11</td><td class="r">No Sales bridge at all — buildable in parallel with any phase from 2 onward</td></tr>
     <tr><td class="s">8</td><td class="w"><b>Finance</b></td><td class="n">4</td><td class="r">Expenses · bank statements · reconciliation</td><td class="r">Thin, because Invoices, Journals, Taxes and the Chart of Accounts were all phase 1. Expenses needs Employees, so it follows phase 7</td></tr>
@@ -636,7 +658,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
   </div>
   <div class="tw"><table class="tl">
     <thead><tr><th class="s">Ph</th><th>Phase</th><th class="n">WS</th><th class="n">Hours</th><th>At 40 h/week</th><th class="n">Cum wk</th></tr></thead>
-    <tbody><tr><td class="s">1</td><td class="w"><b>Core Foundation</b></td><td class="n">7</td><td class="n">48 h</td><td class="wk found"><i style="width:13%"></i>1.2 wk</td><td class="n">1</td></tr><tr><td class="s">1</td><td class="w"><b>Optional bundles — all 18</b></td><td class="n">31</td><td class="n">101 h</td><td class="wk found"><i style="width:28%"></i>2.5 wk</td><td class="n">4</td></tr><tr><td class="s">2</td><td class="w"><b>CRM</b></td><td class="n">4</td><td class="n">36 h</td><td class="wk "><i style="width:10%"></i>0.9 wk</td><td class="n">5</td></tr><tr><td class="s">3</td><td class="w"><b>Sales</b></td><td class="n">2</td><td class="n">65 h</td><td class="wk "><i style="width:18%"></i>1.6 wk</td><td class="n">6</td></tr><tr><td class="s">4</td><td class="w"><b>Point of Sale</b></td><td class="n">12</td><td class="n">77 h</td><td class="wk "><i style="width:21%"></i>1.9 wk</td><td class="n">8</td></tr><tr><td class="s">5</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="n">288 h</td><td class="wk big"><i style="width:78%"></i>7.2 wk</td><td class="n">16</td></tr><tr><td class="s">6</td><td class="w"><b>Services</b></td><td class="n">12</td><td class="n">97 h</td><td class="wk "><i style="width:26%"></i>2.4 wk</td><td class="n">18</td></tr><tr><td class="s">7</td><td class="w"><b>Human Resources</b></td><td class="n">35</td><td class="n">184 h</td><td class="wk "><i style="width:50%"></i>4.6 wk</td><td class="n">23</td></tr><tr><td class="s">8</td><td class="w"><b>Finance</b></td><td class="n">4</td><td class="n">49 h</td><td class="wk "><i style="width:13%"></i>1.2 wk</td><td class="n">24</td></tr><tr><td class="s">9</td><td class="w"><b>Marketing</b></td><td class="n">28</td><td class="n">165 h</td><td class="wk "><i style="width:45%"></i>4.1 wk</td><td class="n">28</td></tr><tr><td class="s">10</td><td class="w"><b>Website</b></td><td class="n">49</td><td class="n">367 h</td><td class="wk big"><i style="width:100%"></i>9.2 wk</td><td class="n">37</td></tr><tr><td class="s">11</td><td class="w"><b>Productivity</b></td><td class="n">3</td><td class="n">20 h</td><td class="wk "><i style="width:5%"></i>0.5 wk</td><td class="n">38</td></tr></tbody>
+    <tbody><tr><td class="s">1</td><td class="w"><b>Core Foundation</b></td><td class="n">7</td><td class="n">48 h</td><td class="wk found"><i style="width:13%"></i>1.2 wk</td><td class="n">1</td></tr><tr><td class="s">1</td><td class="w"><b>Optional bundles — all 18</b></td><td class="n">31</td><td class="n">101 h</td><td class="wk found"><i style="width:28%"></i>2.5 wk</td><td class="n">4</td></tr><tr><td class="s">2</td><td class="w"><b>CRM</b></td><td class="n">4</td><td class="n">36 h</td><td class="wk "><i style="width:10%"></i>0.9 wk</td><td class="n">5</td></tr><tr><td class="s">3</td><td class="w"><b>Sales</b></td><td class="n">2</td><td class="n">65 h</td><td class="wk "><i style="width:18%"></i>1.6 wk</td><td class="n">6</td></tr><tr><td class="s">4</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="n">288 h</td><td class="wk big"><i style="width:78%"></i>7.2 wk</td><td class="n">14</td></tr><tr><td class="s">5</td><td class="w"><b>Point of Sale</b></td><td class="n">12</td><td class="n">77 h</td><td class="wk "><i style="width:21%"></i>1.9 wk</td><td class="n">16</td></tr><tr><td class="s">6</td><td class="w"><b>Services</b></td><td class="n">12</td><td class="n">97 h</td><td class="wk "><i style="width:26%"></i>2.4 wk</td><td class="n">18</td></tr><tr><td class="s">7</td><td class="w"><b>Human Resources</b></td><td class="n">35</td><td class="n">184 h</td><td class="wk "><i style="width:50%"></i>4.6 wk</td><td class="n">23</td></tr><tr><td class="s">8</td><td class="w"><b>Finance</b></td><td class="n">4</td><td class="n">49 h</td><td class="wk "><i style="width:13%"></i>1.2 wk</td><td class="n">24</td></tr><tr><td class="s">9</td><td class="w"><b>Marketing</b></td><td class="n">28</td><td class="n">165 h</td><td class="wk "><i style="width:45%"></i>4.1 wk</td><td class="n">28</td></tr><tr><td class="s">10</td><td class="w"><b>Website</b></td><td class="n">49</td><td class="n">367 h</td><td class="wk big"><i style="width:100%"></i>9.2 wk</td><td class="n">37</td></tr><tr><td class="s">11</td><td class="w"><b>Productivity</b></td><td class="n">3</td><td class="n">20 h</td><td class="wk "><i style="width:5%"></i>0.5 wk</td><td class="n">38</td></tr></tbody>
     <tfoot><tr><td class="s"></td><td class="w"><b>Everything</b></td><td class="n">232</td><td class="n">1495 h</td><td class="wk">37 weeks</td><td class="n">≈ 8.6 mo</td></tr></tfoot>
   </table></div>
   <div class="note acc">
@@ -652,7 +674,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
   </div>
   <div class="note">
     <p><b>Two phases distort the total.</b> <em>Website</em> at 9 weeks is a quarter of the plan and is not worksheet work — Nocoly is a database, not a site builder, so eCommerce and public pages mean a separate front end talking to HAP over the v3 API. Treat it as its own project. <em>Inventory &amp; Manufacturing</em> at 7 weeks is genuine: 45 worksheets and the 27-control bridge back into Sales.</p>
-    <p>Drop both and the working ERP — foundation, CRM, Sales, POS, Services, HR, Finance, Marketing — lands in about <b>21 weeks</b>, roughly five months.</p>
+    <p>Drop both and the working ERP — foundation, CRM, Sales, Services, HR, Finance, Marketing — lands in about <b>19 weeks</b>, roughly four and a half months. Point of Sale goes with Inventory, which it stands on.</p>
   </div>
   <div class="note acc">
     <p><b>What the rate assumes.</b> The 40 h/week is your input — and it is the rate you have already demonstrated: the existing Sales app took roughly 100 hours across seven days, which is well above forty a week. The productivity inside it is yours; the productivity inside it is the one you demonstrated — several background agents in parallel, Odoo open beside you as the reference, results read back rather than trusted. A person working the HAP form designer alone would be several times slower. The estimate carries no allowance for rebuilding a worksheet you got wrong, which is exactly what the dependency ordering in this plan exists to prevent.</p>
@@ -663,7 +685,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
       <li><b>Week 1</b> — core foundation standing. Seven worksheets, no app yet, but every later phase now has something to relate into. <b>Done</b>, along with six of the bundles — and Marketing attribution and Sales Teams have since come in with Phase 2.</li>
       <li><b>Week 5</b> — CRM live. First complete app: pipeline, views, roles, rules, a won-to-quotation workflow, and a click-through pass behind it.</li>
       <li><b>Week 6</b> — quote to cash. Orders, Order Lines, Invoices, Payments, quotation PDFs. The point the system starts replacing something.</li>
-      <li><b>Week 16</b> — the physical business. Inventory, Purchase and Manufacturing in; delivery-driven invoicing real rather than modelled.</li>
+      <li><b>Week 14</b> — the physical business. Inventory, Purchase and Manufacturing in; delivery-driven invoicing real rather than modelled.</li>
       <li><b>Week 28</b> — everything except the public web.</li>
     </ul>
   </div>
@@ -694,7 +716,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
 </footer>
 </div>
 <script>
-const HOURS={"core":47.9,"bundles":{"btax":3.0,"bcoa":4.2,"bcat":1.1,"bterm":4.9,"bpay":15.4,"bvar":12.0,"bpl":9.8,"butm":3.4,"bteam":3.0,"bana":6.0,"bplan":3.4,"bgeo":3.5,"bfp":6.8,"binc":1.1,"bcur":1.1,"bcombo":4.1,"btag":1.1,"bqb":1.1},"bundleApp":16.2,"phases":{"2":35.8,"3":64.8,"4":76.6,"5":287.5,"6":96.6,"7":184.4,"8":48.9,"9":164.6,"10":367.0,"11":19.6},"week":40.0};
+const HOURS={"core":47.9,"bundles":{"btax":3.0,"bcoa":4.2,"bcat":1.1,"bterm":4.9,"bpay":15.4,"bvar":12.0,"bpl":9.8,"butm":3.4,"bteam":3.0,"bana":6.0,"bplan":3.4,"bgeo":3.5,"bfp":6.8,"binc":1.1,"bcur":1.1,"bcombo":4.1,"btag":1.1,"bqb":1.1},"bundleApp":16.2,"phases":{"2":35.8,"3":64.8,"4":287.5,"5":76.6,"6":96.6,"7":184.4,"8":48.9,"9":164.6,"10":367.0,"11":19.6},"week":40.0};
 /* [id, name, sublabel, deps, count] */
 const CORE=[
  ['contacts','Contacts','res.partner',[]],
@@ -744,7 +766,7 @@ const BUNDLES=[
    ['incoterms','Incoterms','account.incoterms',[]]]],
  ['bcur','Multi-currency','base.group_multi_currency','second currency',[
    ['currencies','Currencies','res.currency',[]]]],
- ['bcombo','Product Combos','—','Phase 4 · Point of Sale',[
+ ['bcombo','Product Combos','—','Phase 5 · Point of Sale',[
    ['combos','Combo Choices','product.combo',[]],
    ['comboitems','Combo Items','product.combo.item',['combos','variants']]]],
  ['bplan','Activities','—','first scheduled follow-up',[
@@ -765,7 +787,13 @@ const PHASES=[
  [3,'Sales',[
    ['orders','Orders','sale.order',['contacts','pricelists','terms','fiscal','incoterms','teams','campaigns','anaacc','leads','invoices']],
    ['ordl','Order Lines','sale.order.line',['orders','variants','units','taxes']]]],
- [4,'Point of Sale',[
+ [4,'Inventory & Manufacturing',[
+   ['purchase','Purchase','3 worksheets',['contacts','variants','units','taxes','terms','invoices'],3],
+   ['stock','Inventory','21 worksheets',['variants','units','contacts'],21],
+   ['mrp','Manufacturing','14 worksheets',['variants','units','stock'],14],
+   ['maint','Maintenance','5 worksheets',['contacts'],5],
+   ['repair','Repair','2 worksheets',['variants','contacts','stock'],2]]],
+ [5,'Point of Sale',[
    ['pospm','POS Payment Methods','pos.payment.method',['journals']],
    ['poscfg','POS Configs','pos.config',['journals','pospm','stock']],
    ['possess','Sessions','pos.session',['poscfg']],
@@ -778,12 +806,6 @@ const PHASES=[
    ['pospre','Presets','pos.preset',[]],
    ['posprn','Printers','pos.printer',[]],
    ['poslot','Pack Operation Lots','pos.pack.operation.lot',['posline','stock']]]],
- [5,'Inventory & Manufacturing',[
-   ['purchase','Purchase','3 worksheets',['contacts','variants','units','taxes','terms','invoices'],3],
-   ['stock','Inventory','21 worksheets',['variants','units','contacts'],21],
-   ['mrp','Manufacturing','14 worksheets',['variants','units','stock'],14],
-   ['maint','Maintenance','5 worksheets',['contacts'],5],
-   ['repair','Repair','2 worksheets',['variants','contacts','stock'],2]]],
  [6,'Services',[
    ['project','Project','11 worksheets',['contacts','anaacc'],11],
    ['timesheet','Timesheet','1 worksheet',['anaacc','project'],1]]],
@@ -816,6 +838,9 @@ const PHASES=[
   if(!wall) return;
   const PHNAME={1:'Core Foundation'}; PHASES.forEach(p=>PHNAME[p[0]]=p[1]);
   const on=new Set(['bcat','bcoa','bterm','bgeo','btax','butm','bteam','bpay','bpl','bplan','bfp','binc','bcombo','btag']);
+  let live=true;
+  const LIVE=new Set(["contacts", "units", "products", "variants", "journals", "invoices", "invlines", "taxes", "accounts", "categories", "terms", "termlines", "paymeth", "payments", "pricelists", "pricerules", "campaigns", "sources", "mediums", "teams", "countries", "states", "fiscal", "incoterms", "combos", "comboitems", "acttypes", "actplans", "actsteps", "tags", "stages", "lost", "recur", "leads", "orders", "ordl", "pospm", "poscfg", "possess", "posord", "posline", "pospay", "poscat", "posbill", "posnote", "pospre", "posprn", "poslot", "purchase", "stock", "recon", "anaacc", "analine", "mrp", "maint", "repair", "project", "timesheet", "hr", "timeoff", "recruit", "fleet"]);
+  const LIVELBL='Live — what stands in the app, 15 Dec 2026', LIVEBTN='Live — the app on 15 Dec 2026', LIVESTATS=(b,d)=>`<span>plan worksheets standing in the app <b>${b}</b> of 234</span><span>solid = built · dashed = not built</span>`+(d?`<span>degraded <b>${d}</b> — an optional bundle they use is not built</span>`:``), LIVESAY=id=>`<br><span class="k">in the app</span> ${LIVE.has(id)?`built`:`<span class="miss">not built</span>`}`;
   const META={}; // id -> {name, sub, deps, kind, count, course}
   CORE.forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'core',count:1,course:1});
   BUNDLES.forEach(b=>b[4].forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'bundle',count:1,course:1,bundle:b[0]}));
@@ -829,6 +854,7 @@ const PHASES=[
 
   function act0(){return BUNDLES.filter(b=>on.has(b[0])).map(b=>b[0]);}
   function present(){
+    if(live) return new Set([...LIVE].filter(id=>META[id]));
     const p=+ph.value, s=new Set();
     CORE.forEach(w=>s.add(w[0]));
     BUNDLES.forEach(b=>{ if(on.has(b[0])) b[4].forEach(w=>s.add(w[0])); });
@@ -843,6 +869,7 @@ const PHASES=[
   }
   function brick(id,S,extra){
     const m=META[id], st=status(id,S);
+    if(live&&!S.has(id)) return `<button class="brk off" data-id="${id}" type="button">${m.name}<span>${m.sub}</span></button>`;
     const cls=['brk',m.kind==='core'?'core':m.kind==='bundle'?'bundle':''];
     if(st.hard.length) cls.push('blocked');
     else if(st.miss.length) cls.push('degraded');
@@ -850,16 +877,16 @@ const PHASES=[
     return `<button class="${cls.join(' ')}" data-id="${id}" type="button">${m.name}<span>${m.sub}</span></button>`;
   }
   function render(){
-    const p=+ph.value, S=present();
-    phl.textContent=`${p} — ${PHNAME[p]}`;
+    const p=live?11:+ph.value, S=present();
+    phl.textContent=live?LIVELBL:`${p} — ${PHNAME[p]}`;
     let html='';
     // course 1: core
     html+=`<div class="course"><div class="chead"><b>Phase 1</b><span>Core Foundation</span><i>${CORE.length} worksheets · ~${(HOURS.core/HOURS.week).toFixed(1)} wk</i></div>
       <div class="bricks">${CORE.map(w=>brick(w[0],S)).join('')}</div></div>`;
     // course 2: enabled bundles
-    const act=BUNDLES.filter(b=>on.has(b[0]));
+    const act=live?BUNDLES:BUNDLES.filter(b=>on.has(b[0]));
     const nb=act.reduce((a,b)=>a+b[4].length,0);
-    html+=`<div class="course"><div class="chead"><b>Optional</b><span>Feature bundles</span><i>${act.length} on · ${nb} worksheets · ~${((act.reduce((a,b)=>a+(HOURS.bundles[b[0]]||0),0)+(act.length?HOURS.bundleApp:0))/HOURS.week).toFixed(1)} wk</i></div>
+    html+=`<div class="course"><div class="chead"><b>Optional</b><span>Feature bundles</span><i>${live?act.filter(b=>b[4].every(w=>LIVE.has(w[0]))).length+' built':act.length+' on'} · ${nb} worksheets · ~${((act.reduce((a,b)=>a+(HOURS.bundles[b[0]]||0),0)+(act.length?HOURS.bundleApp:0))/HOURS.week).toFixed(1)} wk</i></div>
       <div class="bricks">${act.length?act.flatMap(b=>b[4].map(w=>brick(w[0],S))).join(''):'<span class="wdetail" style="border:0;margin:0;padding:0;min-height:0">none enabled — switch one on above</span>'}</div></div>`;
     // phases
     PHASES.filter(x=>x[0]<=p).forEach(x=>{
@@ -874,6 +901,7 @@ const PHASES=[
       const st=status(id,S); if(st.hard.length) blocked+=m.count; else if(st.miss.length) degraded+=m.count;});
     let hrs=HOURS.core+act0().reduce((a,b)=>a+(HOURS.bundles[b]||0),0)+(act0().length?HOURS.bundleApp:0)
       +PHASES.filter(x=>x[0]<=p).reduce((a,x)=>a+(HOURS.phases[x[0]]||0),0);
+    if(live){stats.innerHTML=LIVESTATS(built,degraded);return;}
     stats.innerHTML=`<span>worksheets built <b>${built}</b> of 234</span>`
       +`<span>elapsed <b>${(hrs/HOURS.week).toFixed(1)}</b> weeks at 40 h/week · ~${Math.round(hrs)} h</span>`
       +(blocked?`<span class="warn">blocked <b>${blocked}</b> — a required worksheet isn't built yet</span>`:'')
@@ -886,6 +914,7 @@ const PHASES=[
     detail.innerHTML=`<b>${m.name}</b> <span class="k">${m.sub}</span><br>`
       +`<span class="k">sits on</span> ${m.deps.length?m.deps.map(d=>S.has(d)?nm(d):`<span class="miss">${nm(d)} (not built)</span>`).join(' · '):'nothing — it can be the first worksheet in the system'}<br>`
       +`<span class="k">carries</span> ${up.length?up.map(nm).join(' · '):'nothing yet'}`;
+    if(live) detail.innerHTML+=LIVESAY(id);
     wall.classList.add('sel');
     wall.querySelectorAll('.brk').forEach(b=>{
       b.classList.toggle('on',b.dataset.id===id);
@@ -907,6 +936,11 @@ const PHASES=[
   wall.addEventListener('mouseover',e=>{const b=e.target.closest('.brk'); if(b)say(b.dataset.id);});
   wall.addEventListener('mouseleave',clear);
   wall.addEventListener('focusin',e=>{const b=e.target.closest('.brk'); if(b)say(b.dataset.id);});
-  render(); clear();
+  const lb=document.createElement('button'); lb.type='button'; lb.className='bchip livebtn'; lb.textContent=LIVEBTN;
+  ph.closest('.wctl').prepend(lb);
+  function syncLive(){ lb.setAttribute('aria-pressed',live); ph.disabled=live;
+    chips.querySelectorAll('.bchip').forEach(c=>c.disabled=live); chips.classList.toggle('dim',live); ph.parentElement.classList.toggle('dim',live); }
+  lb.addEventListener('click',()=>{ live=!live; syncLive(); render(); clear(); });
+  syncLive(); render(); clear();
 })();
 </script>

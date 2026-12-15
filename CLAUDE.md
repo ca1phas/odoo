@@ -7,7 +7,7 @@ today**; widen it only after re-reading what a script will save. "ERP Master" be
 
 **The app is much bigger than this directory's notes.** On 14 Dec 2026 it held 91 worksheets and 418 workflows —
 Inventory, Point of Sale, MyInvois, accounting reports — mostly built in the browser by other administrators after
-Sep 2026. Read **`nocoly/LIVE-STATE.md`** for what exists before trusting a hand-off or a build script. Nothing here asks you to change Odoo itself; `addons/` is read as the
+Sep 2026; by 15 Dec, after Purchase, CRM and Phases 5–6 were built through the API, 111 worksheets and 490 workflows; after Phase 7 (HR), 144 and 535; after its close-out, 535 workflows (recounted live after the obsolete workflows were deleted on the owner's word) and five HR roles with no members. Read **`nocoly/LIVE-STATE.md`** for what exists before trusting a hand-off or a build script. Nothing here asks you to change Odoo itself; `addons/` is read as the
 reference for Odoo's own behaviour.
 
 **The reference tenant casimir.odoo.com is gone** — its trial expired on 22 Sep 2026 and it answers only with a
@@ -66,9 +66,14 @@ hand-edits these worksheets in the browser while builds run — three times in o
 | **Orders, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Orders in detail* |
 | **Invoices, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Invoices in detail* |
 | **Purchase — requirements, every id, the tests** | `nocoly/worksheets/24-purchase.md`; summary in `LIVE-STATE.md` › *Purchase in detail* |
-| **Building through the Nocoly MCP (no hap CLI)** — node placement, sub-processes, what it cannot do | `24-purchase.md` › *Found while building* |
+| **CRM — requirements, every id, the tests** | `nocoly/worksheets/25-crm.md`; summary in `LIVE-STATE.md` › *CRM in detail* |
+| **Phases 5–6 — Analytic Accounting, Manufacturing, Repair, Maintenance, Project, Timesheet: requirements, every id, the tests** | `nocoly/worksheets/26-analytic.md` … `31-timesheet.md`; summaries in `LIVE-STATE.md` › *<Module> in detail* |
+| **Phase 7 — Employees, Time Off, Recruitment, Fleet, HR bridges: requirements, every id, the tests** | `nocoly/worksheets/32-employees.md` … `36-hr-bridges.md`; summaries in `LIVE-STATE.md` › *<Module> in detail*; what waits for the owner: `nocoly/CLOSE-OUT-PHASE-7-2026-12.md` |
+| **Dates in workflows** — any Date-field condition stops the run (`NumberFormatException`) and a Date reaches a code step empty: compare **day numbers** from `dateDiff` steps (they count both ends); a query's `{and:[a,{or:[b,c]}]}` is stored as `(a) or (b and c)`; MCP button OR-conditions are stored as AND | `32-employees.md` › §7 · `33-time-off.md` › §7 |
+| **Using Inventory's own workflows without editing them** — a sub-process step that calls an existing workflow; a guard branch before steps that must not run; button conditions and visibility the MCP saves wrong; a trigger's *or* saved as *and* | `27-manufacturing.md` › *Found while building* · `28-repair.md` › *Found while building* · `31-timesheet.md` › *Found while building*; helper scripts are not committed, the commands are in those sections |
+| **Building through the Nocoly MCP (no hap CLI)** — node placement, sub-processes, what it cannot do | `24-purchase.md` › *Found while building*; a relation set to the trigger record, `record run-action`, a workflow step fixed in place: `25-crm.md` §7 |
 | **Phase 1 close-out** — 15's defects, Payment Terms' rules, TEST records, the four roles, re-read 14 Dec 2026 | `LIVE-STATE.md` › *Phase 1 re-checked live*; `REVIEWING.md` › *Phase 1 close-out* |
-| **What is waiting for the owner** | `nocoly/CLOSE-OUT-2026-12.md` |
+| **What is waiting for the owner** | `nocoly/CLOSE-OUT-2026-12.md` (Phase 1, Purchase) · `nocoly/CLOSE-OUT-CRM-2026-12.md` (CRM) · `nocoly/CLOSE-OUT-PHASES-5-6-2026-12.md` (Phases 5–6) · `nocoly/CLOSE-OUT-PHASE-7-2026-12.md` (Phase 7) |
 | Helpers: `control` `save_controls` `controls_with_version` `add_fields` `append_controls` | `nocoly/build/common.py:85-205` |
 | Rules: `cond` `any_of` `item` `upsert_rules` | `common.py:233-275` |
 | Views: `sort_spec` `switch_filter` `upsert_views` `view_info` | `common.py:275-360` |
@@ -137,6 +142,15 @@ these notes.
 
 Neither path is complete — see the table above. `common.records` drops hidden fields; `record get` dropped
 controls added after the record existed. **Read both before concluding a field is empty.**
+
+**Leads lists nothing at all** (14 Dec 2026): every listing — hap-cli, the MCP, the web app's `GetFilterRows` — returns
+0 rows while 22 leads exist. Count them with the pivot (`get_record_pivot_data`, which also applies a view's filter)
+and read them by id. Never report a worksheet empty from a listing alone (`worksheets/25-crm.md` §2.3). Moving the title
+field back to Opportunity did not fix it. **A listing can also misread a checkbox** — Mediums' Active reads 0 there and
+1 through `record get`, a filter and the record log (25 §8.2).
+
+**Re-saving a custom button whole is not round-trip safe**: send a relation condition's values as record ids and
+`addRelationControl` back as `addRelationControlId`, or the save empties them; compare every key after (25 §8.2).
 
 ## Working with the owner
 

@@ -435,6 +435,9 @@ What decides is **whether the value being compared is in the write**.
   `advancedSetting.filters`. A filtered 汇总 — and every Formula on it — shows its **saved** value (0 on a new record)
   until the save. The picker's rows (`ChooseRelationRows`) carry the target's numbers, so an unfiltered sum of one is
   live. Order Lines' and Invoice Lines' Tax rate hit this (23 Sep 2026); `common.LIVE` is the fix.
+- **A button condition can only compare a *stored* lookup** (`strDefault` "00"). On a display-only
+  lookup ("10") Time Off's *Time Off Approver is the current user* never matched, whoever was set; switched to "00" by a
+  pinned save it matched at once and follows its source on every change (33 §8, 15 Dec 2026).
 - **A lookup (type 30) over a multi-record relation stores nothing** — blank through `record get`, the listing and
   `GetRowDetail`, even with one record picked and after an update — and a Formula reading it gets 0. In the form it
   shows the **first** picked record's value only (pd-openweb `getOtherWorksheetFieldValue`). Measured on Order Lines,
@@ -558,8 +561,10 @@ What decides is **whether the value being compared is in the write**.
 - **A date control made through the MCP must get `showformat "0"` and the right `showtype` after it is created**
   (owner's rule, 15 Dec 2026 — `DATE-FORMATS-2026-12.md`): Date `"0"` / `"3"` (2026-12-15), Date & Time `"0"` / `"1"`
   (2026-12-15 14:30). Made outside the designer, a date control keeps whatever its route wrote: besides the
-  `yyyy-MM-dd HH:mm` above, the nine sections added after 14 Dec stored `showformat "1"` (2026年12月15日) with an
-  empty `showtype` on 41 date controls. **The MCP returns neither key**, so set and check them through hap-cli, in
+  `yyyy-MM-dd HH:mm` above, the Phase 5–7 sections (built through the MCP and hap-cli, 14–15 Dec) stored
+  `showformat "1"` (2026年12月15日) with an **empty** `showtype` on 41 date controls. *Untested lead:* `32-employees.md`
+  §7's `NumberFormatException: For input string: ""` on a Date-field workflow condition came on such Date controls,
+  while Date-times with a `showtype` worked; they now carry `"3"`. **The MCP returns neither key**, so set and check them through hap-cli, in
   one version-pinned save per worksheet that changes nothing else. showformat: `0` YYYY-MM-DD · `1` YYYY年M月D日 ·
   `2` M/D/YYYY · `3` D/M/YYYY · `4` YYYY/MM/DD · anything else a custom moment format (`hh:mm A` is a 12-hour
   clock). showtype: `1` minute · `2` hour · `3` day · `4` year-month · `5` year · `6` second · empty = the type's
@@ -572,7 +577,12 @@ What decides is **whether the value being compared is in the write**.
   opened as its own record ignored them (owner's screenshot) — give the child the rule too, on a lookup of the
   parent's status. Such a lookup fills when a child is created and follows the parent's changes. hap-cli runs a
   worksheet's **own** rules before a record write and refuses what the form would (`hap guide record 7.2`), so a
-  line-level rule can be tested from the terminal — the refused write sends nothing. But `record update` re-applies
+  line-level rule can be tested from the terminal — the refused write sends nothing. **A lookup over a multi-record relation fills in an open record
+  form but not in a line edited inside a table (a mounted subtable)** — Purchase lines showed the first tax at once,
+  Sales lines only after the save (14 Dec 2026). **HAP starts no workflow when
+  a lookup's value changes** (a stored lookup follows its source, and a workflow watching it never ran — Purchase,
+  14 Dec 2026). **Workflow notices land in the
+  Workflow inbox (lightning icon), not under the bell.** But `record update` re-applies
   the form's follow-on defaults unless given `--no-defaults`: rewriting a line's unchanged Product reset its
   Description and Unit Price.
 - **Deleting a control does not take it out of the rules that name it.** Invoices' *A posted or cancelled document is

@@ -30,6 +30,7 @@ the owner's direction. Newest last.
 | 17 Sep 2026 | **An invoice created with a term and no Customer / Vendor is dated by a workflow of its own** (`6aab9e0d…`), which §1 did not name | HAP's *created or updated* trigger narrowed to Customer / Vendor does not fire for a create that leaves it empty; Odoo's own due date needs no partner, so the case is Odoo's, not an invention | owner |
 | 17 Sep 2026 | **Each invoice is dated once**: automation C and Confirm are set to start no other workflow (`triggerType` 2), rather than having their dating steps removed | The owner asked for one of the two runs to go. The switch deletes nothing, keeps each workflow able to date a document it does not write to, and is read back and checked (`payterms.py check`) | owner |
 | 17 Sep 2026 | **Products' Favorite is rebuilt after another administrator deleted it** (`6aabf880e43d174ab374dcf0`), and the three Products views and three Product Variants workflows re-pointed at the new control | `is_favorite` is a real Odoo field — the star beside the product's name, and Odoo's own list order. The deleted control stays in HAP's recycle bin and must not be restored, or the form would carry two Favorite checkboxes with one alias | owner |
+| 14 Dec 2026 | **The plan builds Inventory & Manufacturing as phase 4 and Point of Sale as phase 5** (swapped), so every phase builds in its numbered order | `point_of_sale` hard-depends on `stock_account`: with Point of Sale at 4 the plan had one phase it could not build in order, and its own note offered building phase 5 first. The owner said "fix this". The app already matches: Inventory was built alongside Point of Sale. Both plan pages and their timelines changed: the physical-business milestone moves to week 14, the end of phase 5 stays at week 16, and the ERP without Website and Inventory loses Point of Sale too (about 19 weeks, not 21) | owner |
 
 ## Open — to settle before the worksheet that needs it
 
@@ -387,6 +388,141 @@ How 1, 7, 8 and 9 were carried out:
 | 14 Dec 2026 | **The order-status rules also sit on Purchase Order Lines**, on a hidden stored lookup *Order Status* of the order (`state`), beside the four on the order's form | The owner's browser check showed a line opened as its own record letting Product be changed: a rule on the order's form reaches only that form. Odoo's line carries the order's `state` and its form hides Received and Billed on it; Sales' Order Lines carry the same lookup | owner's check; builder |
 | 14 Dec 2026 | **Decisions 22–25 (owner: "accept all recommendations", late evening)**: descriptions written on the four controls appended to Invoices, Payment Terms, Transfer and Stock Moves by one version-pinned save each; Order Lines stays a relation table; the two delete paths tested by deleting two TEST lines, and the posted-bill refusal left untested; a TEST vendor made to test the fiscal-position default | The owner accepted the recommendations as written. A pinned save refuses if the worksheet moved and is proved by signature diff; posting would write the live ledger | owner |
 | 14 Dec 2026 | **The six older TEST lines got their Order Status by being moved to another order and back** | An appended lookup did not backfill them, and re-saving the same link does not fill one; changing the link does, and every amount read back unchanged | builder |
+| 14 Dec 2026 | **The purchase line's tax picker offers only active Purchases taxes** (Tax Type is Purchases, Active ticked — Order Lines' filter with the other key) | Odoo's `tax_ids` domain is `type_tax_use = purchase` and active (`purchase_views.xml:293`); the browser check found the Sales and the Purchases *10% G* both offered | builder |
+| 14 Dec 2026 | **Decision 26: To Bill is 0 unless the line's order is a Purchase Order** — A's two quantity paths also require the order's Status (the line's *Order Status*), and a new workflow J, on the order's Status changing, walks the order's lines and works each one out again | Odoo `_compute_qty_invoiced` (`purchase_order_line.py:177-184`). A cannot do it alone: HAP starts no workflow when a lookup's value changes (tried and undone) | owner |
+| 14 Dec 2026 | **Decision 27: a line takes its Unit and Taxes from the product** — a hidden one-way *Product Template* link filled from the variant, the Unit and Taxes defaults read through it (Taxes from the product's **Purchase** Taxes), and a new workflow K for lines made through the API, each field filled only where empty | Odoo fills both (`:402`, `:153`); Sales' Order Lines already reads its Taxes this way. The fiscal-position mapping of the taxes is not built | owner |
+| 14 Dec 2026 | **Decision 29: the empty leftover workflow `6b1ff9c9a7d279fdd1bd054a` is deleted** | A refused hap-cli batch left it, disabled and with no steps; the owner said "delete the leftover workflow". Re-read first; nothing referred to it | owner |
+| 14 Dec 2026 | **The open form shows a tax that came from a default** — on Purchase Order Lines and Sales' Order Lines, a hidden lookup of the first tax's Amount stands in for the live sum while no tax was picked by hand (rate `R + (U + L × (1 − min(1, |U| × 10000))) × (1 − min(1, |R| × 10000)) × (1 − min(1, N))`); Invoice Lines waits for the browser look | Owner's choice ("try it on Purchase and Sales") after a screenshot of Tax 0.00 on a new purchase line. A lookup over several taxes stores nothing, so saved figures cannot change — 136 Sales lines, 10 Purchase lines and 6 Purchase orders read back identical, and every Sales order's totals equal the sum of its lines (a first check of the Sales orders read their totals empty and proved nothing; redone that way). The build scripts' templates are now behind and would undo it if run | owner |
+| 14 Dec 2026 | **The first-tax fallback stays on Purchase and is put back on Sales; Invoice Lines is left alone** | The owner's browser looks: Purchase showed Tax 29.00 before saving; Sales showed the tax only after the save — a line edited inside the order's table does not fill the lookup. Invoice Lines' taxes have no default, so nothing to fix, and its lines are in a table too. The Sales helper is renamed *ZZ obsolete*, not deleted | owner's looks; builder |
+| 14 Dec 2026 | **Decision 32: the Sales helper *ZZ obsolete – Tax rate (first tax)* (`6b200122050e3b2a11d0d0f5`) is deleted** | Nothing read it after the Sales put-back; the owner said "delete the obsolete Sales field". Checked first that no control, rule or view on Order Lines or Orders named it; one version-pinned save dropped only it (66 controls unchanged); all amounts read back the same. Its `ids.json` key stays, as keys are never renamed | owner |
+
+## CRM — Phase 2 (14 Dec 2026)
+
+Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval of 14 Dec 2026, append-only
+(`worksheets/25-crm.md`). Odoo's 19.0 source and the tenant extracts are the reference.
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 14 Dec 2026 | **Won, Lost, Restore, *My Pipeline*, *All Opportunities* and *Lost* are reused and tested, not rebuilt** | They exist with Odoo's labels (Odoo's button strings are *Won*, *Lost*, *Restore*), and *My Pipeline* is already a kanban by Stage. A second set would leave two answers to one question; changing the existing ones was not approved | builder |
+| 14 Dec 2026 | **The Opportunity link is one MCP `update_worksheet` append on Orders, two-way**; the server makes the reverse on Leads, named *Orders* after the worksheet. The old hidden one-way *Orders* on Leads is left alone | hap-cli makes a two-way relation only through a full control save of the host (`steps.py:297`), which the brief ruled out on existing worksheets; the MCP route appends on both sides, as Purchase's did on Invoices and Transfer, and was proved id by id | builder |
+| 14 Dec 2026 | **New Quotation makes and saves the quotation through a workflow**, after a confirmation, rather than opening an unsaved form | Every path can then be tested through the API, and the order gets the lead's customer, Salesperson, Sales Team, Tags and Source Document plus everything Orders' own *made without the form* workflow fills. Odoo opens an unsaved form — recorded as a difference | builder |
+| 14 Dec 2026 | **New Quotation is off without a Contact or on an inactive (lost) lead** | Odoo hides it for a lost opportunity and asks for a customer first; Leads has no company fields to make a customer from | builder |
+| 14 Dec 2026 | **The *Pipeline* board shows every active lead and filters on Active, not Status**; it is the last view | A HAP view's filter cannot be taken off as Odoo's *My Pipeline* filter can, so the team needs its own board. Filtering on Active keeps it working whatever happens to the invented Status; last place keeps *My Pipeline* the view Leads opens on | builder |
+| 14 Dec 2026 | **A stage change outside the buttons is made consistent by a new workflow, which writes Status** (Won and Probability 100 into a won stage; Open and no Closed On out of one) | Odoo's `write` ties a won stage to winning. The buttons already do it; a stage changed any other way left Status Open on a won stage. Status's definition is untouched — only its value is kept in step, as the buttons do | builder |
+| 14 Dec 2026 | **Restore's missing step is a new workflow** (a lead that becomes active drops its Lost Reason), not an edit of Restore's | Odoo's `action_unarchive` clears it; editing an existing workflow was not approved | builder |
+| 14 Dec 2026 | **Probability is left as it is when the stage moves outside the buttons and on Restore** | Odoo recomputes an automatic probability; HAP has none, and Stages carries no probability to copy. The buttons' fixed values stay the only source | builder |
+| 14 Dec 2026 | **New Quotation's first version was fixed in place, not deleted**: one step re-saved with hap-cli `save-action`, only its Opportunity entry changed, compared before and after, republished | The MCP stored the link as the trigger step's id; deleting was not approved, and the step is this run's own | builder |
+| 14 Dec 2026 | **The two appended controls carry no description** | The MCP's `addFields` takes none and writing one is a control save of Orders or Leads, not approved | builder |
+| 14 Dec 2026 | **Leads' empty listings are reported, not worked around**; the views were tested by counting through the pivot | The likely fix (the title field) changes existing controls; the owner decides (`CLOSE-OUT-CRM-2026-12.md`) | builder |
+
+## CRM close-out decisions (14 Dec 2026)
+
+The owner answered `CLOSE-OUT-CRM-2026-12.md` › *Decisions for me* with **"accept all recommendations"** — a blanket
+answer, recorded as given. Each line is the recommendation that was accepted; *Done* or *Owner* says who carries it.
+
+| # | Decision (the accepted recommendation) | Who | By |
+|---|---|---|---|
+| 1 | Make Opportunity Leads' title field again; if Leads still lists nothing, raise it with Nocoly support | Done; the support note is the owner's to send | owner |
+| 2 | Keep the invented Status as it is; a computed Won / Lost replaces it in a later tidy-up | — | owner |
+| 3 | Keep Recurring Plans hidden until a client sells subscriptions | — | owner |
+| 4 | Campaigns' Stage and Tags are *Not built now* until the Marketing apps; Campaigns, Mediums and Sources stay in CRM › Configuration | — | owner |
+| 5 | Members for the two CRM roles, and the new views granted to them | Owner (browser) | owner |
+| 6 | About ten demo opportunities, after 1; Teh Li Wei and Casimir asked about the existing test leads first | Waiting for 1 | owner |
+| 7 | The owner checks whether Leads shows anything; the reviewer takes the other browser checks | Owner / reviewer | owner |
+| 8 | The stage buttons and Restore show on more views | Done | owner |
+| 9 | The old *Quotation* button is disabled | Done | owner |
+| 10 | The two new controls placed and described in the browser | Owner | owner |
+| 11 | Leads' old one-way *Orders* renamed *ZZ obsolete – Orders (one-way)* | Done | owner |
+| 12 | The five Mediums ticked Active | Nothing to do — they were active; the finding came from a listing that misreads the box | owner |
+| 13 | Lost Reason shown on a lost lead | Done | owner |
+| 14 | One CRM tidy-up as a batch | Done | owner |
+
+How they were carried out:
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 14 Dec 2026 | **Every control change was one save pinned to the version it read** (title, rename, Lost Reason's permission, four *No duplicates* switches), proved by `common.control_signature` | `CLAUDE.md` › *Saving controls*; the owner edits these worksheets in the browser | builder |
+| 14 Dec 2026 | **The title change was made before any browser check**, then the listings were tested through the API | Odoo's title is the name, so the change is right whatever the browser shows; the web app's own `GetFilterRows` answered 0 before and after, which is what the browser would draw | builder |
+| 14 Dec 2026 | **Decision 6 waits** although 1 was carried out | 1's remedy did not make Leads listable, so seeded demo leads could not be seen | builder |
+| 14 Dec 2026 | **The old *Quotation* button shows in no view** rather than being deleted or renamed | "Disable" without deleting; the button keeps its settings and comes back by showing it in all views | builder |
+| 14 Dec 2026 | **Buttons' views were changed through hap-cli** (each button re-saved whole, compared key by key), not left for the browser | The recommendation was accepted; a re-save restored from the backup when the first one emptied the stage conditions | builder |
+| 14 Dec 2026 | **The Lost Reason rule reads Status**, as the recommendation said, and is stored with filter type 2 | The other rules on single selects that were proved in the browser store 2; hap-cli's `eq` stored 51 | builder |
+| 14 Dec 2026 | **Archive / Unarchive follow Payment Terms' pattern** — the same confirmation text, a one-step workflow, an *Archived* view, and the main view filtered to active records | The app's existing pattern (hand-off 10); Odoo's lists hide archived records by default | builder |
+| 14 Dec 2026 | **Sales Teams seeded from the tenant, Website and Point of Sale archived; *Test* left alone** | Odoo's seven (`reference/odoo-19.4/crm.team.md`); *Test* is Teh Li Wei's, decision 18 of the December close-out | builder |
+| 14 Dec 2026 | **Role permissions were not touched** | The recommendation put the view grant in the browser, and hap-cli's role command does not show a per-view change | builder |
+
+## Phases 5–6 and Analytic Accounting (14 Dec 2026, late)
+
+Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval of 14 Dec 2026: Analytic Accounting,
+Manufacturing, Repair, Maintenance, Project and Timesheet, one at a time (`worksheets/26-…` to `31-…`).
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 14 Dec 2026 | **owner, 14 Dec 2026: build Analytic Accounting now, for Phase 6** — reverses close-out decision 6 for this one bundle; the other three unbuilt bundles stay as decided | Project and Timesheet stand on analytic accounts and lines | owner |
+| 14 Dec 2026 | **Each module gets its own menu section, appended at the foot of the menu**: Analytic Accounting, Manufacturing, Repair, Maintenance, Project (Timesheet got none — see 15 Dec below) | Menu groups follow Odoo's apps (15 Sep 2026), as Purchase did; moving one is the owner's, in the browser | builder |
+| 14 Dec 2026 | **Analytic Plan is a dropdown of Odoo's three shipped plans** (Projects, Departments, Internal), not a worksheet | The bundle is two worksheets; a plan tree with per-plan columns is not needed by Project or Timesheet | builder |
+| 14 Dec 2026 | **Debit and Credit roll up two hidden formulas on the line** (`(|Amount| ∓ Amount)/2`) | A roll-up's filter cannot be set through the MCP; the sums equal Odoo's filtered ones | builder |
+| 14 Dec 2026 | **No analytic records are seeded** — not Odoo's *Time Off* and *Operating Costs* accounts | Seeding non-TEST data was not approved | builder |
+| 14 Dec 2026 | **Analytic distribution on invoice, order and purchase lines is not built** | It means appends on three line worksheets and changes to the posting workflows another administrator owns | builder |
+| 15 Dec 2026 | **A manufacturing order carries its own Operation Type and moves its stock through two Inventory transfers** (components out, finished product in), posted by Inventory's Validate | Shah Alam has no Manufacturing operation type and Inventory posts stock only through a transfer's Validate; Odoo's own order has an operation type (`picking_type_id`) | builder |
+| 15 Dec 2026 | **Inventory's Validate, reservation and Cancel Transfer are called as sub-processes, never edited** | Inventory is Teh Li Wei's; his POS module calls Validate the same way | builder |
+| 15 Dec 2026 | **Stock Moves gains two relations to Manufacturing Orders** (Odoo's `raw_material_production_id`, `production_id`); the orders point one-way at their two transfers | the order must list its components and finished moves; a one-way relation to Transfer changes nothing there | builder |
+| 15 Dec 2026 | **Buttons with logic write *Requested action*** on Manufacturing Orders, as on Purchase | every path testable through the API | builder |
+| 15 Dec 2026 | **Work orders are *Not built now*** | the brief's core is bills, orders, work centers and operations | builder |
+| 15 Dec 2026 | **Repair parts are lines of their own worksheet** that become stock moves on Confirm Repair; only **Add** parts move stock | users fill a part, not a stock move's locations; Remove and Recycle need destinations the app has not set up | builder |
+| 15 Dec 2026 | **Repair changes no existing worksheet**: a part points one-way at its stock move | keeps appends on Inventory's worksheets to what Manufacturing needed | builder |
+| 15 Dec 2026 | **Maintenance Stage is a dropdown of Odoo's four shipped stages**, not a worksheet | a stages worksheet would be empty until seeded, and seeding non-TEST data was not approved; the close date follows the two done stages | builder |
+| 15 Dec 2026 | **A project's analytic account is made by a workflow** when Timesheets is ticked and none is set (Odoo `hr_timesheet` `create` / `write`), built with Project rather than Timesheet | the account is the project's; Timesheet only books lines on it | builder |
+| 15 Dec 2026 | **Timesheet's employee is a member (HAP user)** | the brief: no Employees worksheet until Phase 7; recorded as a difference | owner |
+| 15 Dec 2026 | **Timesheets live on Analytic Lines, in the Analytic Accounting section** — no Timesheets section | a worksheet sits in one section; the owner chooses where it shows | builder |
+| 15 Dec 2026 | **A faulty workflow of this run was switched off and renamed *ZZ obsolete*, not deleted** | deleting was not approved (CLAUDE.md: a mistake is disabled or renamed and reported) | builder |
+| 15 Dec 2026 | **The plan pages keep their own phase numbers**: there Manufacturing, Repair and Maintenance sit in Phase 4 *Inventory & Manufacturing* (renumbered on 14 Dec so Point of Sale follows Inventory), while `plan/phases.json` and the brief call it Phase 5; the hand-offs say *Phases 5–6* as the brief did | changing either numbering was outside this run | builder |
+
+
+## Phase 7 — Human Resources (15 Dec 2026)
+
+Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval of 14 Dec 2026, one module at a time
+(`worksheets/32-…` to `36-…`).
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 15 Dec 2026 | **Each module its own menu section at the foot of the menu** (Employees, Time Off, Recruitment, Fleet) | the brief; placement is the owner's | builder |
+| 15 Dec 2026 | **Only contract details are versioned** (Employee Versions); job, department, work location and departure fields stay on the employee | 19.0 versions all of them through `_inherits`; one worksheet cannot inherit another in HAP, and the brief named the contract details | builder |
+| 15 Dec 2026 | **Dates are compared as day numbers** (days since 2000-01-01, from HAP's date difference) in every workflow condition | this server stops a run on any Date-field comparison (`NumberFormatException`) and passes dates to code steps as empty text — found while building 32 and 33 | builder |
+| 15 Dec 2026 | **No manager default from the department** | 19.0 has none; only a department's new manager moves its employees (`hr_department.py:129-147`) | builder |
+| 15 Dec 2026 | **A refused time off request is saved Refused with Odoo's message**, not blocked | a workflow cannot refuse a save; a business rule cannot count another worksheet | builder |
+| 15 Dec 2026 | **A request is taken from one allocation, linked to it; remaining days are roll-ups of the linked requests** | the simplest form that refuses over-allocation and shows taken / remaining / available | builder |
+| 15 Dec 2026 | **Accrual Milestones is a real subtable of Accrual Plans** (`hap worksheet mount-subtable`) | the brief | builder |
+| 15 Dec 2026 | **Recruitment Sources point at CRM's Sources one-way**; no second sources list | the brief | builder |
+| 15 Dec 2026 | **A vehicle's model details are lookups** (read-only) | copying nine fields by workflow on every model change for little gain | builder |
+| 15 Dec 2026 | **Analytic Lines' new relation is labelled *Employee* with alias `hr_employee_id`**, beside the member *Employee* (`employee_id`) | the brief: add, never rename; the alias was taken | builder |
+| 15 Dec 2026 | **The timesheet cost workflow is built but not published** | it writes Amount, which an existing workflow also writes; the brief says such a workflow waits for the owner | builder |
+| 15 Dec 2026 | **Approved time off is recorded on the type's Timesheet Project and Task** (Odoo before 19.0), one line per request | 19.0 keeps them on the company: setting them would write to the real company record, which was not approved | builder |
+| 15 Dec 2026 | **No Odoo configuration seeded** (departure reasons, employment types, work locations, stages, refuse reasons, degrees, vehicle states, service types, manufacturers) | seeding non-TEST data was not approved; listed in the close-out | builder |
+| 15 Dec 2026 | **A misbuilt first Archive workflow and an unusable date formula were renamed *ZZ obsolete*, not deleted** | deleting was not approved | builder |
+
+## Phase 7 close-out decisions (15 Dec 2026)
+
+The owner: **"accept all recommendations, publish the cost workflow"** — the recommendations of
+`CLOSE-OUT-PHASE-7-2026-12.md` › *Decisions for me*. These replace four builder decisions above: the cost workflow is now
+published; time spent on time off is on the company, not the type; Odoo's configuration is seeded; the sections sit after
+Project (they already did).
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 15 Dec 2026 | **Timesheet cost workflow published** | recommendation (a): the defaults workflow fills Amount only on a new, empty line, so the cost wins on any later change — proved on a new TEST line | owner |
+| 15 Dec 2026 | **Five roles, no members**: HR Officer (all HR and Time Off), Employee (Employees (public), own time off and allocations), Time Off Officer, Recruiter (Applicants and Stages; settings, jobs, departments read), Fleet Manager (all Fleet). Nobody but administrators deletes; Hourly Cost hidden and Employee Versions withheld from all but HR | recommendations 2 and 4; members are the owner's to choose | owner |
+| 15 Dec 2026 | **Approve only by the employee's Time Off Approver, Validate only by the type's Notify HR**, on Time Off and Allocations | recommendation 3 (a + b); Odoo lets HR officers approve anything — here an officer approves through Notify HR | owner |
+| 15 Dec 2026 | **The four Time Off Approver / Notify HR lookups are stored** (`strDefault` "00") | a display-only lookup ("10") never matches a button condition — found while testing 3 | builder |
+| 15 Dec 2026 | **Odoo's shipped configuration seeded, except the 67 manufacturers** | recommendation 5 | owner |
+| 15 Dec 2026 | **Analytic Lines' member *Employee* renamed *Timesheet User*** (`6b201dbae65be97d248389b3`, alias `employee_id` kept) | the first label, *User*, is taken by `user_id`; the owner accepted this one: "Accept your recommendations" | owner |
+| 15 Dec 2026 | **Maintenance Requests get an Employee relation** (one-way) | recommendation 7, Odoo's `hr_maintenance` | owner |
+| 15 Dec 2026 | **Time spent on time off goes to the company's Internal Project / Time Off Task**; one line per request, as before; types counted as worked time are left out; **lines are removed** (recycle bin) when the request leaves Approved | recommendation 8 (a) and removal on refusal; Odoo 19.0 `project_timesheet_holidays/models/hr_leave.py:28, 102-133` | owner |
+| 15 Dec 2026 | **The old time-off workflow is switched off and the type's two fields hidden, all renamed *ZZ obsolete*** — not deleted | deleting needs the owner's approval | builder |
+| 15 Dec 2026 | **…then deleted**: workflow `6b203c94406cffbe8aa94a66`, Time Off Types' Timesheet Project / Task (recycle bins) | the owner: "delete the obsolete workflow and the two hidden fields"; nothing else used them | owner |
+| 15 Dec 2026 | **Contracts get Cancel and Renew; the vehicle's two flags follow its latest-expiring contract that is not cancelled** | recommendation 9; Odoo 19.0 `fleet_vehicle.py:297-328`. Odoo 19.0 has no Renew action; Renew follows Odoo's older one: a copy starting the day after expiry | owner |
+| 15 Dec 2026 | **Every ZZ obsolete item deleted**: workflows `6b201de4a7d279fdd1be7ac4` (timesheet v1) and `6b202c24a7d279fdd1bf41f8` (first Archive); fields Leads *Orders (one-way)* `6ab0cb5de43d174ab375368d`, Products *Subform (Legacy Operations)* `6ac313b75e337edf2bf1ba47`, Employee Versions *Effective Day Number* `6b202f0aa62994a5e39a4fb1`; buttons Orders *Deliver* `6ab218bee43d174ab3754894` and Employees *Archive* `6b202c246833155b66a645eb`. Deleting *Deliver* also took its own workflow *Deliver* `6ab218bea2c872a5c138c9ca` (switched off since 16 Nov) to the recycle bin | the owner: "delete the other ZZ obsolete items too". Found by a live scan of every workflow, field, button and view; each field proved the only one gone (the copies of a field list inside relations aside); fields and workflows are in recycle bins, buttons are gone for good | owner |
+| 15 Dec 2026 | **Workflow *Deliver: one product line* `6ab218c1a2c872a5c138ca18` deleted** (recycle bin); *Deliver* `6ab218bea2c872a5c138c9ca` stays in the recycle bin, not restored | it was a sub-process only *Deliver* called, and *Deliver* has no button left and was retired when Inventory took over deliveries; none of the 49 workflows on Orders and Order Lines called it. The owner: "yes, delete Deliver: one product line" | owner |
 
 ## Date formats (15 Dec 2026)
 

@@ -20,7 +20,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 7 | Delete the two leftover Purchase workflows | **Done** — and the copied sub-process; the original read back intact |
 | 8 | Delete *ZZ obsolete – Order Lines* | **Done** — the other 21 controls read back unchanged |
 | 9 | Build the Inventory receipt | **Done** — 6 tests pass, including your Validate on WH/IN/00386 (Received 5, Waiting Bills) and your Create Bill on P00003 (24 §8, tests 31 and 33) |
-| 10 | Purchase rules | **Done through hap-cli** — from Odoo's 19.0 form (24 §3.1). Your browser check found that the four on the order did not reach a line opened as its own record (Product could be changed); so the same four now also sit on the lines, on a hidden *Order Status* lookup, and were proved on TEST P00005 through RFQ, Confirm and Cancel (24 tests 43–44). **Yours, one more look** (24 test 45): [P00002](https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b1fa8816833155b66a6260a/6b1fb87d6833155b66a62c06/row/e5088479-bacc-41ba-882b-68953eb01630) — no Received or Billed column, no line can be changed; a new order — no Received or Billed column; [P00005](https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b1fa8816833155b66a6260a/6b1fb87d6833155b66a62c06/row/011ca266-6bc4-4455-a60d-460f8e4436f7) — open its line: nothing can be changed. P00001–P00004's lines predate the lookup, so on their own they still let Product be changed |
+| 10 | Purchase rules | **Done through hap-cli** — from Odoo's 19.0 form (24 §3.1). Your browser check found that the four on the order did not reach a line opened as its own record (Product could be changed); so the same four now also sit on the lines, on a hidden *Order Status* lookup, and were proved on TEST P00005 through RFQ, Confirm and Cancel (24 tests 43–44). **Seen in the browser** (the browser check by Claude in Chrome, late on 14 Dec, 16 checks, all pass) — test 45 done |
 | 11 | `nullzero "1"` | **Done** — Subtotal, Total, Tax and the order's Taxes; tested (24 test 39) |
 | 12 | Tax rate filter "Percentage only" | **Done, with your choice of the live fix** (asked 14 Dec): two hidden helpers and Total on the live rate, as Order Lines and Invoice Lines; every TEST amount unchanged (24 tests 40–41) |
 | 13 | Placement | **Yours, in the browser.** Covers Invoices' *Purchase Orders*, *Receipts* (Purchase Orders), *Stock Moves* (Purchase Order Lines), *Purchase Orders* (Transfer), *Purchase Order Lines* (Stock Moves), *Does not add up to 100%* (Payment Terms) and the Purchase section's place in the menu. The two new helpers on Purchase Order Lines are hidden, so their row does not show |
@@ -35,6 +35,11 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | 23 | Keep Order Lines as a relation table | **Recorded** |
 | 24 | Test the delete paths by deleting two TEST lines, no posting | **Done** — workflow D and Payment Terms' line-deleted workflow both pass (24 test 25, 10 test 27). Cancel with a posted bill stays untested, as chosen |
 | 25 | A TEST vendor to test the fiscal-position default | **Done** — workflow E gave TEST P00006 the vendor's Fiscal Position (24 test 5) |
+| 26 | To Bill only on a Purchase Order | **Done** — A checks the order's Status; new workflow J works the lines out again when the Status changes (24 tests 49–50) |
+| 27 | Unit and Taxes from the product | **Done** — a hidden Product Template link and two form defaults, as Sales' lines do; new workflow K fills them for lines made through the API (24 tests 51–52). The browser look is test 53 |
+| 28 | The tax picker | **Done** — seen in the browser (24 test 48) |
+| 29 | Delete the empty leftover workflow | **Done** — `6b1ff9c9a7d279fdd1bd054a` deleted after a re-read (no steps, disabled, nothing refers to it); J and its per-line flow intact, test 49 re-run and passing |
+| 32 | Delete the hidden Sales helper *ZZ obsolete – Tax rate (first tax)* | **Done** — you said "delete the obsolete Sales field". Nothing referred to it (Order Lines' and Orders' controls, rules and views); one version-pinned save dropped only it, the other 66 controls read back unchanged, and all 137 Sales lines, 49 orders and 16 Purchase records read the same amounts before and after |
 
 ## Done
 
@@ -70,7 +75,7 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 | Views *Requests for Quotation* · *Purchase Orders* | `6b1fb87d6833155b66a62c06` · `6b1fb87ee65be97d248375c5` | tests 22–23 pass |
 | Rules (decision 10) | Purchase Orders `6b1fd573a62994a5e39a352e` · `6b1fd575050e3b2a11d0c53f` · `6b1fd577a62994a5e39a3530` · `6b1fd578050e3b2a11d0c541`; Purchase Order Lines `6b1fd5816833155b66a62ed7` · `6b1fd5836833155b66a62ed9` · `6b1fda32e65be97d24837980` · `6b1fda34e65be97d24837982` · `6b1fda36e65be97d24837984` · `6b1fda377b41a95eb722affc`; lookup *Order Status* `6b1fda2ca62994a5e39a35a6` | read back; the six line rules pass hap-cli's form check on TEST P00005; the order rules seen in part in the browser |
 | `nullzero` and Tax rate (decisions 11–12) | four formulas; Tax rate's filter; helpers `6b1fd6fb7b41a95eb722afa8` · `6b1fd6fb7b41a95eb722afa9`; Total on the live rate | version-pinned saves, signature diff clean; tests 39–41 pass |
-| Tests | **40 pass · 4 fail (all fixed) · 2 not run** (21 by your choice, 45 the browser) | `worksheets/24-purchase.md` §8 |
+| Tests | **49 pass · 4 fail (all fixed) · 1 not run** (21, by your choice) | `worksheets/24-purchase.md` §8 |
 | Docs | `worksheets/24-purchase.md` (new) · `LIVE-STATE.md` · `15-ui-conformance.md` · `REVIEWING.md` · `DECISIONS.md` · `CLAUDE.md` · `CONTEXT.md` marked superseded | commit `f632dc352`, both branches, fast-forward |
 
 ## Decisions for me
@@ -170,6 +175,37 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
     run on it. Options: (a) approve a TEST vendor, deleted with the other TEST records; (b) leave it untested.
     **Recommend (a).**
 
+### Found by the browser check (14 Dec 2026, late)
+
+26. **To Bill on a line of an order that is not a Purchase Order** reads the quantities (a cancelled order's service
+    line shows 1); Odoo makes it 0 (`purchase_order_line.py:177-184`). No bill or Billing Status is wrong. Options:
+    (a) workflow A writes 0 unless the order is a Purchase Order, and the Status-change workflow C works the lines' To
+    Bill out again — two published workflows edited; (b) leave it. **Recommend (a).**
+27. **A new line takes no Unit and no Taxes from its product**; Odoo fills both (`:402`, `:153`). Sales' Order Lines
+    fills its Taxes from the product's Sales Taxes, but not its Unit either. Options: (a) fill both — the Taxes from
+    the product's Purchase Taxes, the Unit from the product's Unit — with whatever controls that needs on Purchase
+    Order Lines; (b) the Taxes only, as Sales does; (c) leave it. **Recommend (a).**
+28. **The tax picker was changed already** (only active purchase taxes, as Sales offers only sales taxes) after the
+    browser showed two *10% G* — one Sales, one Purchases. **Seen in the browser:** the picker offers exactly the four
+    active purchase taxes (24 test 48, pass).
+
+### Found while fixing 26–27 (14 Dec 2026, late) — 29 answered: deleted
+
+29. **An empty leftover workflow**: *ZZ obsolete – Purchase Order Lines: To Bill (one line), empty leftover of a
+    rolled-back build* `6b1ff9c9a7d279fdd1bd054a` — disabled, no steps, left by a refused hap-cli build. Options: (a) delete it; (b) keep it
+    disabled. **Recommend (a).**
+30. **One browser look (24 test 53):** done by the owner — Unit *Units* and Taxes *10% G* filled from the product; a
+    line can carry more than one tax, as in Odoo.
+
+### The tax on a new line (14 Dec 2026, late) — your choice: try it on Purchase and Sales; 32 answered: deleted
+
+31. **Purchase: done and seen working** (Tax 29.00 / Total 319.00 before saving). **Sales: put back** — a line inside
+    the order's table filled the tax only after the save, so the change did nothing there; its helper was renamed *ZZ
+    obsolete*, then deleted (32). **Invoice Lines: nothing to do** (you confirmed, 14 Dec) — its taxes have no default, so they are always picked and
+    already show live; and its lines sit in the invoice's table, where this fallback does not act.
+32. **Delete the hidden helper on Sales' Order Lines** *ZZ obsolete – Tax rate (first tax)* `6b200122050e3b2a11d0d0f5`? Options: (a) delete;
+    (b) keep, hidden. **Recommend (a)** — nothing reads it. **Done:** deleted on your word (see the table at the top).
+
 ## TEST records to delete
 
 The hand-off builds left **none**; the three CRM test records in hand-off 14's worksheets are someone else's
@@ -197,6 +233,8 @@ nothing that matters.
 | Purchase Order Lines | *TEST [TEST-PUR-RCPT] …* on P00003 (5) and P00004 (2) | `0d5d8945-9762-4d1b-b580-dc535725d0a6` · `7dd3db0d-4a63-4188-9259-1b55a2523290` |
 | Purchase Orders · Purchase Order Lines | **P00005** (*TEST Purchase 24 - order 5 (services only)*, Cancelled) and its line *TEST [MYS-ONSITE] Onsite Support Day* | `011ca266-6bc4-4455-a60d-460f8e4436f7` · `c1cfd3ac-bf04-4cc0-85aa-6b0e71dbb858` |
 | Purchase Orders | **P00006** (*TEST Purchase 24 - order 6 (fiscal position from the vendor)*, RFQ, no lines) | `1c395976-69ee-4603-9213-c7874338f524` |
+| Purchase Order Lines | three on P00006: *TEST [MYA-MOUSE] myMouse (Unit and Taxes from the product)*, *TEST API line: myMouse (workflow X)*, *TEST API line: Onsite Support Day (workflow X, To Bill on an RFQ)* | `f73577f6-bab6-4749-9b83-1c1dd70b1034` · `f88beed7-84ac-4f4b-a6b0-bdfbd96af722` · `f17f690e-9e80-4940-bc83-c1cf2f4fe10c` |
+| Order Lines (Sales) | the owner's test line on quotation S00154: myMouse, 379.00 + 37.90 | `67de3cd8-34fa-4c50-b52a-80da385f932f` |
 | Contacts | *TEST Purchase vendor with a fiscal position* (Foreign Trade) — delete after P00006 | `c8ab9ba0-1a66-4054-a39a-44706f87dacf` |
 | Purchase Order Lines (deleted) | *TEST line to delete (workflow D)* on P00001 — deleted for 24 test 25, in the recycle bin | `a1d0be86-df12-4cd1-8891-fba8dd6c908d` |
 | Purchase Orders | **P00003** (*TEST Purchase 24 - order 3*) · **P00004** (*… order 4*) | `f5534bed-95ec-42c7-8a12-c107beb13e81` · `c30b837d-e19d-4201-b841-b7c55a92c4ea` |

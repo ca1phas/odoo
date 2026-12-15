@@ -23,13 +23,31 @@ workflows: a fresh workflow read matched the 19:30 one byte for byte. **Later st
 four more rules went onto Purchase Order Lines with a hidden *Order Status* lookup (ten rules in all), and a fifth
 TEST order, P00005 (services only, Cancelled, one line), proved them — so Purchase now holds 5 orders and 7 lines. **Then, on decisions 22–25**, a sixth TEST order (P00006) and a TEST vendor
 tested the fiscal-position default, two TEST lines were deleted to test the delete paths, descriptions went onto the
-four appended controls, and the six older lines got their Order Status: 6 orders, 7 lines.
+four appended controls, and the six older lines got their Order Status: 6 orders, 7 lines. **Last, decisions 26–27**:
+To Bill now follows the order's Status (A changed, new workflow J with a sub-process), and a line takes its Unit and
+Taxes from the product (a hidden Product Template link, two defaults, new workflow K); one empty leftover workflow was
+deleted on the owner's word. Purchase holds 6 orders and 10 lines.
 
-**On 15 Dec 2026** every Date and Date & Time control in EMS was set to show YYYY-MM-DD (date-times YYYY-MM-DD HH:mm):
-139 controls on the 144 worksheets the app now has, 50 of them changed on 24 worksheets, nothing else — see
-`DATE-FORMATS-2026-12.md`. The 144 are 51 more than this file describes: nine new sections (Analytic Accounting,
-Manufacturing, Repair, Maintenance, Project, Employees, Time Off, Recruitment, Fleet) and Maintenance Teams and
-Equipment Categories under Contacts.
+**At 22:00–22:18 app time, CRM (Phase 2)** was re-read and finished through the API (`worksheets/25-crm.md`, *CRM in
+detail* below): Orders gained **Opportunity** and Leads its reverse **Orders**, Leads gained a **New Quotation**
+button, a **Pipeline** board and two workflows. **Correction: Leads is not empty.** No listing returns a lead —
+hap-cli, the MCP and the web app's own list call all answer 0 — but the worksheet holds **22** (18 from before, 4
+TEST), counted by the pivot and read one by one. The morning's "0 records" was the listing's answer.
+
+**At 22:35–22:50, the owner's CRM decisions** ("accept all recommendations") were carried out: Leads' title is
+Opportunity again (the listing still returns nothing), Lost Reason shows on a lost lead, the stage buttons and Restore
+show on more views, the old *Quotation* button is off, and a tidy-up of the configuration worksheets (stages, sources,
+sales teams, Archive / Unarchive) — `worksheets/25-crm.md` §8.
+
+**From 23:15 app time, Phases 5–6** were built through the MCP and hap-cli, one module at a time, each in its own new
+section at the foot of the menu: **Analytic Accounting** first (`worksheets/26-analytic.md`, *Analytic Accounting in
+detail* below), then **Manufacturing** (*Manufacturing in detail*), **Repair** (*Repair in detail*), **Maintenance** (*Maintenance in detail*), **Project** (*Project in detail*), then Maintenance, Project and Timesheet as each section below says. Every
+change to an existing worksheet was an append, proved control by control.
+
+**On 15 Dec 2026, 10:52–10:58 app time**, every Date and Date & Time control in EMS was set to show YYYY-MM-DD
+(date-times YYYY-MM-DD HH:mm, owner's rule): 139 controls on all 144 worksheets, 50 of them changed on 24 worksheets —
+41 in the Phase 5–7 sections, the rest on Leads, Locations, MyInvois Documents and three POS worksheets — and nothing
+else. See `DATE-FORMATS-2026-12.md`.
 
 ## The app
 
@@ -38,7 +56,7 @@ Equipment Categories under Contacts.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **93 worksheets · 441 workflows (414 published, 27 closed) · 11 custom pages · 14 roles** — re-read at 19:30 app time, 14 Dec 2026. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **144 worksheets · 535 workflows (509 published, 26 closed) · 11 custom pages · 19 roles (+5 for HR, no members)** — recounted live on 15 Dec 2026 after the Phase 7 close-out (last change 07:33 app time), from the same workflow list that gave 490. Phase 7 added 33 worksheets and 50 workflows: Employees +9 · +11, Time Off +6 · +14 (7 of them run by its 7 buttons), Recruitment +7 · +6, Fleet +11 · +9 (2 of them sub-processes), the bridges +5, the close-out +5 (540); then the switched-off *…approved time off is recorded as time spent* was deleted on the owner's word (539, recounted live); then every ZZ obsolete item went — the timesheet v1 and first Archive workflows, and Orders' *Deliver* button with its own switched-off workflow *Deliver* (536: 510 published, 26 closed, recounted live, 15 Dec 2026); then *Deliver*'s own step *Deliver: one product line*, a sub-process nothing else called, on the owner's word (535: 509 published, 26 closed, recounted live). None of Phase 7's is switched off now. The running totals first written here (522, 528, 539, 544, 549) counted Time Off's buttons as workflows and Fleet's sub-processes twice; the real ones were 501 · 515 · 521 · 530 · 535 · 540. Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -56,7 +74,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 |---|---:|---:|---:|---:|
 | Dashboards | 1 | 0 | 0 | 1 |
 | Sales | 2 | 50 | 3 | 183 |
-| CRM | 8 | 8 | 0 | 24 |
+| CRM | 8 | 21 | 0 | 59 (Leads 22, of them 4 TEST) |
 | Inventory | 26 | 128 | 19 | 1,995 |
 | Contacts | 7 | 17 | 0 | 3,600 |
 | Products | 6 | 19 | 0 | 96 |
@@ -64,6 +82,16 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | Activities | 6 | 13 | 4 | 58 |
 | Point of Sale (POS) | 16 | 41 | 0 | 78 |
 | **Purchase** (added later on 14 Dec) | 2 | 15 (+1 on Stock Moves) | 0 | 10 (all TEST) |
+| **Analytic Accounting** (added late on 14 Dec) | 2 | 2 | 0 | 5 (all TEST) |
+| **Manufacturing** (added 14–15 Dec) | 5 | 11 (+1 sub-process) | 0 | 15 (all TEST) |
+| **Repair** (added 15 Dec) | 3 | 12 (+1 sub-process) | 0 | 7 (all TEST) |
+| **Maintenance** (added 15 Dec) | 4 | 2 | 0 | 5 (all TEST) |
+| **Project** (added 15 Dec) | 4 | 2 | 0 | 7 (all TEST) |
+| **Timesheet** (added 15 Dec, on Analytic Lines, Tasks, Projects) | 0 | 1 (its switched-off first version deleted 15 Dec) | 1 | 5 timesheet lines (TEST) |
+| **Employees** (Phase 7, added 15 Dec) | 9 | 9 (+1 schedule, +1 sub-process) | 1 never published (ZZ obsolete) | 19 (all TEST) |
+| **Time Off** (Phase 7, added 15 Dec) | 6 | 18 (+1 schedule, +1 sub-process; 1 more on Employees) | 0 | 48 (all TEST) |
+| **Recruitment** (Phase 7, added 15 Dec) | 7 | 6 | 0 | 9 (all TEST) + 1 TEST employee |
+| **Fleet** (Phase 7, added 15 Dec) | 11 | 9 (+2 sub-processes) | 0 | 16 (all TEST) |
 | (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
 
 ### What each section amounts to
@@ -75,7 +103,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Inventory** | Built with working stock data: 263 transfers, 340 moves, 358 move lines, 215 balances, 312 ledger rows. Daily jobs: reservation run, replenishment run, stock report sync, lot expiry alerts, package contents refresh. 19 of its workflows are closed — mostly the sub-steps of Transfers, Warehouses, Locations and Storage Categories. Pages: *Barcode Scanner*, *Inventory at Date*, *Forecast* |
 | **Point of Sale** | Built and lightly exercised: 1 config, 4 sessions, 15 orders, 15 payments, plus the *POS System* terminal worksheet. Categories, Combos, Notes, Printers, Cash Moves and Counted by Method have no records. Nightly job: *Post the sessions each night* |
 | **Contacts · Products** | Built. Countries 251 and States 2,130 are seeded. Pricelists has 1 list and **no price rules** |
-| **CRM · Activities** | **Structure only.** Leads has **0 records** (one read path only — cross-check before relying on it). No CRM workflow has changed since 29 Sep 2026; the 4 closed workflows are the activity-plan launch steps |
+| **CRM · Activities** | **Built; finished through the API on 14 Dec 2026** (`worksheets/25-crm.md`). Leads holds **22** — 18 from Sep–Nov 2026 (15 *TEST MY - …*, 2 other tests, *Nocoly SDN BHD*) and 4 TEST — but **no listing shows any of them**, so its boards and tables may be empty in the browser (see *CRM in detail*). The 4 closed workflows are the activity-plan launch steps |
 | **Purchase** | **Built 14 Dec 2026 through the MCP and tested through the API, not in the browser**: Purchase Orders and Purchase Order Lines, Confirm Order, Create Bill (draft vendor bills in Invoices), Cancel, Set to Draft, Billing Status kept by workflows, views *Requests for Quotation* and *Purchase Orders*. A confirmed order makes its **Inventory receipt** (Shah Alam, Vendors → WH/Stock); a done receipt fills Received Qty (untested — Validate is a button). Four TEST orders. See *Purchase in detail* |
 
 ### Custom pages
@@ -91,9 +119,12 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 
 ### Roles
 
-Four system roles (管理员, 运营者, 开发者, Member) and ten business roles: Accounting Administrator · Accountant ·
+Four system roles (管理员, 运营者, 开发者, Member) and fifteen business roles: Accounting Administrator · Accountant ·
 Invoicing · Accounting Read-only · Salesperson - Personal Pipeline · Sales Manager · POS Cashier · POS Manager ·
-Inventory User · Inventory Administrator. **Only the two POS roles have a member.** The other eight are empty.
+Inventory User · Inventory Administrator · **HR Officer · Employee · Time Off Officer · Recruiter · Fleet Manager** (Phase 7
+close-out, 15 Dec 2026; per worksheet, ids in `build/ids.json` › roles). **Only the two POS roles have a member.** The
+other thirteen are empty. A per-worksheet role shows a worksheet only when one of its views is readable; the read API
+shows every other worksheet as "own records", a placeholder.
 The four accounting roles are read cell by cell under *Phase 1 re-checked live* below.
 
 ### Loose ends seen in passing
@@ -101,7 +132,7 @@ The four accounting roles are read cell by cell under *Phase 1 re-checked live* 
 - Test records remain: the keyword search "TEST" matches up to 8 Orders, 4 Products and 21 Transfers (any field,
   so an upper bound). **None of them comes from hand-offs 01–23** — see *Phase 1 re-checked live* › TEST records.
   Purchase added its own TEST records later the same day (`worksheets/24-purchase.md` §8).
-- Products carries a relation named **ZZ obsolete – Subform (Legacy Operations)** — retired, not deleted.
+- Products' relation **ZZ obsolete – Subform (Legacy Operations)** (to a worksheet no longer in the app, no values) was deleted on 15 Dec 2026 (owner: "delete the other ZZ obsolete items too"); 39 → 38 controls.
 - Scrap's description says its Product and Scrap Reason relations are pending; both exist.
 - Stock References and Inventory Policies have no records; Price Rules, Fiscal Position Accounts and Recurring
   Plans have none either.
@@ -135,7 +166,9 @@ come to 100 is ticked *Does not add up to 100%* and listed in a view of that nam
 **From the hand-off builds: none.** The keyword "TEST" returns 0 on Contacts, Units, Journals, Invoices, Invoice
 Lines, Product Categories, Chart of Accounts, Payment Terms, Payment Term Lines, Countries, States, Taxes, Order
 Lines, Incoterms, Contact Tags, Payments, Leads and Pricelists (the search was proved on States: "Selangor" returns
-1). The demo reseed (22) removed them, INV/2026/00011 included.
+1). The demo reseed (22) removed them, INV/2026/00011 included. **Leads' 0 proves nothing** — no listing of Leads
+returns any record (found that evening, `worksheets/25-crm.md` §2.3); the pivot finds 15 leads named *TEST MY - …*
+(Teh Li Wei's, 21–25 Sep), *new test* and *test newly gen*, none from a hand-off.
 
 **In hand-off 14's CRM worksheets** — built by hand by Teh Li Wei, reviewed by 14 — three test records remain, none
 named `TEST …` (a whole-app scan that evening, below). 14 flagged the first two and asked for them to be renamed or
@@ -227,7 +260,7 @@ and *Templates*. `*` marks a required field.
 ### Buttons — 9
 
 Send Quotation · Confirm · Cancel · Set to Quotation · Mark as Sent · Apply Discount · Share for Signature ·
-Create Invoice · **Deliver — switched off** since Inventory took over deliveries (closed, last changed 16 Nov 2026).
+Create Invoice. **Deliver** (switched off since Inventory took over deliveries; renamed *ZZ obsolete – Deliver*) was deleted on 15 Dec 2026 with the other ZZ obsolete items, and its step *Deliver: one product line* `6ab218c1a2c872a5c138ca18` after it (owner: "yes, delete Deliver: one product line"; none of the 49 workflows on Orders and Order Lines called it); deleting the button took its workflow *Deliver* `6ab218bea2c872a5c138c9ca` to the recycle bin with it (`hap workflow restore` brings it back). *Deliver: one product line* is untouched.
 
 ### Automations on Orders — 19
 
@@ -249,7 +282,7 @@ Create Invoice · **Deliver — switched off** since Inventory took over deliver
 | Order status | Invoice Status follows its lines · Invoice Status when a line is deleted · Delivery Status follows its lines · Delivery Status when a line is deleted |
 | Totals and printing | Printed tax lines follow the order lines · … when an order line is deleted · Prepayment Amount follows the order lines · … when an order line is deleted |
 | Pricing | Price from the pricelist · **Tax-included price from the product — switched off** |
-| Discounts and delivery | Discount lines count as delivered · Apply Discount: one product line · Apply Discount: one tax group · Deliver: one product line |
+| Discounts and delivery | Discount lines count as delivered · Apply Discount: one product line · Apply Discount: one tax group |
 | Invoicing | Create Invoice: one order line |
 | Stock and delivery | Stock availability: a quotation line changed · Stock availability: one line · A changed line on a confirmed sales order asks for a delivery check · One line of a confirmed sales order reaches its delivery · Sales line to Stock Move (**one of its two copies is switched off**) |
 | Data entry | An order line made without the form gets what the form fills |
@@ -324,19 +357,20 @@ was added or changed.
 ## Purchase in detail
 
 Built on 14 Dec 2026 through the Nocoly MCP and hap-cli and tested through the API; the owner pressed Validate on a
-receipt and the four buttons in the browser. Section
+receipt and the four buttons in the browser, and a 16-point browser check (Claude in Chrome) of the rules, dates,
+live tax and notices passed. Section
 **Purchase** `6b1fa86eaf1ecb19308211b1`, at the foot of the menu. Odoo's 19.0 source is the reference (no tenant
 ever had Purchase). Full requirements, ids and the 45 tests: `worksheets/24-purchase.md`. `*` marks a required field.
 
 | | Purchase Orders `6b1fa8816833155b66a6260a` | Purchase Order Lines `6b1fa8ada62994a5e39a2c66` (hidden from the menu) |
 |---|---|---|
-| Records | 6, all TEST (P00001 Purchase Order, Fully Billed, 2 bills; P00002 Cancelled, 1 bill; P00003 Purchase Order with receipt WH/IN/00386 Ready; P00004 Cancelled, receipts WH/IN/00387 and WH/IN/00388 both Cancelled; P00005 services only, Cancelled, no receipt; P00006 RFQ, from a TEST vendor with a fiscal position) | 7, all TEST |
-| Fields | Order Reference (P + 5 digits, title) · Status (read-only) — RFQ, RFQ Sent, To Approve, Purchase Order, Cancelled · *Vendor · Vendor Reference · *Order Deadline · Expected Arrival · Confirmation Date · Buyer · Payment Terms · Fiscal Position · Incoterm · Source · Billing Status (read-only) — Nothing to Bill, Waiting Bills, Fully Billed · Order Lines (inline table) · Untaxed Amount · Taxes · Total · Terms and Conditions · Bills (→ Invoices) · Bill Count · Requested action (hidden) · Receipts (→ Transfer) | Description (title) · Sequence · *Display Type — Product, Section, Subsection, Note · Product (→ Variants) · Quantity · Unit · Unit Price · Discount (%) · Taxes · Received Qty · Billed Qty (read-only) · To Bill (read-only) · Subtotal · Total · Tax · *Order Reference · Stock Moves (→ Stock Moves) · hidden: Tax rate (Percentage taxes only), Tax rate (all taxes), Non-percentage taxes, Product Type, Order Status |
+| Records | 6, all TEST (P00001 Purchase Order, Fully Billed, 2 bills; P00002 Cancelled, 1 bill; P00003 Purchase Order with receipt WH/IN/00386 Ready; P00004 Cancelled, receipts WH/IN/00387 and WH/IN/00388 both Cancelled; P00005 services only, Cancelled, no receipt; P00006 RFQ, from a TEST vendor with a fiscal position) | 10, all TEST |
+| Fields | Order Reference (P + 5 digits, title) · Status (read-only) — RFQ, RFQ Sent, To Approve, Purchase Order, Cancelled · *Vendor · Vendor Reference · *Order Deadline · Expected Arrival · Confirmation Date · Buyer · Payment Terms · Fiscal Position · Incoterm · Source · Billing Status (read-only) — Nothing to Bill, Waiting Bills, Fully Billed · Order Lines (inline table) · Untaxed Amount · Taxes · Total · Terms and Conditions · Bills (→ Invoices) · Bill Count · Requested action (hidden) · Receipts (→ Transfer) | Description (title) · Sequence · *Display Type — Product, Section, Subsection, Note · Product (→ Variants) · Quantity · Unit · Unit Price · Discount (%) · Taxes · Received Qty · Billed Qty (read-only) · To Bill (read-only) · Subtotal · Total · Tax · *Order Reference · Stock Moves (→ Stock Moves) · hidden: Tax rate (Percentage taxes only), Tax rate (all taxes), Non-percentage taxes, Tax rate (first tax), Product Type, Order Status, Product Template |
 | Buttons | Confirm Order · Create Bill · Cancel · Set to Draft | — |
 | Rules | 4 — a cancelled order's lines closed; Received and Billed shown only on a Purchase Order; Product, then Unit, fixed once confirmed | 6 — the same four on the order's status (through the hidden Order Status lookup), so they hold on a line opened on its own; Unit Price and Discount fixed once billed; Received Qty read-only for goods |
 | Views | All · **Requests for Quotation** (every order) · **Purchase Orders** (Status Purchase Order) | All |
 
-### Automations — 20 workflows
+### Automations — 23 workflows
 
 | What they do | Workflows |
 |---|---|
@@ -351,6 +385,240 @@ Not built: Send RFQ / Send PO / Print, two-step approval,
 Lock / Unlock and role cells (not approved — all four accounting roles
 are at HAP's default on both worksheets).
 
+## CRM in detail
+
+Read and finished on 14 Dec 2026, 22:00–22:18 app time, through the Nocoly MCP and hap-cli, tested through the API
+(`worksheets/25-crm.md`). Menu section **CRM** `6aacb0cd5255d30a7632278a`: Leads, then a *Configuration* group of
+Sales Teams, Campaigns, Mediums, Sources, CRM Tags, Lost Reasons and Stages. Recurring Plans is hidden under
+Activities. Built by Teh Li Wei, 18–29 Sep 2026; the Opportunity link, New Quotation, the Pipeline board and two
+workflows added on 14 Dec. `*` marks a required field.
+
+### Leads `6aad111de43d174ab374fb5f` (`crm_lead`) — 22 records, none listable
+
+**No listing returns a lead** — hap-cli, the MCP and the web app's own `GetFilterRows`, with or without a view —
+while each reads by id and the pivot counts 22: 18 from 21 Sep–17 Nov 2026 (15 *TEST MY - …*, *new test*, *test
+newly gen*, *Nocoly SDN BHD*; 3 Won, 1 Lost, 14 Open) and 4 TEST. The title field was the *Stage Name* lookup until
+the owner's decision 1 put it back on Opportunity; **the listing still returns nothing**, so that was not the cause.
+A note for Nocoly support is drafted in `CLOSE-OUT-CRM-2026-12.md`.
+
+| Group | Fields |
+|---|---|
+| Header | *Opportunity · *Stage (hidden, read-only, default New) · Expected Revenue · Probability (0–100 %) · Contact · Salesperson · Email · Phone · Expected Closing · Tags (→ CRM Tags) · Priority (stars) |
+| Won / lost | Lost Reason (shown only while Status is Lost) · hidden: **Status** — Open, Won, Lost (invented; Odoo computes `won_status`) · Closed On · Active |
+| Links | **Orders** (→ Orders, the reverse of Opportunity, added 14 Dec) · Activities · Activity Plan Launches · Parent · Similar Leads |
+| Extra Info tab | Campaign · Medium · Source · Sales Team · Referred By |
+| Notes tab | Notes |
+| Hidden helpers | Stage Name · Stage Days to Rot · Month |
+
+| Views — 5 | Type | Shows |
+|---|---|---|
+| My Pipeline (opens first) | kanban by Stage | Status Open or Won, and Salesperson is me |
+| Forecast | kanban by Month | two date conditions on Expected Closing (not decoded) |
+| All Opportunities | table grouped by Stage | every lead |
+| Lost | table grouped by Lost Reason | Status Lost |
+| **Pipeline** (added 14 Dec) | kanban by Stage, columns in Sequence order | every active lead — not yet visible to the two CRM roles |
+
+**Buttons — 11.** Won · Lost (asks the Lost Reason) ·
+Schedule Activity · Apply Activity Plan · **New Quotation** (added 14 Dec: a quotation for the Contact, linked to the
+lead; off without a Contact or on a lost lead) — in every view; **Restore** from *Lost* and *All Opportunities*; **New ·
+Qualified · Proposition · Won** (stage buttons, Probability 10 / 40 / 70 / 100) from *My Pipeline*, *Pipeline* and *All
+Opportunities*; the old **Quotation** (an order through the Contact, not linked) in no view since 14 Dec.
+**Rules — 2.** *show child table* (Similar Leads when it has records) · *Lost Reason shows on a lost opportunity* (14 Dec).
+
+**Workflows — 11, all published.** The seven button workflows of Won, Lost, Restore and the four stages (each writes
+Stage or Status, Active, Closed On, Probability, Lost Reason) · *New Quotation* (14 Dec) · *A won stage wins the
+opportunity; leaving it reopens it* (14 Dec, Odoo's `write`) · *A restored opportunity drops its lost reason*
+(14 Dec) · *Lead Rotting Alert* (waits the stage's Days to rot — 0 on every stage — and did not start on 14 Dec).
+
+### Configuration
+
+| Worksheet | Records | Note |
+|---|---|---|
+| Stages | 4 | New 1 · Qualified 2 · Proposition 3 · Won 70 (Is Won) — Odoo's, since 14 Dec |
+| Lost Reasons | 4 | all active; one is *TEST CRM 25 lost reason* |
+| Sales Teams | 8 | *Sales*, Enterprise, SMB, Channel Partners, Online, Website and Point of Sale (both archived) — Odoo's 7 — and Teh Li Wei's *Test* |
+| Campaigns | 1 | *test campaign*, active; no Stage or Tags (*Not built now*, decision 4) |
+| Mediums | 5 | Odoo's five, all active — a listing shows Active as 0, wrongly |
+| Sources | 14 | Odoo's 14, since 14 Dec |
+| CRM Tags | 1 | *testtest* |
+| Recurring Plans | 0 | under Activities, hidden; nothing points at it |
+
+Lost Reasons, Recurring Plans, Sales Teams, Campaigns and Mediums have **Archive** and **Unarchive** buttons and an
+**Archived** view since 14 Dec, and their main view shows active records only. *No duplicates* stays only where Odoo
+has it (CRM Tags, Mediums, Sources; Campaigns' on the name).
+
+**On Orders:** **Opportunity** `6b1ff60ce65be97d24838107` (→ Leads, single, two-way), appended at row 10000 —
+placement is the owner's; 82 → 83 controls, nothing else changed (id by id).
+**Roles:** *Salesperson - Personal Pipeline* (own leads and orders, configuration read-only) and *Sales Manager*
+(every lead and order, configuration editable); neither deletes or exports; **neither has a member**.
+
+## Analytic Accounting in detail
+
+Built late on 14 Dec 2026 through the Nocoly MCP, tested through the API, not in the browser (`worksheets/26-analytic.md`,
+8 tests pass). Section **Analytic Accounting** `6b20092baf1ecb19308246c9`. From Odoo's 19.0 source only.
+
+| | Analytic Accounts `6b200945a62994a5e39a40f3` | Analytic Lines `6b20095c6833155b66a63998` |
+|---|---|---|
+| Records | 2, both TEST | 3, all TEST |
+| Fields | *Analytic Account (title) · Reference · Customer (→ Contacts) · *Plan — Projects, Departments, Internal · Active · Debit · Credit · Balance (roll-ups) · Analytic Lines | *Description (title) · *Date · *Analytic Account · *Amount · Quantity · Unit · Partner · User · Product · Financial Account (→ Chart of Accounts) · Category — Other, Customer Invoice, Vendor Bill · Ref. · hidden Debit part, Credit part |
+| Views | **Analytic Accounts** (active) · **Archived** · All | **Analytic Items** · All |
+| Workflows | an account made without the form gets the form's defaults | a line made without the form gets the form's defaults |
+
+No buttons, no rules. Roles: the new worksheets sit at HAP's default for every role (the owner's).
+
+## Manufacturing in detail
+
+Built 14 Dec 23:26 – 15 Dec 00:20 app time through the Nocoly MCP and hap-cli, tested through the API, not in the browser
+(`worksheets/27-manufacturing.md`: 19 tests, 15 pass, 4 failed and fixed). Section **Manufacturing**
+`6b200b58c315743199b3efce`. From Odoo's 19.0 source only.
+
+| Worksheet | Id | Records | What it holds |
+|---|---|---:|---|
+| **Manufacturing Orders** | `6b200bba6833155b66a63a2e` | 6, all TEST | Reference (WH/MO/ + 5) · State (Draft, Confirmed, In Progress, To Close, Done, Cancelled) · Product · Bill of Material · Quantity To Produce · Unit · Quantity Producing · Start · End · Deadline · Responsible · Source · Operation Type · Components / Finished Products Location · MO Readiness · Components / Finished Products Transfer · Production Location · Components and Finished Products (tables of Stock Moves) · hidden Requested action. Buttons **Confirm · Check availability · Produce All · Cancel**; rule *An order is fixed once confirmed*; views *Manufacturing Orders*, *By State* |
+| Bills of Materials | `6b200b77050e3b2a11d0d347` | 1 TEST | Product · Product Variant · Reference · BoM Type · Quantity · Unit · Sequence · Active · Components · Operations |
+| BoM Lines (hidden) | `6b200b8a6833155b66a63a1a` | 3 TEST | Component · Quantity · Unit · Sequence · Bill of Materials · Consumed in Operation |
+| Operations | `6b200b816833155b66a63a10` | 1 TEST | Operation · Bill of Materials · Work Center · Sequence · Duration Computation · Manual Duration |
+| Work Centers | `6b200b62050e3b2a11d0d33c` | 1 TEST | Work Center · Code · Time Efficiency · Cost per hour · Setup / Cleanup Time · OEE Target |
+
+**How stock moves:** Confirm makes two Inventory transfers under the order's Operation Type — components WH/Stock →
+Production (reserved by Inventory's own *reserve after confirmation*), finished product Production → WH/Stock — and
+Produce All runs Inventory's own **Validate** on both, Cancel its **Cancel Transfer**; none of Teh Li Wei's workflows was
+changed. **Stock Moves** gained two controls, *Production Order for components* and *for finished products* (80 → 82,
+nothing else changed, id by id). **Shah Alam has no Manufacturing operation type**; the tests used a TEST one — the
+owner's to create. TEST stock posted: 10 legs and 3 seats received (TEST P00007), 8 legs and 2 seats used, 2 stools and
+5 seats made; no journal item booked.
+
+## Repair in detail
+
+Built 15 Dec 2026, 00:22–00:33 app time, tested through the API (`worksheets/28-repair.md`: 12 tests, all pass). Section
+**Repair** `6b2017357d1d8660ac2b871b`. From Odoo's 19.0 source only.
+
+| Worksheet | Id | Records | What it holds |
+|---|---|---:|---|
+| **Repair Orders** | `6b20174da62994a5e39a4485` | 3, all TEST | Repair Reference (WH/RO/ + 5) · Status (New, Confirmed, Under Repair, Repaired, Cancelled) · Customer · Product to Repair · Product Quantity · Unit · Under Warranty · Scheduled Date · Responsible · Priority · Tags · Operation Type · Location · Parts Transfer · Repair Description · Internal Notes · Parts (table) · hidden Requested action. Buttons **Confirm Repair · Start Repair · End Repair · Cancel Repair · Set to Draft**; views *Repair Orders*, *By Status* |
+| Repair Parts (hidden) | `6b201759050e3b2a11d0d64e` | 4 TEST | Repair Order · Type (Add, Remove, Recycle) · Product · Demand · Unit · Stock Move |
+| Repair Tags | `6b20173a050e3b2a11d0d643` | 0 | Tag Name |
+
+Parts of type Add move through one Inventory transfer per order (Location → Production), reserved on Confirm Repair and
+posted by Inventory's own Validate on End Repair; Remove and Recycle parts are recorded only. **No existing worksheet was
+changed.** TEST stock used: 1 leg and 1 seat.
+
+## Maintenance in detail
+
+Built 15 Dec 2026, 00:36–00:42 app time, tested through the API (`worksheets/29-maintenance.md`: 10 tests, all pass).
+Section **Maintenance** `6b201b3e7d1d8660ac2b8895`. From Odoo's 19.0 source only.
+
+| Worksheet | Id | Records | What it holds |
+|---|---|---:|---|
+| **Maintenance Requests** | `6b201b646833155b66a63e15` | 2 TEST | Subjects · Stage (New Request, In Progress, Repaired, Scrap — a dropdown of Odoo's four, no stages worksheet) · Equipment · Request Date · Maintenance Type · Priority · Team · Technician · Created by User · Scheduled Date · Duration · Close Date · Description. Views: a board by Stage, *All Requests*, *Calendar*. Workflows: the form's defaults (team and technician from the equipment), and the close date set on Repaired / Scrap |
+| **Equipment** | `6b201b567b41a95eb722c1dc` | 1 TEST | Equipment Name · Category · Maintenance Team · Technician · Owner · Assigned Date · Vendor · Vendor Reference · Model · Serial Number · Cost · Warranty Expiration Date · Scrap Date · Note · Maintenance |
+| Equipment Categories | `6b201b457b41a95eb722c1d2` | 1 TEST | Category Name · Responsible · Comments · Equipment |
+| Maintenance Teams | `6b201b41050e3b2a11d0d681` | 1 TEST | Team Name · Team Members |
+
+No existing worksheet changed. Odoo's shipped team *Internal Maintenance* is not seeded — the owner's.
+
+## Project in detail
+
+Built 15 Dec 2026, 00:43–00:47 app time, tested through the API (`worksheets/30-project.md`: 8 tests, all pass). Section
+**Project** `6b201c8f1d1b1d1d415e34a9`. From Odoo's 19.0 source only.
+
+| Worksheet | Id | Records | What it holds |
+|---|---|---:|---|
+| **Projects** | `6b201ca6a62994a5e39a4650` | 2 TEST | Name · Customer · Project Manager · Tags · Start / Expiration Date · Timesheets · Analytic Account · Active · Description · Tasks Stages · Tasks. A project with Timesheets ticked gets its own analytic account (a workflow) |
+| **Tasks** | `6b201cbb7b41a95eb722c2a8` | 3 TEST | Title · Project · Stage · State · Assignees · Priority · Tags · Deadline · Customer · Parent Task · Sub-tasks · Description. Views: a board by Stage, *My Tasks*, *All Tasks*. A task made without the form gets its project's first stage and customer |
+| Task Stages | `6b201caee65be97d2483891a` | 2 TEST | Name · Sequence · Folded · Projects |
+| Project Tags | `6b201c947b41a95eb722c287` | 0 | Name |
+
+No existing worksheet changed.
+
+## Timesheet in detail
+
+Built 15 Dec 2026, 00:48–00:56 app time, tested through the API (`worksheets/31-timesheet.md`: 9 tests, 7 pass, 2 failed and
+fixed). **No worksheet or section of its own**: a timesheet is an Analytic Line with a Project (Odoo's model too).
+Analytic Lines gained **Task**, **Project** and **Employee** (a member — there are no employees until Phase 7); Tasks and
+Projects gained **Timesheets**, **Allocated Time**, **Time Spent** and **Time Remaining**. Views *Timesheets* and *My
+Timesheets* on Analytic Lines. Workflow *a timesheet takes its task's project and the project's analytic account*
+`6b201ea07550ca82e62038a3`; its first version `6b201de4a7d279fdd1be7ac4` was switched off and renamed ZZ obsolete, then **deleted** 15 Dec 2026 (a trigger
+condition stored wrong), not deleted. Timesheet amounts are 0: no hourly cost without employees.
+
+## Employees in detail
+
+Phase 7, module 1. Built 15 Dec 2026, 01:43–02:10 app time, tested through the API (`worksheets/32-employees.md`: 14 tests,
+11 pass, 3 failed and fixed). New section **Employees** `6b202b267d1d8660ac2b8e4f` at the foot of the menu:
+
+| Worksheet | Id | Notes |
+|---|---|---|
+| **Employees** (`hr.employee`) | `6b202bb1a62994a5e39a4e6f` | 28 business fields + Current Version and six read-only lookups from it; buttons **Archive** (asks the departure reason and date) and **Unarchive**; views *Employees*, *By Department* (board), *Archived*, **Employees (public)** — Odoo's `hr.employee.public` as a view that hides the private fields |
+| **Employee Versions** (`hr.version`, hidden from the menu) | `6b202bbd7b41a95eb722c7ad` | Effective Date, contract dates, wage, contract type, salary structure type, working hours; the latest that has started is the employee's Current Version |
+| **Departments** · **Job Positions** | `6b202b54050e3b2a11d0dcda` · `6b202b61050e3b2a11d0dcea` | complete name, manager, active-employee counts; job target and forecast |
+| Employee Tags · Work Locations · Employment Types · Departure Reasons · Salary Structure Types | `6b202b2c7b41a95eb722c78b` · `6b202b326833155b66a644fe` · `6b202b36050e3b2a11d0dcc7` · `6b202b39e65be97d24838df6` · `6b202b3de65be97d24838e12` | configuration; Odoo's shipped records **seeded at the close-out** (3 · 3 · 12 · 3 · 2) |
+
+Workflows (all published): first version for a new employee `6b202d30a7d279fdd1bf5347`; current version on a version's
+change `6b202d0aa7d279fdd1bf5188` and **every night at 00:20** `6b202d77a7d279fdd1bf57a7` (+ sub-process
+`6b202d84a7d279fdd1bf5824`); coach follows the manager `6b202cd4a7d279fdd1bf4f79`; a department's new manager takes over its
+employees `6b202d44a7d279fdd1bf545d`; complete name `6b202d5fa7d279fdd1bf55d2`; job title follows the position
+`6b202d69a7d279fdd1bf564c`; Archive `6b202c7d37de72479d009b0e` and Unarchive `6b202c247550ca82e620fc69` buttons. One misbuilt
+first Archive (`6b202c24a7d279fdd1bf41f8`, button `6b202c246833155b66a645eb`) was renamed ZZ obsolete and is now **deleted** (15 Dec 2026); it was shown nowhere, never
+published — not deleted**. No existing worksheet changed. TEST records: 1 departure reason, 2 departments, 1 job, 5
+employees, 7 versions. **Roles** HR Officer (all), Employee (*Employees (public)*, Hourly Cost hidden, own time off) —
+32 §8.
+
+## Time Off in detail
+
+Phase 7, module 2. Built 15 Dec 2026, 02:11–02:36 app time, tested through the API (`worksheets/33-time-off.md`: 20 tests,
+19 pass, 1 failed and fixed). New section **Time Off** `6b2031b61d1b1d1d415e394e`:
+
+| Worksheet | Id | Notes |
+|---|---|---|
+| **Time Off** (`hr.leave`) | `6b203231050e3b2a11d0deb0` | a request: working days counted Monday–Friday on save; refused on a mandatory day or beyond the allocation (Status Refused + *Refused because*); linked to the allocation it uses; buttons **Approve · Validate · Refuse · Cancel**; views *Time Off*, *To Approve*, *By Status* |
+| **Allocations** (`hr.leave.allocation`) | `6b203223a62994a5e39a4fee` | Time off Taken / Remaining / Available by roll-ups of the linked requests; buttons **Approve · Validate · Refuse**; accrual allocations grow **every night at 00:40** |
+| **Time Off Types** · **Accrual Plans** (+ **Accrual Milestones** as its subtable) · **Mandatory Days** | `6b2031c4a62994a5e39a4fc4` · `6b2031db050e3b2a11d0de69` (`6b2031f4050e3b2a11d0dea5`) · `6b2031e2050e3b2a11d0de73` | approval per type: *None needed*, *By Time Off Officer*, *By Employee's Approver*, *both* |
+
+Employees gained **Time Off Approver** (member), which follows the manager's user. 14 workflows, 7 of them run by its 7 buttons, all published (ids in
+33 §3). No worksheet from before Phase 7 changed. TEST records: 5 types, 6 allocations, 2 mandatory days, 1 plan + 1
+milestone, 15 requests (+1 allocation at the close-out). **Close-out:** Approve needs the employee's Time Off Approver
+to be the user, Validate a Notify HR officer (both worksheets; the four lookups made stored); role Time Off Officer —
+33 §8.
+
+## Recruitment in detail
+
+Phase 7, module 3. Built 15 Dec 2026, 02:37–02:45 app time, tested through the API (`worksheets/34-recruitment.md`: 11
+tests, all pass). New section **Recruitment** `6b203750fe722508bbb60059`: **Applicants** `6b2037886833155b66a649f8` (board by
+stage; a hired stage sets the Hire Date and lowers the job's Target; buttons **Refuse** with a reason, **Restore**, **Create
+Employee**), Recruitment Stages (Hired Stage flag), Applicant Tags, Refuse Reasons, Degrees, Job Boards (a list), and
+Recruitment Sources on the **existing CRM Sources** (one-way; Sources, Mediums and Contacts proved unchanged). Job
+Positions gained Interviewers, Job Location, Application Count, Hired; Employees gained Applicants. 6 workflows, all
+published. **Close-out:** Odoo's stages, refuse reasons, degrees, tags and job boards seeded; role Recruiter — 34 §6.
+
+## Fleet in detail
+
+Phase 7, module 4. Built 15 Dec 2026, 02:46–02:58 app time, tested through the API (`worksheets/35-fleet.md`: 11 tests,
+all pass). New section **Fleet** `6b20392aaf1ecb1930825456`: **Vehicles** `6b20395fa62994a5e39a52d9` (board by State; name
+Manufacturer/Model/Plate; Last Odometer = the highest reading; a new driver writes Driver History), Models, Manufacturers,
+Model Categories, Vehicle States, Vehicle Tags, Odometer Readings, **Contracts** (expiry a year after the start; status
+from the dates; **every night at 00:50** expiring-soon and expired flags on the contract and its vehicle), Services (an
+odometer value adds a reading), Service Types, Driver History. 9 workflows + 2 sub-processes, all published. No existing
+worksheet changed. **Close-out:** Contracts buttons **Cancel** and **Renew**; the vehicle's two renewal flags follow its
+latest-expiring contract not cancelled (`6b207acda7d279fdd1c23dda`); vehicle states and service types seeded; role Fleet
+Manager — 35 §6.
+
+## HR bridges in detail
+
+Phase 7, module 5, 15 Dec 2026, 03:00–03:12 app time (`worksheets/36-hr-bridges.md`: 9 tests, 8 pass, 1 not run).
+**Appended to existing worksheets, proved control by control**: Analytic Lines + **Employee** (a relation to Employees,
+beside the member *Employee*, which is unchanged), **Hourly Cost**, **Time Off**; Equipment + **Used By**, **Assigned
+Employee**, **Assigned Department**. On this run's own: Vehicles + Driver (Employee), Future Driver (Employee); Employees +
+Equipment, Vehicles, counts; Time Off Types + Timesheet Project / Task (deleted at the close-out). Workflows: a timesheet's employee from its user,
+equipment owner, driver ↔ employee, approved time off → one timesheet line (all published); **a timesheet's cost from the
+employee's hourly cost — built, NOT published** (Amount is already written by Analytic Lines' defaults workflow; the
+owner's decision). **The timesheet's employee is now a real employee.**
+
+**Close-out (15 Dec 2026):** the cost workflow is **published** (tested −200.00 / −100.00). Time spent on time off now
+uses the company's **Internal Project / Time Off Task** (appended to Companies, 50 → 52; project *Internal*, task *Time
+Off* made and set): new workflows `6b207c88a7d279fdd1c24930` (add) and `6b207ca0a7d279fdd1c24a33` (remove when no longer
+approved); the old one and the type's two fields **deleted** (owner's approval, recycle bins). Maintenance Requests +
+**Employee** (13 → 14). Analytic Lines' member *Employee* renamed **Timesheet User** (*User* is taken by `user_id`). 36 §5.
+
 ## Worksheets
 ### Dashboards
 
@@ -362,20 +630,20 @@ are at HAP's default on both worksheets).
 
 | Worksheet | Records | Fields | Workflows | Closed |
 |---|---:|---:|---:|---:|
-| Orders | 47 | 75 | 28 | 1 |
+| Orders | 47 (+2 TEST quotations from CRM, S00154–S00155) | 76 (+1 Opportunity) | 28 | 1 |
 | Order Lines | 136 | 66 | 22 | 2 |
 
 ### CRM
 
 | Worksheet | Records | Fields | Workflows | Closed |
 |---|---:|---:|---:|---:|
-| Leads | 0 | 29 | 8 |  |
-| Sales Teams | 2 | 7 | 0 |  |
-| Campaigns | 1 | 4 | 0 |  |
-| Mediums | 5 | 2 | 0 |  |
-| Sources | 8 | 1 | 0 |  |
+| Leads | 22 (no listing shows them; 4 TEST) | 30 (+1 Orders) | 11 |  |
+| Sales Teams | 8 | 7 | 2 |  |
+| Campaigns | 1 | 4 | 2 |  |
+| Mediums | 5 | 2 | 2 |  |
+| Sources | 14 | 1 | 0 |  |
 | CRM Tags | 1 | 2 | 0 |  |
-| Lost Reasons | 3 | 2 | 0 |  |
+| Lost Reasons | 4 (1 TEST) | 2 | 2 |  |
 | Stages | 4 | 7 | 0 |  |
 
 ### Inventory
@@ -463,7 +731,7 @@ are at HAP's default on both worksheets).
 | Activities | 25 | 26 | 6 |  |
 | Activity Types | 5 | 17 | 0 |  |
 | Activity Plans | 2 | 5 | 0 |  |
-| Recurring Plans | 0 | 4 | 0 |  |
+| Recurring Plans | 0 | 4 | 2 |  |
 | Activity Plan Steps | 4 | 10 | 1 |  |
 | Activity Plan Launches | 22 | 23 | 6 | 4 |
 
@@ -492,8 +760,72 @@ are at HAP's default on both worksheets).
 
 | Worksheet | Records | Fields | Workflows | Closed |
 |---|---:|---:|---:|---:|
-| Purchase Orders | 6 | 22 | 11 |  |
-| Purchase Order Lines | 7 | 22 | 4 |  |
+| Purchase Orders | 6 | 22 | 12 |  |
+| Purchase Order Lines | 10 | 23 | 5 |  |
+
+### Analytic Accounting (added late on 14 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Analytic Accounts | 2 (TEST) | 9 | 1 |  |
+| Analytic Lines | 3 (TEST) | 14 | 1 |  |
+
+### Manufacturing (added 14–15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Manufacturing Orders | 6 (TEST) | 22 | 10 (4 buttons, 6 others, + 1 sub-process) |  |
+| Bills of Materials | 1 (TEST) | 11 | 0 |  |
+| BoM Lines | 3 (TEST) | 7 | 1 |  |
+| Operations | 1 (TEST) | 8 | 0 |  |
+| Work Centers | 1 (TEST) | 10 | 0 |  |
+
+### Repair (added 15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Repair Orders | 3 (TEST) | 18 | 11 (5 buttons, 6 others, + 1 sub-process) |  |
+| Repair Parts | 4 (TEST) | 7 | 1 |  |
+| Repair Tags | 0 | 1 | 0 |  |
+
+### Maintenance (added 15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Maintenance Requests | 2 (TEST) | 13 | 2 |  |
+| Equipment | 1 (TEST) | 15 | 0 |  |
+| Equipment Categories | 1 (TEST) | 4 | 0 |  |
+| Maintenance Teams | 1 (TEST) | 2 | 0 |  |
+
+### Project (added 15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Projects | 2 (TEST) | 12 | 1 |  |
+| Tasks | 3 (TEST) | 13 | 1 |  |
+| Task Stages | 2 (TEST) | 4 | 0 |  |
+| Project Tags | 0 | 1 | 0 |  |
+
+### Employees (Phase 7, added 15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Employees | 5 (TEST) | 36 | 5 (2 buttons, 1 never published) | 1 |
+| Employee Versions | 7 (TEST) | 13 | 1 |  |
+| Departments | 2 (TEST) | 13 | 2 |  |
+| Job Positions | 1 (TEST) | 13 | 0 |  |
+| Employee Tags · Work Locations · Employment Types · Salary Structure Types | 0 | 2 · 6 · 4 · 3 | 0 |  |
+| Departure Reasons | 1 (TEST) | 3 | 0 |  |
+
+### Time Off (Phase 7, added 15 Dec 2026)
+
+| Worksheet | Records | Fields | Workflows | Closed |
+|---|---:|---:|---:|---:|
+| Time Off | 15 (TEST) | 19 | 5 (4 buttons) |  |
+| Allocations | 6 (TEST) | 27 | 4 (3 buttons) + nightly accrual |  |
+| Time Off Types | 5 (TEST) | 15 | 0 |  |
+| Accrual Plans · Accrual Milestones | 1 · 1 (TEST) | 7 · 11 | 0 · 1 |  |
+| Mandatory Days | 2 (TEST) | 9 | 1 |  |
 
 
 ## Closed workflows

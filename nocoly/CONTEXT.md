@@ -1,4 +1,180 @@
-# CONTEXT — work in progress, 14 Dec 2026
+# CONTEXT — Phase 7 close-out decisions, 15 Dec 2026 — **read this first to resume**
+
+**The owner (15 Dec 2026): "accept all recommendations, publish the cost workflow"** — the recommendations of
+`CLOSE-OUT-PHASE-7-2026-12.md` › *Decisions for me*. Carried out 15 Dec 2026, each read back and recorded (DECISIONS › *Phase 7 close-out decisions*, the hand-off it
+touches, LIVE-STATE, ids.json):
+
+| # | Decision | Done | State |
+|---|---|---|---|
+| 1 | Publish the timesheet cost workflow `6b203c8c9f49f7a9670037ec` | published; TEST TS1 4 h × 50 → −200.00, TS2 2 h → −100.00 | **Done** |
+| 5 | Seed Odoo's shipped configuration, all but the 67 manufacturers | 49 records in 11 worksheets, every field read back | **Done** — two stages now share sequence 0 (*New*, *TEST Recruit 34 - New*) until the TEST records go |
+| 6 | Sections after Project | already there (Project, Employees, Time Off, Recruitment, Fleet are the last five) | **Done, no change** |
+| 7 | Rename Analytic Lines' member *Employee* to *User*; Employee on Maintenance Requests | append `6b207a76a62994a5e39a5f6c`, 13 → 14, Employees untouched | **Done**: append; the member renamed **Timesheet User** (owner: "Accept your recommendations") — *User* was taken by `user_id` |
+| 9 | Contract Cancel / Renew; the vehicle's flags | buttons Cancel / Renew + workflows; *Contracts: the vehicle's renewal flags* `6b207acda7d279fdd1c23dda` | **Done**, 4/4 tests |
+| 8 | Time-off timesheet on the **company**; remove lines | Companies + Internal Project / Time Off Task (50 → 52); project *Internal*, task *Time Off*; new workflows `6b207c88a7d279fdd1c24930` (add) and `6b207ca0a7d279fdd1c24a33` (remove); old `6b203c94406cffbe8aa94a66` and the type's own two fields **deleted** 15 Dec 2026 on the owner's word ("delete the obsolete workflow and the two hidden fields") — workflow and both fields to the recycle bins, no other use found | **Done**, 3/3 steps |
+| 3 | Approve by the Time Off Approver, Validate by Notify HR | second condition group on 4 buttons; the 4 lookups made **stored** (a display-only lookup never matches) | **Done**, 8/8 tests |
+| 2 · 4 | Roles | HR Officer, Employee, Time Off Officer, Recruiter, Fleet Manager — **no members** | **Done**, each sees exactly its worksheets |
+| 10 · 11 | Browser checks; delete TEST records **after** the checks | the owner's | — |
+
+---|---|---|---|
+| 1 | Publish the timesheet cost workflow `6b203c8c9f49f7a9670037ec` | publish; API test on TEST timesheet `TS1` (Alice, cost 50, 3 h → −150) | to do |
+| 5 | Seed Odoo's shipped configuration, all but the 67 manufacturers | departure reasons, employment types, work locations (address = the company's partner), structure types, recruitment stages, refuse reasons, degrees, applicant tags, job boards, vehicle states, service types | to do |
+| 6 | Sections after Project | sort Employees, Time Off, Recruitment, Fleet right after Project | to do |
+| 7 | Rename Analytic Lines' member *Employee* `6b201dbae65be97d248389b3` to *User*; add an Employee relation to Maintenance Requests | pinned save of the name only; append | to do |
+| 9 | Contract Cancel / Renew buttons; clear a vehicle's flags when renewed | new buttons + workflows on Contracts | to do |
+| 8 | Time-off timesheet project / task on the **company**; remove lines on refusal | append Internal Project / Time Off Task to Companies; seed project *Internal* + task *Time Off*; set on the company; time-off workflow reads the company; new workflow removes the request's lines on refuse / cancel | to do |
+| 3 | Approve only by the employee's Time Off Approver, Validate only by the type's Notify HR; a Time Off Officer role | button conditions (user-self on the lookups) on Time Off and Allocations | to do |
+| 2 · 4 | Roles: HR Officer (all HR), Employee (Employees (public) view, own time off), Time Off Officer, Recruiter, Fleet Manager; hourly cost and Employee Versions hidden from all but HR | create roles, **no members** (the owner chooses) | to do |
+| 10 · 11 | Browser checks; delete TEST records **after** the checks | the owner's; not now | — |
+
+---
+
+# CONTEXT — Phase 7 (Human Resources) run, 15 Dec 2026 — **read this first to resume**
+
+**The brief (owner, 14 Dec 2026, evening):** build all of Phase 7 in EMS `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9` (org Nocoly),
+one module at a time, each built, tested and checkpointed before the next: **1 Employees · 2 Time Off · 3 Recruitment ·
+4 Fleet · 5 Bridges** (hr_timesheet: a NEW Employee relation on Analytic Lines + a NEW amount workflow; hr_maintenance:
+Employee, Department, used by on Equipment; hr_fleet: driver's employee on Vehicles, vehicles + private car plate on
+Employees; project_timesheet_holidays: approved time off → timesheet lines, only as a NEW workflow). Odoo facts from the
+19.0 source (`addons/hr`, `hr_hourly_cost`, `hr_holidays`, `hr_recruitment`, `fleet`, the bridges). Hand-offs
+`worksheets/32-employees.md` … `36-hr-bridges.md`. Checkpoint per module: LIVE-STATE *<Module> in detail* + header counts,
+REVIEWING row, ids.json, this file, commit + push to `travis/status_updated` and `19.0` after fetch + merge of both.
+Finish: README *Where the build stands*, CLAUDE.md index, DECISIONS, the three pages (English `1ea5448f-…` edit
+`artifacts/ground-up-build.html`; Chinese `a09bb196-…` from `sources/gbody1-zh.html` + `wall-zh.js`; Expansion Map
+`a29cdebd-…`; LIVE set gets hr, timeoff, recruit, fleet; status box: Phase 7 built, the timesheet's employee is a real
+employee), then `CLOSE-OUT-PHASE-7-2026-12.md` (Done · Decisions for me · TEST records to delete) and a table per module.
+**Pre-approved:** reads; new sections / worksheets / controls / views / buttons / rules / workflows for the four modules;
+append-only controls on Contacts, Companies, Sources, Analytic Lines, Analytic Accounts, Projects, Tasks, Equipment,
+Maintenance Teams, Products (proved before/after); TEST records (a TEST employee's member: any existing member, read only).
+**Not approved:** deleting anything, changing existing controls or workflows, role members or permissions, non-TEST data
+(Odoo's shipped stages, types, reasons are NOT seeded — collected for the owner), messages / emails / invitations.
+
+**Tooling this run:** hap-cli 0.9.24 in `~/.hap-venv` (`pip install hap-cli`; `hap auth login nocoly --token <placeholder>
+--profile nocoly`; `hap app select <EMS id>`). Scratchpad scripts (not committed): `sumws.py` (controls one per line),
+`snap.py save|diff`, `rec.py new|get|set` (records through hap-cli, `--no-defaults --ignore-rules`), `addids.py <spec>`
+(ids.json, new keys only), `rollfilter.py` (a roll-up filtered to ticked records, pinned save), `cond_ver.py`.
+Odoo specs extracted by two research agents into the scratchpad (`spec-hr-timeoff.md`, `spec-recruit-fleet.md`) —
+**gone in a new session**; re-read the source if needed.
+
+## Progress
+
+| # | Module | State | Note |
+|---|---|---|---|
+| 1 | Employees | **Done 02:10 (15 Dec)** — 9 worksheets, 11 workflows, 14 tests (11 pass, 3 fixed) | `worksheets/32-employees.md` |
+| 2 | Time Off | **Done 02:36** — 6 worksheets, 14 workflows (7 run by buttons), 20 tests (19 pass, 1 fixed) | `worksheets/33-time-off.md` |
+| 3 | Recruitment | **Done 02:45** — 7 worksheets, 6 workflows, 11 tests pass | `worksheets/34-recruitment.md` |
+| 4 | Fleet | **Done 02:58** — 11 worksheets, 9 workflows (2 of them sub-processes), 11 tests pass | `worksheets/35-fleet.md` |
+| 5 | Bridges | **Done 03:12** — 6 appended controls, 5 workflows (1 unpublished), 9 tests (8 pass, 1 not run) | `worksheets/36-hr-bridges.md` |
+| — | Finish | **Done 03:25** — README, CLAUDE.md, DECISIONS; pages republished (English `1797289865-00bf`, Chinese `1797289887-209a`, Expansion Map `1797289896-ef35`); `CLOSE-OUT-PHASE-7-2026-12.md` | Next: the owner's decisions; browser checks; deleting TEST records |
+
+## Rules learned this run (all in `32-employees.md` §7) — follow them
+
+- **Every node gets `prevNode`** (inside a path: the path alias).
+- **Relations in workflow writes: `{kind: "field", node, fieldId: "rowid"}`**, never `{kind: "record"}`.
+- **Options: write the key**, not the name. **Sorts: re-save with `controlType`** (`save-search --sorts`).
+- **Never compare a Date (type 15) field in a workflow condition** — the run dies with `NumberFormatException`. Use a
+  `dateDiff` compute step (days) and compare the number, or store a day number in a Number field.
+- **hap-cli `save-search --condition` plain form stores relation "is" as 9 (broken)**; send the stored form with
+  `conditionId 33` and every condition.
+- **Dates never reach a code step** (empty text): feed day numbers from `dateDiff` steps (which count both ends: base 1999-12-31).
+- **A query filter `{and: [a, {or: [b, c]}]}` is stored as `(a) or (b and c)`** — write `or` of full `and` groups.
+- **MCP button conditions in an OR group are stored as AND** — `fixbtn.py` sets `spliceType` 2.
+- Button form fields required: `writeControls[].type = 3` via `create-custom-action --btn-id --config` round trip.
+
+## Open decisions (for the close-out)
+
+- Seeding Odoo's shipped HR configuration (departure reasons, employment types, work locations, structure types).
+- Roles for HR: who sees hourly cost, wages, versions, private fields (a view hides only in itself).
+- Placement of the Employees section (foot of the menu).
+
+---
+
+# CONTEXT — Phases 5–6 run, 14 Dec 2026 (late) — **read this first to resume**
+
+**The brief (owner, 14 Dec 2026):** finish Phase 5 (Manufacturing, Repair, Maintenance) and build Phase 6 (Project,
+Timesheet) in EMS `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9` (org Nocoly), Analytic Accounting first. Order: 1 Analytic
+Accounting · 2 Manufacturing · 3 Repair · 4 Maintenance · 5 Project · 6 Timesheet, each finished, tested and
+checkpointed (`worksheets/NN-*.md`, LIVE-STATE *<Module> in detail* + header counts, REVIEWING row, ids.json, this file,
+commit + push to `travis/status_updated` and `19.0` after fetch + merge) before the next. Core models first, the rest
+under *Not built now*. Timesheet: no Employees worksheet — the member field is the employee (a difference). Finish:
+README *Where the build stands*, CLAUDE.md index, DECISIONS, the three pages (English plan `1ea5448f-…`, Chinese plan
+`a09bb196-…`, Expansion Map `a29cdebd-…`; LIVE set in the wall script gets anaacc, analine, mrp, maint, repair,
+project, timesheet), then `CLOSE-OUT-PHASES-5-6-2026-12.md` (Done · Decisions for me · TEST records to delete).
+**Pre-approved:** reads; new sections, worksheets, controls, views, buttons, rules, workflows for the six modules;
+append-only controls on existing worksheets (proved before/after); TEST records incl. TEST stock moves and posting
+TEST stock. **Not approved:** deleting anything, changing existing controls or workflows, role members or
+permissions, seeding non-TEST data, other apps.
+
+**Tooling this run:** hap-cli 0.9.24 installed into `~/.hap-venv` (`pip install hap-cli`), logged in with
+`hap auth login nocoly --token <placeholder> --profile nocoly` (the proxy injects the credential). One-off scripts in
+the session scratchpad, not committed: `sumws.py` (a worksheet's controls, one line each), `snap.py save|diff <tag>
+<ws>…` (control signatures before/after, `common.control_signature`), `rec.py <ws> <row>…` (a record, compactly),
+`addids.py` (ids.json, new keys only).
+
+## Progress
+
+| # | Module | State | Note |
+|---|---|---|---|
+| 1 | Analytic Accounting | **Done 23:25** — built, 8 tests pass, docs written | `worksheets/26-analytic.md` |
+| 2 | Manufacturing | **Done 00:20 (15 Dec)** — built, 19 tests (15 pass, 4 failed and fixed), docs written | `worksheets/27-manufacturing.md` |
+| 3 | Repair | **Done 00:35 (15 Dec)** — built, 12 tests pass, docs written | `worksheets/28-repair.md` |
+| 4 | Maintenance | **Done 00:42 (15 Dec)** — built, 10 tests pass, docs written | `worksheets/29-maintenance.md` |
+| 5 | Project | **Done 00:48 (15 Dec)** — built, 8 tests pass, docs written | `worksheets/30-project.md` |
+| 6 | Timesheet | **Done 00:57 (15 Dec)** — built, 9 tests (7 pass, 2 fixed), docs written; was: | plan: append to my Analytic Lines: Project, Task (two-way → Tasks › Timesheets), Employee (member); Tasks/Projects: Allocated Time, Time Spent roll-ups; workflow: a timesheet takes its task's project and the project's analytic account; views Timesheets / My Timesheets |
+
+## How stock is moved (for Manufacturing and Repair) — found this run
+
+- Shah Alam (`WH`) has **no internal or manufacturing operation type**, and Operation Types' *Type of Operation* offers
+  only Receipt, Delivery, Internal Transfer, Dropship. A Manufacturing type (record or option) is non-TEST data or a
+  change to an existing control — **the owner's**. So a manufacturing order carries its own **Operation Type**
+  (Odoo's `picking_type_id`), and the tests use a TEST operation type.
+- Location **Production** (usage Production) exists. Transfer requires Operation Type, Source and Destination.
+- Transfer's buttons are all-view, so `hap worksheet record run-action` can press **Validate** and **Check
+  Availability** on a TEST transfer. Teh Li Wei's POS sub-process *A till delivery or return is validated at once*
+  `6b10e8bf37de72479dccc18e` **calls the Transfer Validate button workflow `6ac5a9a7a7d67805999c1b2e` as a
+  sub-process** (`specialNode.subProcessId`) — the way to validate from a workflow without editing his.
+
+## Finish — done 15 Dec 2026, about 01:10 app time
+
+- `CLOSE-OUT-PHASES-5-6-2026-12.md` written: Done per module with ids, nine *Decisions for me*, 79 TEST records to delete
+  (plus the move lines, stock and ledger rows Inventory wrote for WH/IN/00392 and WH/TESTMO/00389–00400), a table per module.
+- README *Where the build stands* (five new section rows, 111 · 490), CLAUDE.md index (26–31, the sub-process pattern,
+  the new close-out), DECISIONS (section header fixed; the plan pages' phase numbers recorded).
+- The three pages republished at their links by `edit_version` (only the changed text): English `1797267720-533c`,
+  Chinese `1797267755-4fb2` (rebuilt from `sources/` first, byte for byte), Expansion Map `1797267777-c388`. Live view:
+  108 of 234 plan worksheets (was 73), no degraded brick; no script error in a headless render.
+- **Next:** nothing in this brief. The owner's answers to the close-out's decisions; browser checks; deleting TEST records.
+
+**Phase numbers:** the brief and `plan/phases.json` say Phase 5 for Manufacturing, Repair and Maintenance; the plan pages,
+renumbered by another chat on 14 Dec, show them in Phase 4 *Inventory & Manufacturing*. Both are recorded, neither changed.
+
+## Patterns proved in Manufacturing (27 › Found while building) — reuse them
+
+- Call Inventory's workflows as sub-processes: `callsub.py <process> <after_node> <select_node> <sub_id> <name> [executeType] [fromTrigger]`
+  (Validate `6ac5a9a7a7d67805999c1b2e` type 3; reserve `6ac628f6f43c1c6efbfc45cd` type 2 fromTrigger 1; Cancel Transfer
+  `6ac5b022acc2cad9b0352570` type 3). `waitrun.sh <process> <title>` waits for a run; `audit.py <process>` lists conditions.
+- Query conditions: `rowid` = a relation field, or relation = a node's `rowid`. Never relation = relation field.
+  Branch on an empty relation before querying by it. A text field must not be written from a relation in a template.
+- Buttons: after `create_custom_actions`, re-save conditions with `fixbtn.py` (type 2, one value each, OR); add the
+  buttons to views with `create_view` › `actions.detailActions`; test them with `hap workflow trigger <button wf> -s <row>`.
+- TEST stock: a TEST purchase order (TEST vendor `c8ab9ba0-…`) → Requested action "Confirm Order" → its receipt →
+  `hap worksheet record run-action <Transfer> -b Validate --row-ids <receipt> -y` (about 2 minutes).
+- TEST operation type `ee9fca6f-da38-4787-b2f7-88e18d9274ca` (WH/Stock → WH/Stock, WH/TESTMO/); location Production
+  `b9867f5a-0378-4ebe-a0fe-a2a76c5d3e14`, WH/Stock `d7233fc4-bf8f-4a10-b156-5cb6b1f00d70`. TEST variants: stool
+  `bccd60ca-…`, leg `a506bdda-…` (2 in stock), seat `e9595f63-…` (6 in stock).
+
+## Open decisions (collected for the close-out)
+
+- A real **Manufacturing operation type** for Shah Alam (and a *Manufacturing* option on *Type of Operation*); likewise **Repair** (WH/RO/).
+- Buttons: `fixbtn.py` now also sets `showType` 2 (a button made without a condition is stored always-on). Guard a workflow whose first steps look up a relation with `guard.py`.
+
+- Placement of the new sections (all appended at the foot of the menu).
+- Roles: every new worksheet sits at HAP's default for every role.
+- Seeding: Odoo's shipped analytic accounts (*Time Off*, *Operating Costs*) not seeded; nor Maintenance's *Internal Maintenance* team; Maintenance Stage is a dropdown.
+
+---
+
+# Earlier: CONTEXT of the Purchase run, 14 Dec 2026
 
 > **SUPERSEDED on 14 Dec 2026 — do not work from this file.** Everything below was finished and folded into the
 > lasting docs: Part A into `LIVE-STATE.md` › *Phase 1 re-checked live*, `worksheets/15-ui-conformance.md` §7 and

@@ -28,9 +28,10 @@ profile `nocoly`: the Nocoly MCP does not return `showformat` or `showtype`.
 
 - **144 worksheets read** — 113 in the menu and 31 hidden from it. Every Relation and subtable target was followed;
   all of them are among the 144, so EMS has **no detached subtable** today, and none points outside EMS.
-- 51 of the 144 are new since the 14 Dec read in `LIVE-STATE.md`: nine new sections (Analytic Accounting,
-  Manufacturing, Repair, Maintenance, Project, Employees, Time Off, Recruitment, Fleet — 49 worksheets) and
-  Maintenance Teams and Equipment Categories under Contacts.
+- 51 of the 144 were added after `LIVE-STATE.md`'s 19:30 read on 14 Dec (93 worksheets): the Phase 5–7 sections
+  (Analytic Accounting, Manufacturing, Repair, Maintenance, Project, Employees, Time Off, Recruitment, Fleet — 49
+  worksheets, built through the MCP and hap-cli on 14–15 Dec) and Maintenance Teams and Equipment Categories under
+  Contacts.
 - **139 date controls**: 87 Date, 52 Date & Time. **89 already at target. 50 off target, on 24 worksheets.**
 - **No Date control was set to Year-Month (`4`) or Year (`5`).** There is nothing to flag of that kind.
 
@@ -41,8 +42,8 @@ second; empty means the type's default) — not a browser check.
 
 | Before (showformat / showtype) | Type | Controls | Where | Shows |
 |---|---|---:|---|---|
-| `1` / `""` | Date | 33 | the new sections only | the year-month-day form 2026年12月15日 |
-| `1` / `""` | Date & Time | 9 | the new sections, and Leads' *Closed On* | the same, with the time |
+| `1` / `""` | Date | 33 | the Phase 5–7 sections only | the year-month-day form 2026年12月15日 |
+| `1` / `""` | Date & Time | 9 | the Phase 5–7 sections, and Leads' *Closed On* | the same, with the time |
 | `0` / `""` | Date | 1 | Leads' *Expected Closing* | 2026-12-15 — off only because showtype is empty |
 | `MMM D, YYYY` / `3` | Date | 2 | Locations' *Last Inventory* and *Next Inventory* | a custom format: Dec 15, 2026 |
 | `YYYY-MM-DD hh:mm A` / `""` | Date & Time | 4 | POS: Sessions' *Opening Date* and *Closing Date*, POS Orders' *Order Date*, POS Payments' *Payment Date* | a custom format with a 12-hour clock: 2026-12-15 02:30 PM |
@@ -88,7 +89,7 @@ Not seen in a browser by this run. Open each record and look at the field.
 
 **What users will notice:** the four POS date-times use a 24-hour clock with no AM/PM; Locations' two dates use the
 2026-12-15 form, not Dec 15, 2026; MyInvois Documents' *Validation Time* no longer shows seconds (the stored value
-keeps them: 2026-12-10 20:40:23 read back after the change); the 42 that had the 年月日 form (41 in the new
+keeps them: 2026-12-10 20:40:23 read back after the change); the 42 that had the 年月日 form (41 in the Phase 5–7
 sections, and Leads' *Closed On*) use the 2026-12-15 form.
 
 ## Decisions for me
