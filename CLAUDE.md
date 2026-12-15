@@ -7,7 +7,7 @@ today**; widen it only after re-reading what a script will save. "ERP Master" be
 
 **The app is much bigger than this directory's notes.** On 14 Dec 2026 it held 91 worksheets and 418 workflows —
 Inventory, Point of Sale, MyInvois, accounting reports — mostly built in the browser by other administrators after
-Sep 2026; by 15 Dec, after Purchase, CRM and Phases 5–6 were built through the API, 111 worksheets and 490 workflows; after Phase 7 (HR), 144 and 544; after its close-out, 545 workflows (the ZZ obsolete ones deleted) and five HR roles with no members. Read **`nocoly/LIVE-STATE.md`** for what exists before trusting a hand-off or a build script. Nothing here asks you to change Odoo itself; `addons/` is read as the
+Sep 2026; by 15 Dec, after Purchase, CRM and Phases 5–6 were built through the API, 111 worksheets and 490 workflows; after Phase 7 (HR), 144 and 535; after its close-out, 536 workflows (recounted live after every ZZ obsolete workflow was deleted on the owner's word) and five HR roles with no members. Read **`nocoly/LIVE-STATE.md`** for what exists before trusting a hand-off or a build script. Nothing here asks you to change Odoo itself; `addons/` is read as the
 reference for Odoo's own behaviour.
 
 **The reference tenant casimir.odoo.com is gone** — its trial expired on 22 Sep 2026 and it answers only with a
