@@ -56,7 +56,7 @@ else. See `DATE-FORMATS-2026-12.md`.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **144 worksheets · 535 workflows (509 published, 26 closed) · 11 custom pages · 19 roles (+5 for HR, no members)** — recounted live on 15 Dec 2026 after the Phase 7 close-out (last change 07:33 app time), from the same workflow list that gave 490. Phase 7 added 33 worksheets and 50 workflows: Employees +9 · +11, Time Off +6 · +14 (7 of them run by its 7 buttons), Recruitment +7 · +6, Fleet +11 · +9 (2 of them sub-processes), the bridges +5, the close-out +5 (540); then the switched-off *…approved time off is recorded as time spent* was deleted on the owner's word (539, recounted live); then every ZZ obsolete item went — the timesheet v1 and first Archive workflows, and Orders' *Deliver* button with its own switched-off workflow *Deliver* (536: 510 published, 26 closed, recounted live, 15 Dec 2026); then *Deliver*'s own step *Deliver: one product line*, a sub-process nothing else called, on the owner's word (535: 509 published, 26 closed, recounted live). None of Phase 7's is switched off now. The running totals first written here (522, 528, 539, 544, 549) counted Time Off's buttons as workflows and Fleet's sub-processes twice; the real ones were 501 · 515 · 521 · 530 · 535 · 540. Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **145 worksheets · 551 workflows (524 published, 27 closed) · 11 custom pages · 19 roles (+5 for HR, no members)** — recounted live (`get_app_info`, `get_workflow_list`) on 15 Dec 2026 at 12:40 app time, after Phase 8's **Expenses**: +1 worksheet, +16 workflows — 15 published (8 on Expenses, 5 of them run by its 5 buttons; 2 on Products, 1 each on Employees, Invoices and Payments; 1 sub-process; 1 hourly schedule) and 1 closed, *ZZ obsolete – Expenses Sub - unused copy* (37 §7). Before Phase 8: **144 worksheets · 535 workflows (509 published, 26 closed)** — recounted live on 15 Dec 2026 after the Phase 7 close-out (last change 07:33 app time), from the same workflow list that gave 490. Phase 7 added 33 worksheets and 50 workflows: Employees +9 · +11, Time Off +6 · +14 (7 of them run by its 7 buttons), Recruitment +7 · +6, Fleet +11 · +9 (2 of them sub-processes), the bridges +5, the close-out +5 (540); then the switched-off *…approved time off is recorded as time spent* was deleted on the owner's word (539, recounted live); then every ZZ obsolete item went — the timesheet v1 and first Archive workflows, and Orders' *Deliver* button with its own switched-off workflow *Deliver* (536: 510 published, 26 closed, recounted live, 15 Dec 2026); then *Deliver*'s own step *Deliver: one product line*, a sub-process nothing else called, on the owner's word (535: 509 published, 26 closed, recounted live). None of Phase 7's is switched off now. The running totals first written here (522, 528, 539, 544, 549) counted Time Off's buttons as workflows and Fleet's sub-processes twice; the real ones were 501 · 515 · 521 · 530 · 535 · 540. Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -92,7 +92,8 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Time Off** (Phase 7, added 15 Dec) | 6 | 18 (+1 schedule, +1 sub-process; 1 more on Employees) | 0 | 48 (all TEST) |
 | **Recruitment** (Phase 7, added 15 Dec) | 7 | 6 | 0 | 9 (all TEST) + 1 TEST employee |
 | **Fleet** (Phase 7, added 15 Dec) | 11 | 9 (+2 sub-processes) | 0 | 16 (all TEST) |
-| (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase | 1 | — |
+| **Expenses** (Phase 8, added 15 Dec) | 1 | 8 (+1 schedule, +1 sub-process; 2 more on Products, 1 each on Employees, Invoices, Payments) | 1 never published (ZZ obsolete copy) | 4 (all TEST) + TEST employees, products, documents, payments |
+| (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase + 3 Expenses | 2 | — |
 
 ### What each section amounts to
 
@@ -618,6 +619,23 @@ uses the company's **Internal Project / Time Off Task** (appended to Companies, 
 Off* made and set): new workflows `6b207c88a7d279fdd1c24930` (add) and `6b207ca0a7d279fdd1c24a33` (remove when no longer
 approved); the old one and the type's two fields **deleted** (owner's approval, recycle bins). Maintenance Requests +
 **Employee** (13 → 14). Analytic Lines' member *Employee* renamed **Timesheet User** (*User* is taken by `user_id`). 36 §5.
+
+## Expenses in detail
+
+Phase 8, module 1. Built 15 Dec 2026, tested through the API up to 12:38 app time (`worksheets/37-expenses.md`: 31 tests,
+29 pass, 2 failed and fixed). New section **Expenses** `6b20b4961d1b1d1d415e5636`: **Expenses** `6b20b4bb050e3b2a11d0f8e8`
+(`hr.expense` — 19.0 has no expense report): Description, Category (a product with *Expenses*), Employee, date, quantity ×
+unit price, taxes included, Paid By, Payment Method, Account, Analytic Distribution, Manager, Status *Draft → Submitted →
+Approved → Posted → In Payment → Paid* or *Refused*; buttons **Submit · Approve · Post Journal Entries · Refuse · Reset**;
+views *All*, *To Approve*, *To Post*, *To Reimburse*, *By Status*. A category fills taxes, account and cost. Submit routes to
+the employee's **Expense Approver** (appended to Employees; follows the manager's user) and approves at once when there is
+none. **Post**: paid by the employee → a **Purchase Receipt** to the employee's work contact in the Purchases journal,
+confirmed by Invoicing's own *Confirm one document*; paid by the company → a **Journal Entry** in the payment method's
+journal, Paid at once. The expense follows its entry: cancelled or reversed → Approved; part paid → In Payment; paid →
+Paid — within a minute of a payment, and every hour (Invoicing's posting and matching start no other workflow). Products
+gained **Expenses** (`can_be_expensed`; ticks Purchase; off for a Combo or a product not purchased) and the view *Expense
+Categories*. Appended controls proved by comparison: Employees +1, Products +1, nothing else moved. 16 workflows (ids in
+37 §3), 15 published; the 16th is an unused copy, renamed ZZ obsolete and closed.
 
 ## Worksheets
 ### Dashboards

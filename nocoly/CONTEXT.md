@@ -1,3 +1,68 @@
+# CONTEXT — Phase 8 (Finance) run, 15 Dec 2026 — **read this first to resume**
+
+**The brief (owner, 15 Dec 2026, 11:18 AM):** build all of Phase 8 in EMS `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9` (org Nocoly),
+one module at a time, each built, tested and checkpointed before the next: **1 Expenses · 2 Bank Statements · 3 Bank
+Reconciliation**. Odoo facts from the 19.0 source (`addons/hr_expense`; `addons/account/models/account_bank_statement.py`,
+`account_bank_statement_line.py`, `account_partial_reconcile.py`, `account_full_reconcile.py`, `account_payment.py`,
+`account_move.py`). Hand-offs `worksheets/37-expenses.md`, `38-bank-statements.md`, `39-bank-reconciliation.md`.
+The existing accounting workflows (Invoices, Payments, Reconciliations, Journal Items) are other administrators': never
+edit, re-save, rename or switch one off — call their sub-processes (*Book one document*, *Match a document*) from a
+sub-process step in a new workflow. Checkpoint per module: LIVE-STATE *<Module> in detail* + header counts, REVIEWING
+row, ids.json, this file, commit + push to `travis/status_updated` and `19.0` after fetch + merge of both.
+Finish: README *Where the build stands*, CLAUDE.md index, DECISIONS, the three pages (LIVE set gets expense and bankst;
+status box: Phase 8 built, Phases 9–11 not started, live counts), `CLOSE-OUT-PHASE-8-2026-12.md` (Done · Decisions for
+me · TEST records to delete) and a table per module.
+**Pre-approved:** reads; new sections / worksheets / controls / views / buttons / rules / workflows for the three modules;
+append-only controls on Employees, Products, Product Variants, Contacts, Journals, Invoices, Invoice Lines, Journal
+Items, Payments, Reconciliations, Chart of Accounts, Taxes, Analytic Accounts, Analytic Lines (proved before/after);
+TEST records, and the TEST invoices, entries, payments and reconciliations they need.
+**Not approved:** deleting anything, changing existing controls or workflows, role members or permissions, non-TEST data,
+messages / emails / e-invoices (no MyInvois, not even for TEST records), any app but EMS.
+
+**Tooling this run:** hap-cli in `~/.hap-venv` (`hap auth login nocoly --token <placeholder> --profile nocoly`; every
+command with `--profile nocoly`). Scratchpad scripts (not committed, gone in a new session): `rawsave.py` (a node's
+field list saved raw, keeps `isClear`), `scanwf.py` (a workflow's nodes, conditions and writes), `ignempty.py`
+(`ignoreEmpty` 1 on a query condition), `btnview.py` (re-save a button with `isAllView` 1), `cmpws.py` + `sumws.py`
+(controls before/after), `count.py` (worksheets and workflows from the saved MCP answers).
+
+## Progress
+
+| # | Module | State | Note |
+|---|---|---|---|
+| 1 | Expenses | **Done 12:40 (15 Dec)** — 1 worksheet, 5 buttons, 16 workflows (15 published, 1 closed ZZ obsolete copy), 5 views + Products' *Expense Categories*, 2 appended controls (Employees *Expense Approver*, Products *Expenses*); 31 tests (29 pass, 2 failed and fixed) | `worksheets/37-expenses.md` |
+| 2 | Bank Statements | next | `worksheets/38-bank-statements.md` |
+| 3 | Bank Reconciliation | to do | `worksheets/39-bank-reconciliation.md` |
+| — | Finish | to do | |
+
+Counts after Expenses (live, `get_app_info` + `get_workflow_list`, 12:40): **145 worksheets · 551 workflows (524
+published, 27 closed)**. Before Phase 8: 144 · 535 (509 published, 26 closed).
+
+## Rules learned this run (all in `37-expenses.md` §7) — follow them
+
+- **Whether a workflow's writes start other workflows is the writer's process setting** `triggerType` (0 all, 1 only
+  the listed ones, 2 none). *Match a document* 1 (only the payment link), *Book* 2, *Confirm one document* 1 (MyInvois),
+  *Book one payment* 2, *Unreconcile* 2. So a document posted or matched by them never starts a workflow on Invoices:
+  follow the result from the caller (a wait step, then a re-read), or from an hourly sync.
+- **A query step with an empty condition value stops the run** — set `ignoreEmpty` 1, then branch on the source first.
+- **hap-cli `save-action` drops a clear write** — save raw with `isClear`.
+- **MCP sub-process step: `use_existing` fails on a published target, `copy` is broken** — create, then point the
+  step with `hap workflow node save <wf> <node> --type 16 -c '{"subProcessId": …}'`.
+- **MCP buttons are created with `isAllView` 0** — re-save each with `isAllView` 1, compare every other key.
+- TEST records take the real sequence numbers (BILL/2026/00004–6, BNK1/2026/00001, PBNK1/2026/00012–13).
+
+## Open decisions (for the close-out)
+
+- Roles: who submits, approves and posts expenses; who reconciles the bank; and who belongs in them.
+- The expense journal and accounts (Purchases BILL, 660600 today); tax accounts (taxes have none, so tax lines go to the
+  expense account as Odoo does).
+- The real bank journals and their opening balances.
+- Placement of the row-9999 controls (Employees *Expense Approver*, Products *Expenses*, and Phase 8's later appends).
+- Following *Match a document*: ask its owner to add the expense workflow to its `processIds`, or keep the hourly sync.
+- Analytic lines from expenses; the payment-method default; the draft entry left after a reset.
+- Browser checks of every button and view.
+
+---
+
 # CONTEXT — Phase 7 close-out decisions, 15 Dec 2026 — **read this first to resume**
 
 **The owner (15 Dec 2026): "accept all recommendations, publish the cost workflow"** — the recommendations of
