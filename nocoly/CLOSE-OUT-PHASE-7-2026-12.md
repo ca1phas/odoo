@@ -4,7 +4,7 @@ The owner's brief of 14 Dec 2026: build all of Phase 7 in EMS (`6cb4d051-a33c-4b
 Employees, Time Off, Recruitment, Fleet, then bridges into the existing modules — from Odoo's 19.0 source, one module at a
 time, each tested before the next. Built 15 Dec 2026, 01:43–03:12 app time, through the Nocoly MCP and hap-cli. **Everything
 was tested through the API only; nothing was checked in a browser.** The app went from 111 worksheets · 490 workflows to
-**144 worksheets · 535 workflows**, 540 after the close-out below, 539 once the old time-off workflow was deleted, and 536 once every ZZ obsolete item was deleted too (both recounted live, 15 Dec 2026).
+**144 worksheets · 535 workflows**, 540 after the close-out below, 539 once the old time-off workflow was deleted, 536 once every ZZ obsolete item was deleted too, and 535 once *Deliver*'s orphaned step went (all recounted live, 15 Dec 2026).
 
 ## Done
 
