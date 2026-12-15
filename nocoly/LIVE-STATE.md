@@ -25,6 +25,12 @@ TEST order, P00005 (services only, Cancelled, one line), proved them — so Purc
 tested the fiscal-position default, two TEST lines were deleted to test the delete paths, descriptions went onto the
 four appended controls, and the six older lines got their Order Status: 6 orders, 7 lines.
 
+**On 15 Dec 2026** every Date and Date & Time control in EMS was set to show YYYY-MM-DD (date-times YYYY-MM-DD HH:mm):
+139 controls on the 144 worksheets the app now has, 50 of them changed on 24 worksheets, nothing else — see
+`DATE-FORMATS-2026-12.md`. The 144 are 51 more than this file describes: nine new sections (Analytic Accounting,
+Manufacturing, Repair, Maintenance, Project, Employees, Time Off, Recruitment, Fleet) and Maintenance Teams and
+Equipment Categories under Contacts.
+
 ## The app
 
 | | |

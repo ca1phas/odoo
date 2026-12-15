@@ -35,6 +35,9 @@ hap auth whoami
 - Build scripts import the CLI's own builders, so run them with the CLI's interpreter:
   `~/.hap-venv/bin/python nocoly/build/<worksheet>.py <step>`.
 - Pass the app id explicitly. The `nocoly` profile's default app is an unrelated training app.
+- **On the owner's Windows machine there is no `~/.hap-venv`** (15 Dec 2026): hap-cli 0.9.24 is in the system
+  Python 3.14, and the active profile is a mingdao.com one. Run with `HAP_PROFILE=nocoly` — `hap.run` and
+  `Session.load(None)` both honour it — and with the Python that imports `hap_cli`.
 - hap-cli upgrades itself when it runs. Everything here was verified on **0.8.31**; if a flag vanishes, read
   `hap <command> --help` again rather than guessing.
 
@@ -552,6 +555,17 @@ What decides is **whether the value being compared is in the write**.
 - **A date-time control made by the MCP's `create_worksheet` stores `showformat "yyyy-MM-dd HH:mm"`**, and the
   browser shows the weekday where the day should be (*2026-12-Mo 17:39*, Purchase Orders, 14 Dec 2026). The app's
   own dates store `"0"`; a version-pinned save of that key fixes it.
+- **A date control made through the MCP must get `showformat "0"` and the right `showtype` after it is created**
+  (owner's rule, 15 Dec 2026 — `DATE-FORMATS-2026-12.md`): Date `"0"` / `"3"` (2026-12-15), Date & Time `"0"` / `"1"`
+  (2026-12-15 14:30). Made outside the designer, a date control keeps whatever its route wrote: besides the
+  `yyyy-MM-dd HH:mm` above, the nine sections added after 14 Dec stored `showformat "1"` (2026年12月15日) with an
+  empty `showtype` on 41 date controls. **The MCP returns neither key**, so set and check them through hap-cli, in
+  one version-pinned save per worksheet that changes nothing else. showformat: `0` YYYY-MM-DD · `1` YYYY年M月D日 ·
+  `2` M/D/YYYY · `3` D/M/YYYY · `4` YYYY/MM/DD · anything else a custom moment format (`hh:mm A` is a 12-hour
+  clock). showtype: `1` minute · `2` hour · `3` day · `4` year-month · `5` year · `6` second · empty = the type's
+  default (hap-cli `record_defaults.py`, `record_rules.py`). Prove such a save before making it: build the payload
+  as hap-cli sends it (`common.relation_defaults_by_id`, then hap-cli's `_checked_values` and
+  `_normalize_defsource`) and diff it with `common.control_signature` against what was read.
 - **A rule on a parent can name a relation table's columns** — `childControlIds` on the relation's entry in
   `ruleItems[].controls` — and the server stores and returns them (Purchase Orders' four rules on Order Lines, a
   type-29 relation shown as an editable table, 14 Dec 2026). **They act only in the parent's form**: the same line
