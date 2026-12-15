@@ -37,7 +37,7 @@ All three worksheets are this run's own (26, 30); no worksheet from before the r
 | Workflow | Id | Does |
 |---|---|---|
 | **Analytic Lines: a timesheet takes its task's project and the project's analytic account** | `6b201ea07550ca82e62038a3` (v2) | on a line made, or its Task or Project changed: a task and no project → the task's project; then, with a project: the project's analytic account, its customer as Partner where empty, **Hours** as Unit where empty, the maker as Employee where empty |
-| *ZZ obsolete – … (trigger condition stored wrong; replaced)* | `6b201de4a7d279fdd1be7ac4` | **switched off and renamed, not deleted** (§5, test 2) |
+| *ZZ obsolete – … (trigger condition stored wrong; replaced)* | `6b201de4a7d279fdd1be7ac4` | switched off and renamed (§5, test 2); **deleted 15 Dec 2026** (owner's word) |
 
 Views on Analytic Lines: **Timesheets** `6b201e10050e3b2a11d0d89e` (lines with a project; Date · Employee · Project · Task ·
 Description · Quantity, newest first) and **My Timesheets** `6b201e11a62994a5e39a47eb` (the same, Employee = me).

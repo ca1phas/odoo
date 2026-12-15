@@ -4,7 +4,7 @@ The owner's brief of 14 Dec 2026: build all of Phase 7 in EMS (`6cb4d051-a33c-4b
 Employees, Time Off, Recruitment, Fleet, then bridges into the existing modules — from Odoo's 19.0 source, one module at a
 time, each tested before the next. Built 15 Dec 2026, 01:43–03:12 app time, through the Nocoly MCP and hap-cli. **Everything
 was tested through the API only; nothing was checked in a browser.** The app went from 111 worksheets · 490 workflows to
-**144 worksheets · 535 workflows**, 540 after the close-out below, and 539 once the old time-off workflow was deleted (recounted live, 15 Dec 2026).
+**144 worksheets · 535 workflows**, 540 after the close-out below, 539 once the old time-off workflow was deleted, and 536 once every ZZ obsolete item was deleted too (both recounted live, 15 Dec 2026).
 
 ## Done
 
@@ -20,7 +20,7 @@ was tested through the API only; nothing was checked in a browser.** The app wen
 Contacts, Tasks, Projects and Maintenance Requests unchanged (their relation snapshots aside). **No existing control or
 workflow was edited; nothing was deleted.** Two misbuilt pieces of this run's own were renamed *ZZ obsolete*: the first
 Archive workflow (`6b202c24a7d279fdd1bf41f8`, button shown in no view, never published) and a date formula on Employee
-Versions (`6b202f0aa62994a5e39a4fb1`, hidden).
+Versions (`6b202f0aa62994a5e39a4fb1`, hidden). **Both deleted 15 Dec 2026** (owner: "delete the other ZZ obsolete items too"), with the Archive button.
 
 ## Decisions taken — "accept all recommendations, publish the cost workflow" (owner, 15 Dec 2026)
 

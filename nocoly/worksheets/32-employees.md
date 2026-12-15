@@ -58,7 +58,7 @@ No existing worksheet changed: the relations to Contacts, Companies and Countrie
 | **Employees: the job title follows the job position** | `6b202d69a7d279fdd1bf564c` | Job Position set or changed: Job Title = the position's name |
 | **Archive** (button) | button `6b202c7de65be97d24838eee` → `6b202c7d37de72479d009b0e` (v2) | opens Departure Reason, Departure Date (both required) and Additional Information; no reason → a notice, nothing archived; no date → today; a date before the current version's Contract Start Date → a notice with Odoo's message, nothing archived; else the version's Contract End Date = the departure date, the employee archived, and Manager and Coach cleared on employees who pointed at it |
 | **Unarchive** (button) | button `6b202c247b41a95eb722c7e2` → `6b202c247550ca82e620fc69` | asks *Unarchive this employee?*; Active ticked, the three departure fields cleared |
-| *ZZ obsolete – Archive (steps placed wrongly; never published)* | button `6b202c246833155b66a645eb` → `6b202c24a7d279fdd1bf41f8` | the first build; its steps were chained wrongly (§7). **Renamed, shown in no view, never published — not deleted** |
+| *ZZ obsolete – Archive (steps placed wrongly; never published)* | button `6b202c246833155b66a645eb` → `6b202c24a7d279fdd1bf41f8` | the first build; its steps were chained wrongly (§7). Renamed, shown in no view, never published; **deleted 15 Dec 2026** with its button (owner's word), as was the hidden date formula on Employee Versions `6b202f0aa62994a5e39a4fb1` (13 → 12) |
 
 Buttons: Archive is on while Active is ticked, Unarchive while it is not (tested per record, §5).
 

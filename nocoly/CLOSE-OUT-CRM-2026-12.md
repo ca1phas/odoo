@@ -24,7 +24,7 @@ Recorded as given (`DECISIONS.md` › *CRM close-out decisions*). What came of e
 | 8 | Stage buttons and Restore on the other views | **Done** — stage buttons on *My Pipeline*, *Pipeline* and *All Opportunities*; Restore on *Lost* and *All Opportunities*. A first re-save emptied the stage conditions for about a minute; restored from the backup and proved key by key |
 | 9 | Disable the old *Quotation* button | **Done** — it shows in no view; kept, not deleted |
 | 10 | Place the two new controls and write their descriptions | **Yours, in the browser** |
-| 11 | Rename the old one-way *Orders* | **Done** — *ZZ obsolete – Orders (one-way)* |
+| 11 | Rename the old one-way *Orders* | **Done** — *ZZ obsolete – Orders (one-way)*; **deleted 15 Dec 2026** (owner: "delete the other ZZ obsolete items too") |
 | 12 | Tick Active on the five Mediums | **Nothing to do — the finding was wrong.** They were already active; the listing misreads that checkbox as 0 (record log, `record get` and filters all say 1). *test campaign* is active too |
 | 13 | Show Lost Reason on a lost lead | **Done** — visible, with a rule that shows it only while Status is Lost; tested with hap-cli's form check |
 | 14 | One CRM tidy-up | **Done** — Proposition unfolded, Won's sequence 70, *No duplicates* off on four titles, Sources 14, Sales Teams Odoo's 7 (two archived), Archive / Unarchive and an *Archived* view on five worksheets, main views showing active records |

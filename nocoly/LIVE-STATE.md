@@ -51,7 +51,7 @@ change to an existing worksheet was an append, proved control by control.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **144 worksheets · 539 workflows (510 published, 29 closed) · 11 custom pages · 19 roles (+5 for HR, no members)** — recounted live on 15 Dec 2026 after the Phase 7 close-out (last change 07:33 app time), from the same workflow list that gave 490. Phase 7 added 33 worksheets and 50 workflows: Employees +9 · +11, Time Off +6 · +14 (7 of them run by its 7 buttons), Recruitment +7 · +6, Fleet +11 · +9 (2 of them sub-processes), the bridges +5, the close-out +5 (540); then the switched-off *…approved time off is recorded as time spent* was deleted on the owner's word (539, recounted live). One of Phase 7's is switched off: *ZZ obsolete – Archive …*. The running totals first written here (522, 528, 539, 544, 549) counted Time Off's buttons as workflows and Fleet's sub-processes twice; the real ones were 501 · 515 · 521 · 530 · 535 · 540. Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **144 worksheets · 536 workflows (510 published, 26 closed) · 11 custom pages · 19 roles (+5 for HR, no members)** — recounted live on 15 Dec 2026 after the Phase 7 close-out (last change 07:33 app time), from the same workflow list that gave 490. Phase 7 added 33 worksheets and 50 workflows: Employees +9 · +11, Time Off +6 · +14 (7 of them run by its 7 buttons), Recruitment +7 · +6, Fleet +11 · +9 (2 of them sub-processes), the bridges +5, the close-out +5 (540); then the switched-off *…approved time off is recorded as time spent* was deleted on the owner's word (539, recounted live); then every ZZ obsolete item went — the timesheet v1 and first Archive workflows, and Orders' *Deliver* button with its own switched-off workflow *Deliver* (536: 510 published, 26 closed, recounted live, 15 Dec 2026). None of Phase 7's is switched off now. The running totals first written here (522, 528, 539, 544, 549) counted Time Off's buttons as workflows and Fleet's sub-processes twice; the real ones were 501 · 515 · 521 · 530 · 535 · 540. Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -82,7 +82,7 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Repair** (added 15 Dec) | 3 | 12 (+1 sub-process) | 0 | 7 (all TEST) |
 | **Maintenance** (added 15 Dec) | 4 | 2 | 0 | 5 (all TEST) |
 | **Project** (added 15 Dec) | 4 | 2 | 0 | 7 (all TEST) |
-| **Timesheet** (added 15 Dec, on Analytic Lines, Tasks, Projects) | 0 | 1 (+1 switched off) | 1 | 5 timesheet lines (TEST) |
+| **Timesheet** (added 15 Dec, on Analytic Lines, Tasks, Projects) | 0 | 1 (its switched-off first version deleted 15 Dec) | 1 | 5 timesheet lines (TEST) |
 | **Employees** (Phase 7, added 15 Dec) | 9 | 9 (+1 schedule, +1 sub-process) | 1 never published (ZZ obsolete) | 19 (all TEST) |
 | **Time Off** (Phase 7, added 15 Dec) | 6 | 18 (+1 schedule, +1 sub-process; 1 more on Employees) | 0 | 48 (all TEST) |
 | **Recruitment** (Phase 7, added 15 Dec) | 7 | 6 | 0 | 9 (all TEST) + 1 TEST employee |
@@ -127,7 +127,7 @@ The four accounting roles are read cell by cell under *Phase 1 re-checked live* 
 - Test records remain: the keyword search "TEST" matches up to 8 Orders, 4 Products and 21 Transfers (any field,
   so an upper bound). **None of them comes from hand-offs 01–23** — see *Phase 1 re-checked live* › TEST records.
   Purchase added its own TEST records later the same day (`worksheets/24-purchase.md` §8).
-- Products carries a relation named **ZZ obsolete – Subform (Legacy Operations)** — retired, not deleted.
+- Products' relation **ZZ obsolete – Subform (Legacy Operations)** (to a worksheet no longer in the app, no values) was deleted on 15 Dec 2026 (owner: "delete the other ZZ obsolete items too"); 39 → 38 controls.
 - Scrap's description says its Product and Scrap Reason relations are pending; both exist.
 - Stock References and Inventory Policies have no records; Price Rules, Fiscal Position Accounts and Recurring
   Plans have none either.
@@ -255,7 +255,7 @@ and *Templates*. `*` marks a required field.
 ### Buttons — 9
 
 Send Quotation · Confirm · Cancel · Set to Quotation · Mark as Sent · Apply Discount · Share for Signature ·
-Create Invoice · **Deliver — switched off** since Inventory took over deliveries (closed, last changed 16 Nov 2026).
+Create Invoice. **Deliver** (switched off since Inventory took over deliveries; renamed *ZZ obsolete – Deliver*) was deleted on 15 Dec 2026 with the other ZZ obsolete items; deleting the button took its workflow *Deliver* `6ab218bea2c872a5c138c9ca` to the recycle bin with it (`hap workflow restore` brings it back). *Deliver: one product line* is untouched.
 
 ### Automations on Orders — 19
 
@@ -400,7 +400,7 @@ A note for Nocoly support is drafted in `CLOSE-OUT-CRM-2026-12.md`.
 |---|---|
 | Header | *Opportunity · *Stage (hidden, read-only, default New) · Expected Revenue · Probability (0–100 %) · Contact · Salesperson · Email · Phone · Expected Closing · Tags (→ CRM Tags) · Priority (stars) |
 | Won / lost | Lost Reason (shown only while Status is Lost) · hidden: **Status** — Open, Won, Lost (invented; Odoo computes `won_status`) · Closed On · Active |
-| Links | **Orders** (→ Orders, the reverse of Opportunity, added 14 Dec) · *ZZ obsolete – Orders (one-way)* (hidden, from Sep) · Activities · Activity Plan Launches · Parent · Similar Leads |
+| Links | **Orders** (→ Orders, the reverse of Opportunity, added 14 Dec) · Activities · Activity Plan Launches · Parent · Similar Leads |
 | Extra Info tab | Campaign · Medium · Source · Sales Team · Referred By |
 | Notes tab | Notes |
 | Hidden helpers | Stage Name · Stage Days to Rot · Month |
@@ -533,7 +533,7 @@ fixed). **No worksheet or section of its own**: a timesheet is an Analytic Line 
 Analytic Lines gained **Task**, **Project** and **Employee** (a member — there are no employees until Phase 7); Tasks and
 Projects gained **Timesheets**, **Allocated Time**, **Time Spent** and **Time Remaining**. Views *Timesheets* and *My
 Timesheets* on Analytic Lines. Workflow *a timesheet takes its task's project and the project's analytic account*
-`6b201ea07550ca82e62038a3`; its first version `6b201de4a7d279fdd1be7ac4` is **switched off and renamed ZZ obsolete** (a trigger
+`6b201ea07550ca82e62038a3`; its first version `6b201de4a7d279fdd1be7ac4` was switched off and renamed ZZ obsolete, then **deleted** 15 Dec 2026 (a trigger
 condition stored wrong), not deleted. Timesheet amounts are 0: no hourly cost without employees.
 
 ## Employees in detail
@@ -553,7 +553,7 @@ change `6b202d0aa7d279fdd1bf5188` and **every night at 00:20** `6b202d77a7d279fd
 `6b202d84a7d279fdd1bf5824`); coach follows the manager `6b202cd4a7d279fdd1bf4f79`; a department's new manager takes over its
 employees `6b202d44a7d279fdd1bf545d`; complete name `6b202d5fa7d279fdd1bf55d2`; job title follows the position
 `6b202d69a7d279fdd1bf564c`; Archive `6b202c7d37de72479d009b0e` and Unarchive `6b202c247550ca82e620fc69` buttons. One misbuilt
-first Archive (`6b202c24a7d279fdd1bf41f8`, button `6b202c246833155b66a645eb`) is **renamed ZZ obsolete, shown nowhere, never
+first Archive (`6b202c24a7d279fdd1bf41f8`, button `6b202c246833155b66a645eb`) was renamed ZZ obsolete and is now **deleted** (15 Dec 2026); it was shown nowhere, never
 published — not deleted**. No existing worksheet changed. TEST records: 1 departure reason, 2 departments, 1 job, 5
 employees, 7 versions. **Roles** HR Officer (all), Employee (*Employees (public)*, Hourly Cost hidden, own time off) —
 32 §8.
