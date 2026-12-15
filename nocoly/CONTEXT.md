@@ -31,9 +31,11 @@ field list saved raw, keeps `isClear`), `scanwf.py` (a workflow's nodes, conditi
 |---|---|---|---|
 | 1 | Expenses | **Done 12:40 (15 Dec)** — 1 worksheet, 5 buttons, 16 workflows (15 published, 1 closed ZZ obsolete copy), 5 views + Products' *Expense Categories*, 2 appended controls (Employees *Expense Approver*, Products *Expenses*); 31 tests (29 pass, 2 failed and fixed) | `worksheets/37-expenses.md` |
 | 2 | Bank Statements | **Done 13:34 (15 Dec)** — 2 worksheets in Invoicing (Bank Statements, Bank Transactions), 4 workflows (all published; 1 sub-process), 5 views; no existing control changed; 17 tests, all pass after 3 fixes | `worksheets/38-bank-statements.md` |
-| 3 | Bank Reconciliation | **next** — start by re-reading Reconciliations, *Match a document*, *Match two documents*, *Unreconcile* and the Invoices *Add* / outstanding mechanism | `worksheets/39-bank-reconciliation.md` |
-| — | Finish | to do | |
+| 3 | Bank Reconciliation | **Done 14:58 (15 Dec)** — 1 worksheet in Invoicing (Bank Reconciliation Lines), 2 buttons on Bank Transactions (Validate, Unreconcile), 6 workflows (all published; 3 sub-processes), 1 view; 2 controls appended to Phase 8's own Bank Transactions; no existing control changed; 25 tests, all pass after 3 fixes | `worksheets/39-bank-reconciliation.md` |
+| — | Finish | **next** — README, CLAUDE.md index, DECISIONS, the three pages, `CLOSE-OUT-PHASE-8-2026-12.md` | |
 
+Counts after Bank Reconciliation (live, 14:58): **148 worksheets · 562 workflows (535 published, 27 closed)** — +1 · +6
+from this module and 1 Inventory sub-process another administrator made at 14:49.
 Counts after Bank Statements (live, 13:34): **147 worksheets · 555 workflows (528 published, 27 closed)**. After
 Expenses (12:40): 145 · 551 (524 published, 27 closed). Before Phase 8: 144 · 535 (509 published, 26 closed).
 
@@ -55,7 +57,13 @@ Expenses (12:40): 145 · 551 (524 published, 27 closed). Before Phase 8: 144 · 
   unreliable (use a stored lookup); a text formula with an apostrophe or `ROUND` inside `CONCAT` computed empty.
 - Owner workflows used as sub-processes so far: *Confirm one document* `6aed2a4a25c83a31540eb6aa`, *A journal
   entry's Total* `6b18d41d37de72479d8a1a09`, *Cancel one document* `6b16c493406cffbe8aedefcd`.
-- TEST records take the real sequence numbers (BILL/2026/00004–6, BNK1/2026/00001, PBNK1/2026/00012–13).
+- TEST records take the real sequence numbers (BILL/2026/00004–11, RBILL/2026/00001, BNK1/2026/00001–15,
+  PBNK1/2026/00012–13).
+- **A relation read as text in a code step stops the run** (*他表字段配置异常 null*); **a search cannot read a lookup**;
+  **"relation is empty" in a search is conditionId 32** (not 7) — `39-bank-reconciliation.md` §7.
+- **Match a document** `6b16255b9f49f7a967bc502a` (*with*, *item*, *mode* match/follow) is called with `executeType` 2,
+  copied from the owner's own call in *Unreconcile* `6b163204406cffbe8ae0a8f7`. It cannot match a payment's item.
+- **MyInvois** sends on a posted customer invoice or customer credit note: test with vendor bills only.
 
 ## Open decisions (for the close-out)
 
@@ -69,6 +77,10 @@ Expenses (12:40): 145 · 551 (524 published, 27 closed). Before Phase 8: 144 · 
   (they would be its "previous statement").
 - The reverse list *Statements* on Invoices (a two-way Journal Entry relation) — not added, it writes to Invoices.
 - Bank Transactions' unused hidden *Date day* — may be deleted.
+- Bank reconciliation: Unreconcile detaches rather than deletes; no full-reconcile record; a credit note settled by the
+  bank reads *Reversed* and Last Payment Date is not set (Invoicing's Match); Amount Due on payment and bank entries
+  (Invoicing's formula); a reconciled transaction's amount can still be edited; the unused *ZZ obsolete – Account key*;
+  filters for the Document and Payment pickers; reconcile models.
 - Browser checks of every button and view.
 
 ---

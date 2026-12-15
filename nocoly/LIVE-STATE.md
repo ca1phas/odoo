@@ -49,6 +49,12 @@ change to an existing worksheet was an append, proved control by control.
 41 in the Phase 5–7 sections, the rest on Leads, Locations, MyInvois Documents and three POS worksheets — and nothing
 else. See `DATE-FORMATS-2026-12.md`.
 
+**On 15 Dec 2026, 11:20–15:00 app time, Phase 8 (Finance)** was built through the MCP and hap-cli: **Expenses** in its
+own section, **Bank Statements** and **Bank Reconciliation** at the foot of Invoicing (*Expenses in detail*, *Bank
+Statements in detail*, *Bank Reconciliation in detail* below; `worksheets/37`–`39`). The only changes to existing
+worksheets were two appended controls (Employees +1, Products +1), proved by comparison; Invoicing's workflows were
+called from sub-process steps, never changed.
+
 ## The app
 
 | | |
@@ -56,7 +62,7 @@ else. See `DATE-FORMATS-2026-12.md`.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **147 worksheets · 555 workflows (528 published, 27 closed) · 11 custom pages · 19 roles (+5 for HR, no members)** — recounted live (`get_app_info`, `get_workflow_list`) on 15 Dec 2026 at 13:34 app time, after Phase 8's **Bank Statements**: +2 worksheets (Bank Statements, Bank Transactions, in Invoicing), +4 workflows, all published (1 on Bank Statements and the sub-process it calls; 2 on Bank Transactions: create and edit, delete) — `worksheets/38-bank-statements.md`. After **Expenses**: **145 worksheets · 551 workflows (524 published, 27 closed)**, recounted live at 12:40 app time: +1 worksheet, +16 workflows — 15 published (8 on Expenses, 5 of them run by its 5 buttons; 2 on Products, 1 each on Employees, Invoices and Payments; 1 sub-process; 1 hourly schedule) and 1 closed, *ZZ obsolete – Expenses Sub - unused copy* (37 §7). Before Phase 8: **144 worksheets · 535 workflows (509 published, 26 closed)** — recounted live on 15 Dec 2026 after the Phase 7 close-out (last change 07:33 app time), from the same workflow list that gave 490. Phase 7 added 33 worksheets and 50 workflows: Employees +9 · +11, Time Off +6 · +14 (7 of them run by its 7 buttons), Recruitment +7 · +6, Fleet +11 · +9 (2 of them sub-processes), the bridges +5, the close-out +5 (540); then the switched-off *…approved time off is recorded as time spent* was deleted on the owner's word (539, recounted live); then every ZZ obsolete item went — the timesheet v1 and first Archive workflows, and Orders' *Deliver* button with its own switched-off workflow *Deliver* (536: 510 published, 26 closed, recounted live, 15 Dec 2026); then *Deliver*'s own step *Deliver: one product line*, a sub-process nothing else called, on the owner's word (535: 509 published, 26 closed, recounted live). None of Phase 7's is switched off now. The running totals first written here (522, 528, 539, 544, 549) counted Time Off's buttons as workflows and Fleet's sub-processes twice; the real ones were 501 · 515 · 521 · 530 · 535 · 540. Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **148 worksheets · 562 workflows (535 published, 27 closed) · 11 custom pages · 19 roles (+5 for HR, no members)** — recounted live (`get_app_info`, `get_workflow_list`) on 15 Dec 2026 at 14:58 app time, after Phase 8's **Bank Reconciliation**: +1 worksheet (Bank Reconciliation Lines, in Invoicing), +6 workflows, all published (2 run by the Validate and Unreconcile buttons on Bank Transactions, 1 on Bank Reconciliation Lines, 3 sub-processes) — `worksheets/39-bank-reconciliation.md`; the 7th new one, *Inventory Sub - refresh a posted line's stock balance* `6b20e303a418ccd6c09fda10`, was made at 14:49 by another administrator. After **Bank Statements**: **147 worksheets · 555 workflows (528 published, 27 closed)**, recounted live at 13:34 app time: +2 worksheets (Bank Statements, Bank Transactions, in Invoicing), +4 workflows, all published (1 on Bank Statements and the sub-process it calls; 2 on Bank Transactions: create and edit, delete) — `worksheets/38-bank-statements.md`. After **Expenses**: **145 worksheets · 551 workflows (524 published, 27 closed)**, recounted live at 12:40 app time: +1 worksheet, +16 workflows — 15 published (8 on Expenses, 5 of them run by its 5 buttons; 2 on Products, 1 each on Employees, Invoices and Payments; 1 sub-process; 1 hourly schedule) and 1 closed, *ZZ obsolete – Expenses Sub - unused copy* (37 §7). Before Phase 8: **144 worksheets · 535 workflows (509 published, 26 closed)** — recounted live on 15 Dec 2026 after the Phase 7 close-out (last change 07:33 app time), from the same workflow list that gave 490. Phase 7 added 33 worksheets and 50 workflows: Employees +9 · +11, Time Off +6 · +14 (7 of them run by its 7 buttons), Recruitment +7 · +6, Fleet +11 · +9 (2 of them sub-processes), the bridges +5, the close-out +5 (540); then the switched-off *…approved time off is recorded as time spent* was deleted on the owner's word (539, recounted live); then every ZZ obsolete item went — the timesheet v1 and first Archive workflows, and Orders' *Deliver* button with its own switched-off workflow *Deliver* (536: 510 published, 26 closed, recounted live, 15 Dec 2026); then *Deliver*'s own step *Deliver: one product line*, a sub-process nothing else called, on the owner's word (535: 509 published, 26 closed, recounted live). None of Phase 7's is switched off now. The running totals first written here (522, 528, 539, 544, 549) counted Time Off's buttons as workflows and Fleet's sub-processes twice; the real ones were 501 · 515 · 521 · 530 · 535 · 540. Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -94,7 +100,8 @@ trigger worksheet is this one; sub-processes and schedules with no worksheet are
 | **Fleet** (Phase 7, added 15 Dec) | 11 | 9 (+2 sub-processes) | 0 | 16 (all TEST) |
 | **Expenses** (Phase 8, added 15 Dec) | 1 | 8 (+1 schedule, +1 sub-process; 2 more on Products, 1 each on Employees, Invoices, Payments) | 1 never published (ZZ obsolete copy) | 4 (all TEST) + TEST employees, products, documents, payments |
 | **Bank Statements** (Phase 8, added 15 Dec, at the foot of Invoicing) | 2 | 3 (1 on Bank Statements; 2 on Bank Transactions: create and edit, delete) + 1 sub-process | 0 | 7 (all TEST) + 2 TEST journal entries |
-| (no worksheet: sub-processes, schedules) | — | 40 + 4 Purchase + 3 Expenses + 1 Bank Statements | 2 | — |
+| **Bank Reconciliation** (Phase 8, added 15 Dec, at the foot of Invoicing) | 1 | 3 (2 run by buttons on Bank Transactions, 1 on Bank Reconciliation Lines) + 3 sub-processes | 0 | 15 lines (all TEST) + 12 TEST transactions, 6 TEST vendor bills and credit notes, 11 Reconciliations |
+| (no worksheet: sub-processes, schedules) | — | 40 (+1 Inventory, made by another administrator at 14:49 on 15 Dec) + 4 Purchase + 3 Expenses + 1 Bank Statements + 3 Bank Reconciliation | 2 | — |
 
 ### What each section amounts to
 
@@ -655,6 +662,25 @@ into the entry in place unless the transaction is reconciled; a deletion sends t
 document*. **No existing control or workflow changed**; Journals, Journal Items, Invoices and Contacts proved by
 comparison. A transaction is not itself an entry (HAP has no inheritance) — 38 §6. 4 workflows (ids in 38 §3).
 
+## Bank Reconciliation in detail
+
+Phase 8, module 3. Built 15 Dec 2026, tested through the API up to 14:58 app time (`worksheets/39-bank-reconciliation.md`:
+25 tests, all pass after 3 fixes; one shows a difference from Invoicing's own matching). **Reconciliations** (the owner's,
+Odoo's partial reconcile) is re-used as it is; **there is no full-reconcile worksheet** — a Matching # without `P` stands
+for one. New worksheet at the foot of **Invoicing**: **Bank Reconciliation Lines** `6b20d3f1a62994a5e39a7af2` — one record
+per document, payment or write-off a bank transaction pays (Label, Transaction, Kind, Status *To Apply → Applied*,
+Document, Payment, Account, Partner, Amount, Open Amount, Journal Item, Matched Item, Message, Matching Number). Bank
+Transactions gained the lines list, **Has Matches** and two buttons: **Validate** books one counterpart per line in the
+transaction's own journal entry (and write-offs on the chosen account), matches documents through Invoicing's own
+**Match a document** (so the document's Payment Status, Amount Paid and Amount Due follow, and expenses follow their
+receipts), writes the Reconciliation and number itself for a payment's bank-side item, and settles the suspense line;
+a line without an amount takes what is open, or only what is left on the transaction (paid in part). **Unreconcile**
+(asks first) takes the matches off — sets them to 0 with a note, **does not delete them** — and the suspense line takes
+the whole amount again. Tested: full, partial (P-number, Partially Paid), two bills on one line, a 0.50 write-off, a
+payment, an expense reimbursement, undo and redo, six refusals. **No existing control or workflow changed**;
+Reconciliations, Journal Items, Invoices, Invoice Lines, Payments, Chart of Accounts and Journals proved by comparison.
+Customer invoices were not used in tests (posting one sends it to MyInvois). 6 workflows (ids in 39 §3).
+
 ## Worksheets
 ### Dashboards
 
@@ -755,12 +781,13 @@ comparison. A transaction is not itself an entry (HAP has no inheritance) — 38
 | Payment Term Lines | 11 | 7 | 0 |  |
 | Incoterms | 11 | 5 | 2 |  |
 | Journal Items | 192 | 34 | 3 |  |
-| Reconciliations | 25 | 23 | 1 |  |
+| Reconciliations | 38 (25 before Phase 8; the rest from Phase 8's TEST matches, 11 of them #93–#103) | 23 | 1 |  |
 | Accounting Reports | 1 | 43 | 7 |  |
 | Report Lines | 1 | 35 | 3 |  |
 | Valuation Adjustments | 3 | 14 | 0 |  |
 | **Bank Statements** (Phase 8) | 3 (TEST) | 18 | 1 |  |
-| **Bank Transactions** (Phase 8) | 4 (TEST) | 15 | 2 |  |
+| **Bank Transactions** (Phase 8) | 16 (TEST) | 17 | 4 (2 run by buttons) |  |
+| **Bank Reconciliation Lines** (Phase 8) | 15 (TEST) | 16 | 1 (+3 sub-processes) |  |
 
 ### Activities
 

@@ -102,7 +102,8 @@
   "Services": "6b2039917b41a95eb722cc0b",
   "Expenses": "6b20b4bb050e3b2a11d0f8e8",
   "Bank Statements": "6b20c87a050e3b2a11d0fd2d",
-  "Bank Transactions": "6b20c896a62994a5e39a7940"
+  "Bank Transactions": "6b20c896a62994a5e39a7940",
+  "Bank Reconciliation Lines": "6b20d3f1a62994a5e39a7af2"
  },
  "workflows": {
   "Archive": "6aa8a565e589b8933dd4cc6d",
@@ -315,7 +316,13 @@
   "Bank Statements: a statement takes its place in the journal": "6b20c97d7550ca82e627a668",
   "Bank Statements Sub - A statement finds the one before it": "6b20c9ce9f49f7a96707cdbe",
   "Bank Transactions: a transaction keeps its journal entry": "6b20cdc87550ca82e627ec4a",
-  "Bank Transactions: a deleted transaction cancels its journal entry": "6b20d0667550ca82e6281694"
+  "Bank Transactions: a deleted transaction cancels its journal entry": "6b20d0667550ca82e6281694",
+  "Bank Reconciliation Lines: a line reads what it pays": "6b20d48f90d7fabe8029837c",
+  "Bank Reconciliation Lines Sub - A line reads what it pays": "6b20d4c890d7fabe80298579",
+  "Bank Transactions: Validate": "6b20d6d9663670b2ce527c24",
+  "Bank Reconciliation Lines Sub - Apply one line": "6b20d83fa418ccd6c09dde0e",
+  "Bank Transactions: Unreconcile": "6b20d6d9c8c231551045992d",
+  "Bank Reconciliation Lines Sub - Undo one line": "6b20d8dea418ccd6c09e18e7"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -400,7 +407,9 @@
   "Expenses: Approve": "6b20b5c1a62994a5e39a6c2d",
   "Expenses: Post Journal Entries": "6b20b5c1050e3b2a11d0f957",
   "Expenses: Refuse": "6b20b5c17b41a95eb722e170",
-  "Expenses: Reset": "6b20b5c16833155b66a664ac"
+  "Expenses: Reset": "6b20b5c16833155b66a664ac",
+  "Bank Transactions: Validate": "6b20d6d96833155b66a66d18",
+  "Bank Transactions: Unreconcile": "6b20d6d96833155b66a66d1a"
  },
  "views": {
   "Units & Packagings: Units & Packagings": "6aa8d14d4a73a3142152d3fa",
@@ -517,7 +526,8 @@
   "Bank Statements: With a Problem": "6b20d082050e3b2a11d0fe91",
   "Bank Transactions: All": "6b20c896a62994a5e39a7944",
   "Bank Transactions: To Reconcile": "6b20d082e65be97d2483b1be",
-  "Bank Transactions: Needs Attention": "6b20d082e65be97d2483b1c0"
+  "Bank Transactions: Needs Attention": "6b20d082e65be97d2483b1c0",
+  "Bank Reconciliation Lines: All": "6b20d3f1a62994a5e39a7af6"
  },
  "controls": {
   "Journals: Journal Name": "6aa8f6c81204328eb1af1676",
@@ -1481,7 +1491,25 @@
   "Bank Transactions: Is Reconciled": "6b20c8976833155b66a66884",
   "Bank Transactions: Residual Amount": "6b20c8976833155b66a66885",
   "Bank Transactions: Message": "6b20c8976833155b66a66886",
-  "Bank Transactions: Date day": "6b20c8976833155b66a66887"
+  "Bank Transactions: Date day": "6b20c8976833155b66a66887",
+  "Bank Reconciliation Lines: Label": "6b20d3f27b41a95eb722e846",
+  "Bank Reconciliation Lines: Transaction": "6b20d3f27b41a95eb722e847",
+  "Bank Reconciliation Lines: Kind": "6b20d3f27b41a95eb722e849",
+  "Bank Reconciliation Lines: Status": "6b20d3f27b41a95eb722e84a",
+  "Bank Reconciliation Lines: Document": "6b20d3f27b41a95eb722e84b",
+  "Bank Reconciliation Lines: Payment": "6b20d3f27b41a95eb722e84d",
+  "Bank Reconciliation Lines: Account": "6b20d3f27b41a95eb722e84f",
+  "Bank Reconciliation Lines: Partner": "6b20d3f27b41a95eb722e851",
+  "Bank Reconciliation Lines: Amount": "6b20d3f27b41a95eb722e853",
+  "Bank Reconciliation Lines: Open Amount": "6b20d3f27b41a95eb722e854",
+  "Bank Reconciliation Lines: Journal Item": "6b20d3f27b41a95eb722e855",
+  "Bank Reconciliation Lines: Matched Item": "6b20d3f27b41a95eb722e857",
+  "Bank Reconciliation Lines: Message": "6b20d3f27b41a95eb722e859",
+  "Bank Reconciliation Lines: Open Balance": "6b20d4686833155b66a66cd1",
+  "Bank Reconciliation Lines: Matching Number": "6b20d6cbe65be97d2483b27e",
+  "Bank Reconciliation Lines: ZZ obsolete – Account key": "6b20dc94a62994a5e39a7d1d",
+  "Bank Transactions: Bank Reconciliation Lines": "6b20d3f27b41a95eb722e848",
+  "Bank Transactions: Has Matches": "6b20d416050e3b2a11d0ff1d"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -2580,7 +2608,48 @@
   "Bank Transactions: TEST Tx 3 no journal": "82b6f51f-3921-46a1-8a0c-9869f8d67db6",
   "Bank Transactions: TEST Tx 4 journal without suspense": "43306ca3-d120-48dd-83f2-fd04f8727a47",
   "Invoices: BNK1/2026/00002 (TEST Tx 1 entry)": "80d9ac97-6aa1-447c-ad31-52b6eb83b971",
-  "Invoices: BNK1/2026/00003 (TEST Tx 2 entry)": "d71e850a-10bc-4602-99c6-218e8185ac9c"
+  "Invoices: BNK1/2026/00003 (TEST Tx 2 entry)": "d71e850a-10bc-4602-99c6-218e8185ac9c",
+  "Invoices: TEST R1 Full match bill BILL/2026/00007": "817c2cda-c4df-4b6b-9ea9-07342052aa4b",
+  "Invoices: TEST R2 Partial match bill BILL/2026/00008": "06faa0ba-d7ef-4a86-a1f4-abf882ebc943",
+  "Invoices: TEST R3 Two bills one line A BILL/2026/00009": "26e498ac-f80d-4b03-8363-2ae44032da64",
+  "Invoices: TEST R3 Two bills one line B BILL/2026/00010": "3ba7fde8-15d7-47c1-a3ab-344563c4055c",
+  "Invoices: TEST R4 Write-off bill BILL/2026/00011": "6c53c54b-fd92-41fe-989c-7ff988783032",
+  "Invoices: TEST R11 Vendor refund RBILL/2026/00001": "06a6ba21-9dbe-48f3-8711-da03f5fe76c9",
+  "Bank Transactions: TEST R1 Full match of BILL/2026/00007": "ebd64178-92d1-4226-8c15-33d571926b83",
+  "Bank Transactions: TEST R2 Part of BILL/2026/00008": "8ae1bffd-32d9-46e2-9527-df5afe91d08a",
+  "Bank Transactions: TEST R3 BILL/2026/00009 and 00010": "fd7c2b54-a2e1-4f95-b9ad-dd94e1bf8d4a",
+  "Bank Transactions: TEST R4 BILL/2026/00011 with a bank fee": "37f70f52-3677-4a6d-9c85-e7204b4076a9",
+  "Bank Transactions: TEST R5 Bank line for PBNK1/2026/00012": "7231bbf0-e6d9-467d-90e6-bb30344d2e7c",
+  "Bank Transactions: TEST R6 Reimburse expense E3 (BILL/2026/00006)": "2ae25001-b5d5-415c-bdbc-b90a8e2a9e97",
+  "Bank Transactions: TEST R8a No lines": "7d27392d-7e2c-40b0-ba02-fc3025ffda42",
+  "Bank Transactions: TEST R8b Amount over the bill": "043d5e62-b363-459e-a083-eadc2593d8c7",
+  "Bank Transactions: TEST R8c Deposit against a bill": "d3d5f1a5-bde4-45ed-aed5-1306c2b368ee",
+  "Bank Transactions: TEST R8e Write-off without an account": "c331642f-38bf-46dc-9a27-51a0cfce82ae",
+  "Bank Transactions: TEST R8g Lines over the transaction": "505f6556-17b2-488a-9c5e-e961d811cc9c",
+  "Bank Transactions: TEST R11 Refund from the vendor": "08b09684-8a99-4824-ab3c-2a2100593295",
+  "Invoices: TEST R1 entry BNK1/2026/00004": "1d1572a0-b3dc-4abd-a8cf-7f057ebca06a",
+  "Invoices: TEST R2 entry BNK1/2026/00005": "e5f3b2c0-aad2-4a03-865f-c5008ff38168",
+  "Invoices: TEST R3 entry BNK1/2026/00006": "4b2e1581-a082-4f1f-9313-2385ecf2d7bd",
+  "Invoices: TEST R4 entry BNK1/2026/00007": "1b3fa9e2-1378-433c-9564-fc47e170c903",
+  "Invoices: TEST R5 entry BNK1/2026/00008": "e0a8f458-69e8-48c5-a4ef-71e38e97c6e3",
+  "Invoices: TEST R6 entry BNK1/2026/00009": "09c5d980-95c6-4768-bc03-5e3bb1ff97f9",
+  "Invoices: TEST R8a entry BNK1/2026/00010": "10661167-73f8-4b19-ace2-36099d532f00",
+  "Invoices: TEST R8b entry BNK1/2026/00011": "4254b2b9-2191-4656-aa86-97de3076a21e",
+  "Invoices: TEST R8c entry BNK1/2026/00012": "116427aa-1a5f-4923-a59c-c569987c50a4",
+  "Invoices: TEST R8e entry BNK1/2026/00013": "cf377f81-ea45-4861-856d-911a32efaba1",
+  "Invoices: TEST R8g entry BNK1/2026/00014": "6ca6ee3b-1fb5-42a6-9bd7-ee082b17f8a0",
+  "Invoices: TEST R11 entry BNK1/2026/00015": "773153c0-a7d0-496f-82ae-92921d53bebb",
+  "Reconciliations: TEST #93 R1": "1485afe9-9e8f-46f4-8c9a-cd3b0c9551ad",
+  "Reconciliations: TEST #94 R2 (undone)": "91fdea71-6e9e-4d3e-b939-adc740e6c21d",
+  "Reconciliations: TEST #95 R3 A": "973a06a7-b31c-4099-93d7-f8b8c4dd20df",
+  "Reconciliations: TEST #96 R3 B": "3a4c0485-613b-4370-a35a-4ffd82bced1f",
+  "Reconciliations: TEST #97 R4 (undone)": "095dc3e9-88f8-4f0a-ad08-973f287f00c5",
+  "Reconciliations: TEST #98 R5 (undone)": "83c8a07a-5583-4a77-b03a-4b18b4fca9d6",
+  "Reconciliations: TEST #99 R6": "5cd026eb-e5a0-45b7-af85-ac333ab1ec87",
+  "Reconciliations: TEST #100 R2": "e67c03fa-f1e0-46aa-ac52-073251fab772",
+  "Reconciliations: TEST #101 R5": "980884e7-14d7-4a22-981d-084c77e6713e",
+  "Reconciliations: TEST #102 R4": "c3644ba9-6ce4-4f84-beea-557346e72391",
+  "Reconciliations: TEST #103 R11": "55d3ed50-8156-42ae-b8bd-d25d67611b79"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",
