@@ -51,7 +51,7 @@ change to an existing worksheet was an append, proved control by control.
 | Name | **EMS** — renamed again after 23 Sep 2026 (earlier: ERP Master, then CRM odoo) |
 | App id | `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, org **Nocoly** `f887b7cc-6832-416c-8e7e-c730aec70a21` — unchanged |
 | App remark | "Odoo 19 apps rebuilt on Nocoly HAP. Master app: client apps are copies with unneeded sections removed." |
-| Size | **Phase 7 close-out (15 Dec 2026, ~07:20–07:50 app time): 144 worksheets · 549 workflows by adding the 5 new ones (all published) to 544 — not recounted; one of Phase 7's own was switched off · 19 roles (+5, no members).** Phase 7 (15 Dec 2026, from 01:43 app time), each module adding to the last: after the bridges 144 worksheets · 544 workflows (+5: 4 published, 1 left unpublished); after Fleet 144 worksheets · 539 workflows (+11, +11 incl. 2 sub-processes); after Recruitment 133 worksheets · 528 workflows (+7, +6); after Time Off 126 worksheets · 522 workflows (+6 worksheets, +21 workflows, all published, with 2 sub-processes); after Employees 120 worksheets · 501 workflows (+9 worksheets, +11 workflows: 10 published, 1 never published).** Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
+| Size | **Phase 7 close-out (15 Dec 2026, ~07:20–07:50 app time): 144 worksheets · 548 workflows by adding the 5 new ones (all published) to 544 and taking off the deleted old time-off one — not recounted · 19 roles (+5, no members).** Phase 7 (15 Dec 2026, from 01:43 app time), each module adding to the last: after the bridges 144 worksheets · 544 workflows (+5: 4 published, 1 left unpublished); after Fleet 144 worksheets · 539 workflows (+11, +11 incl. 2 sub-processes); after Recruitment 133 worksheets · 528 workflows (+7, +6); after Time Off 126 worksheets · 522 workflows (+6 worksheets, +21 workflows, all published, with 2 sub-processes); after Employees 120 worksheets · 501 workflows (+9 worksheets, +11 workflows: 10 published, 1 never published).** Before Phase 7: **111 worksheets · 490 workflows (462 published, 28 closed) · 11 custom pages · 14 roles** after Timesheet (00:57 app time, 15 Dec 2026) — Phases 5–6 added 18 worksheets and 33 workflows; after Project 111 · 488; after Maintenance 107 · 486; after Repair 103 · 484; after Manufacturing 100 · 471; after Analytic Accounting 95 · 459; before them — re-read at 22:50 app time, 14 Dec 2026: the 19:30 read (441 · 414 · 27) plus CRM's 13 and the changes of a Purchase session working at the same time. The morning read, before Purchase: 91 worksheets · 418 workflows (391 published) |
 | Last workflow change | 14 Dec 2026, 19:29 app time (Teh Li Wei, Inventory). Before the day's work it was 10 Dec, and 349 of the 418 workflows had changed after 1 Oct 2026 |
 | Workflow owners | Casimir Chiong Ming Yuan 242 · Teh Li Wei 161 · Boon Hong Chai (Travis) 38 — the 23 added on 14 Dec were made through Travis's account |
 
@@ -603,7 +603,7 @@ Phase 7, module 5, 15 Dec 2026, 03:00–03:12 app time (`worksheets/36-hr-bridge
 **Appended to existing worksheets, proved control by control**: Analytic Lines + **Employee** (a relation to Employees,
 beside the member *Employee*, which is unchanged), **Hourly Cost**, **Time Off**; Equipment + **Used By**, **Assigned
 Employee**, **Assigned Department**. On this run's own: Vehicles + Driver (Employee), Future Driver (Employee); Employees +
-Equipment, Vehicles, counts; Time Off Types + Timesheet Project / Task. Workflows: a timesheet's employee from its user,
+Equipment, Vehicles, counts; Time Off Types + Timesheet Project / Task (deleted at the close-out). Workflows: a timesheet's employee from its user,
 equipment owner, driver ↔ employee, approved time off → one timesheet line (all published); **a timesheet's cost from the
 employee's hourly cost — built, NOT published** (Amount is already written by Analytic Lines' defaults workflow; the
 owner's decision). **The timesheet's employee is now a real employee.**
@@ -611,7 +611,7 @@ owner's decision). **The timesheet's employee is now a real employee.**
 **Close-out (15 Dec 2026):** the cost workflow is **published** (tested −200.00 / −100.00). Time spent on time off now
 uses the company's **Internal Project / Time Off Task** (appended to Companies, 50 → 52; project *Internal*, task *Time
 Off* made and set): new workflows `6b207c88a7d279fdd1c24930` (add) and `6b207ca0a7d279fdd1c24a33` (remove when no longer
-approved); the old one switched off and, with the type's two fields, renamed *ZZ obsolete*. Maintenance Requests +
+approved); the old one and the type's two fields **deleted** (owner's approval, recycle bins). Maintenance Requests +
 **Employee** (13 → 14). Analytic Lines' member *Employee* renamed **Timesheet User** (*User* is taken by `user_id`). 36 §5.
 
 ## Worksheets
