@@ -411,9 +411,9 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <p><b>Phase 3 Sales —— 已建成并在使用。</b>47 张订单，有 Pricelist 和 Fiscal Position；报价模板直接放在 Orders 上，没有另建 Quotation Templates、Template Lines 和 Headers / Footers 三张表；开票状态和发货状态由订单行算出。</p>
     <p><b>Phase 4 Inventory &amp; Manufacturing —— 已建成。</b>Inventory 已建成并在运行：26 张 worksheet，有调拨、库存移动、库存余额和每日自动任务。<b>Purchase 于 12 月 14 日建成</b>：询价单和采购订单，确认订单时在 Inventory 生成收货单，按 Create Bill 时在 Invoices 生成供应商账单；目前只有测试订单。<b>Manufacturing、Repair 和 Maintenance 于 12 月 14 日至 15 日建成</b>，只建了核心模型：物料清单（BoM）和制造订单，通过 Inventory 自己的调拨单消耗和产出库存；工作中心和工序；维修单的配件同样经调拨单出库；设备和看板上的维护请求。已用 TEST 记录通过 API 测试；Shah Alam 还没有正式的制造作业类型。</p>
     <p><b>Phase 5 Point of Sale —— 已建成。</b>十六张 worksheet 加一个收银终端；目前有四个营业班次（session）、十五张订单。它是和它所依赖的 Inventory 同时搭建的。</p>
-    <p><b>Phase 6 Services —— 12 月 15 日建成，已通过 API 测试。</b>项目（每个项目有自己的分析账户）和按阶段分组的任务看板。工时以分析明细的形式记在任务上，任务会显示已用工时和剩余工时。Phase 7 建成后，工时单上的员工已是真正的员工记录（按用户自动填入）；工时成本（工时乘以员工时薪，取负数）已建好，等待负责人决定是否启用。为此先建成了 Analytic Accounting bundle。尚未在浏览器中检查。</p>
+    <p><b>Phase 6 Services —— 12 月 15 日建成，已通过 API 测试。</b>项目（每个项目有自己的分析账户）和按阶段分组的任务看板。工时以分析明细的形式记在任务上，任务会显示已用工时和剩余工时。Phase 7 建成后，工时单上的员工已是真正的员工记录（按用户自动填入）；工时成本（工时乘以员工时薪，取负数）已自动填入，负责人于 12 月 15 日批准启用。为此先建成了 Analytic Accounting bundle。尚未在浏览器中检查。</p>
     <p><b>Phase 7 Human Resources —— 12 月 15 日建成，已通过 API 测试。</b>员工及其合同版本、部门和职位；休假按周一至周五计算天数，超出额度或落在强制上班日会被拒绝，按休假类型的规则审批，并有额度分配和每晚的累计；应聘者按阶段看板推进，录用后生成员工；车辆含里程、每晚标记到期的合同、服务记录和司机历史。已与工时单、设备和车辆打通。尚未在浏览器中检查。</p>
-    <p><b>Phase 8 Finance —— 部分提前建成。</b>Journal Items、Reconciliations、Accounting Reports 和 MyInvois 电子发票已经建成；Expenses 和银行对账单还没有。Phase 7、9、10、11 都还没有开始。</p>
+    <p><b>Phase 8 Finance —— 部分提前建成。</b>Journal Items、Reconciliations、Accounting Reports 和 MyInvois 电子发票已经建成；Expenses 和银行对账单还没有。Phase 9、10、11 都还没有开始。</p>
   </div>
 </section>
 
