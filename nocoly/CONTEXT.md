@@ -61,9 +61,9 @@ Odoo specs extracted by two research agents into the scratchpad (`spec-hr-timeof
 | # | Module | State | Note |
 |---|---|---|---|
 | 1 | Employees | **Done 02:10 (15 Dec)** — 9 worksheets, 11 workflows, 14 tests (11 pass, 3 fixed) | `worksheets/32-employees.md` |
-| 2 | Time Off | **Done 02:36** — 6 worksheets, 21 workflows, 20 tests (19 pass, 1 fixed) | `worksheets/33-time-off.md` |
+| 2 | Time Off | **Done 02:36** — 6 worksheets, 14 workflows (7 run by buttons), 20 tests (19 pass, 1 fixed) | `worksheets/33-time-off.md` |
 | 3 | Recruitment | **Done 02:45** — 7 worksheets, 6 workflows, 11 tests pass | `worksheets/34-recruitment.md` |
-| 4 | Fleet | **Done 02:58** — 11 worksheets, 9 workflows (+2 sub), 11 tests pass | `worksheets/35-fleet.md` |
+| 4 | Fleet | **Done 02:58** — 11 worksheets, 9 workflows (2 of them sub-processes), 11 tests pass | `worksheets/35-fleet.md` |
 | 5 | Bridges | **Done 03:12** — 6 appended controls, 5 workflows (1 unpublished), 9 tests (8 pass, 1 not run) | `worksheets/36-hr-bridges.md` |
 | — | Finish | **Done 03:25** — README, CLAUDE.md, DECISIONS; pages republished (English `1797289865-00bf`, Chinese `1797289887-209a`, Expansion Map `1797289896-ef35`); `CLOSE-OUT-PHASE-7-2026-12.md` | Next: the owner's decisions; browser checks; deleting TEST records |
 
