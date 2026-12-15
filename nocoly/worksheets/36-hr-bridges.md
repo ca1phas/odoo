@@ -36,7 +36,7 @@ target's controls (`relationControls`, the server describing the target — 27 �
 
 | Workflow | Id | State | Does |
 |---|---|---|---|
-| **Analytic Lines: a timesheet's employee from its user** | `6b203c8a406cffbe8aa949fc` | published | a line with a user in the member *Employee* and no employee: the active employee whose Related User it is |
+| **Analytic Lines: a timesheet's employee from its user** | `6b203c8a406cffbe8aa949fc` | published | a line with a user in the member *Employee* (now *Timesheet User*) and no employee: the active employee whose Related User it is |
 | **Analytic Lines: a timesheet's cost from the employee's hourly cost** | `6b203c8c9f49f7a9670037ec` | **built, validated, NOT published** | a timesheet (with a project) whose employee, hours or project changes: Hourly Cost = the employee's; Amount = 0 − hours × cost. **It writes Amount, which the existing *Analytic Lines: a line made without the form gets the form's defaults* (`6b200985a7d279fdd1bd9654`, Amount 0 where empty on a new line) also writes — the brief says such a workflow is not published.** Decision for the owner |
 | **Equipment: who uses it, and its owner** | `6b203c8f9f49f7a967003811` | published | Employee: department cleared, Owner = the employee's Related User; Department: employee cleared, Owner = the manager's Related User; Assigned Date today |
 | **Vehicles: the driver and the driver's employee follow each other** | `6b203c91406cffbe8aa94a41` | published | Driver (Employee) chosen → Driver = its Work Contact; a driver with no employee → the one employee whose Work Contact it is |
@@ -91,5 +91,5 @@ Hourly Cost 50.00; a new TEST line TS2 `18f4c111-…` at 2 h → −100.00 — t
 | 12 | → Cancelled | the line removed | **Pass** |
 
 **Maintenance Requests + Employee** `6b207a76a62994a5e39a5f6c` (→ Employees, one-way; 13 → 14, Employees unchanged),
-Odoo's `hr_maintenance`. **Analytic Lines' member *Employee* was not renamed *User***: *User* is already `user_id`'s
-name there — the owner names it.
+Odoo's `hr_maintenance`. **Analytic Lines' member *Employee* is renamed *Timesheet User*** (owner, 15 Dec 2026; *User* is
+already `user_id`'s name there) — pinned save of the name only, 20 controls compared, no other change.

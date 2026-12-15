@@ -27,7 +27,7 @@
 |---|---|---|---|
 | Analytic Lines | **Task** (`task_id`) | `6b201dbae65be97d248389af` | → Tasks, two-way |
 | | **Project** (`project_id`) | `6b201dbae65be97d248389b1` | → Projects, two-way; form default: the task's project |
-| | **Employee** (`employee_id`) | `6b201dbae65be97d248389b3` | **a member (HAP user), not an employee record** — no Employees worksheet until Phase 7; form default: the current user |
+| | **Employee** (`employee_id`) — renamed **Timesheet User** 15 Dec 2026 | `6b201dbae65be97d248389b3` | **a member (HAP user), not an employee record** — the employee record is the relation *Employee* (`hr_employee_id`, 36); form default: the current user |
 | | Analytic Account (existing, 26) | `6b20095da62994a5e39a4109` | form default added: the project's analytic account |
 | Tasks | **Timesheets** · **Allocated Time** · **Time Spent** · **Time Remaining** | `6b201dbae65be97d248389b0` · `6b201dcda62994a5e39a4782` · `…4783` · `6b201dd87b41a95eb722c385` | Time Spent = Σ Quantity of its timesheets; Time Remaining = Allocated − Spent |
 | Projects | **Timesheets** · **Allocated Time** · **Time Spent** · **Time Remaining** | `6b201dbae65be97d248389b2` · `6b201dd1050e3b2a11d0d869` · `…d86a` · `6b201ddaa62994a5e39a478e` | the same, over the project's timesheets |

@@ -612,7 +612,7 @@ owner's decision). **The timesheet's employee is now a real employee.**
 uses the company's **Internal Project / Time Off Task** (appended to Companies, 50 → 52; project *Internal*, task *Time
 Off* made and set): new workflows `6b207c88a7d279fdd1c24930` (add) and `6b207ca0a7d279fdd1c24a33` (remove when no longer
 approved); the old one switched off and, with the type's two fields, renamed *ZZ obsolete*. Maintenance Requests +
-**Employee** (13 → 14). Analytic Lines' member *Employee* **not** renamed — *User* is taken there. 36 §5.
+**Employee** (13 → 14). Analytic Lines' member *Employee* renamed **Timesheet User** (*User* is taken by `user_id`). 36 §5.
 
 ## Worksheets
 ### Dashboards

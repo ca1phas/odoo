@@ -515,7 +515,7 @@ Project (they already did).
 | 15 Dec 2026 | **Approve only by the employee's Time Off Approver, Validate only by the type's Notify HR**, on Time Off and Allocations | recommendation 3 (a + b); Odoo lets HR officers approve anything — here an officer approves through Notify HR | owner |
 | 15 Dec 2026 | **The four Time Off Approver / Notify HR lookups are stored** (`strDefault` "00") | a display-only lookup ("10") never matches a button condition — found while testing 3 | builder |
 | 15 Dec 2026 | **Odoo's shipped configuration seeded, except the 67 manufacturers** | recommendation 5 | owner |
-| 15 Dec 2026 | **Analytic Lines' member *Employee* not renamed** | the recommended label *User* is already taken by `user_id` on that worksheet; left for the owner to name | builder |
+| 15 Dec 2026 | **Analytic Lines' member *Employee* renamed *Timesheet User*** (`6b201dbae65be97d248389b3`, alias `employee_id` kept) | the first label, *User*, is taken by `user_id`; the owner accepted this one: "Accept your recommendations" | owner |
 | 15 Dec 2026 | **Maintenance Requests get an Employee relation** (one-way) | recommendation 7, Odoo's `hr_maintenance` | owner |
 | 15 Dec 2026 | **Time spent on time off goes to the company's Internal Project / Time Off Task**; one line per request, as before; types counted as worked time are left out; **lines are removed** (recycle bin) when the request leaves Approved | recommendation 8 (a) and removal on refusal; Odoo 19.0 `project_timesheet_holidays/models/hr_leave.py:28, 102-133` | owner |
 | 15 Dec 2026 | **The old time-off workflow is switched off and the type's two fields hidden, all renamed *ZZ obsolete*** — not deleted | deleting needs the owner's approval | builder |

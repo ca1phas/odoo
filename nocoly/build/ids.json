@@ -1377,7 +1377,8 @@
   "Time Off Types: Timesheet Task": "6b203c75e65be97d24839448",
   "Maintenance Requests: Employee": "6b207a76a62994a5e39a5f6c",
   "Companies: Internal Project": "6b207c3d6833155b66a657d7",
-  "Companies: Time Off Task": "6b207c3d6833155b66a657d9"
+  "Companies: Time Off Task": "6b207c3d6833155b66a657d9",
+  "Analytic Lines: Timesheet User": "6b201dbae65be97d248389b3"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
