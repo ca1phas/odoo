@@ -1,5 +1,8 @@
 # CONTEXT — Phase 8 (Finance) run, 15 Dec 2026 — **read this first to resume**
 
+**Phase 8 is finished** (15:15 app time, 15 Dec 2026). What waits for the owner is `CLOSE-OUT-PHASE-8-2026-12.md` ›
+*Decisions for me*; act on it only on the owner's word.
+
 **The brief (owner, 15 Dec 2026, 11:18 AM):** build all of Phase 8 in EMS `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9` (org Nocoly),
 one module at a time, each built, tested and checkpointed before the next: **1 Expenses · 2 Bank Statements · 3 Bank
 Reconciliation**. Odoo facts from the 19.0 source (`addons/hr_expense`; `addons/account/models/account_bank_statement.py`,
@@ -32,7 +35,7 @@ field list saved raw, keeps `isClear`), `scanwf.py` (a workflow's nodes, conditi
 | 1 | Expenses | **Done 12:40 (15 Dec)** — 1 worksheet, 5 buttons, 16 workflows (15 published, 1 closed ZZ obsolete copy), 5 views + Products' *Expense Categories*, 2 appended controls (Employees *Expense Approver*, Products *Expenses*); 31 tests (29 pass, 2 failed and fixed) | `worksheets/37-expenses.md` |
 | 2 | Bank Statements | **Done 13:34 (15 Dec)** — 2 worksheets in Invoicing (Bank Statements, Bank Transactions), 4 workflows (all published; 1 sub-process), 5 views; no existing control changed; 17 tests, all pass after 3 fixes | `worksheets/38-bank-statements.md` |
 | 3 | Bank Reconciliation | **Done 14:58 (15 Dec)** — 1 worksheet in Invoicing (Bank Reconciliation Lines), 2 buttons on Bank Transactions (Validate, Unreconcile), 6 workflows (all published; 3 sub-processes), 1 view; 2 controls appended to Phase 8's own Bank Transactions; no existing control changed; 25 tests, all pass after 3 fixes | `worksheets/39-bank-reconciliation.md` |
-| — | Finish | **next** — README, CLAUDE.md index, DECISIONS, the three pages, `CLOSE-OUT-PHASE-8-2026-12.md` | |
+| — | Finish | **Done 15:15 (15 Dec)** — README, CLAUDE.md index, DECISIONS (*Phase 8 — Finance*); pages republished at their links (English `1797318472-3253`, Chinese `1797318473-3c28` — still rebuilds byte for byte from `sources/`, Expansion Map `1797318493-6e7c`); `CLOSE-OUT-PHASE-8-2026-12.md` (Done · 16 Decisions for me · TEST records to delete · a table per module) | `CLOSE-OUT-PHASE-8-2026-12.md` |
 
 Counts after Bank Reconciliation (live, 14:58): **148 worksheets · 562 workflows (535 published, 27 closed)** — +1 · +6
 from this module and 1 Inventory sub-process another administrator made at 14:49.

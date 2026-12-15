@@ -524,6 +524,29 @@ Project (they already did).
 | 15 Dec 2026 | **Every ZZ obsolete item deleted**: workflows `6b201de4a7d279fdd1be7ac4` (timesheet v1) and `6b202c24a7d279fdd1bf41f8` (first Archive); fields Leads *Orders (one-way)* `6ab0cb5de43d174ab375368d`, Products *Subform (Legacy Operations)* `6ac313b75e337edf2bf1ba47`, Employee Versions *Effective Day Number* `6b202f0aa62994a5e39a4fb1`; buttons Orders *Deliver* `6ab218bee43d174ab3754894` and Employees *Archive* `6b202c246833155b66a645eb`. Deleting *Deliver* also took its own workflow *Deliver* `6ab218bea2c872a5c138c9ca` (switched off since 16 Nov) to the recycle bin | the owner: "delete the other ZZ obsolete items too". Found by a live scan of every workflow, field, button and view; each field proved the only one gone (the copies of a field list inside relations aside); fields and workflows are in recycle bins, buttons are gone for good | owner |
 | 15 Dec 2026 | **Workflow *Deliver: one product line* `6ab218c1a2c872a5c138ca18` deleted** (recycle bin); *Deliver* `6ab218bea2c872a5c138c9ca` stays in the recycle bin, not restored | it was a sub-process only *Deliver* called, and *Deliver* has no button left and was retired when Inventory took over deliveries; none of the 49 workflows on Orders and Order Lines called it. The owner: "yes, delete Deliver: one product line" | owner |
 
+## Phase 8 — Finance (15 Dec 2026)
+
+Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval of 15 Dec 2026, one module at a time
+(`worksheets/37-expenses.md`, `38-bank-statements.md`, `39-bank-reconciliation.md`).
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 15 Dec 2026 | **Expenses gets its own menu section; Bank Statements, Bank Transactions and Bank Reconciliation Lines go at the foot of Invoicing** | the brief; adding items to Invoicing is append-only. Placement is the owner's | builder |
+| 15 Dec 2026 | **One Expenses worksheet, no expense report** | 19.0 has no `hr.expense.sheet`; the expense is posted on its own | builder |
+| 15 Dec 2026 | **An employee-paid expense posts a Purchase Receipt to the employee's work contact; a company-paid one a Journal Entry in the payment method's journal, Paid at once** | Odoo 19.0's two paths; the receipt is confirmed by Invoicing's own *Confirm one document*, so numbering and posting stay Invoicing's | builder |
+| 15 Dec 2026 | **An expense's status follows its entry from the expense side** (a workflow on Payments within a minute, and an hourly run) | Invoicing's posting and matching workflows start no other workflow; editing them was not approved | builder |
+| 15 Dec 2026 | **A bank transaction is linked to its own journal entry in Invoices, one-way** (Journal Entry), not a reverse list on Invoices | HAP has no inheritance; a two-way relation writes to Invoices on every link | builder |
+| 15 Dec 2026 | **Statements are ordered by a number key** (a day number from 2000-01-01 × 100000 + a sequence) | a search step drops conditions on Date fields | builder |
+| 15 Dec 2026 | **Reconciliations is used as Odoo's partial reconcile, as it is; no full-reconcile worksheet** — a Matching # without `P` stands for the full reconcile | Invoicing already writes it that way; a new model would need Invoicing's Match changed, which is not append-only | builder |
+| 15 Dec 2026 | **The bank reconciliation is a worksheet of lines plus a Validate button**, not a widget | HAP has no such screen; the widget is enterprise in Odoo 19.0 anyway | builder |
+| 15 Dec 2026 | **Counterparts are booked in the transaction's own journal entry; the suspense line is kept at 0** | Odoo's own entry shape; keeping the line avoids a delete | builder |
+| 15 Dec 2026 | **Documents are matched through Invoicing's *Match a document*; payments are matched by the bank workflow itself** | Match keeps Payment Status, Amount Paid and Amount Due right; it cannot match a payment's item (no Payment Term line) | builder |
+| 15 Dec 2026 | **Unreconcile takes matches off (Amount 0, a note, number kept) and does not delete them** | deleting was not approved; the next Validate re-uses the counterpart | builder |
+| 15 Dec 2026 | **A line without an amount takes only what is left on the transaction**, so the last document is paid in part | Odoo's partial payment in the widget | builder |
+| 15 Dec 2026 | **No partner check on a reconciliation line** | 19.0's matching domain has none; a relation cannot be read as text in a code step | builder |
+| 15 Dec 2026 | **Customer invoices and credit notes were not used in tests** | posting one sends it to MyInvois, and no e-invoice may be sent | builder |
+| 15 Dec 2026 | **Unused pieces renamed *ZZ obsolete*, not deleted** (an Expenses sub-process copy, closed; Bank Reconciliation Lines' *Account key* lookup) | deleting was not approved | builder |
+
 ## Date formats (15 Dec 2026)
 
 | Date | Decision | Why | By |
