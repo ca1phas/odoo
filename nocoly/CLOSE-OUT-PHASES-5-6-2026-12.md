@@ -51,7 +51,7 @@ made through TEST transfers; no journal item was booked (Journal Items still 192
    confirmation; the notices in the Workflow inbox; entering time from a task (the defaults Task → Project → Analytic
    Account). Each hand-off lists its own.
 6. **The switched-off workflow** *ZZ obsolete – Analytic Lines: a timesheet takes its task's project …*
-   `6b201de4a7d279fdd1be7ac4`: delete it (recommended) or keep.
+   `6b201de4a7d279fdd1be7ac4`: delete it (recommended) or keep. **Deleted 15 Dec 2026** (owner: "delete the other ZZ obsolete items too").
 7. **Not built now** — say which to build next: Manufacturing work orders and partial production (27 §5); Repair's
    Remove / Recycle moves and quotations (28 §4); maintenance recurrence (29 §4); project stages, milestones, sharing (30
    §4); timesheet cost once Employees exist (31 §3); analytic distribution on invoice and order lines (26 §5).

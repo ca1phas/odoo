@@ -49,7 +49,7 @@ is listed with its state in the **Status** table in [`REVIEWING.md`](REVIEWING.m
 | Point of Sale | 16 | 41 | 78 | Built, lightly exercised — 4 sessions, 15 orders |
 | Contacts · Products | 13 | 36 | 3,696 | Built; countries and states seeded; Pricelists has no price rules |
 | CRM · Activities | 14 | 34 | 117 | Finished through the API 14 Dec (`worksheets/25-crm.md`) — the pipeline board, Won / Lost / Restore, New Quotation linked to Orders' new *Opportunity*; the owner's decisions and a configuration tidy-up carried out that evening. **Leads holds 22 records (4 TEST) that no listing shows** — a browser check decides whether the boards are empty. 4 workflows closed |
-| Analytic Accounting | 2 | 4 | 12 | Built and tested 14–15 Dec (`worksheets/26-analytic.md`, `31-timesheet.md`) — accounts with debit, credit and balance; analytic lines that are also timesheets. TEST records only; 1 workflow switched off |
+| Analytic Accounting | 2 | 4 | 12 | Built and tested 14–15 Dec (`worksheets/26-analytic.md`, `31-timesheet.md`) — accounts with debit, credit and balance; analytic lines that are also timesheets. TEST records only; its switched-off workflow deleted 15 Dec |
 | Manufacturing | 5 | 12 | 12 | Built and tested 14–15 Dec (`27-manufacturing.md`) — bills of materials, orders that consume and produce through Inventory transfers, work centers, operations. No real operation type yet; TEST records only |
 | Repair | 3 | 13 | 7 | Built and tested 15 Dec (`28-repair.md`) — repair orders whose added parts leave stock through an Inventory transfer. TEST records only |
 | Maintenance | 4 | 2 | 5 | Built and tested 15 Dec (`29-maintenance.md`) — equipment, teams, requests on a board by stage. TEST records only |

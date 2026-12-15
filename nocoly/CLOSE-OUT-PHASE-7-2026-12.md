@@ -20,7 +20,7 @@ was tested through the API only; nothing was checked in a browser.** The app wen
 Contacts, Tasks, Projects and Maintenance Requests unchanged (their relation snapshots aside). **No existing control or
 workflow was edited; nothing was deleted.** Two misbuilt pieces of this run's own were renamed *ZZ obsolete*: the first
 Archive workflow (`6b202c24a7d279fdd1bf41f8`, button shown in no view, never published) and a date formula on Employee
-Versions (`6b202f0aa62994a5e39a4fb1`, hidden).
+Versions (`6b202f0aa62994a5e39a4fb1`, hidden). **Both deleted 15 Dec 2026** (owner: "delete the other ZZ obsolete items too"), with the Archive button.
 
 ## Decisions taken — "accept all recommendations, publish the cost workflow" (owner, 15 Dec 2026)
 
