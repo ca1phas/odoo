@@ -28,7 +28,7 @@
 | **Equipment** (existing — appended) | **Used By** · **Assigned Employee** · **Assigned Department** | `6b203c4a050e3b2a11d0e2ed` · `…e2ee` · `…e2f0` | Department / Employee / Other; Assigned Employee two-way (→ Employees › *Equipment*) |
 | Vehicles (35) | **Driver (Employee)** · **Future Driver (Employee)** | `6b203c69050e3b2a11d0e301` · `…e303` | Driver (Employee) two-way (→ Employees › *Vehicles*) |
 | Employees (32) | Equipment · Vehicles (tables) · Equipment Count · Cars | — | |
-| Time Off Types (33) | **Timesheet Project** · **Timesheet Task** | `6b203c75e65be97d24839446` · `…9448` | where approved time off of the type is recorded (§4 › 3) |
+| Time Off Types (33) — **deleted 15 Dec 2026, §5** | **Timesheet Project** · **Timesheet Task** | `6b203c75e65be97d24839446` · `…9448` | where approved time off of the type is recorded (§4 › 3) |
 
 **Proof of the appends** (control signatures, before and after): Analytic Lines 17 → 20, Equipment 15 → 18, only the new
 controls; Tasks' and Projects' *Timesheets* and Maintenance Requests' *Equipment* differ only in their stored copy of the
@@ -40,7 +40,7 @@ target's controls (`relationControls`, the server describing the target — 27 �
 | **Analytic Lines: a timesheet's cost from the employee's hourly cost** | `6b203c8c9f49f7a9670037ec` | **built, validated, NOT published** | a timesheet (with a project) whose employee, hours or project changes: Hourly Cost = the employee's; Amount = 0 − hours × cost. **It writes Amount, which the existing *Analytic Lines: a line made without the form gets the form's defaults* (`6b200985a7d279fdd1bd9654`, Amount 0 where empty on a new line) also writes — the brief says such a workflow is not published.** Decision for the owner |
 | **Equipment: who uses it, and its owner** | `6b203c8f9f49f7a967003811` | published | Employee: department cleared, Owner = the employee's Related User; Department: employee cleared, Owner = the manager's Related User; Assigned Date today |
 | **Vehicles: the driver and the driver's employee follow each other** | `6b203c91406cffbe8aa94a41` | published | Driver (Employee) chosen → Driver = its Work Contact; a driver with no employee → the one employee whose Work Contact it is |
-| **Time Off: approved time off is recorded as time spent** | `6b203c94406cffbe8aa94a66` | published | Approved, and the type has a Timesheet Project and Task: **one** timesheet line (once per request) — date = the start, hours = days × 8, project, task, employee and user, Time Off; the existing timesheet workflow (31) then books it on the project's analytic account in Hours |
+| **Time Off: approved time off is recorded as time spent** | `6b203c94406cffbe8aa94a66` | **deleted** 15 Dec 2026 (§5) | Approved, and the type has a Timesheet Project and Task: **one** timesheet line (once per request) — date = the start, hours = days × 8, project, task, employee and user, Time Off; the existing timesheet workflow (31) then books it on the project's analytic account in Hours |
 
 ## 3 · Tests — 15 Dec 2026, 03:08–03:12 app time, through the API
 
@@ -82,7 +82,7 @@ Hourly Cost 50.00; a new TEST line TS2 `18f4c111-…` at 2 h → −100.00 — t
 | Project **Internal** · task **Time Off**, set on NOCOLY SDN. BHD. | `cc74706a-3cf3-4b87-afa7-04deb262643e` · `e46295ee-c778-4de4-91ac-e8ceb5a19cb4` | Odoo makes these per company; the project's workflows gave it an analytic account *Internal* |
 | *Time Off: approved time off is recorded as time spent on the company's Time Off task* | `6b207c88a7d279fdd1c24930` | as the old one, but the project and task come from the employee's company, and types whose kind is *Worked Time* are left out |
 | *Time Off: time off no longer approved removes its time spent* | `6b207ca0a7d279fdd1c24a33` | Status changes to anything but Approved: the request's lines go to the recycle bin (Odoo: refuse, cancel, back to confirm) |
-| Old *…recorded as time spent* | `6b203c94406cffbe8aa94a66` | **switched off**, renamed *ZZ obsolete – …*; Time Off Types' Timesheet Project / Task hidden, renamed *ZZ obsolete – …* |
+| Old *…recorded as time spent* | `6b203c94406cffbe8aa94a66` | **deleted** 15 Dec 2026 on the owner's word ("delete the obsolete workflow and the two hidden fields") — workflow and both fields to the recycle bins, no other use found. Time Off Types' Timesheet Project / Task went with it (17 → 15; Projects and Tasks unchanged). Searched first: Time Off Types' rules and 3 views, and the 20 workflows on Time Off, Time Off Types, Allocations, Analytic Lines, Projects and Tasks — only the old workflow used them |
 
 | # | Test (*TEST HR Bridges 36 - three days off*) | Expected | Result |
 |---|---|---|---|
