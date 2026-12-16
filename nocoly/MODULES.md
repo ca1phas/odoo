@@ -26,8 +26,8 @@ module; *to decide* marks the modules that never had a reference recorded.
 | Module Owner, **CRM** | Li Wei | Recurring Plans included |
 | Module Owner, **Activities** | Li Wei | |
 | Module Owner, **Inventory** | Li Wei | |
-| Module Owner, **Point of Sale** | hong | |
-| Module Owner, **Purchase** | Travis (Boon Hong Chai) | Built from 14 Dec 2026 |
+| Module Owner, **Point of Sale** | hong (Travis) | |
+| Module Owner, **Purchase** | hong (Travis) | Built from 14 Dec 2026 |
 
 ## Modules
 
