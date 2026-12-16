@@ -1,6 +1,6 @@
 # Modules of EMS (ERP Master) and who owns them
 
-**Status: 25 Nov 2026.** Owners as given by the team on 24–25 Nov 2026. Counts come from a read-only scan of the app
+**Status: 25 Nov 2026; Inventory, Purchase and the pages updated 16 Dec 2026 (`INVENTORY-2026-12-16.md`).** Owners as given by the team on 24–25 Nov 2026. Counts come from a read-only scan of the app
 on 24 Nov (`STATE-2026-11-24.md`). A builder treats every module but their own as read-only (`PARALLEL-BUILD.md`).
 
 **Ownership is recorded by role.** Each module and each app-wide object has an owner role. Who holds a role is in
@@ -27,6 +27,7 @@ module; *to decide* marks the modules that never had a reference recorded.
 | Module Owner, **Activities** | Li Wei | |
 | Module Owner, **Inventory** | Li Wei | |
 | Module Owner, **Point of Sale** | hong | |
+| Module Owner, **Purchase** | Travis (Boon Hong Chai) | Built from 14 Dec 2026 |
 
 ## Modules
 
@@ -38,7 +39,8 @@ module; *to decide* marks the modules that never had a reference recorded.
 | Sales | 2 | 2 | 43 | 16, 17, 18, 21, 22, 23 (no rows in the `REVIEWING.md` status table yet) | Module Owner, Sales | saas~19.4 extracts + 19.0 source |
 | CRM | 8, plus Recurring Plans (in the Activities menu for now) | 0 | 8, plus *Calculated Probability* | 14 (a conformance check, not a hand-off). Unmerged: `codex/crm-phase2-handoff`, `codex/crm-activity-workflows`, `codex/crm-sales-relation-register` | Module Owner, CRM | *to decide* |
 | Activities | 5, plus Recurring Plans (CRM's) | 0 | 13 | None in 19.0 | Module Owner, Activities | *to decide* |
-| Inventory | 25 (+3 pages) | 0 | 98, plus 16 *Putaway ID reader* and 5 timed flows | None in 19.0. Unmerged: `codex/inventory-module-removal-plan` | Module Owner, Inventory | *to decide* |
+| Inventory | 24, incl. *Barcode* (+4 pages) | 0 | about 130 named *Inventory …* (16 Dec; not recounted by worksheet), plus the transfer and batch buttons' flows | `INVENTORY-2026-12-16.md` (state and changes). Unmerged: `codex/inventory-module-removal-plan` (written before 16 Dec) | Module Owner, Inventory | Odoo 19 source + local Odoo 20 |
+| Purchase | 2 (Purchase Orders, Purchase Order Lines) | 0 | Purchase flows from 14 Dec (several named *Inventory - …*) | None | Module Owner, Purchase | Odoo 19 `purchase`, `purchase_stock` |
 | Point of Sale | 14 (+1 sheet under Dashboards) | 0 | 13 | None | Module Owner, Point of Sale | *to decide* |
 | Dashboards | 7 pages | — | — | 23 (Sales dashboard) | Each page's module (below) | — |
 | App-wide | Roles (12), option sets, app settings | Phase 1 roles | 7 timed, 4 others | *Phase 1 · Roles* in `REVIEWING.md` | App Owner (see *App-wide objects*) | — |
@@ -52,7 +54,7 @@ module; *to decide* marks the modules that never had a reference recorded.
 |---|---|
 | CRM Pipeline Dashboard | Module Owner, CRM |
 | Sales Operations Dashboard, Sales Performance Dashboard, Sales Manager Dashboard | Module Owner, Sales |
-| Inventory Operations Dashboard, Inventory Reporting Dashboard, Barcode Scanner, Inventory at Date, Forecast | Module Owner, Inventory |
+| Inventory Operations Dashboard, Inventory Reporting Dashboard, Inventory at Date, Forecast (Barcode Scanner removed 16 Dec 2026; scanning is the *Barcode* worksheet) | Module Owner, Inventory |
 | POS System (a worksheet under Dashboards) | Module Owner, Point of Sale |
 | MyInvois Setup | Module Owner, Invoicing |
 | Configuration Dashboard | App Owner (for now) |

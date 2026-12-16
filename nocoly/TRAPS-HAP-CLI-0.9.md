@@ -24,6 +24,10 @@ silent: the build, the publish and the run all report success.
 | A function step's result is read as `string_fx_id`, even into a number field; `number_fx_id` is refused at publish | Use `string_fx_id` |
 | **Business rules apply inside a button's fill-in dialog.** A "show only when archived" rule emptied a Lost dialog on active records | Keep dialog fields free of visibility rules |
 | `approval history-detail <run id>` shows each step's result in `sourceId` | Use it to test flows without a UI |
+| **16 Dec:** a condition `op: in` with a list on an option field (`node batch-add`) stores one key that is the whole list as text, so it matches nothing | One condition per option key, or the stored *is any of* form |
+| **16 Dec:** a *get related records* step on an empty relation, or a find step whose condition value is empty, stops the run | Check the value first (branch), or set `ignoreEmpty` on the find |
+| **16 Dec:** the inner flow of a sub-process, built with `batch-add`, starts at `trigger` (not `sub_trigger`); outer values arrive as process parameters | Publish the inner flow before the parent |
+| **16 Dec:** a create step that names a deleted field drops it without a warning | After deleting fields, search every flow for them first |
 
 ## Fields and records
 
@@ -36,6 +40,9 @@ silent: the build, the publish and the run all report success.
 | **P34.** `record create` is refused by a hide rule over a hidden field that has a default value | `--ignore-rules` for test data |
 | `record create --no-workflow` is refused when the worksheet has a create-triggered workflow | Expect the workflow to run, or use a test record |
 | List reads can lag single-record reads, and can miss hidden fields (P20) | Read one record with `record get` before deciding a write failed (`CLAUDE.md`, *Reading records*) |
+| **16 Dec:** `GetFilterRows` without a `viewId` applies the worksheet's **first view's** filters (Stock Move Lines' first view shows Done lines only, so open lines seemed missing) | Pass the `viewId` of a view without filters (a hidden one if needed) |
+| **16 Dec:** lists return hidden checkboxes as `0` and leave out some fields (an operation type's Barcode) | Read the rows that matter one by one (`GetRowDetail` / `record get`) |
+| **16 Dec:** a lot name typed on a detailed line becomes a Lot/Serial Number record soon after the save | Match lots by id or by name |
 
 ## Roles, buttons and views
 
@@ -50,3 +57,14 @@ silent: the build, the publish and the run all report success.
 | **P38.** A *create related record* button made by the CLI is saved with no target and does nothing | Finish it in the button editor ("In the current record", "Always"), then press it |
 | A list view's order is `moreSort` (`[{controlId, isAsc}]`); `sortCid` / `sortType` alone do not change it | Write `moreSort`; `sortType` 1 = descending, 2 = ascending |
 | A board's column order is the view's `advancedSetting.navsorts` | Set it to the related worksheet's sequence field |
+| **16 Dec:** a new worksheet, or a new view on an existing one, starts **closed** for custom roles: records *own only* (20) and the new views unchecked, so the module's users cannot see it | Grant it in each role that needs it (role detail → `sheets[].readLevel`, `views[].canRead` → `AppManagement/EditAppRole` with the full model) and check in Role Debug; on 16 Dec this stored and read back correctly |
+| **16 Dec:** `advancedSetting.customdisplay` `"1"` on a table view shows an empty column list | Use the view's own `customDisplay: true` with `displayControls` |
+
+## Custom fields (type 54)
+
+| Trap | What to do |
+|---|---|
+| The field's React code runs in a same-origin frame (`/freefield`) and can call the page's API as the signed-in user: `window.parent.mdyAPI('Worksheet', 'GetFilterRows' / 'GetRowDetail' / 'UpdateWorksheetRow' / 'AddWorksheetRow', …)` | Use it for screens that must react at once (no workflow wait) |
+| It can press a custom button: `mdyAPI('Process', 'startProcess', {appId: <worksheet id>, triggerId: <button id>, sources: [rowId]}, {ajaxOptions: {url: md.global.Config.WorkFlowUrl + '/process/startProcess', type: 'POST'}})`. A falsy answer means it did not run (the button's condition) | Poll the record afterwards for the flow's result |
+| The camera works in that frame after the user's permission; `BarcodeDetector` exists on Android Chrome but not on Windows Chrome | Ship a fallback reader, and start the camera only on a press on computers |
+| The first declaration in the code becomes the component | Keep helpers after it |

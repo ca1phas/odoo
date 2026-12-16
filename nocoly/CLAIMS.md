@@ -20,7 +20,9 @@ For a change you need in a module you do not own. The owner answers here, then d
 
 | Date | From (role) | To module | What is needed and why | Answer |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-16 | Module Owner, Inventory | Purchase | Inventory changed parts of Purchase on 15–16 Dec, with Li Wei's OK, so that purchase receipts work as in Odoo 19. Please review them and take them over (list in `INVENTORY-2026-12-16.md` › *Purchase*): the receipt is confirmed and reserved like a delivery; it is made on the new Purchase Orders › *Deliver To* (empty = Shah Alam: Receipts); Received subtracts returns; order buttons in every view; the Receipts table columns; Buy reordering rules fill the vendor's draft RFQ (new Purchase Order Lines › *Reordering Rule*). To fix or decide on your side: (1) *Deliver To* placement on the order form and its default; (2) whether *Reordering Rule* on order lines is visible; (3) the open order does not refresh after Confirm Order (the user sees the old status until reopening); (4) the Purchase flows are named *Inventory - …*: rename them *Purchase - …* if you agree | |
+| 2026-12-16 | Module Owner, Inventory | App Owner | For your record, all approved by Li Wei: removed worksheets *Inventory Commands*, *Inventory Policies*, *Scan Requests*, page *Barcode Scanner*, workflow *Inventory - Scan Barcode*, Transfer › *External Scanner* and 90 unused hidden Inventory fields (recycle bins; backups kept). Roles *Inventory User* and *Inventory Administrator* changed for the new *Barcode* worksheet (read all; Administrator also maintains it) and for the hidden Stock Move Lines view *Barcode Data* | |
+| 2026-12-16 | Module Owner, Inventory | Products | Five fields added on the product's Inventory tab for lot expiry (Use Expiration Date; Expiration / Best Before / Removal / Alert Time in days), with a rule that shows the four day fields only when Use Expiration Date is ticked. Keep them, or move them in your layout | |
 
 ## Recently released
 
@@ -28,4 +30,6 @@ Keep the last ten released claims, newest first, so a builder can see what moved
 
 | Released | Holder | Module | What changed | Commit |
 |---|---|---|---|---|
-| | | | | |
+| 2026-12-16 | Li Wei | Inventory | Barcode scan screen (worksheet *Barcode*); old scanner removed; operation type barcodes; two roles; see `INVENTORY-2026-12-16.md` | this commit |
+| 2026-12-16 | Li Wei | Inventory | Field-by-field check: clean-up, faults fixed, Buy replenishment with Purchase, functions for unused Odoo options; see `INVENTORY-2026-12-16.md` | this commit |
+| 2026-12-15 | Li Wei | Inventory (+ Purchase links) | Purchase receipts like Odoo's, detailed operations typed on the transfer form, backorder and reservation fixes | this commit |
