@@ -552,3 +552,11 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 | Date | Decision | Why | By |
 |---|---|---|---|
 | 15 Dec 2026 | **Owner, 15 Dec 2026: all dates 2026-12-15; date-times keep HH:mm.** Every Date control carries `showformat "0"` `showtype "3"` and every Date & Time control `"0"` `"1"` — all 139 in EMS, 50 of them changed on 24 worksheets by one version-pinned save each (`DATE-FORMATS-2026-12.md`) | The owner's rule. It retires the 年月日 form on 42 controls, two custom formats — POS's 12-hour clock with AM/PM (4 controls) and Locations' *Dec 15, 2026* (2) — and the seconds on MyInvois Documents' *Validation Time*. A date control made through the MCP gets the two keys after it is created (`BUILDING.md`) | owner |
+
+## Workflow clean-up (18 Dec 2026)
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 18 Dec 2026 | **Owner, 18 Dec 2026: delete unused workflows — closed, uncalled, untouched 30 days.** A workflow is deleted only when it is switched off, no button, sub-process or loop step and no outside trigger calls it, it was last changed on or before 18 Nov 2026, and it is not a *TEST Check …* workflow; each one re-read live first and backed up. Everything else that looks unused goes to the owner. 8 deleted, 31 listed (`WORKFLOW-CLEANUP-2026-12.md`) | The owner's rule, pre-approved for this run only. Each delete is soft (the server keeps the workflow marked deleted) | owner |
+| 18 Dec 2026 | **A delete candidate that itself calls a workflow which stays is asked about, not deleted** (*Process Activity Plan Launch*, which calls the published *Create Activity From Plan Step*) | hap-cli's notes say a sub-process's own flow survives its parent's delete and is left disabled, so the delete could change a workflow outside the approved group | planner |
+| 18 Dec 2026 | **Same-name workflows on one worksheet are kept when every copy is called** (five pairs, listed in the clean-up file) | Each copy has its own live caller; only the closed first copies with no caller were deleted | planner |
