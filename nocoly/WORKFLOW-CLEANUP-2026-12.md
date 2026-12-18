@@ -6,9 +6,9 @@ The owner's brief of 18 Dec 2026: find every workflow in EMS (`6cb4d051-a33c-4bf
 
 | Workflows before | Deleted | Left for the owner (B) | Kept (C) | Workflows after |
 |---|---|---|---|---|
-| **587** (561 published, 26 closed) | **27** (A 8, B 19) | **12** | **548** | **561** (560 published, 1 closed) |
+| **587** (561 published, 26 closed) | **28** (A 8, B 20) | **11** | **548** | **560** (560 published, 0 closed) |
 
-**Two rounds.** Round 1 (18:19–18:23 app time) deleted the 8 of group A on the brief's rule: 587 → 579. Round 2 (18:39–18:47) deleted 19 of group B on the owner's decision of the same evening — the 16 empty button shells (B 1–16), *Process Activity Plan Launch* with *Create Activity From Plan Step* (B 17–18) and *ZZ obsolete – Expenses Sub - unused copy* (B 19): 579 → 561. Teh Li Wei made one new workflow during round 2 (*Inventory Sub - push one done move* `6b250ee9e4b29d3f7d947e3e`, Stock Moves, 18:46, still closed), which is why 587 − 27 = 560 reads 561. Recounted live after the last delete (18:47 app time): `get_workflow_list` **561 workflows — 560 published, 1 closed** (that new one); `get_app_info` 146 worksheets and 10 custom pages. Owners now: Casimir 247 · Travis 159 · Teh Li Wei 155. The 587 surveyed = the 585 of the 18:03 list plus two *TEST Check …* workflows Casimir made at 18:04 and 18:08.
+**Three steps.** Round 1 (18:19–18:23 app time) deleted the 8 of group A on the brief's rule: 587 → 579. Round 2 (18:39–18:47) deleted 19 of group B on the owner's decision of the same evening — the 16 empty button shells (B 1–16), *Process Activity Plan Launch* with *Create Activity From Plan Step* (B 17–18) and *ZZ obsolete – Expenses Sub - unused copy* (B 19): 579 → 561. Then, on the owner's word, the orphan *Loop* (B 31) at 18:53: 561 → 560. Teh Li Wei made one new workflow during round 2 (*Inventory Sub - push one done move* `6b250ee9e4b29d3f7d947e3e`, Stock Moves, 18:46; published by 18:49), which is why 587 − 28 = 559 reads 560. Recounted live after the last delete (18:53 app time): `get_workflow_list` **560 workflows, all published**; `get_app_info` 146 worksheets and 10 custom pages (read at 18:47). Owners now: Casimir 246 · Travis 159 · Teh Li Wei 155. The 587 surveyed = the 585 of the 18:03 list plus two *TEST Check …* workflows Casimir made at 18:04 and 18:08.
 
 ## How it was surveyed (read only, 18 Dec 2026, 18:03–18:19 app time)
 
@@ -41,7 +41,7 @@ The two *Unnamed Subprocess* flows and *Create Activity From Launch Step* are th
 
 ## Deleted on the owner's decision (group B, 18 Dec 2026)
 
-The owner, after reading the list: *"Delete the 16 empty button shells and the activity-plan pair, ZZ obsolete."* Done 18:39–18:47 app time, one at a time, the same way as group A. Before the first: a fresh list (nothing added or changed since the survey) and a live re-read of all 16 buttons (each still live, still *click type 3*, still not running a workflow). Before each: the MCP's `get_workflow_structure`, draft and published, saved with the server's own records to `nocoly/build/backups/workflows-2026-12-<id>.json`, and a live check that it had not changed since the survey. After each: the list again — gone, total one lower.
+The owner, after reading the list: *"Delete the 16 empty button shells and the activity-plan pair, ZZ obsolete."* and then, of the orphan *Loop*, *"Delete the Loop"*. Done 18:39–18:47 and 18:53 app time, one at a time, the same way as group A. Before the first: a fresh list (nothing added or changed since the survey) and a live re-read of all 16 buttons (each still live, still *click type 3*, still not running a workflow). Before each: the MCP's `get_workflow_structure`, draft and published, saved with the server's own records to `nocoly/build/backups/workflows-2026-12-<id>.json`, and a live check that it had not changed since the survey. After each: the list again — gone, total one lower.
 
 | B # | Workflow | Id | Worksheet | Owner | Result | Backup |
 |---|---|---|---|---|---|---|
@@ -64,17 +64,19 @@ The owner, after reading the list: *"Delete the 16 empty button shells and the a
 | 17 | *Process Activity Plan Launch* | `6ab3643d789584ded34b1941` | Activity Plan Launches | Teh Li Wei | deleted; gone from the list, but the total stayed 562 because Teh Li Wei added *Inventory Sub - push one done move* `6b250ee9e4b29d3f7d947e3e` at 18:46 at the same time | `workflows-2026-12-6ab3643d789584ded34b1941.json` |
 | 18 | *Create Activity From Plan Step* | `6ab3647de606b26d2609a254` | Activity Plan Steps | Teh Li Wei | deleted; list 562 → 561 | `workflows-2026-12-6ab3647de606b26d2609a254.json` |
 | 19 | *ZZ obsolete – Expenses Sub - unused copy* | `6b20c1789f49f7a967071b75` | Expenses | Travis | deleted; list 563 → 562 | `workflows-2026-12-6b20c1789f49f7a967071b75.json` |
+| 31 | *Loop* | `6adb16fbc097d7e1213cf2fa` | — | Casimir | deleted; list 561 → 560 | `workflows-2026-12-6adb16fbc097d7e1213cf2fa.json` |
 
 **Found while deleting:**
 
 - **The 16 buttons are untouched**: read back after the last delete, each is still live with the same settings and the same last-changed time. A button that runs no workflow does not need its shell.
 - **Deleting a parent did not switch off its sub-process.** After *Process Activity Plan Launch* was deleted, *Create Activity From Plan Step* was still published and switched on, its last-changed time unchanged — so the extra rule that sent the parent to B was not needed this time. It was then deleted on its own.
-- **Every delete is soft**: read back, all 19 are held by the server marked `deleted: true`.
+- **Every delete is soft**: read back, all 20 are held by the server marked `deleted: true`.
+- **The orphan *Loop* was a test, not a first draft of a live loop**: its steps read and write *TEST loop …* records in a worksheet that has since left the app. Its MCP read, just before the delete, showed this.
 - **Others worked in the app during the run.** Casimir edited his printed-tax-line workflows on Order Lines and Invoices (18:41–18:45) and *Invoicing Sub - Book one document* (18:46); Teh Li Wei edited *Inventory - next step after validation* and made *Inventory Sub - push one done move* (18:46). Each was re-read before the next delete; none names any of the 19.
 
 ## Decisions for me (group B)
 
-31 workflows. **On the owner's decision of 18 Dec, rows 1–19 were deleted** (see *Deleted on the owner's decision* below); rows 20–31 wait, unchanged.
+31 workflows. **On the owner's decision of 18 Dec, 20 were deleted — rows 1–19 and 31** (see *Deleted on the owner's decision* above); rows 20–30 wait, unchanged.
 
 **Rows 1–16 are empty shells.** HAP made each when a button was first saved; the button now only fills a field or adds a related record (*click type 3*) and has "run a workflow" switched off (*workflowType 2*), so the shell — a trigger and no step, never published — never runs. Each button is still live and shown, so the brief puts them here. Not tested: whether HAP makes a new shell if someone later switches "run a workflow" on for the button. All 16 are Teh Li Wei's, made 7 Oct (one 23 Oct).
 
@@ -110,7 +112,7 @@ The owner, after reading the list: *"Delete the 16 empty button shells and the a
 | 28 | *Inventory Sub - replenish one rule* | `6afc00b21a2680294a39889b` | Reordering Rules | sub-process · published | Teh Li Wei | 2026-11-17 15:22 · 2026-12-16 14:09 | **nothing** | Ask Teh Li Wei. Published and changed 16 Dec, but no step calls it. Its description says "Called by Inventory - daily replenishment run"; that run (changed 18 Dec 13:46) now calls *Inventory Reordering: Order* instead. He is building Inventory now | waits |
 | 29 | *Inventory - Automatic Putaway* | `6acc8a7bc95312eaa1b60315` | Stock Move Lines | sub-process · published | Teh Li Wei | 2026-10-12 15:21 · 2026-10-13 10:11 | **nothing** | Ask Teh Li Wei, then delete. Published, 72 steps, unpublished changes, and no step calls it; *Validate* calls *Inventory - Automatic Package Putaway* (made 19 Oct) instead | waits |
 | 30 | *Invoicing - A done stock move gets its value* | `6b17952037de72479d347569` | Stock Moves | record event · published | Casimir | 2026-12-08 13:26 · 2026-12-08 14:03 | its own record event on Stock Moves | Keep; ask Casimir to fix its trigger. In use (calls *Invoicing Sub - Value a stock move*), but one of the five fields its trigger watches, `6b1792347b41a95eb7211646`, no longer exists on Stock Moves and the server flags the trigger step. It still watches Status, Destination Location, Source Location and Product | waits |
-| 31 | *Loop* | `6adb16fbc097d7e1213cf2fa` | — | loop · published | Casimir | 2026-10-23 16:12 · 2026-10-23 16:37 | **nothing** | Delete (ask Casimir). The inner flow of a loop step that no longer exists: no step calls it, so it can never run, and 5 of its steps point at something deleted. The two live *Loop* flows (8 Dec) belong to *Journals: Consolidate Invoices* and *POS - Consolidate Orders* | waits |
+| 31 | *Loop* | `6adb16fbc097d7e1213cf2fa` | — | loop · published | Casimir | 2026-10-23 16:12 · 2026-10-23 16:37 | **nothing** | Delete. The inner flow of a loop step that no longer exists: no step calls it, so it can never run. A test of Casimir's: its steps work on records named *TEST loop …* in a worksheet (`6ad97ebdfe0c0b51fb8e156d`) that is no longer in the app, which is why 5 of them are flagged broken. The two live *Loop* flows (8 Dec) belong to *Journals: Consolidate Invoices* and *POS - Consolidate Orders* | **deleted 18 Dec** |
 
 ## Kept (group C)
 
@@ -709,7 +711,7 @@ All 587 workflows as read on 18 Dec 2026, 18:03–18:19 app time, before any del
 | 577 | Invoicing Sub - Take a journal item off with its matches | `6b162277a7d279fdd1aee444` | — | sub-process | published | Casimir | 2026-12-07 | 2026-12-07 11:06 |  | *Invoicing Sub - Book one document* |  | C |
 | 578 | Invoicing Sub - Write a match's matching number | `6b1626427550ca82e6f549b1` | — | sub-process | published | Casimir | 2026-12-07 | 2026-12-07 11:22 |  | *Invoicing Sub - Match a document* |  | C |
 | 579 | Invoicing Sub - Write an item's matching number | `6b1626197550ca82e6f53910` | — | sub-process | published | Casimir | 2026-12-07 | 2026-12-07 11:21 |  | *Invoicing Sub - Match a document* |  | C |
-| 580 | Loop | `6adb16fbc097d7e1213cf2fa` | — | loop | published | Casimir | 2026-10-23 | 2026-10-23 16:37 |  | **nothing** | no step calls it; same name on same worksheet; 10 step(s) flagged broken by the server | **B** |
+| 580 | Loop | `6adb16fbc097d7e1213cf2fa` | — | loop | published | Casimir | 2026-10-23 | 2026-10-23 16:37 |  | **nothing** | no step calls it; same name on same worksheet; 10 step(s) flagged broken by the server | **B → deleted** |
 | 581 | Loop | `6adb324b8f86b28656d407c7` | — | loop | published | Casimir | 2026-10-23 | 2026-12-08 22:05 |  | *Journals: Consolidate Invoices* | same name on same worksheet | C |
 | 582 | Loop | `6b1803e87550ca82e6943208` | — | loop | published | Casimir | 2026-12-08 | 2026-12-08 21:22 |  | *POS - Consolidate Orders* | same name on same worksheet | C |
 | 583 | MyInvois: Document Synchronization | `6aec5e5c66b2b75000d80337` | — | schedule | published | Casimir | 2026-11-05 | 2026-11-05 18:46 |  | its schedule |  | C |
