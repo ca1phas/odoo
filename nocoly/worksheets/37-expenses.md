@@ -65,7 +65,7 @@ Receivable* and *Account Payable*), which embed that record as it now stands —
 | **Expenses: a new expense starts as a draft** | `6b20bbc5406cffbe8ab18452` | on creation, where empty: Status Draft, Quantity 1, Paid By Employee, Currency MYR |
 | **Expenses: the date defaults to today** | `6b20bbd3406cffbe8ab185a7` | on creation with no Expense Date: today |
 | **Expenses: the category fills the expense** | `6b20bbea7550ca82e6268832` | Category set or changed while Draft (or no Status yet): Included taxes = its purchase taxes; Account = its expense account; Unit Price = its cost when it has one; Description = its name when empty |
-| **Expenses: the expense follows its journal entry** | `6b20bc3c9f49f7a96706b53c` | an entry's Status or Payment Status changes (Purchase Receipt or Journal Entry): cancelled or reversed → link cleared, Approved; company-paid → Paid; draft → Posted; Partially Paid → In Payment; Paid → Paid; otherwise Posted |
+| **Expenses: the expense follows its journal entry** | `6b20bc3c9f49f7a96706b53c` | an entry's Status or Payment Status changes (Purchase Receipt or Journal Entry): cancelled or reversed → link cleared, Approved; company-paid → Paid; draft → Posted; Partially Paid → In Payment; Paid → Paid; otherwise Posted. **Changed 18 Dec 2026 (§7):** an entry with no expense now ends the run quietly |
 | **Expenses: the expense follows its payments** | `6b20c01ca7d279fdd1c72b68` + sub-process *Expenses Sub - One expense follows its journal entry* `6b20c035a7d279fdd1c7313b` | a payment with documents is made or its Status changes: waits **1 minute** (the matching runs first), then each expense of those documents takes the rule above |
 | **Expenses: statuses follow their journal entries** | `6b20c127406cffbe8ab1e47e` | **every hour** from 13:00 15 Dec 2026: every Posted, In Payment or Paid expense with an entry takes the rule above (the same sub-process) |
 | **Buttons** | Submit `6b20b5c1a62994a5e39a6c2b` → `6b20b5c17550ca82e625b928` · Approve `6b20b5c1a62994a5e39a6c2d` → `6b20b5c1a7d279fdd1c66e7e` · Post Journal Entries `6b20b5c1050e3b2a11d0f957` (asks first) → `6b20b5c17550ca82e625b92f` · Refuse `6b20b5c17b41a95eb722e170` (asks first) → `6b20b5c1a7d279fdd1c66e85` · Reset `6b20b5c16833155b66a664ac` → `6b20b5c1a7d279fdd1c66e8c` | each shows on its statuses only and writes Odoo's message into **Message** when it cannot act. **Submit** (Draft): Manager = the Expense Approver; no approver, or one's own approver → Approved at once. **Approve** (Submitted): not one's own. **Refuse** (Submitted, Approved): needs Refuse Reason. **Reset** (not Draft): not with a posted entry. **Post** (Approved): the guards of §1, then — employee-paid: a **Purchase Receipt** in the first active Purchases journal by sequence, dated today, to the employee's Work Contact, one line (the category's variant, quantity, unit price, taxes, account), confirmed through Invoicing's own *Confirm one document* (`6aed2a4a25c83a31540eb6aa`, called, not changed); company-paid: a **Journal Entry** in the payment method's journal, dated the expense date, expense and tax lines against the method's payment account, confirmed the same way; Status Posted or Paid |
@@ -170,6 +170,20 @@ Post and Refuse, Message showing after a refused press, the board, the two appen
 - **Buttons made through the MCP had `isAllView` 0 and no views**, so they showed nowhere. Each was re-saved whole with
   only `isAllView` 1 (`create-custom-action --btn-id`, every other key compared equal).
 - **A trigger filter "Date is empty" works** (stored conditionId 8); only date comparisons stop a run.
+- **Fixed 18 Dec 2026, on the owner's word: *Expenses: the expense follows its journal entry* stopped on every receipt or
+  journal entry that is not an expense's.** Its trigger takes every Purchase Receipt and Journal Entry whose Status or
+  Payment Status changes, and its first step *Its expense* was set to stop when it finds nothing. A stopped run (status 3,
+  *查找节点无数据*) reaches the workflow's owner as *[Workflow error]* — first seen at 19:09 on Casimir's test entry
+  HRM/2026/00001 (journal *TEST HR Miscellaneous*), then twice more at 19:15 and 19:17. Nothing was written. Fix, published as
+  version 2 at 19:21 app time: *Its expense* now continues when it finds nothing (hap-cli `node save-search --not-found 2`,
+  executeType 0 → 2), and a new branch right after it, **Is there an expense?** `6b2516fdbecccd95cfa74cbc` (`node add --type 1
+  --place left`), holds the old steps unchanged in path **Yes** `6b2516fdbecccd95cfa74cbd` (*Its expense* Record ID not
+  empty, conditionId 7) and nothing in **No expense: nothing to do** `6b2516fdbecccd95cfa74cbe`. Every other step compared
+  equal with the backup (`build/backups/workflow-fix-2026-12-6b20bc3c9f49f7a96706b53c-before.json`); the save also set the
+  step's `relation` flag false and wrote empty lists for empty keys — 22 other live search steps with the same kind of
+  filter carry `relation` false. Tested by running it on a record (`hap workflow trigger -s`): HRM/2026/00001 → *Its
+  expense* found nothing → ended, completed, nothing written; TEST receipt BILL/2026/00006 → found E3 → *Paid* → E3 stayed
+  Paid (the record log shows Paid → Paid, the write the hourly sync makes anyway).
 
 ## 8 · TEST records
 

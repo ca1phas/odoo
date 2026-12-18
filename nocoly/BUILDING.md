@@ -763,6 +763,11 @@ What decides is **whether the value being compared is in the write**.
   none. So every later step or path that reads a record found that way must first check the Relation it was found
   through (automation B's guarded paths). 值为空时忽略 (`ignoreValueEmpty`) is a different switch, and the editor does
   not offer it on Record ID *equals*.
+- **A search step set to stop when it finds nothing ends the run as *stopped* (status 3, *查找节点无数据*), and HAP sends the
+  workflow's owner a *[Workflow error]* message.** Where finding nothing is normal, set it to continue (`node save-search
+  --not-found 2`; stored `specialNode.executeType` 0 stop · 2 continue) and branch on the found record's Record ID being not
+  empty (conditionId 7). `save-search` also sets the step's `specialNode.relation` false; both values occur on working steps.
+  A worksheet-event workflow can be run on one record with `hap workflow trigger <wf> -s <rowid>` to test it (37 §7).
 - **`approval history-detail` gives each step's `sourceId`** — the record a search found or an update wrote — which is
   how to see what a step actually read.
 - A path of an exclusive gateway takes **several OR-ed condition groups**: `operateCondition` is a list of AND-groups,

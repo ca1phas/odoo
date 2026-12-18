@@ -645,7 +645,9 @@ journal, Paid at once. The expense follows its entry: cancelled or reversed → 
 Paid — within a minute of a payment, and every hour (Invoicing's posting and matching start no other workflow). Products
 gained **Expenses** (`can_be_expensed`; ticks Purchase; off for a Combo or a product not purchased) and the view *Expense
 Categories*. Appended controls proved by comparison: Employees +1, Products +1, nothing else moved. 16 workflows (ids in
-37 §3), 15 published; the 16th is an unused copy, renamed ZZ obsolete and closed.
+37 §3), 15 published; the 16th, an unused copy renamed ZZ obsolete, was deleted on 18 Dec 2026 (`WORKFLOW-CLEANUP-2026-12.md`).
+**18 Dec 2026, 19:21 app time:** *Expenses: the expense follows its journal entry* no longer stops (and sends its owner a
+*[Workflow error]*) on a receipt or journal entry that is not an expense's — a guard branch *Is there an expense?* (37 §7).
 
 ## Bank Statements in detail
 
