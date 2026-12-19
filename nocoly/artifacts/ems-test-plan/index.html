@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMS test plan</title>
+<meta name="claude:search" content="A test plan for a whole HAP business app: which modules never ran a test, which need a re-test, and 51 test cases in 11 groups run in order. Tabs for the plan, the gaps found, decisions to take and an execution log with a screenshot per action. A ruled planning table with a module link map, like a QA test plan and run log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--soft:light-dark(#5c5750,#a8a199);--panel:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac2,#3a3531);--acc:#c8371e;--acc2:light-dark(#fbe3dd,#3d1c15);--ok:light-dark(#1d6b3a,#6fcf8f);--okbg:light-dark(#e2f2e7,#16301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 12px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--acc)}
+.lead{font-size:18px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:18px 0}
+.figs div{background:var(--panel);padding:12px}
+.figs b{display:block;font-size:30px;line-height:1.1}
+.figs span{font-size:14px;color:var(--soft)}
+.figs .hot b{color:var(--acc)}
+.map{background:var(--panel);border:1px solid var(--rule);padding:8px}
+.map svg{width:100%;height:auto;display:block}
+.cap{font-size:14px;color:var(--soft);margin:8px 4px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px) 0}
+nav button{flex:none;background:none;border:0;color:inherit;font:inherit;font-weight:500;padding:14px 16px;min-height:48px;cursor:pointer;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{border-bottom-color:var(--acc)}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+input,select{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:4px}
+#q{flex:1 1 240px}
+.chip{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:22px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grp{margin:0 0 28px}
+.grp>header{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:0}
+.grp>header small{color:var(--soft);font-size:14px}
+details.t{background:var(--panel);border:1px solid var(--rule);border-top:0}
+details.t summary{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;min-height:48px}
+details.t summary::-webkit-details-marker{display:none}
+.tid{font-weight:700;color:var(--acc)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.tag{font-size:13px;padding:2px 8px;border-radius:10px;border:1px solid var(--rule);white-space:nowrap}
+.tag.never,.tag.edited,.tag.link{border-color:var(--acc);color:var(--acc)}
+.st{font-size:13px;padding:2px 8px;border-radius:10px;background:var(--bg)}
+.st.pass{background:var(--okbg);color:var(--ok)}.st.fail{background:var(--acc2);color:var(--acc)}.st.blocked{background:var(--acc2);color:var(--acc)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:0 14px 14px 76px}
+@media(max-width:700px){.body{grid-template-columns:minmax(0,1fr);padding-left:14px}details.t summary{grid-template-columns:44px minmax(0,1fr)}.tags{grid-column:2;justify-content:flex-start}}
+.body h4{margin:6px 0 4px;font-size:14px;color:var(--soft);font-weight:500}
+.body ol,.body ul{margin:0;padding-left:20px}
+.body li{margin:2px 0}
+.note{grid-column:1/-1;border-left:3px solid var(--acc);padding:6px 10px;background:var(--acc2);font-size:15px}
+.mods{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+td.hot{color:var(--acc);font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.dec{background:var(--panel);border:1px solid var(--rule);padding:16px;margin:0 0 12px}
+.dec b.k{color:var(--acc)}
+.empty{background:var(--panel);border:1px dashed var(--rule);padding:32px;text-align:center}
+.empty b{display:block;font-size:22px;margin-bottom:6px}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;background:var(--panel);border:1px solid var(--rule);border-top:0;padding:12px 14px}
+.entry:first-child{border-top:1px solid var(--rule)}
+@media(max-width:700px){.entry{grid-template-columns:minmax(0,1fr)}}
+.entry img{width:100%;height:auto;border:1px solid var(--rule);cursor:zoom-in;display:block}
+.entry .meta{font-size:14px;color:var(--soft)}
+dialog{border:0;padding:0;max-width:96vw;background:var(--panel)}
+dialog img{max-width:96vw;max-height:88vh;display:block}
+dialog button{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px;font:inherit;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+.hide{display:none!important}
+.count{font-size:14px;color:var(--soft);margin-left:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+  <div class="wrap top">
+    <div>
+      <h1>EMS test plan</h1>
+      <p class="lead">No module is completely untested, but <b>13 links between modules</b> have not run again since one side changed. Most of them feed into <b>Inventory</b> (Teh Li Wei changed it on 18 Dec) or <b>Invoicing</b> (Casimir changed it on 19 Dec). The plan re-runs those links end to end, then each module on its own.</p>
+      <p><b>Nothing runs until you approve the plan and answer 5 decisions.</b> Then every action is taken in the real app, screenshotted, and logged on the <a href="#log">Execution log</a> tab.</p>
+      <div class="figs">
+        <div class="hot"><b>51</b><span>tests in 11 groups</span></div>
+        <div class="hot"><b>21</b><span>workflows never ran</span></div>
+        <div class="hot"><b>18</b><span>edited after last run</span></div>
+        <div><b>13</b><span>links to re-test</span></div>
+        <div><b>15</b><span>empty worksheets</span></div>
+        <div><b>5</b><span>decisions before the run</span></div>
+      </div>
+      <p class="cap">Read live from EMS on 19 Dec 2026, 11:50 app time: 577 workflows and their full run history, 149 worksheets.</p>
+    </div>
+    <figure class="map" style="margin:0">
+      <svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Module link map. Red lines are links the plan re-tests together."></svg>
+      <figcaption class="cap">Red lines: links the plan re-tests together. Each box shows who owns most of that module's workflows.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<nav aria-label="Views"><div class="wrap" role="tablist">
+  <button role="tab" data-v="plan" aria-selected="true">Plan</button>
+  <button role="tab" data-v="gaps" aria-selected="false">What is untested</button>
+  <button role="tab" data-v="decisions" aria-selected="false">Decisions and method</button>
+  <button role="tab" data-v="log" aria-selected="false">Execution log</button>
+</div></nav>
+
+<main>
+<section class="band view" id="v-plan">
+  <div class="wrap">
+    <h2>51 tests, run in this order</h2>
+    <p>Each group needs the TEST data from group 1. Open a test to see its steps and what should happen. Filter by why it is in the plan.</p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search tests, buttons, worksheets" aria-label="Search tests">
+      <select id="mod" aria-label="Module"><option value="">All modules</option></select>
+      <span class="count" id="cnt"></span>
+    </div>
+    <div class="tools" id="chips"></div>
+    <div id="list"></div>
+  </div>
+</section>
+
+<section class="band view hide" id="v-gaps">
+  <div class="wrap">
+    <h2>What is untested</h2>
+    <p>"Tested" means the workflow ran on the platform, from a button or a saved record; nightly schedules don't count. It does not prove the result was right. That is what the run will check.</p>
+    <h3>By module</h3>
+    <div class="scroll"><table class="stack" id="t-mod"><thead><tr><th>Module</th><th>Owner</th><th>Last tested</th><th>Never ran</th><th>Edited after last run</th><th>Empty worksheets</th></tr></thead><tbody></tbody></table></div>
+    <h3>Links between modules not run since one side changed</h3>
+    <div class="scroll"><table class="stack" id="t-link"><thead><tr><th>Link</th><th>Who tests together</th><th>Last joint run</th><th>Changed since</th><th>Tests</th></tr></thead><tbody></tbody></table></div>
+    <div class="cols">
+      <div><h3>Never ran (21, switched on)</h3>
+        <div class="scroll"><table class="stack" id="t-never"><thead><tr><th>Module</th><th>Worksheet</th><th>Workflow</th><th>Test</th></tr></thead><tbody></tbody></table></div></div>
+      <div><h3>Edited after their last run (18)</h3>
+        <div class="scroll"><table class="stack" id="t-edit"><thead><tr><th>Workflow</th><th>Last run</th><th>Edited</th><th>Test</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <h3>Worksheets with no records (15, two reads agree)</h3>
+    <div class="scroll"><table class="stack" id="t-empty"><thead><tr><th>Module</th><th>Worksheet</th><th>Test</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section class="band view hide" id="v-decisions">
+  <div class="wrap">
+    <h2>5 decisions before the run</h2>
+    <p>Each one has a default. The run uses the default unless you choose otherwise.</p>
+    <div id="decs"></div>
+    <h2 style="margin-top:32px">How the run works</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>Answer</th></tr></thead><tbody>
+      <tr><td>Target</td><td>EMS app, org Nocoly, on www.nocoly.com, signed in as Boon Hong Chai (Travis)</td></tr>
+      <tr><td>Purpose</td><td>Prove the untested and changed workflows, and the links between modules, work on today's version</td></tr>
+      <tr><td>Impact</td><td>Creates TEST QA records in about 35 worksheets and clicks buttons that run their workflows. No change to worksheets, fields, rules, workflows or roles. No email is sent; no customer document is posted (decisions 1 and 5)</td></tr>
+      <tr><td>Reversibility</td><td>TEST QA records stay and are listed at the end; deleting them needs your word. Stock moves of TEST QA products only touch TEST QA stock</td></tr>
+      <tr><td>Verification</td><td>Per action: a screenshot, the record read back, and the run history of the workflows it should start (finished, or the step and reason it stopped)</td></tr>
+    </tbody></table></div>
+    <div class="cols">
+      <div>
+        <h3>Each action</h3>
+        <ol>
+          <li>Click in the real app, in a browser on this cloud session, already signed in as you.</li>
+          <li>Wait for the workflows, then take a screenshot.</li>
+          <li>Read the record back and the run history of the workflows it should start.</li>
+          <li>Log it: time, test, action, expected, seen, result, screenshot.</li>
+          <li>Publish the log here after each test.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Rules</h3>
+        <ul>
+          <li>Every record is named <b>TEST QA …</b>, apart from Casimir's TEST HR and TEST PA data and Teh Li Wei's KUA transfers, which the run leaves alone.</li>
+          <li>A failure stops that test. It is logged with the workflow's own reason, and the run moves to the next test that does not depend on it.</li>
+          <li>Nothing in the app's design is changed. Fixes go to the module's owner.</li>
+          <li>Two tests act through the API on purpose (T31, T36): those workflows are for records made without the form.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band view hide" id="v-log">
+  <div class="wrap">
+    <h2>Execution log</h2>
+    <p id="logstate">Loading the log…</p>
+    <div class="figs" id="logfigs"></div>
+    <div id="entries"></div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><button id="dlgx" aria-label="Close">✕</button><img id="dlgimg" alt=""></dialog>
+
+<script>
+{
+const G=[
+ ['Test data','Everyone','Customer, vendor, products, stock, POS category and combo, price rule: every later test uses them.'],
+ ['Sales → Inventory → Invoicing','Casimir + Teh Li Wei','Quotation to delivery to draft invoice, with the changes of 18–19 Dec on both sides.'],
+ ['Purchase → Inventory → Invoicing','Teh Li Wei + Casimir + you','Purchase order to receipt with allocation, to vendor bill and payment.'],
+ ['Inventory on its own','Teh Li Wei','The Inventory workflows edited after their last run.'],
+ ['Point of Sale','Casimir + Teh Li Wei + you','A till sale with the TEST product, a serial sale, a refund and closing; no POS test since 16 Dec.'],
+ ['Manufacturing and Repair','Teh Li Wei + you','Orders that move stock, on top of the Inventory changes of 18 Dec.'],
+ ['Expenses','Casimir + you','Posting an expense against the Invoicing changes of 16–19 Dec.'],
+ ['Invoicing on its own','Casimir','Invoicing workflows edited after their last run; three need decision 2.'],
+ ['CRM and Activities','Teh Li Wei + Casimir','Lead to quotation; Activities last ran on 30 Sep.'],
+ ['HR, Fleet, Project, Maintenance','You (build chats) + Casimir','Last tested 15 Dec; Contacts changed since.'],
+ ['Settings and tags','Casimir + you','Worksheets that never held a record.']
+];
+const W={setup:'Test data',never:'Never ran',edited:'Edited after last run',link:'Link to re-test',empty:'Empty worksheet',once:'Ran only once'};
+const T=[
+ ['T01',0,'TEST customer and vendor',['Contacts'],['setup'],['Contacts › New: TEST QA Customer (company, no email, no phone)','Contacts › New: TEST QA Vendor (company, no email, no phone)'],['Both save; Contacts workflows finish']],
+ ['T02',0,'TEST products',['Products','Inventory'],['setup'],['Products › New: TEST QA Widget (goods, by quantity, sales price 100, cost 60, vendor TEST QA Vendor)','TEST QA Serial Widget (goods, tracked by serial number)','TEST QA Part (goods, component)','TEST QA Kit (goods, made from parts)','TEST QA Service (service)'],['Each product gets its variant, unit and taxes','Product workflows finish']],
+ ['T03',0,'Stock on hand',['Inventory'],['setup'],['Stock › new counts at WH/Stock: Widget 20, Part 20, Serial Widget 3 with serials TEST-QA-SN-1 to 3','Record Count → Apply'],['Quantity on hand equals the count','Stock Ledger rows for each product']],
+ ['T04',0,'POS category and combo',['Point of Sale (POS)','Products'],['setup','empty','link'],['POS Categories › New: TEST QA Category','Product Combos › New: TEST QA Combo with one Combo Item, TEST QA Widget','Put TEST QA Widget in TEST QA Category'],['Records save','The product shows under the category in the POS screen (checked in T24)'],null,'POS Categories, Product Combos and Combo Items have never held a record.'],
+ ['T05',0,'Price rule',['Products','Sales'],['setup','empty'],['Pricelists › Default › add a Price Rule: TEST QA Widget, fixed price 90'],['The chain checks finish','The rule saves'],null,'Adds a rule to the live Default pricelist, for TEST QA Widget only. Casimir edited the pricelist workflows on 19 Dec.'],
+ ['T06',1,'Quotation to delivery',['Sales','Inventory','Products'],['link'],['Orders › New: TEST QA Customer, 2 × TEST QA Widget, 1 × TEST QA Service','Confirm'],['Widget priced 90 from the price rule','Status Sales Order','One delivery WH/Stock → Customers with one stock move, for the goods line only, reserved','Delivery Status follows']],
+ ['T07',1,'New delivery address',['Sales','Inventory'],['link'],['On the T06 order, change Delivery Address'],['The open delivery and its moves take the new address']],
+ ['T08',1,'Change a confirmed line',['Sales','Inventory'],['edited','link'],['On the T06 order, Widget 2 → 3'],['The delivery asks for 3 (Casimir edited this workflow at 00:32 on 19 Dec)']],
+ ['T09',1,'Shipping and validated delivery',['Sales','Inventory'],['link','once'],['Add Shipping with a delivery method','On the delivery: Check Availability → Validate'],['A shipping line on the order','Delivered quantity 3 on the line; Delivery Status done','Shipping cost of the validated delivery set','Stock availability recomputed; Stock Ledger row']],
+ ['T10',1,'Invoice from the order, draft only',['Sales','Invoicing'],['link'],['Create Invoice'],['A draft customer invoice with the order lines','Invoice Status on the order'],1],
+ ['T11',1,'Cancel a confirmed order',['Sales','Inventory'],['link'],['New order 1 × Widget → Confirm → Cancel'],['Its open delivery is cancelled and the reservation released']],
+ ['T12',1,'Dropship line',['Sales','Purchase'],['link'],['New order with one Widget line on the Dropship route → Confirm'],['The line is marked Dropship','A purchase line is made for TEST QA Vendor (Teh Li Wei\'s new workflows of 18 Dec)']],
+ ['T13',2,'Purchase order to receipt',['Purchase','Inventory'],['link'],['Purchase Orders › New: TEST QA Vendor, 5 × Widget, 2 × Part','Confirm Order'],['One receipt Vendors → WH/Stock with a move per line','Status Purchase Order']],
+ ['T14',2,'Allocation and Assign',['Inventory'],['never','once'],['First leave a TEST QA delivery waiting for Widget','On the receipt: Allocation → Assign All','On a waiting move: Assign'],['The waiting operations are assigned to the receipt'],null,'Stock Moves › Assign has never run; Allocation and Assign All ran once.'],
+ ['T15',2,'Validate the receipt',['Purchase','Inventory'],['link'],['On the receipt: Validate'],['Received quantity on the PO lines; Billing Status','Stock goes up','The allocated operations are reserved']],
+ ['T16',2,'Vendor bill and payment',['Purchase','Invoicing'],['link','once'],['Create Bill → Confirm (a vendor bill; MyInvois does not watch these)','Register Payment','On the payment: Reset to Draft → Cancel'],['A draft bill at the quantity left to bill; billed quantity counted','Bill posted with journal items','Payment posted; bill paid','Reset and Cancel follow Casimir\'s paths of 19 Dec']],
+ ['T17',2,'Reset and cancel a bill',['Invoicing','Purchase'],['link'],['Second bill → Confirm → Reset to Draft → Cancel'],['The journal entry is undone; the PO Billing Status goes back']],
+ ['T18',2,'Cancel a purchase order',['Purchase','Inventory'],['link','once'],['New PO → Confirm Order → Cancel → Set to Draft'],['Its open receipt is cancelled','Set to Draft works (ran once)']],
+ ['T19',2,'Reordering to purchase',['Inventory','Purchase'],['edited','link'],['Reordering Rules › New: TEST QA Widget, min 10, max 20','Refresh Replenishment → Order'],['Draft PO lines for TEST QA Vendor for the shortfall']],
+ ['T20',3,'Check availability after a scrap',['Inventory'],['edited'],['Reserve a TEST QA delivery, then Scrap part of the stock → Validate Scrap'],['The freed reservation is checked again']],
+ ['T21',3,'Packages into a container',['Inventory'],['edited'],['On a TEST QA delivery: Put In Pack twice, then pack both packages into a container'],['The packages sit inside the container']],
+ ['T22',3,'Routes and push rules',['Inventory','Products'],['never','edited','link'],['TEST QA product category with a route that has a push rule','Receive TEST QA goods in that category'],['The category keeps its route names as text','The done move is pushed on to the next location']],
+ ['T23',4,'Open a session',['Point of Sale (POS)'],['link'],['POS Configs › Open Session → Sessions › Confirm Opening'],['Session opened; counts by method kept']],
+ ['T24',4,'Sell in the POS screen',['Point of Sale (POS)','Products','Inventory'],['link','never'],['POS System: add TEST QA Widget from TEST QA Category and TEST QA Combo','Pay the full amount in cash'],['The order turns Paid by itself (Auto Mark Paid, never ran)','A delivery is made and validated at once','Stock goes down'],null,'POS: Deliver & Post Inventory has never run either. How it starts is read from its structure before this test.'],
+ ['T25',4,'Sell a serial product',['Point of Sale (POS)','Inventory'],['link'],['Sell TEST QA Serial Widget and pick TEST-QA-SN-1'],['The serial reaches the stock move line (last run 3 Dec)']],
+ ['T26',4,'Refund',['Point of Sale (POS)','Inventory'],['link','edited'],['POS: Refund the serial sale and pay it back'],['A return is made and validated','The serial is copied onto the refund']],
+ ['T27',4,'Cash move and closing',['Point of Sale (POS)','Invoicing'],['empty','edited'],['Cash in and cash out on the session','Close & Reconcile with a small difference → Accept Difference & Close'],['Session closed; its sales posted','The manager\'s acceptance is stamped']],
+ ['T28',4,'Invoice a till order',['Point of Sale (POS)','Invoicing'],['link'],['POS - Invoice one order on a paid TEST QA order'],['A customer invoice for the order'],1],
+ ['T29',5,'Bill of materials to finished goods',['Manufacturing','Inventory','Products'],['link','never','once'],['BoM: TEST QA Kit = 2 × TEST QA Part','Manufacturing order 1 × Kit → Confirm → Check availability → Produce All'],['Component moves reserved','Kit +1 and Part −2 in stock']],
+ ['T30',5,'Cancel a manufacturing order',['Manufacturing'],['never'],['New MO → Confirm → Cancel'],['Its moves are cancelled']],
+ ['T31',5,'Order made without the form',['Manufacturing'],['edited'],['Create an MO through the API with only the product'],['State Draft, Start now, Responsible, Quantity 1, Unit and the two locations filled']],
+ ['T32',5,'Repair with a part',['Repair','Inventory','Products'],['link','once'],['Repair order for TEST QA Widget with part TEST QA Part','Confirm Repair → Start Repair → End Repair'],['The part is consumed by a stock move','Status done']],
+ ['T33',5,'Cancel and redraft a repair',['Repair'],['never'],['New repair → Confirm Repair → Cancel Repair → Set to Draft'],['Cancelled, then Draft; part moves cancelled']],
+ ['T34',6,'Expense to journal entry',['Expenses','Invoicing','Employees'],['link','once'],['TEST QA expense for a TEST employee → Submit → Approve → Post Journal Entries → Reset'],['A posted journal entry the expense follows','Reset puts both back']],
+ ['T35',7,'Switch a bill into a credit note',['Invoicing'],['edited'],['Draft TEST QA vendor bill → Switch into invoice/credit note'],['It becomes a vendor credit note, numbered again on Confirm']],
+ ['T36',7,'Bill with no vendor',['Invoicing'],['edited'],['Create a draft bill through the API with Payment Terms and no vendor'],['Due Date worked out from the term\'s lines']],
+ ['T37',7,'Opening balance',['Invoicing'],['edited'],['TEST QA account → set Opening Debit'],['The opening entry lines are written again, or put back with a message if it is posted'],2],
+ ['T38',7,'Hard Lock Date',['Contacts','Invoicing'],['edited'],['Companies › move the Hard Lock Date back'],['It is put back and you are told why'],2],
+ ['T39',7,'Stock closing entry',['Invoicing','Inventory'],['edited','link'],['Accounting Reports › Inventory Valuation › Generate the stock closing entry'],['A draft closing entry, or the reason none is made'],2],
+ ['T40',7,'Delete a bank transaction',['Invoicing'],['never'],['TEST QA bank statement with one transaction → Validate','Delete that transaction'],['Its journal entry is cancelled'],4],
+ ['T41',8,'Lead to quotation',['CRM','Sales'],['link','once'],['TEST QA lead assigned to you → Qualified → Proposition → New Quotation → Won'],['A quotation linked to the opportunity','Lead Won']],
+ ['T42',8,'Activities',['Activities','CRM'],['never'],['Activity on the TEST QA lead, assigned to you','Change Assigned To','Cancel it; a second one → Mark Done'],['The new assignee is notified (only you)','Cancelled and Done states']],
+ ['T43',8,'Archive and unarchive settings',['CRM','Activities'],['never','empty'],['TEST QA Sales Team, Campaign, Medium and Recurring Plan → Archive → Unarchive each'],['Active turns off and on']],
+ ['T44',8,'Calculated Probability',['CRM'],['never'],['Read how it is started (it has no trigger worksheet), then run it on the TEST QA lead'],['Probability set; the expected value is written down after reading its steps']],
+ ['T45',9,'Refuse an allocation',['Time Off','Employees'],['never'],['TEST QA allocation for a TEST employee → Refuse'],['Status Refused']],
+ ['T46',9,'Renew and cancel a fleet contract',['Fleet','Contacts'],['edited','link'],['TEST QA contract → Renew → Cancel'],['A renewed contract; then Cancelled']],
+ ['T47',9,'Applicant to employee',['Recruitment','Employees','Contacts'],['link','once'],['TEST QA applicant → Create Employee'],['An employee with its contact']],
+ ['T48',9,'Task timesheet to analytic line',['Project','Analytic Accounting','Employees'],['link'],['TEST QA task → log a timesheet line'],['An analytic line on the project\'s account']],
+ ['T49',9,'Maintenance request',['Maintenance','Employees'],['link'],['TEST QA equipment → TEST QA request'],['Saved; its workflows finish']],
+ ['T50',10,'Fiscal position mapping',['Invoicing','Sales'],['empty','edited'],['TEST QA fiscal position with an account and a tax mapping','Set it on a TEST QA quotation'],['Line taxes swap (Casimir edited this at 00:44 on 19 Dec)']],
+ ['T51',10,'Tags and categories',['Employees','Project','Repair','Fleet'],['empty'],['One TEST QA record each in Employee Tags, Project Tags, Repair Tags, Vehicle Tags and Model Categories'],['Each saves']]
+];
+const MODS=[
+ ['Sales','Casimir','19 Dec',0,2,''],['CRM','Teh Li Wei, you','14 Dec',7,2,''],['Inventory','Teh Li Wei','18 Dec',1,4,'Stock References'],
+ ['Contacts','Casimir','19 Dec',0,1,''],['Products','Casimir','19 Dec',1,0,'Price Rules'],['Invoicing','Casimir','19 Dec',1,4,'Fiscal Position Accounts'],
+ ['Activities','Teh Li Wei','30 Sep',4,0,'Recurring Plans'],['Point of Sale (POS)','Casimir, part yours','16 Dec',2,2,'Cash Moves, Combo Items, POS Categories, POS Notes, POS Printers, Product Combos'],
+ ['Purchase','You','18 Dec',0,0,''],['Analytic Accounting','You','15 Dec',0,0,''],['Manufacturing','You','15 Dec',2,1,''],['Repair','You','15 Dec',2,0,'Repair Tags'],
+ ['Maintenance','You','15 Dec',0,0,''],['Project','You','15 Dec',0,0,'Project Tags'],['Employees','You','15 Dec',0,0,'Employee Tags'],
+ ['Time Off','You','15 Dec',1,0,''],['Recruitment','You','15 Dec',0,0,''],['Fleet','You','15 Dec',0,2,'Model Categories, Vehicle Tags'],['Expenses','You','15 Dec',0,0,'']
+];
+const LINKS=[
+ ['POS → Inventory','Casimir + Teh Li Wei','16 Dec (serials 3 Dec)','Transfer, Stock Moves: Teh, 18 Dec','T24–T26'],
+ ['POS ↔ Products','Casimir + Teh Li Wei','8 Dec','Products 15 Dec, Variants 9 Dec, Categories 18 Dec','T04, T24'],
+ ['Sales → Inventory','Casimir + Teh Li Wei','3–18 Dec','Transfer, Stock Moves: 18 Dec 21:51','T06–T09, T11'],
+ ['Inventory → Sales','Teh Li Wei + Casimir','18–19 Dec 06:00','Order Lines pricing: Casimir, 19 Dec 09:04','T09'],
+ ['Invoicing ↔ Inventory','Casimir + Teh Li Wei','9 Dec','Stock Moves: 18 Dec','T39'],
+ ['Purchase ↔ Inventory','Teh Li Wei + you','18 Dec 21:22','Allocation 21:51; receipt workflows edited by Teh 21:18','T13–T15, T18, T19'],
+ ['Purchase → Invoicing','Casimir + you','Create Bill: 14 Dec','Invoices: Casimir, 19 Dec','T16, T17'],
+ ['Expenses → Invoicing','Casimir + you','15 Dec','Invoices, Journals, Journal Items: 16–19 Dec','T34'],
+ ['Manufacturing → Inventory','Teh Li Wei + you','15 Dec','Transfer, Stock Moves: 18 Dec','T29, T30'],
+ ['Repair → Inventory','Teh Li Wei + you','15 Dec','Transfer, Stock Moves: 18 Dec','T32, T33'],
+ ['POS → Invoicing','Casimir alone','8–16 Dec','Invoices, Payments: 19 Dec','T27, T28'],
+ ['CRM → Sales','Teh Li Wei + Casimir','14 Dec','Orders: Casimir, after 14 Dec','T41'],
+ ['Time Off, Recruitment → Contacts','You + Casimir','15 Dec','Contacts: Casimir, after 15 Dec','T46, T47']
+];
+const NEVER=[
+ ['Activities','Activities','Notify Activity Reassignment','T42'],['Activities','Activities','Cancel','T42'],['Activities','Recurring Plans','Archive','T43'],['Activities','Recurring Plans','Unarchive','T43'],
+ ['CRM','Campaigns','Archive','T43'],['CRM','Campaigns','Unarchive','T43'],['CRM','Mediums','Archive','T43'],['CRM','Mediums','Unarchive','T43'],['CRM','Sales Teams','Archive','T43'],['CRM','Sales Teams','Unarchive','T43'],['CRM','(no worksheet)','Calculated Probability','T44'],
+ ['Inventory','Stock Moves','Assign','T14'],['Invoicing','Bank Transactions','A deleted transaction cancels its journal entry','T40'],
+ ['Manufacturing','Manufacturing Orders','Check availability','T29'],['Manufacturing','Manufacturing Orders','Cancel','T30'],
+ ['POS','POS Orders','POS: Auto Mark Paid','T24'],['POS','POS Orders','POS: Deliver & Post Inventory','T24'],
+ ['Products','Product Categories','Inventory - route names of a product category','T22'],
+ ['Repair','Repair Orders','Set to Draft','T33'],['Repair','Repair Orders','Cancel Repair','T33'],['Time Off','Allocations','Refuse','T45']
+];
+const EDIT=[
+ ['Invoicing - The Hard Lock Date is checked','8 Dec','19 Dec, Casimir','T38'],
+ ['Inventory Sub - One line of a confirmed sales order reaches its delivery','3 Dec','16 Dec, Teh Li Wei','T06, T08'],
+ ['Prepayment follows a typed Prepayment Amount','28 Sep','9 Nov, Casimir','—'],
+ ['Inventory Sub - replenish one rule','2 Dec','16 Dec, Teh Li Wei','T19'],
+ ['Inventory Sub - check availability','2 Dec','15 Dec, Teh Li Wei','T20'],
+ ['Inventory Sub - push one done move','18 Dec 19:14','18 Dec 20:52, Teh Li Wei','T22'],
+ ['Inventory Sub - pack packages into a container','1 Dec 15:07','1 Dec 15:37, Teh Li Wei','T21'],
+ ['Invoicing - Generate the stock closing entry','9 Dec 11:18','9 Dec 12:02, Casimir','T39'],
+ ['Invoicing - Opening balances follow an account\'s figures','8 Dec','9 Dec, Casimir','T37'],
+ ['Invoicing - Switch into invoice/credit note','6 Dec','9 Dec, Casimir','T35'],
+ ['Invoices: Due Date of a new invoice with no Customer / Vendor','25 Sep 08:33','25 Sep 15:39, Casimir','T36'],
+ ['POS - A manager accepts a closing difference','3 Dec','8 Dec, Casimir','T27'],
+ ['POS Sub: Copy Refund Serial','3 Nov','4 Nov, you','T26'],
+ ['Manufacturing Orders: an order made without the form gets the form\'s defaults','15 Dec 00:02','15 Dec 00:34, you','T31'],
+ ['Contracts: Renew','15 Dec 07:28','15 Dec 07:33, you','T46'],
+ ['Contracts: Cancel','15 Dec 07:29','15 Dec 07:33, you','T46'],
+ ['Lead Rotting Alert','23 Sep 11:03','23 Sep 11:06, Teh Li Wei','— (emails the salesperson)'],
+ ['Won (Leads)','23 Sep','28 Sep, Teh Li Wei','T41']
+];
+const EMPTY=[
+ ['Activities','Recurring Plans','T43'],['Employees','Employee Tags','T51'],['Fleet','Model Categories','T51'],['Fleet','Vehicle Tags','T51'],
+ ['Inventory','Stock References','— (system table)'],['Invoicing','Fiscal Position Accounts','T50'],['POS','Cash Moves','T27'],['POS','Combo Items','T04'],
+ ['POS','POS Categories','T04'],['POS','POS Notes','—'],['POS','POS Printers','— (needs a printer)'],['POS','Product Combos','T04'],
+ ['Products','Price Rules (emptied 19 Dec)','T05'],['Project','Project Tags','T51'],['Repair','Repair Tags','T51']
+];
+const DECS=[
+ ['MyInvois','Confirming a customer invoice or customer credit note starts “Send To MyInvois on Confirm”, which submits it as an e-invoice.','Default: never confirm a customer document. T10 and T28 stop at a draft; posting is tested with vendor bills (T16, T17).'],
+ ['Company-wide accounting','The Hard Lock Date, the opening entry and the stock closing entry belong to the real company, not to TEST data.','Default: skip T37, T38 and T39 and hand them to Casimir. A closing entry made by T39 would stay a draft.'],
+ ['Teammates','Casimir and Teh Li Wei test in the same app, on the same worksheets.','Default: tell them before the run starts; the run never touches their TEST HR, TEST PA or KUA records.'],
+ ['Deletes','T40 deletes one TEST QA bank transaction, because the workflow under test runs on delete. Everything else is kept.','Default: allow that one delete. All TEST QA records stay and are listed at the end for you to decide.'],
+ ['Email and notifications','Send, Send Quotation, Share for Signature and Lead Rotting Alert email people. Some workflows notify the assigned user.','Default: never press a Send button; assign every TEST QA record to you, so only you are notified.']
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let LOG={status:{},entries:[],state:'',updated:''};
+let tags=new Set();
+
+function stOf(id){const s=LOG.status[id];return s?`<span class="st ${esc(s)}">${esc(s[0].toUpperCase()+s.slice(1))}</span>`:'<span class="st">Planned</span>'}
+function drawList(){
+  const q=$('q').value.trim().toLowerCase(), m=$('mod').value;
+  let shown=0;
+  const html=G.map((g,gi)=>{
+    const rows=T.filter(t=>t[1]===gi).filter(t=>{
+      if(m&&!t[3].includes(m))return false;
+      if(tags.size&&!t[4].some(w=>tags.has(w)))return false;
+      if(q&&!(t.join(' ').toLowerCase().includes(q)))return false;
+      return true});
+    shown+=rows.length;
+    if(!rows.length)return '';
+    return `<div class="grp"><header><h3>${gi+1}. ${esc(g[0])}</h3><small>${esc(g[1])} · ${esc(g[2])}</small></header>`+rows.map(t=>`
+      <details class="t" id="${t[0]}"><summary><span class="tid">${t[0]}</span><span>${esc(t[2])}<br><span class="mods">${esc(t[3].join(' · '))}</span></span>
+      <span class="tags">${t[4].map(w=>`<span class="tag ${w}">${esc(W[w])}</span>`).join('')}${stOf(t[0])}</span></summary>
+      <div class="body"><div><h4>Steps</h4><ol>${t[5].map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>
+      <div><h4>Should happen</h4><ul>${t[6].map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+      ${t[7]?`<div class="note">Needs decision ${t[7]}: ${esc(DECS[t[7]-1][0])}. ${esc(DECS[t[7]-1][2])}</div>`:''}
+      ${t[8]?`<div class="note">${esc(t[8])}</div>`:''}</div></details>`).join('')+'</div>'}).join('');
+  $('list').innerHTML=html||'<div class="empty"><b>No test matches</b>Clear the search or a filter.</div>';
+  $('cnt').textContent=`${shown} of ${T.length} tests`;
+}
+function table(id,rows,fmt){$(id).tBodies[0].innerHTML=rows.map(r=>'<tr>'+fmt(r).map(c=>`<td${c[1]?` class="${c[1]}"`:''}>${esc(c[0])}</td>`).join('')+'</tr>').join('')}
+function drawGaps(){
+  table('t-mod',MODS,r=>[[r[0]],[r[1]],[r[2],r[2]==='30 Sep'?'hot':''],[r[3],'n'+(r[3]?' hot':'')],[r[4],'n'+(r[4]?' hot':'')],[r[5]]]);
+  table('t-link',LINKS,r=>[[r[0],'hot'],[r[1]],[r[2]],[r[3]],[r[4]]]);
+  table('t-never',NEVER,r=>[[r[0]],[r[1]],[r[2]],[r[3]]]);
+  table('t-edit',EDIT,r=>[[r[0]],[r[1]],[r[2]],[r[3]]]);
+  table('t-empty',EMPTY,r=>[[r[0]],[r[1]],[r[2]]]);
+  $('decs').innerHTML=DECS.map((d,i)=>`<div class="dec"><h3><b class="k">${i+1}.</b> ${esc(d[0])}</h3><p>${esc(d[1])}</p><p><b>${esc(d[2])}</b></p></div>`).join('');
+}
+function drawMap(){
+  const N={Products:[500,55],Contacts:[860,55],CRM:[140,55],Activities:[140,150],Sales:[260,195],Purchase:[740,195],Inventory:[500,290],HR:[880,300],POS:[180,385],Manufacturing:[790,400],Repair:[790,490],Invoicing:[500,490],Expenses:[200,490]};
+  const own={Products:'Casimir',Contacts:'Casimir',CRM:'Teh Li Wei, you',Activities:'Teh Li Wei',Sales:'Casimir',Purchase:'you',Inventory:'Teh Li Wei',HR:'you',POS:'Casimir, you',Manufacturing:'you',Repair:'you',Invoicing:'Casimir',Expenses:'you'};
+  const lab={HR:'HR, Fleet, Project'};
+  const E=[['POS','Inventory',1],['POS','Products',1],['Sales','Inventory',1],['Invoicing','Inventory',1],['Purchase','Inventory',1],['Purchase','Invoicing',1],['Expenses','Invoicing',1],['Manufacturing','Inventory',1],['Repair','Inventory',1],['POS','Invoicing',1],['CRM','Sales',1],['HR','Contacts',1],['Products','Inventory',1],['Manufacturing','Products',1],['Sales','Invoicing',0],['Sales','Products',0],['Sales','Contacts',0],['Contacts','Invoicing',0],['Purchase','Products',0],['Activities','CRM',0],['Expenses','HR',0],['Sales','Purchase',0]];
+  const line=e=>{const a=N[e[0]],b=N[e[1]];return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${e[2]?'var(--acc)':'var(--rule)'}" stroke-width="${e[2]?4:2}"/>`};
+  const box=k=>{const [x,y]=N[k],w=k==='HR'||k==='Manufacturing'?170:140;return `<g><rect x="${x-w/2}" y="${y-28}" width="${w}" height="56" rx="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y-3}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${esc(lab[k]||k)}</text><text x="${x}" y="${y+18}" text-anchor="middle" font-size="14" fill="var(--soft)">${esc(own[k])}</text></g>`};
+  $('map').innerHTML=E.filter(e=>!e[2]).map(line).join('')+E.filter(e=>e[2]).map(line).join('')+Object.keys(N).map(box).join('');
+}
+function drawLog(){
+  const n=Object.values(LOG.status),c=k=>n.filter(v=>v===k).length;
+  $('logstate').textContent=LOG.entries.length?`${LOG.state}. Last update ${LOG.updated}.`:'';
+  $('logfigs').innerHTML=[['Passed',c('pass')],['Failed',c('fail')],['Blocked',c('blocked')],['Not run',T.length-n.length],['Actions logged',LOG.entries.length],['Screenshots',LOG.entries.filter(e=>e.shot).length]].map(f=>`<div${f[0]==='Failed'&&f[1]?' class="hot"':''}><b>${f[1]}</b><span>${f[0]}</span></div>`).join('');
+  $('entries').innerHTML=LOG.entries.length?LOG.entries.map(e=>`<div class="entry"><div><div class="meta">${esc(e.time)} · <a href="#${esc(e.test)}">${esc(e.test)}</a> · <span class="st ${esc(e.result)}">${esc(e.result)}</span></div>
+    <h3>${esc(e.action)}</h3><p><b>Expected:</b> ${esc(e.expected)}</p><p><b>Seen:</b> ${esc(e.seen)}</p></div>
+    <div>${e.shot?`<img src="${esc(e.shot)}" alt="Screenshot: ${esc(e.action)}" loading="lazy" data-full="${esc(e.shot)}">`:''}</div></div>`).join('')
+    :'<div class="empty"><b>No test has run yet</b>The run starts after you approve the plan and the 5 decisions. Each action will appear here with its screenshot.</div>';
+}
+function show(v){
+  if(!['plan','gaps','decisions','log'].includes(v))v='plan';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hide',s.id!=='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+}
+function route(){const h=location.hash.slice(1);if(/^T\d\d$/.test(h)){show('plan');const d=$(h);if(d){d.open=true;d.scrollIntoView()}}else show(h)}
+
+const mods=[...new Set(T.flatMap(t=>t[3]))].sort();
+$('mod').innerHTML+=mods.map(m=>`<option>${esc(m)}</option>`).join('');
+$('chips').innerHTML=Object.entries(W).map(([k,v])=>`<button class="chip" data-w="${k}" aria-pressed="false">${esc(v)} (${T.filter(t=>t[4].includes(k)).length})</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.w;tags.has(k)?tags.delete(k):tags.add(k);b.setAttribute('aria-pressed',tags.has(k));drawList()});
+$('q').addEventListener('input',drawList);$('mod').addEventListener('change',drawList);
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v});
+addEventListener('hashchange',route);
+$('entries').addEventListener('click',e=>{const i=e.target.closest('img[data-full]');if(i){$('dlgimg').src=i.dataset.full;$('dlgimg').alt=i.alt;$('dlg').showModal()}});
+$('dlgx').addEventListener('click',()=>$('dlg').close());
+addEventListener('claude:export',e=>e.detail.setRows('#list',T.map(t=>({Test:t[0],Group:G[t[1]][0],Title:t[2],Modules:t[3].join(', '),Why:t[4].map(w=>W[w]).join(', '),Steps:t[5].join(' / '),Expected:t[6].join(' / '),Decision:t[7]?DECS[t[7]-1][0]:'',Status:LOG.status[t[0]]||'Planned'}))));
+
+drawMap();drawGaps();drawList();drawLog();route();
+fetch('log.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{LOG=Object.assign(LOG,j);drawLog();drawList();route()}).catch(()=>{$('logstate').textContent='The log file could not be loaded.'});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
