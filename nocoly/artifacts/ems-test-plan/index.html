@@ -101,14 +101,14 @@ dialog button{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px
     <div>
       <h1>EMS test plan</h1>
       <p class="lead">The run tests <b>the whole app</b> in the browser, including what was tested before: every worksheet, view, button, business rule, custom page, role and schedule, and the flows that join the modules. 208 tests in 7 phases; <b>every one of the 573 published workflows</b> is mapped to the test that runs it.</p>
-      <p>Every test action and every check is done in the browser, with a screenshot. The MCP, the CLI and the skills are used only to fix what a test finds, each time picked by what it can do (<a href="#fix">Fix rules</a>). <b>Nothing runs until you approve the plan and the 6 decisions.</b></p>
+      <p>Every test action and every check is done in the browser, with a screenshot. The MCP, the CLI and the skills are used only to fix what a test finds, each time picked by what it can do (<a href="#fix">Fix rules</a>). <b>The run started on 19 Dec 2026 at 13:10 app time</b> with defaults 1–5 and your rule to fix errors directly.</p>
       <div class="figs">
         <div class="hot"><b>208</b><span>tests in 7 phases</span></div>
         <div><b>149</b><span>worksheets, 323 views</span></div>
         <div><b>179</b><span>buttons, 227 rules</span></div>
         <div class="hot"><b>573</b><span>workflows mapped to a test</span></div>
         <div><b>11 · 19</b><span>pages · roles</span></div>
-        <div class="hot"><b>6</b><span>decisions before the run</span></div>
+        <div class="hot"><b id="runN">0</b><span>tests run so far</span></div>
       </div>
       <p class="cap">App read on 19 Dec 2026, 11:50 app time, to list what exists. That read used the CLI and the MCP; no test does.</p>
     </div>
@@ -224,7 +224,9 @@ dialog button{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px
   <h2>Execution log</h2>
   <p id="logstate">Loading the log…</p>
   <div class="figs" id="logfigs"></div>
+  <div class="tools"><input id="ql" class="q" type="search" placeholder="Search actions, tests, results" aria-label="Search the log"><select id="rl" aria-label="Result"><option value="">All results</option><option value="fail">Failed only</option><option value="pass">Passed only</option></select><span class="count" id="cl"></span></div>
   <div id="entries"></div>
+  <button class="more hide" id="moreL">Show 50 more</button>
 </div></section>
 </main>
 
@@ -347,7 +349,7 @@ const DECS=[
  ['Teammates','Casimir and Teh Li Wei build and test in the same app at the same time.','Default: tell them before the run; the run never touches their TEST HR, TEST PA or KUA records.'],
  ['Deletes','F09 deletes one TEST QA bank transaction, because the workflow under test runs on delete. Everything else is kept.','Default: allow that one delete. All TEST QA records stay and are listed in F12 for you to decide.'],
  ['Email and notifications','Send, Send Quotation, Share for Signature, Generate a Payment Link and Lead Rotting Alert reach people outside the app. Some workflows notify the assigned user.','Default: never press those buttons; assign every TEST QA record to you, so only you are notified.'],
- ['Fixes','A failure may sit in a module that Casimir or Teh Li Wei owns and is changing.','Default: the run logs the failure and goes on; fixes are proposed to you afterwards, one at a time, and the owner is told first. Nothing is fixed during the run.']
+ ['Fixes','A failure may sit in a module that Casimir or Teh Li Wei owns and is changing.','Your decision (19 Dec): fix an error directly when it is found, with no approval step. The tool is picked by the Fix rules; each fix is read back and re-tested in the browser, and logged here.']
 ];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -411,14 +413,23 @@ function drawMap(){
   const box=k=>{const [x,y]=N[k],w=k==='HR'||k==='Manufacturing'?170:140;return `<g><rect x="${x-w/2}" y="${y-28}" width="${w}" height="56" rx="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y-3}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${esc(lab[k]||k)}</text><text x="${x}" y="${y+18}" text-anchor="middle" font-size="14" fill="var(--soft)">${esc(own[k])}</text></g>`};
   $('map').innerHTML=E.filter(e=>!e[2]).map(line).join('')+E.filter(e=>e[2]).map(line).join('')+Object.keys(N).map(box).join('');
 }
+let logN=50,SHOTIDX=null;const PACKS={};
+function packFor(path){const n=SHOTIDX&&SHOTIDX[path];if(!n)return Promise.resolve(null);if(!PACKS[n])PACKS[n]=fetch('packs/'+n).then(r=>r.ok?r.json():{}).catch(()=>({}));return PACKS[n]}
+function loadShots(){document.querySelectorAll('#entries img[data-shot]:not([src])').forEach(img=>{packFor(img.dataset.shot).then(p=>{if(p&&p[img.dataset.shot])img.src='data:image/jpeg;base64,'+p[img.dataset.shot]})})}
 function drawLog(){
   const n=Object.values(LOG.status),c=k=>n.filter(v=>v===k).length,total=F.length+(PLAN?PLAN.W.length+PLAN.P.length+PLAN.R.length+PLAN.S.length+PLAN.X.length:0);
   $('logstate').textContent=LOG.entries.length?`${LOG.state}. Last update ${LOG.updated}.`:'';
-  $('logfigs').innerHTML=[['Passed',c('pass')],['Failed',c('fail')],['Blocked',c('blocked')],['Not run',total-n.length],['Actions logged',LOG.entries.length],['Screenshots',LOG.entries.filter(e=>e.shot).length]].map(f=>`<div${f[0]==='Failed'&&f[1]?' class="hot"':''}><b>${f[1]}</b><span>${f[0]}</span></div>`).join('');
-  $('entries').innerHTML=LOG.entries.length?LOG.entries.map(e=>`<div class="entry"><div><div class="meta">${esc(e.time)} · <a href="#${esc(e.test)}">${esc(e.test)}</a> · <span class="st ${esc(e.result)}">${esc(e.result)}</span></div>
+  $('logfigs').innerHTML=[['Passed',c('pass')],['Failed',c('fail')],['Blocked',c('blocked')],['Not run yet',total-n.length],['Actions logged',LOG.entries.length],['Screenshots',LOG.entries.filter(e=>e.shot).length]].map(f=>`<div${f[0]==='Failed'&&f[1]?' class="hot"':''}><b>${f[1]}</b><span>${f[0]}</span></div>`).join('');
+  const q=$('ql').value.trim().toLowerCase(),r=$('rl').value;
+  const rows=LOG.entries.filter(e=>(!r||e.result===r)&&(!q||[e.test,e.action,e.seen,e.expected].join(' ').toLowerCase().includes(q)));
+  $('cl').textContent=LOG.entries.length?`${rows.length} of ${LOG.entries.length} actions`:'';
+  $('entries').innerHTML=rows.length?rows.slice(0,logN).map(e=>`<div class="entry"><div><div class="meta">${esc(e.time)} · <a href="#${esc(e.test)}">${esc(e.test)}</a> · <span class="st ${esc(e.result)}">${esc(e.result)}</span></div>
     <h3>${esc(e.action)}</h3><p><b>Expected:</b> ${esc(e.expected)}</p><p><b>Seen:</b> ${esc(e.seen)}</p></div>
-    <div>${e.shot?`<img src="${esc(e.shot)}" alt="Screenshot: ${esc(e.action)}" loading="lazy" data-full="${esc(e.shot)}">`:''}</div></div>`).join('')
-    :'<div class="empty"><b>No test has run yet</b>The run starts after you approve the plan and the 6 decisions. Each action will appear here with its screenshot.</div>';
+    <div>${e.shot?`<img data-shot="${esc(e.shot)}" alt="Screenshot: ${esc(e.action)}" loading="lazy" width="1440" height="900">`:''}</div></div>`).join('')
+    :(LOG.entries.length?'<div class="empty"><b>No action matches</b>Clear the search or the filter.</div>':'<div class="empty"><b>No test has run yet</b>Each action appears here with its screenshot.</div>');
+  $('moreL').classList.toggle('hide',rows.length<=logN);
+  $('runN').textContent=n.length+' / '+total;
+  if(SHOTIDX)loadShots();
 }
 function show(v){
   if(!TABS.some(t=>t[0]===v))v='plan';
@@ -438,7 +449,9 @@ $('moreC').addEventListener('click',()=>{covN+=100;drawCov()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.w;tags.has(k)?tags.delete(k):tags.add(k);b.setAttribute('aria-pressed',tags.has(k));drawWs()});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v});
 addEventListener('hashchange',route);
-$('entries').addEventListener('click',e=>{const i=e.target.closest('img[data-full]');if(i){$('dlgimg').src=i.dataset.full;$('dlgimg').alt=i.alt;$('dlg').showModal()}});
+$('entries').addEventListener('click',e=>{const i=e.target.closest('img[data-shot]');if(i&&i.src){$('dlgimg').src=i.src;$('dlgimg').alt=i.alt;$('dlg').showModal()}});
+$('ql').addEventListener('input',()=>{logN=50;drawLog()});$('rl').addEventListener('change',()=>{logN=50;drawLog()});$('moreL').addEventListener('click',()=>{logN+=50;drawLog()});
+fetch('packs/index.json').then(r=>r.ok?r.json():{}).then(j=>{SHOTIDX=j;loadShots()}).catch(()=>{});
 $('dlgx').addEventListener('click',()=>$('dlg').close());
 addEventListener('claude:export',e=>{const rows=F.map(f=>({Test:f[0],Title:f[1],Modules:f[2].join(', '),Steps:f[4].join(' / '),Expected:f[5].join(' / '),Status:LOG.status[f[0]]||'Planned'}));if(PLAN)PLAN.W.forEach(w=>rows.push({Test:w.id,Title:w.name,Modules:w.mod,Steps:`Views: ${w.views.join(', ')} / Rules: ${w.rules.join('; ')} / Buttons: ${w.buttons.join(', ')}`,Expected:w.events.join('; '),Status:LOG.status[w.id]||'Planned'}));e.detail.setRows('#flows',rows)});
 fetch('plan.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{PLAN=j;
