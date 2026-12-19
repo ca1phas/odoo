@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMS test plan</title>
+<meta name="claude:search" content="A whole-app browser test plan for a HAP business app: 208 tests covering every worksheet, view, button, business rule, page, role and schedule, end-to-end flows across modules, a coverage index that maps every workflow to its test, rules for which tool fixes an error, and an execution log with a screenshot per action. A ruled planning table with a module link map, like a QA test plan and run log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#141210,#ece8e2);--soft:light-dark(#5c5750,#a8a199);--panel:light-dark(#fff,#211e1b);--rule:light-dark(#cfcac2,#3a3531);--acc:#c8371e;--acc2:light-dark(#fbe3dd,#3d1c15);--ok:light-dark(#1d6b3a,#6fcf8f);--okbg:light-dark(#e2f2e7,#16301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 12px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--acc)}
+.lead{font-size:18px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:18px 0}
+.figs div{background:var(--panel);padding:12px}
+.figs b{display:block;font-size:30px;line-height:1.1}
+.figs span{font-size:14px;color:var(--soft)}
+.figs .hot b{color:var(--acc)}
+.map{background:var(--panel);border:1px solid var(--rule);padding:8px;margin:0}
+.map svg{width:100%;height:auto;display:block}
+.cap{font-size:14px;color:var(--soft);margin:8px 4px 0}
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav .wrap{display:flex;gap:2px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav button{flex:none;background:none;border:0;color:inherit;font:inherit;font-weight:500;padding:14px 14px;min-height:48px;cursor:pointer;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{border-bottom-color:var(--acc)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+input,select{font:inherit;font-size:16px;padding:10px 12px;min-height:44px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:4px}
+.q{flex:1 1 240px}
+.chip{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:22px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:0 0 28px}
+@media(max-width:900px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:var(--panel);padding:12px}
+.steps b{display:block;color:var(--acc);font-size:14px}
+.steps strong{display:block;font-size:16px;line-height:1.25;margin:2px 0 4px}
+.steps span{font-size:14px;color:var(--soft)}
+.grp{margin:0 0 28px}
+.grp>header{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.grp>header small{color:var(--soft);font-size:14px}
+details.t{background:var(--panel);border:1px solid var(--rule);border-top:0}
+details.t summary{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;min-height:48px}
+details.t summary::-webkit-details-marker{display:none}
+.tid{font-weight:700;color:var(--acc)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.tag{font-size:13px;padding:2px 8px;border-radius:10px;border:1px solid var(--rule);white-space:nowrap}
+.tag.never,.tag.edited,.tag.link{border-color:var(--acc);color:var(--acc)}
+.st{font-size:13px;padding:2px 8px;border-radius:10px;background:var(--bg);white-space:nowrap}
+.st.pass{background:var(--okbg);color:var(--ok)}.st.fail,.st.blocked{background:var(--acc2);color:var(--acc)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:0 14px 14px 84px}
+@media(max-width:700px){.body{grid-template-columns:minmax(0,1fr);padding-left:14px}details.t summary{grid-template-columns:48px minmax(0,1fr)}.tags{grid-column:2;justify-content:flex-start}}
+.body h4{margin:6px 0 4px;font-size:14px;color:var(--soft);font-weight:500}
+.body ol,.body ul{margin:0;padding-left:20px}
+.body li{margin:2px 0}
+.note{grid-column:1/-1;border-left:3px solid var(--acc);padding:6px 10px;background:var(--acc2);font-size:15px}
+.mods{font-size:14px;color:var(--soft)}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--rule);margin:0 0 24px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;border-bottom:2px solid var(--ink);white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+td.hot{color:var(--acc);font-weight:700}
+td.no{color:var(--soft)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.dec{background:var(--panel);border:1px solid var(--rule);padding:16px;margin:0 0 12px}
+.dec b.k{color:var(--acc)}
+.empty{background:var(--panel);border:1px dashed var(--rule);padding:32px;text-align:center}
+.empty b{display:block;font-size:22px;margin-bottom:6px}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;background:var(--panel);border:1px solid var(--rule);border-top:0;padding:12px 14px}
+.entry:first-child{border-top:1px solid var(--rule)}
+@media(max-width:700px){.entry{grid-template-columns:minmax(0,1fr)}}
+.entry img{width:100%;height:auto;border:1px solid var(--rule);cursor:zoom-in;display:block}
+.entry .meta{font-size:14px;color:var(--soft)}
+dialog{border:0;padding:0;max-width:96vw;background:var(--panel)}
+dialog img{max-width:96vw;max-height:88vh;display:block}
+dialog button{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px;font:inherit;background:var(--ink);color:var(--bg);border:0;cursor:pointer}
+.hide{display:none!important}
+.count{font-size:14px;color:var(--soft);margin-left:auto}
+.more{font:inherit;min-height:44px;padding:8px 16px;margin:8px 0 24px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band">
+  <div class="wrap top">
+    <div>
+      <h1>EMS test plan</h1>
+      <p class="lead">The run tests <b>the whole app</b> in the browser, including what was tested before: every worksheet, view, button, business rule, custom page, role and schedule, and the flows that join the modules. 208 tests in 7 phases; <b>every one of the 573 published workflows</b> is mapped to the test that runs it.</p>
+      <p>Every test action and every check is done in the browser, with a screenshot. The MCP, the CLI and the skills are used only to fix what a test finds, each time picked by what it can do (<a href="#fix">Fix rules</a>). <b>The run started on 19 Dec 2026 at 13:10 app time</b> with defaults 1–5 and your rule to fix errors directly.</p>
+      <div class="figs">
+        <div class="hot"><b>208</b><span>tests in 7 phases</span></div>
+        <div><b>149</b><span>worksheets, 323 views</span></div>
+        <div><b>179</b><span>buttons, 227 rules</span></div>
+        <div class="hot"><b>573</b><span>workflows mapped to a test</span></div>
+        <div><b>11 · 19</b><span>pages · roles</span></div>
+        <div class="hot"><b id="runN">0</b><span>tests run so far</span></div>
+      </div>
+      <p class="cap">App read on 19 Dec 2026, 11:50 app time, to list what exists. That read used the CLI and the MCP; no test does.</p>
+    </div>
+    <figure class="map">
+      <svg id="map" viewBox="0 0 1000 560" role="img" aria-label="Module link map. Red lines are links the flows test end to end."></svg>
+      <figcaption class="cap">Red lines: links not run since one side changed; the flows test every line. Each box shows who owns most of that module's workflows.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<nav aria-label="Views"><div class="wrap" role="tablist" id="tabs"></div></nav>
+
+<main>
+<section class="band view" id="v-plan"><div class="wrap">
+  <h2>7 phases, run in this order</h2>
+  <p>Phase 1 only opens things and writes nothing. Each later phase needs the TEST QA data from phase 2.</p>
+  <div class="steps" id="phases"></div>
+  <h2>End-to-end flows (phases 2, 3 and 7)</h2>
+  <p>Each flow follows one business path through several modules, in the browser, and clicks every button on that path. Open a flow to see its steps and what should happen.</p>
+  <div class="tools"><input id="qf" class="q" type="search" placeholder="Search flows, buttons, worksheets" aria-label="Search flows"><span class="count" id="cf"></span></div>
+  <div id="flows"></div>
+</div></section>
+
+<section class="band view hide" id="v-ws"><div class="wrap">
+  <h2>149 worksheet tests (phases 1 and 4)</h2>
+  <p>In phase 1 each worksheet is opened with every view and its new-record form; nothing is saved. In phase 4 a TEST QA record is made and edited, every business rule is made to fire, every button is clicked in a state where it shows, and print templates are previewed. Work already done by a flow is not repeated; the test says which flow covers it.</p>
+  <div class="tools">
+    <input id="qw" class="q" type="search" placeholder="Search worksheets, buttons, rules, workflows" aria-label="Search worksheet tests">
+    <select id="mw" aria-label="Module"><option value="">All modules</option></select>
+    <span class="count" id="cw"></span>
+  </div>
+  <div class="tools" id="chips"></div>
+  <div id="wlist"></div>
+</div></section>
+
+<section class="band view hide" id="v-other"><div class="wrap">
+  <h2>Pages, roles and schedules (phases 1, 5 and 6)</h2>
+  <div class="cols">
+    <div><h3>11 pages (phase 1)</h3><p>Open each page; every chart and component loads; each filter changes the numbers; one number is checked against the list it counts.</p>
+      <div class="scroll"><table class="stack" id="t-p"><thead><tr><th>Test</th><th>Page</th></tr></thead><tbody></tbody></table></div></div>
+    <div><h3>19 roles (phase 5)</h3><p>Use <b>Select Role</b> (bottom left of the app) to see the app as each role, without changing any member. Check which sections show, then view, add, edit and delete one TEST QA record where the role may.</p>
+      <div class="scroll"><table class="stack" id="t-r"><thead><tr><th>Test</th><th>Role</th><th>Members</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+  <h3>15 schedules and date triggers (phase 6)</h3>
+  <p>A schedule cannot be started from the browser. The test opens its history in the browser and checks that today's runs finished; a date trigger is also started by setting the date on a TEST QA record.</p>
+  <div class="scroll"><table class="stack" id="t-s"><thead><tr><th>Test</th><th>Workflow</th><th>Module</th><th>Kind</th><th>Last run</th></tr></thead><tbody></tbody></table></div>
+  <h3>2 that a browser cannot start (phase 6)</h3>
+  <div id="xs"></div>
+</div></section>
+
+<section class="band view hide" id="v-cov"><div class="wrap">
+  <h2>Every workflow and the test that runs it</h2>
+  <p>573 published workflows. 528 run from a worksheet test or a flow, 28 helpers run when their caller runs, 15 are schedules or date triggers, 2 cannot be started from a browser. The 4 switched-off <i>ZZ obsolete</i> workflows are left out.</p>
+  <div class="tools">
+    <input id="qc" class="q" type="search" placeholder="Search workflows" aria-label="Search workflows">
+    <select id="mc" aria-label="Module"><option value="">All modules</option></select>
+    <select id="fc" aria-label="Status"><option value="">All</option><option value="never">Never ran</option><option value="edited">Edited after last run</option></select>
+    <span class="count" id="cc"></span>
+  </div>
+  <div class="scroll"><table class="stack" id="t-c"><thead><tr><th>Workflow</th><th>Worksheet</th><th>Kind</th><th>Runs</th><th>Last run</th><th>Last edited by</th><th>Test</th></tr></thead><tbody></tbody></table></div>
+  <button class="more hide" id="moreC">Show 100 more</button>
+</div></section>
+
+<section class="band view hide" id="v-gaps"><div class="wrap">
+  <h2>What was untested on 19 Dec</h2>
+  <p>The whole app is tested anyway; these are the places most likely to fail. "Tested" meant the workflow ran on the platform, not that the result was right.</p>
+  <h3>Links between modules not run since one side changed</h3>
+  <div class="scroll"><table class="stack" id="t-link"><thead><tr><th>Link</th><th>Who tests together</th><th>Last joint run</th><th>Changed since</th><th>Flow</th></tr></thead><tbody></tbody></table></div>
+  <h3>By module</h3>
+  <div class="scroll"><table class="stack" id="t-mod"><thead><tr><th>Module</th><th>Owner</th><th>Last tested</th><th>Never ran</th><th>Edited after last run</th><th>Empty worksheets</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band view hide" id="v-fix"><div class="wrap">
+  <h2>Fix rules: when a test fails</h2>
+  <p>Testing never uses the MCP, the CLI or a skill. Fixing does, and the tool is picked by what it can actually do, checked on 19 Dec against the Nocoly MCP's tool list, hap-cli 0.9.24's commands and the notes from earlier builds.</p>
+  <div class="steps" id="fixsteps"></div>
+  <h3>Which tool can make which change</h3>
+  <div class="scroll"><table class="stack" id="t-tool"><thead><tr><th>Change needed</th><th>Nocoly MCP</th><th>hap CLI</th><th>Skill</th><th>Use</th></tr></thead><tbody></tbody></table></div>
+  <h3>Not used for fixes</h3>
+  <div class="scroll"><table class="stack" id="t-notool"><thead><tr><th>Tool</th><th>Why not</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band view hide" id="v-decisions"><div class="wrap">
+  <h2>6 decisions before the run</h2>
+  <p>Each one has a default. The run uses the default unless you choose otherwise.</p>
+  <div id="decs"></div>
+  <h2 style="margin-top:32px">How the run works</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>Answer</th></tr></thead><tbody>
+    <tr><td>Target</td><td>EMS app, org Nocoly, on www.nocoly.com, signed in as Boon Hong Chai (Travis)</td></tr>
+    <tr><td>Purpose</td><td>Prove that every part of the app works on today's version, and find what does not</td></tr>
+    <tr><td>Impact</td><td>Phase 1 writes nothing. Later phases create TEST QA records in most worksheets and click buttons that run their workflows. Testing changes no worksheet, field, rule, workflow, view or role. No email is sent and no customer document is posted (decisions 1 and 5)</td></tr>
+    <tr><td>Reversibility</td><td>TEST QA records stay and are listed at the end; deleting them needs your word (decision 4). A fix is a separate change with its own approval (decision 6)</td></tr>
+    <tr><td>Verification</td><td>All in the browser: a screenshot of each action, the record page and its Logs tab, and the workflow's History page for the run it should start</td></tr>
+  </tbody></table></div>
+  <div class="cols">
+    <div><h3>Each action</h3><ol>
+      <li>Click in the real app, in a Chromium browser in this cloud session, already signed in as you. It is driven by Playwright, not by the browser MCP, because MCPs are kept out of testing.</li>
+      <li>Wait for the workflows, then take a screenshot.</li>
+      <li>Check in the browser: the record's fields, its Logs tab, and the History page of each workflow it should start.</li>
+      <li>Log it: time, test, action, expected, seen, result, screenshot.</li>
+      <li>Add the log here after each test group.</li>
+    </ol></div>
+    <div><h3>Rules</h3><ul>
+      <li>Every record is named <b>TEST QA …</b>. Casimir's TEST HR and TEST PA data and Teh Li Wei's KUA transfers are left alone.</li>
+      <li>A failure stops that test; it is logged with the workflow's own reason from its History page, and the run moves to the next test that does not depend on it.</li>
+      <li>Records made without the form (two workflows check them) are made with the browser's Import, with workflows switched on in the import dialog.</li>
+      <li>A test that cannot be done in a browser is logged as such, never done another way.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<section class="band view hide" id="v-log"><div class="wrap">
+  <h2>Execution log</h2>
+  <p id="logstate">Loading the log…</p>
+  <div class="figs" id="logfigs"></div>
+  <div class="tools"><input id="ql" class="q" type="search" placeholder="Search actions, tests, results" aria-label="Search the log"><select id="rl" aria-label="Result"><option value="">All results</option><option value="fail">Failed only</option><option value="pass">Passed only</option></select><span class="count" id="cl"></span></div>
+  <div id="entries"></div>
+  <button class="more hide" id="moreL">Show 50 more</button>
+</div></section>
+</main>
+
+<dialog id="dlg"><button id="dlgx" aria-label="Close">✕</button><img id="dlgimg" alt=""></dialog>
+
+<script>
+{
+const TABS=[['plan','Plan and flows'],['ws','Worksheets'],['other','Pages, roles, schedules'],['cov','Coverage'],['gaps','What was untested'],['fix','Fix rules'],['decisions','Decisions and method'],['log','Execution log']];
+const PH=[
+ ['Phase 1','Open everything','149 worksheets, 323 views, every new-record form, 11 pages. Nothing saved.'],
+ ['Phase 2','Test data','F01: TEST QA contacts, products, stock, POS category and combo, price rule, employee.'],
+ ['Phase 3','End-to-end flows','F02–F11: one business path at a time across modules.'],
+ ['Phase 4','Every worksheet in use','W001–W149: records, rules, buttons and print not already done by a flow.'],
+ ['Phase 5','Roles','R01–R19 through Select Role; no member changed.'],
+ ['Phase 6','Schedules and outside triggers','S01–S15 history checks; X01–X02.'],
+ ['Phase 7','Wrap-up','F12: every TEST QA record listed; failures and fixes summarised.']
+];
+const W={setup:'Test data',never:'Never ran',edited:'Edited after last run',link:'Link not re-run',empty:'Empty worksheet',once:'Ran only once'};
+const F=[
+ ['F01','Test data',['Contacts','Products','Inventory','Point of Sale (POS)','Employees'],['setup','empty'],
+  ['Contacts › New: TEST QA Customer and TEST QA Vendor (companies, no email, no phone)','Products › New: TEST QA Widget (goods, sales price 100, cost 60, vendor TEST QA Vendor), TEST QA Serial Widget (tracked by serial), TEST QA Part, TEST QA Kit, TEST QA Service','Product Categories › TEST QA Category with a route that has a push rule','Stock › count Widget 20, Part 20, Serial Widget 3 (TEST-QA-SN-1 to 3) → Record Count → Apply','POS Categories › TEST QA POS Category; Product Combos › TEST QA Combo with one Combo Item (Widget); put Widget in the POS category','Pricelists › Default › Price Rule: Widget, fixed price 90','Employees › TEST QA Employee, assigned to you'],
+  ['Each record saves; products get variants, units and taxes','Quantity on hand equals the count; Stock Ledger rows','The pricelist chain checks finish','POS Categories, Product Combos, Combo Items and Price Rules hold their first records']],
+ ['F02','Sales → Inventory → Invoicing',['Sales','Inventory','Products','Invoicing','Purchase'],['link','edited','once'],
+  ['Orders › New: TEST QA Customer, 2 × Widget, 1 × Service; check the Widget price is 90','Apply Discount 10% → lines discounted','Confirm → one delivery, WH/Stock → Customers, goods line only, reserved','Change Delivery Address → the open delivery and its moves follow','Widget 2 → 3 on the confirmed order → the delivery asks for 3','Type a Prepayment Amount → the percentage follows','Add Shipping with a delivery method','On the delivery: Check Availability → Validate','Create Invoice → draft customer invoice; stop there (decision 1)','Second order → Confirm → Cancel; third quotation → Mark as Sent → Set to Quotation','Order with one Dropship line → Confirm','Send, Send Quotation and Share for Signature: checked that they show, not pressed (decision 5)'],
+  ['Delivered quantity 3; Delivery Status and Invoice Status follow; shipping cost on the validated delivery','Stock availability recomputed; a Stock Ledger row','The cancelled order\'s delivery is cancelled and its reservation released','The dropship line is marked Dropship and a purchase line is made for TEST QA Vendor']],
+ ['F03','Purchase → Inventory → Invoicing',['Purchase','Inventory','Invoicing'],['link','never','once'],
+  ['Purchase Orders › New: TEST QA Vendor, 5 × Widget, 2 × Part → Confirm Order','Leave a TEST QA delivery waiting for Widget; on the receipt: Allocation → Assign All; on the waiting move: Assign','Validate the receipt','Create Bill → Confirm (a vendor bill; MyInvois does not watch these) → Register Payment','On the payment: Reset to Draft → Cancel','Second bill → Confirm → Reset to Draft → Cancel','New PO → Confirm Order → Cancel → Set to Draft','Reordering Rules › TEST QA Widget min 10, max 20 → Refresh Replenishment → Order; then Snooze, Automate, Undo Manual Quantity'],
+  ['One receipt with a move per line; the waiting operations are assigned and, after validation, reserved','Received and billed quantities on the PO lines; Billing Status follows','Bill posted with journal items; payment posted; Reset and Cancel undo them','The cancelled PO\'s receipt is cancelled','Draft PO lines for the shortfall']],
+ ['F04','Inventory on its own',['Inventory','Products'],['edited','never'],
+  ['Transfer: Mark as To Do, Check Availability, Unreserve','Put In Pack twice, then pack both packages into a container','Validate part of a delivery → Create Backorder; another → No Backorder','Create Return → Return All; Cancel Transfer; Clear','Batch Transfers: add to wave → Confirm → Validate; another → Cancel / Detach','Scrap: Validate Scrap and Continue Scrap on reserved stock','Stock: Record Count, Clear, Apply, Apply All, count and clear selected balances','Packages: Refresh Contents, Unpack','Stock Moves: Generate Serials','Receive goods in TEST QA Category; check the push rule'],
+  ['Each button does what its name says and its workflow finishes','A scrap that frees a reservation checks availability again','The category keeps its route names; the done move is pushed on','Stock Ledger and Stock follow every move']],
+ ['F05','Point of Sale',['Point of Sale (POS)','Products','Inventory','Invoicing'],['link','never','edited','empty'],
+  ['POS Configs › Open Session → Sessions › Confirm Opening','POS System: sell Widget from TEST QA POS Category and TEST QA Combo; pay in full in cash','Sell TEST QA Serial Widget, pick TEST-QA-SN-1','POS: Refund the serial sale and pay it back','Cash in and cash out on the session','Close & Reconcile with a small difference → Accept Difference & Close','Open a second session and close it unused','POS Orders: Invoice one order and Create Invoices → draft only (decision 1); Consolidate Orders','Find how POS: Deliver & Post Inventory is started and run it'],
+  ['The order turns Paid by itself (Auto Mark Paid, never ran)','A delivery is made and validated at once; the serial reaches the move line; the refund\'s return is validated and the serial copied','Session closed and its sales posted; the unused session cancelled','Cash Moves holds its first record']],
+ ['F06','Manufacturing',['Manufacturing','Inventory','Products'],['link','never','edited','once'],
+  ['BoM: TEST QA Kit = 2 × TEST QA Part','MO 1 × Kit → Confirm → Check availability → Produce All','Second MO → Confirm → Cancel','Import one MO row with only the product, workflows on in the import dialog'],
+  ['Component moves reserved; Kit +1 and Part −2','The cancelled MO\'s moves are cancelled','The imported MO gets Draft, Start now, Responsible, Quantity 1, Unit and both locations']],
+ ['F07','Repair',['Repair','Inventory','Products'],['link','never','once'],
+  ['Repair order for Widget with part TEST QA Part → Confirm Repair → Start Repair → End Repair','Second repair → Confirm Repair → Cancel Repair → Set to Draft'],
+  ['The part is consumed by a stock move; status done','Cancelled, then Draft; part moves cancelled']],
+ ['F08','Expenses → Invoicing',['Expenses','Invoicing','Employees'],['link','once'],
+  ['TEST QA expense for TEST QA Employee → Submit → Approve → Post Journal Entries → Reset','Second expense → Submit → Refuse'],
+  ['A posted journal entry the expense follows; Reset puts both back','Refused status']],
+ ['F09','Invoicing on its own',['Invoicing','Contacts','Sales'],['edited','never','empty'],
+  ['Draft TEST QA vendor bill → Update Taxes and Accounts → Switch into invoice/credit note → Confirm','Credit Note from a posted TEST QA vendor bill','Import a bill with Payment Terms and no vendor, workflows on','TEST QA bank statement → Bank Transactions: Validate → Unreconcile; Reconciliations: Unreconcile; delete one TEST QA transaction (decision 4)','Accounting Reports: Compute','TEST QA fiscal position with account and tax mappings → set on a TEST QA quotation','Archive and Unarchive a TEST QA tax, journal, payment term, fiscal position, incoterm and account','Hard Lock Date, opening balance and stock closing entry (decision 2)','MyInvois Setup page and MyInvois Documents: opened only; nothing submitted (decision 1)'],
+  ['The bill becomes a vendor credit note, numbered again on Confirm','Due Date from the term\'s lines','The deleted transaction\'s journal entry is cancelled','Line taxes swap with the fiscal position','Fiscal Position Accounts holds its first record']],
+ ['F10','CRM and Activities',['CRM','Activities','Sales'],['link','never','edited','empty'],
+  ['TEST QA lead assigned to you → New → Qualified → Proposition → New Quotation → Won','Second lead → Lost with a reason → Restore','Activity on the lead → change Assigned To → Cancel; another → Mark Done','Archive and Unarchive a TEST QA sales team, campaign, medium, lost reason and recurring plan'],
+  ['A quotation linked to the opportunity; lead Won','The new assignee is notified (only you)','Recurring Plans holds its first record','Lead Rotting Alert is not set off: it emails the salesperson (decision 5)']],
+ ['F11','HR, Fleet, Maintenance, Project',['Employees','Time Off','Recruitment','Fleet','Maintenance','Project','Analytic Accounting','Contacts'],['link','never','edited','empty'],
+  ['TEST QA Employee → Archive → Unarchive; a new version','Allocation → Approve → Validate; another → Refuse','Time off → Approve → Validate; another → Refuse; another → Cancel','Applicant → Refuse → Restore → Create Employee','Vehicle and contract → Contracts: Renew → Contracts: Cancel','Equipment → maintenance request','Project → task → timesheet line','One TEST QA record in Employee Tags, Project Tags, Repair Tags, Vehicle Tags and Model Categories'],
+  ['Each status follows its button','The new employee has its contact','An analytic line on the project\'s account','Five empty worksheets hold their first records']],
+ ['F12','Wrap-up',['All'],[],
+  ['Search "TEST QA" in every worksheet and list what the run made','Sum up passes, failures and fixes'],
+  ['A full list of TEST QA records for your decision; nothing deleted']]
+];
+const LINKS=[
+ ['POS → Inventory','Casimir + Teh Li Wei','16 Dec (serials 3 Dec)','Transfer, Stock Moves: Teh, 18 Dec','F05'],
+ ['POS ↔ Products','Casimir + Teh Li Wei','8 Dec','Products 15 Dec, Variants 9 Dec, Categories 18 Dec','F01, F05'],
+ ['Sales → Inventory','Casimir + Teh Li Wei','3–18 Dec','Transfer, Stock Moves: 18 Dec 21:51','F02'],
+ ['Inventory → Sales','Teh Li Wei + Casimir','18–19 Dec 06:00','Order Lines pricing: Casimir, 19 Dec 09:04','F02'],
+ ['Invoicing ↔ Inventory','Casimir + Teh Li Wei','9 Dec','Stock Moves: 18 Dec','F09'],
+ ['Purchase ↔ Inventory','Teh Li Wei + you','18 Dec 21:22','Allocation 21:51; receipt workflows edited by Teh 21:18','F03'],
+ ['Purchase → Invoicing','Casimir + you','Create Bill: 14 Dec','Invoices: Casimir, 19 Dec','F03'],
+ ['Expenses → Invoicing','Casimir + you','15 Dec','Invoices, Journals, Journal Items: 16–19 Dec','F08'],
+ ['Manufacturing → Inventory','Teh Li Wei + you','15 Dec','Transfer, Stock Moves: 18 Dec','F06'],
+ ['Repair → Inventory','Teh Li Wei + you','15 Dec','Transfer, Stock Moves: 18 Dec','F07'],
+ ['POS → Invoicing','Casimir alone','8–16 Dec','Invoices, Payments: 19 Dec','F05'],
+ ['CRM → Sales','Teh Li Wei + Casimir','14 Dec','Orders: Casimir, after 14 Dec','F10'],
+ ['Time Off, Recruitment → Contacts','You + Casimir','15 Dec','Contacts: Casimir, after 15 Dec','F11']
+];
+const MODS=[
+ ['Sales','Casimir','19 Dec',0,2,''],['CRM','Teh Li Wei, you','14 Dec',7,2,''],['Inventory','Teh Li Wei','18 Dec',1,4,'Stock References'],
+ ['Contacts','Casimir','19 Dec',0,1,''],['Products','Casimir','19 Dec',1,0,'Price Rules'],['Invoicing','Casimir','19 Dec',1,4,'Fiscal Position Accounts'],
+ ['Activities','Teh Li Wei','30 Sep',4,0,'Recurring Plans'],['Point of Sale (POS)','Casimir, part yours','16 Dec',2,2,'Cash Moves, Combo Items, POS Categories, POS Notes, POS Printers, Product Combos'],
+ ['Purchase','You','18 Dec',0,0,''],['Analytic Accounting','You','15 Dec',0,0,''],['Manufacturing','You','15 Dec',2,1,''],['Repair','You','15 Dec',2,0,'Repair Tags'],
+ ['Maintenance','You','15 Dec',0,0,''],['Project','You','15 Dec',0,0,'Project Tags'],['Employees','You','15 Dec',0,0,'Employee Tags'],
+ ['Time Off','You','15 Dec',1,0,''],['Recruitment','You','15 Dec',0,0,''],['Fleet','You','15 Dec',0,2,'Model Categories, Vehicle Tags'],['Expenses','You','15 Dec',0,0,'']
+];
+const FIX=[
+ ['1','Confirm it','Repeat the failing step in the browser; screenshot the record and the workflow\'s History entry with the step and reason it stopped.'],
+ ['2','Name the cause','Wrong test data, field, rule, button, view, workflow step, trigger, role, option set, page, print template, or a platform defect.'],
+ ['3','Pick the tool','The narrowest tool that can make exactly that change and read it back (table below).'],
+ ['4','Tell the owner','A module owned by Casimir or Teh Li Wei goes to them first (decision 6).'],
+ ['5','Ask you','Target, purpose, impact, reversibility, verification; one change at a time, after your approval.'],
+ ['6','Change, read back','Note the version first (workflow history, or the field set\'s version); make the change; read it back with the same tool; validate before publish.'],
+ ['7','Re-test in the browser','The failed test runs again in the browser with a screenshot. Pass only when the browser shows it.']
+];
+const TOOL=[
+ ['Wrong TEST QA data','update_record ✓','record update ✓','—','MCP: one record, read back by the same tool'],
+ ['A field\'s required, hidden, read-only, default or options','update_worksheet editFields: patches, but the save is not pinned to a version ✓/!','version-pinned control save (pattern in build/products.py step_perms) ✓','hap-cli-app-editor field.update: whole-set read-modify-write with plan dry-run ✓','CLI, pinned to the version, with a signature diff: the owner edits forms in the browser at the same time'],
+ ['Add a field','update_worksheet addFields ✓','add-fields (append, no full save) ✓','field.add ✓','CLI add-fields; its place on the form is the owner\'s'],
+ ['Business rule','✗ no rule tool','rules, save-rule ✓','✓ via CLI','CLI save-rule, then read the rule back'],
+ ['Existing button: action, condition, visibility','✗ create only; button conditions and OR are saved wrong','create-custom-action updates; a whole re-save is not round-trip safe ✓/!','custom-action.update edit-spec with plan dry-run ✓','Skill hap-cli-app-editor, then compare every key of the button'],
+ ['View: filter, sort, columns','✗ create only','view update ✓','✓ via CLI','CLI view update'],
+ ['A wrong step inside a workflow','✗ an existing step cannot be edited; delete and re-add breaks the steps after it','node get → node save ✓; node add --after for a step in the middle ✓','✓ nodes reference','CLI node save, then validate and publish'],
+ ['A missing step at the end of a workflow','batch_create_process_nodes with an explicit prevNode ✓','node batch-add ✓','—','MCP or CLI; CLI if the step goes in the middle'],
+ ['Workflow trigger or its condition','✗ OR conditions are saved as AND','node save on the trigger ✓','—','CLI'],
+ ['Undo a workflow change','✗','workflow history, workflow rollback ✓','—','CLI'],
+ ['Validate and publish','validate_process, publish_process ✓','workflow validate, workflow publish ✓','—','Validate before every publish, with the tool that made the change'],
+ ['Role permissions','✗ no role update','role permissions ✓','roles reference ✓','CLI; members are never changed by a fix'],
+ ['Option set','update_optionset ✓','✓','—','MCP'],
+ ['Worksheet settings (form, submit, sharing)','update_worksheet_settings ✓','save-form-settings ✓','—','MCP'],
+ ['Custom page component or chart','create_chart only (new chart)','custom-page ✓','component.update edit-spec ✓','Skill hap-cli-app-editor'],
+ ['Print template','✗','worksheet print-template ✓','—','CLI'],
+ ['Platform defect (a listing, an API answer)','—','—','—','No edit: report to Nocoly support with the screenshot']
+];
+const NOTOOL=[
+ ['MingDao MCP','Works on mingdao.com; EMS lives on nocoly.com, so it cannot reach this app'],
+ ['hap-app-builder skill','Builds a new app through the MingDao MCP; not for fixing an existing one'],
+ ['hap-compute-app skill','For HAP Compute sites and databases, not HAP apps'],
+ ['hap-cli-data-query skill','Read-only queries: useful to read a value while fixing, never to edit'],
+ ['hap-cli-environments skill','Not an edit tool: run before every CLI fix to pin the nocoly profile'],
+ ['Build scripts in nocoly/build','They refuse EMS by name (APP_NAMES), and their assumptions date from Sep 2026'],
+ ['Browser MCP (chrome-devtools)','Kept out of testing; the browser is driven by Playwright instead']
+];
+const DECS=[
+ ['MyInvois','Confirming a customer invoice or customer credit note starts “Send To MyInvois on Confirm”, which submits it as an e-invoice. MyInvois Documents has Submit, Cancel and Update buttons too.','Default: never confirm a customer document or press a MyInvois button. Customer invoices stop at a draft; posting is tested with vendor bills.'],
+ ['Company-wide accounting','The Hard Lock Date, the opening entry and the stock closing entry belong to the real company, not to TEST data.','Default: skip these three steps of F09 and hand them to Casimir. A closing entry made would stay a draft.'],
+ ['Teammates','Casimir and Teh Li Wei build and test in the same app at the same time.','Default: tell them before the run; the run never touches their TEST HR, TEST PA or KUA records.'],
+ ['Deletes','F09 deletes one TEST QA bank transaction, because the workflow under test runs on delete. Everything else is kept.','Default: allow that one delete. All TEST QA records stay and are listed in F12 for you to decide.'],
+ ['Email and notifications','Send, Send Quotation, Share for Signature, Generate a Payment Link and Lead Rotting Alert reach people outside the app. Some workflows notify the assigned user.','Default: never press those buttons; assign every TEST QA record to you, so only you are notified.'],
+ ['Fixes','A failure may sit in a module that Casimir or Teh Li Wei owns and is changing.','Your decision (19 Dec): fix an error directly when it is found, with no approval step. The tool is picked by the Fix rules; each fix is read back and re-tested in the browser, and logged here.']
+];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PLAN=null,LOG={status:{},entries:[],state:'',updated:''},tags=new Set(),covN=100;
+const stOf=id=>{const s=LOG.status[id];return s?`<span class="st ${esc(s)}">${esc(s[0].toUpperCase()+s.slice(1))}</span>`:'<span class="st">Planned</span>'};
+const li=a=>a.map(s=>`<li>${esc(s)}</li>`).join('');
+function table(id,rows,fmt){$(id).tBodies[0].innerHTML=rows.map(r=>'<tr>'+fmt(r).map(c=>`<td${c[1]?` class="${c[1]}"`:''}>${esc(c[0])}</td>`).join('')+'</tr>').join('')}
+
+function drawFlows(){
+  const q=$('qf').value.trim().toLowerCase();
+  const rows=F.filter(f=>!q||JSON.stringify(f).toLowerCase().includes(q));
+  $('flows').innerHTML=rows.map(f=>`<details class="t" id="${f[0]}"><summary><span class="tid">${f[0]}</span><span>${esc(f[1])}<br><span class="mods">${esc(f[2].join(' · '))}</span></span><span class="tags">${f[3].map(w=>`<span class="tag ${w}">${esc(W[w])}</span>`).join('')}${stOf(f[0])}</span></summary>
+   <div class="body"><div><h4>Steps, all in the browser</h4><ol>${li(f[4])}</ol></div><div><h4>Should happen</h4><ul>${li(f[5])}</ul></div></div></details>`).join('')||'<div class="empty"><b>No flow matches</b>Clear the search.</div>';
+  $('cf').textContent=`${rows.length} of ${F.length} flows`;
+}
+function drawWs(){
+  if(!PLAN)return;
+  const q=$('qw').value.trim().toLowerCase(),m=$('mw').value;
+  const rows=PLAN.W.filter(w=>(!m||w.mod===m)&&(!tags.size||w.tags.some(t=>tags.has(t)))&&(!q||JSON.stringify(w).toLowerCase().includes(q)));
+  const by={};rows.forEach(w=>(by[w.mod]=by[w.mod]||[]).push(w));
+  $('wlist').innerHTML=Object.entries(by).map(([mod,ws])=>`<div class="grp"><header><h3>${esc(mod)}</h3><small>${ws.length} worksheets · covered with ${esc(ws[0].flow||'—')}</small></header>`+ws.map(w=>`
+   <details class="t" id="${w.id}"><summary><span class="tid">${w.id}</span><span>${esc(w.name)}${w.hidden?' <span class="mods">(hidden from the menu)</span>':''}<br><span class="mods">${w.views.length} views · ${w.buttons.length} buttons · ${w.rules.length} rules · ${w.events.length} workflows on save · ${w.fields} fields</span></span>
+   <span class="tags">${w.tags.map(t=>`<span class="tag ${t}">${esc(W[t])}</span>`).join('')}${stOf(w.id)}</span></summary>
+   <div class="body"><div><h4>Phase 1: open</h4><ol><li>${w.hidden?'Open it by its link (hidden from the menu)':'Open it from the menu'+(w.sub?' › '+esc(w.sub):'')}</li><li>Open each view: ${esc(w.views.join(', ')||'—')}</li><li>Open the new-record form; check these are required: ${esc(w.req.join(', ')||'none')}; close without saving</li></ol>
+   <h4>Phase 4: use</h4><ol><li>Records are made ${esc(w.made)}${w.flow?'; the flow '+esc(w.flow)+' makes the first ones':''}</li><li>Make a TEST QA record and edit it, if the flow did not</li>${w.rules.length?`<li>Make each business rule fire, then stop: ${esc(w.rules.join('; '))}</li>`:''}${w.buttons.length?`<li>Click each button where it shows: ${esc(w.buttons.join(', '))}</li>`:''}<li>Preview each print template under Print, if any</li></ol></div>
+   <div><h4>Should happen</h4><ul><li>Every view and the form load with no error</li><li>Each rule shows, hides, requires or blocks what its name says</li><li>Each button does what its name says; its workflow finishes in History</li>${w.events.length?`<li>These run on save and finish in History: ${esc(w.events.join('; '))}</li>`:''}</ul></div></div></details>`).join('')+'</div>').join('')||'<div class="empty"><b>No worksheet matches</b>Clear the search or a filter.</div>';
+  $('cw').textContent=`${rows.length} of ${PLAN.W.length} worksheets`;
+}
+function drawOther(){
+  if(!PLAN)return;
+  table('t-p',PLAN.P,p=>[[p.id,'hot'],[p.name]]);
+  table('t-r',PLAN.R,r=>[[r.id,'hot'],[r.name+(r.sys?' (system role)':'')],[r.members,'n']]);
+  table('t-s',PLAN.S,s=>[[s.id,'hot'],[s.name],[s.mod],[s.kind],[s.last]]);
+  $('xs').innerHTML=PLAN.X.map(x=>`<div class="dec"><h3><b class="k">${esc(x.id)}</b> ${esc(x.name)} <span class="mods">· ${esc(x.mod)} · ${esc(x.kind)}</span></h3><p>${esc(x.note)}</p></div>`).join('');
+}
+function drawCov(){
+  if(!PLAN)return;
+  const q=$('qc').value.trim().toLowerCase(),m=$('mc').value,f=$('fc').value;
+  const rows=PLAN.COV.filter(c=>(!m||c[2]===m)&&(!f||c[8]===f)&&(!q||c.join(' ').toLowerCase().includes(q)));
+  table('t-c',rows.slice(0,covN),c=>[[c[0]],[c[1]],[c[3]],[c[4]>=500?'500+':c[4],'n'],[c[5],c[8]==='never'?'hot':''],[c[6]],[c[7],'hot']]);
+  $('cc').textContent=`${rows.length} of ${PLAN.COV.length} workflows`;
+  $('moreC').classList.toggle('hide',rows.length<=covN);
+}
+function drawStatic(){
+  $('tabs').innerHTML=TABS.map(t=>`<button role="tab" data-v="${t[0]}" aria-selected="false">${esc(t[1])}</button>`).join('');
+  $('phases').innerHTML=PH.map(p=>`<div><b>${esc(p[0])}</b><strong>${esc(p[1])}</strong><span>${esc(p[2])}</span></div>`).join('');
+  $('fixsteps').innerHTML=FIX.map(p=>`<div><b>Step ${esc(p[0])}</b><strong>${esc(p[1])}</strong><span>${esc(p[2])}</span></div>`).join('');
+  table('t-link',LINKS,r=>[[r[0],'hot'],[r[1]],[r[2]],[r[3]],[r[4]]]);
+  table('t-mod',MODS,r=>[[r[0]],[r[1]],[r[2],r[2]==='30 Sep'?'hot':''],[r[3],'n'+(r[3]?' hot':'')],[r[4],'n'+(r[4]?' hot':'')],[r[5]]]);
+  table('t-tool',TOOL,r=>[[r[0]],[r[1],r[1].startsWith('✗')?'no':''],[r[2]],[r[3]],[r[4],'hot']]);
+  table('t-notool',NOTOOL,r=>[[r[0]],[r[1]]]);
+  $('decs').innerHTML=DECS.map((d,i)=>`<div class="dec"><h3><b class="k">${i+1}.</b> ${esc(d[0])}</h3><p>${esc(d[1])}</p><p><b>${esc(d[2])}</b></p></div>`).join('');
+  $('chips').innerHTML=['never','edited','empty'].map(k=>`<button class="chip" data-w="${k}" aria-pressed="false">${esc(W[k])}</button>`).join('');
+}
+function drawMap(){
+  const N={Products:[500,55],Contacts:[860,55],CRM:[140,55],Activities:[140,150],Sales:[260,195],Purchase:[740,195],Inventory:[500,290],HR:[880,300],POS:[180,385],Manufacturing:[790,400],Repair:[790,490],Invoicing:[500,490],Expenses:[200,490]};
+  const own={Products:'Casimir',Contacts:'Casimir',CRM:'Teh Li Wei, you',Activities:'Teh Li Wei',Sales:'Casimir',Purchase:'you',Inventory:'Teh Li Wei',HR:'you',POS:'Casimir, you',Manufacturing:'you',Repair:'you',Invoicing:'Casimir',Expenses:'you'};
+  const lab={HR:'HR, Fleet, Project'};
+  const E=[['POS','Inventory',1],['POS','Products',1],['Sales','Inventory',1],['Invoicing','Inventory',1],['Purchase','Inventory',1],['Purchase','Invoicing',1],['Expenses','Invoicing',1],['Manufacturing','Inventory',1],['Repair','Inventory',1],['POS','Invoicing',1],['CRM','Sales',1],['HR','Contacts',1],['Products','Inventory',1],['Manufacturing','Products',1],['Sales','Invoicing',0],['Sales','Products',0],['Sales','Contacts',0],['Contacts','Invoicing',0],['Purchase','Products',0],['Activities','CRM',0],['Expenses','HR',0],['Sales','Purchase',0]];
+  const line=e=>{const a=N[e[0]],b=N[e[1]];return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${e[2]?'var(--acc)':'var(--rule)'}" stroke-width="${e[2]?4:2}"/>`};
+  const box=k=>{const [x,y]=N[k],w=k==='HR'||k==='Manufacturing'?170:140;return `<g><rect x="${x-w/2}" y="${y-28}" width="${w}" height="56" rx="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/><text x="${x}" y="${y-3}" text-anchor="middle" font-size="18" font-weight="700" fill="var(--ink)">${esc(lab[k]||k)}</text><text x="${x}" y="${y+18}" text-anchor="middle" font-size="14" fill="var(--soft)">${esc(own[k])}</text></g>`};
+  $('map').innerHTML=E.filter(e=>!e[2]).map(line).join('')+E.filter(e=>e[2]).map(line).join('')+Object.keys(N).map(box).join('');
+}
+let logN=50,SHOTIDX=null;const PACKS={};
+function packFor(path){const n=SHOTIDX&&SHOTIDX[path];if(!n)return Promise.resolve(null);if(!PACKS[n])PACKS[n]=fetch('packs/'+n).then(r=>r.ok?r.json():{}).catch(()=>({}));return PACKS[n]}
+function loadShots(){document.querySelectorAll('#entries img[data-shot]:not([src])').forEach(img=>{packFor(img.dataset.shot).then(p=>{if(p&&p[img.dataset.shot])img.src='data:image/jpeg;base64,'+p[img.dataset.shot]})})}
+function drawLog(){
+  const n=Object.values(LOG.status),c=k=>n.filter(v=>v===k).length,total=F.length+(PLAN?PLAN.W.length+PLAN.P.length+PLAN.R.length+PLAN.S.length+PLAN.X.length:0);
+  $('logstate').textContent=LOG.entries.length?`${LOG.state}. Last update ${LOG.updated}.`:'';
+  $('logfigs').innerHTML=[['Passed',c('pass')],['Failed',c('fail')],['Blocked',c('blocked')],['Not run yet',total-n.length],['Actions logged',LOG.entries.length],['Screenshots',LOG.entries.filter(e=>e.shot).length]].map(f=>`<div${f[0]==='Failed'&&f[1]?' class="hot"':''}><b>${f[1]}</b><span>${f[0]}</span></div>`).join('');
+  const q=$('ql').value.trim().toLowerCase(),r=$('rl').value;
+  const rows=LOG.entries.filter(e=>(!r||e.result===r)&&(!q||[e.test,e.action,e.seen,e.expected].join(' ').toLowerCase().includes(q)));
+  $('cl').textContent=LOG.entries.length?`${rows.length} of ${LOG.entries.length} actions`:'';
+  $('entries').innerHTML=rows.length?rows.slice(0,logN).map(e=>`<div class="entry"><div><div class="meta">${esc(e.time)} · <a href="#${esc(e.test)}">${esc(e.test)}</a> · <span class="st ${esc(e.result)}">${esc(e.result)}</span></div>
+    <h3>${esc(e.action)}</h3><p><b>Expected:</b> ${esc(e.expected)}</p><p><b>Seen:</b> ${esc(e.seen)}</p></div>
+    <div>${e.shot?`<img data-shot="${esc(e.shot)}" alt="Screenshot: ${esc(e.action)}" loading="lazy" width="1440" height="900">`:''}</div></div>`).join('')
+    :(LOG.entries.length?'<div class="empty"><b>No action matches</b>Clear the search or the filter.</div>':'<div class="empty"><b>No test has run yet</b>Each action appears here with its screenshot.</div>');
+  $('moreL').classList.toggle('hide',rows.length<=logN);
+  $('runN').textContent=n.length+' / '+total;
+  if(SHOTIDX)loadShots();
+}
+function show(v){
+  if(!TABS.some(t=>t[0]===v))v='plan';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hide',s.id!=='v-'+v));
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));
+}
+function route(){
+  const h=location.hash.slice(1);
+  if(/^F\d\d$/.test(h)){show('plan')}else if(/^W\d{3}$/.test(h)){show('ws')}else if(/^[PRSX]\d\d$/.test(h)){show('other')}else{show(h);return}
+  const d=$(h);if(d){if(d.tagName==='DETAILS')d.open=true;d.scrollIntoView()}
+}
+drawStatic();drawMap();drawFlows();drawLog();route();
+$('qf').addEventListener('input',drawFlows);
+$('qw').addEventListener('input',drawWs);$('mw').addEventListener('change',drawWs);
+$('qc').addEventListener('input',()=>{covN=100;drawCov()});$('mc').addEventListener('change',()=>{covN=100;drawCov()});$('fc').addEventListener('change',()=>{covN=100;drawCov()});
+$('moreC').addEventListener('click',()=>{covN+=100;drawCov()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.w;tags.has(k)?tags.delete(k):tags.add(k);b.setAttribute('aria-pressed',tags.has(k));drawWs()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.v});
+addEventListener('hashchange',route);
+$('entries').addEventListener('click',e=>{const i=e.target.closest('img[data-shot]');if(i&&i.src){$('dlgimg').src=i.src;$('dlgimg').alt=i.alt;$('dlg').showModal()}});
+$('ql').addEventListener('input',()=>{logN=50;drawLog()});$('rl').addEventListener('change',()=>{logN=50;drawLog()});$('moreL').addEventListener('click',()=>{logN+=50;drawLog()});
+fetch('packs/index.json').then(r=>r.ok?r.json():{}).then(j=>{SHOTIDX=j;loadShots()}).catch(()=>{});
+$('dlgx').addEventListener('click',()=>$('dlg').close());
+addEventListener('claude:export',e=>{const rows=F.map(f=>({Test:f[0],Title:f[1],Modules:f[2].join(', '),Steps:f[4].join(' / '),Expected:f[5].join(' / '),Status:LOG.status[f[0]]||'Planned'}));if(PLAN)PLAN.W.forEach(w=>rows.push({Test:w.id,Title:w.name,Modules:w.mod,Steps:`Views: ${w.views.join(', ')} / Rules: ${w.rules.join('; ')} / Buttons: ${w.buttons.join(', ')}`,Expected:w.events.join('; '),Status:LOG.status[w.id]||'Planned'}));e.detail.setRows('#flows',rows)});
+fetch('plan.json').then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{PLAN=j;
+  const mods=[...new Set(j.W.map(w=>w.mod))];$('mw').innerHTML+=mods.map(m=>`<option>${esc(m)}</option>`).join('');$('mc').innerHTML+=mods.map(m=>`<option>${esc(m)}</option>`).join('');
+  drawWs();drawOther();drawCov();drawLog();route()}).catch(()=>{$('wlist').innerHTML='<div class="empty"><b>The plan data could not be loaded</b>Reload the page.</div>'});
+fetch('log.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(j=>{LOG=Object.assign(LOG,j);drawLog();drawFlows();drawWs()}).catch(()=>{$('logstate').textContent='The log file could not be loaded.'});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
