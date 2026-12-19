@@ -1312,3 +1312,19 @@ edit of an existing row. Cosmetic; noted for the walkthrough.
 
 **The Apply Discount button is the owner's fill-in form** (clickType 3, asking Discount Type and Discount Value);
 `check` accepts it as long as it asks for both.
+
+## 17 · Fixes from the whole-app browser test (19 Dec 2026)
+
+Found by the EMS browser test run (test plan artifact, flow F02) and fixed directly on the user's word ("when got
+error direct fix it, no need get approval"). Both saves were version-pinned and signature-diffed: only the named
+controls moved. Backups are in `nocoly/build/backups/` (not committed).
+
+| Fix | What was wrong | What it is now | Proved in the browser |
+|---|---|---|---|
+| **F02-2** · Order Lines › Goods line `6ab39f6d7d58b0f4498fe6ee` (Order Lines version 177 → 178) | Someone had widened §15.1's formula to `Product Type == "Goods" \|\| "Service"`, so a service line and a delivery-charge line counted as goods to deliver and held an order at *Partially Delivered* after its delivery was done (S00275) | `IF(Display Type == "Product" && Product Type == "Goods" && Is a Delivery != 1, 1, 0)` — §15.1's rule, plus Odoo's rule that a delivery-charge line is never delivered | S00276 (Widget + Service): delivery validated → *Fully Delivered* |
+| **F02-3** · Orders › Invoice Address `6ab0a141805aef703286cf83` and Delivery Address `6ab0a141805aef703286cf85` (Orders version 188 → 190) | The picker showed Street, Street 2, City, State, ZIP and Country only — no name — so contacts without a street were blank rows and none could be told apart | `advancedSetting.chooseshow` `"1"` and `chooseshowids` = Name, Company, Street, City, State (Contacts). The picker reads `chooseshowids` **only when `chooseshow` is `"1"`**; otherwise it shows the card's `showControls` (front-end `cardControls`, read 19 Dec). The first save set the list without the switch and changed nothing | S00277: TEST QA Delivery Address picked by name, saved, and carried to delivery WH/OUT/00627 |
+
+Left for the owner (Casimir), not changed: **an order line made in the form gets its Description only from the
+product's Sales Description** (the default chain Product → Product Template → Sales Description), so a line for a
+product with none is blank and titled "Unnamed" (S00275–S00279). Odoo starts the line with the product's name and adds
+the Sales Description below it. Changing the default would drop the Sales Description the owner chose to copy.
