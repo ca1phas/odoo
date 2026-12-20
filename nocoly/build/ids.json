@@ -325,7 +325,22 @@
   "Bank Reconciliation Lines Sub - Undo one line": "6b20d8dea418ccd6c09e18e7",
   "Employees: a new employee gets its work contact": "6b270906fde3866cd898eaca",
   "ZZ obsolete – Employees: unused shell (work contact workflow made again with a trigger condition)": "6b2708c5becccd95cfc6a881",
-  "Taxes: Replaces keys follow Replaces": "6b27353ebecccd95cfc7f031"
+  "Taxes: Replaces keys follow Replaces": "6b27353ebecccd95cfc7f031",
+  "Orders: fiscal position from the customer — new order with no position picked": "6b280f38fde3866cd8a26f23",
+  "POS Payment Methods: a cash method is counted as cash": "6b28118dffa867db91cea5b1",
+  "POS Payment Methods: a bank or account method is not cash": "6b281192becccd95cfd0b4d6",
+  "Invoices: a document made without the form gets the form's defaults": "6b281decffa867db91cf4a66",
+  "Invoices: the amounts follow when lines are removed in the form": "6b281f7bfde3866cd8a39fc9",
+  "Purchase Orders: a cancelled bill gives its quantities back": "6b28233ce4b29d3f7dc13327",
+  "Purchase Orders Sub - a bill line moves the order line's Billed Qty": "6b282352e4b29d3f7dc133ff",
+  "Invoices: a journal entry has nothing due": "6b2825a1becccd95cfd20b6b",
+  "Stock Moves: a move joins its document's stock reference": "6b28287ebecccd95cfd23454",
+  "Sessions: the terminal follows its session": "6b282ac3fde3866cd8a4f5cf",
+  "Stock: a line added for a product and place that already has one joins it": "6b2834a3e4b29d3f7dc224b8",
+  "Reordering Rules: a rule with no route takes its product's route": "6b28367dbecccd95cfd28b33",
+  "Reordering Rules: Inventory Sub - a reordering rule with no route takes its product's route": "6b283752becccd95cfd2b1ac",
+  "Reordering Rules: Inventory Sub - is this stock rule's route the product's?": "6b283752becccd95cfd2b569",
+  "Reordering Rules: a rule with no vendor takes its product's first vendor": "6b284778fde3866cd8a61788"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -1512,7 +1527,11 @@
   "Bank Reconciliation Lines: Matching Number": "6b20d6cbe65be97d2483b27e",
   "Bank Reconciliation Lines: ZZ obsolete – Account key": "6b20dc94a62994a5e39a7d1d",
   "Bank Transactions: Bank Reconciliation Lines": "6b20d3f27b41a95eb722e848",
-  "Bank Transactions: Has Matches": "6b20d416050e3b2a11d0ff1d"
+  "Bank Transactions: Has Matches": "6b20d416050e3b2a11d0ff1d",
+  "Manufacturing Orders: Product Template": "6b281bf0ee32e0febcef3851",
+  "Scrap: Product Template": "6b281bf5bb0a1fd6d9c0ecfb",
+  "Invoices: Billed quantities given back": "6b28231eee32e0febcef3859",
+  "Invoices: Is a journal entry": "6b2824a760452c88e5547f51"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",

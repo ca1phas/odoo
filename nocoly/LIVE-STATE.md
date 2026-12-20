@@ -119,7 +119,7 @@ nothing points at real business use.
   KUA/OUT/00623 — with Mark as To Do, Allocation, Assign All and Validate, and cancelled KUA/OUT/00619 and 00621. The
   five transfers and their five stock moves stay; they are not named TEST.
 
-## Changes made by the whole-app browser test, 19–20 Dec 2026
+## Changes made by the whole-app browser test, 19–21 Dec 2026
 
 The run of the *EMS test plan* artifact tested every flow in the browser and, on the user's word, fixed what it found.
 Every change is in `TEST-RUN-2026-12.md` (what was wrong, what it is now, the retest); this is the list of what now
@@ -139,6 +139,26 @@ exists because of it. Test data is named *TEST QA …*.
 | F11-1 | Fleet's two contract workflows take today's day number from a code step |
 | P4-1 | Activity Plans › *Activities To Create* is editable (add, edit, delete), so a plan can get its steps |
 | P4-4 | *Inventory - Automatic Package Putaway*: a new step *fast: category rule product* `6b27a226becccd95cfcd15fa` hands the no-rule check the category rule's product as a row id, so a receipt of a product with no category validates when a product putaway rule exists |
+| F02-4 | Order Lines › Description defaults to the product's display name, then its Sales Description |
+| F03-2 | Workflow *Purchase Orders: a cancelled bill gives its quantities back* `6b28233ce4b29d3f7dc13327` + sub-process `6b282352e4b29d3f7dc133ff`; hidden Invoices flag *Billed quantities given back* `6b28231eee32e0febcef3859` |
+| F04-1 / F06-1 | Scrap and Manufacturing Orders: hidden relation *Product Template* (`6b281bf5bb0a1fd6d9c0ecfb`, `6b281bf0ee32e0febcef3851`), Unit defaults from it; MO Operation Type defaults to *Shah Alam: Manufacturing*; Scrap Source Location to WH/Stock |
+| F05-1 | POS Configs › Open Session; Sessions › Confirm Opening and Close & Reconcile show in every view |
+| F05-2 | Workflow *Sessions: the terminal follows its session* `6b282ac3fde3866cd8a4f5cf` (the till card's Station Status and Active Session) |
+| F05-3 | Workflows *POS Payment Methods: a cash method is counted as cash* `6b28118dffa867db91cea5b1` and *… a bank or account method is not cash* `6b281192becccd95cfd0b4d6` |
+| F08-4 | Invoices › Amount Due = (Total − Amount Paid) × (1 − hidden *Is a journal entry* `6b2824a760452c88e5547f51`); workflow *Invoices: a journal entry has nothing due* `6b2825a1becccd95cfd20b6b`; 62 entries flagged |
+| F09-1 | Invoices › Bills view: left list on Type; a picked type is a new record's Type |
+| F09-3 | *Orders: fiscal position from the customer* is update-only; copy `6b280f38fde3866cd8a26f23` for a new order with no position |
+| F09-4 | Taxes › main view lists active taxes only |
+| F09-5 | Workflow *Invoices: a document made without the form gets the form's defaults* `6b281decffa867db91cf4a66`; the accounting-date workflow also dates a document with no Status |
+| P4-5 | Stock Moves › Assign and Detailed Operations not offered on a cancelled move |
+| P4-6 | Workflow *Stock Moves: a move joins its document's stock reference* `6b28287ebecccd95cfd23454`; 88 Stock References back-filled |
+| F14 | Invoices › Lines window shows *Malaysian classification code*; workflow *Invoices: the amounts follow when lines are removed in the form* `6b281f7bfde3866cd8a39fc9` |
+| F02-1 | Workflow *Stock: a line added for a product and place that already has one joins it* `6b2834a3e4b29d3f7dc224b8`: a Stock line typed by hand (no key) for a product/location/lot/package/owner that already has a line is removed and its maker told; otherwise it gets its key |
+| F03-3 | *Refresh Replenishment*, *Order* and *Inventory Sub - replenish one rule* count a location with everything under it (path starts with its path; moves inside it are neither incoming nor outgoing); a location with children is no longer refused |
+| F03-5 | Workflow *Reordering Rules: a rule with no route takes its product's route* `6b28367dbecccd95cfd28b33` (on a save of Product, Location, Route, Min, Max or Trigger) and sub-process `6b283752becccd95cfd2b1ac` (inner `6b283752becccd95cfd2b569`); with no route that fits, Replenishment Result says Odoo's "No rule has been found to replenish …". Order and the scheduler's flow are unchanged |
+| F20-1 | Workflow *Reordering Rules: a rule with no vendor takes its product's first vendor* `6b284778fde3866cd8a61788` (same saves; the product's vendor list, by Sequence then Unit Price) |
+| F14 (POS) | POS Orders rule *A posted or cancelled order is fixed* no longer locks Customer; *An invoiced order keeps its customer, cashier and payments* still does (Odoo: the customer is editable until the order has an invoice) |
+| Company | NOCOLY SDN. BHD.: Hard Lock Date 2025-06-30 (F17; it cannot be moved back or cleared) |
 
 Configuration the run added to test the business way: Operation Types *Shah Alam: Repairs* and *Shah Alam:
 Manufacturing* (real, not TEST), account 510900 *TEST QA Export Sales*, fiscal position *TEST QA Overseas* and tax

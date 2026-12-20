@@ -1,7 +1,11 @@
 # CONTEXT — Phase 8 (Finance) run, 15 Dec 2026 — **read this first to resume**
 
-**Latest work (19–20 Dec 2026): the whole-app browser test run is finished** — fixes, findings for the owners, the TEST QA
-records and the run's mistakes are in `TEST-RUN-2026-12.md`; the step-by-step log is the *EMS test plan* artifact.
+**Latest work (19–21 Dec 2026): the whole-app browser test run is finished, Phase 8 of it included** — on the user's word
+of 20 Dec (approve all, fix the findings once left for the owners, finish what was not done). Fixes, tests, what is still
+open (F03-3's rule on a parent location, P4-3, F07-1 kept; Lead Rotting Alert and the Activities rules not run), the TEST QA
+records and the run's mistakes are in `TEST-RUN-2026-12.md`; the step-by-step log is the *EMS test plan* artifact (log
+p01–p71). Last change 21 Dec 05:3x: the route and vendor workflows on Reordering Rules; Order and the scheduler's per-rule
+flow are back to their own chains after a route step inserted into them stopped Order (04:3x–05:17).
 
 **Phase 8 is finished** (15:15 app time, 15 Dec 2026). What waits for the owner is `CLOSE-OUT-PHASE-8-2026-12.md` ›
 *Decisions for me*; act on it only on the owner's word.

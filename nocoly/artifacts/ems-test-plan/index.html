@@ -100,10 +100,10 @@ dialog button{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px
   <div class="wrap top">
     <div>
       <h1>EMS test plan</h1>
-      <p class="lead">The run tests <b>the whole app</b> in the browser, including what was tested before: every worksheet, view, button, business rule, custom page, role and schedule, and the flows that join the modules. 208 tests in 7 phases; <b>every one of the 573 published workflows</b> is mapped to the test that runs it.</p>
+      <p class="lead">The run tests <b>the whole app</b> in the browser, including what was tested before: every worksheet, view, button, business rule, custom page, role and schedule, and the flows that join the modules. 214 tests in 8 phases; <b>every one of the 573 published workflows</b> is mapped to the test that runs it.</p>
       <p>Every test action and every check is done in the browser, with a screenshot. The MCP, the CLI and the skills are used only to fix what a test finds, each time picked by what it can do (<a href="#fix">Fix rules</a>). <b>The run started on 19 Dec 2026 at 13:10 app time</b> with defaults 1–5 and your rule to fix errors directly.</p>
       <div class="figs">
-        <div class="hot"><b>208</b><span>tests in 7 phases</span></div>
+        <div class="hot"><b>214</b><span>tests in 8 phases</span></div>
         <div><b>149</b><span>worksheets, 323 views</span></div>
         <div><b>179</b><span>buttons, 227 rules</span></div>
         <div class="hot"><b>573</b><span>workflows mapped to a test</span></div>
@@ -123,7 +123,7 @@ dialog button{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px
 
 <main>
 <section class="band view" id="v-plan"><div class="wrap">
-  <h2>7 phases, run in this order</h2>
+  <h2>8 phases, run in this order</h2>
   <p>Phase 1 only opens things and writes nothing. Each later phase needs the TEST QA data from phase 2.</p>
   <div class="steps" id="phases"></div>
   <h2>End-to-end flows (phases 2, 3 and 7)</h2>
@@ -199,7 +199,7 @@ dialog button{position:absolute;top:8px;right:8px;min-height:44px;min-width:44px
   <div class="scroll"><table class="stack"><thead><tr><th>Check</th><th>Answer</th></tr></thead><tbody>
     <tr><td>Target</td><td>EMS app, org Nocoly, on www.nocoly.com, signed in as Boon Hong Chai (Travis)</td></tr>
     <tr><td>Purpose</td><td>Prove that every part of the app works on today's version, and find what does not</td></tr>
-    <tr><td>Impact</td><td>Phase 1 writes nothing. Later phases create TEST QA records in most worksheets and click buttons that run their workflows. Testing changes no worksheet, field, rule, workflow, view or role. No email is sent and no customer document is posted (decisions 1 and 5)</td></tr>
+    <tr><td>Impact</td><td>Phase 1 writes nothing. Later phases create TEST QA records in most worksheets and click buttons that run their workflows. Testing changes no worksheet, field, rule, workflow, view or role. Until 20 Dec no email was sent and no customer document posted (decisions 1 and 5); Phase 8 lifts both for TEST QA records</td></tr>
     <tr><td>Reversibility</td><td>TEST QA records stay and are listed at the end; deleting them needs your word (decision 4). A fix is a separate change with its own approval (decision 6)</td></tr>
     <tr><td>Verification</td><td>All in the browser: a screenshot of each action, the record page and its Logs tab, and the workflow's History page for the run it should start</td></tr>
   </tbody></table></div>
@@ -242,7 +242,8 @@ const PH=[
  ['Phase 4','Every worksheet in use','W001–W149: records, rules, buttons and print not already done by a flow.'],
  ['Phase 5','Roles','R01–R19 through Select Role; no member changed.'],
  ['Phase 6','Schedules and outside triggers','S01–S15 history checks; X01–X02.'],
- ['Phase 7','Wrap-up','F12: every TEST QA record listed; failures and fixes summarised.']
+ ['Phase 7','Wrap-up','F12: every TEST QA record listed; failures and fixes summarised.'],
+ ['Phase 8','Fix and finish','F13–F18 (20 Dec, on your word “approve all”): fix every finding once left for the owners, run what decisions 1, 2 and 5 held back, and finish what was not reached.']
 ];
 const W={setup:'Test data',never:'Never ran',edited:'Edited after last run',link:'Link not re-run',empty:'Empty worksheet',once:'Ran only once'};
 const F=[
@@ -281,7 +282,31 @@ const F=[
   ['Each status follows its button','The new employee has its contact','An analytic line on the project\'s account','Five empty worksheets hold their first records']],
  ['F12','Wrap-up',['All'],[],
   ['Search "TEST QA" in every worksheet and list what the run made','Sum up passes, failures and fixes'],
-  ['A full list of TEST QA records for your decision; nothing deleted']]
+  ['A full list of TEST QA records for your decision; nothing deleted']],
+ ['F13','Fix the findings once left for the owners',['Sales','Inventory','Invoicing','Point of Sale (POS)','Manufacturing','Products'],['edited'],
+  ['F02-1 a second stock line for the same product and place','F02-4 an order line starts with the product name','F03-2 a cancelled bill lowers the billed quantity','F03-3 replenishment of a location with children','F03-5 Order on a rule with no route','F04-1 Scrap takes its unit from the product','F05-1 POS session buttons on the worksheets','F05-2 the till follows the sessions','F05-3 a cash payment method is known as cash','F06-1 a new MO is filled from product and warehouse','F07-1 Repair and Manufacturing operation kinds','F08-4 a journal entry has nothing due','F09-1 a new bill from the Bills view','F09-3 a fiscal position picked by hand stays','F09-4 archived taxes out of the main list','F09-5 an imported bill gets its accounting date','P4-2 a ready receipt takes its demand as quantity','P4-3 AVCO / FIFO and perpetual valuation','P4-5 no Assign on a cancelled move','P4-6 stock references'],
+  ['Each finding fixed, read back and retested in the browser, or the reason it cannot be fixed recorded']],
+ ['F14','Sales to cash, posted',['Sales','Inventory','Invoicing','Point of Sale (POS)'],['never'],
+  ['TEST QA quotation → Confirm → deliver → Create Invoice → Confirm (posted; MyInvois Pre-Production)','Register Payment → Paid; the payment reconciled','Credit Note from the posted invoice → Confirm → refund','POS order → Create Invoice → posted'],
+  ['Posted customer documents with journal items; MyInvois answers in Pre-Production; payments reconcile']],
+ ['F15','MyInvois',['Invoicing','Contacts'],['never'],
+  ['MyInvois Documents: Submit, Update, Cancel on TEST QA documents','Consolidate the TEST QA POS sales','Send To MyInvois on a TEST QA vendor bill (self-billed)'],
+  ['Each answer from MyInvois Pre-Production stored on the document']],
+ ['F16','Send and remind',['Sales','Invoicing','CRM'],['never'],
+  ['Send Quotation, Share for Signature and Generate a Payment Link on a TEST QA quotation','Send on a TEST QA invoice','Lead Rotting Alert on a TEST QA stage and lead'],
+  ['Each reaches only TEST QA example.com addresses; the alert fires for the rotting TEST QA lead']],
+ ['F17','Lock dates, opening and closing',['Invoicing','Inventory'],['never'],
+  ['Lock dates: set, try to post before them, clear','Hard Lock Date before any entry of the app','Opening balance','Stock closing entry'],
+  ['Postings before a lock date are refused; the hard lock date cannot be moved back']],
+ ['F18','Finish what was not reached',['CRM','Activities','Purchase','Time Off'],['edited'],
+  ['Interaction rules on the Leads and Activities records the checker could not open','Purchase Orders: Received and Billed columns by eye','TEST QA Monthly accrual: remove the wrong Twice-a-month milestone'],
+  ['Each rule shows and hides as it says; the plan keeps one monthly milestone']],
+ ['F19','Fix what was still open',['Inventory','Purchase'],['edited'],
+  ['P4-2 a receipt typed by hand gets its quantities','F02-1 a stock line added for a product and place that already has one joins it','F03-3 replenishment counts a location with its sub-locations','F03-5 a rule with no route takes its product\'s route, or says why not'],
+  ['Each one tried the way a user meets it, in the browser, against Odoo 19.0\'s behaviour']],
+ ['F20','Plan items not reached',['Point of Sale (POS)','Invoicing','Inventory'],['never'],
+  ['POS order → invoice for a buyer who asks after the till closed','Opening balance on a new account → the company\'s opening entry','Inventory Valuation → the stock closing entry, then withdrawn','A product\'s Buy route and vendor → Order on its reordering rule'],
+  ['Odoo\'s results, or Odoo\'s own refusal when the data does not allow it']]
 ];
 const LINKS=[
  ['POS → Inventory','Casimir + Teh Li Wei','16 Dec (serials 3 Dec)','Transfer, Stock Moves: Teh, 18 Dec','F05'],
@@ -344,12 +369,12 @@ const NOTOOL=[
  ['Browser MCP (chrome-devtools)','Kept out of testing; the browser is driven by Playwright instead']
 ];
 const DECS=[
- ['MyInvois','Confirming a customer invoice or customer credit note starts “Send To MyInvois on Confirm”, which submits it as an e-invoice. MyInvois Documents has Submit, Cancel and Update buttons too.','Default: never confirm a customer document or press a MyInvois button. Customer invoices stop at a draft; posting is tested with vendor bills.'],
- ['Company-wide accounting','The Hard Lock Date, the opening entry and the stock closing entry belong to the real company, not to TEST data.','Default: skip these three steps of F09 and hand them to Casimir. A closing entry made would stay a draft.'],
+ ['MyInvois','Confirming a customer invoice or customer credit note starts “Send To MyInvois on Confirm”, which submits it as an e-invoice. MyInvois Documents has Submit, Cancel and Update buttons too.','Default: never confirm a customer document or press a MyInvois button. Customer invoices stop at a draft; posting is tested with vendor bills. 20 Dec, your word “approve all”: lifted for TEST QA documents (F14, F15; the company is in Pre-Production).'],
+ ['Company-wide accounting','The Hard Lock Date, the opening entry and the stock closing entry belong to the real company, not to TEST data.','Default: skip these three steps of F09 and hand them to Casimir. A closing entry made would stay a draft. 20 Dec: lifted (F17); the Hard Lock Date only before every entry of the app.'],
  ['Teammates','Casimir and Teh Li Wei build and test in the same app at the same time.','Default: tell them before the run; the run never touches their TEST HR, TEST PA or KUA records.'],
- ['Deletes','F09 deletes one TEST QA bank transaction, because the workflow under test runs on delete. Everything else is kept.','Default: allow that one delete. All TEST QA records stay and are listed in F12 for you to decide.'],
- ['Email and notifications','Send, Send Quotation, Share for Signature, Generate a Payment Link and Lead Rotting Alert reach people outside the app. Some workflows notify the assigned user.','Default: never press those buttons; assign every TEST QA record to you, so only you are notified.'],
- ['Fixes','A failure may sit in a module that Casimir or Teh Li Wei owns and is changing.','Your decision (19 Dec): fix an error directly when it is found, with no approval step. The tool is picked by the Fix rules; each fix is read back and re-tested in the browser, and logged here.']
+ ['Deletes','F09 deletes one TEST QA bank transaction, because the workflow under test runs on delete. Everything else is kept.','Default: allow that one delete. All TEST QA records stay and are listed in F12 for you to decide. 20 Dec: TEST QA records may be deleted where a test needs it.'],
+ ['Email and notifications','Send, Send Quotation, Share for Signature, Generate a Payment Link and Lead Rotting Alert reach people outside the app. Some workflows notify the assigned user.','Default: never press those buttons; assign every TEST QA record to you, so only you are notified. 20 Dec: lifted (F16) for TEST QA records whose addresses are example.com.'],
+ ['Fixes','A failure may sit in a module that Casimir or Teh Li Wei owns and is changing.','Your decision (19 Dec): fix an error directly when it is found, with no approval step. The tool is picked by the Fix rules; each fix is read back and re-tested in the browser, and logged here. 20 Dec: also the findings once left for the owners (F13), with no approval step.']
 ];
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
