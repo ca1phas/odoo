@@ -119,6 +119,31 @@ nothing points at real business use.
   KUA/OUT/00623 — with Mark as To Do, Allocation, Assign All and Validate, and cancelled KUA/OUT/00619 and 00621. The
   five transfers and their five stock moves stay; they are not named TEST.
 
+## Changes made by the whole-app browser test, 19–20 Dec 2026
+
+The run of the *EMS test plan* artifact tested every flow in the browser and, on the user's word, fixed what it found.
+Every change is in `TEST-RUN-2026-12.md` (what was wrong, what it is now, the retest); this is the list of what now
+exists because of it. Test data is named *TEST QA …*.
+
+| Id | Live change |
+|---|---|
+| F02-2 | Order Lines › *Goods line* counts goods only (not services or delivery charges) |
+| F02-3 | Orders › Invoice Address and Delivery Address pickers show Name, Company, Street, City, State |
+| F03-1 | Stock counts' code steps (Record Count, Apply, count selected balances) stamp Malaysian time, not UTC |
+| F03-4 | *Inventory - a reordering rule's Warehouse sets its Location*: two steps hand its check the location paths |
+| F08-1 | New workflow *Employees: a new employee gets its work contact* `6b270906fde3866cd898eaca`; a switched-off shell `6b2708c5becccd95cfc6a881` named *ZZ obsolete – …* |
+| F08-2 | The expense journal-entry workflow and its sub-process empty Message when an expense goes back to Approved |
+| F08-3 | Expenses rule *Amount Due is not shown on an expense the company paid* `6b27281dbb0a1fd6d9c09bbd` |
+| F09-2 | New workflow *Taxes: Replaces keys follow Replaces* `6b27353ebecccd95cfc7f031` |
+| F10-1 | Leads rule *Lost Reason shows on an open or lost opportunity* `6b1fffa66833155b66a6378e` (was: lost only) |
+| F11-1 | Fleet's two contract workflows take today's day number from a code step |
+
+Configuration the run added to test the business way: Operation Types *Shah Alam: Repairs* and *Shah Alam:
+Manufacturing* (real, not TEST), account 510900 *TEST QA Export Sales*, fiscal position *TEST QA Overseas* and tax
+*TEST QA 0% EXP S* (all three left archived), a maintenance team and category, and settings on the TEST time off type and TEST QA
+Employee — `TEST-RUN-2026-12.md` › *Set up so the tests follow the business model*. Findings left for the module
+owners are in its *Left for the owners*.
+
 ## What is built, by menu section
 
 Records = `get_record_list` total. Fields = business controls, without sections, dividers and system fields; counted
@@ -481,7 +506,7 @@ Schedule Activity · Apply Activity Plan · **New Quotation** (added 14 Dec: a q
 lead; off without a Contact or on a lost lead) — in every view; **Restore** from *Lost* and *All Opportunities*; **New ·
 Qualified · Proposition · Won** (stage buttons, Probability 10 / 40 / 70 / 100) from *My Pipeline*, *Pipeline* and *All
 Opportunities*; the old **Quotation** (an order through the Contact, not linked) in no view since 14 Dec.
-**Rules — 2.** *show child table* (Similar Leads when it has records) · *Lost Reason shows on a lost opportunity* (14 Dec).
+**Rules — 2.** *show child table* (Similar Leads when it has records) · *Lost Reason shows on an open or lost opportunity* (14 Dec; widened from "lost" on 20 Dec so the Lost dialog can ask for the reason — `TEST-RUN-2026-12.md` F10-1).
 
 **Workflows — 11, all published.** The seven button workflows of Won, Lost, Restore and the four stages (each writes
 Stage or Status, Active, Closed On, Probability, Lost Reason) · *New Quotation* (14 Dec) · *A won stage wins the
@@ -663,6 +688,9 @@ odometer value adds a reading), Service Types, Driver History. 9 workflows + 2 s
 worksheet changed. **Close-out:** Contracts buttons **Cancel** and **Renew**; the vehicle's two renewal flags follow its
 latest-expiring contract not cancelled (`6b207acda7d279fdd1c23dda`); vehicle states and service types seeded; role Fleet
 Manager — 35 §6.
+**20 Dec 2026, the whole-app browser test** (`TEST-RUN-2026-12.md` F11-1): both contract workflows take today's day number
+from a new code step (the Malaysian date, counted like a date's); before, a contract starting today was set New and the
+nightly job ran a day late — 35 § *Whole-app browser test*.
 
 ## HR bridges in detail
 

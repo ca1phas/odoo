@@ -47,8 +47,8 @@ No existing worksheet changed (Contacts and Companies are reached one-way).
 | **Vehicles: a new driver writes Driver History** | `6b2039c8a7d279fdd1c029de` | made with a driver or given another: a Driver History row from today |
 | **Odometer Readings: name, date and driver** | `6b2039caa7d279fdd1c029f3` | the vehicle's name; today and the vehicle's driver where empty |
 | **Services: a service's odometer value adds a reading** | `6b2039cca7d279fdd1c02a18` | Stage New and the vehicle's driver where empty; an Odometer Value above 0 adds a reading on the service date and links it |
-| **Contracts: name, expiry and status from the dates** | `6b2039cea7d279fdd1c02a35` | name *Type Vehicle* (or the vehicle) where empty; expiry = start + 12 months where empty; day numbers; Status New / Running / Expired from today (Cancelled kept) |
-| **Contracts: expiring and expired each night** | `6b203a51a7d279fdd1c03310` + sub-processes `6b203a68a7d279fdd1c033e6`, `6b203a68a7d279fdd1c033ea` | 00:50: running contracts ending within 30 days → Expiring Soon and the vehicle's *Has Contracts to renew*; past expiry → Expired (Expiring Soon off) and the vehicle's *Has Contracts Overdue*; New whose start came → Running |
+| **Contracts: name, expiry and status from the dates** | `6b2039cea7d279fdd1c02a35` | name *Type Vehicle* (or the vehicle) where empty; expiry = start + 12 months where empty; day numbers; Status New / Running / Expired from today (Cancelled kept). Today's day number comes from the code step *Today in Malaysia as a day number* since 20 Dec 2026 (§ below) |
+| **Contracts: expiring and expired each night** | `6b203a51a7d279fdd1c03310` + sub-processes `6b203a68a7d279fdd1c033e6`, `6b203a68a7d279fdd1c033ea` | 00:50: running contracts ending within 30 days → Expiring Soon and the vehicle's *Has Contracts to renew*; past expiry → Expired (Expiring Soon off) and the vehicle's *Has Contracts Overdue*; New whose start came → Running. Today's day number from the same code step since 20 Dec 2026 |
 
 Views: Vehicles › **Vehicles** (board by State) `6b203a76050e3b2a11d0e296` · **All Vehicles** `6b203a766833155b66a64c7b`;
 Contracts › **Contracts** `6b203a797b41a95eb722cc3a` · **Expiring Soon** `6b203a796833155b66a64c7d`.
@@ -110,3 +110,22 @@ Odoo's vehicle contract count leaves cancelled contracts out; Contract Count her
 
 **Role Fleet Manager** `89c639f6-cc9a-4c77-afe4-817b81e2587c` (no members): all eleven Fleet worksheets (edit, add);
 Contacts and Companies (read).
+
+## Whole-app browser test, 20 Dec 2026 — today's day number (`TEST-RUN-2026-12.md` F11-1)
+
+A leasing contract made in the browser on 20 Dec, starting that day, got **Status New**; Odoo makes it Running. A date's
+day number counts both ends (20 Dec 2026 is 9851), but *Today's day number* came from a date-diff to the current
+date-time, which counted one lower, so today looked earlier than the start. The nightly job used the same step, so it
+moved starts and expiries a day late.
+
+| Workflow | Change |
+|---|---|
+| *Contracts: name, expiry and status from the dates* `6b2039cea7d279fdd1c02a35` | new code step **Today in Malaysia as a day number** after *Expiry day number*: the date in UTC+8, counted from 2000-01-01 with both ends; *Today's day number* `6b203a40a7d279fdd1c02fa7` is now a formula over its output `today` |
+| *Contracts: expiring and expired each night* `6b203a51a7d279fdd1c03310` | the same code step first; *Today's day number* `6b203a68a7d279fdd1c033da` a formula over it |
+
+Made with hap-cli, both published 13:25 app time; backups `build/backups/wf_<id>_before_today_daynum_*.json`. A code
+step's output exists only after a test run (`flow_node.test_code`): a formula that reads it before then fails to publish
+("step(s) have no valid operation"). Retested in the browser: a new Omnium contract for TEST QA 1234 starting today →
+**Running**; Renew → a renewal from 2027-12-21 to 2028-12-21, New; Cancel → Cancelled. The contract made before the
+fix stays New until the job's next run (00:50, 21 Dec).
+
