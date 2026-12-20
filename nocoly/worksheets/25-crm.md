@@ -446,3 +446,13 @@ decision 5).
   and compare every key.
 - **A rule saved with hap-cli's `eq` on a single select stores filter type 51**; the Purchase rules, proved in the
   browser, store 2. Save the stored shape with `filterType` 2.
+
+## Whole-app browser test, 20 Dec 2026 — the Lost dialog (`TEST-RUN-2026-12.md` F10-1)
+
+*Lost* asks for a Lost Reason while the lead is still Open, but the rule of decision 13 (`6b1fffa66833155b66a6378e`) showed
+Lost Reason only when Status was Lost, so the dialog opened empty and took no reason. The rule now shows it when Status is
+**Open or Lost** (won leads still hide it) and is renamed **Lost Reason shows on an open or lost opportunity** (hap-cli,
+read back). Retested in the browser: Lost asked for the reason, the lead moved to the Lost view, and Restore cleared the
+reason (*A restored opportunity drops its lost reason*). Before the fix the run's recovery step pressed the empty
+dialog's OK once, losing a TEST QA lead with no reason; it was restored.
+
