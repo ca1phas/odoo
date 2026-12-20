@@ -322,7 +322,9 @@
   "Bank Transactions: Validate": "6b20d6d9663670b2ce527c24",
   "Bank Reconciliation Lines Sub - Apply one line": "6b20d83fa418ccd6c09dde0e",
   "Bank Transactions: Unreconcile": "6b20d6d9c8c231551045992d",
-  "Bank Reconciliation Lines Sub - Undo one line": "6b20d8dea418ccd6c09e18e7"
+  "Bank Reconciliation Lines Sub - Undo one line": "6b20d8dea418ccd6c09e18e7",
+  "Employees: a new employee gets its work contact": "6b270906fde3866cd898eaca",
+  "ZZ obsolete – Employees: unused shell (work contact workflow made again with a trigger condition)": "6b2708c5becccd95cfc6a881"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -1573,7 +1575,8 @@
   "Purchase Order Lines: Product is fixed once the order goes for approval": "6b1fda36e65be97d24837984",
   "Purchase Order Lines: Unit is fixed once the order is confirmed": "6b1fda377b41a95eb722affc",
   "Leads: Lost Reason shows on a lost opportunity": "6b1fffa66833155b66a6378e",
-  "Manufacturing Orders: An order is fixed once confirmed": "6b201604a62994a5e39a4466"
+  "Manufacturing Orders: An order is fixed once confirmed": "6b201604a62994a5e39a4466",
+  "Expenses: Amount Due is not shown on an expense the company paid": "6b27281dbb0a1fd6d9c09bbd"
  },
  "records": {
   "Invoices: customer Sunway Construction Group": "a4935a3f-0262-4d68-9b3b-6049d32e390b",

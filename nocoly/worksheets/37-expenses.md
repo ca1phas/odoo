@@ -65,7 +65,7 @@ Receivable* and *Account Payable*), which embed that record as it now stands —
 | **Expenses: a new expense starts as a draft** | `6b20bbc5406cffbe8ab18452` | on creation, where empty: Status Draft, Quantity 1, Paid By Employee, Currency MYR |
 | **Expenses: the date defaults to today** | `6b20bbd3406cffbe8ab185a7` | on creation with no Expense Date: today |
 | **Expenses: the category fills the expense** | `6b20bbea7550ca82e6268832` | Category set or changed while Draft (or no Status yet): Included taxes = its purchase taxes; Account = its expense account; Unit Price = its cost when it has one; Description = its name when empty |
-| **Expenses: the expense follows its journal entry** | `6b20bc3c9f49f7a96706b53c` | an entry's Status or Payment Status changes (Purchase Receipt or Journal Entry): cancelled or reversed → link cleared, Approved; company-paid → Paid; draft → Posted; Partially Paid → In Payment; Paid → Paid; otherwise Posted. **Changed 18 Dec 2026 (§7):** an entry with no expense now ends the run quietly |
+| **Expenses: the expense follows its journal entry** | `6b20bc3c9f49f7a96706b53c` | an entry's Status or Payment Status changes (Purchase Receipt or Journal Entry): cancelled or reversed → link cleared, Approved; company-paid → Paid; draft → Posted; Partially Paid → In Payment; Paid → Paid; otherwise Posted. **Changed 18 Dec 2026 (§7):** an entry with no expense now ends the run quietly **Changed 20 Dec 2026 (§9):** cancelled or reversed also empties Message |
 | **Expenses: the expense follows its payments** | `6b20c01ca7d279fdd1c72b68` + sub-process *Expenses Sub - One expense follows its journal entry* `6b20c035a7d279fdd1c7313b` | a payment with documents is made or its Status changes: waits **1 minute** (the matching runs first), then each expense of those documents takes the rule above |
 | **Expenses: statuses follow their journal entries** | `6b20c127406cffbe8ab1e47e` | **every hour** from 13:00 15 Dec 2026: every Posted, In Payment or Paid expense with an entry takes the rule above (the same sub-process) |
 | **Buttons** | Submit `6b20b5c1a62994a5e39a6c2b` → `6b20b5c17550ca82e625b928` · Approve `6b20b5c1a62994a5e39a6c2d` → `6b20b5c1a7d279fdd1c66e7e` · Post Journal Entries `6b20b5c1050e3b2a11d0f957` (asks first) → `6b20b5c17550ca82e625b92f` · Refuse `6b20b5c17b41a95eb722e170` (asks first) → `6b20b5c1a7d279fdd1c66e85` · Reset `6b20b5c16833155b66a664ac` → `6b20b5c1a7d279fdd1c66e8c` | each shows on its statuses only and writes Odoo's message into **Message** when it cannot act. **Submit** (Draft): Manager = the Expense Approver; no approver, or one's own approver → Approved at once. **Approve** (Submitted): not one's own. **Refuse** (Submitted, Approved): needs Refuse Reason. **Reset** (not Draft): not with a posted entry. **Post** (Approved): the guards of §1, then — employee-paid: a **Purchase Receipt** in the first active Purchases journal by sequence, dated today, to the employee's Work Contact, one line (the category's variant, quantity, unit price, taxes, account), confirmed through Invoicing's own *Confirm one document* (`6aed2a4a25c83a31540eb6aa`, called, not changed); company-paid: a **Journal Entry** in the payment method's journal, dated the expense date, expense and tax lines against the method's payment account, confirmed the same way; Status Posted or Paid |
@@ -199,3 +199,18 @@ Invoices BILL/2026/00004 `ab9ef4a5-14a8-4e81-817a-14d0e72d1d3c`, BILL/2026/00005
 `4d3c3e45-fea1-4a16-9d2e-d67a42dea1bc`, PBNK1/2026/00013 `6fd99c75-3c09-4112-b8be-e86acb9aa926`, with their entries and the
 reconciliations their matching made. **These took numbers from the real sequences** (BILL 00004–00006, BNK1 00001,
 PBNK1 00012–00013): deleting them leaves gaps.
+
+## 9 · Browser test — 20 Dec 2026 (`TEST-RUN-2026-12.md`)
+
+The whole-app browser test ran four expenses of *TEST QA Employee* (Expense Approver: Travis; no Related User) through
+the real cycle, every step a click in the app: a per diem (category *TEST QA Travel*, cost RM 80, 660600) reimbursed by
+one payment; a hotel bill (*TEST QA Hotel*, 8% S) posted, undone by the accountant (receipt reset and cancelled → the
+expense Approved), corrected, re-posted and reimbursed in two payments (In Payment, then Paid); a duplicate claim refused —
+first with no reason, which the expense asks for — and reset; a hotel paid with the company card, Paid at once by a Bank
+entry, undone and re-posted. Views *To Approve*, *To Post*, *To Reimburse* and the *By Status* board followed each step.
+
+| Found | Fix |
+|---|---|
+| A new employee had no Work Contact, so Post refused ("No work contact found …") | *Employees: a new employee gets its work contact* (`32-employees.md` §3; F08-1) |
+| An expense sent back to Approved by its cancelled entry kept the old Message *You cannot reset to draft an expense linked to a posted journal entry.* | the four *Approved again* steps (cancelled, reversed; here and in *Expenses Sub - One expense follows its journal entry*) also empty Message (F08-2) |
+| A company-paid expense read Amount Due 108.00: the lookup reads its journal entry's Amount Due, which a posted entry fills with its total (Odoo: 0) | business rule *Amount Due is not shown on an expense the company paid* `6b27281dbb0a1fd6d9c09bbd` (F08-3); Invoicing's stored value left for Casimir (F08-4) |

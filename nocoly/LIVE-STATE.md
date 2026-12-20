@@ -620,6 +620,10 @@ first Archive (`6b202c24a7d279fdd1bf41f8`, button `6b202c246833155b66a645eb`) wa
 published — not deleted**. No existing worksheet changed. TEST records: 1 departure reason, 2 departments, 1 job, 5
 employees, 7 versions. **Roles** HR Officer (all), Employee (*Employees (public)*, Hourly Cost hidden, own time off) —
 32 §8.
+**20 Dec 2026, the whole-app browser test** (`TEST-RUN-2026-12.md` F08-1) added *Employees: a new employee gets its
+work contact* `6b270906fde3866cd898eaca` (published, v4): an employee made, or whose name, work email or work phone changes,
+while Work Contact is empty gets an active contact linked as Work Contact, as Odoo does — posting its expenses needs it.
+An empty CLI-made shell `6b2708c5becccd95cfc6a881` is switched off and named *ZZ obsolete – …*.
 
 ## Time Off in detail
 
@@ -695,6 +699,11 @@ Categories*. Appended controls proved by comparison: Employees +1, Products +1, 
 37 §3), 15 published; the 16th, an unused copy renamed ZZ obsolete, was deleted on 18 Dec 2026 (`WORKFLOW-CLEANUP-2026-12.md`).
 **18 Dec 2026, 19:21 app time:** *Expenses: the expense follows its journal entry* no longer stops (and sends its owner a
 *[Workflow error]*) on a receipt or journal entry that is not an expense's — a guard branch *Is there an expense?* (37 §7).
+**20 Dec 2026, the whole-app browser test** (`TEST-RUN-2026-12.md` F08): four expenses ran the real cycle in the browser.
+Two fixes: an expense whose entry is cancelled or reversed goes back to Approved **with Message emptied** (the four *Approved
+again* steps of the journal-entry workflow and its sub-process, F08-2); and a new business rule *Amount Due is not shown on
+an expense the company paid* `6b27281dbb0a1fd6d9c09bbd` (F08-3) — Amount Due looks up the entry's, and a posted journal
+entry stores its total there (F08-4, for Casimir).
 
 ## Bank Statements in detail
 
