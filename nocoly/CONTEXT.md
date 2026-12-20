@@ -1,5 +1,8 @@
 # CONTEXT — Phase 8 (Finance) run, 15 Dec 2026 — **read this first to resume**
 
+**Latest work (19–20 Dec 2026): the whole-app browser test run is finished** — fixes, findings for the owners, the TEST QA
+records and the run's mistakes are in `TEST-RUN-2026-12.md`; the step-by-step log is the *EMS test plan* artifact.
+
 **Phase 8 is finished** (15:15 app time, 15 Dec 2026). What waits for the owner is `CLOSE-OUT-PHASE-8-2026-12.md` ›
 *Decisions for me*; act on it only on the owner's word.
 
@@ -62,7 +65,7 @@ Expenses (12:40): 145 · 551 (524 published, 27 closed). Before Phase 8: 144 · 
   entry's Total* `6b18d41d37de72479d8a1a09`, *Cancel one document* `6b16c493406cffbe8aedefcd`.
 - TEST records take the real sequence numbers (BILL/2026/00004–11, RBILL/2026/00001, BNK1/2026/00001–15,
   PBNK1/2026/00012–13).
-- **A relation read as text in a code step stops the run** (*他表字段配置异常 null*); **a search cannot read a lookup**;
+- **A relation read as text in a code step stops the run** (*他表字段配置异常 null*) when its target's title is, or is built from, a lookup (Product Variants, Journal Items; P4-4); **a search cannot read a lookup**;
   **"relation is empty" in a search is conditionId 32** (not 7) — `39-bank-reconciliation.md` §7.
 - **Match a document** `6b16255b9f49f7a967bc502a` (*with*, *item*, *mode* match/follow) is called with `executeType` 2,
   copied from the owner's own call in *Unreconcile* `6b163204406cffbe8ae0a8f7`. It cannot match a payment's item.

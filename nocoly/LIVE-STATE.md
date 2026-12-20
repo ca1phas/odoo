@@ -137,6 +137,8 @@ exists because of it. Test data is named *TEST QA …*.
 | F09-2 | New workflow *Taxes: Replaces keys follow Replaces* `6b27353ebecccd95cfc7f031` |
 | F10-1 | Leads rule *Lost Reason shows on an open or lost opportunity* `6b1fffa66833155b66a6378e` (was: lost only) |
 | F11-1 | Fleet's two contract workflows take today's day number from a code step |
+| P4-1 | Activity Plans › *Activities To Create* is editable (add, edit, delete), so a plan can get its steps |
+| P4-4 | *Inventory - Automatic Package Putaway*: a new step *fast: category rule product* `6b27a226becccd95cfcd15fa` hands the no-rule check the category rule's product as a row id, so a receipt of a product with no category validates when a product putaway rule exists |
 
 Configuration the run added to test the business way: Operation Types *Shah Alam: Repairs* and *Shah Alam:
 Manufacturing* (real, not TEST), account 510900 *TEST QA Export Sales*, fiscal position *TEST QA Overseas* and tax
