@@ -182,6 +182,9 @@ with nothing left, the account check as one JSON string): **16 of 16 pass**.
 
 - **A Relation (type 29) read as text in a code step's input stops the run** with *他表字段配置异常 null* (also in
   `27-manufacturing.md`). Pass row ids, numbers or text instead; the partner check was dropped for this.
+  It stops only when the relation's target worksheet has a lookup for its title, or a title built from one (Product
+  Variants' *Display Name*, Journal Items' *Number*); relations to Locations, Storage Categories or Package Types reach
+  a code step fine. Found again on 20 Dec in Inventory's package putaway (`TEST-RUN-2026-12.md` P4-4).
 - **A search step cannot read a Lookup (type 30)**: `hap workflow node controls … -a 400` and `-a 406` list no lookup.
   The *Account key* lookup added for this is unused, renamed *ZZ obsolete – Account key* and its description cleared
   (a pinned save of this module's own worksheet, version 5; the backup diff shows only its name and description moved).

@@ -19,6 +19,8 @@ everything replaced are in `nocoly/build/backups/` (not committed). Times are ap
 | F09-2 | Taxes › new workflow *Taxes: Replaces keys follow Replaces* `6b27353ebecccd95cfc7f031` (Casimir) | A fiscal position swaps a tax through the replacing tax's hidden *Replaces keys*, which only the build's script had filled. Replaces set on the form left them empty, so a quotation given an export fiscal position lost its 8% S instead of taking the export tax (S00281: Tax 0.00, a line with no tax) | When Replaces changes, a get-records step reads the taxes it names and a code step writes their keys into Replaces keys (hap CLI; its first version wrote the count, "2", because a multi-record relation reaches a code step as its count — fixed and republished the same hour). Every other tax's keys were read and match its Replaces | S00281 set to TEST QA Overseas → line tax TEST QA 0% EXP S; Replaces 8% S + 6% S → 8% S → back, keys following; S00283 for a customer abroad → TEST QA 0% EXP S, and its draft invoice line on 510900 TEST QA Export Sales |
 | F10-1 | Leads › rule `6b1fffa66833155b66a6378e`, renamed *Lost Reason shows on an open or lost opportunity* (Travis, CRM close-out) | *Lost* asks for a Lost Reason while the lead is still Open, but the rule showed the field only when Status was Lost, so the dialog opened empty and could not take a reason. Odoo's Lost wizard asks for it | The rule shows Lost Reason when Status is Open or Lost (won leads still hide it) — hap CLI, read back | *TEST QA Opportunity - lost to a competitor*: Lost asked for the reason (TEST CRM 25 lost reason) → Lost view; Restore cleared it |
 | F11-1 | Contracts › *Contracts: name, expiry and status from the dates* `6b2039cea7d279fdd1c02a35` and *Contracts: expiring and expired each night* `6b203a51a7d279fdd1c03310` (Travis, Phase 7) | Today's day number came from the current date-time, which counts one lower than a date (HAP counts a date's days from 2000-01-01 with both ends: 20 Dec 2026 is 9851). So a contract starting today was set **New** (Odoo: Running), and the nightly job moved starts and expiries a day late | A new code step *Today in Malaysia as a day number* (Malaysian date, counted the same way) feeds the old step, now a formula, so every condition that reads it is unchanged. Hap CLI; the code step's output registers only after a test run (`flow_node.test_code`); both published 13:25 | A new Omnium contract for TEST QA 1234 starting today → **Running**; Renew → a renewal from 2027-12-21 to 2028-12-21, New; Cancel → Cancelled |
+| P4-1 | Activity Plans › *Activities To Create* `6ab0d0897d58b0f449316ca8` (Teh Li Wei, Activities) | The plan's step table was read-only, with add, edit and delete switched off — even on a new plan — so no plan could get a step and *Apply Activity Plan* had nothing to apply. Odoo edits a plan's steps on the plan form | Field permission unrestricted; add, edit, delete and single-row editing on. One version-pinned save of that control, every other control compared unchanged (hap-cli; backup `activity_plans_controls_pre_steps_editable_*`) | *Add a row* shown on a saved and on a new plan; step *TEST QA welcome call* (Call, Ask at Launch, 1 day after the plan date); *Apply Activity Plan* (under More) on *TEST QA Opportunity - lost to a competitor* → the activity, due 21 Dec, for Travis; *Reschedule* → 23 Dec 10:00 |
+| P4-4 | Transfer › *Validate* › sub-process *Inventory - Automatic Package Putaway* `6ad581d366b2b75000bc2364` (Teh Li Wei) | A receipt of a product with no category could not be validated once any putaway rule with a product existed for its shelf: every run stopped at *Package Putaway - no-rule shortcut check* with "他表字段配置异常 null" (WH/IN/00651, 8 runs from 15:10). The *fast: category rule* search ignores an empty category, so it found the TEST QA product rule, and the code step was handed that rule's Product — a relation to Product Variants, whose title is built from a lookup. A relation read as text in a code step stops the run when its target's title is a lookup (`39-bank-reconciliation.md` §7). The code only asks whether the rule has a product | A new step *Package Putaway - fast: category rule product* `6b27a226becccd95cfcd15fa` fetches the rule's product, and the code's input *cprod* is now that product's row id; the code is unchanged (hap CLI; backup `wf_package_putaway_before_p4_4b_*`; published 17:38). A first fix, on the shelf's storage category, was published at 17:22, did not cure it and was undone at 17:38; no other receipt ran in between | WH/IN/00651 › Validate → Done at 17:41; the 5 TEST QA Part went to WH/Stock/TEST QA Bin A1 in PACK/00042 (the rule's shelf, within its storage category's capacity of 100); *Assign All* ran |
 
 hap-cli 0.9.24's `flow_node.save_node` base64-encodes a code step's `code` itself: pass plain text (BUILDING.md's
 older note says to encode it). A first F03-1 save double-encoded one draft; it was re-saved before publishing.
@@ -43,6 +45,10 @@ older note says to encode it). A first F03-1 save double-encoded one draft; it w
 | F09-3 | Casimir | A fiscal position picked by hand on a new quotation is replaced on save by *Orders: fiscal position from the customer* (S00282 was saved with MY Domestic, not the TEST QA Overseas chosen). Odoo keeps a position the user picks and recomputes it only when the customer or delivery address changes. The customer's own fiscal position works (S00283) |
 | F09-4 | Casimir | The main Taxes view lists archived taxes (Exempt A–C and IM S were there already). Odoo's tax list hides them |
 | F09-5 | Casimir | A bill imported from Excel with *Trigger Workflow* keeps an empty Accounting Date, a required field: *Invoicing - The Accounting Date follows the Invoice Date* ran and changed nothing (its Due Date did follow the payment terms). Odoo dates a bill from its invoice date |
+| P4-2 | Teh Li Wei | A receipt typed by hand (*Add a Product*, *Mark as To Do*) is Ready but keeps Quantity 0, and Validate says "Nothing to validate: every operation has quantity 0". Odoo 19 fills a ready receipt's quantity with its demand. *Put In Pack* sets it |
+| P4-3 | Casimir (valuation) · Teh Li Wei | Product Categories offers one Costing Method, *Standard Price*, and one Inventory Valuation, *Periodic (at closing)*. Odoo offers Standard, Average (AVCO) and FIFO, and Periodic or Perpetual |
+| P4-5 | Teh Li Wei | A cancelled stock move still offers *Assign* and *Detailed Operations*; *Assign* ran on WH/OUT/00652's cancelled move and left it Cancelled (no stock reserved). Odoo offers neither on a cancelled move |
+| P4-6 | Teh Li Wei | *Stock References* holds no records: nothing in the app makes one, so its *Stock Moves* button has nothing to show. Odoo 19 makes a stock reference for the moves of a sales order, a manufacturing order or a POS order (`sale_order_line.py:410`, `mrp_production.py:1126`, `pos_order.py:1911`) |
 
 ## Set up so the tests follow the business model
 
@@ -109,9 +115,122 @@ read 3 / 7 on the task and 3 / 37 on the project. TEST QA tags made and used: em
 
 **Seen, not changed:** the time off's timesheet line is named "Time Off:" when the request has no description, and its
 Timesheet User reads *Workflow* (Odoo: "Time Off (1/1)", the employee's user). A maintenance request has no default
-Employee (Odoo: the requester's employee). The first leasing contract of TEST QA 1234 was made before F11-1's fix and
-stays New until the job at 00:50 on 21 Dec runs — check it then. Profit and Loss for December reads Stock Variation
+Employee (Odoo: the requester's employee). The first leasing contract of TEST QA 1234, made before F11-1's fix, moved
+to Running when Phase 6 ran the nightly job by hand (*Execute Now*, 14:57). Profit and Loss for December reads Stock Variation
 −223,745.00 against revenue 1,836.00 — stock entries made outside this run, not checked further.
+
+## Phase 4 — every worksheet in use (20 Dec)
+
+Phase 1 opened all 149 worksheets and F01–F11 used most of them in their flows. Phase 4 (logs p18–p38, p40–p43) used
+the rest directly: it made and edited the configuration records (*TEST QA records* below), broke each validation rule,
+pressed the buttons a business would press, and compared the interaction rules with the forms.
+
+**Validation rules — 25 refused a bad value with the rule's own message** (the change was then discarded): Orders
+(prepayment 150 %), Order Lines (quantity 0 on S00276's line, below the 1 delivered), Reordering Rules (Min above Max),
+Contacts (no name), Products (negative cost), Chart of Accounts (a receivable account that is not reconcilable), Fiscal
+Positions (one end of a zip range), Payment Terms (early discount of 0 % and of 0 days), Payment Term Lines (150 %),
+Payments (a negative amount), the invoice's Pay dialog (0.00), Incoterms (a four-letter code), Cash Moves (amount 0),
+Locations (a negative count frequency), storage capacity lines (negative, zero, both or neither of product and package
+type), Units & Packagings (contains 0; no reference unit; the picker does not offer a unit as its own reference) and
+Price Rules (margins, dates, rounding). Three cannot be broken from the form, by design: a customer invoice's Journal
+offers only sale journals and a bill's only purchase journals, and a product variant's cost is read-only.
+
+**Buttons and records:**
+- Companies › *Test Connection*: "Connected on 2026-12-20 15:07: LHDN confirmed your TIN" (Pre-Production).
+- Vendor bill BILL/2026/00017 (TEST QA Hotel, 150.00 + 8 % = 162.00) confirmed; *Pay* refused 0.00; *Add* matched the open
+  vendor credit RBILL/2026/00002. The bill reads 0.00 due and *Reversed* — as Odoo 19 shows a bill settled only by credit
+  notes (`account_move.py` `_compute_payment_state`) — and the credit has 38.00 left, Partially Paid.
+- Vendor payment PBNK1/2026/00018 (25.00): Confirm → Mark as Sent → Unmark as Sent → Mark as Sent → Reject → Rejected.
+- Storage category TEST QA Small parts: *Add a Capacity* (TEST QA Part, 100) and *Locations* (TEST QA Bin A1); package type
+  TEST QA Carton 40x30: *Add a Capacity* (20).
+- Receipt WH/IN/00651 typed by hand (5 TEST QA Part from TEST QA Vendor): *Add a Product*, *Mark as To Do* (Ready, quantity 0:
+  P4-2), *Moves*, *Put In Pack* (quantity 5), *Validate* — stopped until P4-4 was fixed, then Done: the parts went to WH/Stock/
+  TEST QA Bin A1 by the TEST QA Part putaway rule, in PACK/00042, with its Package History and Stock Ledger lines (the ledger
+  after the hourly sync); *Assign All*.
+- Delivery WH/OUT/00652 (TEST QA Part × 1 for TEST QA Customer) made and cancelled (*Cancel Transfer*); its move's *Detailed
+  Operations* opens (P4-5).
+- Batch BATCH/00031 › *Transfers* lists WH/IN/00636 and 00637; *Add to Wave* is not offered on a done batch. Scrap SCRAP/00029 ›
+  *Stock Operation* lists its done move.
+- Activities: after P4-1, the plan step; Leads › More › *Apply Activity Plan* made the activity; Activities › *Reschedule* moved
+  it to 23 Dec 10:00.
+- Accrual plan TEST QA Monthly accrual: a milestone added in the plan's form (at allocation creation, 1 day monthly, carried
+  over). Driver History lists TEST QA Employee for TEST QA 1234.
+- POS: the run's sessions are Closed & Posted; a POS order offers only *Invoice* / *Create Invoices* (not pressed, decision 1).
+- Read as found, nothing pressed: Valuation Adjustments (three cost revaluations of myPhone 16, 8 Dec), Barcode (one station
+  per warehouse; nothing scanned).
+
+**Interaction rules** (show, hide, require, read-only): a checker compared 176 rules on 43 worksheets with the forms — each new form and up to three saved records
+(logs p28, p30, p40). Every disagreement it reported traced to something it cannot read: a hint or placeholder read as a
+value (Invoices' Type, Purchase Orders' Status, Fiscal Positions' Foreign Tax ID), an option strip read as all its
+options (Product Type, Price Rules' Apply, Tax Computation), an empty table read as filled (Batch Transfers' Transfers), a
+label used twice (Routes' *Warehouses*, Operation Types' *Source* and *Destination Location*, Products' *Sales*), section
+headers (Locations' Cyclic Counting and Logistics; Operation Types' batch, package and lot sections) and rules on a table's
+columns (Purchase Orders' Received and Billed). Checked by eye on every tab (log p43): a delivery type and Dropship in
+Operation Types, TEST QA Bin A1 in Locations, the Dropship route and the TEST QA Widget price rule each show and hide what
+their rules say. Not checked by eye: Purchase Orders' Received and Billed columns. Not reached: some saved records of
+Activities (a grouped list the checker could open only one row of) and Leads' first row.
+
+## Phase 5 — the 19 roles (20 Dec)
+
+Each role was previewed with *Select Role* — which acts on the whole account, so nothing else ran meanwhile — its whole menu
+read, the checks below made, and the preview ended (the chip read *Select Role* again). The first pass (log p23) was too weak:
+it clicked the first menu text, which for Contacts, Employees and Time Off is the section header; it could not reach
+worksheets in closed menu groups; it read only the groups that happened to be open; and it never read field labels. All 19
+roles were done again with a stricter script (log p39), and all pass.
+
+| Role | Menu items (of 169) | Checked, as designed |
+|---|---|---|
+| R01 Administrator | 169 | Invoices: add |
+| R02 Operator | 139 | Orders: all 59, add |
+| R03 Developer | 169 | Orders: this account's 12 of 59, add |
+| R04 Member | 56 | menu only |
+| R05 Accounting Administrator | 28 | Chart of Accounts and Invoices: add; Companies: no add |
+| R06 Accountant | 26 | Invoices and Journals: add; Chart of Accounts: no add |
+| R07 Invoicing | 23 | Invoices: add; Journals: no add; a contact shows no Account Receivable or Payable |
+| R08 Accounting Read-only | 24 | Invoices: no add; Accounting Reports: add |
+| R09 Salesperson - Personal Pipeline | 26 | Leads: 6 of 17, all this account's, add; Orders: 12, add; Sales Teams: no add |
+| R10 Sales Manager | 28 | Leads: all 17, add; Sales Teams: add |
+| R11 POS Cashier | 27 | POS Orders: all 18, add |
+| R12 POS Manager | 28 | POS Configs: add |
+| R13 Inventory User | 36 | Transfer: add |
+| R14 Inventory Administrator | 37 | Transfer and Warehouses: add |
+| R15 HR Officer | 15 | Employees: add, Hourly Cost shown; Contacts: no add |
+| R16 Employee | 9 | Employees: no add, Hourly Cost hidden; Time Off: add |
+| R17 Time Off Officer | 7 | Time Off: add; Departments: no add |
+| R18 Recruiter | 11 | Applicants: add; Refuse Reasons: no add |
+| R19 Fleet Manager | 13 | Vehicles: add; Contacts: no add |
+
+Cannot be told apart with this account: R16's "own requests" from all requests — every one of the 19 time-off requests was
+made by this account.
+
+## Phase 6 — schedules, webhook, packaged process (20 Dec)
+
+S01–S15 each show Done runs at their times (S02 *Activity Due Reminder* runs on an activity's due date; its last was 21 Oct).
+*Execute Now* on S13 (*Contracts: expiring and expired each night*) at 14:57 ran Done and moved the first TEST QA 1234
+leasing contract to Running — F11-1's nightly half retested. X01 *Book a Stripe payment* has runs on 6–18 Nov; a browser cannot
+make Stripe's call. X02 *Calculated Probability* has no runs: only *Lead Rotting Alert* calls it, and no stage sets that off
+(Days to rot 0; decision 5).
+
+## TEST QA records left in the app (F12)
+
+Everything the run made is named *TEST QA …* (TEST data is not cleaned up without the owner's word). Configuration made
+for the business model is listed under *Set up so the tests follow the business model*.
+
+| Module | Records |
+|---|---|
+| Contacts | TEST QA Customer, TEST QA Vendor, TEST QA Overseas Customer; tag TEST QA Key account; country group TEST QA ASEAN export |
+| Products | TEST QA Part, TEST QA Widget, TEST QA Serial Widget, TEST QA Service, TEST QA Kit, TEST QA Dropship Item, TEST QA Travel, TEST QA Hotel; categories TEST QA Category, TEST QA Spare parts; unit TEST QA Box of 12; pricelist TEST QA Export pricelist and a price rule for TEST QA Widget; combos TEST QA Combo and TEST QA Meal choice; vendor prices for TEST QA Widget and TEST QA Dropship Item |
+| Sales, CRM | Orders S00275–S00284; opportunities *TEST QA Opportunity - 20 laptops for a branch office* (Won) and *- lost to a competitor* (restored); sales team, campaign, medium, lost reason, recurring plan (archived); CRM tag TEST QA Hot lead; stage TEST QA Negotiation; source TEST QA Trade fair Dec 2026 |
+| Activities | Type TEST QA Site visit; plan TEST QA New customer onboarding (step TEST QA welcome call); the activity *TEST QA welcome call* (due 23 Dec) |
+| Inventory | Bin WH/Stock/TEST QA Bin A1; storage category TEST QA Small parts; package type TEST QA Carton 40x30; putaway rule TEST QA Part → TEST QA Bin A1; reordering rule for TEST QA Widget (REO/00013); route TEST QA Cross-dock; scrap reason, return reason, delivery method TEST QA Courier and its price rule; receipts WH/IN/00636, 00637, 00651; delivery WH/OUT/00652 (cancelled); batch BATCH/00031; scrap SCRAP/00029; package PACK/00042 |
+| Invoicing | Bills BILL/2026/00013–00017, vendor credit notes RBILL/2026/00002–00003; payments PBNK1/2026/00015–00018; bank entries BNK1/2026/00016–00019; statement TEST QA Statement 20 Dec; journal TEST QA Journal, payment term TEST QA 45 Days, incoterm TEST QA Incoterm (archived); tax TEST QA 0% EXP S, fiscal position TEST QA Overseas, account 510900 TEST QA Export Sales |
+| Point of Sale | Terminal TEST QA Shop and its sessions (Closed & Posted); POS category TEST QA Snacks, coin TEST QA RM 1 coin (old), note TEST QA No ice, preset TEST QA Takeaway, printer TEST QA Kitchen printer |
+| Purchase | Four purchase orders for TEST QA Vendor |
+| Manufacturing, Repair, Maintenance | BoM for TEST QA Kit, work center TEST QA Assembly bench, operation TEST QA Assemble the kit; WH/MO/00009; WH/RO/00004–00006, repair tag TEST QA Customer return; equipment TEST QA Laptop, category TEST QA Computers, team TEST QA IT Support, request TEST QA Laptop screen flickers |
+| Project | TEST QA Project - laptop rollout, task stages TEST QA To Do / Done, task TEST QA Task - image the laptops, tag TEST QA IT rollout |
+| Employees, Time Off, Recruitment | TEST QA Employee, TEST QA New Hire, TEST QA New Hire 2 and 3, TEST QA Applicant (hired); department TEST QA IT, work location TEST QA Home office, employment type TEST QA Intern, departure reason, salary structure type, employee tag TEST QA Remote worker, job position TEST QA Support Engineer; time off type TEST QA Unpaid leave, accrual plan TEST QA Monthly accrual (two milestones), mandatory day TEST QA Company event day, allocations and time off of TEST QA Employee; stage TEST QA Technical test, applicant tag, degree, refuse reason, job board, recruitment source |
+| Fleet | Vehicle TEST QA 1234, manufacturer TEST QA Motors, model TEST QA Hatchback, model category TEST QA Compact, state TEST QA In workshop, tag TEST QA Pool car, service type TEST QA Tyre change; its leasing and Omnium contracts and the cancelled renewal; a service and odometer readings |
+| Expenses | *TEST QA Per diem, client visit (2 days)*, *TEST QA Hotel, client visit (1 night)*, *TEST QA Per diem, duplicate claim (1 day)*, *TEST QA Hotel paid with the company card* |
 
 ## Left as ZZ obsolete
 
@@ -132,3 +251,15 @@ On 19 Dec at 14:55 the script searched Stock for "TEST QA Part", opened **BAL/00
 and applied 20 on it (On Hand 0 → 20, value RM 71,200, move line SML/00851). Found on 20 Dec; counted back to 0 and
 applied (On Hand 0, value RM 0.00). Its log keeps both counts. The row opener now requires the row to contain the
 product too.
+
+On 20 Dec from 14:41 to 14:45 a probe script left the account in the *Sales Manager* role preview. *Select Role* acts on
+the whole account, so four steps of the run then going on failed or did not load (Scrap Reasons, Departure Reasons, Salary
+Structure Types, the Reordering Rules check). The preview was ended at 14:45 and the four steps were redone (logs p24, p21).
+No data changed. Since then role previews ran with nothing else running, and every role script ends the preview in a
+final step.
+
+The first fix of P4-4 (published 17:22) acted on the shelf's storage category, not the cause; it was undone at 17:38 with
+the real fix. No other receipt was validated in between.
+
+The p20 script made TEST QA Monthly accrual's milestone *Twice a month*, though its step said monthly (it took the first
+option that matched "month"). A *Monthly* milestone was added in p42; the plan keeps both.
