@@ -81,7 +81,8 @@ applicants *TEST Recruit 34 - Frank, Grace, Henry* for that job.
    (Job Boards is a list, as the brief said).
 2. **Job Specific stages are not used for the first stage**: the first unfolded stage of all is taken.
 3. **The new employee gets no work contact** (Odoo makes a contact partner); the private address is not copied (the
-   applicant has none here).
+   applicant has none here). **Since 20 Dec 2026** every new employee gets a work contact from *Employees: a new employee
+   gets its work contact* (`32-employees.md` §3, `TEST-RUN-2026-12.md` F08-1); not yet tried through *Create Employee*.
 4. **Odoo's priority is three stars** (0 = Normal) on a Rating field.
 5. **Talent pools, duplicates, interviews and meetings, surveys, the job's alias, favourites, "new applications" counts
    and the website** are not built.
