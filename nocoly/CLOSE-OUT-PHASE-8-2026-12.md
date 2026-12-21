@@ -35,14 +35,14 @@ as reconciled (39 §3).
 
 ## Decisions for me
 
-1. **Who submits, approves and posts expenses, and who belongs in each.** Today anyone who can edit Expenses sees the
+1. **Done 21 Dec 2026 (round 2, on the user's word):** roles Expenses - Team Approver, All Approver and Administrator, and Employee's own expenses (`worksheets/40-module-roles.md`). **Who submits, approves and posts expenses, and who belongs in each.** Today anyone who can edit Expenses sees the
    buttons on the right statuses; Approve refuses only one's own expense. Odoo 19.0 has three groups (`hr_expense`:
    Team Approver, All Approver, Administrator), and posting needs accounting rights. Options: (a) roles *Expense User*
    (own expenses: add, edit while Draft, Submit), *Expense Approver* (approve the expenses of the employees whose Expense
    Approver they are — a button condition on that field) and posting by the existing **Accountant** and **Accounting
    Administrator** roles (Post Journal Entries shown to them only); (b) keep HAP's defaults. **Recommend (a)**; the four
    accounting roles still have no members, so name the people too.
-2. **Who reconciles the bank.** Bank Statements, Bank Transactions and Bank Reconciliation Lines are at HAP's defaults.
+2. **Done 21 Dec 2026 (round 2, on the user's word):** the four accounting roles reach the three bank worksheets (`40-module-roles.md`). **Who reconciles the bank.** Bank Statements, Bank Transactions and Bank Reconciliation Lines are at HAP's defaults.
    Options: (a) add them to **Accountant** and **Accounting Administrator** (read, edit all, add), read-only for
    **Accounting Read-only**, none for **Invoicing**; Unreconcile for Accounting Administrator only; (b) keep defaults.
    **Recommend (a)**, with the members you choose.
@@ -57,14 +57,14 @@ as reconciled (39 §3).
    statement of each with the bank's balance on that day as Starting Balance; (b) all banks in BNK1. **Recommend (a)**,
    after the TEST statements and transactions are deleted (decision 15): a new statement takes the latest statement of its
    journal as the one before it.
-5. **Where the new controls go on the forms.** Appended controls wait at row 9999: Employees *Expense Approver* (beside
+5. **Done 21 Dec 2026 (round 2, on the user's word):** placed as recommended; Products' Expenses was already there (`TEST-RUN-2026-12.md` › *Round 2*). **Where the new controls go on the forms.** Appended controls wait at row 9999: Employees *Expense Approver* (beside
    Manager), Products *Expenses* (beside Purchase), Bank Transactions' *Bank Reconciliation Lines* list (under Journal
    Entry) and *Has Matches* (beside Is Reconciled), Bank Reconciliation Lines' *Matching Number* (beside Journal Item).
    **Recommend** those places; it is a drag in the form designer.
-6. **Unreconcile: take off or delete.** Unreconcile sets a match to Amount 0 with a note and keeps it; Invoicing's own
+6. **Kept as recommended (user, 21 Dec 2026).** **Unreconcile: take off or delete.** Unreconcile sets a match to Amount 0 with a note and keeps it; Invoicing's own
    *Unreconcile* on a document deletes. Options: (a) keep it (an audit trail; 3 such TEST records today); (b) approve
    deleting, and the workflow is changed to delete as Odoo does. **Recommend (a)**.
-7. **A full-reconcile record.** Not built: a Matching # without `P` stands for it. Options: (a) keep it so; (b) a *Full
+7. **Kept as recommended (user, 21 Dec 2026).** **A full-reconcile record.** Not built: a Matching # without `P` stands for it. Options: (a) keep it so; (b) a *Full
    Reconciles* worksheet, which needs Invoicing's *Match a document* to write it — a change to another administrator's
    workflow. **Recommend (a)**.
 8. **Payment Status after a bank match** — from Invoicing's Match, not from this build. A vendor credit note settled by a
@@ -74,25 +74,25 @@ as reconciled (39 §3).
 9. **Amount Due on payment and bank entries.** Invoicing computes Amount Due = Total − Amount Paid on every entry, so a
    payment's entry shows −100 and a transaction with a write-off 0.50. Options: (a) ask its owner to show Amount Due on
    invoices, bills and receipts only; (b) leave it. **Recommend (a)**.
-10. **A reconciled transaction's amount can still be edited.** The entry is left alone and a message says so, but the
+10. **Done 21 Dec 2026 (round 2, on the user's word):** option (a), rule *Amount, partner and journal are fixed once reconciled*, checked in a browser. **A reconciled transaction's amount can still be edited.** The entry is left alone and a message says so, but the
     new amount is stored; Odoo refuses (`account_move_line.py:1567-1572`). Options: (a) a form rule making Amount,
     Partner and Journal read-only while Is Reconciled or Has Matches is ticked (a new rule on a Phase 8 worksheet; a
     browser must check it); (b) leave the message. **Recommend (a)**.
-11. **Filters on the Document and Payment pickers.** They list every invoice and payment; a line for a settled one says
+11. **Done 21 Dec 2026 (round 2, on the user's word):** option (a): Document — posted, Not Paid or Partially Paid; Payment — posted; checked in a browser. **Filters on the Document and Payment pickers.** They list every invoice and payment; a line for a settled one says
     so and Validate refuses it. Options: (a) filter Document to posted documents not yet Paid, and Payment to posted
     payments; (b) leave. **Recommend (a)**, checked in a browser.
-12. **Reconcile models** (Odoo's rules that pre-fill a write-off, e.g. bank fees) are not built. **Recommend** waiting until
+12. **Kept as recommended (user, 21 Dec 2026).** **Reconcile models** (Odoo's rules that pre-fill a write-off, e.g. bank fees) are not built. **Recommend** waiting until
     real statements show which differences repeat.
 13. **Customer invoices in reconciliation were not tested**, because posting one sends it to MyInvois. The same matching
     path ran with vendor bills and a vendor credit note. Options: (a) accept that, and watch the first real customer
     receipt; (b) test in a copy of the app without MyInvois. **Recommend (a)**.
-14. **Expenses that follow Invoicing.** Invoicing's posting and matching workflows start no other workflow, so an expense
+14. **Kept as recommended (user, 21 Dec 2026).** **Expenses that follow Invoicing.** Invoicing's posting and matching workflows start no other workflow, so an expense
     follows its payment within a minute (a workflow on Payments) or at the hourly run; bank reconciliation updates its
     expenses itself. Options: (a) ask *Match a document*'s owner to let it start the expense workflow; (b) keep the
     minute and hourly runs. **Recommend (b)** unless people see the delay. Also open from 37 §6: no analytic lines from
     expenses, no default Payment Method, a draft entry left in Invoices after Reset. **Recommend** analytic lines when
     Project costs are wanted; the others as they are.
-15. **Delete the TEST records below**, and the unused pieces: *ZZ obsolete – Account key* on Bank Reconciliation Lines
+15. **Done 21 Dec 2026 (round 2, on the user's word):** the two hidden controls deleted; the TEST records **kept** ("测试数据 不需要删"); the unused copy had gone on 18 Dec. **Delete the TEST records below**, and the unused pieces: *ZZ obsolete – Account key* on Bank Reconciliation Lines
     (`6b20dc94a62994a5e39a7d1d`, hidden), Bank Transactions' hidden *Date day* (`6b20c8976833155b66a66887`), the closed
     *ZZ obsolete – Expenses Sub - unused copy* (`6b20c1789f49f7a967071b75`). The TEST documents took real sequence numbers
     (BILL/2026/00004–00011, RBILL/2026/00001, BNK1/2026/00001–00015, PBNK1/2026/00012–00013); deleting leaves gaps.
@@ -104,6 +104,8 @@ as reconciled (39 §3).
     Validate and Unreconcile (its question), the views. Every new control's place (decision 5).
 
 ## TEST records to delete
+
+**Kept (user, 21 Dec 2026: "测试数据 不需要删").** The test data stays in the app; nothing listed below is deleted, and the steps that delete it are not run.
 
 All in EMS, all made 15 Dec 2026. Delete the lines before their transactions, transactions before statements, and the
 entries through Invoicing's own cancel and delete paths, so Journal Items and Reconciliations go with them.

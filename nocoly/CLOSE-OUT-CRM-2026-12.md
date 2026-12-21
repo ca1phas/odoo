@@ -68,6 +68,59 @@ Nocoly 应用中 Leads 工作表的列表查询始终返回 0 行（实际有 22
 
 【请协助】确认列表查询为何返回 0 行，以及如何恢复。
 
+### 21 Dec 2026 — the note and the ticket re-drafted (held: **not sent**, for your review)
+
+Design choice 15 of the round-2 plan: you asked for a draft only ("不要发工单给Nocoly 先 draft 给我"). Nothing has been
+sent. What changed since 14 Dec, measured on 21 Dec at 18:20–18:40 app time: the **web app lists the leads** —
+Leads › All Opportunities shows 共25條 (browser check F22, log p104) — and the fault narrowed to **flat** listings:
+
+| Path | Answer |
+|---|---|
+| Web app, All Opportunities (grouped by Stage) and My Pipeline (board) | all 25 leads, in 5 stage groups |
+| `GetFilterRows` with the browser's own request body (the view groups by Stage), replayed from the API session | 5 groups holding 25 rows |
+| `GetFilterRows` flat (no grouped view), the MCP's `get_record_list`, the hap CLI's `record list` | count 0, no rows |
+| A pivot on All Opportunities (`get_record_pivot_data`) | 25 |
+| Other worksheets of the app, listed flat (Lost Reasons, Stages) | their records, normally |
+
+**The support note (English):**
+
+> **Leads: a flat record listing returns no rows, while grouped listings work.** App EMS
+> `6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9`, worksheet Leads `6aad111de43d174ab374fb5f` (25 records). On 21 Dec 2026
+> the web app shows them — its views group them by Stage, and `GetFilterRows` with that grouping answers 5 groups
+> holding 25 rows, from the browser and from an API session alike. Every flat listing answers `count 0` with no rows:
+> `GetFilterRows` without a grouped view, the MCP's `get_record_list`, and the hap CLI's record list. A pivot counts 25;
+> each record opens by id. Other worksheets of the app list flat normally. It has been so since at least 14 Dec. Why
+> does a flat listing of this worksheet return nothing, and how do we get it back? (Integrations and reports that list
+> records flat cannot see the leads.)
+
+**The ticket (Chinese, for 服务管理 › 工单反馈):**
+
+**标题**
+Nocoly 应用中 Leads 工作表的「不分组」列表查询返回 0 行（分组查询正常，共 25 条记录）
+
+**描述**
+【谁/何时/做了什么】Nocoly（www.nocoly.com，组织 f887b7cc-6832-416c-8e7e-c730aec70a21）的谢文宏 Travis，2026-12-21 在应用 EMS（6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9）中查询工作表 Leads（6aad111de43d174ab374fb5f）的记录。
+
+【复现步骤】
+1. 网页端打开 Leads › All Opportunities（视图 6aad1284e54d2a34fa4e5862，按 Stage 分组）：显示 共25條。
+2. 用同一个视图调用 GetFilterRows（请求体与网页端一致，带分组）：返回 5 个分组，共 25 行。
+3. 不分组查询：GetFilterRows 不带分组视图、MCP 的 get_record_list、hap-cli 的 record list。
+4. 对比：透视表（get_record_pivot_data）计数；同一应用其他工作表（如 Lost Reasons 6aacb149e43d174ab374e721）的不分组查询。
+
+【预期结果】第 3 步返回 25 条记录，与网页端和透视表一致。
+
+【实际结果】
+- 第 1、2 步正常：25 条。
+- 第 3 步全部返回 resultCode 1、count 0、data 为空。
+- 透视表计数 25；按 rowid 打开单条记录正常；其他工作表的不分组查询正常。
+- 2026-12-14 已发现（当时 22 条，网页端是否正常未确认）；把标题字段从查找字段改回文本字段无效。
+
+【影响】网页端可用；但所有通过开放接口、MCP、CLI 做的不分组查询都拿不到 Leads 数据（集成、导出、自动化读取会出错）。
+
+【请协助】确认 Leads 的不分组查询为何返回 0 行，以及如何恢复。
+
+Fields as before (反馈类型 BUG · 环境 SaaS · 终端 Web · 国际化相关 勾). To be filed with the `mingdao-ticket` skill only on your word.
+
 ## Done
 
 | What | Ids | Verified |
@@ -150,6 +203,8 @@ Nocoly 应用中 Leads 工作表的列表查询始终返回 0 行（实际有 22
     (b) leave them. **Recommend (a)**.
 
 ## TEST records to delete
+
+**Kept (user, 21 Dec 2026: "测试数据 不需要删").** The test data stays in the app; nothing listed below is deleted, and the steps that delete it are not run.
 
 Made by this run on 14 Dec 2026. Delete the two quotations first, then the four leads, then the customer and the lost reason. The
 quotations have no lines, no delivery and no invoice.

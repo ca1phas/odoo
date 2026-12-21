@@ -169,6 +169,46 @@ whole app on the business model, keep the artifact updated. Flows F13–F21 in t
   start long runs in the background. The purchase order's *Receipts* list loads after the form; read it again.
   *Stock Move Lines* search does not match a transfer's reference; search by product.
 
+## Round 2 (21 Dec 2026) — the user's seven asks
+
+The user, 21 Dec 2026: "FIFO 和 Perpetual 库存估值 继续测试 / F07-1 继续测试 / 测试数据 不需要删 / 新模块的角色权限添加
+然后全部把我添加成成员 / 11个看起来没在用的工作流 如果真的没用就删 / 其他设计选择有什么？让我知道 / 以前没建的功能 全部建好它".
+The plan (A roles and clean-up, B valuation, C F07-1, D six features, E design choices) was approved with every design
+choice as recommended, except choice 15 (the Leads ticket): drafted, not sent. Browser checks are logged in the *EMS
+test plan* page as before; logs p102 onwards.
+
+### A and E — done 21 Dec, 17:20–18:45 app time
+
+| Item | Done | Proof |
+|---|---|---|
+| Test data | Kept; every *TEST records to delete* list in the close-out files now says so | — |
+| The 11 workflows that looked unused (`WORKFLOW-CLEANUP-2026-12.md` rows 20–30) | Rows 20–27 (Casimir's *TEST Check …*) had been deleted by Casimir on 18 Dec, 21:01–21:02. Rows 28 *Inventory Sub - replenish one rule* and 29 *Inventory - Automatic Putaway* deleted after a live check (no step calls them, no button, a sub-process cannot run uncalled), backed up whole first. Row 30 kept | 601 → **599 workflows** (595 published, 4 closed), recounted live |
+| Roles (`worksheets/40-module-roles.md`, `build/roles_modules.py`) | 13 new roles, one per Odoo group of Purchase, Manufacturing, Maintenance, Project, Timesheets and Expenses; 7 extended (Inventory User and Administrator: Repair; the four accounting roles: bank statements, analytic accounting, purchase orders, expenses; Employee: own expenses, maintenance requests, timesheets). The user is a member of all 20 | `roles_modules.py check`: all 20 as specified; a second run writes nothing. Browser: *Select Role* preview of all 20 (R20–R32 new; R05–R08, R13, R14, R16 extended) — **all pass** (log p102) |
+| E#1 | Analytic Accounting moved right after Invoicing in the menu | browser F22 |
+| E#2 | Odoo's shipped maintenance team *Internal Maintenance* made (no members) | browser F22 |
+| E#5 | Employees › *Expense Approver* on its own row under Manager and Coach (the 38 controls below moved down one row); Bank Reconciliation Lines › *Matching Number* under Journal Item; Bank Transactions › *Has Matches* beside Is Reconciled (Is Reconciled and Residual Amount narrowed from 3 to 2) and the lines list after them — HAP shows a related-records list as a tab under the form. Products › *Expenses* was already beside Purchase | each a version-pinned save, every other control proved unchanged; browser F22 |
+| E#9 | Rule *Amount, partner and journal are fixed once reconciled* on Bank Transactions (read-only while Is Reconciled or Has Matches) | browser F22: on TEST R1 (reconciled) the three take no input; on TEST R8a (open) all three do |
+| E#10 | Bank Reconciliation Lines' pickers: Document lists posted documents whose Payment Status is Not Paid or Partially Paid; Payment lists posted payments (Paid, Reconciled) | browser F22: "BILL/2026/0000" offers BILL/2026/00003, 00008 and RBILL/2026/00002 only; "BILL/2026/0001" offers none; "PBNK1/2026/0001" offers the posted ones, not 00014 (cancelled) or 00018 (rejected) |
+| E#14 | Hidden, unused *ZZ obsolete – Account key* (Bank Reconciliation Lines) and *Date day* (Bank Transactions) deleted — only copies of the field list in step pickers named them | version-pinned saves, the other controls unchanged; the three workflows that listed *Date day* validate clean; both sit in the field recycle bin |
+| E#15 | The Leads note and ticket re-drafted in `CLOSE-OUT-CRM-2026-12.md` — **held, not sent**. New: the web app lists all 25 leads (共25條); grouped listings work; every flat listing (API, MCP, CLI) answers 0 | browser F22; the browser's own request replayed from the API session |
+| E#16 | The valuation workflow's trigger no longer watches the deleted field `6b1792347b41a95eb7211646`; published | publish clean (no error node, no warning) |
+| E#6, 7, 11, 13 | Kept as recommended (`DECISIONS.md`) | — |
+| E#4 | Waits for the real bank accounts' details (bank, last four digits, opening balance) — none invented | — |
+
+**First-run failures, resolved.** R21 (Purchase Administrator) could not find *Price Rules* in its menu: the app hides
+that worksheet from every non-administrator's navigation (status 2); the role opens it from Pricelists and may add —
+as designed. R13 (Inventory User) read an Add button on Manufacturing Orders: a stale button from the page before; the
+role stores no create right and the rerun with a header-only check passed. F22's first run (log p103) failed four
+checks that were the script's (the menu read worksheet names as sections; Escape closed the record before Partner and
+Journal were tried; the Leads view's counter reads 共25條, not 共25行) and one that was not: the Document picker's first
+filter (Payment Status none of Paid, Reversed) also offered posted journal entries, which have no payment status —
+narrowed to Not Paid or Partially Paid, and the rerun (log p104) passed all 11 checks.
+
+**Found while doing it.** *Select Role* also changes what the **API** may do: a workflow publish made while a role
+preview ran was refused (您无权操作此工作流) — make no API change during a preview. A read-only role cell needs
+read-only views (HAP raises 0 to 20 otherwise). The account's UI is in Traditional Chinese, so the scripts read both
+languages (選擇角色, 共N行, 共N條).
+
 ## Set up so the tests follow the business model
 
 On the user's rule (20 Dec: "All the test must fulfil business model, if not retest it"), a test that used a stand-in
@@ -334,7 +374,7 @@ make Stripe's call. X02 *Calculated Probability* has no runs: only *Lead Rotting
 
 ## TEST QA records left in the app (F12)
 
-Everything the run made is named *TEST QA …* (TEST data is not cleaned up without the owner's word). Configuration made
+Everything the run made is named *TEST QA …*. **Kept:** on 21 Dec 2026 the user decided the test data stays ("测试数据 不需要删"); none of it is deleted. Configuration made
 for the business model is listed under *Set up so the tests follow the business model*.
 
 | Module | Records |

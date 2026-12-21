@@ -389,6 +389,71 @@
 "flow": "F04 Inventory on its own (rest)",
 "done": "An internal transfer in the main warehouse: Transfer › new, Shah Alam: Internal Transfers, WH/Stock → WH/Stock/Shelf 1 → Add a Product: TEST QA Widget, 10 → Mark as To Do (Ready, 10 reserved on WH/Stock) → Validate",
 "result": "Pass (p101): WH/INT/00666 Done; Stock: Shelf 1 30 → 40, WH/Stock 29 → 19"
+},
+{
+"flow": "Round 2 · Test data",
+"done": "Kept; every TEST records to delete list in the close-out files now says so",
+"result": "—"
+},
+{
+"flow": "Round 2 · The 11 workflows that looked unused (WORKFLOW-CLEANUP-2026-12.md rows 20–30)",
+"done": "Rows 20–27 (Casimir's TEST Check …) had been deleted by Casimir on 18 Dec, 21:01–21:02. Rows 28 Inventory Sub - replenish one rule and 29 Inventory - Automatic Putaway deleted after a live check (no step calls them, no button, a sub-process cannot run uncalled), backed up whole first. Row 30 kept",
+"result": "601 → 599 workflows (595 published, 4 closed), recounted live"
+},
+{
+"flow": "Round 2 · Roles (worksheets/40-module-roles.md, build/roles_modules.py)",
+"done": "13 new roles, one per Odoo group of Purchase, Manufacturing, Maintenance, Project, Timesheets and Expenses; 7 extended (Inventory User and Administrator: Repair; the four accounting roles: bank statements, analytic accounting, purchase orders, expenses; Employee: own expenses, maintenance requests, timesheets). The user is a member of all 20",
+"result": "roles_modules.py check: all 20 as specified; a second run writes nothing. Browser: Select Role preview of all 20 (R20–R32 new; R05–R08, R13, R14, R16 extended) — all pass (log p102)"
+},
+{
+"flow": "Round 2 · E#1",
+"done": "Analytic Accounting moved right after Invoicing in the menu",
+"result": "browser F22"
+},
+{
+"flow": "Round 2 · E#2",
+"done": "Odoo's shipped maintenance team Internal Maintenance made (no members)",
+"result": "browser F22"
+},
+{
+"flow": "Round 2 · E#5",
+"done": "Employees › Expense Approver on its own row under Manager and Coach (the 38 controls below moved down one row); Bank Reconciliation Lines › Matching Number under Journal Item; Bank Transactions › Has Matches beside Is Reconciled (Is Reconciled and Residual Amount narrowed from 3 to 2) and the lines list after them — HAP shows a related-records list as a tab under the form. Products › Expenses was already beside Purchase",
+"result": "each a version-pinned save, every other control proved unchanged; browser F22"
+},
+{
+"flow": "Round 2 · E#9",
+"done": "Rule Amount, partner and journal are fixed once reconciled on Bank Transactions (read-only while Is Reconciled or Has Matches)",
+"result": "browser F22: on TEST R1 (reconciled) the three take no input; on TEST R8a (open) all three do"
+},
+{
+"flow": "Round 2 · E#10",
+"done": "Bank Reconciliation Lines' pickers: Document lists posted documents whose Payment Status is Not Paid or Partially Paid; Payment lists posted payments (Paid, Reconciled)",
+"result": "browser F22: \"BILL/2026/0000\" offers BILL/2026/00003, 00008 and RBILL/2026/00002 only; \"BILL/2026/0001\" offers none; \"PBNK1/2026/0001\" offers the posted ones, not 00014 (cancelled) or 00018 (rejected)"
+},
+{
+"flow": "Round 2 · E#14",
+"done": "Hidden, unused ZZ obsolete – Account key (Bank Reconciliation Lines) and Date day (Bank Transactions) deleted — only copies of the field list in step pickers named them",
+"result": "version-pinned saves, the other controls unchanged; the three workflows that listed Date day validate clean; both sit in the field recycle bin"
+},
+{
+"flow": "Round 2 · E#15",
+"done": "The Leads note and ticket re-drafted in CLOSE-OUT-CRM-2026-12.md — held, not sent. New: the web app lists all 25 leads (共25條); grouped listings work; every flat listing (API, MCP, CLI) answers 0",
+"result": "browser F22; the browser's own request replayed from the API session"
+},
+{
+"flow": "Round 2 · E#16",
+"done": "The valuation workflow's trigger no longer watches the deleted field 6b1792347b41a95eb7211646; published",
+"result": "publish clean (no error node, no warning)"
+},
+{
+"flow": "Round 2 · E#6, 7, 11, 13",
+"done": "Kept as recommended (DECISIONS.md)",
+"result": "—"
+},
+{
+"flow": "Round 2 · E#4",
+"done": "Waits for the real bank accounts' details (bank, last four digits, opening balance) — none invented",
+"result": "—"
 }
 ],
 "closed": [
