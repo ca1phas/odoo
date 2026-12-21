@@ -2886,5 +2886,8 @@
  },
  "queries": {
   "Orders: Order Lines from Quotation Template": "6ab3929d7d58b0f4498fe5a0"
+ },
+ "app_langs": {
+  "zh_hans": "6b1ffa183766307cd0bd1852"
  }
 }
