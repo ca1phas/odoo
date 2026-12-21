@@ -2,11 +2,14 @@
 
 **Latest work (19–21 Dec 2026): the whole-app browser test run is finished, Phase 8 of it included** — on the user's word
 of 20 Dec (approve all, fix the findings once left for the owners, finish what was not done). Fixes, tests, how the items
-once still open were closed (F03-3's rule on a parent location fixed; P4-3 decided not built; F07-1 kept; F16's Lead
-Rotting Alert due 22 Dec about 11:40, checked by a scheduled follow-up), the TEST QA records and the run's mistakes are in
-`TEST-RUN-2026-12.md`; the step-by-step log is the *EMS test plan* artifact (log p01–p92). The page was redesigned on
-21 Dec: results first, one strip per flow, set in the NOCOLY brand (white page, deep NOCOLY blue at night, Inter, the
-official logo). Edit `artifacts/ems-test-plan/index.html` in place, then run the brand skill's `font_assets.py embed-html`
+once still open were closed (F03-3's rule on a parent location fixed; P4-3's Average Cost (AVCO) built and tested later on
+21 Dec; F07-1 kept; F16's Lead Rotting Alert due 22 Dec about 11:40, checked by a scheduled follow-up), the TEST QA records
+and the run's mistakes are in `TEST-RUN-2026-12.md`; the step-by-step log is the *EMS test plan* artifact (log p01–p99).
+**Every one of the log's 353 failed steps is resolved and remarked** — `artifacts/ems-test-plan/resolutions.json`, built by
+the run's scratch `resolve.py` (manual reviews keyed by step, matched by text for the newest logs). The page was rebuilt on
+21 Dec afternoon in the NOCOLY brand: a module map (how the 20 modules link, each link with the flows that tested it), a
+page per module, and tabs for Flows, Fixes, Failed steps and Plan; each failed step shows its remark, its rerun and both
+screenshots. Its template lived only in the session's scratchpad, so edit `artifacts/ems-test-plan/index.html` in place, then run the brand skill's `font_assets.py embed-html`
 and `validate-html` on it (the Inter font is embedded between `nocoly-fonts` markers). Its `summary.json` is built from
 TEST-RUN's tables by `artifacts/ems-test-plan/build_summary.py`. From 10:20 app time on 21 Dec the account's HAP interface is in Traditional
 Chinese (not changed by the run).
