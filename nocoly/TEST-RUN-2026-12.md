@@ -242,7 +242,7 @@ Built as `worksheets/42-round2-features.md` says.
 | F29 D1 kits — S00292 (2 TEST QA Bolt Kit) → WH/OUT/00677 with component moves only, Done; INV/2026/00021; STJ/2026/00004 70.00; a plain sale S00293 unchanged | p111 | **Pass** (the BoM's sub-form button reads 提交, not Submit) |
 | F30 D2 repair Remove / Recycle — WH/RO/00008 → WH/REP/00678 (Add), WH/REP/00679 (Remove, → Scrap), WH/REP/00680 (Recycle, → WH/Stock) | p112 | **Pass** (the parts' new-line form kept Add — set on each part; the stock check first read the Shelf 1 row — rechecked) |
 | F31 D6 analytic distribution — BILL/2026/00020 324.00, 60/40 → −180.00 / −120.00; reset → gone; posted → back | p113 | **Pass** after a fix: a typed bill line had no Label (the lines' title), so the line picker showed 未命名; *Invoice Lines: a product line is named after its product* now names it, as Odoo does. The first bill (270.00) stays a draft |
-| F32 D5 work orders and backorder — WH/MO/00011 TEST QA Kit × 10 | p114 | see below |
+| F32 D5 work orders and backorder — TEST QA Kit × 10: work order 250 min, Start/Pause/Done (time counted), Quantity Producing 6 › Produce → done for 6, backorder for 4 with its own work order, backorder Produce All → its work order closes | p114 | **Pass on the third order.** WH/MO/00011 (21 Dec 23:15) and WH/MO/00013 (22 Dec 00:16) each consumed all 20 parts for 6 kits: the share made went to the component sub-process as a number parameter that the run did not apply (first thought: its decimals). The sub-process now reads its order's quantities. Each time the 8 unused parts were counted back (Bin A1 3 → 11) and the backorder (WH/MO/00012, WH/MO/00014) was made in full — after a second fix: the order's Check availability skipped a partly reserved transfer (it reads Ready) and now runs Inventory's own Check Availability. Then P00039 (20 parts, WH/IN/00695) and **WH/MO/00015**: parts 12 Done, kits 6 Done, backorder **WH/MO/00016** 4 with 8 parts reserved, made in full; kits 23 → 33, parts 23 → 3 |
 
 **Found while building round 2.**
 - Casimir's *Confirm one document* starts only the workflows on its trigger list (config `triggerType` 1); a new
@@ -259,6 +259,13 @@ Built as `worksheets/42-round2-features.md` says.
 - The manufacturing order's *Work Orders* table sits in a tab at the foot of the form and shows Work Order, Status and
   Sequence only; read a work order's times on the work order itself.
 - A Date field takes a value only by clicking its day cell; the forms show dates as 2026年12月31日.
+- A number passed from a compute step to a sub-process parameter (流程参数) did not reach the sub-process's compute step:
+  the demand was written back unchanged, with the parameter at no decimals and again at six (`save_process_config` with
+  `isSaveVariables` does store the decimals; `hap workflow variables` is not offered on Nocoly). Read record fields inside
+  the sub-process instead (here: its order's Quantity Producing and Quantity To Produce).
+- A check that looks for a quantity with `\b12\b` also matches the date 2026-12-21: read the quantity cell itself.
+- A transfer with part of its stock reserved reads **Ready** (Odoo's *as soon as possible* picking), so a flow that
+  re-reserves only Waiting transfers misses it; MO Readiness Ready does not mean every component is reserved.
 
 ## Set up so the tests follow the business model
 

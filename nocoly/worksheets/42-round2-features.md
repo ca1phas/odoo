@@ -86,6 +86,19 @@ cancelling the order cancels its open work orders.
 | *Manufacturing Orders: done or cancelled, its work orders close* | `6b293a7cfde3866cd8c60137` |
 | A closed, unused copy of the sub-process left by a refused MCP batch, renamed *ZZ obsolete – … (failed MCP batch 21 Dec)* — not deleted | `6b2939e9f628c04aa3173968` |
 
+**Found while testing (F32):** the partial productions WH/MO/00011 (21 Dec 23:15) and WH/MO/00013 (22 Dec 00:16), 6 of
+10 each, consumed all 20 parts: the share made (0.6) went to the component sub-process as a number parameter, and the run
+wrote the demand back unchanged — first with the parameter at no decimals, then again at six. The sub-process no longer
+takes a parameter: it reads its order (the move's Production Order for components) and writes demand × Quantity Producing
+÷ Quantity To Produce, and the Produce workflow now sets the order's quantity only after the sub-process (republished
+22 Dec 00:20). Each time the 8 parts the order did not use were found by a stock count and its backorder was made in
+full; the partial production was then run again on a new order (F32 retests).
+
+**Also found (F32 retest):** the backorder had 3 of its 8 parts reserved when it was made; after the count its *Check
+availability* reserved nothing more. The order's Check Availability (Phase 5–6, `27-manufacturing.md` §3) took the
+components transfer only when Waiting, and a partly reserved transfer reads Ready. It now takes a Waiting or Ready transfer
+and runs Inventory's own Check Availability (release, reserve again), as Odoo's `action_assign` reserves what is missing.
+
 **Produce**, when Quantity Producing is above 0 and below the quantity to produce: a Draft backorder with the rest
 (same product, bill, unit, operation type, locations, responsible, source, deadline; Backorder of = this order); the
 finished product's move and the order take the quantity producing; each open component move keeps the share made
@@ -137,4 +150,4 @@ when the line has no label, and leaves a label another flow wrote (an order's de
 | F29 D1: TEST QA Bolt Kit (2 TEST QA Part + 1 TEST QA Avco Bolt); S00292 for 2 → WH/OUT/00677 with component moves only, Validate → Done; Avco Bolt 15 → 13; line Delivered 2.00; INV/2026/00021; cost entry STJ/2026/00004 (70.00); a plain sale S00293 still makes its own move | p111 | Pass |
 | F30 D2: WH/RO/00008 — Add TEST QA Widget, Remove TEST QA Kit, Recycle TEST QA FIFO Bolt; Confirm moves only the Add (WH/REP/00678); End Repair → WH/REP/00679 Production → Scrap and WH/REP/00680 Production → WH/Stock, all Done; WH/Stock: Widget 18 → 17, Kit unchanged, FIFO Bolt 3 → 4 | p112 | Pass (the stock check first matched WH/Stock/Shelf 1; rechecked) |
 | F31 D6: BILL/2026/00020 (TEST QA Hotel 300.00 + 8% = 324.00), the line named TEST QA Hotel, 60 % TEST QA Website Revamp / 40 % TEST QA Project - laptop rollout → posted: −180.00 and −120.00, Vendor Bill, account 660600; reset to draft → gone; posted again → back, once | p113 | **Pass** after the label fix (the first bill, 270.00, stays a draft: its line had no label); the posted check first read the Bills list, which shows no Status — rechecked on the bill |
-| F32 D5: WH/MO/00011, TEST QA Kit × 10 → work order 250 min; Start, Pause, Start, Done; Quantity Producing 6 › Produce → done for 6, backorder for 4 with its own work order; backorder Produce All → its work order closes; Kit +10, Part −20 | p114 | see `TEST-RUN-2026-12.md` › *Round 2* |
+| F32 D5: TEST QA Kit × 10 → work order 250 min; Start, Pause, Start, Done; Quantity Producing 6 › Produce → done for 6, backorder for 4 with its own work order; backorder Produce All → its work order closes; Kit +10, Part −20 | p114 | **Pass on WH/MO/00015 → backorder WH/MO/00016** after the two fixes above (WH/MO/00011 and WH/MO/00013 each consumed all 20 parts; the unused 8 were counted back and their backorders WH/MO/00012 and WH/MO/00014 made in full) |
