@@ -384,6 +384,11 @@
 "flow": "F21 Close what was still open (rest)",
 "done": "After F03-3c, a purchase made by the shelf's reordering rule again: REO/00012 at Min 25 / Max 30 → Refresh → Order → Confirm → receipt → Validate; then Min/Max back to 10/20",
 "result": "Pass (p100), after F03-3d was found (P00033's receipt went to WH/Stock) and fixed: P00034 → WH/IN/00665 → WH/Stock/Shelf 1"
+},
+{
+"flow": "F04 Inventory on its own (rest)",
+"done": "An internal transfer in the main warehouse: Transfer › new, Shah Alam: Internal Transfers, WH/Stock → WH/Stock/Shelf 1 → Add a Product: TEST QA Widget, 10 → Mark as To Do (Ready, 10 reserved on WH/Stock) → Validate",
+"result": "Pass (p101): WH/INT/00666 Done; Stock: Shelf 1 30 → 40, WH/Stock 29 → 19"
 }
 ],
 "closed": [

@@ -4,8 +4,8 @@
 of 20 Dec (approve all, fix the findings once left for the owners, finish what was not done). Fixes, tests, how the items
 once still open were closed (F03-3's rule on a parent location fixed; P4-3's Average Cost (AVCO) built and tested later on
 21 Dec; F07-1 kept; F16's Lead Rotting Alert due 22 Dec about 11:40, checked by a scheduled follow-up), the TEST QA records
-and the run's mistakes are in `TEST-RUN-2026-12.md`; the step-by-step log is the *EMS test plan* artifact (log p01–p100).
-**Every one of the log's 356 failed steps is resolved and remarked** — `artifacts/ems-test-plan/resolutions.json`, built by
+and the run's mistakes are in `TEST-RUN-2026-12.md`; the step-by-step log is the *EMS test plan* artifact (log p01–p101).
+**Every one of the log's 361 failed steps is resolved and remarked** — `artifacts/ems-test-plan/resolutions.json`, built by
 the run's scratch `resolve.py` (manual reviews keyed by step, matched by text for the newest logs). The page was rebuilt on
 21 Dec afternoon in the NOCOLY brand: a module map (how the 20 modules link, each link with the flows that tested it), a
 page per module, and tabs for Flows, Fixes, Failed steps and Plan; each failed step shows its remark, its rerun and both
