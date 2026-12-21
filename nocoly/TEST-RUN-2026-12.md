@@ -209,6 +209,57 @@ preview ran was refused (您无权操作此工作流) — make no API change dur
 read-only views (HAP raises 0 to 20 otherwise). The account's UI is in Traditional Chinese, so the scripts read both
 languages (選擇角色, 共N行, 共N條).
 
+### B — FIFO and Perpetual valuation, E#3, E#8, E#12 — 21 Dec (browser logs from 19:03)
+
+Built and fixed as `worksheets/41-fifo-perpetual.md` says. Browser results:
+
+| Flow | Log | Result |
+|---|---|---|
+| F23 FIFO — TEST QA FIFO Bolt: P00035 10 @ 10.00 (WH/IN/00667, value 100.00, cost 10.00), P00036 10 @ 20.00 (WH/IN/00668, 200.00, cost 15.00), no revaluation line; S00289 15 delivered (WH/OUT/00669: −200.00, unit 13.33, cost 20.00); S00290 2 more (WH/OUT/00670: −40.00, cost 20.00) | p105 | **Pass** — two fixes on the way (41 §1): the valued-moves search took every product's moves; the FIFO path kept the average-cost condition. Both moves were valued again and rechecked |
+| F24 Perpetual — Inventory adjustment's Stock Valuation Account 611100; TEST QA Perpetual Parts (AVCO, Perpetual), TEST QA Perpetual Bolt; P00037 10 @ 12.00 → WH/IN/00671 → BILL/2026/00019 with its line on 260400; S00291 4 → WH/OUT/00673 → INV/2026/00020 → cost entry STJ/2026/00002 (48.00); Reset to Draft → STJ/2026/00002 Cancelled and unlinked; posted again → STJ/2026/00003; count 5 of 6 → STJ/2026/00005, 611100 Dr 12.00 / 260400 Cr 12.00 | p106 | **Pass** after four fixes (41 §2: P2 not on *Confirm one document*'s trigger list; two code steps given Relations; P3's steps in the wrong branch path). The location's account was first not found by its picker search, then picked by pattern |
+| E#3 — purchase taxes | — | **Kept**: the app's purchase taxes are Odoo's Malaysian chart exactly (ordinary SST on purchases adds to the cost; IM S, IM Others S, 5%/10% G D book to 470200 SST Control Account) |
+| F25 E#8 + E#12 — INV/2026/00020 (120.00) paid by a bank transaction matched in Bank Reconciliation | p107 | **Pass** — the transaction *TEST QA payment of INV/2026/00020* (+120.00, entry BNK1/2026/00020), a reconciliation line naming the invoice, Validate → Residual 0.00; the invoice Paid, Last Payment Date 2026-12-21, Amount Due 0.00 |
+
+### C — F07-1, Manufacturing and Repair kinds — 21 Dec (browser log 20:34–21:26)
+
+Operation Types › Type of Operation gained *Manufacturing* and *Repair* (one version-pinned save); the manufacturing
+order's and the repair's Operation Type pickers list only their kind; Teh Li Wei's push-rule map knows the two codes
+(`DECISIONS.md`). The scan of every step that reads the kind (1,063 steps, 141 workflows) found none that picks out
+Internal Transfer, so the new kinds take its paths.
+
+| Flow | Log | Result |
+|---|---|---|
+| F26 — *Shah Alam: Manufacturing*, *TEST MRP 27 - Shah Alam: Manufacturing* → Manufacturing; *Shah Alam: Repairs* → Repair; the MO picker offers only the two Manufacturing types, the repair's only Shah Alam: Repairs; WH/MO/00010 (TEST QA Kit × 1) Confirm, Check availability, Produce All → Done, transfers WH/MFG/00674–00675 Done; WH/RO/00007 (TEST QA Part added) Confirm, Start, End → Repaired, part moved to Production; WH/INT/00672 internal transfer Ready → Done as before | p108 | **Pass** — the first picker reads and the transfers' kind failed in the script (it read a hidden lookup); rechecked through the operation type |
+
+### D — the six features — 21 Dec (browser logs from 20:48)
+
+Built as `worksheets/42-round2-features.md` says.
+
+| Flow | Log | Result |
+|---|---|---|
+| F27 D3 recurring maintenance | p109 | **Pass** (first-run failures were the script's: the list shows the Request Date) |
+| F28 D4 project stages and milestones | p110 | **Pass** after three fixes (the scripts' worksheet map; a Reached quick filter hid milestones — removed; the Reached workflow's clear step sat on the wrong path — moved) |
+| F29 D1 kits — S00292 (2 TEST QA Bolt Kit) → WH/OUT/00677 with component moves only, Done; INV/2026/00021; STJ/2026/00004 70.00; a plain sale S00293 unchanged | p111 | **Pass** (the BoM's sub-form button reads 提交, not Submit) |
+| F30 D2 repair Remove / Recycle — WH/RO/00008 → WH/REP/00678 (Add), WH/REP/00679 (Remove, → Scrap), WH/REP/00680 (Recycle, → WH/Stock) | p112 | **Pass** (the parts' new-line form kept Add — set on each part; the stock check first read the Shelf 1 row — rechecked) |
+| F31 D6 analytic distribution — BILL/2026/00020 324.00, 60/40 → −180.00 / −120.00; reset → gone; posted → back | p113 | **Pass** after a fix: a typed bill line had no Label (the lines' title), so the line picker showed 未命名; *Invoice Lines: a product line is named after its product* now names it, as Odoo does. The first bill (270.00) stays a draft |
+| F32 D5 work orders and backorder — WH/MO/00011 TEST QA Kit × 10 | p114 | see below |
+
+**Found while building round 2.**
+- Casimir's *Confirm one document* starts only the workflows on its trigger list (config `triggerType` 1); a new
+  workflow on Invoices that must follow posting has to be added there.
+- The MCP's batch branch fault struck again: the second path's steps land at the end of the first path (P3). Build a
+  branch's other paths one batch each, with `prevNode` = the path, and walk the tree after.
+- The MCP cannot name an existing published workflow as a sub-process (内部流程不是草稿，不能追加节点): add that step with
+  hap-cli (`flow_node.add_node` type 16, then `save_node` with `subProcessId`), as Produce All calls Validate.
+  That refused batch still made the new sub-process it declared (closed, called by nothing): renamed *ZZ obsolete – …
+  (failed MCP batch 21 Dec)* `6b2939e9f628c04aa3173968`, not deleted. After a refused batch, list the workflows.
+- `hap workflow node add --type 1 --place withdraw` cut every step below the new branch off the flow. The draft was
+  thrown away with `hap workflow rollback <id>` (no version), after checking node by node that it held no one else's
+  change. Use `--place left` (the steps go into the first path) or put the branch at the end.
+- The manufacturing order's *Work Orders* table sits in a tab at the foot of the form and shows Work Order, Status and
+  Sequence only; read a work order's times on the work order itself.
+- A Date field takes a value only by clicking its day cell; the forms show dates as 2026年12月31日.
+
 ## Set up so the tests follow the business model
 
 On the user's rule (20 Dec: "All the test must fulfil business model, if not retest it"), a test that used a stand-in

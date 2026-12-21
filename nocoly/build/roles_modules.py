@@ -64,10 +64,11 @@ PURCHASE_USER = {
     'Transfer': FULL,                                               # purchase_stock: stock.picking 1111
     'Stock Moves': EDIT,                                            # purchase_stock: stock.move 1110
     'Invoices': FULL, 'Invoice Lines': EDIT,                        # account.move 1111 / .line 1110, vendor moves only
+    'Analytic Distributions': EDIT,                                 # a line's analytic distribution (D6): as its line
 }
 MRP_READS = {**PRODUCT_READS, **STOCK_READS, 'Transfer': VIEW, 'Stock': VIEW, 'Lots & Serial Numbers': VIEW}
 TIMESHEET_READS = {'Projects': VIEW, 'Tasks': VIEW, 'Analytic Accounts': VIEW, 'Employees': VIEW,
-                   'Units & Packagings': VIEW}
+                   'Units & Packagings': VIEW, 'Project Stages': VIEW, 'Milestones': VIEW}
 EXPENSE_READS = {'Employees': VIEW, 'Products': VIEW, 'Taxes': VIEW, 'Analytic Accounts': VIEW, 'Contacts': VIEW,
                  'Chart of Accounts': VIEW, 'Payment Method Lines': VIEW, 'Journals': VIEW,
                  'Invoices': VIEW,                                  # account.move team_approver 1000
@@ -88,27 +89,29 @@ NEW = {
         'materials, operations and work centers. Give Inventory User as well: every Odoo manufacturing user is an '
         'inventory user.',
         {'Manufacturing Orders': FULL, 'Stock Moves': FULL, 'Work Centers': VIEW, 'Operations': VIEW,
-         'Bills of Materials': VIEW, 'BoM Lines': VIEW, **MRP_READS}),
+         'Bills of Materials': VIEW, 'BoM Lines': VIEW, **MRP_READS,
+         'Work Orders': FULL}),                                     # mrp.workorder group_mrp_user 1111 (D5)
     'Manufacturing Administrator': (
         'Odoo group mrp.group_mrp_manager — "Administrator". Everything a Manufacturing User does, plus bills of '
         'materials, operations, work centers and price rules.',
         {'Manufacturing Orders': FULL, 'Stock Moves': FULL, 'Work Centers': FULL, 'Operations': FULL,
          'Bills of Materials': FULL, 'BoM Lines': FULL, **MRP_READS, 'Contacts': EDIT, 'Price Rules': FULL,
-         'Vendor Pricelists': VIEW}),
+         'Vendor Pricelists': VIEW, 'Work Orders': FULL}),          # mrp.workorder group_mrp_manager 1111 (D5)
     'Maintenance Manager': (
         'Odoo group maintenance.group_equipment_manager — "Equipment Manager". All equipment, equipment '
         'categories, maintenance teams and maintenance requests.',
         {'Equipment': FULL, 'Equipment Categories': FULL, 'Maintenance Teams': FULL, 'Maintenance Requests': FULL,
          'Employees': VIEW, 'Departments': VIEW, 'Contacts': VIEW}),
     'Project User': (
-        'Odoo group project.group_project_user — "User". Works on tasks and task stages; reads projects, tags and '
-        'analytic accounts.',
+        'Odoo group project.group_project_user — "User". Works on tasks, task stages and milestones; reads projects, '
+        'project stages, tags and analytic accounts.',
         {'Projects': VIEW, 'Tasks': FULL, 'Task Stages': FULL, 'Project Tags': VIEW, 'Analytic Accounts': VIEW,
-         'Contacts': VIEW}),
+         'Contacts': VIEW, 'Project Stages': VIEW, 'Milestones': FULL}),
     'Project Administrator': (
         'Odoo group project.group_project_manager — "Administrator". Everything in Project: projects, tasks, '
-        'stages, tags, their analytic accounts and analytic lines.',
+        'stages, project stages, milestones, tags, their analytic accounts and analytic lines.',
         {'Projects': FULL, 'Tasks': FULL, 'Task Stages': FULL, 'Project Tags': FULL, 'Analytic Accounts': FULL,
+         'Project Stages': FULL, 'Milestones': FULL,
          'Analytic Lines': FULL, 'Contacts': VIEW, 'Employees': VIEW, 'Units & Packagings': VIEW,
          'Product Variants': VIEW, 'Chart of Accounts': VIEW}),
     'Timesheets - Own Timesheets': (
@@ -142,26 +145,28 @@ REPAIR_STOCK = {'Repair Orders': FULL, 'Repair Parts': FULL, 'Repair Tags': FULL
 EXTEND = {
     'Inventory User': REPAIR_STOCK,
     'Inventory Administrator': REPAIR_STOCK,
+    # Analytic Distributions (D6) take their invoice line's cells (account.move.line invoice 1111, readonly 1000).
     # account: bank statement(.line) group_account_basic 1111, invoice/readonly 1000; analytic account
     # group_account_user 1111, base user 1000; analytic line invoice 1111, readonly 1000; purchase order(.line)
     # invoice 1100, readonly 1000; hr.expense invoice 1110. Delete stays with Accounting Administrator (roles.py).
     'Accounting Administrator': {'Bank Statements': FULL, 'Bank Transactions': FULL, 'Bank Reconciliation Lines': FULL,
                                  'Analytic Accounts': FULL, 'Analytic Lines': FULL, 'Purchase Orders': WRITE,
-                                 'Purchase Order Lines': WRITE, 'Expenses': EDIT},
+                                 'Purchase Order Lines': WRITE, 'Expenses': EDIT, 'Analytic Distributions': FULL},
     'Accountant': {'Bank Statements': EDIT, 'Bank Transactions': EDIT, 'Bank Reconciliation Lines': EDIT,
                    'Analytic Accounts': EDIT, 'Analytic Lines': EDIT, 'Purchase Orders': WRITE,
-                   'Purchase Order Lines': WRITE, 'Expenses': EDIT},
+                   'Purchase Order Lines': WRITE, 'Expenses': EDIT, 'Analytic Distributions': EDIT},
     'Invoicing': {'Bank Statements': VIEW, 'Bank Transactions': VIEW, 'Bank Reconciliation Lines': VIEW,
                   'Analytic Accounts': VIEW, 'Analytic Lines': EDIT, 'Purchase Orders': WRITE,
-                  'Purchase Order Lines': WRITE, 'Expenses': EDIT},
+                  'Purchase Order Lines': WRITE, 'Expenses': EDIT, 'Analytic Distributions': EDIT},
     'Accounting Read-only': {'Bank Statements': VIEW, 'Bank Transactions': VIEW, 'Bank Reconciliation Lines': VIEW,
                              'Analytic Accounts': VIEW, 'Analytic Lines': VIEW, 'Purchase Orders': VIEW,
-                             'Purchase Order Lines': VIEW, 'Expenses': VIEW},
+                             'Purchase Order Lines': VIEW, 'Expenses': VIEW, 'Analytic Distributions': VIEW},
     # every employee (base.group_user): own expenses 1111, own maintenance requests 1111, equipment, categories
-    # and teams 1000, analytic accounts 1000, project and task 1000; own timesheets by the approved plan
+    # and teams 1000, analytic accounts 1000, project and task 1000, project stages and milestones 1000 (D4); own
+    # timesheets by the approved plan
     'Employee': {'Expenses': OWN, 'Maintenance Requests': OWN, 'Equipment': VIEW, 'Equipment Categories': VIEW,
                  'Maintenance Teams': VIEW, 'Analytic Lines': OWN, 'Projects': VIEW, 'Tasks': VIEW,
-                 'Analytic Accounts': VIEW, 'Products': VIEW, 'Taxes': VIEW},
+                 'Analytic Accounts': VIEW, 'Products': VIEW, 'Taxes': VIEW, 'Project Stages': VIEW, 'Milestones': VIEW},
 }
 
 # Views a role may use on a worksheet, where Odoo's record rule narrows the records (the rest of the sheet's views are
