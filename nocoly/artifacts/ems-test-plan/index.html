@@ -257,7 +257,7 @@ const PH=[
  ['Phase 6','Schedules and outside triggers','S01–S15 history checks; X01–X02.'],
  ['Phase 7','Wrap-up','F12: every TEST QA record listed; failures and fixes summarised.'],
  ['Phase 8','Fix and finish','F13–F18 (20 Dec, on your word “approve all”): fix every finding once left for the owners, run what decisions 1, 2 and 5 held back, and finish what was not reached.'],
- ['Round 2','Your seven asks (21 Dec)','R20–R32: a role for every module built after Phase 1, and R05–R08, R13, R14, R16 extended — you are a member of all 20. F22: the design choices you approved. Then FIFO and Perpetual valuation, F07-1 and the six features not built before.']
+ ['Round 2','Your seven asks (21 Dec)','R20–R32: a role for every module built after Phase 1, and R05–R08, R13, R14, R16 extended — you are a member of all 20. F22: the design choices you approved. F23–F25: FIFO and Perpetual valuation, and a customer invoice paid through the bank. F26: Manufacturing and Repair kinds of operation type (F07-1). F27–F32: the six features not built before.']
 ];
 const W={setup:'Test data',never:'Never ran',edited:'Edited after last run',link:'Link not re-run',empty:'Empty worksheet',once:'Ran only once'};
 const F=[
@@ -326,7 +326,37 @@ const F=[
   ['Odoo\'s results in the browser; what is not built is decided and written down']],
  ['F22','Round 2: the design choices in use',['Invoicing','Analytic Accounting','Maintenance','Employees','Products','CRM'],['edited'],
   ['The menu: Analytic Accounting right after Invoicing','Maintenance Teams: Odoo\'s Internal Maintenance team','The moved fields: Expense Approver under Manager, Expenses beside Purchase, Has Matches beside Is Reconciled, Matching Number under Journal Item','A reconciled bank transaction: Amount, Partner and Journal cannot be changed; an open one\'s can','A new reconciliation line: the Document picker lists only open posted invoices, bills and credit notes; the Payment picker only posted payments','Leads › All Opportunities lists all 25 leads in the browser (the API listing still answers 0 — the ticket is drafted, not sent)'],
-  ['Each change shows in the browser as designed; nothing else on the forms moved']]
+  ['Each change shows in the browser as designed; nothing else on the forms moved']],
+ ['F23','FIFO valuation',['Purchase','Inventory','Sales','Products'],['never'],
+  ['Product Categories › new TEST QA FIFO Parts, Costing Method First In First Out (FIFO); a product TEST QA FIFO Bolt in it','Buy 10 at 10.00 and receive them; buy 10 at 20.00 and receive them','Sell and deliver 15, then 2 more'],
+  ['Receipts valued 100.00 and 200.00; cost 10.00 then 15.00; the 15 leave at −200.00 (10 × 10 + 5 × 20); cost 20.00; the 2 at −40.00']],
+ ['F24','Perpetual (at invoicing) valuation',['Purchase','Inventory','Sales','Invoicing','Products'],['never'],
+  ['Inventory adjustment gets its loss account 611100; a Perpetual category and a product in it','Buy 10 at 12.00 → receive → bill','Sell 4 → deliver → invoice → post','Reset the invoice to draft, post it again','Count 5 where 6 are on hand → Apply'],
+  ['The bill\'s line books to stock (260400); the invoice gets a cost entry of 48.00 (stock credited, expense debited); reset cancels it; posting again makes a new one; the lost unit books 12.00 to 611100']],
+ ['F25','A customer invoice paid through the bank',['Invoicing'],['never'],
+  ['A posted, unpaid customer invoice','Bank Transactions › new: the customer\'s money arrives','Bank Reconciliation Lines › new: the transaction pays that invoice','Validate the transaction'],
+  ['The transaction is reconciled (Residual 0.00); the invoice reads Paid with today\'s Last Payment Date, Amount Due 0.00']],
+ ['F26','Manufacturing and Repair kinds of operation type (F07-1)',['Inventory','Manufacturing','Repair'],['edited'],
+  ['Shah Alam: Manufacturing → Manufacturing; Shah Alam: Repairs → Repair','A manufacturing order\'s and a repair\'s Operation Type pickers','An MO, a repair and an internal transfer end to end'],
+  ['Each picker offers only its kind; the MO, the repair and the internal transfer run as before']],
+ ['F27','Preventive maintenance that repeats',['Maintenance'],['never'],
+  ['A preventive request on TEST QA Laptop: Recurrent, every 1 day','Repeat Every 0 is refused','Set it Repaired','Repeat until a date, then Repaired again'],
+  ['The next request is planned for the next day; none after the end date']],
+ ['F28','Project stages and milestones',['Project'],['never'],
+  ['Odoo\'s four project stages','Move a project to In Progress','Milestones on two projects','A task\'s Milestone picker','Tick and untick Reached'],
+  ['The picker offers only the task\'s project\'s milestones and hides when the project does not use them; Reached sets and clears the Reached Date']],
+ ['F29','Kits: sell a kit, deliver its components',['Sales','Inventory','Manufacturing','Invoicing'],['never'],
+  ['A kit bill: TEST QA Bolt Kit = 2 TEST QA Part + 1 TEST QA Avco Bolt','Sell 2 kits → confirm','Validate the delivery','Invoice and post','A plain sale after it'],
+  ['The delivery holds the components only (4 + 2); the line reads 2 delivered; the cost entry prices the kits from their components; a plain sale is unchanged']],
+ ['F30','Repair: Remove and Recycle parts',['Repair','Inventory'],['never'],
+  ['A repair: Add TEST QA Widget, Remove TEST QA Kit, Recycle TEST QA FIFO Bolt','Confirm, Start, End'],
+  ['Confirm moves only the added part; End makes a scrap transfer for the removed part and a stock transfer for the recycled one, both Done']],
+ ['F31','Analytic distribution on a vendor bill',['Invoicing','Analytic Accounting'],['never'],
+  ['A hotel bill: one line, shared 60 % / 40 % between two projects','Post it','Reset it to draft','Post it again'],
+  ['The line is named after its product; posting writes −180.00 and −120.00 to the two projects; reset takes them away; posting again writes them once']],
+ ['F32','Work orders and a backorder',['Manufacturing','Inventory'],['never'],
+  ['An MO for 10 TEST QA Kit → Confirm','Its work order: Start, Pause, Start, Done','Quantity Producing 6 → Produce','The backorder → Produce All'],
+  ['A work order of 250 minutes, its time counted; the order done for 6 and a backorder for 4 with its own work order; the backorder done, its work order closed with it; stock +10 kits, −20 parts']]
 ];
 const LINKS=[
  ['POS → Inventory','Casimir + Teh Li Wei','16 Dec (serials 3 Dec)','Transfer, Stock Moves: Teh, 18 Dec','F05'],

@@ -454,6 +454,61 @@
 "flow": "Round 2 · E#4",
 "done": "Waits for the real bank accounts' details (bank, last four digits, opening balance) — none invented",
 "result": "—"
+},
+{
+"flow": "Round 2 · B · F23 FIFO",
+"done": "F23 FIFO — TEST QA FIFO Bolt: P00035 10 @ 10.00 (WH/IN/00667, value 100.00, cost 10.00), P00036 10 @ 20.00 (WH/IN/00668, 200.00, cost 15.00), no revaluation line; S00289 15 delivered (WH/OUT/00669: −200.00, unit 13.33, cost 20.00); S00290 2 more (WH/OUT/00670: −40.00, cost 20.00) (log p105)",
+"result": "Pass — two fixes on the way (41 §1): the valued-moves search took every product's moves; the FIFO path kept the average-cost condition. Both moves were valued again and rechecked"
+},
+{
+"flow": "Round 2 · B · F24 Perpetual",
+"done": "F24 Perpetual — Inventory adjustment's Stock Valuation Account 611100; TEST QA Perpetual Parts (AVCO, Perpetual), TEST QA Perpetual Bolt; P00037 10 @ 12.00 → WH/IN/00671 → BILL/2026/00019 with its line on 260400; S00291 4 → WH/OUT/00673 → INV/2026/00020 → cost entry STJ/2026/00002 (48.00); Reset to Draft → STJ/2026/00002 Cancelled and unlinked; posted again → STJ/2026/00003; count 5 of 6 → STJ/2026/00005, 611100 Dr 12.00 / 260400 Cr 12.00 (log p106)",
+"result": "Pass after four fixes (41 §2: P2 not on Confirm one document's trigger list; two code steps given Relations; P3's steps in the wrong branch path). The location's account was first not found by its picker search, then picked by pattern"
+},
+{
+"flow": "Round 2 · B · E#3",
+"done": "E#3 — purchase taxes",
+"result": "Kept: the app's purchase taxes are Odoo's Malaysian chart exactly (ordinary SST on purchases adds to the cost; IM S, IM Others S, 5%/10% G D book to 470200 SST Control Account)"
+},
+{
+"flow": "Round 2 · B · F25 E#8 + E#12",
+"done": "F25 E#8 + E#12 — INV/2026/00020 (120.00) paid by a bank transaction matched in Bank Reconciliation (log p107)",
+"result": "see below"
+},
+{
+"flow": "Round 2 · C · F26",
+"done": "F26 — Shah Alam: Manufacturing, TEST MRP 27 - Shah Alam: Manufacturing → Manufacturing; Shah Alam: Repairs → Repair; the MO picker offers only the two Manufacturing types, the repair's only Shah Alam: Repairs; WH/MO/00010 (TEST QA Kit × 1) Confirm, Check availability, Produce All → Done, transfers WH/MFG/00674–00675 Done; WH/RO/00007 (TEST QA Part added) Confirm, Start, End → Repaired, part moved to Production; WH/INT/00672 internal transfer Ready → Done as before (log p108)",
+"result": "Pass — the first picker reads and the transfers' kind failed in the script (it read a hidden lookup); rechecked through the operation type"
+},
+{
+"flow": "Round 2 · D · F27 D3 recurring maintenance",
+"done": "F27 D3 recurring maintenance (log p109)",
+"result": "Pass (first-run failures were the script's: the list shows the Request Date)"
+},
+{
+"flow": "Round 2 · D · F28 D4 project stages and milestones",
+"done": "F28 D4 project stages and milestones (log p110)",
+"result": "Pass after three fixes (the scripts' worksheet map; a Reached quick filter hid milestones — removed; the Reached workflow's clear step sat on the wrong path — moved)"
+},
+{
+"flow": "Round 2 · D · F29 D1 kits",
+"done": "F29 D1 kits — S00292 (2 TEST QA Bolt Kit) → WH/OUT/00677 with component moves only, Done; INV/2026/00021; STJ/2026/00004 70.00; a plain sale S00293 unchanged (log p111)",
+"result": "Pass (the BoM's sub-form button reads 提交, not Submit)"
+},
+{
+"flow": "Round 2 · D · F30 D2 repair Remove / Recycle",
+"done": "F30 D2 repair Remove / Recycle — WH/RO/00008 → WH/REP/00678 (Add), WH/REP/00679 (Remove, → Scrap), WH/REP/00680 (Recycle, → WH/Stock) (log p112)",
+"result": "Pass (the parts' new-line form kept Add — set on each part; the stock check first read the Shelf 1 row — rechecked)"
+},
+{
+"flow": "Round 2 · D · F31 D6 analytic distribution",
+"done": "F31 D6 analytic distribution — BILL/2026/00020 324.00, 60/40 → −180.00 / −120.00; reset → gone; posted → back (log p113)",
+"result": "Pass after a fix: a typed bill line had no Label (the lines' title), so the line picker showed 未命名; Invoice Lines: a product line is named after its product now names it, as Odoo does. The first bill (270.00) stays a draft"
+},
+{
+"flow": "Round 2 · D · F32 D5 work orders and backorder",
+"done": "F32 D5 work orders and backorder — WH/MO/00011 TEST QA Kit × 10 (log p114)",
+"result": "see below"
 }
 ],
 "closed": [

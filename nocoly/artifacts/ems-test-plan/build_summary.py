@@ -28,6 +28,13 @@ fixes += [{'id': r['Id'], 'phase': '20–21 Dec', 'where': r['Where'], 'was': r[
 tests = [{'flow': r['Flow'], 'done': r['What was done'], 'result': r['Result']} for r in table_after('### Tests run in Phase 8')]
 # Round 2 (21 Dec): the A and E items, shown with the flows
 tests += [{'flow': 'Round 2 · ' + r['Item'], 'done': r['Done'], 'result': r['Proof']} for r in table_after('### A and E — done 21 Dec, 17:20–18:45 app time')]
+# Round 2 B, C and D: the flows with their logs and results
+for head, tag in (('### B — FIFO and Perpetual valuation, E#3, E#8, E#12 — 21 Dec (browser logs from 19:03)', 'B'),
+                  ('### C — F07-1, Manufacturing and Repair kinds — 21 Dec (browser log 20:34–21:26)', 'C'),
+                  ('### D — the six features — 21 Dec (browser logs from 20:48)', 'D')):
+    for r in table_after(head):
+        name = r['Flow'].split(' — ')[0] if ' — ' in r['Flow'] else r['Flow'].split(':')[0]
+        tests.append({'flow': f'Round 2 · {tag} · {name}', 'done': r['Flow'] + (f" (log {r['Log']})" if r['Log'] not in ('—', '') else ''), 'result': r['Result']})
 closed = [{'id': r['Id'], 'how': r['How it was closed']} for r in table_after('### Closed on 21 Dec 2026 (was Still open)')]
 json.dump({'source': 'nocoly/TEST-RUN-2026-12.md', 'fixes': fixes, 'tests': tests, 'closed': closed}, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print(len(fixes), 'fixes;', len(tests), 'flows;', len(closed), 'closed')
