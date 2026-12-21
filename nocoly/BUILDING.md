@@ -663,6 +663,12 @@ What decides is **whether the value being compared is in the write**.
 - **Send a code test its inputs in the step's saved order.** Sent in another order, one input reached the code as
   `undefined` and the test answered wrong; the same inputs in the saved order came through whole (21 Dec 2026, F03-3c's
   *Where the move goes*). A run fills the inputs from the step's own saved list, so only the test is affected.
+- **Do not compare a Relation inside a code step with a Record ID.** F03-3c passed the line's *Reordering Rule* (a
+  Relation) into *Where the move goes* and compared it with the rule a search found: the code test, fed the stored JSON
+  `[{"sid": …}]`, matched, but at run time it never did, and every line went to the default place (21 Dec 2026, 14:03–15:11).
+  Decide it with a search instead and pass that step's `rowid`: *Does the line name a rule?* finds the line itself when its
+  Relation is not empty (`conditionId` 31) and nothing otherwise. An input sent to a code test as an empty string also made the
+  test answer wrong (`to` came back empty); a blank was read as empty, as at run time.
 - `workflow node get` returns a branch path's conditions as `conditions`; `workflow node save --type 2` expects
   `operateCondition`.
 - A get-records filter on a Relation uses conditionId **33**, with `conditionValues: [{nodeId, controlId}]` —
