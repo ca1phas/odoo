@@ -340,7 +340,9 @@
   "Reordering Rules: a rule with no route takes its product's route": "6b28367dbecccd95cfd28b33",
   "Reordering Rules: Inventory Sub - a reordering rule with no route takes its product's route": "6b283752becccd95cfd2b1ac",
   "Reordering Rules: Inventory Sub - is this stock rule's route the product's?": "6b283752becccd95cfd2b569",
-  "Reordering Rules: a rule with no vendor takes its product's first vendor": "6b284778fde3866cd8a61788"
+  "Reordering Rules: a rule with no vendor takes its product's first vendor": "6b284778fde3866cd8a61788",
+  "Reordering Rules: a rule finds the location its stock rule supplies": "6b2875b4ffa867db91d3415e",
+  "Stock Rules: a change has the reordering rules look for their stock rule again": "6b2876f8ffa867db91d356d0"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -1531,7 +1533,10 @@
   "Manufacturing Orders: Product Template": "6b281bf0ee32e0febcef3851",
   "Scrap: Product Template": "6b281bf5bb0a1fd6d9c0ecfb",
   "Invoices: Billed quantities given back": "6b28231eee32e0febcef3859",
-  "Invoices: Is a journal entry": "6b2824a760452c88e5547f51"
+  "Invoices: Is a journal entry": "6b2824a760452c88e5547f51",
+  "Reordering Rules: Supply Location": "6b2875973c113f17705e6681",
+  "Reordering Rules: Supply Check": "6b287599ee32e0febcef396c",
+  "Stock Rules: Destination Path": "6b2876ad60452c88e554814e"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",
@@ -1596,7 +1601,8 @@
   "Purchase Order Lines: Unit is fixed once the order is confirmed": "6b1fda377b41a95eb722affc",
   "Leads: Lost Reason shows on a lost opportunity": "6b1fffa66833155b66a6378e",
   "Manufacturing Orders: An order is fixed once confirmed": "6b201604a62994a5e39a4466",
-  "Expenses: Amount Due is not shown on an expense the company paid": "6b27281dbb0a1fd6d9c09bbd"
+  "Expenses: Amount Due is not shown on an expense the company paid": "6b27281dbb0a1fd6d9c09bbd",
+  "Leads: Stage is fixed on a lost opportunity": "6b2893bf3c113f17705e6c22"
  },
  "records": {
   "Invoices: customer Sunway Construction Group": "a4935a3f-0262-4d68-9b3b-6049d32e390b",

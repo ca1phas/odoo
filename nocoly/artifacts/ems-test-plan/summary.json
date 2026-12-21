@@ -1,0 +1,363 @@
+{
+"source": "nocoly/TEST-RUN-2026-12.md",
+"fixes": [
+{
+"id": "F02-2",
+"phase": "19–20 Dec",
+"where": "Order Lines › Goods line (Casimir)",
+"was": "Service and delivery-charge lines counted as goods, so a delivered order stayed Partially Delivered",
+"now": "Goods only, and not a delivery charge — see worksheets/16-orders.md §17",
+"retest": "S00276 → Fully Delivered"
+},
+{
+"id": "F02-3",
+"phase": "19–20 Dec",
+"where": "Orders › Invoice Address, Delivery Address (Casimir)",
+"was": "The pickers showed no name column",
+"now": "Picker columns Name, Company, Street, City, State (chooseshow \"1\" + chooseshowids) — §17",
+"retest": "S00277 picked by name; WH/OUT/00627 carries it"
+},
+{
+"id": "F03-1",
+"phase": "19–20 Dec",
+"where": "Stock counts: Record Count › Count, Apply › Plan and Recheck Plan, Inventory - count selected balances › Plan and Recheck Plan (Teh Li Wei)",
+"was": "The code steps stamped new Date().toISOString() — UTC — so an applied count's move line was dated 8 hours early, and Last Count Date was the day before between 00:00 and 08:00",
+"now": "new Date(Date.now()+8*3600*1000), the form the app's other Inventory code steps use. The MyInvois steps keep UTC on purpose",
+"retest": "Count applied 01:13 → move line 01:13, Last Count Date 2026-12-20"
+},
+{
+"id": "F03-4",
+"phase": "19–20 Dec",
+"where": "Reordering Rules › Inventory - a reordering rule's Warehouse sets its Location 6b221398a418ccd6c0bc340a (Teh Li Wei)",
+"was": "Its check compares location paths, but was handed the Location and the warehouse's View Location as relations, which reach a code step as row ids — so every chosen location was replaced by the warehouse's stock location",
+"now": "Two new steps, The view location and The chosen location, hand the check their Full Location Path; the code is unchanged",
+"retest": "REO/00013 kept WH/Stock/Shelf 2; moving it to Kuala Lumpur Warehouse reset it to KLU/Stock"
+},
+{
+"id": "F08-1",
+"phase": "19–20 Dec",
+"where": "Employees › new workflow Employees: a new employee gets its work contact 6b270906fde3866cd898eaca (Travis, HR build)",
+"was": "A new employee got no Work Contact (a known gap, worksheets/34-recruitment.md §5 item 3), so Post Journal Entries on its expenses refused: \"No work contact found for the employee\". Odoo makes the contact when the employee is created or given a work email or phone",
+"now": "An employee created, or whose Employee Name, Work Email or Work Phone changes, while Work Contact is empty → a Contacts record (name, work email, work phone, Active, Address Type Contact), linked as Work Contact. Built with the Nocoly MCP, because the hap CLI cannot write the trigger condition Work Contact is empty. The browser re-test found three faults, each fixed with the hap CLI and published: the MCP stored the link step's record as text (Work Contact read \"Deleted\"); the contact was made archived (a workflow gets no form defaults); a new employee with no email or phone did not fire",
+"retest": "TEST QA New Hire 3 (made with name and company only) got an active contact with Casimir's receivable 220100 and payable 440100; TEST QA New Hire 2 (by phone) and TEST QA Employee (by email) got theirs"
+},
+{
+"id": "F08-2",
+"phase": "19–20 Dec",
+"where": "Expenses › Expenses: the expense follows its journal entry 6b20bc3c9f49f7a96706b53c and Expenses Sub - One expense follows its journal entry 6b20c035a7d279fdd1c7313b (Travis, Phase 8)",
+"was": "When an expense's entry was cancelled or reversed, the expense went back to Approved but kept the Message of the last refused button (\"You cannot reset to draft an expense linked to a posted journal entry.\"), which was then untrue",
+"now": "The four Approved again steps also empty Message (hap CLI; read back; both republished)",
+"retest": "TEST QA Hotel paid with the company card: Reset refused, its entry BNK1/2026/00016 reset and cancelled → Approved, no entry, no message; posted again → BNK1/2026/00017, Paid"
+},
+{
+"id": "F08-3",
+"phase": "19–20 Dec",
+"where": "Expenses › new business rule Amount Due is not shown on an expense the company paid 6b27281dbb0a1fd6d9c09bbd (Travis, Phase 8)",
+"was": "A company-paid expense read Amount Due 108.00 — \"what is still to be reimbursed to the employee\" — though nothing is owed. It looks up its entry's Amount Due, and a posted journal entry stores its total there (F08-4)",
+"now": "Amount Due hidden when Paid By is Company, as Invoicing hides it on journal entries with its own rule. Written with the hap CLI (worksheet save-rule; the Nocoly MCP has no business-rule tool); Expenses had no rules before",
+"retest": "The company-paid expense shows no Amount Due; the reimbursed per diem still shows 0.00"
+},
+{
+"id": "F09-2",
+"phase": "19–20 Dec",
+"where": "Taxes › new workflow Taxes: Replaces keys follow Replaces 6b27353ebecccd95cfc7f031 (Casimir)",
+"was": "A fiscal position swaps a tax through the replacing tax's hidden Replaces keys, which only the build's script had filled. Replaces set on the form left them empty, so a quotation given an export fiscal position lost its 8% S instead of taking the export tax (S00281: Tax 0.00, a line with no tax)",
+"now": "When Replaces changes, a get-records step reads the taxes it names and a code step writes their keys into Replaces keys (hap CLI; its first version wrote the count, \"2\", because a multi-record relation reaches a code step as its count — fixed and republished the same hour). Every other tax's keys were read and match its Replaces",
+"retest": "S00281 set to TEST QA Overseas → line tax TEST QA 0% EXP S; Replaces 8% S + 6% S → 8% S → back, keys following; S00283 for a customer abroad → TEST QA 0% EXP S, and its draft invoice line on 510900 TEST QA Export Sales"
+},
+{
+"id": "F10-1",
+"phase": "19–20 Dec",
+"where": "Leads › rule 6b1fffa66833155b66a6378e, renamed Lost Reason shows on an open or lost opportunity (Travis, CRM close-out)",
+"was": "Lost asks for a Lost Reason while the lead is still Open, but the rule showed the field only when Status was Lost, so the dialog opened empty and could not take a reason. Odoo's Lost wizard asks for it",
+"now": "The rule shows Lost Reason when Status is Open or Lost (won leads still hide it) — hap CLI, read back",
+"retest": "TEST QA Opportunity - lost to a competitor: Lost asked for the reason (TEST CRM 25 lost reason) → Lost view; Restore cleared it"
+},
+{
+"id": "F11-1",
+"phase": "19–20 Dec",
+"where": "Contracts › Contracts: name, expiry and status from the dates 6b2039cea7d279fdd1c02a35 and Contracts: expiring and expired each night 6b203a51a7d279fdd1c03310 (Travis, Phase 7)",
+"was": "Today's day number came from the current date-time, which counts one lower than a date (HAP counts a date's days from 2000-01-01 with both ends: 20 Dec 2026 is 9851). So a contract starting today was set New (Odoo: Running), and the nightly job moved starts and expiries a day late",
+"now": "A new code step Today in Malaysia as a day number (Malaysian date, counted the same way) feeds the old step, now a formula, so every condition that reads it is unchanged. Hap CLI; the code step's output registers only after a test run (flow_node.test_code); both published 13:25",
+"retest": "A new Omnium contract for TEST QA 1234 starting today → Running; Renew → a renewal from 2027-12-21 to 2028-12-21, New; Cancel → Cancelled"
+},
+{
+"id": "P4-1",
+"phase": "19–20 Dec",
+"where": "Activity Plans › Activities To Create 6ab0d0897d58b0f449316ca8 (Teh Li Wei, Activities)",
+"was": "The plan's step table was read-only, with add, edit and delete switched off — even on a new plan — so no plan could get a step and Apply Activity Plan had nothing to apply. Odoo edits a plan's steps on the plan form",
+"now": "Field permission unrestricted; add, edit, delete and single-row editing on. One version-pinned save of that control, every other control compared unchanged (hap-cli; backup activity_plans_controls_pre_steps_editable_*)",
+"retest": "Add a row shown on a saved and on a new plan; step TEST QA welcome call (Call, Ask at Launch, 1 day after the plan date); Apply Activity Plan (under More) on TEST QA Opportunity - lost to a competitor → the activity, due 21 Dec, for Travis; Reschedule → 23 Dec 10:00"
+},
+{
+"id": "P4-4",
+"phase": "19–20 Dec",
+"where": "Transfer › Validate › sub-process Inventory - Automatic Package Putaway 6ad581d366b2b75000bc2364 (Teh Li Wei)",
+"was": "A receipt of a product with no category could not be validated once any putaway rule with a product existed for its shelf: every run stopped at Package Putaway - no-rule shortcut check with \"他表字段配置异常 null\" (WH/IN/00651, 8 runs from 15:10). The fast: category rule search ignores an empty category, so it found the TEST QA product rule, and the code step was handed that rule's Product — a relation to Product Variants, whose title is built from a lookup. A relation read as text in a code step stops the run when its target's title is a lookup (39-bank-reconciliation.md §7). The code only asks whether the rule has a product",
+"now": "A new step Package Putaway - fast: category rule product 6b27a226becccd95cfcd15fa fetches the rule's product, and the code's input cprod is now that product's row id; the code is unchanged (hap CLI; backup wf_package_putaway_before_p4_4b_*; published 17:38). A first fix, on the shelf's storage category, was published at 17:22, did not cure it and was undone at 17:38; no other receipt ran in between",
+"retest": "WH/IN/00651 › Validate → Done at 17:41; the 5 TEST QA Part went to WH/Stock/TEST QA Bin A1 in PACK/00042 (the rule's shelf, within its storage category's capacity of 100); Assign All ran"
+},
+{
+"id": "F02-4",
+"phase": "20–21 Dec",
+"where": "Order Lines › Description (default)",
+"was": "Started only from the template's Sales Description, so most lines were blank",
+"now": "Product display name, a line break, then the Sales Description (Odoo's get_product_multiline_description_sale)",
+"retest": "see F09-3 below (same quotation)"
+},
+{
+"id": "F03-2",
+"phase": "20–21 Dec",
+"where": "new workflow Purchase Orders: a cancelled bill gives its quantities back 6b28233ce4b29d3f7dc13327, sub-process 6b282352e4b29d3f7dc133ff, hidden flag Invoices › Billed quantities given back",
+"was": "A cancelled vendor bill left its order Fully Billed (Billed Qty only grew)",
+"now": "On Cancel each product line of the bill takes its quantity off the order line's Billed Qty (not below 0) and the flag is set; brought back from Cancelled, the quantities are billed again and the flag cleared",
+"retest": "BILL/2026/00012 reset and cancelled again: P00025 Fully Billed → Waiting Bills"
+},
+{
+"id": "F04-1, F06-1",
+"phase": "20–21 Dec",
+"where": "Scrap and Manufacturing Orders: hidden one-way relation Product Template (6b281bf5bb0a1fd6d9c0ecfb, 6b281bf0ee32e0febcef3851); Unit's default from it; MO Operation Type default Shah Alam: Manufacturing; Scrap Source Location default WH/Stock",
+"was": "Unit did not fill (the MO default read a lookup); type and locations had to be picked",
+"now": "The Purchase/Invoice lines pattern: template from the product, Unit from the template",
+"retest": "New MO: Shah Alam: Manufacturing, WH/Stock, Unit Units; new scrap: Units, WH/Stock"
+},
+{
+"id": "F05-1",
+"phase": "20–21 Dec",
+"where": "POS Configs › Open Session; Sessions › Confirm Opening, Close & Reconcile",
+"was": "Shown in no view",
+"now": "Shown in every view",
+"retest": "POS/2026/00044 opened from TEST QA Shop, confirmed (float 125.00), closed and reconciled"
+},
+{
+"id": "F05-2",
+"phase": "20–21 Dec",
+"where": "new workflow Sessions: the terminal follows its session 6b282ac3fde3866cd8a4f5cf",
+"was": "The till's terminal cards did not follow sessions opened or closed from the worksheets",
+"now": "Opening/in progress → Active / Open with the session; Closing Control → Shift Reconciliation; Closed & Posted → Closed, no session",
+"retest": "TEST QA Terminal card Closed after POS/2026/00044. The next opening read Open Session · Deleted: the MCP had written the card's session as the trigger step's own id; pointed at the trigger's Record ID (also in P4-6's workflow). Then POS/2026/00046: Open Session POS/2026/00046 while opening and in progress, Closed after Close & Reconcile (log p52)"
+},
+{
+"id": "F05-3",
+"phase": "20–21 Dec",
+"where": "new workflows POS Payment Methods: a cash method is counted as cash 6b28118dffa867db91cea5b1 and … a bank or account method is not cash 6b281192becccd95cfd0b4d6",
+"was": "Is Cash Method was typed by hand (0 by default)",
+"now": "Follows Payment Type, as Odoo's is_cash_count",
+"retest": "TEST QA Cash Drawer: Cash → 1, Bank → 0 (the step reads \"fail\" only because its check tripped on the label \"(1=Yes, 0=No)\")"
+},
+{
+"id": "F08-4",
+"phase": "20–21 Dec",
+"where": "Invoices › Amount Due = (Total − Amount Paid) × (1 − Is a journal entry); hidden flag 6b2824a760452c88e5547f51; workflow Invoices: a journal entry has nothing due 6b2825a1becccd95cfd20b6b",
+"was": "A posted journal entry showed its whole total as due",
+"now": "Entries 0 (Odoo counts only an invoice's receivable/payable lines); 62 entries flagged; the 67 invoices and bills unchanged",
+"retest": "read back: every journal entry 0.00, every document Total − Paid"
+},
+{
+"id": "F09-1",
+"phase": "20–21 Dec",
+"where": "Invoices › Bills view: left list on Type (Vendor Bill / Vendor Credit Note / Purchase Receipt), \"use the selected item as the new record's default\"",
+"was": "+ Record in Bills made a Customer Invoice",
+"now": "Pick Vendor Bill in the list, + Record → a Vendor Bill. With \"All\" picked a new record still starts as Customer Invoice: HAP cannot default a field from the view. Hiding \"All\" was tried and undone (the view then listed nothing until a type was clicked)",
+"retest": "All 27, Vendor Bill 18; new form Type Vendor Bill"
+},
+{
+"id": "F09-3",
+"phase": "20–21 Dec",
+"where": "Orders: fiscal position from the customer 6ac342085fa8a0f29654e163 now update-only; copy 6b280f38fde3866cd8a26f23 for a new order with no position",
+"was": "A position picked by hand on a new quotation was replaced on save",
+"now": "Kept; recomputed only when the customer or delivery address changes",
+"retest": "S00287: Exempted person under Schedule C picked by hand and kept after save (log p51). Its TEST QA Service line has no tax after save (data read): Odoo 19.0 map_tax drops a domestic tax when the position's own exempt taxes are all archived, as they are in the tenant. The line's Description is the product name and a line break (F02-4; the product has no Sales Description)"
+},
+{
+"id": "F09-4",
+"phase": "20–21 Dec",
+"where": "Taxes › main view filter Active",
+"was": "Listed archived taxes",
+"now": "Active only; the Archived view lists the rest",
+"retest": "\"Exempt\" only the active EX; \"IM S\" none; Archived lists 9"
+},
+{
+"id": "F09-5",
+"phase": "20–21 Dec",
+"where": "new workflow Invoices: a document made without the form gets the form's defaults 6b281decffa867db91cf4a66; Invoicing - The Accounting Date follows the Invoice Date takes an empty Status too",
+"was": "An Excel import applies no form defaults: the bill had no Status, so its Accounting Date was never written",
+"now": "Status Draft, Payment Status Not Paid, Number Draft and the other form defaults; the date follows",
+"retest": "\"TEST QA import 2\": Status Draft, Not Paid, Number Draft; Accounting Date 21 Dec for a bill dated 20 Dec entered on 21 Dec, which is Odoo's own rule for bills (_get_accounting_date: same year → the later of bill date and today; the p45 check expected 20 Dec); Due Date 19 Jan 2027 (30 Days; the form hides Due Date when Payment Terms are set, the list shows it). Then cancelled; the record log shows Draft → Cancelled (log p52)"
+},
+{
+"id": "P4-5",
+"phase": "20–21 Dec",
+"where": "Stock Moves › Assign, Detailed Operations",
+"was": "Offered on a cancelled move",
+"now": "Assign only on a waiting move with an allocation receipt; Detailed Operations on any but a cancelled one",
+"retest": "WH/OUT/00652's cancelled move offers neither"
+},
+{
+"id": "P4-6",
+"phase": "20–21 Dec",
+"where": "new workflow Stock Moves: a move joins its document's stock reference 6b28287ebecccd95cfd23454; 88 references back-filled for 129 moves",
+"was": "Stock References had no records",
+"now": "A move of a sales, manufacturing or POS order joins the reference named after it (made the first time)",
+"retest": "—"
+},
+{
+"id": "F14 (new)",
+"phase": "20–21 Dec",
+"where": "Invoices › Lines window gained Malaysian classification code",
+"was": "A line's code could not be set (Odoo has it as a line column), so a General Public e-invoice (004 on every line) could not be made",
+"now": "After Taxes",
+"retest": "INV/2026/00017's two lines set to (004)"
+},
+{
+"id": "F14 (new)",
+"phase": "20–21 Dec",
+"where": "new workflow Invoices: the amounts follow when lines are removed in the form 6b281f7bfde3866cd8a39fc9",
+"was": "A line removed in an invoice's form left Untaxed/Tax/Total and the printed tax lines as they were: the line-delete workflows stop at Get the invoice (\"筛选条件值为空 记录ID\") because the row is detached from its invoice before it is deleted. Orders, Purchase Orders and POS Orders sum their lines with roll-ups, so only Invoices had it",
+"now": "Re-summed from the invoice's product lines, printed tax lines too (the same code as Printed tax lines follow the invoice lines)",
+"retest": "RINV/2026/00002: 74.00 → 20.00 after removing the Service line"
+},
+{
+"id": "F02-1",
+"phase": "20–21 Dec",
+"where": "new workflow Stock: a line added for a product and place that already has one joins it 6b2834a3e4b29d3f7dc224b8",
+"was": "A Stock line typed by hand for a product and location that already had a line became a second line; its count was refused (\"Another stock balance already has these dimensions\") and never applied",
+"now": "The new line is removed and the person who added it gets a notice naming the line to count on, as Odoo merges a new count line into the existing quant (stock_quant.py create). A line for a new product and place gets its key, so the count and the stock steps find it. The two stray TEST lines of 19 Dec (BAL/00354, BAL/00355) were deleted",
+"retest": "TEST QA Part at WH/Stock added again: one WH/Stock line stays (logs p57, p59; the last run completed with its notice). TEST QA Part at WH/Stock/Shelf 2 (no line there): kept, counted 0 with no duplicate message, then deleted (p54)"
+},
+{
+"id": "F03-3",
+"phase": "20–21 Dec",
+"where": "Refresh Replenishment, Order and Inventory Sub - replenish one rule: 25 location conditions each; the leaf-only refusal removed from their code step",
+"was": "A location with sub-locations (WH/Stock) could not be refreshed or ordered, so no rule in the Shah Alam warehouse worked",
+"now": "On hand counts the location and everything under it; incoming and outgoing count moves into and out of it from outside, not moves between its own shelves (Odoo's child_of). The \"path starts with\" test is the reservation planner's own; no location path is a prefix of an unrelated one. Not done: a rule on a shelf whose stock rule sits on the parent (Odoo walks up to it) still cannot order",
+"retest": "KLU/Stock (a leaf): unchanged, On Hand 20 (p55). TEST QA Part at WH/Stock: On Hand 14 = WH/Stock 5 + TEST QA Bin A1 4 + 5 in PACK/00042; Suggested 16 = Max 30 − 14 (p57)"
+},
+{
+"id": "F03-5",
+"phase": "20–21 Dec",
+"where": "new workflow Reordering Rules: a rule with no route takes its product's route 6b28367dbecccd95cfd28b33 (on a save that changes Product, Location, Route, Min, Max or Trigger) and sub-process 6b283752becccd95cfd2b1ac (inner 6b283752becccd95cfd2b569)",
+"was": "Order on a rule with no Route stopped with no message",
+"now": "A rule saved with no route takes the route of the first stock rule into its location that is one of the product's or its category's routes. If none fits, Replenishment Result says Odoo's \"No rule has been found to replenish \"<product>\" in \"<location>\". Verify the routes configuration on the product.\" Divergence: Odoo leaves the route empty, finds the rule when ordering and also tries the warehouse's routes; here the route is written on the rule, and a rule made before its product had a route gets it when the rule is next saved. A first version also called the sub-process inside Order and the scheduler's per-rule flow (04:3x–05:17): when the rule already had a route the sub-process ended on a \"not found → stop\" step, which failed Order itself. Taken out at 05:17 and both flows republished; Order's run history shows only this run's TEST rule ordered in that window, and the scheduler last ran on 2 Dec",
+"retest": "New rule TEST QA Part at WH/Stock with no route: the message on save and after Order (p57). TEST QA Part given its Buy route (Products › Inventory › Routes) and TEST QA Vendor (its vendor list): the rule took Route Buy and Vendor TEST QA Vendor, and Order made RFQ P00028 for 16 (Max 30 − forecast 14): \"Buy: the quantity to order was put on a request for quotation for the vendor\" (logs p65, p70)"
+},
+{
+"id": "F14 (POS)",
+"phase": "20–21 Dec",
+"where": "POS Orders rule A posted or cancelled order is fixed no longer locks Customer",
+"was": "A buyer who asked for an invoice after the till closed could not get one: the posted order's Customer was locked, and Invoice said \"A customer is required on the order to create an invoice\"",
+"now": "Customer can be set until the order has an invoice (Odoo: readonly=\"account_move\"); An invoiced order keeps its customer, cashier and payments still locks it then",
+"retest": "POS/2026/12/00263 got TEST QA Customer; Invoice then stopped with Odoo's own MyInvois rule \"You must set the identification information on the commercial partner\" (l10n_my_edi_pos): TEST QA Customer has no TIN or ID number, as a buyer must give them for an e-invoice. Not invoiced (p59)"
+},
+{
+"id": "F20-1 (new)",
+"phase": "20–21 Dec",
+"where": "new workflow Reordering Rules: a rule with no vendor takes its product's first vendor 6b284778fde3866cd8a61788",
+"was": "Order's Buy path asked for a Vendor on the reordering rule, while Odoo takes the product's vendor from its vendor list when the rule names none",
+"now": "A rule saved with no Vendor takes the first line of its product's vendor list (by Sequence, then Unit Price). Divergence: Odoo picks the seller when ordering; here it is written on the rule",
+"retest": "Min 20 → 21 on the TEST QA Part WH/Stock rule: Vendor TEST QA Vendor; Order → RFQ P00028 (p70)"
+},
+{
+"id": "F03-3 (rest)",
+"phase": "20–21 Dec",
+"where": "Reordering Rules: hidden Supply Location 6b2875973c113f17705e6681 and Supply Check 6b287599ee32e0febcef396c; Stock Rules: hidden Destination Path 6b2876ad60452c88e554814e; new workflows Reordering Rules: a rule finds the location its stock rule supplies 6b2875b4ffa867db91d3415e and Stock Rules: a change has the reordering rules look for their stock rule again 6b2876f8ffa867db91d356d0. Inventory Reordering: Order: the stock rule is searched at the Supply Location; the move's Destination and Final Location are the rule's own location; new step supply_dest native relation 6b2888c4e4b29d3f7dc75c14. Inventory Sub - Purchase line to Stock Move: five new steps (The line's reordering rule … The move's destination). A detailed line's To is its move's destination in Inventory Sub - plan reservation lines (2 steps), … plan one reservation line, Inventory - prepare move lines and Generate Serials",
+"was": "A rule on a shelf whose only stock rule sits on the location above it said \"Order needs exactly one matching Stock Rule\"; and every detailed line took the transfer's destination, so goods for a shelf would be booked on its parent",
+"now": "Odoo's _get_rule walks up the parents; the shelf rule orders through WH/Stock's Buy rule (or WH/Output's pull). The purchase line keeps its reordering rule, and its receipt move ends on the shelf when the shelf lies under the receipt's destination (Odoo 19 location_final_id, stock_move.py:246); a detailed line goes where its move goes (_prepare_move_line_vals). In all 528 transfers the move and the transfer had the same destination before, so nothing else moved. Not done: the scheduler copy Inventory Sub - replenish one rule (not called since 2 Dec: the daily run calls Order)",
+"retest": "REO/00012 (TEST QA Widget, WH/Stock/Shelf 1, Buy): Order → P00029 line × 20 → Confirm → WH/IN/00657, move and detailed line to WH/Stock/Shelf 1; Refresh: Forecast 20, To Order 0; Validate → On Hand 20 on the shelf, Stock line 20 (p78, p81). Internal pull: REO/00015 (TEST QA Widget, WH/Output/TEST QA Bay, Stock Replenishment, whose only stock rule ends on WH/Output): Order → QAR07INT00659, WH/Input → WH/Output, its move to the bay; Refresh: Forecast 5, To Order 0 (p85)"
+},
+{
+"id": "F21-1 (new)",
+"phase": "20–21 Dec",
+"where": "Inventory - reserve after confirmation › Open Transfer Only: a third path, with no steps, for an open transfer whose operation type reserves later",
+"was": "The sub-process stopped on an unmatched branch (未通过分支) when the operation type reserves manually or before a date not yet reached, and that failed the step that called it: Order's internal pull ended failed after making QAR07INT00658 (子流程未全部执行成功)",
+"now": "Ends normally; Odoo's reservation_method manual / by_date does not reserve at confirmation",
+"retest": "REO/00015 Order → QAR07INT00659, run ok, \"Supply transfer created and confirmed …\" (p85)"
+},
+{
+"id": "F16-1 (new)",
+"phase": "20–21 Dec",
+"where": "Leads › Stage shown and editable on the form (was hidden and read-only); rule Stage is fixed on a lost opportunity 6b2893bf3c113f17705e6c22",
+"was": "Only the four stage buttons could move a lead, so a stage a sales manager adds (TEST QA Negotiation) could never be used — not on the form, not by dragging a card on the board (a read-only field cannot be dragged; p77, p84)",
+"now": "Any stage from the form, as Odoo's clickable status bar; read-only once lost (crm_lead_views.xml:18: lost or archived; here an opportunity is archived by Lost). A won stage wins the opportunity; leaving it reopens it keeps Status in step",
+"retest": "see F16 below"
+},
+{
+"id": "P4-2",
+"phase": "20–21 Dec",
+"where": "no change needed",
+"was": "A receipt typed by hand stayed at quantity 0",
+"now": "No longer reproduces: Add a Product now opens the new-operation form (changed since 19 Dec, not by this run), and Mark as To Do gives Ready with Quantity = Demand, as Odoo. A detailed line typed by hand with quantity 0 before Mark as To Do still stays at 0 (Odoo would add the demand to it)",
+"retest": "WH/IN/00655: 3 TEST QA Part from TEST QA Vendor, Ready with Quantity 3, Validate → Done (p53)"
+}
+],
+"tests": [
+{
+"flow": "F14 Sales to cash",
+"done": "S00285 → WH/OUT/00653 → INV/2026/00017 to TEST QA Walk-in Buyer (General Public: TIN EI00000000010, BRN NA), paid; e-invoice Valid on MyInvois Pre-Production; the part came back: return WH/IN/00654 Done; credit note RINV/2026/00002 (20.00) Valid on MyInvois and refunded (PBNK1/2026/00020)",
+"result": "Pass. LHDN first refused the buyer's dummy MyKad (ERR202): test data, corrected to Odoo's General Public form; the app's own check then refused 022 lines (General Public needs 004) — Odoo's rule"
+},
+{
+"flow": "F15 MyInvois",
+"done": "Month-end: INV/2026/00018 (General Public, not sent alone) → Journals › Sales › Consolidate Invoices → CINV/2026/00002 → Submit To MyInvois → Valid (MyInvois ID ZD74YSCFDB0QV19TN3XXEAAM10, 03:30) → Update Submission Status → Cancel Submission",
+"result": "Pass: Cancelled on MyInvois with the reason given; INV/2026/00018 is Cancelled with it (data read), as in Odoo (_myinvois_set_state cancels the invoices of a cancelled document)"
+},
+{
+"flow": "F16 Send and remind",
+"done": "S00286: Send → Quotation Sent; Share for Signature → a signing link; INV/2026/00017 Send; all to tqa.buyer@example.com",
+"result": "Pass. No Generate a Payment Link action exists in the app. Lead Rotting Alert: TEST QA Negotiation got Days to rot 1, but a lead cannot be moved into that folded stage from the form (no stage button), and the alert waits a day — not run"
+},
+{
+"flow": "F17 Lock dates",
+"done": "Sales Lock Date 19 Dec: a sale dated 18 Dec gets Odoo's notice \"will be accounted on 21/12/2026 upon posting\"; the lock lifted. Hard Lock Date 30 Jun 2025 (before any entry): moving it back to 31 May was put back to 30 Jun",
+"result": "Pass: moving the hard lock date back and clearing it were both refused (it stayed 30 Jun 2025), as in Odoo. The p48 check on the draft expected the accounting date moved already; Odoo moves it when the entry is posted. Opening balance: TEST QA Opening Cash (199901) Opening Debit 100 → the company's opening entry MISC/2025/00001 (Draft, 31 Dec 2025, Miscellaneous Operations) held \"Opening balance\" Dr 100 and 999999 Undistributed Profits/Losses \"Automatic Balancing Line\" Cr 100, as in Odoo; set back to 0 afterwards (p58, p62). Stock closing: Accounting Reports › Inventory Valuation as of 21 Dec › Generate Entries → a Draft entry \"Stock Closing as of 21/12/2026\" in the Inventory Valuation journal, Dr 260400 Stock Valuation Account / Cr 611100 Stock Variation 21,620.00, \"Closing: Stock Variation Global for company [NOCOLY SDN. BHD.]\" as in Odoo; withdrawn (cancelled) after reading (p69, p71)"
+},
+{
+"flow": "F18 Not reached before",
+"done": "Leads: an open opportunity shows Lost Reason (rule: open or lost) and Similar Leads (it has two); a Won one shows neither. Purchase Orders: an RFQ hides Received/Billed. TEST QA Monthly accrual: the \"Twice a month\" milestone added by mistake was deleted",
+"result": "Pass. Activities (p73, on the TEST QA activity, not saved): a Meeting type shows Meeting Start/End, All Day, Location, Duration and the video link and hides Due Date and Status; All Day hides Duration. The P00025 columns check failed only on truncated text"
+},
+{
+"flow": "F19 What was still open",
+"done": "P4-2 receipt typed by hand; F02-1 a duplicate stock line; F03-3 a rule at WH/Stock (with shelves); F03-5 a rule with no route",
+"result": "Pass (see Fixed in Phase 8). Logs p53–p57, p59"
+},
+{
+"flow": "F20 Plan items not reached",
+"done": "POS/2026/12/00263 → invoice for TEST QA Customer; opening balance on TEST QA Opening Cash; Inventory Valuation → stock closing entry; TEST QA Part's Buy route and vendor → Order",
+"result": "Opening balance and stock closing as Odoo (F17 row). POS invoice stopped by Odoo's own MyInvois rule (the buyer has no TIN or ID number). Order → RFQ P00028. Logs p58–p71"
+},
+{
+"flow": "F15 MyInvois (rest)",
+"done": "POS: Journals › Point of Sale › Consolidate Orders for 20 Dec → CINV/2026/00003 (TEST QA Shop's three orders, the refund netted: 250 − 150) → Submit To MyInvois → Valid (778KBZWV6TY6X7GFGBMQABAM10, 11:36) → Update Submission Status → Cancel Submission. Self-billed: TEST QA Overseas Supplier (Singapore; TIN EI00000000030, LHDN's for a foreign supplier; ID Type BRN, ID Number NA; State Central Singapore; Ind. Classification 00000) — bill BILL/2026/00018, TEST QA Hotel 500.00, line code (035) Self-billed - Importation of services, tax 0% NA → Confirm → Send To MyInvois → Cancel Submission",
+"result": "Pass. The consolidated document Cancelled and the orders free again (p76, p88). The self-billed bill Valid on MyInvois Pre-Production as type 11 Self-billed Invoice (C052ZJXNMAVZC023WXARCBAM10, 12:11), then cancelled as a trial; the bill Cancelled with it (data read), as in Odoo. It was refused twice first, each time by Odoo's own check: the supplier's ID type, number and state and the line's classification code (p80), then the line's tax — Odoo asks for a 0% tax of type Not Applicable, which fits a hotel stay abroad (p92). Each was set as a business would and sent again (p89, p92–p94)"
+},
+{
+"flow": "F21 Close what was still open",
+"done": "Shelf: REO/00012 (TEST QA Widget, WH/Stock/Shelf 1, route Buy) › Order → P00029 × 20 → Confirm → WH/IN/00657 → Validate; Refresh. Bay: new location WH/Output/TEST QA Bay and REO/00015 (route Stock Replenishment, Min 2, Max 5) › Order → QAR07INT00659; Refresh; the transfer cancelled after reading (nothing waits in WH/Input)",
+"result": "Pass: On Hand 20 on WH/Stock/Shelf 1 and its Stock line 20; Forecast 20, To Order 0 (p78, p81). The bay: an internal transfer WH/Input → WH/Output whose move ends on the bay; Forecast 5, To Order 0 (p85, 9 of 9). The first runs failed on three app errors, each fixed and run again: the rule could not find its parent's stock rule, the shelf's goods were booked on WH/Stock, and Order failed after making QAR07INT00658 (F03-3 (rest), F21-1)"
+},
+{
+"flow": "F16 Send and remind (rest)",
+"done": "TEST QA Opportunity - rotting check › Stage on the form → TEST QA Negotiation (Days to rot 1); Save. A lost TEST opportunity: Stage read-only",
+"result": "Pass 3 of 3 (p87): moved at 11:39:17; the stage is on the form and the board. The first try found Stage greyed on an open lead: the new rule's Active is off condition matched open leads; rule rewritten to Status = Lost and run again. The alert is due 22 Dec about 11:40"
+}
+],
+"closed": [
+{
+"id": "F03-3 (rest)",
+"how": "Fixed: a rule on a shelf finds the stock rule of the location above it (Supply Location), orders through it, and the goods are booked on the shelf (see Fixed in Phase 8 › F03-3 (rest)). Run in the browser: REO/00012 → P00029 → WH/IN/00657 → On Hand 20 on WH/Stock/Shelf 1 (p78, p81); REO/00015 → QAR07INT00659 to the bay (p85)"
+},
+{
+"id": "P4-3",
+"how": "Decided, not built: AVCO/FIFO and perpetual valuation need a valuation layer and a journal entry for every stock move — a new feature, not a fix. The app values stock at cost with a periodic closing entry, which was run in F17 (Inventory Valuation › Generate Entries). Reasons in DECISIONS.md"
+},
+{
+"id": "F07-1",
+"how": "Kept on purpose: Type of Operation is read by 365 workflow steps in Inventory, and a new kind (Manufacturing, Repair) would fall through every one of them. The MO and the repair run correctly on Internal Transfer-kind types. In DECISIONS.md"
+},
+{
+"id": "F16",
+"how": "Fixed and run: Leads › Stage is shown and editable (F16-1). TEST QA Opportunity - rotting check moved into TEST QA Negotiation (Days to rot 1) from its form at 11:39 on 21 Dec (p87, 3 of 3 pass). The Lead Rotting Alert waits one day in the stage: due 22 Dec about 11:40, checked then"
+}
+]
+}
