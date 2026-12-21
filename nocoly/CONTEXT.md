@@ -5,8 +5,10 @@ of 20 Dec (approve all, fix the findings once left for the owners, finish what w
 once still open were closed (F03-3's rule on a parent location fixed; P4-3 decided not built; F07-1 kept; F16's Lead
 Rotting Alert due 22 Dec about 11:40, checked by a scheduled follow-up), the TEST QA records and the run's mistakes are in
 `TEST-RUN-2026-12.md`; the step-by-step log is the *EMS test plan* artifact (log p01–p92). The page was redesigned on
-21 Dec: results first, one strip per flow. Its `summary.json` is built from TEST-RUN's tables by
-`artifacts/ems-test-plan/build_summary.py`. From 10:20 app time on 21 Dec the account's HAP interface is in Traditional
+21 Dec: results first, one strip per flow, set in the NOCOLY brand (white page, deep NOCOLY blue at night, Inter, the
+official logo). Edit `artifacts/ems-test-plan/index.html` in place, then run the brand skill's `font_assets.py embed-html`
+and `validate-html` on it (the Inter font is embedded between `nocoly-fonts` markers). Its `summary.json` is built from
+TEST-RUN's tables by `artifacts/ems-test-plan/build_summary.py`. From 10:20 app time on 21 Dec the account's HAP interface is in Traditional
 Chinese (not changed by the run).
 
 **Phase 8 is finished** (15:15 app time, 15 Dec 2026). What waits for the owner is `CLOSE-OUT-PHASE-8-2026-12.md` ›
