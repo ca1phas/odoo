@@ -143,21 +143,25 @@ For the Purchase owner to review or fix (also in `CLAIMS.md`):
 
 ## Still open in Inventory
 
-- **Built, not re-tested in this check:**
-  - removal strategies (FIFO / FEFO …) on locations;
-  - consignment (owner);
-  - storage capacity;
-  - stock valuation;
-  - product packagings (the scan screen does not read packaging barcodes yet);
-  - partly available POS deliveries;
-  - dropship.
-- **Not built:**
-  - carriers and shipping labels;
-  - label formats, reception report and Show Allocation (print templates to upload by hand);
-  - automatic waves;
-  - Push Applicability;
-  - package type numbering and routes.
-- **To check on a device:** the live camera scan on a phone.
+Updated 18 Dec 2026 (night). Built and tested since 16 Dec:
+- re-tested: removal strategies, consignment (owner), storage capacity, product packagings, partly available POS deliveries;
+- incoming date of stock and the Closest Location / Least Packages removal strategies;
+- push rules chosen per move: Push Applicability, package type routes, product and category routes;
+- automatic batches and waves (operation type settings); batches follow their transfers (cancelled, done);
+- package type numbering (Sequence Prefix);
+- delivery methods without a courier API: fixed or rule-based price, Add Shipping on orders, carrier, tracking link,
+  shipping cost on validation, carrier passed to next steps;
+- dropship: route, operation type, vendor price lists, RFQ from the sales order, dropship transfer, delivered and
+  received quantities;
+- reception allocation: Allocation / Assign / Assign All, reservation when the receipt is done, Show Allocation.
+
+Not built:
+- label formats (Dymo, ZPL, 2 x 7 / 4 x 7 / 4 x 12 sheets, one label per unit): Word templates print one label per
+  table row; sheet layouts need HAP's own label templates, set up in the browser;
+- carrier integrations (rates, shipments, labels and returns from a courier);
+- valuation entries of dropship moves (Invoicing).
+
+To check on a device: the live camera scan on a phone.
 
 ## The 90 removed hidden fields
 
