@@ -473,7 +473,7 @@
 {
 "flow": "Round 2 · B · F25 E#8 + E#12",
 "done": "F25 E#8 + E#12 — INV/2026/00020 (120.00) paid by a bank transaction matched in Bank Reconciliation (log p107)",
-"result": "see below"
+"result": "Pass — the transaction TEST QA payment of INV/2026/00020 (+120.00, entry BNK1/2026/00020), a reconciliation line naming the invoice, Validate → Residual 0.00; the invoice Paid, Last Payment Date 2026-12-21, Amount Due 0.00"
 },
 {
 "flow": "Round 2 · C · F26",
@@ -507,8 +507,8 @@
 },
 {
 "flow": "Round 2 · D · F32 D5 work orders and backorder",
-"done": "F32 D5 work orders and backorder — WH/MO/00011 TEST QA Kit × 10 (log p114)",
-"result": "see below"
+"done": "F32 D5 work orders and backorder — TEST QA Kit × 10: work order 250 min, Start/Pause/Done (time counted), Quantity Producing 6 › Produce → done for 6, backorder for 4 with its own work order, backorder Produce All → its work order closes (log p114)",
+"result": "Pass on the third order. WH/MO/00011 (21 Dec 23:15) and WH/MO/00013 (22 Dec 00:16) each consumed all 20 parts for 6 kits: the share made went to the component sub-process as a number parameter that the run did not apply (first thought: its decimals). The sub-process now reads its order's quantities. Each time the 8 unused parts were counted back (Bin A1 3 → 11) and the backorder (WH/MO/00012, WH/MO/00014) was made in full — after a second fix: the order's Check availability skipped a partly reserved transfer (it reads Ready) and now runs Inventory's own Check Availability. Then P00039 (20 parts, WH/IN/00695) and WH/MO/00015: parts 12 Done, kits 6 Done, backorder WH/MO/00016 4 with 8 parts reserved, made in full; kits 23 → 33, parts 23 → 3"
 }
 ],
 "closed": [
