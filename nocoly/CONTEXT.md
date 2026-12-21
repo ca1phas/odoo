@@ -1,5 +1,14 @@
 # CONTEXT — Phase 8 (Finance) run, 15 Dec 2026 — **read this first to resume**
 
+**Round 2 (21 Dec 2026, from 17:00 app time) — in progress.** The user's seven asks (TEST-RUN › *Round 2*; plan approved:
+every design choice as recommended, choice 15 — the Leads ticket — drafted only). **Done:** A (test data kept; the two
+truly unused workflows deleted, 601 → 599; 13 module roles and 7 extended, the user in all 20 — `worksheets/40-module-roles.md`,
+`build/roles_modules.py`, browser preview R20–R32 all pass) and E (#1, #2, #5, #9, #10, #14, #15 draft, #16; #6/7/11/13
+kept), browser F22 pass; page updated to 1797850354-5404 (logs p102–p104). **Next:** B FIFO (code step tested offline in the
+session scratchpad `fifo/fifo_code.js` — Odoo 19's `_run_fifo` stack method, no per-receipt write-back) and Perpetual (at
+invoicing), E #3, #8, #12; C F07-1; D the six features. E #4 waits for real bank details. **Never make an API change while a
+role preview runs** — *Select Role* changes the API's rights too.
+
 **Latest work (19–21 Dec 2026): the whole-app browser test run is finished, Phase 8 of it included** — on the user's word
 of 20 Dec (approve all, fix the findings once left for the owners, finish what was not done). Fixes, tests, how the items
 once still open were closed (F03-3's rule on a parent location fixed; P4-3's Average Cost (AVCO) built and tested later on

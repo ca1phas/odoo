@@ -26,6 +26,8 @@ fixed1 = table_after('## Fixed'); fixed8 = table_after('### Fixed in Phase 8')
 fixes = [{'id': r['Id'], 'phase': '19–20 Dec', 'where': r['Where (owner)'], 'was': r['What was wrong'], 'now': r['What it is now'], 'retest': r['Re-tested']} for r in fixed1]
 fixes += [{'id': r['Id'], 'phase': '20–21 Dec', 'where': r['Where'], 'was': r['What was wrong'], 'now': r['What it is now'], 'retest': r['Re-tested in the browser']} for r in fixed8]
 tests = [{'flow': r['Flow'], 'done': r['What was done'], 'result': r['Result']} for r in table_after('### Tests run in Phase 8')]
+# Round 2 (21 Dec): the A and E items, shown with the flows
+tests += [{'flow': 'Round 2 · ' + r['Item'], 'done': r['Done'], 'result': r['Proof']} for r in table_after('### A and E — done 21 Dec, 17:20–18:45 app time')]
 closed = [{'id': r['Id'], 'how': r['How it was closed']} for r in table_after('### Closed on 21 Dec 2026 (was Still open)')]
 json.dump({'source': 'nocoly/TEST-RUN-2026-12.md', 'fixes': fixes, 'tests': tests, 'closed': closed}, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print(len(fixes), 'fixes;', len(tests), 'flows;', len(closed), 'closed')

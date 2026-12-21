@@ -208,6 +208,8 @@ Recorded as given (`DECISIONS.md` › *Close-out decisions*). What came of each:
 
 ## TEST records to delete
 
+**Kept (user, 21 Dec 2026: "测试数据 不需要删").** The test data stays in the app; nothing listed below is deleted, and the steps that delete it are not run.
+
 The hand-off builds left **none**; the three CRM test records in hand-off 14's worksheets are someone else's
 (decision 18). Everything below was made by this run, on 14 Dec 2026. Delete the bills' lines and
 the bills first, then the order lines, then the orders; workflow D will run on each deleted line and change

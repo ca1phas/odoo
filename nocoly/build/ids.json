@@ -1604,7 +1604,8 @@
   "Leads: Lost Reason shows on a lost opportunity": "6b1fffa66833155b66a6378e",
   "Manufacturing Orders: An order is fixed once confirmed": "6b201604a62994a5e39a4466",
   "Expenses: Amount Due is not shown on an expense the company paid": "6b27281dbb0a1fd6d9c09bbd",
-  "Leads: Stage is fixed on a lost opportunity": "6b2893bf3c113f17705e6c22"
+  "Leads: Stage is fixed on a lost opportunity": "6b2893bf3c113f17705e6c22",
+  "Bank Transactions: Amount, partner and journal are fixed once reconciled": "6b28fca5bb0a1fd6d9c11d10"
  },
  "records": {
   "Invoices: customer Sunway Construction Group": "a4935a3f-0262-4d68-9b3b-6049d32e390b",
@@ -2681,7 +2682,8 @@
   "Reconciliations: TEST #101 R5": "980884e7-14d7-4a22-981d-084c77e6713e",
   "Reconciliations: TEST #102 R4": "c3644ba9-6ce4-4f84-beea-557346e72391",
   "Reconciliations: TEST #103 R11": "55d3ed50-8156-42ae-b8bd-d25d67611b79",
-  "Operation Types: Shah Alam: Internal Transfers": "ceb70238-c063-4fee-ac56-a8c580e8a580"
+  "Operation Types: Shah Alam: Internal Transfers": "ceb70238-c063-4fee-ac56-a8c580e8a580",
+  "Maintenance Teams: Internal Maintenance": "3a3efe54-e86e-484a-a886-55953b31ecc7"
  },
  "roles": {
   "Administrator": "25ef76ef-5538-4779-a5e6-ab1fbce9dcfe",
@@ -2699,7 +2701,20 @@
   "Employee": "e215d901-105c-48af-b1c2-0b3de37e8d6f",
   "Time Off Officer": "f846c7b3-f915-4ad0-b2c5-4e1508333722",
   "Recruiter": "27b54dfb-7cde-4120-8b23-29bd5756a44e",
-  "Fleet Manager": "89c639f6-cc9a-4c77-afe4-817b81e2587c"
+  "Fleet Manager": "89c639f6-cc9a-4c77-afe4-817b81e2587c",
+  "Purchase User": "0447bb25-7722-4c62-80a6-05f6636ae7a9",
+  "Purchase Administrator": "79ab58ed-4f4e-47f2-9b5d-d5e5a98cd813",
+  "Manufacturing User": "4eaf755a-2b2b-41a6-807f-234700649ad4",
+  "Manufacturing Administrator": "b6f25036-ad31-41dd-81b1-9da0fb4f457a",
+  "Maintenance Manager": "8b5d5406-e789-413b-8167-9e9bcbd66036",
+  "Project User": "310c0240-8873-4f00-82aa-736c8a45d205",
+  "Project Administrator": "a2b95703-cf8a-4a55-91c7-8fe842b748a3",
+  "Timesheets - Own Timesheets": "94b039c9-c926-47c5-82b8-1dd7bf23ee05",
+  "Timesheets - All Timesheets": "44009f45-2a64-484d-834f-2829bf2c0051",
+  "Timesheets Administrator": "bb0d5bc4-8edd-498b-b662-43cdb35d53e8",
+  "Expenses - Team Approver": "c2b9d6c7-60ed-41b2-967d-1c287a764319",
+  "Expenses - All Approver": "2af0753c-aa01-48ef-b9f3-96e8d869a77e",
+  "Expenses Administrator": "b7fac2af-21c1-4231-9b74-364e2a0049ab"
  },
  "numbers": {
   "Orders: S00010": "S00006",

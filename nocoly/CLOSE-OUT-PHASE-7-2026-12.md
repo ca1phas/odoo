@@ -79,6 +79,8 @@ Carried out the same day through the API; every write read back. **Still nothing
 
 ## TEST records to delete
 
+**Kept (user, 21 Dec 2026: "测试数据 不需要删").** The test data stays in the app; nothing listed below is deleted, and the steps that delete it are not run.
+
 All are TEST data made by this run; contacts and the company used in tests were existing records, only read (Erin's Work
 Contact and Alice's Related User point at them — those are TEST employees' fields). The TEST project, task and equipment of
 Phases 5–6 received TEST lines and field values (listed in their own close-out).

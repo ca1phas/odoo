@@ -38,11 +38,11 @@ made through TEST transfers; no journal item was booked (Journal Items still 192
    *Type of Operation* (a change to Teh Li Wei's control) and make *Shah Alam: Manufacturing* (WH/MO/) and *Shah Alam:
    Repairs* (WH/RO/), WH/Stock → WH/Stock; (b) make the two records as *Internal Transfer* kind without changing the
    control. **Recommend (b) now, (a) with Teh Li Wei.** Then a form default on the order's Operation Type.
-3. **Placement.** The five new sections sit at the foot of the menu; Stock Moves' two new controls at rows 10001–10002;
+3. **Done 21 Dec 2026 (round 2, on the user's word):** Analytic Accounting now follows Invoicing; Timesheets stay views of Analytic Lines. **Placement.** The five new sections sit at the foot of the menu; Stock Moves' two new controls at rows 10001–10002;
    every new worksheet's controls where the build put them. Options: leave; move Analytic Accounting next to the accounting worksheets;
    move Analytic Lines into a *Timesheets* section (it can sit in only one). **Recommend: Analytic Accounting next to
    the accounting worksheets (Odoo keeps it under Accounting › Configuration), Timesheets as views on Analytic Lines for now.**
-4. **Seeding Odoo's shipped records** — not approved this run: the analytic accounts *Time Off* and *Operating Costs*; the
+4. **Done 21 Dec 2026 (round 2, on the user's word):** *Internal Maintenance* made; the stage dropdown and the analytic accounts as recommended. **Seeding Odoo's shipped records** — not approved this run: the analytic accounts *Time Off* and *Operating Costs*; the
    maintenance team *Internal Maintenance*; a stages worksheet with Odoo's four maintenance stages (today a dropdown).
    **Recommend: seed *Internal Maintenance*; keep the stage dropdown; skip the two analytic accounts until accounting uses
    analytic plans.**
@@ -61,6 +61,8 @@ made through TEST transfers; no journal item was booked (Journal Items still 192
 9. **Deleting the TEST records** below, once the browser checks are done.
 
 ## TEST records to delete
+
+**Kept (user, 21 Dec 2026: "测试数据 不需要删").** The test data stays in the app; nothing listed below is deleted, and the steps that delete it are not run.
 
 Every record this run made, all named `TEST …` (or numbered by the app and made only by the tests). The transfers'
 **move lines, stock rows and stock ledger rows** that Inventory's own workflows wrote for TEST transfers WH/IN/00392 and
