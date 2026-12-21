@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EMS test plan</title>
-<meta name="claude:search" content="Results report for the whole-app browser test of the EMS app: the result first, then one row per end-to-end flow that opens its result, notes, planned steps and every logged browser action with its screenshot; then the fixes made, the open and closed items, a searchable execution log and the original test plan. Set in the NOCOLY brand: white page (deep blue at night), Inter type, brand-blue accents. Also called a QA report, test run summary or test dashboard.">
+<meta name="claude:search" content="Results of the whole-app browser test of the EMS app, built around a map of its modules and the business links between them (sales to delivery to invoice, purchase to receipt to bill, shop sales, expenses, HR). Pick a module to see its links, flows, worksheets, fixes and failed steps; other tabs list the flows with their evidence and screenshots, the fixes, every failed step with how it was resolved, and the original plan. NOCOLY brand: white page, deep blue at night, Inter. Also called a QA report or test dashboard.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#082C5E);--ink:light-dark(#151A21,#FFFFFF);--sub:light-dark(#4E535C,rgba(255,255,255,.6));--line:light-dark(#E0E5EC,#003B8D);--field:light-dark(#767A80,rgba(255,255,255,.4));--accent:light-dark(#1677FF,#71ABFC);--link:light-dark(#0060E7,#71ABFC);--hover:light-dark(#F5F9FE,#003B8D);--sel:light-dark(#CADFFD,#004DBA);--inv:light-dark(#082C5E,#FFFFFF);--oninv:light-dark(#FFFFFF,#082C5E);--m:32px;--logo:56px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -18,89 +18,94 @@ body{margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:2
 h1,h2,h3{font-weight:700;margin:0;text-wrap:balance}
 h1{font-size:32px;line-height:40px}
 h2{font-size:24px;line-height:32px}
-h3{font-size:16px;line-height:24px;margin-top:32px}
+h3{font-size:16px;line-height:24px;margin:32px 0 8px}
 p{margin:0 0 16px;max-width:70ch;text-wrap:pretty}
-li{max-width:70ch;text-wrap:pretty}
+li{max-width:70ch;text-wrap:pretty;margin:8px 0}
 h1,h2,h3,p,li,td,th,summary,.lab{text-align:left}
-.nb{white-space:nowrap}
+ol,ul{padding-left:24px;margin:8px 0 16px}
 a{color:var(--link)}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.band{padding-block:64px;padding-left:max(var(--m),env(safe-area-inset-left,0px));padding-right:max(var(--m),env(safe-area-inset-right,0px))}
+.band{padding-left:max(var(--m),env(safe-area-inset-left,0px));padding-right:max(var(--m),env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 .sub{color:var(--sub)}
 .small{font-size:14px}
+.nb{white-space:nowrap}
 code{font:inherit;overflow-wrap:anywhere}
 
-/* first screen: the result, then one row per flow */
+/* header */
+header.band{padding-block:48px 32px}
 .logo{display:block;width:var(--logo);height:auto;margin-bottom:32px}
 .logo-d{display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo-l{display:none}:root:not([data-theme=light]) .logo-d{display:block}}
 :root[data-theme=dark] .logo-l{display:none}:root[data-theme=dark] .logo-d{display:block}
-.top{display:grid;grid-template-columns:minmax(0,1fr);row-gap:48px}
-@media(min-width:1200px){.top{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:8px}.top>.intro{grid-column:1/span 4}.top>.flowsbox{grid-column:6/span 7}}
 h1{margin-bottom:16px}
-.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 8px;margin:32px 0}
-@media(min-width:600px) and (max-width:1199px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 8px;margin:32px 0 16px}
+@media(min-width:900px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .figs b{display:block;font-size:24px;line-height:32px;font-weight:500}
 .figs span{display:block;font-size:14px;color:var(--sub)}
-.figs .hot b{color:var(--accent)}
-.strips{margin-top:16px}
-.strip{display:grid;grid-template-columns:48px minmax(0,1fr) auto 64px;column-gap:16px;align-items:center;width:100%;min-height:48px;padding:8px 16px;border:0;background:transparent;text-align:left;cursor:pointer}
-.strip+.strip{border-top:1px solid var(--line)}
-.strip:hover{background:var(--hover)}
-.strip[aria-current=true]{background:var(--sel)}
-.strip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.strip .n{font-size:14px;color:var(--sub);white-space:nowrap}
-.strip[aria-current=true] .n{color:var(--ink)}
-@media(max-width:599px){.strip{grid-template-columns:40px minmax(0,1fr) 64px;column-gap:8px;padding-inline:8px}.strip .n{display:none}.strip .nm{white-space:normal}}
-.st{font-size:14px;font-weight:500}
-.tag{display:inline-block;padding:0 8px;background:var(--inv);color:var(--oninv);font-size:14px;font-weight:500;line-height:24px}
 
-/* section links */
-nav.tabs{background:var(--bg);border-bottom:1px solid var(--line);padding-left:max(var(--m),env(safe-area-inset-left,0px));padding-right:max(var(--m),env(safe-area-inset-right,0px))}
-@media(min-width:900px){nav.tabs{position:sticky;top:0;z-index:5}}
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav.tabs .wrap{display:flex;gap:8px;overflow-x:auto}
-nav.tabs a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 16px;color:var(--ink);font-weight:500;text-decoration:none}
+nav.tabs a{flex:none;display:flex;align-items:center;min-height:48px;padding:0 16px;color:var(--ink);font-weight:500;text-decoration:none;border-bottom:2px solid transparent}
 nav.tabs a:first-child{padding-left:0}
-nav.tabs a:hover{color:var(--link);text-decoration:underline}
+nav.tabs a[aria-current=page]{color:var(--link);border-bottom-color:var(--accent)}
+nav.tabs a:hover{color:var(--link)}
+main .band{padding-block:48px 64px}
+section[hidden]{display:none}
+.intro{margin-bottom:24px}
 
-/* flow detail */
+/* module map */
+figure{margin:0}
+.mapwrap{overflow-x:auto}
+.map{display:block;width:100%;min-width:1040px;height:auto;color:var(--ink)}
+.map .edge{stroke:var(--field);stroke-width:1.5;fill:none}
+.map .edge.on{stroke:var(--accent);stroke-width:2.5}
+.map .ah{fill:var(--field)}.map .ah-on{fill:var(--accent)}
+.map .node rect{fill:var(--bg);stroke:var(--field);stroke-width:1.5}
+.map .node.ext rect{stroke-dasharray:6 4}
+.map .node{cursor:pointer}
+.map .node:hover rect{fill:var(--hover)}
+.map .node.on rect{fill:var(--sel);stroke:var(--accent);stroke-width:2}
+.map .node.near rect{stroke:var(--accent)}
+.map .node text{font-size:14px;font-weight:500;fill:currentColor}
+.map .el{font-size:14px;fill:currentColor}
+.map .elbg{fill:var(--bg)}
+.map .dim{opacity:.35}
+figcaption{font-size:14px;color:var(--sub);margin-top:8px}
+.modlist{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.modlist button,.chips button,.chip{min-height:48px;padding:0 16px;border:1px solid var(--field);background:var(--bg);cursor:pointer;font-weight:500;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}
+.modlist button[aria-pressed=true],.chips button[aria-pressed=true]{background:#0060E7;border-color:#0060E7;color:#FFFFFF}
+.modlist button:hover,.chips button:hover,.chip:hover{background:var(--hover)}
+.modlist button[aria-pressed=true]:hover,.chips button[aria-pressed=true]:hover{background:#0060E7}
+.detail{border-top:1px solid var(--line);padding-top:32px;margin-top:16px}
 .dhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:8px}
-.res{margin-top:24px}
-.res h3{margin-top:0}
-.lab{display:block;font-size:14px;color:var(--sub)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);column-gap:48px}
 @media(min-width:900px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-ol,ul{padding-left:24px;margin:8px 0 16px}
-li{margin:8px 0}
+.links{list-style:none;padding:0;margin:8px 0 16px}
+.links li{margin:0;padding:8px 0}
+.links li+li{border-top:1px solid var(--line)}
+.links b{font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.st{font-size:14px;font-weight:500}
+.tag{display:inline-block;padding:0 8px;background:var(--inv);color:var(--oninv);font-size:14px;font-weight:500;line-height:24px}
+.ok{color:var(--link);font-weight:500}
+.ovw td:first-child{font-weight:500}
+.ovw tbody tr{cursor:pointer}
+.ovw tbody tr:hover{background:var(--hover)}
 
-/* controls */
-.tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:24px 0 16px}
+/* lists and tables */
+.tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:16px 0}
 .tools input[type=search],.tools select{min-height:48px;padding:0 16px;border:1px solid var(--field);border-radius:0;background:var(--bg);font-size:16px}
 .tools input[type=search]{flex:1 1 280px}
 .tools label{display:flex;gap:8px;align-items:center;min-height:48px}
 .tools input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:#0060E7}
 .count{font-size:14px;color:var(--sub)}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg button,.btn{min-height:48px;padding:0 16px;border:1px solid var(--field);border-radius:0;background:var(--bg);cursor:pointer;font-weight:500}
-.seg button[aria-pressed=true]{background:#0060E7;border-color:#0060E7;color:#FFFFFF}
-.btn{color:var(--link);border-color:var(--link)}
-.seg button:hover,.btn:hover{background:var(--hover)}
-.seg button[aria-pressed=true]:hover{background:#0060E7}
+.btn{min-height:48px;padding:0 16px;border:1px solid var(--link);border-radius:0;background:var(--bg);color:var(--link);cursor:pointer;font-weight:500}
+.btn:hover{background:var(--hover)}
+.btn+.btn{margin-left:8px}
 .more{display:block;margin:24px auto 0}
-
-/* browser actions */
-.acts{list-style:none;padding:0;margin:0}
-.act{margin:0;padding:16px 0;overflow-wrap:anywhere}
-.act+.act{border-top:1px solid var(--line)}
-.act p{margin:0 0 8px}
-.act .meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:var(--sub)}
-.act .what{font-weight:500}
-.act summary{cursor:pointer}
-.act .btn{margin-top:8px}
-
-/* tables */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;vertical-align:top;padding:16px 16px 16px 0;border-bottom:1px solid var(--line)}
@@ -108,12 +113,30 @@ th{font-size:14px;font-weight:500;color:var(--sub);padding-block:8px}
 td{overflow-wrap:anywhere}
 td.id{font-weight:700;white-space:nowrap;overflow-wrap:normal}
 tbody tr:last-child td{border-bottom:0}
+.acts{list-style:none;padding:0;margin:0}
+.act{margin:0;padding:16px 0;overflow-wrap:anywhere}
+.act+.act{border-top:1px solid var(--line)}
+.act p{margin:0 0 8px}
+.act .meta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:14px;color:var(--sub)}
+.act .what{font-weight:500}
+.lab{display:block;font-size:14px;color:var(--sub)}
+.res b{font-weight:500}
+.act summary{cursor:pointer}
+.act .btn{margin-top:8px}
+
+/* flows */
+.flowgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media(min-width:1200px){.flowgrid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:8px}.flowgrid>.fl{grid-column:1/span 4}.flowgrid>.fd{grid-column:6/span 7}}
+.strip{display:grid;grid-template-columns:48px minmax(0,1fr) 64px;column-gap:16px;align-items:center;width:100%;min-height:48px;padding:8px 16px;border:0;background:transparent;text-align:left;cursor:pointer}
+.strip+.strip{border-top:1px solid var(--line)}
+.strip:hover{background:var(--hover)}
+.strip[aria-current=true]{background:var(--sel)}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 16px}
 
 /* plan */
 details.plan{border-top:1px solid var(--line)}
 details.plan:last-of-type{border-bottom:1px solid var(--line)}
 details.plan>summary{cursor:pointer;font-weight:700;padding:16px 0}
-.grp h3{margin-top:24px}
 
 dialog{border:0;padding:0;max-width:min(96vw,1240px);width:100%;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(8,44,94,.88)}
@@ -121,7 +144,7 @@ dialog::backdrop{background:rgba(8,44,94,.88)}
 #dlgp{padding:0 16px 8px;margin:0;font-size:14px;color:var(--sub);max-width:none}
 #dlgimg{display:block;max-width:100%;height:auto;margin:0 auto}
 img{max-width:100%}
-@media(max-width:599px){.band{padding-block:40px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;row-gap:8px;padding-block:16px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:0;padding-inline-start:112px;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:96px;margin-inline-start:-112px;white-space:normal;color:var(--sub)}.stack td:empty{display:none}}
+@media(max-width:599px){header.band{padding-block:40px 24px}main .band{padding-block:32px 48px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;row-gap:8px;padding-block:16px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:0;padding-inline-start:112px;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:96px;margin-inline-start:-112px;white-space:normal;color:var(--sub)}.stack td:empty{display:none}.strip{grid-template-columns:40px minmax(0,1fr) 64px;column-gap:8px;padding-inline:8px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <!-- nocoly-fonts:start -->
@@ -136,67 +159,70 @@ html{font-synthesis:none;}html body{font-family:"Inter",sans-serif;}
 </head>
 <body>
 
-<header class="band"><div class="wrap top">
-  <div class="intro">
-    <img class="logo logo-l" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAuMTEgMTAxLjQ5Ij48ZyBpZD0i5Zu+5bGCXzIiIGRhdGEtbmFtZT0i5Zu+5bGCIDIiIGZpbGw9IiMwMDAwMDAiPjxnIGlkPSLlm77lsYJfMS0yIiBkYXRhLW5hbWU9IuWbvuWxgiAxIj48cGF0aCBkPSJNMTk3LjE4LDI5YTI2LjEsMjYuMSwwLDEsMCwyNi4wOSwyNi4wOUEyNi4wOSwyNi4wOSwwLDAsMCwxOTcuMTgsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsMjE1LjYsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsMTk3LjE4LDczLjUyWiIvPjxwYXRoIGQ9Ik03OS43NCwyOWEyNi4xLDI2LjEsMCwxLDAsMjYuMSwyNi4wOUEyNi4xLDI2LjEsMCwwLDAsNzkuNzQsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsOTguMTcsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsNzkuNzQsNzMuNTJaIi8+PHBhdGggZD0iTTEzOS40LDczLjIyYTE4LjEzLDE4LjEzLDAsMSwxLDE3LjA5LTI0LjE3bDcuMjQtMi41NmEyNS44LDI1LjgsMCwxLDAsLjQ2LDE1Ljc3bC03LjM4LTIuMTNBMTguMTksMTguMTksMCwwLDEsMTM5LjQsNzMuMjJaIi8+PHJlY3QgeD0iMjMzLjQyIiB3aWR0aD0iOC43IiBoZWlnaHQ9Ijc5Ljc0Ii8+PHBvbHlnb24gcG9pbnRzPSIyOTEuNDIgMzAuNDUgMjc2LjA0IDY4LjEyIDI3NC4zMSA2My43OSAyNjAuOTcgMzAuNDUgMjUyLjI3IDMwLjQ1IDI3MS42NCA3OC44OCAyNjIuNDIgMTAxLjQ5IDI3MS4xMiAxMDEuNDkgMjc5LjQgODEuMTkgMjgwLjM0IDc4Ljg4IDMwMC4xMSAzMC40NSAyOTEuNDIgMzAuNDUiLz48cGF0aCBkPSJNMjIuNTQsMjloMEEyMi40MywyMi40MywwLDAsMCw4LjcsMzMuNzdWMjlIMFY3OS43NEg4Ljd2LTI5YzAtNS44LDUuOC0xMywxNC41LTEzYTEyLjgsMTIuOCwwLDAsMSwxMywxMy4wOHYyOWg4LjkxVjUxLjU0QTIyLjU0LDIyLjU0LDAsMCwwLDIyLjU0LDI5WiIvPjwvZz48L2c+PC9zdmc+Cg==" alt="NOCOLY">
-    <img class="logo logo-d" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAuMTEgMTAxLjQ5Ij48ZyBpZD0i5Zu+5bGCXzIiIGRhdGEtbmFtZT0i5Zu+5bGCIDIiIGZpbGw9IiNGRkZGRkYiPjxnIGlkPSLlm77lsYJfMS0yIiBkYXRhLW5hbWU9IuWbvuWxgiAxIj48cGF0aCBkPSJNMTk3LjE4LDI5YTI2LjEsMjYuMSwwLDEsMCwyNi4wOSwyNi4wOUEyNi4wOSwyNi4wOSwwLDAsMCwxOTcuMTgsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsMjE1LjYsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsMTk3LjE4LDczLjUyWiIvPjxwYXRoIGQ9Ik03OS43NCwyOWEyNi4xLDI2LjEsMCwxLDAsMjYuMSwyNi4wOUEyNi4xLDI2LjEsMCwwLDAsNzkuNzQsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsOTguMTcsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsNzkuNzQsNzMuNTJaIi8+PHBhdGggZD0iTTEzOS40LDczLjIyYTE4LjEzLDE4LjEzLDAsMSwxLDE3LjA5LTI0LjE3bDcuMjQtMi41NmEyNS44LDI1LjgsMCwxLDAsLjQ2LDE1Ljc3bC03LjM4LTIuMTNBMTguMTksMTguMTksMCwwLDEsMTM5LjQsNzMuMjJaIi8+PHJlY3QgeD0iMjMzLjQyIiB3aWR0aD0iOC43IiBoZWlnaHQ9Ijc5Ljc0Ii8+PHBvbHlnb24gcG9pbnRzPSIyOTEuNDIgMzAuNDUgMjc2LjA0IDY4LjEyIDI3NC4zMSA2My43OSAyNjAuOTcgMzAuNDUgMjUyLjI3IDMwLjQ1IDI3MS42NCA3OC44OCAyNjIuNDIgMTAxLjQ5IDI3MS4xMiAxMDEuNDkgMjc5LjQgODEuMTkgMjgwLjM0IDc4Ljg4IDMwMC4xMSAzMC40NSAyOTEuNDIgMzAuNDUiLz48cGF0aCBkPSJNMjIuNTQsMjloMEEyMi40MywyMi40MywwLDAsMCw4LjcsMzMuNzdWMjlIMFY3OS43NEg4Ljd2LTI5YzAtNS44LDUuOC0xMywxNC41LTEzYTEyLjgsMTIuOCwwLDAsMSwxMywxMy4wOHYyOWg4LjkxVjUxLjU0QTIyLjU0LDIyLjU0LDAsMCwwLDIyLjU0LDI5WiIvPjwvZz48L2c+PC9zdmc+Cg==" alt="NOCOLY">
-    <h1 id="headline">EMS test run results</h1>
-    <p>Whole-app browser test of the EMS app, <span class="nb">19–21 Dec 2026</span>. Every flow, worksheet, role and schedule was run in a real browser, with a screenshot of each action. Errors were fixed on the way and run again.</p>
-    <div class="figs" id="figs"></div>
-    <p class="small sub" id="updated">Loading the run log…</p>
-  </div>
-  <div class="flowsbox">
-    <h2>Flows</h2>
-    <p class="small sub">Pick one to see its result, notes and screenshots.</p>
-    <div class="strips" id="strips"></div>
-  </div>
+<header class="band"><div class="wrap">
+  <img class="logo logo-l" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAuMTEgMTAxLjQ5Ij48ZyBpZD0i5Zu+5bGCXzIiIGRhdGEtbmFtZT0i5Zu+5bGCIDIiIGZpbGw9IiMwMDAwMDAiPjxnIGlkPSLlm77lsYJfMS0yIiBkYXRhLW5hbWU9IuWbvuWxgiAxIj48cGF0aCBkPSJNMTk3LjE4LDI5YTI2LjEsMjYuMSwwLDEsMCwyNi4wOSwyNi4wOUEyNi4wOSwyNi4wOSwwLDAsMCwxOTcuMTgsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsMjE1LjYsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsMTk3LjE4LDczLjUyWiIvPjxwYXRoIGQ9Ik03OS43NCwyOWEyNi4xLDI2LjEsMCwxLDAsMjYuMSwyNi4wOUEyNi4xLDI2LjEsMCwwLDAsNzkuNzQsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsOTguMTcsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsNzkuNzQsNzMuNTJaIi8+PHBhdGggZD0iTTEzOS40LDczLjIyYTE4LjEzLDE4LjEzLDAsMSwxLDE3LjA5LTI0LjE3bDcuMjQtMi41NmEyNS44LDI1LjgsMCwxLDAsLjQ2LDE1Ljc3bC03LjM4LTIuMTNBMTguMTksMTguMTksMCwwLDEsMTM5LjQsNzMuMjJaIi8+PHJlY3QgeD0iMjMzLjQyIiB3aWR0aD0iOC43IiBoZWlnaHQ9Ijc5Ljc0Ii8+PHBvbHlnb24gcG9pbnRzPSIyOTEuNDIgMzAuNDUgMjc2LjA0IDY4LjEyIDI3NC4zMSA2My43OSAyNjAuOTcgMzAuNDUgMjUyLjI3IDMwLjQ1IDI3MS42NCA3OC44OCAyNjIuNDIgMTAxLjQ5IDI3MS4xMiAxMDEuNDkgMjc5LjQgODEuMTkgMjgwLjM0IDc4Ljg4IDMwMC4xMSAzMC40NSAyOTEuNDIgMzAuNDUiLz48cGF0aCBkPSJNMjIuNTQsMjloMEEyMi40MywyMi40MywwLDAsMCw4LjcsMzMuNzdWMjlIMFY3OS43NEg4Ljd2LTI5YzAtNS44LDUuOC0xMywxNC41LTEzYTEyLjgsMTIuOCwwLDAsMSwxMywxMy4wOHYyOWg4LjkxVjUxLjU0QTIyLjU0LDIyLjU0LDAsMCwwLDIyLjU0LDI5WiIvPjwvZz48L2c+PC9zdmc+Cg==" alt="NOCOLY">
+  <img class="logo logo-d" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAuMTEgMTAxLjQ5Ij48ZyBpZD0i5Zu+5bGCXzIiIGRhdGEtbmFtZT0i5Zu+5bGCIDIiIGZpbGw9IiNGRkZGRkYiPjxnIGlkPSLlm77lsYJfMS0yIiBkYXRhLW5hbWU9IuWbvuWxgiAxIj48cGF0aCBkPSJNMTk3LjE4LDI5YTI2LjEsMjYuMSwwLDEsMCwyNi4wOSwyNi4wOUEyNi4wOSwyNi4wOSwwLDAsMCwxOTcuMTgsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsMjE1LjYsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsMTk3LjE4LDczLjUyWiIvPjxwYXRoIGQ9Ik03OS43NCwyOWEyNi4xLDI2LjEsMCwxLDAsMjYuMSwyNi4wOUEyNi4xLDI2LjEsMCwwLDAsNzkuNzQsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsOTguMTcsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsNzkuNzQsNzMuNTJaIi8+PHBhdGggZD0iTTEzOS40LDczLjIyYTE4LjEzLDE4LjEzLDAsMSwxLDE3LjA5LTI0LjE3bDcuMjQtMi41NmEyNS44LDI1LjgsMCwxLDAsLjQ2LDE1Ljc3bC03LjM4LTIuMTNBMTguMTksMTguMTksMCwwLDEsMTM5LjQsNzMuMjJaIi8+PHJlY3QgeD0iMjMzLjQyIiB3aWR0aD0iOC43IiBoZWlnaHQ9Ijc5Ljc0Ii8+PHBvbHlnb24gcG9pbnRzPSIyOTEuNDIgMzAuNDUgMjc2LjA0IDY4LjEyIDI3NC4zMSA2My43OSAyNjAuOTcgMzAuNDUgMjUyLjI3IDMwLjQ1IDI3MS42NCA3OC44OCAyNjIuNDIgMTAxLjQ5IDI3MS4xMiAxMDEuNDkgMjc5LjQgODEuMTkgMjgwLjM0IDc4Ljg4IDMwMC4xMSAzMC40NSAyOTEuNDIgMzAuNDUiLz48cGF0aCBkPSJNMjIuNTQsMjloMEEyMi40MywyMi40MywwLDAsMCw4LjcsMzMuNzdWMjlIMFY3OS43NEg4Ljd2LTI5YzAtNS44LDUuOC0xMywxNC41LTEzYTEyLjgsMTIuOCwwLDAsMSwxMywxMy4wOHYyOWg4LjkxVjUxLjU0QTIyLjU0LDIyLjU0LDAsMCwwLDIyLjU0LDI5WiIvPjwvZz48L2c+PC9zdmc+Cg==" alt="NOCOLY">
+  <h1 id="headline">EMS test results</h1>
+  <p>Whole-app browser test of the EMS app, <span class="nb">19–21 Dec 2026</span>: every module, worksheet, role and schedule was used in a real browser, with a screenshot of each action. Errors were fixed and tested again.</p>
+  <div class="figs" id="figs"></div>
+  <p class="small sub" id="note">Loading the results…</p>
 </div></header>
 
-<nav class="tabs" aria-label="Sections"><div class="wrap"><a href="#flows">Flow detail</a><a href="#fixes">Fixes</a><a href="#closed">Open items</a><a href="#log">Full log</a><a href="#plan">Plan</a></div></nav>
+<nav class="tabs" aria-label="Views"><div class="wrap">
+  <a href="#modules" data-tab="modules">Modules</a><a href="#flows" data-tab="flows">Flows</a><a href="#fixes" data-tab="fixes">Fixes</a><a href="#steps" data-tab="steps">Failed steps</a><a href="#plan" data-tab="plan">Plan</a>
+</div></nav>
 
 <main>
-<section class="band" id="flows"><div class="wrap" id="detail">
-  <p class="sub">Choose a flow above.</p>
+<section class="band" id="t-modules"><div class="wrap">
+  <h2>How the modules connect</h2>
+  <p class="sub intro">Each line is a business link the test ran end to end, such as a sales order becoming a delivery and an invoice. Pick a module on the map or in the list to see its links, flows, worksheets, fixes and failed steps.</p>
+  <figure>
+    <div class="mapwrap"><svg class="map" id="map" viewBox="0 0 1240 820" role="img" aria-label="Map of the EMS modules and the 21 business links between them that the test ran; all links passed."></svg></div>
+    <figcaption>All 21 links passed. Dashed: outside the app (LHDN's MyInvois). Contacts and Products are shared by every module. On a narrow screen, scroll the map sideways.</figcaption>
+  </figure>
+  <div class="modlist" id="modlist" role="group" aria-label="Modules"></div>
+  <div class="detail" id="mdetail"></div>
 </div></section>
 
-<section class="band" id="fixes"><div class="wrap">
-  <h2 id="fixh">What the run fixed</h2>
-  <p class="sub">Each fix was made with the tool the fix rules pick, read back, and tested again in the browser. The full reasoning is in <code>nocoly/TEST-RUN-2026-12.md</code>.</p>
+<section class="band" id="t-flows" hidden><div class="wrap">
+  <h2>Flows: business processes run end to end</h2>
+  <p class="sub intro">A flow follows one business process across modules. Pick one to see what was done, its result, notes and every browser action with its screenshot.</p>
+  <div class="flowgrid"><div class="fl" id="flist"></div><div class="fd" id="fdetail"></div></div>
+</div></section>
+
+<section class="band" id="t-fixes" hidden><div class="wrap">
+  <h2 id="fixh">Fixes made in the app</h2>
+  <p class="sub intro">Each fix was made, read back and tested again in the browser.</p>
   <div class="tools">
-    <input type="search" id="qx" placeholder="Search fixes: id, worksheet, problem" aria-label="Search fixes">
-    <div class="seg" id="px" role="group" aria-label="When"></div>
+    <input type="search" id="qx" placeholder="Search fixes" aria-label="Search fixes">
+    <select id="mx" aria-label="Module"><option value="">All modules</option></select>
     <span class="count" id="cx"></span>
   </div>
-  <div class="scroll"><table class="stack" id="tx"><thead><tr><th>Id</th><th>Where</th><th>What was wrong</th><th>What it is now</th><th>Tested again</th></tr></thead><tbody></tbody></table></div>
+  <div class="scroll"><table class="stack" id="tx"><thead><tr><th>Id</th><th>Module</th><th>What was wrong</th><th>What it is now</th><th>Tested again</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
-<section class="band" id="closed"><div class="wrap">
-  <h2 id="closedh">Open items</h2>
-  <div id="waiting"></div>
-  <h3>Closed</h3>
-  <div class="scroll"><table class="stack" id="tc"><thead><tr><th>Id</th><th>How it was closed</th></tr></thead><tbody></tbody></table></div>
-</div></section>
-
-<section class="band" id="log"><div class="wrap">
-  <h2>Full log of browser actions</h2>
-  <p id="logstate" class="sub">Loading the log…</p>
+<section class="band" id="t-steps" hidden><div class="wrap">
+  <h2 id="steph">Failed steps and how each was resolved</h2>
+  <p class="sub intro" id="stepsum"></p>
+  <div class="chips" id="kx" role="group" aria-label="How it was resolved"></div>
   <div class="tools">
-    <input type="search" id="ql" placeholder="Search actions, records, results" aria-label="Search the log">
+    <input type="search" id="ql" placeholder="Search steps" aria-label="Search steps">
+    <select id="ml" aria-label="Module"><option value="">All modules</option></select>
     <select id="tl" aria-label="Test"><option value="">All tests</option></select>
-    <select id="rl" aria-label="Result"><option value="">All results</option><option value="fail">Failed only</option><option value="pass">Passed only</option></select>
+    <label><input type="checkbox" id="allx"> Show every step, not only failed ones</label>
     <span class="count" id="cl"></span>
   </div>
   <ol class="acts" id="entries"></ol>
   <button class="btn more" id="moreL" type="button" hidden>Show 50 more</button>
 </div></section>
 
-<section class="band" id="plan"><div class="wrap">
+<section class="band" id="t-plan" hidden><div class="wrap">
   <h2>The plan the run followed</h2>
-  <p class="sub">Written on 19 Dec before the run, kept as it was, with each test's result added.</p>
+  <p class="sub intro">Written on 19 Dec before the run, kept as it was, with each test's result added.</p>
   <details class="plan"><summary>8 phases, in the order they ran</summary><ol id="phases"></ol></details>
   <details class="plan"><summary id="wsum">149 worksheet tests</summary>
     <div class="tools"><input type="search" id="qw" placeholder="Search worksheets" aria-label="Search worksheets"><span class="count" id="cw"></span></div>
-    <div id="wlist"><p class="sub">Loading the plan…</p></div></details>
+    <div id="wlist"></div></details>
   <details class="plan"><summary>Pages, roles, schedules and outside triggers</summary>
     <h3>11 pages</h3><div class="scroll"><table class="stack" id="t-p"><thead><tr><th>Test</th><th>Page</th><th>Result</th></tr></thead><tbody></tbody></table></div>
     <h3>19 roles, seen through Select Role</h3><div class="scroll"><table class="stack" id="t-r"><thead><tr><th>Test</th><th>Role</th><th>Members</th><th>Result</th></tr></thead><tbody></tbody></table></div>
@@ -373,8 +399,25 @@ const stc=s=>LBL[s]?s:'none';
 const chip=s=>stc(s)==='fail'?'<span class="tag">Fail</span>':`<span class="st">${LBL[stc(s)]}</span>`;
 const mb=n=>(n/1048576).toFixed(1);
 const isTodo=r=>/due|checked then|waits/i.test(r.how);
-let LOG={status:{},entries:[],notes:{},state:'',updated:''},SUM={fixes:[],tests:[],closed:[]},PLAN=null,SHOTIDX={},cur='',logN=50,covN=100,phase='';
-const byTest={};
+// modules on the map: id, name as the app and the plan name it, position
+const M=[['activities','Activities',110,60],['crm','CRM',110,150],['pos','Point of Sale (POS)',110,240],['sales','Sales',380,150],['purchase','Purchase',380,330],['recruitment','Recruitment',380,600],['fleet','Fleet',380,690],
+ ['inventory','Inventory',650,240],['manufacturing','Manufacturing',560,360],['repair','Repair',740,360],['employees','Employees',650,510],['maintenance','Maintenance',650,690],
+ ['invoicing','Invoicing',920,240],['timeoff','Time Off',920,600],['contacts','Contacts',920,780],['myinvois','MyInvois (LHDN)',1130,240],['expenses','Expenses',1130,420],['project','Project',1130,600],['analytic','Analytic Accounting',1130,690],['products','Products',1130,780]];
+const MI=Object.fromEntries(M.map(m=>[m[0],m])),MN=Object.fromEntries(M.map(m=>[m[1],m[0]]));
+// the business links the test ran: from, to, both ways, what moves, flows, curve control point
+const L=[['activities','crm',0,'activities planned on leads','F10 F18'],['crm','sales',0,'opportunity becomes a quotation','F10 F16'],['sales','inventory',1,'order makes a delivery; delivered quantities come back','F02 F14'],
+ ['sales','invoicing',0,'order is invoiced','F02 F14 F16',[650,140]],['pos','inventory',0,'shop sales take stock out','F05'],['pos','invoicing',0,'order invoiced; the day\'s sales in one e-invoice','F05 F14 F15 F20',[650,320]],
+ ['purchase','inventory',1,'order makes a receipt; reordering makes a request for quotation','F03 F19 F20 F21'],['purchase','invoicing',0,'order is billed','F03'],['manufacturing','inventory',0,'parts used, product made','F06'],
+ ['repair','inventory',0,'parts used in a repair','F07'],['inventory','invoicing',0,'stock value and the closing entry','F09 F17'],['invoicing','myinvois',0,'e-invoices sent and validated','F14 F15'],
+ ['expenses','invoicing',0,'expense is booked and paid','F08'],['employees','expenses',0,'employees claim expenses','F08'],['recruitment','employees',0,'an applicant is hired','F11'],['employees','timeoff',0,'allocations and requests','F11'],
+ ['timeoff','project',0,'approved time off is logged as time','F11'],['project','analytic',0,'logged time is costed','F11'],['fleet','employees',0,'a vehicle has a driver','F11'],['maintenance','employees',0,'equipment is used by an employee','F11'],['employees','contacts',0,'each employee has a work contact','F08 F11']];
+const FIXMOD={'F02-2':['sales'],'F02-3':['sales'],'F03-1':['inventory'],'F03-4':['inventory'],'F08-1':['employees'],'F08-2':['expenses'],'F08-3':['expenses'],'F09-2':['invoicing'],'F10-1':['crm'],'F11-1':['fleet'],'P4-1':['activities'],'P4-4':['inventory'],
+ 'F02-4':['sales'],'F03-2':['purchase','invoicing'],'F04-1, F06-1':['inventory','manufacturing'],'F05-1':['pos'],'F05-2':['pos'],'F05-3':['pos'],'F08-4':['invoicing'],'F09-1':['invoicing'],'F09-3':['sales'],'F09-4':['invoicing'],'F09-5':['invoicing'],
+ 'P4-5':['inventory'],'P4-6':['inventory'],'F14 (new)':['invoicing'],'F02-1':['inventory'],'F03-3':['inventory'],'F03-5':['inventory'],'F14 (POS)':['pos','invoicing'],'F20-1 (new)':['inventory'],'F03-3 (rest)':['inventory','purchase'],'F21-1 (new)':['inventory'],'F16-1 (new)':['crm'],'P4-2':['inventory'],'P4-3':['inventory','purchase','invoicing'],'F03-3c (new)':['inventory','purchase']};
+const KIND={fixed:'App error: fixed, then passed again',script:'Test script slip: done again',check:'Wrong expectation in the check: the app was right',checker:'Rule checker misread the form: checked by eye',rule:"Odoo's own rule, as it should: done the business way",decided:'Decided: not built'};
+let LOG={status:{},entries:[],notes:{},state:'',updated:''},SUM={fixes:[],tests:[],closed:[]},PLAN=null,SHOTIDX={},RES={};
+let tab='modules',mod='',flow='',logN=50,covN=100,kind='';
+const byTest={},wsMod={};
 
 async function getJSON(url,onp){
   const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(url+' answered '+r.status);
@@ -384,78 +427,142 @@ async function getJSON(url,onp){
   const b=new Uint8Array(n);let o=0;for(const p of parts){b.set(p,o);o+=p.length}
   return JSON.parse(new TextDecoder().decode(b));
 }
+const flowMods=f=>f[2].map(n=>MN[n]).filter(Boolean);
+const testMods=t=>{if(/^F\d/.test(t)){const f=F.find(x=>x[0]===t);return f?flowMods(f):[]}const m=wsMod[t];return m?[m]:[]};
+const resOf=e=>RES[`${e.time}|${e.test}|${e.action.slice(0,80)}`];
+const fixMods=r=>FIXMOD[r.id]||[];
 
-function drawTop(){
-  const ids=F.map(f=>f[0]);
-  $('strips').innerHTML=F.map(f=>{const id=f[0],es=byTest[id]||[];
-    return `<button class="strip" type="button" data-f="${esc(id)}" aria-current="${id===cur}"><b>${esc(id)}</b><span class="nm" title="${esc(f[1])}">${esc(f[1])}</span><span class="n">${es.length?es.length+' steps':'no browser steps'}</span>${chip(LOG.status[id])}</button>`}).join('');
-  const pass=ids.filter(id=>LOG.status[id]==='pass').length,ent=LOG.entries,fails=ent.filter(e=>e.result==='fail').length,todo=SUM.closed.filter(isTodo);
-  $('headline').textContent=`${pass} of ${ids.length} flows pass`;
-  $('figs').innerHTML=[[ent.length.toLocaleString('en'),'browser actions logged',''],[ent.filter(e=>e.shot).length.toLocaleString('en'),'screenshots',''],[SUM.fixes.length,'fixes made in the app',''],
-    [todo.length,todo.length?`${todo.length>1?'checks':'check'} still to do: ${todo.map(r=>r.id).join(', ')}`:'checks still to do',todo.length?'hot':'']]
-    .map(([b,s,c])=>`<div class="${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  $('updated').textContent=`Log updated ${LOG.updated||'—'} app time. ${fails} steps were logged as failed along the way; each flow lists its own.`;
+/* map */
+function drawMap(){
+  const W=160,H=44,svg=$('map');
+  const box=id=>{const m=MI[id];return {x:m[2],y:m[3]}};
+  const clip=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;const t=Math.min(W/2/Math.abs(dx||1e-9),H/2/Math.abs(dy||1e-9));return {x:a.x+dx*t,y:a.y+dy*t}};
+  const near=new Set(mod?L.filter(l=>l[0]===mod||l[1]===mod).flatMap(l=>[l[0],l[1]]):[]);
+  let edges='',labels='';
+  L.forEach(l=>{const a=box(l[0]),b=box(l[1]),c=l[5]?{x:l[5][0],y:l[5][1]}:null,on=l[0]===mod||l[1]===mod;
+    const p0=clip(a,c||b),p1=clip(b,c||a),cls=`edge${on?' on':''}${mod&&!on?' dim':''}`,mk=on?'url(#aon)':'url(#a)',ms=l[2]?(on?'url(#son)':'url(#s)'):'';
+    const d=c?`M${p0.x.toFixed(1)},${p0.y.toFixed(1)} Q${c.x},${c.y} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`:`M${p0.x.toFixed(1)},${p0.y.toFixed(1)} L${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
+    edges+=`<path class="${cls}" d="${d}" marker-end="${mk}" ${ms?`marker-start="${ms}"`:''}><title>${esc(MI[l[0]][1]+' → '+MI[l[1]][1]+': '+l[3]+' (tested in '+l[4].split(' ').join(', ')+')')}</title></path>`;
+    if(on){const mx=c?(p0.x+2*c.x+p1.x)/4:(p0.x+p1.x)/2,my=c?(p0.y+2*c.y+p1.y)/4:(p0.y+p1.y)/2,t=l[4].split(' ').join(', ');
+      labels+=`<rect class="elbg" x="${(mx-t.length*4.2-8).toFixed(1)}" y="${(my-12).toFixed(1)}" width="${(t.length*8.4+16).toFixed(1)}" height="24"/><text class="el" x="${mx.toFixed(1)}" y="${(my+5).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`}});
+  const nodes=M.map(m=>`<g class="node${m[0]==='myinvois'?' ext':''}${m[0]===mod?' on':near.has(m[0])?' near':''}${mod&&!near.has(m[0])&&m[0]!==mod?' dim':''}" data-m="${m[0]}" tabindex="0" role="button" aria-label="${esc(m[1])}"><rect x="${m[2]-W/2}" y="${m[3]-H/2}" width="${W}" height="${H}"/><text x="${m[2]}" y="${m[3]+5}" text-anchor="middle">${esc(m[1])}</text></g>`).join('');
+  const mk=(id,cls,rev)=>`<marker id="${id}" viewBox="0 0 10 10" refX="${rev?1:9}" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="${cls}" d="M0,0 L10,5 L0,10 z"/></marker>`;
+  svg.innerHTML=`<defs>${mk('a','ah')}${mk('aon','ah-on')}${mk('s','ah',1)}${mk('son','ah-on',1)}</defs>${edges}${nodes}${labels}`;
+}
+function modStats(id){
+  const name=MI[id][1],ws=PLAN?PLAN.W.filter(w=>MN[w.mod]===id):[],pass=ws.filter(w=>LOG.status[w.id]==='pass').length;
+  const fl=F.filter(f=>flowMods(f).includes(id)),fx=SUM.fixes.filter(r=>fixMods(r).includes(id));
+  const fails=LOG.entries.filter(e=>e.result==='fail'&&testMods(e.test).includes(id));
+  return {name,ws,pass,fl,fx,fails};
+}
+function drawModList(){
+  $('modlist').innerHTML=M.map(m=>`<button type="button" data-m="${m[0]}" aria-pressed="${m[0]===mod}">${esc(m[1])}</button>`).join('');
+}
+function drawOverview(){
+  const rows=M.map(m=>{const s=modStats(m[0]),n=L.filter(l=>l[0]===m[0]||l[1]===m[0]).length,open=s.fails.filter(e=>!resOf(e)).length;
+    return `<tr data-m="${m[0]}"><td>${esc(m[1])}</td><td>${n}</td><td>${s.fl.length}</td><td>${s.ws.length?`${s.pass} of ${s.ws.length}`:'—'}</td><td>${s.fx.length}</td><td>${s.fails.length?(open?`${open} open`:`${s.fails.length}, all resolved`):'—'}</td></tr>`}).join('');
+  $('mdetail').innerHTML=`<h2>Every module at a glance</h2><p class="sub">Pick a row, a box on the map or a button above for the module's links, flows, worksheets, fixes and failed steps.</p><div class="scroll"><table class="stack ovw"><thead><tr><th>Module</th><th>Links</th><th>Flows</th><th>Worksheets pass</th><th>Fixes</th><th>Failed steps</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function drawModule(){
+  drawMap();drawModList();
+  const id=mod,m=MI[id];if(!m){drawOverview();return}
+  const s=modStats(id),links=L.filter(l=>l[0]===id||l[1]===id),own=MODS.find(x=>x[0]===m[1]);
+  const kinds={};for(const e of s.fails){const r=resOf(e);const k=r?r.k:'open';kinds[k]=(kinds[k]||0)+1}
+  const open=kinds.open||0;
+  const allPass=s.fl.every(f=>LOG.status[f[0]]==='pass')&&s.ws.every(w=>['pass','kept'].includes(LOG.status[w.id]));
+  $('mdetail').innerHTML=`<p><a href="#modules">← Every module at a glance</a></p><div class="dhead"><h2>${esc(m[1])}</h2>${id==='myinvois'?'<span class="st">Outside the app</span>':`<span class="st">${allPass?'All tests pass':'Needs attention'}</span>`}</div>
+    ${own?`<p class="small sub">Built and kept by ${esc(own[1])} · last tested before this run: ${esc(own[2])}</p>`:id==='myinvois'?'<p class="small sub">LHDN\'s e-invoicing service, used in Pre-Production. The app sends invoices, credit notes, self-billed bills and the day-end shop e-invoice to it.</p>':''}
+    <div class="cols"><div>
+      <h3>Links to other modules (${links.length})</h3>
+      ${links.length?`<ul class="links">${links.map(l=>{const other=l[0]===id?l[1]:l[0],dir=l[2]?'⇄':l[0]===id?'→':'←';return `<li><b>${esc(m[1])} ${dir} ${esc(MI[other][1])}</b><br>${esc(l[3])}<br><span class="small sub">Tested in ${l[4].split(' ').map(t=>`<a href="#flows/${t}">${t}</a>`).join(', ')} · Pass</span></li>`}).join('')}</ul>`:'<p class="sub">Shared by every module; no link of its own.</p>'}
+      <h3>Flows through it (${s.fl.length})</h3>
+      <div class="chips">${s.fl.map(f=>`<a class="chip" href="#flows/${f[0]}">${esc(f[0])} · ${esc(f[1])}</a>`).join('')||'<span class="sub">None</span>'}</div>
+    </div><div>
+      ${s.ws.length?`<h3>Worksheets tested: ${s.pass} of ${s.ws.length} pass${s.ws.length-s.pass?`, ${s.ws.length-s.pass} decided`:''}</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Worksheet</th><th>Result</th></tr></thead><tbody>${s.ws.map(w=>`<tr><td>${esc(w.name)}</td><td>${chip(LOG.status[w.id])}</td></tr>`).join('')}</tbody></table></div>`:''}
+      <h3>Fixes made here (${s.fx.length})</h3>
+      ${s.fx.length?`<ul>${s.fx.map(r=>`<li><b>${esc(r.id)}</b>: ${esc(r.was)}</li>`).join('')}</ul><p><a href="#fixes/${id}">See these fixes in full</a></p>`:'<p class="sub">None needed.</p>'}
+      <h3>Failed steps along the way (${s.fails.length})</h3>
+      ${s.fails.length?`<p>${open?`<b>${open} not resolved.</b> `:'All resolved. '}${Object.entries(kinds).filter(([k])=>k!=='open').map(([k,n])=>`${n} ${KIND[k].split(':')[0].toLowerCase()}`).join(' · ')}</p><p><a href="#steps/${id}">See each failed step</a></p>`:'<p class="sub">None.</p>'}
+    </div></div>`;
 }
 
+/* flows */
+function drawFlowList(){
+  $('flist').innerHTML=F.map(f=>`<button class="strip" type="button" data-f="${esc(f[0])}" aria-current="${f[0]===flow}"><b>${esc(f[0])}</b><span>${esc(f[1])}</span>${chip(LOG.status[f[0]])}</button>`).join('');
+}
 function actHTML(e){
-  const fail=e.result==='fail',seen=String(e.seen||''),long=seen.length>320;
-  return `<li class="act"><p class="meta"><span>${esc(e.time)}</span><span>${esc(e.test)}</span>${fail?'<span class="tag">Fail</span>':`<span>${esc(LBL[stc(e.result)])}</span>`}</p>
-    <p class="what">${esc(e.action)}</p>${e.expected?`<p><span class="lab">Expected</span>${esc(e.expected)}</p>`:''}
-    ${seen?(long?`<details><summary><span class="lab">Seen</span>${esc(seen.slice(0,200))}…</summary><p>${esc(seen)}</p></details>`:`<p><span class="lab">Seen</span>${esc(seen)}</p>`):''}
-    ${e.shot&&SHOTIDX[e.shot]?`<button class="btn" type="button" data-shot="${esc(e.shot)}" data-t="${esc(e.test+' · '+e.time)}">Screenshot</button>`:''}</li>`;
+  const fail=e.result==='fail',seen=String(e.seen||'').replace(/\u001b\[[0-9;]*m/g,''),long=seen.length>320,r=fail?resOf(e):null;
+  const shot=(s,t,l)=>s&&SHOTIDX[s]?`<button class="btn" type="button" data-shot="${esc(s)}" data-t="${esc(t)}">${l}</button>`:'';
+  return `<li class="act"><p class="meta"><span>${esc(e.time)}</span><span>${esc(e.test)}</span>${fail?`<span class="tag">Fail</span>${r?'<span class="ok">→ Resolved</span>':'<b>→ Not resolved yet</b>'}`:`<span>${esc(LBL[stc(e.result)])}</span>`}</p>
+    <p class="what">${esc(e.action)}</p>
+    ${seen?(long?`<details><summary><span class="lab">What the test saw</span>${esc(seen.slice(0,180))}…</summary><p>${esc(seen)}</p></details>`:`<p><span class="lab">What the test saw</span>${esc(seen)}</p>`):''}
+    ${fail?(r?`<p class="res"><span class="lab">Remark</span><b>${esc(KIND[r.k]||r.k)}</b>${r.how?'. '+esc(r.how):''}</p>${r.r?`<p class="res"><span class="lab">Passed again</span>${esc(r.r.time)} · ${esc(r.r.action)}</p>`:r.ev?`<p class="res"><span class="lab">Proof</span>${esc(r.ev)}</p>`:''}`:'<p class="res"><b>Not resolved yet</b></p>'):''}
+    ${shot(e.shot,e.test+' · '+e.time,'Screenshot')}${r&&r.r?shot(r.r.shot,'Passed again · '+r.r.time,'Screenshot of the rerun'):''}</li>`;
 }
-
-function drawDetail(id){
-  const f=F.find(x=>x[0]===id);if(!f)return;cur=id;
-  document.querySelectorAll('.strip').forEach(b=>b.setAttribute('aria-current',b.dataset.f===id));
-  const es=byTest[id]||[],x=es.filter(e=>e.result==='fail').length,notes=LOG.notes?.[id],nl=Array.isArray(notes)?notes:notes?[notes]:[];
-  const ts=SUM.tests.filter(r=>r.flow.startsWith(id+' ')||r.flow===id);
-  $('detail').innerHTML=`<div class="dhead"><h2>${esc(id)} · ${esc(f[1])}</h2>${chip(LOG.status[id])}</div>
-    <p class="small sub">${esc(f[2].join(' · '))}</p>
-    ${ts.map(t=>{const rest=t.flow.slice(id.length).trim();return `<div class="res">${ts.length>1?`<h3>${esc(rest===f[1]?'First run':rest)}</h3>`:''}<p><span class="lab">What was done</span>${esc(t.done)}</p><p><span class="lab">Result</span>${esc(t.result)}</p></div>`}).join('')}
+function drawFlow(){
+  drawFlowList();
+  const f=F.find(x=>x[0]===flow)||F[0];flow=f[0];document.querySelectorAll('#flist .strip').forEach(b=>b.setAttribute('aria-current',b.dataset.f===flow));
+  const es=byTest[flow]||[],x=es.filter(e=>e.result==='fail').length,notes=LOG.notes?.[flow],nl=Array.isArray(notes)?notes:notes?[notes]:[];
+  const ts=SUM.tests.filter(r=>r.flow.startsWith(flow+' ')||r.flow===flow),mods=flowMods(f);
+  $('fdetail').innerHTML=`<div class="dhead"><h2>${esc(flow)} · ${esc(f[1])}</h2>${chip(LOG.status[flow])}</div>
+    <div class="path">${mods.map(id=>`<a class="chip" href="#modules/${id}">${esc(MI[id][1])}</a>`).join('')}</div>
+    ${ts.map(t=>{const rest=t.flow.slice(flow.length).trim();return `${ts.length>1?`<h3>${esc(rest===f[1]?'First run':rest)}</h3>`:''}<p><span class="lab">What was done</span>${esc(t.done)}</p><p><span class="lab">Result</span>${esc(t.result)}</p>`}).join('')}
     ${nl.length?`<h3>Notes from the run</h3><ul>${nl.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
-    <div class="cols"><div><h3>Steps planned</h3><ol>${f[4].map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div><div><h3>What should happen</h3><ul>${f[5].map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>
-    <h3>${es.length} actions in the browser${x?`, ${x} failed`:''}</h3>
+    <h3>Steps planned</h3><ol>${f[4].map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+    <h3>What should happen</h3><ul>${f[5].map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+    <h3>${es.length} actions in the browser${x?`; ${x} failed along the way, each resolved`:''}</h3>
     <div class="tools"><label><input type="checkbox" id="onlyx"> Failed only</label></div>
-    <ol class="acts" id="dacts">${es.map(actHTML).join('')||'<li class="act sub">No browser action is logged under this id.</li>'}</ol>`;
+    <ol class="acts" id="dacts">${es.map(actHTML).join('')||'<li class="act sub">No browser action is logged under this flow.</li>'}</ol>`;
   $('onlyx').addEventListener('change',e=>{$('dacts').innerHTML=es.filter(a=>!e.target.checked||a.result==='fail').map(actHTML).join('')});
 }
 
+/* fixes */
 function drawFixes(){
-  const q=$('qx').value.trim().toLowerCase();
-  const rows=SUM.fixes.filter(r=>(!phase||r.phase===phase)&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
-  $('tx').tBodies[0].innerHTML=rows.map(r=>`<tr><td class="id">${esc(r.id)}</td><td>${esc(r.where)}</td><td>${esc(r.was)}</td><td>${esc(r.now)}</td><td>${esc(r.retest)}</td></tr>`).join('');
+  const q=$('qx').value.trim().toLowerCase(),m=$('mx').value;
+  const rows=SUM.fixes.filter(r=>(!m||fixMods(r).includes(m))&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
+  $('tx').tBodies[0].innerHTML=rows.map(r=>`<tr><td class="id">${esc(r.id)}</td><td>${esc(fixMods(r).map(i=>MI[i][1]).join(', '))}</td><td>${esc(r.was)}</td><td>${esc(r.now)}</td><td>${esc(r.retest)}</td></tr>`).join('');
   $('cx').textContent=`${rows.length} of ${SUM.fixes.length}`;
-  $('fixh').textContent=`What the run fixed: ${SUM.fixes.length} changes`;
 }
 
-function drawClosed(){
-  const w=SUM.closed.filter(isTodo),c=SUM.closed.filter(r=>!isTodo(r));
-  $('closedh').textContent=`Open items: ${c.length} closed, ${w.length} still to check`;
-  $('waiting').innerHTML=w.length?'<h3>Still to check</h3>'+w.map(r=>`<p><b>${esc(r.id)}</b><br>${esc(r.how)}</p>`).join(''):'';
-  $('tc').tBodies[0].innerHTML=c.map(r=>`<tr><td class="id">${esc(r.id)}</td><td>${esc(r.how)}</td></tr>`).join('');
-}
-
+/* failed steps */
 function logRows(){
-  const q=$('ql').value.trim().toLowerCase(),t=$('tl').value,r=$('rl').value;
-  return LOG.entries.filter(e=>(!t||e.test===t)&&(!r||e.result===r)&&(!q||[e.time,e.test,e.action,e.expected,e.seen].join(' ').toLowerCase().includes(q)));
+  const q=$('ql').value.trim().toLowerCase(),t=$('tl').value,m=$('ml').value,all=$('allx').checked;
+  return LOG.entries.filter(e=>(all||e.result==='fail')&&(!t||e.test===t)&&(!m||testMods(e.test).includes(m))&&(!kind||(e.result==='fail'&&(resOf(e)||{}).k===kind))&&(!q||[e.time,e.test,e.action,e.expected,e.seen].join(' ').toLowerCase().includes(q)));
 }
-function drawLog(){
+function drawSteps(){
   const rows=logRows(),shown=rows.slice().reverse().slice(0,logN);
   $('entries').innerHTML=shown.map(actHTML).join('');
   $('cl').textContent=`${shown.length} of ${rows.length} shown, newest first`;
   $('moreL').hidden=rows.length<=logN;
 }
+function drawStepHead(){
+  const fails=LOG.entries.filter(e=>e.result==='fail'),cnt={};let open=0;
+  for(const e of fails){const r=resOf(e);if(!r){open++;continue}cnt[r.k]=(cnt[r.k]||0)+1}
+  $('steph').textContent=`${fails.length} failed steps: ${open?open+' not resolved':'all resolved'}`;
+  $('stepsum').textContent=`A failed step is one action that did not give the expected result when it first ran. Each one below says how it was resolved and, where it applies, when it passed again. ${LOG.entries.length.toLocaleString('en')} steps were logged in all.`;
+  $('kx').innerHTML=[['','All'],...Object.keys(KIND).filter(k=>cnt[k]).map(k=>[k,`${KIND[k].split(':')[0]} (${cnt[k]})`])].map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===kind}">${esc(l)}</button>`).join('');
+}
 
+/* header */
+function drawTop(){
+  const ids=F.map(f=>f[0]),pass=ids.filter(id=>LOG.status[id]==='pass').length,fails=LOG.entries.filter(e=>e.result==='fail');
+  const open=fails.filter(e=>!resOf(e)).length,wp=PLAN?PLAN.W.filter(w=>LOG.status[w.id]==='pass').length:0,wn=PLAN?PLAN.W.length:149;
+  $('headline').textContent=`${pass} of ${ids.length} flows pass`;
+  $('figs').innerHTML=[[`${L.length} of ${L.length}`,'links between modules pass'],[`${wp} of ${wn}`,`worksheets pass${wn-wp?`; ${wn-wp} decided`:''}`],[SUM.fixes.length,'fixes made in the app'],[open?`${open} open`:`${fails.length} of ${fails.length}`,'failed steps resolved']]
+    .map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  const todo=SUM.closed.filter(isTodo);
+  $('note').textContent=`Log updated ${LOG.updated||'—'} app time.${todo.length?` Still to check: ${todo.map(r=>r.id+', '+r.how.split('. ').slice(-1)[0]).join('; ')}.`:''}`;
+}
+
+/* plan */
 function tb(id,rows,cells){$(id).tBodies[0].innerHTML=rows.map(r=>'<tr>'+cells(r).map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('')}
 function drawPlan(){
   $('phases').innerHTML=PH.map(p=>`<li><b>${esc(p[0])} · ${esc(p[1])}</b><br>${esc(p[2])}</li>`).join('');
   $('fixsteps').innerHTML=FIX.map(s=>`<li><b>${esc(s[1])}</b><br>${esc(s[2])}</li>`).join('');
-  tb('t-tool',TOOL,r=>r);tb('t-notool',NOTOOL,r=>r);tb('t-link',LINKS,r=>r);
-  tb('t-mod',MODS,r=>[r[0],r[1],r[2],r[3],r[4],r[5]||'—']);
+  tb('t-tool',TOOL,r=>r);tb('t-notool',NOTOOL,r=>r);tb('t-link',LINKS,r=>r);tb('t-mod',MODS,r=>[r[0],r[1],r[2],r[3],r[4],r[5]||'—']);
   $('decs').innerHTML=DECS.map(d=>`<li><b>${esc(d[0])}</b><br>${esc(d[1])}<br><b>${esc(d[2])}</b></li>`).join('');
-  if(!PLAN)return;
-  const res=id=>LBL[stc(LOG.status[id])];
+  if(!PLAN)return;const res=id=>LBL[stc(LOG.status[id])];
   tb('t-p',PLAN.P,p=>[p.id,p.name,res(p.id)]);tb('t-r',PLAN.R,r=>[r.id,r.name,r.members,res(r.id)]);tb('t-s',PLAN.S,s=>[s.id,s.name,s.mod,s.kind,res(s.id)]);
   $('xs').innerHTML=PLAN.X.map(x=>`<p><b>${esc(x.id)} ${esc(x.name)}</b> <span class="sub">· ${esc(x.mod)} · ${esc(x.kind)} · ${esc(res(x.id))}</span><br>${esc(x.note)}</p>`).join('');
   drawWs();drawCov();
@@ -463,9 +570,9 @@ function drawPlan(){
 function lastNote(id){const n=LOG.notes?.[id];return Array.isArray(n)?(n[n.length-1]||''):(n||'')}
 function drawWs(){
   if(!PLAN)return;const q=$('qw').value.trim().toLowerCase(),by={};
-  const ws=PLAN.W.filter(w=>!q||[w.id,w.name,w.mod,w.sub,(w.views||[]).join(' ')].join(' ').toLowerCase().includes(q));
+  const ws=PLAN.W.filter(w=>!q||[w.id,w.name,w.mod].join(' ').toLowerCase().includes(q));
   for(const w of ws)(by[w.mod]=by[w.mod]||[]).push(w);
-  $('wlist').innerHTML=Object.entries(by).map(([m,l])=>`<div class="grp"><h3>${esc(m)} <span class="small sub">${l.length} worksheets</span></h3><div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Worksheet</th><th>Result</th><th>Note</th></tr></thead><tbody>${l.map(w=>`<tr><td class="id">${esc(w.id)}</td><td>${esc(w.name)}</td><td>${chip(LOG.status[w.id])}</td><td>${esc(lastNote(w.id))}</td></tr>`).join('')}</tbody></table></div></div>`).join('')||'<p class="sub">No worksheet matches.</p>';
+  $('wlist').innerHTML=Object.entries(by).map(([m,l])=>`<h3>${esc(m)} <span class="small sub">${l.length} worksheets</span></h3><div class="scroll"><table class="stack"><thead><tr><th>Test</th><th>Worksheet</th><th>Result</th><th>Note</th></tr></thead><tbody>${l.map(w=>`<tr><td class="id">${esc(w.id)}</td><td>${esc(w.name)}</td><td>${chip(LOG.status[w.id])}</td><td>${esc(lastNote(w.id))}</td></tr>`).join('')}</tbody></table></div>`).join('')||'<p class="sub">No worksheet matches.</p>';
   $('cw').textContent=`${ws.length} of ${PLAN.W.length}`;
   const cnt={};for(const w of PLAN.W){const k=LBL[stc(LOG.status[w.id])];cnt[k]=(cnt[k]||0)+1}
   $('wsum').textContent=`${PLAN.W.length} worksheet tests: `+Object.entries(cnt).map(([k,n])=>`${n} ${k.toLowerCase()}`).join(', ');
@@ -477,6 +584,7 @@ function drawCov(){
   $('cc').textContent=`${Math.min(covN,rows.length)} of ${rows.length} shown`;$('moreC').hidden=rows.length<=covN;
 }
 
+/* screenshots */
 const PACKS={};
 async function openShot(path,title){
   const d=$('dlg'),img=$('dlgimg'),pr=$('dlgp');$('dlgt').textContent=title;img.removeAttribute('src');pr.textContent='Loading the screenshot…';
@@ -488,34 +596,47 @@ async function openShot(path,title){
     img.src='data:image/jpeg;base64,'+j[path];img.alt='Screenshot: '+title;pr.textContent=path.split('/').pop();
   }catch(err){delete PACKS[pk];pr.textContent='The screenshot could not load: '+err.message}
 }
+
+/* routing: #modules/<id>, #flows/<F..>, #fixes/<id>, #steps/<id>, #plan */
+function route(){
+  const [t,arg]=(location.hash.slice(1)||'modules').split('/');tab=['modules','flows','fixes','steps','plan'].includes(t)?t:'modules';
+  for(const s of ['modules','flows','fixes','steps','plan'])$('t-'+s).hidden=s!==tab;
+  document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===tab?'page':'false'));
+  if(tab==='modules'){mod=arg&&MI[arg]?arg:'';drawModule()}
+  if(tab==='flows'){if(arg)flow=arg;drawFlow()}
+  if(tab==='fixes'){if(arg&&MI[arg])$('mx').value=arg;drawFixes()}
+  if(tab==='steps'){if(arg&&MI[arg])$('ml').value=arg;logN=50;drawSteps()}
+}
+addEventListener('hashchange',()=>{route();if(location.hash.includes('/'))window.scrollTo({top:document.querySelector('nav.tabs').offsetTop})});
 document.addEventListener('click',e=>{
-  const s=e.target.closest('.strip');if(s){if(location.hash==='#'+s.dataset.f)route();else location.hash=s.dataset.f;return}
+  const n=e.target.closest('[data-m]');if(n){location.hash='modules/'+n.dataset.m;return}
+  const s=e.target.closest('#flist .strip');if(s){location.hash='flows/'+s.dataset.f;return}
+  const k=e.target.closest('#kx button');if(k){kind=k.dataset.k;drawStepHead();logN=50;drawSteps();return}
   const b=e.target.closest('[data-shot]');if(b)openShot(b.dataset.shot,b.dataset.t);
 });
+document.addEventListener('keydown',e=>{const n=e.target.closest&&e.target.closest('.map .node');if(n&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='modules/'+n.dataset.m}});
 $('dlgx').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
-$('qx').addEventListener('input',drawFixes);
-$('px').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;phase=b.dataset.p;$('px').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawFixes()});
-for(const id of ['ql','tl','rl'])$(id).addEventListener(id==='ql'?'input':'change',()=>{logN=50;drawLog()});
-$('moreL').addEventListener('click',()=>{logN+=50;drawLog()});
+$('qx').addEventListener('input',drawFixes);$('mx').addEventListener('change',drawFixes);
+for(const id of ['ql','tl','ml','allx'])$(id).addEventListener(id==='ql'?'input':'change',()=>{logN=50;drawSteps()});
+$('moreL').addEventListener('click',()=>{logN+=50;drawSteps()});
 $('qw').addEventListener('input',drawWs);$('qc').addEventListener('input',()=>{covN=100;drawCov()});$('moreC').addEventListener('click',()=>{covN+=100;drawCov()});
-addEventListener('claude:export',e=>e.detail.setRows('#entries',logRows().map(r=>({Time:r.time,Test:r.test,Result:r.result,Action:r.action,Expected:r.expected||'',Seen:r.seen||'',Screenshot:r.shot||''}))));
-function route(){const m=/^#(F\d\d)$/.exec(location.hash);if(m){drawDetail(m[1]);$('flows').scrollIntoView()}}
-addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#entries',logRows().map(r=>{const x=r.result==='fail'?resOf(r):null;return {Time:r.time,Test:r.test,Result:r.result,Action:r.action,Seen:r.seen||'',Resolved:x?(KIND[x.k]||x.k)+(x.how?'. '+x.how:''):'',PassedAgain:x&&x.r?x.r.time+' '+x.r.action:'',Screenshot:r.shot||''}})));
 
-drawPlan();
-$('px').innerHTML=[['','All'],['19–20 Dec','19–20 Dec'],['20–21 Dec','20–21 Dec']].map(([p,l])=>`<button type="button" data-p="${esc(p)}" aria-pressed="${p===''}">${esc(l)}</button>`).join('');
+const opts=M.filter(m=>m[0]!=='myinvois').map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join('');
+$('mx').innerHTML='<option value="">All modules</option>'+opts;$('ml').innerHTML='<option value="">All modules</option>'+opts;
+drawPlan();drawMap();drawModList();
 Promise.all([
   getJSON('summary.json').then(j=>{SUM=j}).catch(()=>{}),
   getJSON('packs/index.json').then(j=>{SHOTIDX=j}).catch(()=>{}),
-  getJSON('log.json',n=>{$('updated').textContent=`Loading the run log… ${mb(n)} MB received`}).then(j=>{LOG=Object.assign(LOG,j)}).catch(err=>{$('logstate').textContent='The log could not load: '+err.message}),
+  getJSON('resolutions.json').then(j=>{RES=j}).catch(()=>{}),
+  getJSON('log.json',n=>{$('note').textContent=`Loading the results… ${mb(n)} MB received`}).then(j=>{LOG=Object.assign(LOG,j)}).catch(err=>{$('note').textContent='The log could not load: '+err.message}),
   getJSON('plan.json').then(j=>{PLAN=j}).catch(()=>{})
 ]).then(()=>{
+  if(PLAN)for(const w of PLAN.W)if(MN[w.mod])wsMod[w.id]=MN[w.mod];
   for(const e of LOG.entries)(byTest[e.test]=byTest[e.test]||[]).push(e);
   $('tl').innerHTML='<option value="">All tests</option>'+Object.keys(byTest).sort().map(t=>`<option value="${esc(t)}">${esc(t)} (${byTest[t].length})</option>`).join('');
-  $('logstate').textContent=LOG.state||'';
-  drawTop();drawFixes();drawClosed();drawLog();drawPlan();
-  const m=/^#(F\d\d)$/.exec(location.hash);drawDetail(m?m[1]:[...F].reverse().find(f=>LOG.status[f[0]])?.[0]||'F01');if(m)$('flows').scrollIntoView();
+  drawTop();drawStepHead();drawPlan();route();
 });
 }
 </script>

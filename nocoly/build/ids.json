@@ -342,7 +342,8 @@
   "Reordering Rules: Inventory Sub - is this stock rule's route the product's?": "6b283752becccd95cfd2b569",
   "Reordering Rules: a rule with no vendor takes its product's first vendor": "6b284778fde3866cd8a61788",
   "Reordering Rules: a rule finds the location its stock rule supplies": "6b2875b4ffa867db91d3415e",
-  "Stock Rules: a change has the reordering rules look for their stock rule again": "6b2876f8ffa867db91d356d0"
+  "Stock Rules: a change has the reordering rules look for their stock rule again": "6b2876f8ffa867db91d356d0",
+  "Stock Moves: a receipt updates the average cost": "6b28b7d2fde3866cd8b3fef2"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -1536,7 +1537,8 @@
   "Invoices: Is a journal entry": "6b2824a760452c88e5547f51",
   "Reordering Rules: Supply Location": "6b2875973c113f17705e6681",
   "Reordering Rules: Supply Check": "6b287599ee32e0febcef396c",
-  "Stock Rules: Destination Path": "6b2876ad60452c88e554814e"
+  "Stock Rules: Destination Path": "6b2876ad60452c88e554814e",
+  "Product Categories: Costing Method option Average Cost (AVCO)": "16673f3c-6d7f-5c77-b010-00df79ca4b95"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",

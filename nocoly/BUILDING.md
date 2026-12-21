@@ -660,6 +660,9 @@ What decides is **whether the value being compared is in the write**.
   `saveNode` that sends `controls` stores none, and a later step's `$<code step>-<output>$` then has nothing to read.
   Run the test once with sample inputs; it also proves the code. An input sent with its `nodeId` set is stored empty:
   send `nodeId: ""` and the value `$<node>-<control>$`, as the product does.
+- **Send a code test its inputs in the step's saved order.** Sent in another order, one input reached the code as
+  `undefined` and the test answered wrong; the same inputs in the saved order came through whole (21 Dec 2026, F03-3c's
+  *Where the move goes*). A run fills the inputs from the step's own saved list, so only the test is affected.
 - `workflow node get` returns a branch path's conditions as `conditions`; `workflow node save --type 2` expects
   `operateCondition`.
 - A get-records filter on a Relation uses conditionId **33**, with `conditionValues: [{nodeId, controlId}]` —
