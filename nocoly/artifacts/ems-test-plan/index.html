@@ -59,7 +59,7 @@ section[hidden]{display:none}
 /* module map */
 figure{margin:0}
 .mapwrap{overflow-x:auto}
-.map{display:block;width:100%;min-width:1040px;height:auto;color:var(--ink)}
+.map{display:block;width:100%;min-width:856px;height:auto;color:var(--ink)}
 .map .edge{stroke:var(--field);stroke-width:1.5;fill:none}
 .map .edge.on{stroke:var(--accent);stroke-width:2.5}
 .map .ah{fill:var(--field)}.map .ah-on{fill:var(--accent)}
@@ -69,8 +69,8 @@ figure{margin:0}
 .map .node:hover rect{fill:var(--hover)}
 .map .node.on rect{fill:var(--sel);stroke:var(--accent);stroke-width:2}
 .map .node.near rect{stroke:var(--accent)}
-.map .node text{font-size:14px;font-weight:500;fill:currentColor}
-.map .el{font-size:14px;fill:currentColor}
+.map .node text{font-size:16px;font-weight:500;fill:currentColor}
+.map .el{font-size:16px;fill:currentColor}
 .map .elbg{fill:var(--bg)}
 .map .dim{opacity:.35}
 figcaption{font-size:14px;color:var(--sub);margin-top:8px}
@@ -168,7 +168,7 @@ html{font-synthesis:none;}html body{font-family:"Inter",sans-serif;}
   <p class="small sub" id="note">Loading the results…</p>
 </div></header>
 
-<nav class="tabs" aria-label="Views"><div class="wrap">
+<nav class="tabs band" aria-label="Views"><div class="wrap">
   <a href="#modules" data-tab="modules">Modules</a><a href="#flows" data-tab="flows">Flows</a><a href="#fixes" data-tab="fixes">Fixes</a><a href="#steps" data-tab="steps">Failed steps</a><a href="#plan" data-tab="plan">Plan</a>
 </div></nav>
 
@@ -177,6 +177,7 @@ html{font-synthesis:none;}html body{font-family:"Inter",sans-serif;}
   <h2>How the modules connect</h2>
   <p class="sub intro">Each line is a business link the test ran end to end, such as a sales order becoming a delivery and an invoice. Pick a module on the map or in the list to see its links, flows, worksheets, fixes and failed steps.</p>
   <figure>
+    <p class="small sub" id="maphint" hidden>The map is wider than this window: scroll it sideways, or pick a module from the list below.</p>
     <div class="mapwrap"><svg class="map" id="map" viewBox="0 0 1240 820" role="img" aria-label="Map of the EMS modules and the 21 business links between them that the test ran; all links passed."></svg></div>
     <figcaption>All 21 links passed. Dashed: outside the app (LHDN's MyInvois). Contacts and Products are shared by every module. On a narrow screen, scroll the map sideways.</figcaption>
   </figure>
@@ -401,7 +402,7 @@ const mb=n=>(n/1048576).toFixed(1);
 const isTodo=r=>/due|checked then|waits/i.test(r.how);
 // modules on the map: id, name as the app and the plan name it, position
 const M=[['activities','Activities',110,60],['crm','CRM',110,150],['pos','Point of Sale (POS)',110,240],['sales','Sales',380,150],['purchase','Purchase',380,330],['recruitment','Recruitment',380,600],['fleet','Fleet',380,690],
- ['inventory','Inventory',650,240],['manufacturing','Manufacturing',560,360],['repair','Repair',740,360],['employees','Employees',650,510],['maintenance','Maintenance',650,690],
+ ['inventory','Inventory',650,240],['manufacturing','Manufacturing',550,360],['repair','Repair',750,360],['employees','Employees',650,510],['maintenance','Maintenance',650,690],
  ['invoicing','Invoicing',920,240],['timeoff','Time Off',920,600],['contacts','Contacts',920,780],['myinvois','MyInvois (LHDN)',1130,240],['expenses','Expenses',1130,420],['project','Project',1130,600],['analytic','Analytic Accounting',1130,690],['products','Products',1130,780]];
 const MI=Object.fromEntries(M.map(m=>[m[0],m])),MN=Object.fromEntries(M.map(m=>[m[1],m[0]]));
 // the business links the test ran: from, to, both ways, what moves, flows, curve control point
@@ -413,7 +414,7 @@ const L=[['activities','crm',0,'activities planned on leads','F10 F18'],['crm','
  ['timeoff','project',0,'approved time off is logged as time','F11'],['project','analytic',0,'logged time is costed','F11'],['fleet','employees',0,'a vehicle has a driver','F11'],['maintenance','employees',0,'equipment is used by an employee','F11'],['employees','contacts',0,'each employee has a work contact','F08 F11']];
 const FIXMOD={'F02-2':['sales'],'F02-3':['sales'],'F03-1':['inventory'],'F03-4':['inventory'],'F08-1':['employees'],'F08-2':['expenses'],'F08-3':['expenses'],'F09-2':['invoicing'],'F10-1':['crm'],'F11-1':['fleet'],'P4-1':['activities'],'P4-4':['inventory'],
  'F02-4':['sales'],'F03-2':['purchase','invoicing'],'F04-1, F06-1':['inventory','manufacturing'],'F05-1':['pos'],'F05-2':['pos'],'F05-3':['pos'],'F08-4':['invoicing'],'F09-1':['invoicing'],'F09-3':['sales'],'F09-4':['invoicing'],'F09-5':['invoicing'],
- 'P4-5':['inventory'],'P4-6':['inventory'],'F14 (new)':['invoicing'],'F02-1':['inventory'],'F03-3':['inventory'],'F03-5':['inventory'],'F14 (POS)':['pos','invoicing'],'F20-1 (new)':['inventory'],'F03-3 (rest)':['inventory','purchase'],'F21-1 (new)':['inventory'],'F16-1 (new)':['crm'],'P4-2':['inventory'],'P4-3':['inventory','purchase','invoicing'],'F03-3c (new)':['inventory','purchase']};
+ 'P4-5':['inventory'],'P4-6':['inventory'],'F14 (new)':['invoicing'],'F02-1':['inventory'],'F03-3':['inventory'],'F03-5':['inventory'],'F14 (POS)':['pos','invoicing'],'F20-1 (new)':['inventory'],'F03-3 (rest)':['inventory','purchase'],'F21-1 (new)':['inventory'],'F16-1 (new)':['crm'],'P4-2':['inventory'],'P4-3':['inventory','purchase','invoicing'],'F03-3c (new)':['inventory','purchase'],'F03-3d (new)':['inventory','purchase']};
 const KIND={fixed:'App error: fixed, then passed again',script:'Test script slip: done again',check:'Wrong expectation in the check: the app was right',checker:'Rule checker misread the form: checked by eye',rule:"Odoo's own rule, as it should: done the business way",decided:'Decided: not built'};
 let LOG={status:{},entries:[],notes:{},state:'',updated:''},SUM={fixes:[],tests:[],closed:[]},PLAN=null,SHOTIDX={},RES={};
 let tab='modules',mod='',flow='',logN=50,covN=100,kind='';
@@ -434,7 +435,7 @@ const fixMods=r=>FIXMOD[r.id]||[];
 
 /* map */
 function drawMap(){
-  const W=160,H=44,svg=$('map');
+  const W=176,H=44,svg=$('map');
   const box=id=>{const m=MI[id];return {x:m[2],y:m[3]}};
   const clip=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y;const t=Math.min(W/2/Math.abs(dx||1e-9),H/2/Math.abs(dy||1e-9));return {x:a.x+dx*t,y:a.y+dy*t}};
   const near=new Set(mod?L.filter(l=>l[0]===mod||l[1]===mod).flatMap(l=>[l[0],l[1]]):[]);
@@ -444,7 +445,7 @@ function drawMap(){
     const d=c?`M${p0.x.toFixed(1)},${p0.y.toFixed(1)} Q${c.x},${c.y} ${p1.x.toFixed(1)},${p1.y.toFixed(1)}`:`M${p0.x.toFixed(1)},${p0.y.toFixed(1)} L${p1.x.toFixed(1)},${p1.y.toFixed(1)}`;
     edges+=`<path class="${cls}" d="${d}" marker-end="${mk}" ${ms?`marker-start="${ms}"`:''}><title>${esc(MI[l[0]][1]+' → '+MI[l[1]][1]+': '+l[3]+' (tested in '+l[4].split(' ').join(', ')+')')}</title></path>`;
     if(on){const mx=c?(p0.x+2*c.x+p1.x)/4:(p0.x+p1.x)/2,my=c?(p0.y+2*c.y+p1.y)/4:(p0.y+p1.y)/2,t=l[4].split(' ').join(', ');
-      labels+=`<rect class="elbg" x="${(mx-t.length*4.2-8).toFixed(1)}" y="${(my-12).toFixed(1)}" width="${(t.length*8.4+16).toFixed(1)}" height="24"/><text class="el" x="${mx.toFixed(1)}" y="${(my+5).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`}});
+      labels+=`<rect class="elbg" x="${(mx-t.length*4.8-8).toFixed(1)}" y="${(my-12).toFixed(1)}" width="${(t.length*9.6+16).toFixed(1)}" height="24"/><text class="el" x="${mx.toFixed(1)}" y="${(my+5).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`}});
   const nodes=M.map(m=>`<g class="node${m[0]==='myinvois'?' ext':''}${m[0]===mod?' on':near.has(m[0])?' near':''}${mod&&!near.has(m[0])&&m[0]!==mod?' dim':''}" data-m="${m[0]}" tabindex="0" role="button" aria-label="${esc(m[1])}"><rect x="${m[2]-W/2}" y="${m[3]-H/2}" width="${W}" height="${H}"/><text x="${m[2]}" y="${m[3]+5}" text-anchor="middle">${esc(m[1])}</text></g>`).join('');
   const mk=(id,cls,rev)=>`<marker id="${id}" viewBox="0 0 10 10" refX="${rev?1:9}" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="${cls}" d="M0,0 L10,5 L0,10 z"/></marker>`;
   svg.innerHTML=`<defs>${mk('a','ah')}${mk('aon','ah-on')}${mk('s','ah',1)}${mk('son','ah-on',1)}</defs>${edges}${nodes}${labels}`;
@@ -607,7 +608,9 @@ function route(){
   if(tab==='fixes'){if(arg&&MI[arg])$('mx').value=arg;drawFixes()}
   if(tab==='steps'){if(arg&&MI[arg])$('ml').value=arg;logN=50;drawSteps()}
 }
-addEventListener('hashchange',()=>{route();if(location.hash.includes('/'))window.scrollTo({top:document.querySelector('nav.tabs').offsetTop})});
+const fitHint=()=>{const w=document.querySelector('.mapwrap');if(w)$('maphint').hidden=!(w.scrollWidth>w.clientWidth+1)};
+addEventListener('resize',fitHint);
+addEventListener('hashchange',()=>{route();fitHint();if(location.hash.includes('/'))window.scrollTo({top:document.querySelector('nav.tabs').offsetTop})});
 document.addEventListener('click',e=>{
   const n=e.target.closest('[data-m]');if(n){location.hash='modules/'+n.dataset.m;return}
   const s=e.target.closest('#flist .strip');if(s){location.hash='flows/'+s.dataset.f;return}
@@ -636,7 +639,7 @@ Promise.all([
   if(PLAN)for(const w of PLAN.W)if(MN[w.mod])wsMod[w.id]=MN[w.mod];
   for(const e of LOG.entries)(byTest[e.test]=byTest[e.test]||[]).push(e);
   $('tl').innerHTML='<option value="">All tests</option>'+Object.keys(byTest).sort().map(t=>`<option value="${esc(t)}">${esc(t)} (${byTest[t].length})</option>`).join('');
-  drawTop();drawStepHead();drawPlan();route();
+  drawTop();drawStepHead();drawPlan();route();fitHint();
 });
 }
 </script>

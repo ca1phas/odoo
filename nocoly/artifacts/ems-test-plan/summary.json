@@ -302,8 +302,16 @@
 "phase": "20–21 Dec",
 "where": "Inventory Sub - Purchase line to Stock Move: the two reordering-rule lookups ignore an empty value; Where the move goes takes the rule's shelf only for the line's own rule (backup receipt_sub_steps_pre_f03_3c_…)",
 "was": "From 09:10 (F03-3 rest), a purchase line typed by hand, with no reordering rule, got no receipt move (筛选条件值为空 记录ID): P00030's receipt WH/IN/00660 had no line",
-"now": "A hand-typed line is received on the receipt's destination again; a rule's line still goes to the rule's shelf (code test, both cases)",
+"now": "A hand-typed line is received on the receipt's destination again. Its check for a rule's line passed the code test but not a real run — see F03-3d",
 "retest": "P00031 and P00032, typed by hand → WH/IN/00661 and WH/IN/00662 Ready with their moves → Validate → Done (p99)"
+},
+{
+"id": "F03-3d (new)",
+"phase": "20–21 Dec",
+"where": "Inventory Sub - Purchase line to Stock Move: new search step Does the line name a rule? (Purchase Order Lines: this line, its Reordering Rule not empty; carry on when there is none); Where the move goes uses the rule's shelf only when that step found the line (backup receipt_sub_pre_f03_3d_…)",
+"was": "From 14:03 (F03-3c) to 15:11 a line made by a shelf's reordering rule was received on WH/Stock: F03-3c compared the line's Reordering Rule, read in a code step, with the rule a search found, and in a real run they never matched (P00033 → WH/IN/00664)",
+"now": "A rule's line goes to the rule's shelf again; a hand-typed line to the receipt's destination",
+"retest": "REO/00012 at Min 25 / Max 30 → Refresh (To Order 10) → Order → P00034 → Confirm → WH/IN/00665's move Vendors → WH/Stock/Shelf 1 → Validate → On Hand 30 on the shelf; Min/Max back to 10/20 (p100)"
 }
 ],
 "tests": [
@@ -371,6 +379,11 @@
 "flow": "W051 Average Cost (AVCO)",
 "done": "TEST QA Spare parts set to Average Cost (AVCO); a new product bought twice at two prices, then sold and delivered — see Fixed in Phase 8 › P4-3",
 "result": "Pass (p99), after F03-3c was found and fixed on the way"
+},
+{
+"flow": "F21 Close what was still open (rest)",
+"done": "After F03-3c, a purchase made by the shelf's reordering rule again: REO/00012 at Min 25 / Max 30 → Refresh → Order → Confirm → receipt → Validate; then Min/Max back to 10/20",
+"result": "Pass (p100), after F03-3d was found (P00033's receipt went to WH/Stock) and fixed: P00034 → WH/IN/00665 → WH/Stock/Shelf 1"
 }
 ],
 "closed": [
