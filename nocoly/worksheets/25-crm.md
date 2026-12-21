@@ -40,7 +40,7 @@ Sources, CRM Tags, Lost Reasons and Stages. Recurring Plans sits hidden in the A
 | Field | Alias | Type | Id | Note |
 |---|---|---|---|---|
 | *Opportunity | `name` | Text | `6aad111d7d58b0f449314221` | **not the title field** (§2.3) |
-| *Stage | `stage_id` | Relation → Stages, dropdown | `6aad117ce54d2a34fa4e5841` | **hidden and read-only**, default *New*; moved only by the stage buttons |
+| *Stage | `stage_id` | Relation → Stages, dropdown | `6aad117ce54d2a34fa4e5841` | default *New*. Hidden and read-only, moved only by the stage buttons, until **21 Dec 2026: shown and editable** (Odoo's clickable status bar), read-only on a lost opportunity (rule *Stage is fixed on a lost opportunity* `6b2893bf3c113f17705e6c22`) — a stage with no button could not be reached (TEST-RUN-2026-12.md, F16) |
 | Stage Name | — | Lookup of the stage's name | `6ab34d17e54d2a34faaaa6bd` | hidden — and **the worksheet's title field** (§2.3) |
 | Expected Revenue | `expected_revenue` | Currency | `6aad111d7d58b0f449314222` | |
 | Probability | — | Number 0–100 % | `6ab96d2f805aef703286531b` | default 0; written by the buttons |

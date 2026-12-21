@@ -648,6 +648,18 @@ What decides is **whether the value being compared is in the write**.
   `filters: [{spliceType: 2, conditions: [[{nodeId: <that node>, filedId, filedTypeId, conditionId: "9",
   conditionValues: [{value: {key, value}}]}]]}]` — with `workflow node save --type 13`. `--nodes` sends
   `operateCondition` instead, which the UI does not use.
+- **An OR in a search step's filter is one block per AND group** (21 Dec 2026):
+  `filters: [{spliceType: 2, conditions: [[A, B]]}, {spliceType: 2, conditions: [[C, D]]}]` is (A and B) or (C and D)
+  — the shape the product writes (hap-cli `condition_to_filters`; Refresh Replenishment's incoming and outgoing totals).
+  One block holding several groups is read another way: with `spliceType` 1 the groups are OR'ed and each group's
+  conditions AND'ed (the MyInvois steps *Get the General Public*), but with `spliceType` 2 the conditions **inside** each
+  group are OR'ed as well — a lookup with four groups of three conditions matched every active stock rule. A group of
+  one condition reads the same either way (*Bank Reconciliation Lines Sub - Undo one line* › *Its matches*). The app
+  holds no other block of several groups (all 600 workflows scanned).
+- **A code step's outputs exist only after a code test** (`flowNode/codeTest`, hap-cli `flow_node.test_code`): a
+  `saveNode` that sends `controls` stores none, and a later step's `$<code step>-<output>$` then has nothing to read.
+  Run the test once with sample inputs; it also proves the code. An input sent with its `nodeId` set is stored empty:
+  send `nodeId: ""` and the value `$<node>-<control>$`, as the product does.
 - `workflow node get` returns a branch path's conditions as `conditions`; `workflow node save --type 2` expects
   `operateCondition`.
 - A get-records filter on a Relation uses conditionId **33**, with `conditionValues: [{nodeId, controlId}]` —
