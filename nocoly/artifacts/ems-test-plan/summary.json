@@ -363,7 +363,7 @@
 {
 "flow": "F16 Send and remind (rest)",
 "done": "TEST QA Opportunity - rotting check › Stage on the form → TEST QA Negotiation (Days to rot 1); Save. A lost TEST opportunity: Stage read-only",
-"result": "Pass 3 of 3 (p87): moved at 11:39:17; the stage is on the form and the board. The first try found Stage greyed on an open lead: the new rule's Active is off condition matched open leads; rule rewritten to Status = Lost and run again. The alert is due 22 Dec about 11:40"
+"result": "Pass 3 of 3 (p87): moved at 11:39:17; the stage is on the form and the board. The first try found Stage greyed on an open lead: the new rule's Active is off condition matched open leads; rule rewritten to Status = Lost and run again. 22 Dec (p115): the alert fired at 11:39:17, one day after the move: its run waited the stage's 1 day, read the opportunity again, passed Still in the Same Open Stage? and sent its in-app notice, read in the message centre — \"The opportunity 'TEST QA Opportunity - rotting check' has remained in the 'TEST QA Negotiation' stage for at least 1 day(s).\" The opportunity was still in that stage (opened from All Opportunities; the first try's click on its board card missed, a script slip)"
 },
 {
 "flow": "F14 Sales to cash (rest)",
@@ -526,7 +526,7 @@
 },
 {
 "id": "F16",
-"how": "Fixed and run: Leads › Stage is shown and editable (F16-1). TEST QA Opportunity - rotting check moved into TEST QA Negotiation (Days to rot 1) from its form at 11:39 on 21 Dec (p87, 3 of 3 pass). The Lead Rotting Alert waits one day in the stage: due 22 Dec about 11:40, checked then"
+"how": "Fixed and run: Leads › Stage is shown and editable (F16-1). TEST QA Opportunity - rotting check moved into TEST QA Negotiation (Days to rot 1) from its form at 11:39 on 21 Dec (p87, 3 of 3 pass). The Lead Rotting Alert waits one day in the stage: on 22 Dec at 11:39:17 it found the opportunity still there and sent its in-app notice, read in the message centre (p115). Closed"
 }
 ]
 }
