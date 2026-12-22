@@ -1,10 +1,106 @@
-# Inventory: state and changes, 15–16 Dec 2026
+# Inventory: state and changes, 15–22 Dec 2026
 
 **Module Owner, Inventory.** Written for the builders of the other modules: what changed in Inventory since
 `STATE-2026-11-24.md`, what was removed, and what touches your module. Names only, no ids (`PARALLEL-BUILD.md`);
 the Inventory owner keeps the full change list with ids and the test records.
 
-## Summary
+The newest work comes first: *22 Dec 2026* below; everything after it is the state of 15–21 Dec.
+
+## 22 Dec 2026: speed, and the remaining differences from Odoo 19
+
+### What another builder needs to know
+
+1. **Waiting transfers now reserve goods by themselves.** When a receipt, a return or an internal transfer is done, or
+   a count finds more than before, the transfers waiting for those goods reserve them about 10–15 seconds later. The
+   same is built for finished production, but not tested yet. The order is: operations assigned to that receipt, urgent, scheduled date, oldest. A daily run
+   at 06:00 looks at every waiting transfer once. Your module does not have to call a reservation after a receipt.
+2. **What is reserved stays reserved.** Check Availability only looks for the part that is missing. Unreserve frees
+   everything that is not picked.
+3. **Quantities are posted as typed.** A quantity typed on a detailed line is what Validate posts. If some lines are
+   ticked *Picked*, only those are posted and the rest goes to the backorder question.
+4. **Hidden fields that end in "(Service)" are used by the workflows.** Please do not remove or rename them, also where
+   they sit on Products, Product Variants, Product Categories, Purchase Orders, Purchase Order Lines and Contacts.
+5. **24 workflows are renamed "ZZ obsolete - …" and switched off** (the old package putaway with its 16 readers, the
+   old daily reservation of one move, and similar). Nothing calls them; nothing was deleted.
+6. Changes in other modules are listed as requests in `CLAIMS.md` (22 Dec).
+
+### Speed
+
+Seconds on test transfers in Kuantan and Shah Alam, measured from the click to the finished result.
+
+| Action | Before | Now |
+|---|---|---|
+| Mark as To Do, one product | not measured | 3–6 |
+| Mark as To Do, ten products | 21–41 | 7–10 |
+| Validate, one product | not measured | 5–6 |
+| Validate, ten products | 36–40 | 12–17 |
+| Validate a Shah Alam receipt (putaway rules) | 87–114 | 6 |
+
+### Reservation, picking and packing
+
+- Two transfers confirmed at the same moment no longer keep the same goods: the first one keeps them, the other looks
+  for other goods or waits. Goods counted away or taken by a forced transfer are replaced where there is other stock.
+- Validate refuses goods that another transfer has already taken and says what to do (Check Availability).
+- Operations in a packaging unit take whole packs where they fit. New on Product Categories: *Reserve Packagings*
+  (only full packagings, or partial ones too, as in Odoo).
+- Removal strategies FIFO, LIFO, FEFO, Closest Location and Least Packages tested again.
+- Put In Pack: goods that go to different places are packed together and go to the first line's destination, with a
+  message. New field *Package* beside *Package Type*: add goods to a package that is already there.
+- Package numbers count per package type.
+
+### Receipts
+
+- Putaway of the whole transfer in one step: rules by product, category and package type; sub-locations (last used,
+  closest); storage categories with limits by weight, product and package.
+- Reception allocation as in Odoo: what arrives is shared over the waiting operations; *Assign* splits an operation
+  when only a part arrives; new button *Unassign*; the allocation table is on receipts and internal transfers only.
+
+### Vendors, replenishment and dates
+
+- Vendor Pricelists got *Unit*, *Discount*, *Start Date* and *End Date*. The vendor and price are chosen as in Odoo:
+  by quantity, dates, price and sequence, in the unit of the purchase line.
+- Reordering Rules: *Deadline*, button *Order To Max*, and *Vendors of This Product* (price, minimum quantity, lead
+  time). The daily run at 05:30 also refreshes rules with a manual trigger.
+- Dates follow Odoo: a sales order's Delivery Date (or the product's lead time) and a purchase order's Expected Arrival
+  set the Scheduled Date and Deadline of the transfer and its operations. A later change reaches the open transfers.
+
+### Dispatch management (Odoo `stock_fleet`)
+
+- Operation Types: *Dispatch Management* and *Docks*. It is on for the Receipts and Delivery types of Kuantan, Kuala
+  Lumpur, Kuching and Shah Alam, and for those of a new warehouse.
+- Batch Transfers: *Dock*, *Vehicle*, *Vehicle Category*, *Driver*, *End Date*, weight and volume with the used share
+  of the vehicle's capacity. The goods of the batch go to, or leave from, the dock. A transfer that joins or leaves the
+  batch follows.
+- Views: Batches by Dock, Batches by Vehicle, Dock Dispatching (Gantt), Dispatch Calendar. The transfers of a batch are
+  sorted by the customer's ZIP.
+
+### Prints, labels and barcodes
+
+- New or rebuilt prints: Picking Operations, Batch Transfer, Packages, Count Sheet, Reception Report Labels, Lot/Serial
+  Label, Location Barcode, Operation Type Barcode. The Delivery Slip shows ordered and delivered quantities, the
+  backorder, carrier, tracking, weight and the signature.
+- All *Auto Print* options of an operation type now work on validation: delivery slip, return slip, reception report,
+  reception report labels, packages, product labels, lot labels.
+- Lot labels can carry a GS1 code (operation type option, off).
+- Button *Sign* on deliveries: the signature prints on the slip.
+- A new warehouse's operation types and locations get Odoo's default barcodes.
+
+### Counts, reports and settings
+
+- Companies › Inventory: annual count day and month, replenishment horizon, *Email Confirmation* (off).
+- Every balance has a next count date, from the location's frequency or the company's annual day.
+- *Email Confirmation* sends the customer the delivery slip when a delivery is done. It is built but switched off and
+  **no e-mail has been sent yet**.
+- Inventory at Date and Forecast are brought up to date every 15 minutes, and only for what changed. Both pages have a
+  *Refresh* button.
+
+### How it was tested
+
+Through the API on test transfers, most of it several times, with the times recorded. **Not done yet:** one complete run
+of every function after the last change, and a look at every changed screen on a computer and a phone. The result will be
+added here.
+
+## 15–16 Dec 2026: summary
 
 On 15–16 Dec 2026 the Inventory module was checked field by field against Odoo 19: each field was tested on test
 transfers in Kuantan, and the stock was put back afterwards. Unused objects were removed, the faults found were fixed,
@@ -72,9 +168,7 @@ For the Purchase owner to review or fix (also in `CLAIMS.md`):
 - **the open order does not refresh after Confirm Order.** The button writes a request and two background flows follow,
   so the user sees the old status until they reopen the order;
 - the Purchase flows are named *Inventory - …*. They are Purchase's, so consider renaming them *Purchase - …*;
-- Validate on a Shah Alam receipt for a product with no putaway rule can take about a minute (the putaway step).
-  This is Inventory's to fix (a fast path for "no rule for this product"); listed so that it is not mistaken for a
-  Purchase fault.
+- (solved on 22 Dec) Validate on a Shah Alam receipt took about a minute because of the putaway step; now 6 seconds.
 
 ## Products (owner: see `MODULES.md`)
 
@@ -143,7 +237,7 @@ For the Purchase owner to review or fix (also in `CLAIMS.md`):
 
 ## Still open in Inventory
 
-Updated 18 Dec 2026 (night). Built and tested since 16 Dec:
+Updated 22 Dec 2026. Built and tested between 16 and 21 Dec (22 Dec: see the top of this page):
 - re-tested: removal strategies, consignment (owner), storage capacity, product packagings, partly available POS deliveries;
 - incoming date of stock and the Closest Location / Least Packages removal strategies;
 - push rules chosen per move: Push Applicability, package type routes, product and category routes;
@@ -153,13 +247,21 @@ Updated 18 Dec 2026 (night). Built and tested since 16 Dec:
   shipping cost on validation, carrier passed to next steps;
 - dropship: route, operation type, vendor price lists, RFQ from the sales order, dropship transfer, delivered and
   received quantities;
-- reception allocation: Allocation / Assign / Assign All, reservation when the receipt is done, Show Allocation.
+- reception allocation: Allocation / Assign / Assign All, reservation when the receipt is done, Show Allocation;
+- label formats (21 Dec): Label Prints (Dymo, 2 x 7 / 4 x 7 with price, 4 x 12 with or without price, ZPL with or
+  without price; lot labels one per lot or per unit), Print Labels on transfers, printing on validation in the
+  operation type's format, package labels as PDF or ZPL.
 
 Not built:
-- label formats (Dymo, ZPL, 2 x 7 / 4 x 7 / 4 x 12 sheets, one label per unit): Word templates print one label per
-  table row; sheet layouts need HAP's own label templates, set up in the browser;
 - carrier integrations (rates, shipments, labels and returns from a courier);
-- valuation entries of dropship moves (Invoicing).
+- SMS on a done delivery (messages with links are blocked in Malaysia; the e-mail is built);
+- *Product Routes Report* and the picture of a product's routes;
+- valuation entries of dropship moves and landed costs (Invoicing).
+
+Small differences from Odoo, kept on purpose:
+- Put In Pack does not ask for the destination when goods go to different places; it takes the first line's and says so;
+- scrap with *Should Replenish* orders through a reordering rule only;
+- the weight of a batch counts the goods, not the packages.
 
 To check on a device: the live camera scan on a phone.
 
