@@ -34,7 +34,7 @@ them (every workflow's runs from 23:29:30 to 23:54 read).
 | D2-07 | Reconciliation Models, Casimir's *An amount above zero* `6b2b1fd060452c88e555d209`: *or Amount is empty* added | An empty Amount | 2 % |
 | D4-03 | Purchase Order Lines, new `6b2be903ee32e0febcf3c3bb` | A product line without a product | A note line; a line with a product (P00144) |
 | D4-04 | Product Categories, new `6b2be95c3c113f177062e39b`, server check | Perpetual without an Expense Account; a create through the API too (32) | Periodic without accounts; Perpetual with an Expense Account and no Stock Valuation Account |
-| D4-05 | Products, new `6b2be8deee32e0febcf3be0b` | TEST QA Widget (80 in stock): Unit closed in the form and in the list | TEST QA Bolt Kit (0): changed to Pack of 6 and back |
+| D4-05 | Products, new `6b2be8deee32e0febcf3be0b` | TEST QA Widget (80 in stock): Unit closed in the form and in the list | TEST QA Bolt Kit (0): changed to Pack of 6 and back. A new product and two services, with nothing on hand yet: Unit open |
 | D8-02 | POS Payment Methods, new `6b2bedf83c113f17706318f9` | Bank without a Journal | Customer Account without one |
 
 **Two differ from the proposal.** D4-04 asks for the Expense Account only: at 23:07–23:18 the same evening Casimir made an empty
