@@ -10,7 +10,7 @@ The rules are in `BUSINESS-RULES.md`; the platform facts behind them in `BUILDIN
 - Of the 98 workflows that failed or stopped: 46 fixed and proven, 7 fixed but not proven, **35 open**, 5 only a test's own action, 5 a normal stop.
 - **35 of the 73 began with a deleted record** while workflows still ran on it, mostly scripts cleaning up test data (22 Dec 15:03: more than 160 records in a few seconds).
 - 31 were already faulty during the test run of 19–22 Dec and were missed: it checked the records on screen and never read the run history. 27 were built after it, 13 broke with a version published after it, 2 failed only during the run itself.
-- No business record is wrong because of a failed run, except: S00416, S00421, S00422 (Delivery Status), P00096 (a line added after confirming has no receipt), three timesheets without an employee, and leftovers (three purchase lines without an order, one repair part without a repair).
+- No business record is wrong because of a failed run, except: S00416, S00421, S00422 (Delivery Status), P00096 (a line added after confirming has no receipt), eight timesheets without an employee (cost 0; three from the stopped runs of 23 Dec), and leftovers (three purchase lines without an order, one repair part without a repair).
 
 ## Every workflow
 
