@@ -1693,7 +1693,14 @@
   "Manufacturing Orders: An order is fixed once confirmed": "6b201604a62994a5e39a4466",
   "Expenses: Amount Due is not shown on an expense the company paid": "6b27281dbb0a1fd6d9c09bbd",
   "Leads: Stage is fixed on a lost opportunity": "6b2893bf3c113f17705e6c22",
-  "Bank Transactions: Amount, partner and journal are fixed once reconciled": "6b28fca5bb0a1fd6d9c11d10"
+  "Bank Transactions: Amount, partner and journal are fixed once reconciled": "6b28fca5bb0a1fd6d9c11d10",
+  "Products: The unit stays while the product is in stock": "6b2be8deee32e0febcf3be0b",
+  "Purchase Order Lines: A product line needs a product": "6b2be903ee32e0febcf3c3bb",
+  "Product Categories: Perpetual valuation needs an expense account": "6b2be95c3c113f177062e39b",
+  "Journal Items: A journal item has a debit or a credit, not both": "6b2beb434c38d63d3e82b376",
+  "Bank Reconciliation Lines: An applied line is closed for editing": "6b2beb9260452c88e5591f66",
+  "Invoice Lines: A line of a posted or cancelled document is closed for editing": "6b2bebef60452c88e5592ae2",
+  "POS Payment Methods: A cash or bank payment method has a journal": "6b2bedf83c113f17706318f9"
  },
  "records": {
   "Invoices: customer Sunway Construction Group": "a4935a3f-0262-4d68-9b3b-6049d32e390b",

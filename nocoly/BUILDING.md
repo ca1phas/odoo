@@ -511,7 +511,9 @@ What decides is **whether the value being compared is in the write**.
 - A validation rule with `--check-type 1` is enforced on API writes too — but the server checks it **only when one
   of its condition fields is in the write**. A rule that tests only a lookup or formula never fires on the API; add
   the field being edited as a condition. A refused write returns `resultCode 32` naming `<ruleId>:<rowid>`.
-- **…and only on an update.** `record create` (`AddWorksheetRow`) is not checked: Chart of Accounts' *A receivable
+- **…and a create is not always checked.** On 23 Dec 2026, 23:37, a `record create` on Product Categories was refused
+  too (`resultCode` 32, server-checked *Perpetual valuation needs an expense account*; `--ignore-rules` does not help). In
+  September `record create` (`AddWorksheetRow`) had passed: Chart of Accounts' *A receivable
   or payable account must be reconcilable* (check type 1) refused two `record update`s (`UpdateWorksheetRow`) —
   one sending Type, one sending the box, with the same `0` encoding — and **accepted a `record create` of a Payable
   account with the box unchecked**, both condition fields in the write. The form enforces it; seed and import
@@ -521,8 +523,9 @@ What decides is **whether the value being compared is in the write**.
   workflow that would have fixed the value never starts (Chart of Accounts: re-typing a Current Assets account
   as Receivable without ticking Payment Reconciliation is refused, and automation A never runs).
 - A rule condition can compare with the record id (`dynamicSource: [{cid: "rowid"}]`).
-- A rule **applies its action while its condition holds and the opposite when it does not**, so show and hide are two
-  ways of writing the same toggle — except on an empty field. "Show when Type is Sales" keeps the field hidden on a
+- A *show* or *hide* rule **applies its action while its condition holds and the opposite when it does not**, so the two are
+  ways of writing the same toggle — except on an empty field. **Read-only, editable and required have no opposite: they
+  only stop applying** (read in HAP's page code, `rv2/js/common.e6726ca2.entry.js`, 23 Dec 2026). "Show when Type is Sales" keeps the field hidden on a
   new record whose Type is still empty, while "hide when Type is not Sales" depends on how the server compares an
   empty option. Choose the form by what a **new record** should show: *show · equals* leaves the field hidden until
   the driver is set (Journals' four field rules), *hide · equals* leaves the target visible from the start
@@ -1546,14 +1549,16 @@ it says so.
 |---|---|---|---|---|---|
 | Interaction rule (required, read-only, hide) | yes | yes where the view has rules on (all 463 views here do); hide acts as read-only, a rule's *required* is not checked | no | no | no |
 | Validation rule, form check | yes | yes, as above | no | no | no |
-| Validation rule with *check again on the server* (`checkType` 1) | yes | yes | not tried | an update is refused (32), a create is not | **not proven**: hap-cli's guide says every writer, nobody has tried it here |
+| Validation rule with *check again on the server* (`checkType` 1) | yes | yes | not tried | an update is refused (32); a create too (seen 23 Dec, 23:37), though one passed in September | **not proven**: hap-cli's guide says every writer, nobody has tried it here |
 | Required field | yes | a filled cell cannot be emptied | no | no | no |
 | Required field with *enforce on every write* (`advancedSetting.required = "1"`) | yes | yes | the row is skipped | refused | the step stops with an error |
 | Lock rule | yes, and no delete | yes | yes | refused (72) | **the step fails (20038)** |
 | Feature switch *Delete* / *Batch delete* off | the control is gone, for administrators too | – | – | still deletes (read, not tried) | still deletes |
 
 - **Batch edit** (switch 24) reads no business rule at all: one click can change a field that rules close, on many posted
-  documents (read in HAP's source, not tried).
+  documents (a list's batch edit: read in HAP's source, not tried). The *Batch Operation* › *Edit* of a **line table in a
+  form** reads the column, not the row's rules: tried 23 Dec on a confirmed order, where Product is grey in the row and the
+  batch edit changed it all the same (cancelled, not saved). A table that a rule closes as a whole offers no batch edit.
 - The switch *Quick edit* (22) also rules typing in a table of **related records** inside a form: off on the line
   worksheet, nobody can type a quantity in the document any more. Leave it on.
 - A new custom button is open to every role that can open the record until it is switched off role by role, and its
@@ -1562,6 +1567,19 @@ it says so.
   had to write the by-products; it now waits for *Closed*.
 - One lock rule per worksheet, conditions on selects and checkboxes only; it is judged when a condition field changes.
 - A *whole record read-only* rule (item type 7) does not take Delete away. A lock does.
+- When two rules meet on one line table, *read-only* beats *editable with add and edit* (Orders, a locked order: no row can
+  be added; seen 23 Dec).
+- After a **button** changes a status, the record that is still open keeps the old rules until it is opened again. A change
+  saved in the form itself (Locked) counts at once (seen 23 Dec).
+- A validation rule whose condition fields are all hidden, and which has no server check, stops nothing (read in the page
+  code, not tried). Three rules of 23 Dec, 20:36, are like that; Teh Li Wei should tick the server check or show a field:
+  one lot or serial number per product, one capacity per product or package type, one reordering rule per product and
+  location.
+- `SaveControlRule` replaces the whole rule: send every attribute that was read, or the missing ones are emptied.
+- A look-up's own options are not in `GetWorksheetControls`; `GetWorksheetInfo` has them. A condition on a look-up of a
+  single select needs those option keys.
+- To count the records a new rule would touch, use a server filter or read them one by one: a record listing never returned
+  Products › On Hand, Forecasted, Total Value, nor Orders › Warehouse, Discount Type and Discount Value.
 - A Delete switch limited to views is checked only when the record was opened from a view. Opened from another
   record it counts as on: of the app's 1,014 relation fields 45 name an opening view.
 - Rows of a **subtable** ignore the worksheet's Delete switch. Rows of a table of **related records** follow the line
