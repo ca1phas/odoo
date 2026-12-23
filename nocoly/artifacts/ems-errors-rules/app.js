@@ -45,7 +45,7 @@ function rItem(r){return `<details id="r-${r.id}"><summary><span class="h"><span
 let curR=[];
 function drawR(){const q=$('qr').value.trim(),o=$('or').value,m=$('mr').value;
   const base=D.rules.filter(r=>hit(r,q)&&(!o||r.own===o)&&(!m||r.mod===m));
-  chips('cr',kd,[['','全部',base.length],...Object.keys(RS).map(k=>[k,RS[k],base.filter(r=>r.s===k).length]),...(D.rules.some(r=>r.first)?[['first','先建这些',base.filter(r=>r.first).length]]:[]),...Object.keys(KD).map(k=>[k,KD[k],base.filter(r=>r.k===k).length]).filter(x=>x[2]||x[0]===kd)],k=>{kd=k;drawR()});
+  chips('cr',kd,[['','全部',base.length],...Object.keys(RS).map(k=>[k,RS[k],base.filter(r=>r.s===k).length]).filter(x=>x[2]||x[0]===kd),...(D.rules.some(r=>r.first)?[['first','先建这些',base.filter(r=>r.first).length]]:[]),...Object.keys(KD).map(k=>[k,KD[k],base.filter(r=>r.k===k).length]).filter(x=>x[2]||x[0]===kd)],k=>{kd=k;drawR()});
   curR=base.filter(r=>!kd||(kd==='first'?r.first:RS[kd]?r.s===kd:r.k===kd));
   $('nr').textContent=`显示 ${curR.length} 条，共 ${D.rules.length} 条`;
   $('lr').innerHTML=uniq(curR.map(r=>r.mod)).map(g=>`<div class="group"><h3>${esc(g)}</h3><div class="items">${curR.filter(r=>r.mod===g).map(rItem).join('')}</div></div>`).join('')||'<p class="none">没有符合的规则。换一个种类，或清空搜索。</p>'}

@@ -1553,10 +1553,12 @@ it says so.
 | Required field | yes | a filled cell cannot be emptied | no | no | no |
 | Required field with *enforce on every write* (`advancedSetting.required = "1"`) | yes | yes | the row is skipped | refused | the step stops with an error |
 | Lock rule | yes, and no delete | yes | yes | refused (72) | **the step fails (20038)** |
-| Feature switch *Delete* / *Batch delete* off | the control is gone, for administrators too | – | – | still deletes (read, not tried) | still deletes |
+| Feature switch *Delete* / *Batch delete* off | the control is gone, for administrators too | – | – | still deletes (hap-cli and MCP, tried 24 Dec) | still deletes (tried 24 Dec) |
+| Any of these in the *Data Management* view (administrators only) | **stops nothing**, and Delete is there (tried 24 Dec) | the same | – | – | – |
 
 - **Batch edit** (switch 24) reads no business rule at all: one click can change a field that rules close, on many posted
-  documents (a list's batch edit: read in HAP's source, not tried). The *Batch Operation* › *Edit* of a **line table in a
+  documents. Tried 24 Dec on two posted test bills: Delivery Date, read-only by a rule, was changed; the window also offers
+  the vendor and the type. The *Batch Operation* › *Edit* of a **line table in a
   form** reads the column, not the row's rules: tried 23 Dec on a confirmed order, where Product is grey in the row and the
   batch edit changed it all the same (cancelled, not saved). A table that a rule closes as a whole offers no batch edit.
 - The switch *Quick edit* (22) also rules typing in a table of **related records** inside a form: off on the line
@@ -1588,6 +1590,29 @@ it says so.
   `controls: [{controlId, isCustom: true, permission: ["add","edit"]}]`; what is not listed is refused. Live example:
   Orders, *The lines of a confirmed order cannot be removed*.
 - Date comparisons in a filter: 33 later than, 34 on or after, 35 before, 36 on or before, 37 / 38 is / is not.
+
+### Tried 24 Dec 2026, while the last 48 rules were built
+
+- **A rule on a table of related records (type 29) can take the New button away.** The rule sets the table's rights anew: with
+  *add* it allows new rows **and** picking existing ones; without *add* a table that already allows new rows only
+  (`enumDefault2` 10) allows neither (11). An empty list of rights therefore keeps *New* only where picking was allowed before.
+  To take only *unlink* away on such a table, use the field setting `advancedSetting.allowcancel = "0"` (Transfer › Operations).
+- **A picker filter whose value is another field of the form** needs `emptyRule`: 1 leaves the condition out while that field is
+  empty (all left out: every record is offered), 2 leaves it out too (all left out: none), 3 offers nothing, 4 searches for the
+  empty value. Without it a form with no product yet offers an empty list.
+- **The Create switch off** (10) takes the New button away and nothing else: custom buttons, relation fields, workflows, hap-cli
+  and the browser's own API still create.
+- **No duplicates works on a member field** (Employees › Related User). It complains while the person types, lets the holder be
+  saved again and lets it stay empty.
+- A server-checked `< 0` lets an **empty** number pass (a create through the API, 23 Dec, 23:37). `<= 0` with an empty number on
+  the server is not proven; on the form an empty number counts as *not above 0* only where the condition says *or is empty*.
+- **Any full save of a form** turns the empty `strDefault` of an auto-number field into `increase`, the value the app's other
+  numbering fields have. The numbers go on (188, then 189).
+- `SaveWorksheetControls` with an old version is refused (code 10, 数据过时) and names who saved last and when.
+- An edit that is not saved in the browser comes back when the record is opened again (*已恢復到上次中斷內容*). Press 取消 before
+  leaving a test, or the next save carries it.
+- *Select Role* › Accountant on a new expense: no employee is offered, because the role cannot read Employees. People who work
+  in accounting need the *Employee* role as well.
 
 ### When a run starts, and when it is dropped
 

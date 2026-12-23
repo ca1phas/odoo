@@ -604,11 +604,15 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 | 22 Dec 2026 | **One English text with two meanings gets a per-item override** (33, `43` §5) — e.g. State 州/省 on an address, 状态 on Manufacturing Orders | A pack translates each item, so a shared English text need not share its Chinese | Claude |
 | 22 Dec 2026 | **No one's language setting was changed**: the account's app language stays English; the pack was checked in a throwaway browser that loads it | Picking a language with the globe saves both the account's app and interface language; that is the user's choice | Claude |
 
-## Business rules (23 Dec 2026)
+## Business rules (23–24 Dec 2026)
 
 | Date | Decision | Why | By |
 |---|---|---|---|
 | 23 Dec 2026 | **Eleven of the 69 proposed rules are built** (`BUSINESS-RULES.md` › *The eleven*); three of them inside Casimir's own rules instead of a second rule beside each | The user: "建这 11 条". Two rules on one condition drift apart | User |
 | 23 Dec 2026 | **Perpetual valuation asks for the Expense Account only**, not for the Stock Valuation Account as proposed | The same evening Casimir made an empty Stock Valuation Account of a category mean the company's (Odoo 19.0 does the same: `stock_account/models/product.py:136-139`) | Claude |
 | 23 Dec 2026 | **The Delete switches wait** (DEL-01 to DEL-03), and Allocations and POS Payments leave their lists | The colleagues clean up their test records with Delete; an allocation without an approver and a wrong payment on a new order have no other way out | Claude; Casimir to agree |
+| 24 Dec 2026 | **The other forty-eight rules are built** (`BUSINESS-RULES.md` › *The forty-eight*) | The user: "48 条还没有建的 确保建了不会引发错误 然后可以建 我这边 approve了" | User |
+| 24 Dec 2026 | **The server check stays off where a workflow or a script writes the field** (ten rules; the proposals asked for it) | Whether such a rule refuses a workflow's write is not tried; a rule that only the form reads cannot make a run fail | Claude |
+| 24 Dec 2026 | **The Delete switches are off now, while the colleagues still test** (58 worksheets) | Tried first on one worksheet: hap-cli, the MCP and workflows still delete, so their clean-up scripts go on; every document has a button to take it back and all master data has *Archive* or an *Active* tick, in every view (Companies and Productivity Losses need neither); administrators have *Data Management* | Claude, on the user's approval |
+| 24 Dec 2026 | **TEST Expense 37 - Mona keeps Travis's user**, TEST HR 32 - Alice gave it up (D7-08) | The expense form and the timesheet workflow already took Mona for that user | Claude |
 | 23 Dec 2026 | **D3-02 and D3-03 are dropped**: no rule or default for a timesheet's employee | The workflow fills the employee, or tells the person, since 22:16 | Claude |

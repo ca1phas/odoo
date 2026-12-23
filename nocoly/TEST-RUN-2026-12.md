@@ -308,6 +308,25 @@ deleted while it ran; see `WORKFLOW-ERRORS-2026-12.md`).
 Found: the order lines' *Batch Operation* › *Edit* goes round the rule that fixes the product of a confirmed line (tried, not
 saved). Not tried: a list's batch edit on posted bills, and whether a workflow's write is refused by a server-checked rule.
 
+## After the run — forty-eight business rules built and tested on 24 Dec (04:15–05:56)
+
+The user approved the rest of the 69 on one condition: they must not cause errors ("48 条还没有建的 确保建了不会引发错误 然后可以建 我这边
+approve了"). All 48 are live; the table with both sides of each test is in `BUSINESS-RULES.md` › *The forty-eight*. Around them the
+ordinary work was done from start to end:
+
+- a till session: opened with 125.00, a widget sold for 100.00 cash, 10.00 taken out, closed at 215.00 with a difference of 0.00
+  (POS/2026/00071, order POS/2026/12/00344);
+- a quotation with a discount, confirmed, its delivery reserved, unreserved and reserved again (S00538, WH/OUT/01887);
+- an internal transfer with one wrong line set to 0, sent to a shelf and validated (WH/INT/01925);
+- a bill with two lines, one taken out, confirmed, reset to draft and confirmed again (BILL/2026/00035);
+- a bank charge written off (BNK1/2026/00021); an allocation for one employee through *Multiple Requests*;
+- two manufacturing orders, one with its bill filled in by itself, one whose product has only a kit bill.
+
+**Run history:** every run of the 1,188 workflows that are on, 04:15 to 05:45. Six failed, none because of a rule; the causes are in
+the same section. The colleagues' own tests ran through the new rules all that time.
+
+Not tried: whether a workflow's write is refused by a server-checked rule. The one company was not saved (D2-01).
+
 ## Set up so the tests follow the business model
 
 On the user's rule (20 Dec: "All the test must fulfil business model, if not retest it"), a test that used a stand-in
@@ -494,14 +513,23 @@ for the business model is listed under *Set up so the tests follow the business 
 | 23 Dec, evening (the ten workflows) | P00136, P00137 (cancelled), P00140 (TEST QA Short-lived Bolt × 5, received in WH/IN/01530; the product is deleted), WH/MO/00074 (cancelled); department TEST QA Workshop; tasks TEST QA Task without a project, TEST QA Short task; five hours *TEST QA hours, …* and *TEST QA short, …*; *TEST QA analytic item, not hours* and *item 2, not hours*; an empty draft bill (0.00); STJ/2026/00019; three requests of TEST QA Unpaid leave (one Refused, two Cancelled). Deleted as part of the tests: P00138, P00139, WH/MO/00075, WH/MO/00076, TEST QA Gone Department, TEST QA Leaver, TEST QA Old Manager, TEST QA Short Project |
 | 23 Dec, night (the eleven rules) | S00482 (TEST QA Customer: TEST QA Widget × 2, TEST QA Service × 1; confirmed, its delivery WH/OUT/01594 Ready), P00144 (TEST QA Vendor: a note and TEST QA Widget; a request for quotation), product category TEST QA Category without accounts (Periodic), MISC/2026/00008 (*TEST QA bank fee*, 100.00, Posted), reconciliation model TEST QA Early payment discount (2 %, switched off), payment method TEST QA On account at the till (Customer Account, switched off). Changed: one draft bill's TEST QA Hotel line has quantity 2 (was 1) at 250.00. Changed and set back: the unit of TEST QA Bolt Kit, BILL/2026/00020, the bank match of TEST QA per diem reimbursement |
 
+| 24 Dec, night (the forty-eight rules) | S00538 (TEST QA Widget × 3, a note, 10 %; confirmed, 243.00, delivery WH/OUT/01887 Ready), S00554 (cancelled), a section on P00144 and its quantity now 2; WH/INT/01925 (Done), BILL/2026/00035 (20.00, Posted); WH/MO/00099 (0.5, confirmed), WH/MO/00104 and 00105 (Draft); a part on WH/RO/00006; POS/2026/00071 and its order; bank transaction *TEST QA bank charges December*; expense *TEST QA parking at the client* (Draft); reordering rule TEST QA Widget at WH/Stock/Shelf 2 (snoozed until 15 Jan 2027); mandatory day *TEST QA Stocktake days* (28 Dec 2025); time off types *TEST QA Errand by the hour* and *TEST QA Half-day leave*, three requests and two allocations of TEST QA Employee, the request *TEST QA replacement day*; project *TEST QA Office move*; contact *TEST QA contact entered twice* (archived). Changed: contract dates on TEST QA New Hire 2, the receipt text of TEST QA Shop, the remark of TEST QA Cash, the account of TEST QA Journal, the phone of TEST Expense 37 - Mona; TEST HR 32 - Alice no longer has Travis's user and got the Employee Type *Employee*. Three *TEST QA throwaway team* records were made and deleted |
+
 ## Left as ZZ obsolete
 
 | What | Why |
 |---|---|
+| Rule *ZZ obsolete – Inventory: an operation stays on its transfer* `6b2c2f3860452c88e559432c` on Transfer, switched off | Built 24 Dec, 04:29, for D5-06; it took *New Stock Move* away too. A field setting does the job now |
 | Workflow `6b2708c5becccd95cfc6a881` *ZZ obsolete – unused shell (work contact workflow made again with a trigger condition)*, switched off | An empty shell made with the hap CLI before F08-1 was built with the MCP |
 | Contact *ZZ obsolete – TEST QA Employee (made by a broken test run)*, archived | Made by F08-1's first run, whose link step stored text instead of the contact |
 
 ## Mistakes made by the run, and undone
+
+On 24 Dec, 04:29 to 04:32, the first form of D5-06 hid *New Stock Move* on every transfer that was confirmed or further. Seen in the
+browser test, switched off after three minutes and built another way. No run failed and no record was made wrong by it.
+
+On 24 Dec at 04:18 the test mandatory day was put on 28 December 2026 for the whole company, a day a colleague could ask for. At
+04:20 it was moved to 28 December 2025.
 
 On 23 Dec at 22:08 a test script opened the wrong row of the Employees list and deleted **TEST QA Employee** instead of TEST
 QA Old Manager (the text it looked for also stood in the row's *Manager*). Restored from the recycle bin at 22:10 and
