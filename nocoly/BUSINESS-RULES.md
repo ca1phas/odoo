@@ -2,7 +2,7 @@
 
 Asked for by Travis after the workflow errors of 22–23 Dec (`WORKFLOW-ERRORS-2026-12.md`). **Nothing here is built yet.**
 Every rule was designed by one agent, attacked by another, turned into HAP's stored form and counted against the live
-records (23 Dec, about 18:30). What a rule can and cannot stop: `BUILDING.md` › *Read 22–23 Dec 2026*.
+records (23 Dec, about 18:30, and once more at 19:20). What a rule can and cannot stop: `BUILDING.md` › *Read 22–23 Dec 2026*.
 
 69 rules kept, 7 proposals dropped or merged.
 

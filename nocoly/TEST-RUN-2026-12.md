@@ -7,8 +7,8 @@ everything replaced are in `nocoly/build/backups/` (not committed). Times are ap
 
 **What this run missed (added 23 Dec 2026).** It judged each step by the records on screen and never read the
 workflows' run history, so a workflow that failed without spoiling a record went unnoticed. In the run's own time 15
-workflows had 73 failed runs, and 31 of the 73 workflows that failed on 22–23 December were already faulty when the run
-ended (22 Dec, 01:07, 631 workflows; on 23 Dec, 18:38, there were 1,121). Read *failed* and *stopped* in the run history after every
+workflows had 73 failed runs, and 34 of the 81 workflows that failed on 22–23 December were already faulty when the run
+ended (22 Dec, 01:07, 631 workflows; on 23 Dec, 20:24, there were 1,163). Read *failed* and *stopped* in the run history after every
 test. Cause and fix of each: `WORKFLOW-ERRORS-2026-12.md`.
 
 ## Fixed

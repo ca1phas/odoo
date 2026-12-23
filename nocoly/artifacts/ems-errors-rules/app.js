@@ -65,7 +65,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{D=d;
   for(const i of ['qw','ow','mw']) $(i).addEventListener('input',drawW);
   for(const i of ['qr','or','mr']) $(i).addEventListener('input',drawR);
   $('team').innerHTML=D.team.map(([g,l])=>`<h3>${esc(g)}</h3><ol class="steps">${l.map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('')}</ol>`).join('');
-  for(const k of ['next','wrong','data']) if($(k)) $(k).innerHTML=(D[k]||[]).map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('');
+  for(const k of ['again','next','wrong','data']) if($(k)) $(k).innerHTML=(D[k]||[]).map(x=>`<li><b>${esc(x[0])}</b><span>${esc(x[1])}</span></li>`).join('');
   for(const b of document.querySelectorAll('.btn')) b.dataset.t=b.textContent;
   $('copyw').onclick=e=>copy(e.currentTarget,text(curW,w=>`${w.n}（${ST[w.st]}，${OWN[w.own]||w.own}）\n原因：${w.cause}\n解决：\n${(w.fix||[]).map((x,i)=>`${i+1}. ${x}`).join('\n')}${w.retest?`\n复测：${w.retest}`:''}\n编号：${w.wid||w.id}`));
   $('copyr').onclick=e=>copy(e.currentTarget,text(curR,r=>`${r.ws}：${r.say}${r.msg?`\n提示语：${r.msg}`:''}\n原因：${r.why}`));
