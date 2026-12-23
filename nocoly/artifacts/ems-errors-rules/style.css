@@ -99,6 +99,7 @@ summary .h{grid-column:1}
 #team h3+.steps{margin-top:0}
 .steps{list-style:none;padding:0;margin:24px 0 0;border-top:1px solid var(--line);counter-reset:s}
 .steps li{margin:0;max-width:none;padding:16px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px}
+.steps+.two{margin-top:64px}
 .steps b{display:block}
 .steps span{color:var(--sub)}
 @media(min-width:900px){.steps li{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}

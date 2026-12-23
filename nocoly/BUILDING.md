@@ -1576,6 +1576,11 @@ it says so.
 - While a run of a workflow works or pauses on a record, a further change of that record starts **no** second run of
   it, and the change is not caught up later (P00061, P00096, WH/RO/00013). Never count on a second run: look at the
   record again at the end of the same run and do the work a second time. Calls as a sub-process are not dropped.
+- **The start comes 5 to 6 seconds after the change, and only then does HAP look whether a run is still at work**
+  (measured on *Products - On Hand and Forecasted follow the stock moves*, 23 Dec: of 76 changes made during a run, the
+  13 made 5 seconds or less before its end got their own run, the 63 others none). So a workflow that adds up at once
+  and takes a second loses nothing; a pause at its start makes it lose changes, unless the run reads the newest state
+  after the pause. Do not add a pause to a short adding-up workflow.
 - A workflow's own write never starts it again, so a marker written "for the next run" does nothing.
 - *Run mode* (`process/getProcessConfig` → `executeType`: 1 parallel, 2 in order, 3 one at a time, 4 one queue per
   value of a field) can be set only for workflows started by a new record, a deleted record or a button. The queue
@@ -1584,7 +1589,12 @@ it says so.
   removed in its document's form is detached first and deleted after, so a workflow on its deletion finds no document.
 - After a pause or a wait, look the record up again before writing to it. Even a look at the start of the run is not
   enough when other steps stand in between. Smallest form: *Get a single record* › *Query and update records*
-  (action 421) with *continue* when nothing is found: it searches and writes in one step.
+  (action 421) with *continue* when nothing is found: it searches and writes in one step. A search and then a write as
+  two steps still failed once on 23 Dec (19:46): the line went between them.
+- Two runs on one document: let each write its own run id into a text field of the document at the start, and write the
+  result only while the field still holds it; the older run ends quietly. Teh Li Wei's reservation does this with
+  *Reservation Run (Service)* on Transfer (`6b2bb3feee32e0febcf2c42f`): Check Availability and Unreserve met seven times
+  on one transfer that evening, and no run failed.
 
 ### Searches and sub-processes
 
@@ -1592,6 +1602,9 @@ it says so.
   branch before the search. HAP V13.1 (18 Dec 2026) adds *filter settings* to both search steps: *no result for this
   condition* when the value is empty. nocoly.com is on 7.6.1 and its workflow editor does not have it yet (page files
   read 23 Dec, 18:05).
+- A code step takes at most **100 records of one search**; with more the run fails (`批量动作来源数据太多`, 20006). Give the
+  list step a number of 100 and read a long document from both ends, or count first and refuse. On 23 Dec one button was
+  left without either: *POS - Create Invoices*. A sub-process takes longer lists (1,000 are in use).
 - A sub-process that is waited for and only **stops** (nothing found, no branch passed) makes its caller fail. Inside a
   sub-process use *continue* and a branch, never *stop* as an "if".
 - A waited sub-process whose start condition is not met makes no run, and the caller waits for ever: filter the
@@ -1613,8 +1626,9 @@ workflow's settings keeps what every step read and wrote for 90 days.
 ### Clean up test data without starting workflows
 
 `hap worksheet record delete … --no-trigger-workflow`, or `triggerWorkflow: false` in the MCP's `batch_delete_records`.
-On 23 Dec one bulk delete without it gave 260 failed runs in two minutes. Delete everything that belongs to the
-document in the same go: no workflow tidies up after it.
+On 23 Dec one bulk delete without it gave 260 failed runs in two minutes (15:51), another 26 (20:13), and a mass save of
+old purchase lines at 19:17 made seven receipts nobody had ordered. Delete everything that belongs to the document in the
+same go: no workflow tidies up after it.
 
 ### Listing records: name the view, or records are missing
 
