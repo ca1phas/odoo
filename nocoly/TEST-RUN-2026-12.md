@@ -273,6 +273,27 @@ Built as `worksheets/42-round2-features.md` says.
 - A transfer with part of its stock reserved reads **Ready** (Odoo's *as soon as possible* picking), so a flow that
   re-reserves only Waiting transfers misses it; MO Readiness Ready does not mean every component is reserved.
 
+## After the run — the ten workflows fixed on 23 Dec, tested again in the browser (21:44–22:41)
+
+The user asked for the ten open workflows under his account to be fixed ("修好我名下 10 个"; what was changed:
+`WORKFLOW-ERRORS-2026-12.md`). Each was tested with the case that had failed and with an ordinary one, and this time the
+run history was read after every step, and once more for all ten at 22:48: no failed or stopped run.
+
+| Workflow | The case that failed | The ordinary case |
+|---|---|---|
+| Inventory - A cancelled purchase order cancels its open receipts | P00137, only a heading: ends at once. It used to wait for ever | P00136, a product and a heading: receipt WH/IN/01526 Cancelled in a second |
+| Purchase Orders: Billing Status (one order) (fixed by Casimir) | P00138, P00139 deleted after confirming: done | Every order of the evening, 58 runs |
+| Manufacturing Orders: confirmed, its operations become work orders, and its sub-process | WH/MO/00076 deleted right after Confirm: both done | WH/MO/00074 gets its work order |
+| Departments: a new manager takes over the department's employees | TEST QA Gone Department deleted after 4 seconds; the old manager's employee record deleted | TEST QA Workshop: manager changed, then cleared; the employees follow |
+| Invoices: the amounts follow when lines are removed in the form | Last line removed and the draft deleted at once: done | 424.00 to 324.00; the taxed line removed: Tax 0, no printed tax line left |
+| Analytic Lines: a timesheet's employee from its user | Hours of a user without an employee: saved, and the person is told | Employee and Amount filled; filled later too, when the user is corrected or the project is chosen later. A plain analytic item is left alone and can be edited |
+| Analytic Lines: a timesheet takes its task's project … | TEST QA Short Project deleted with two hours on it: done | Hours on a task take its project |
+| Invoicing - A perpetual stock move … books its value | TEST QA Short-lived Bolt received (WH/IN/01530) and deleted during the minute's wait: done | TEST QA Perpetual Bolt counted 5 to 4: STJ/2026/00019, 12.00, posted |
+| Time Off: a new request is counted, checked and routed | TEST QA Leaver deleted with an open request: done | Request counted, approver asked; a request without an allocation is refused and nobody is asked |
+
+Not tried live: the second receiver of the new notice (it would have written to a colleague), and a request deleted while
+one of the two workflows it calls waits in the queue (theirs to change).
+
 ## Set up so the tests follow the business model
 
 On the user's rule (20 Dec: "All the test must fulfil business model, if not retest it"), a test that used a stand-in
@@ -456,6 +477,7 @@ for the business model is listed under *Set up so the tests follow the business 
 | Employees, Time Off, Recruitment | TEST QA Employee, TEST QA New Hire, TEST QA New Hire 2 and 3, TEST QA Applicant (hired); department TEST QA IT, work location TEST QA Home office, employment type TEST QA Intern, departure reason, salary structure type, employee tag TEST QA Remote worker, job position TEST QA Support Engineer; time off type TEST QA Unpaid leave, accrual plan TEST QA Monthly accrual (two milestones), mandatory day TEST QA Company event day, allocations and time off of TEST QA Employee; stage TEST QA Technical test, applicant tag, degree, refuse reason, job board, recruitment source |
 | Fleet | Vehicle TEST QA 1234, manufacturer TEST QA Motors, model TEST QA Hatchback, model category TEST QA Compact, state TEST QA In workshop, tag TEST QA Pool car, service type TEST QA Tyre change; its leasing and Omnium contracts and the cancelled renewal; a service and odometer readings |
 | Expenses | *TEST QA Per diem, client visit (2 days)*, *TEST QA Hotel, client visit (1 night)*, *TEST QA Per diem, duplicate claim (1 day)*, *TEST QA Hotel paid with the company card* |
+| 23 Dec, evening (the ten workflows) | P00136, P00137 (cancelled), P00140 (TEST QA Short-lived Bolt × 5, received in WH/IN/01530; the product is deleted), WH/MO/00074 (cancelled); department TEST QA Workshop; tasks TEST QA Task without a project, TEST QA Short task; five hours *TEST QA hours, …* and *TEST QA short, …*; *TEST QA analytic item, not hours* and *item 2, not hours*; an empty draft bill (0.00); STJ/2026/00019; three requests of TEST QA Unpaid leave (one Refused, two Cancelled). Deleted as part of the tests: P00138, P00139, WH/MO/00075, WH/MO/00076, TEST QA Gone Department, TEST QA Leaver, TEST QA Old Manager, TEST QA Short Project |
 
 ## Left as ZZ obsolete
 
@@ -465,6 +487,15 @@ for the business model is listed under *Set up so the tests follow the business 
 | Contact *ZZ obsolete – TEST QA Employee (made by a broken test run)*, archived | Made by F08-1's first run, whose link step stored text instead of the contact |
 
 ## Mistakes made by the run, and undone
+
+On 23 Dec at 22:08 a test script opened the wrong row of the Employees list and deleted **TEST QA Employee** instead of TEST
+QA Old Manager (the text it looked for also stood in the row's *Manager*). Restored from the recycle bin at 22:10 and
+compared: same record, all links back (allocations, hours, equipment, expenses, monthly timesheet, time off, vehicle),
+same balances. The restore made a second, equal Time Off Balance, used by nothing, which was deleted at 22:12. The script now
+reads the open record's name before it deletes.
+
+At 21:59 on 23 Dec the first version of the new notice *These hours have no employee* failed when it was sent (its receiver
+was stored without `roleTypeId`); corrected at 22:00 and proven at 22:01. One failed run, on test hours.
 
 On 21 Dec at 09:10 the F03-3 (rest) change to *Inventory Sub - Purchase line to Stock Move* added a lookup of the line's reordering rule that failed on a line with none (筛选条件值为空 记录ID — `BUILDING.md` already warns of it). From 09:10 to 14:03 a purchase order whose lines were typed by hand got a receipt with no moves, which could not be validated. The receipt workflow's run history shows one such order in that window, the run's own P00030 (13:49, TEST QA Avco Bolt, found by the AVCO test); P00028 and P00029 came from reordering rules and were fine. Fixed at 14:03 (F03-3c: both lookups ignore an empty value, and the rule's shelf is used only for the line's own rule) and republished; P00030 was cancelled in the browser, which cancelled its empty receipt WH/IN/00660, and the order was placed again.
 

@@ -1616,6 +1616,47 @@ it says so.
 - `Reservation Commit Marker` on Transfer is not a free field: *Active Reservation Quantity* multiplies by it, and
   Reserved and Free To Use of every stock balance come from that. Never write a run number into it.
 
+### Found while fixing ten workflows (23 Dec, evening)
+
+How a published workflow was changed safely, through `hap_cli.core` (`workflow`, `flow_node`), one at a time:
+
+1. `workflow.get_publish_info`: `publishStatus` **2** means nobody has unpublished changes, `lastPublishDate` is the live
+   version. Stop when either is not what you planned on. (`get_version_history` lists the working copy too: the row whose
+   id is the workflow's own id. The published versions are the others, and each can be read by its id.)
+2. Back up every step's settings (`get_nodes`, `get_node_detail`), change, read again and compare: only the steps you
+   meant may differ. Then `hap workflow validate`, publish, and read the published version back.
+
+The two edits that cure *record deleted while the workflow runs*:
+
+- **A write to the start record becomes one step that finds and writes**: `add_node(7, action_id='421', app_id=…)` after the
+  old step, `save_node(…, 7, {actionId: '421', executeType: 2, fields: <the old step's fields>, filters: [{spliceType: 1,
+  conditions: [[Record ID is the start record's rowid]]}], …})`, then delete the old step. Check first that no later step
+  reads the old one.
+- **A guard**: the search goes on when nothing is found (`executeType` 2), then `add_node(1, prev_id=<search>,
+  extra={'gatewayType': 2, 'moveType': 1})` puts every later step into the new branch's first path. Give that path
+  *Record ID of <search> is not empty* (condition 7) and leave the other path empty.
+
+What came up on the way:
+
+- **A notice's receiver must carry `roleTypeId: 0`.** Stored without it the workflow validates and publishes, and the run
+  crashes when it reaches the notice (`NullPointerException … CandidateUser.getRoleTypeId() is null`). A comparison that
+  treats 0 as empty does not show the gap. Receiver *Trigger*: `TRIGGER_USER` in `build/orders.py`; a member field of
+  the start record is the same with `entityId` = the start step, `roleId` = the field, `flowNodeType` 0, `appType` 1.
+- A notice to *Trigger* reaches nobody when another workflow's write started the run (the trigger is then *Workflow*).
+  Name a member field of the record as a second receiver.
+- **A waited sub-process can sit in HAP's queue for a minute** (73 seconds seen) before its first step. A check in the
+  caller does not cover that wait: the called workflow needs its own.
+- A waited sub-process step over a search that finds nothing goes on at once. Over a list read **from a record that is
+  gone** it fails (`子流程来源数据为空`).
+- A record deleted within 5 to 6 seconds after it was made starts no run, or its run fails in its very first write.
+- `save_node` on a search step drops its `relation: true` unless you send it back. Nothing changes, but a comparison shows it.
+- **Restoring a record from the recycle bin** (the list's *···* menu) keeps its id, puts the links back and starts the
+  workflows of the records that link to it. Two allocations that came back in one second made two equal balances.
+- A custom button can be shown in some views only: *Approve*, *Refuse* and *Cancel* on Time Off are in *To Approve*, not in
+  *All* and not on the record's own page. *Cancel* there asks twice.
+- In the browser, a script that opens a list row by its text can open the wrong record (the text also matched another
+  record's *Manager*). Read the open record's title before pressing Delete.
+
 ### After every test, read the run history
 
 The app shows nothing when a workflow fails. Its owner alone gets a notice, once in 120 minutes for the same error.
