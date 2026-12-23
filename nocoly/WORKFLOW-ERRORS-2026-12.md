@@ -7,7 +7,7 @@ Chinese, with filters and the business rules, is the *EMS 错误与业务规则*
 The rules are in `BUSINESS-RULES.md`; the platform facts behind them in `BUILDING.md` › *Read 22–23 Dec 2026*.
 
 - **7,053 failed runs in 96 workflows**, 299 stopped runs in 40. 6,193 of the failures are one workflow on one 105-line quotation.
-- Of the 127 workflows that failed or stopped: 72 fixed and proven, 7 fixed but not proven, **36 open**, 6 only a test's own action, 5 a normal stop.
+- Of the 127 workflows that failed or stopped: 73 fixed and proven (one of them listed under the faults found by reading), 7 fixed but not proven, **36 open**, 6 only a test's own action, 5 a normal stop.
 - **52 of the 96 began with a deleted record** while workflows still ran on it, mostly scripts cleaning up test data (22 Dec 15:03: more than 160 records in a few seconds).
 - 43 were already faulty during the test run of 19–22 Dec and were missed: it checked the records on screen and never read the run history. 36 were built after it, 15 broke with a version published after it, 2 failed only during the run itself.
 - Records that are wrong at 22:26, all of them test data: WH/IN/01456 to WH/IN/01462 (seven receipts nobody ordered, still Ready), one line of TRB/2026/00001 (no name), three timesheets of 15 Dec without an employee (cost 0), two draft bills with a total of 0 (TEST IL H1 and H2: their line was made by a script without a Display Type, so it is not added up), the operation «Saw» of the bill TEST IL Desk (its work center was deleted), and leftovers (three purchase lines without an order, one repair part without a repair). S00416, S00421, S00422, TRS/2026/00013 and MISC/2026/00001, named here before, are deleted.
