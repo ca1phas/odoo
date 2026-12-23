@@ -31,7 +31,7 @@ The rules are in `BUSINESS-RULES.md`; the platform facts behind them in `BUILDIN
 - **The 312 workflows made or changed since midday** were read again for the known patterns (search with an empty value, sub-process that stops, a condition saved in the wrong form, pause over the limit, list of more than 100 records into a code step): only *POS - Create Invoices* was new (more than a hundred orders selected).
 - Six more workflows listen to a link and search with it unguarded; deleting a whole stage, journal, vehicle or payment-term line could make them fail. None ever has, so they are not in the tables: 6b20c97d, 6b207acd, 6b1ff693, 6ab33d95, 6ab634fd, 6b1fc9e2.
 - **Numbers added up again on the live records** (19:27): totals of 187 invoices, 109 sales orders and 73 purchase orders, received and delivered quantities of 52 purchase and 45 sales lines, On Hand of 129 products. Wrong: only what the list above names.
-- **Business rules**: all 69 proposals still fit the fields, the existing rules (565 now) and the records; none has been built.
+- **Business rules**: all 69 proposals still fit the fields, the existing rules (565 now) and the records; none has been built. (At 22:56 eight were live: Teh Li Wei built the inventory ones from 20:34 on, see `BUSINESS-RULES.md`.)
 - The App Owner and Teh Li Wei were still publishing at 20:20.
 
 ## Every workflow
