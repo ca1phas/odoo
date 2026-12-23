@@ -5,6 +5,9 @@ through the Nocoly MCP and hap-cli 0.9.24. Everything is in `worksheets/25-crm.m
 `travis/status_updated` and `19.0`. **No browser was used.** A Purchase session worked in the app at the same time;
 it touched none of the CRM worksheets or Orders' controls (compared at the end).
 
+> **Solved 23 Dec 2026: no ticket is needed.** The listing was asked without a view; with the worksheet's own id as
+> `viewId` it returns every lead (`worksheets/25-crm.md` §2.3). The note and the ticket draft below are kept as history.
+
 **The one thing to read first: Leads holds 22 records, but no listing returns any of them** — not hap-cli, not the
 MCP, not the web app's own list call. The boards and tables may be empty in the browser. Decision 1.
 

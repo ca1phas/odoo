@@ -7,7 +7,7 @@ today**; widen it only after re-reading what a script will save. "ERP Master" be
 
 **The app is much bigger than this directory's notes.** On 14 Dec 2026 it held 91 worksheets and 418 workflows —
 Inventory, Point of Sale, MyInvois, accounting reports — mostly built in the browser by other administrators after
-Sep 2026; by 15 Dec, after Purchase, CRM and Phases 5–6 were built through the API, 111 worksheets and 490 workflows; after Phase 7 (HR), 144 and 535; after its close-out, 535 workflows (recounted live after the obsolete workflows were deleted on the owner's word) and five HR roles with no members. After Phase 8 (Finance: Expenses, Bank Statements, Bank Reconciliation), 148 worksheets and 562 workflows (recounted live 15 Dec, 14:58); on 18 Dec, after other administrators' Inventory barcode work, 146 and 585; after the workflow clean-up that evening (`nocoly/WORKFLOW-CLEANUP-2026-12.md`: 8 unused workflows deleted, then 20 more on the owner's decision; 11 wait for the owner), 146 and 560 (all published); at 21:51, after more of other administrators' Inventory and Purchase work, 149 and 577; on 21 Dec (round 2, 18:47), 149 and 599, and **32 roles** — 13 module roles added (`nocoly/worksheets/40-module-roles.md`); at 22:58, after round 2's valuation and six features and Teh Li Wei's label printing, **155 and 631**. Read **`nocoly/LIVE-STATE.md`** for what exists before trusting a hand-off or a build script. Nothing here asks you to change Odoo itself; `addons/` is read as the
+Sep 2026; by 15 Dec, after Purchase, CRM and Phases 5–6 were built through the API, 111 worksheets and 490 workflows; after Phase 7 (HR), 144 and 535; after its close-out, 535 workflows (recounted live after the obsolete workflows were deleted on the owner's word) and five HR roles with no members. After Phase 8 (Finance: Expenses, Bank Statements, Bank Reconciliation), 148 worksheets and 562 workflows (recounted live 15 Dec, 14:58); on 18 Dec, after other administrators' Inventory barcode work, 146 and 585; after the workflow clean-up that evening (`nocoly/WORKFLOW-CLEANUP-2026-12.md`: 8 unused workflows deleted, then 20 more on the owner's decision; 11 wait for the owner), 146 and 560 (all published); at 21:51, after more of other administrators' Inventory and Purchase work, 149 and 577; on 21 Dec (round 2, 18:47), 149 and 599, and **32 roles** — 13 module roles added (`nocoly/worksheets/40-module-roles.md`); at 22:58, after round 2's valuation and six features and Teh Li Wei's label printing, **155 and 631**; on 23 Dec, 18:38, after two days of the App Owner's building, **203 and 1,121** (1,065 on), 547 business rules. Read **`nocoly/LIVE-STATE.md`** for what exists before trusting a hand-off or a build script. Nothing here asks you to change Odoo itself; `addons/` is read as the
 reference for Odoo's own behaviour.
 
 **The reference tenant casimir.odoo.com is gone** — its trial expired on 22 Sep 2026 and it answers only with a
@@ -44,6 +44,8 @@ below, then read **only** the specific functions the index points at.
   `desc`/`hint` says only what it does, in plain words. No Odoo, no field or model names, no divergences, no
   build notes. Divergences and reasoning go in `nocoly/worksheets/NN-name.md` and `nocoly/DECISIONS.md`.
 - Test records are named `TEST …`.
+- **After every test read the workflows' run history** (*failed* and *stopped*), not only the records on screen: a failed run
+  shows nothing in the app. Delete test data in bulk with `--no-trigger-workflow`.
 
 ## Saving controls
 
@@ -81,6 +83,9 @@ hand-edits these worksheets in the browser while builds run — three times in o
 | **FIFO and Perpetual (at invoicing) valuation** — every id, how P2/P3 book, the fixes, F23–F24 | `nocoly/worksheets/41-fifo-perpetual.md` |
 | **Kits, repair Remove/Recycle, recurring maintenance, project stages and milestones, work orders and backorders, analytic distribution on invoice lines** — every id, the differences from Odoo, F27–F32 | `nocoly/worksheets/42-round2-features.md` |
 | **The Simplified Chinese language pack (zh_hans)** — how HAP stores a pack (item types, keys, `EditAppLang`), the terms decided and the per-item overrides, how to preview it without changing anyone's language, how to add new texts | `nocoly/worksheets/43-language-pack.md`; builder `nocoly/build/applang.py` (`export` · `merge` · `lint` · `plan` · `write` · `check`); dictionary `nocoly/build/applang_zh_hans.json` |
+| **Why workflows failed after the test run (22–23 Dec)** — cause and fix of each of 98 workflows, 17 hidden faults, what the test run missed | `nocoly/WORKFLOW-ERRORS-2026-12.md`; in Chinese, with filters: the *EMS 错误与业务规则* artifact (`nocoly/artifacts/ems-errors-rules/`) |
+| **Business rules that prevent errors** — proposed 23 Dec, not built: condition, message, live records that break it, Odoo source | `nocoly/BUSINESS-RULES.md` |
+| **What a rule, a required field, a lock or a feature switch really stops; when HAP drops a run; empty search values; clean-up without starting workflows** | `nocoly/BUILDING.md` › *Read 22–23 Dec 2026* |
 | **Round 2 gotchas** — *Confirm one document* starts only the workflows on its trigger list; the MCP's batch branch fault again; the MCP cannot use a published workflow as a sub-process (add it with hap-cli); never `node add --place withdraw` (it cut the steps below off; `workflow rollback` without a version discards a draft) | `nocoly/TEST-RUN-2026-12.md` › *Round 2* › *Found while building round 2* |
 | **What is waiting for the owner** | `nocoly/CLOSE-OUT-2026-12.md` (Phase 1, Purchase) · `nocoly/CLOSE-OUT-CRM-2026-12.md` (CRM) · `nocoly/CLOSE-OUT-PHASES-5-6-2026-12.md` (Phases 5–6) · `nocoly/CLOSE-OUT-PHASE-7-2026-12.md` (Phase 7) · `nocoly/CLOSE-OUT-PHASE-8-2026-12.md` (Phase 8) · `nocoly/WORKFLOW-CLEANUP-2026-12.md` (11 workflows that look unused; the 28 deleted on 18 Dec and their backups) |
 | Helpers: `control` `save_controls` `controls_with_version` `add_fields` `append_controls` | `nocoly/build/common.py:85-205` |
@@ -152,10 +157,11 @@ these notes.
 Neither path is complete — see the table above. `common.records` drops hidden fields; `record get` dropped
 controls added after the record existed. **Read both before concluding a field is empty.**
 
-**Leads: a flat listing returns nothing** (re-checked 21 Dec 2026: the web app lists all 25 — its views group by Stage, and grouped `GetFilterRows` works; every flat listing, API, MCP or CLI, answers 0; ticket drafted, not sent, `CLOSE-OUT-CRM-2026-12.md`). As first seen (14 Dec 2026): every listing — hap-cli, the MCP, the web app's `GetFilterRows` — returns
-0 rows while 22 leads exist. Count them with the pivot (`get_record_pivot_data`, which also applies a view's filter)
-and read them by id. Never report a worksheet empty from a listing alone (`worksheets/25-crm.md` §2.3). Moving the title
-field back to Opportunity did not fix it. **A listing can also misread a checkbox** — Mediums' Active reads 0 there and
+**A listing without a view loses records** (found 23 Dec 2026). `GetFilterRows` with no `viewId` applies one of the
+worksheet's views, so 43 of 198 worksheets came back short: Leads 0 of 27, Tasks 0 of 39, Invoices 81 of 294. Count with
+`common.all_rows` (it passes the worksheet's own id as `viewId`, which means all records), never with `common.records`,
+`hap worksheet record list`, the MCP's `get_record_list` or a pivot on a view (the pivot applies that view's filter). The old "Leads cannot be listed" was this;
+no ticket is needed. **A listing can also misread a checkbox** — Mediums' Active reads 0 there and
 1 through `record get`, a filter and the record log (25 §8.2).
 
 **Re-saving a custom button whole is not round-trip safe**: send a relation condition's values as record ids and
