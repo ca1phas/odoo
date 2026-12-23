@@ -5,7 +5,7 @@ const OWN={T:'Travis',C:'Casimir',L:'Teh Li Wei'};
 const ST={open:'还没修好',risk:'隐患，还没出错',unproven:'已修，待验证',fixed:'已修好',test:'测试时造成',normal:'正常停止'};
 const STO=Object.keys(ST);
 const KD={remove:'限制删除',required:'必填',check:'保存时检查',readonly:'只读',picker:'选项筛选',field:'字段设置',list:'功能开关',hide:'显示与隐藏',lock:'锁定记录',warn:'只提醒'};
-const RS={todo:'还没建',done:'已经建好'};
+const RS={todo:'还没建',done:'已经建好',drop:'不用建'};
 const uniq=a=>[...new Set(a)];
 const opts=(id,all,vals,lab=x=>x)=>{$(id).innerHTML=`<option value="">${all}</option>`+vals.map(v=>`<option value="${esc(v)}">${esc(lab(v))}</option>`).join('')};
 let D=null,st='',kd='';
@@ -40,12 +40,12 @@ function drawW(){const q=$('qw').value.trim(),o=$('ow').value,m=$('mw').value;
 
 function rItem(r){return `<details id="r-${r.id}"><summary><span class="h"><span class="meta"><span class="tag${r.s==='todo'?' hot':''}">${RS[r.s]}</span><span>${KD[r.k]||r.k}</span><span lang="en">${esc(r.ws)}</span><span lang="en">${esc(OWN[r.own]||r.own)}</span></span>
   <span class="name">${esc(r.say)}</span></span></summary>
-  <div class="body"><div>${r.now?`<h4>现在的状态</h4><p>${esc(r.now)}</p>`:''}<h4>为什么要这条</h4><p>${esc(r.why)}</p>${r.prev&&r.prev.length?`<h4>相关的工作流</h4><ul>${r.prev.map(i=>{const w=D.wf.find(x=>x.id===i);return w?`<li><a href="#w-${i}" lang="en">${esc(w.n)}</a></li>`:''}).join('')}</ul>`:''}${r.live?`<h4>对现有记录的影响</h4><p>${esc(r.live)}</p>`:''}</div>
-  <div>${r.msg?`<h4>提示语</h4><p>${esc(r.msg)}</p>`:''}${r.dep?`<h4>先要做的事</h4><p>${esc(r.dep)}</p>`:''}${r.how&&r.how.length?`<h4>怎么设</h4>${r.how.length>1?`<ol>${li(r.how)}</ol>`:`<p>${esc(r.how[0])}</p>`}`:''}${r.test&&r.test.length?`<h4>怎么测试</h4><ul>${li(r.test)}</ul>`:''}</div>${r.table&&r.table.length?`<div class="wide"><table><thead><tr>${r.table[0].map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${r.table.slice(1).map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</div></details>`}
+  <div class="body"><div>${r.now?`<h4>现在的状态</h4><p>${esc(r.now)}</p>`:''}<h4>${r.s==='drop'?'当初为什么提出':'为什么要这条'}</h4><p>${esc(r.why)}</p>${r.prev&&r.prev.length?`<h4>相关的工作流</h4><ul>${r.prev.map(i=>{const w=D.wf.find(x=>x.id===i);return w?`<li><a href="#w-${i}" lang="en">${esc(w.n)}</a></li>`:''}).join('')}</ul>`:''}${r.live&&r.s!=='drop'?`<h4>对现有记录的影响</h4><p>${esc(r.live)}</p>`:''}</div>
+  <div>${r.s==='drop'?'':`${r.msg?`<h4>提示语</h4><p>${esc(r.msg)}</p>`:''}${r.dep?`<h4>先要做的事</h4><p>${esc(r.dep)}</p>`:''}${r.how&&r.how.length?`<h4>怎么设</h4>${r.how.length>1?`<ol>${li(r.how)}</ol>`:`<p>${esc(r.how[0])}</p>`}`:''}${r.test&&r.test.length?`<h4>怎么测试</h4><ul>${li(r.test)}</ul>`:''}`}</div>${r.table&&r.table.length?`<div class="wide"><table><thead><tr>${r.table[0].map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${r.table.slice(1).map(x=>`<tr>${x.map(y=>`<td>${esc(y)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}</div></details>`}
 let curR=[];
 function drawR(){const q=$('qr').value.trim(),o=$('or').value,m=$('mr').value;
   const base=D.rules.filter(r=>hit(r,q)&&(!o||r.own===o)&&(!m||r.mod===m));
-  chips('cr',kd,[['','全部',base.length],...Object.keys(RS).map(k=>[k,RS[k],base.filter(r=>r.s===k).length]),['first','先建这些',base.filter(r=>r.first).length],...Object.keys(KD).map(k=>[k,KD[k],base.filter(r=>r.k===k).length]).filter(x=>x[2]||x[0]===kd)],k=>{kd=k;drawR()});
+  chips('cr',kd,[['','全部',base.length],...Object.keys(RS).map(k=>[k,RS[k],base.filter(r=>r.s===k).length]),...(D.rules.some(r=>r.first)?[['first','先建这些',base.filter(r=>r.first).length]]:[]),...Object.keys(KD).map(k=>[k,KD[k],base.filter(r=>r.k===k).length]).filter(x=>x[2]||x[0]===kd)],k=>{kd=k;drawR()});
   curR=base.filter(r=>!kd||(kd==='first'?r.first:RS[kd]?r.s===kd:r.k===kd));
   $('nr').textContent=`显示 ${curR.length} 条，共 ${D.rules.length} 条`;
   $('lr').innerHTML=uniq(curR.map(r=>r.mod)).map(g=>`<div class="group"><h3>${esc(g)}</h3><div class="items">${curR.filter(r=>r.mod===g).map(rItem).join('')}</div></div>`).join('')||'<p class="none">没有符合的规则。换一个种类，或清空搜索。</p>'}

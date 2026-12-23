@@ -294,6 +294,20 @@ run history was read after every step, and once more for all ten at 22:48: no fa
 Not tried live: the second receiver of the new notice (it would have written to a colleague), and a request deleted while
 one of the two workflows it calls waits in the queue (theirs to change).
 
+## After the run — eleven business rules built and tested on 23 Dec (23:29–23:56)
+
+The user chose eleven of the 69 proposed rules ("建这 11 条"). Each was built, then tested in the browser with a case it must
+refuse and one it must let through; the table is in `BUSINESS-RULES.md` › *The eleven*. All 22 cases passed. Around them the
+ordinary work was done once more: a sales order with a widget and a service confirmed, locked, unlocked and given another line
+(S00482); a request for quotation with a note and a product (P00144); a journal entry confirmed (MISC/2026/00008); an applied
+bank line unreconciled and validated again; a posted bill reset to draft and confirmed again (BILL/2026/00020, 324.00 on both
+sides). The run history of every workflow, 23:29:30 to 23:54, and of the documents' workflows to 23:58: one failed run, not from
+a rule (23:42:35, *Projects: a project that tracks timesheets gets its analytic account*: a colleague's test project was
+deleted while it ran; see `WORKFLOW-ERRORS-2026-12.md`).
+
+Found: the order lines' *Batch Operation* › *Edit* goes round the rule that fixes the product of a confirmed line (tried, not
+saved). Not tried: a list's batch edit on posted bills, and whether a workflow's write is refused by a server-checked rule.
+
 ## Set up so the tests follow the business model
 
 On the user's rule (20 Dec: "All the test must fulfil business model, if not retest it"), a test that used a stand-in
@@ -478,6 +492,7 @@ for the business model is listed under *Set up so the tests follow the business 
 | Fleet | Vehicle TEST QA 1234, manufacturer TEST QA Motors, model TEST QA Hatchback, model category TEST QA Compact, state TEST QA In workshop, tag TEST QA Pool car, service type TEST QA Tyre change; its leasing and Omnium contracts and the cancelled renewal; a service and odometer readings |
 | Expenses | *TEST QA Per diem, client visit (2 days)*, *TEST QA Hotel, client visit (1 night)*, *TEST QA Per diem, duplicate claim (1 day)*, *TEST QA Hotel paid with the company card* |
 | 23 Dec, evening (the ten workflows) | P00136, P00137 (cancelled), P00140 (TEST QA Short-lived Bolt × 5, received in WH/IN/01530; the product is deleted), WH/MO/00074 (cancelled); department TEST QA Workshop; tasks TEST QA Task without a project, TEST QA Short task; five hours *TEST QA hours, …* and *TEST QA short, …*; *TEST QA analytic item, not hours* and *item 2, not hours*; an empty draft bill (0.00); STJ/2026/00019; three requests of TEST QA Unpaid leave (one Refused, two Cancelled). Deleted as part of the tests: P00138, P00139, WH/MO/00075, WH/MO/00076, TEST QA Gone Department, TEST QA Leaver, TEST QA Old Manager, TEST QA Short Project |
+| 23 Dec, night (the eleven rules) | S00482 (TEST QA Customer: TEST QA Widget × 2, TEST QA Service × 1; confirmed, its delivery WH/OUT/01594 Ready), P00144 (TEST QA Vendor: a note and TEST QA Widget; a request for quotation), product category TEST QA Category without accounts (Periodic), MISC/2026/00008 (*TEST QA bank fee*, 100.00, Posted), reconciliation model TEST QA Early payment discount (2 %, switched off), payment method TEST QA On account at the till (Customer Account, switched off). Changed: one draft bill's TEST QA Hotel line has quantity 2 (was 1) at 250.00. Changed and set back: the unit of TEST QA Bolt Kit, BILL/2026/00020, the bank match of TEST QA per diem reimbursement |
 
 ## Left as ZZ obsolete
 

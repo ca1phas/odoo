@@ -84,7 +84,7 @@ hand-edits these worksheets in the browser while builds run — three times in o
 | **Kits, repair Remove/Recycle, recurring maintenance, project stages and milestones, work orders and backorders, analytic distribution on invoice lines** — every id, the differences from Odoo, F27–F32 | `nocoly/worksheets/42-round2-features.md` |
 | **The Simplified Chinese language pack (zh_hans)** — how HAP stores a pack (item types, keys, `EditAppLang`), the terms decided and the per-item overrides, how to preview it without changing anyone's language, how to add new texts | `nocoly/worksheets/43-language-pack.md`; builder `nocoly/build/applang.py` (`export` · `merge` · `lint` · `plan` · `write` · `check`); dictionary `nocoly/build/applang_zh_hans.json` |
 | **Why workflows failed after the test run (22–23 Dec)** — cause and fix of each of 127 workflows, 33 more faults found by reading and checking, what the test run missed; Travis's ten workflows changed and tested on 23 Dec | `nocoly/WORKFLOW-ERRORS-2026-12.md`; in Chinese, with filters: the *EMS 错误与业务规则* artifact (`nocoly/artifacts/ems-errors-rules/`) |
-| **Business rules that prevent errors** — 69 proposed 23 Dec, 8 of them live at 22:56 (column *Live*): condition, message, live records that break it, Odoo source | `nocoly/BUSINESS-RULES.md` |
+| **Business rules that prevent errors** — 69 proposed 23 Dec, 19 live at 23:53 (column *Live*), 11 of them built on the user's word and tested in the browser (*The eleven*: ids, tests, how to undo): condition, message, live records that break it, Odoo source | `nocoly/BUSINESS-RULES.md` |
 | **What a rule, a required field, a lock or a feature switch really stops; when HAP drops a run; empty search values; how to change a published workflow safely; why a notice crashes a run; clean-up without starting workflows** | `nocoly/BUILDING.md` › *Read 22–23 Dec 2026* |
 | **Round 2 gotchas** — *Confirm one document* starts only the workflows on its trigger list; the MCP's batch branch fault again; the MCP cannot use a published workflow as a sub-process (add it with hap-cli); never `node add --place withdraw` (it cut the steps below off; `workflow rollback` without a version discards a draft) | `nocoly/TEST-RUN-2026-12.md` › *Round 2* › *Found while building round 2* |
 | **What is waiting for the owner** | `nocoly/CLOSE-OUT-2026-12.md` (Phase 1, Purchase) · `nocoly/CLOSE-OUT-CRM-2026-12.md` (CRM) · `nocoly/CLOSE-OUT-PHASES-5-6-2026-12.md` (Phases 5–6) · `nocoly/CLOSE-OUT-PHASE-7-2026-12.md` (Phase 7) · `nocoly/CLOSE-OUT-PHASE-8-2026-12.md` (Phase 8) · `nocoly/WORKFLOW-CLEANUP-2026-12.md` (11 workflows that look unused; the 28 deleted on 18 Dec and their backups) |
@@ -147,8 +147,8 @@ these notes.
 ## Rules and filters
 
 `SHOW HIDE READONLY REQUIRE ERROR = 1 2 4 5 6` (rule item types) · `CONTAINS EQ NE EMPTY NOT_EMPTY = 1 2 6 7 8`
-(filter operators) · `INTERACTION VALIDATION = 0 1`. A rule applies its action while its condition holds and
-**the opposite when it fails** — so write `<action> · equals`, never `<opposite> · not equals`.
+(filter operators) · `INTERACTION VALIDATION = 0 1`. A rule applies its action while its condition holds and,
+for show and hide only, **the opposite when it fails** (read-only, editable and required just stop) — so write `<action> · equals`, never `<opposite> · not equals`.
 `controlIds: []` is normal app-wide; targets live in `ruleItems[].controls`. A filter entry with an empty
 `controlId` is a **group wrapper** whose real condition sits in `groupFilters`.
 

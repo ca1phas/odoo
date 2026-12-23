@@ -603,3 +603,12 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 | 22 Dec 2026 | **Malaysian business terms over Odoo's where they differ**: Invoice 发票 (not 结算单), Credit Note 贷项通知单 (not 退款通知), Amount Due 未付金额 (not 到期金额), Currency 货币 (not 币别); Reconcile 核销, bank reconciliation 对账, Reverse 冲销, Write-off 勾销 | The app runs a Malaysian company (MyInvois 电子发票); each word keeps one meaning | Claude |
 | 22 Dec 2026 | **One English text with two meanings gets a per-item override** (33, `43` §5) — e.g. State 州/省 on an address, 状态 on Manufacturing Orders | A pack translates each item, so a shared English text need not share its Chinese | Claude |
 | 22 Dec 2026 | **No one's language setting was changed**: the account's app language stays English; the pack was checked in a throwaway browser that loads it | Picking a language with the globe saves both the account's app and interface language; that is the user's choice | Claude |
+
+## Business rules (23 Dec 2026)
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 23 Dec 2026 | **Eleven of the 69 proposed rules are built** (`BUSINESS-RULES.md` › *The eleven*); three of them inside Casimir's own rules instead of a second rule beside each | The user: "建这 11 条". Two rules on one condition drift apart | User |
+| 23 Dec 2026 | **Perpetual valuation asks for the Expense Account only**, not for the Stock Valuation Account as proposed | The same evening Casimir made an empty Stock Valuation Account of a category mean the company's (Odoo 19.0 does the same: `stock_account/models/product.py:136-139`) | Claude |
+| 23 Dec 2026 | **The Delete switches wait** (DEL-01 to DEL-03), and Allocations and POS Payments leave their lists | The colleagues clean up their test records with Delete; an allocation without an approver and a wrong payment on a new order have no other way out | Claude; Casimir to agree |
+| 23 Dec 2026 | **D3-02 and D3-03 are dropped**: no rule or default for a timesheet's employee | The workflow fills the employee, or tells the person, since 22:16 | Claude |

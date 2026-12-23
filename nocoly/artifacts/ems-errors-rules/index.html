@@ -50,13 +50,14 @@
 
 <section class="band" id="t-rules" hidden><div class="wrap">
   <h2>业务规则</h2>
-  <p class="sub">到 12 月 23 日 22:56，69 条里已经建好 8 条，是 Teh Li Wei 和 Casimir 今晚建的；还有 61 条没有建，包括「先建这些」的 14 条。</p><p class="sub">这些规则挡不住 22 到 23 日的流程错误，那要靠<a href="#team">团队规矩</a>和改流程。它们防的是另一种：系统不报错，但是钱、库存或出货悄悄错了。</p>
+  <p class="sub">到 12 月 23 日 23:53，69 条里已经建好 19 条，还有 48 条没有建，2 条查过后不用建。点开一条，可以看到现在的状态和怎么测过。</p><p class="sub">这些规则挡不住 22 到 23 日的流程错误，那要靠<a href="#team">团队规矩</a>和改流程。它们防的是另一种：系统不报错，但是钱、库存或出货悄悄错了。</p>
   <div class="chips" id="cr" role="group" aria-label="规则种类"></div>
   <div class="tools"><input type="search" id="qr" placeholder="搜索规则或工作表" aria-label="搜索规则或工作表"><select id="or" aria-label="负责人"></select><select id="mr" aria-label="模块"></select><button class="btn" id="copyr" type="button">复制这份清单</button></div>
   <p class="count" id="nr" aria-live="polite"></p>
   <div id="lr"></div>
 <h2>业务规则做不到的事</h2>
-<ul class="steps"><li><b>规则主要在表单里有效</b><span>流程、脚本和导入写进来的资料，不检查必填和只读。验证规则勾选「保存数据到服务器时再次校验」以后，用接口改记录才会检查。</span></li>
+<ul class="steps"><li><b>规则主要在表单里有效</b><span>流程和导入写进来的资料，不检查必填和只读。hap 命令行写入前会自己检查一遍，要跳过就加 --ignore-rules。验证规则勾选「保存数据到服务器时再次校验」以后，用接口新增或修改也会被拒绝。</span></li>
+<li><b>「批次操作」不看每一行的规则</b><span>在已确认的订单里，明细的产品是灰色的，但是勾选那一行，用「批次操作」的「编辑」仍能改掉它（12 月 23 日在浏览器试过，没有保存）。</span></li>
 <li><b>规则不能去别的工作表查</b><span>例如它不知道一个产品有没有被订单用过，所以用过的产品要靠「只归档，不删除」来保护。</span></li>
 <li><b>规则管不了流程自己的错</b><span>步骤设错、两个流程同时改同一张单，只能改流程。</span></li></ul>
 </div></section>
