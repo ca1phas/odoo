@@ -592,7 +592,8 @@ What decides is **whether the value being compared is in the write**.
   afterwards (`invoices.py rules`). Views, buttons and workflow nodes were scanned the same way (`payterms.py
   deadrefs`); a workflow node's `controls`, `addControls`, `filedControls`, `flowNodeList` and `flowNodeAppDtos` are the
   worksheet's control catalogue and name every control, dead or alive, so a scan must leave them out.
-- The CLI cannot delete a rule. Disable it (`save-rule --rule-id … --disabled`) and delete it in the UI: worksheet
+- The CLI deletes a rule with `save-rule --rule-id … --edit-attrs '["delete"]'` (hap-cli's guide, not tried here;
+  until 23 Dec 2026 this line said it cannot). Or disable it (`--disabled`) and delete it in the UI: worksheet
   ⋯ › Set Worksheet › Business Rules › hover the rule › trash icon.
 
 ### Buttons
@@ -749,7 +750,8 @@ What decides is **whether the value being compared is in the write**.
   refused the open API and accepted the workflow, leaving two records holding `MY|ZZ-01`. The run says nothing
   about it either — `status` **2**, every node **2**. So a workflow cannot lean on a unique field to stop
   itself: if a step must not write a value, the **path has to end before it**, in an abort node (below).
-  Whether a validation rule catches a step's write is a different question and is not answered.
+  Whether a validation rule catches a step's write is a different question and is not answered (hap-cli's own guide
+  says a server-checked rule applies to every writer; nobody has tried it here, see *Read 22–23 Dec 2026*).
 - **A code block (flowNodeType 14) is built with `node add`, `saveNode` and `codeTest`**, and the organisation runs
   it (bundle 3, automations C and D and Confirm):
   1. `hap workflow node add <pid> --type 14 -n … --after <node> -a 102` inserts it after that node (102 JavaScript ·
@@ -1531,3 +1533,93 @@ line's Subtotal; not found → create it. A second sub-process then prices each 
 - **hap-cli 0.9's `batch-add` refuses `not_empty` on a Relation** in a branch condition ("It takes: all_contains,
   eq, ne") — the guard *Does the line belong to an order?* that o2i built under 0.8. Build the path with no
   condition, then write *Orders is not empty* (conditionId 7) with `node save --type 2`, which still takes it.
+
+## Read 22–23 Dec 2026: what stops a write, and when a run is dropped
+
+Sources: HAP's help (help.mingdao.com, help.nocoly.com), HAP's public front-end source (`mingdaocom/pd-openweb`,
+7.6.1, the version nocoly.com shows), and the run history of this app. Where something was only read and not tried,
+it says so.
+
+### Who a rule, a required field, a lock or a switch stops
+
+| | A person in the form | Typing in a list cell | Import | API, CLI, MCP | Workflow, button |
+|---|---|---|---|---|---|
+| Interaction rule (required, read-only, hide) | yes | yes where the view has rules on (all 463 views here do); hide acts as read-only, a rule's *required* is not checked | no | no | no |
+| Validation rule, form check | yes | yes, as above | no | no | no |
+| Validation rule with *check again on the server* (`checkType` 1) | yes | yes | not tried | an update is refused (32), a create is not | **not proven**: hap-cli's guide says every writer, nobody has tried it here |
+| Required field | yes | a filled cell cannot be emptied | no | no | no |
+| Required field with *enforce on every write* (`advancedSetting.required = "1"`) | yes | yes | the row is skipped | refused | the step stops with an error |
+| Lock rule | yes, and no delete | yes | yes | refused (72) | **the step fails (20038)** |
+| Feature switch *Delete* / *Batch delete* off | the control is gone, for administrators too | – | – | still deletes (read, not tried) | still deletes |
+
+- **Batch edit** (switch 24) reads no business rule at all: one click can change a field that rules close, on many posted
+  documents (read in HAP's source, not tried).
+- The switch *Quick edit* (22) also rules typing in a table of **related records** inside a form: off on the line
+  worksheet, nobody can type a quantity in the document any more. Leave it on.
+- A new custom button is open to every role that can open the record until it is switched off role by role, and its
+  workflow acts without asking for the user's right. A *Delete* button would let read-only roles delete.
+- Lock only a **final** state. The lock on Manufacturing Orders first hit *Done* and stopped the workflow that still
+  had to write the by-products; it now waits for *Closed*.
+- One lock rule per worksheet, conditions on selects and checkboxes only; it is judged when a condition field changes.
+- A *whole record read-only* rule (item type 7) does not take Delete away. A lock does.
+- A Delete switch limited to views is checked only when the record was opened from a view. Opened from another
+  record it counts as on: of the app's 1,014 relation fields 45 name an opening view.
+- Rows of a **subtable** ignore the worksheet's Delete switch. Rows of a table of **related records** follow the line
+  worksheet's switch.
+- A rule can open or close adding, editing and deleting **subtable** rows with a condition: `ruleItems` type 3 with
+  `controls: [{controlId, isCustom: true, permission: ["add","edit"]}]`; what is not listed is refused. Live example:
+  Orders, *The lines of a confirmed order cannot be removed*.
+- Date comparisons in a filter: 33 later than, 34 on or after, 35 before, 36 on or before, 37 / 38 is / is not.
+
+### When a run starts, and when it is dropped
+
+- While a run of a workflow works or pauses on a record, a further change of that record starts **no** second run of
+  it, and the change is not caught up later (P00061, P00096, WH/RO/00013). Never count on a second run: look at the
+  record again at the end of the same run and do the work a second time. Calls as a sub-process are not dropped.
+- A workflow's own write never starts it again, so a marker written "for the next run" does nothing.
+- *Run mode* (`process/getProcessConfig` → `executeType`: 1 parallel, 2 in order, 3 one at a time, 4 one queue per
+  value of a field) can be set only for workflows started by a new record, a deleted record or a button. The queue
+  belongs to one workflow; two different workflows on one document do not wait for each other.
+- When a record is deleted, HAP empties the links to it on every living record, and that counts as a change. A line
+  removed in its document's form is detached first and deleted after, so a workflow on its deletion finds no document.
+- After a pause or a wait, look the record up again before writing to it. Even a look at the start of the run is not
+  enough when other steps stand in between. Smallest form: *Get a single record* › *Query and update records*
+  (action 421) with *continue* when nothing is found: it searches and writes in one step.
+
+### Searches and sub-processes
+
+- An **empty search value** fails the run (`筛选条件值为空`, 100000), whatever the *nothing found* setting says. Put a
+  branch before the search. HAP V13.1 (18 Dec 2026) adds *filter settings* to both search steps: *no result for this
+  condition* when the value is empty. nocoly.com is on 7.6.1 and its workflow editor does not have it yet (page files
+  read 23 Dec, 18:05).
+- A sub-process that is waited for and only **stops** (nothing found, no branch passed) makes its caller fail. Inside a
+  sub-process use *continue* and a branch, never *stop* as an "if".
+- A waited sub-process whose start condition is not met makes no run, and the caller waits for ever: filter the
+  source to records that will start it (a note line has no product).
+- A pause takes 0–59 seconds, 0–59 minutes, 0–23 hours. 300 seconds fails (20019).
+- A relation or a look-up read as text in a code step, a condition or a notice gives `他表字段配置异常 null`. Read the
+  related record first.
+
+- `Reservation Commit Marker` on Transfer is not a free field: *Active Reservation Quantity* multiplies by it, and
+  Reserved and Free To Use of every stock balance come from that. Never write a run number into it.
+
+### After every test, read the run history
+
+The app shows nothing when a workflow fails. Its owner alone gets a notice, once in 120 minutes for the same error.
+Read *failed* and *stopped* for every workflow since the test began (`instance/getHistoryList`, status 4 and 3); a
+failed run can be retried from the failed step in the workflow's history. *Save each node's input and output* in a
+workflow's settings keeps what every step read and wrote for 90 days.
+
+### Clean up test data without starting workflows
+
+`hap worksheet record delete … --no-trigger-workflow`, or `triggerWorkflow: false` in the MCP's `batch_delete_records`.
+On 23 Dec one bulk delete without it gave 260 failed runs in two minutes. Delete everything that belongs to the
+document in the same go: no workflow tidies up after it.
+
+### Listing records: name the view, or records are missing
+
+`Worksheet/GetFilterRows` without a `viewId` silently applies one of the worksheet's views, its filter and its
+grouping. On 23 Dec records were missing in 43 of 198 worksheets: Leads 0 of 27, Tasks 0 of 39, Invoices 81 of 294,
+Stock 392 of 1,030. **Pass the worksheet's own id as `viewId`: every record comes back**, and the count agrees with
+`GetFilterRowsTotalNum` on all 198. `common.all_rows` does this. The v3 listing (`hap worksheet record list`, the
+MCP's `get_record_list`) has no such way: with the worksheet as view it returns nothing.

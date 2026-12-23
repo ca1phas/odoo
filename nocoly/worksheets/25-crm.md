@@ -192,6 +192,11 @@ an all-opportunities board, and the two rules of Odoo's `write`/`action_unarchiv
 
 ### 2.3 · Leads cannot be listed — found while testing
 
+> **Solved 23 Dec 2026.** Nothing is wrong with Leads. `GetFilterRows` without a `viewId` applies one of the
+> worksheet's views and its grouping, and that answer is empty here. With the worksheet's own id as `viewId` it returns
+> every lead (27 of 27). 42 other worksheets lose records the same way (`BUILDING.md` › *Listing records: name the
+> view*). `common.all_rows` reads them all. No ticket is needed.
+
 **Every listing of Leads returns no rows**: hap-cli's `record list`, the MCP's `get_record_list` and the web app's own
 `GetFilterRows` call, with or without a view, even filtered on one record's id. Lost Reasons, read the same way,
 lists its three. Yet the worksheet holds **22 leads** (`get_worksheet_settings` › `rowCount` 22; the pivot counts
