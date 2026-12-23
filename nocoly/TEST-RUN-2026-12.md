@@ -322,7 +322,7 @@ ordinary work was done from start to end:
 - a bank charge written off (BNK1/2026/00021); an allocation for one employee through *Multiple Requests*;
 - two manufacturing orders, one with its bill filled in by itself, one whose product has only a kit bill.
 
-**Run history:** every run of the 1,188 workflows that are on, 04:15 to 05:45. Six failed, none because of a rule; the causes are in
+**Run history:** every run of the 1,188 workflows that are on, 04:15 to 06:04. Six failed, none because of a rule; the causes are in
 the same section. The colleagues' own tests ran through the new rules all that time.
 
 Not tried: whether a workflow's write is refused by a server-checked rule. The one company was not saved (D2-01).

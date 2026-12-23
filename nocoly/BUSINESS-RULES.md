@@ -61,7 +61,7 @@ Each was saved alone, with a backup before and a comparison after: the other rul
 stayed as they were. Both sides of each were tried in the browser; only on
 the one company (D2-01) nothing was saved.
 
-**No error came from them.** Every run of the 1,188 workflows that are on was read from 04:15 to 05:45, while Casimir and Teh Li
+**No error came from them.** Every run of the 1,188 workflows that are on was read from 04:15 to 06:04, while Casimir and Teh Li
 Wei were testing in the app: six runs failed, none of them because of a rule (*What failed meanwhile*, below).
 
 | Id | Stored as | Refused, tested in the browser | Still works, tested in the browser |
@@ -142,7 +142,7 @@ there no rule, required field or read-only field counts.
 cannot read Employees; with the *Employee* role as well, the list is there. Without an employee *Submit* refused the expense
 before, too.
 
-**What failed meanwhile** (six runs, 04:15–05:45, none because of a rule): 04:47:29 and 04:47:31 *Inventory Sub - A line changed
+**What failed meanwhile** (six runs, 04:15–06:04, none because of a rule; none at all after 05:44): 04:47:29 and 04:47:31 *Inventory Sub - A line changed
 by hand* and *allocate stock*, both new or changed that night: a scrap wrote its line before the line had its operation.
 04:55:41 *Apply*, 04:56:30 *Detailed Quantity in Move Unit* and 04:57:16 *An invoice line books its cost of goods sold*: UAT
 Display Cabinet was made by a script without a unit; it has one now. 05:33:36 *reserve after confirmation*: WH/MO/00119 was
