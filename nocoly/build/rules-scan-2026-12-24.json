@@ -7090,12 +7090,12 @@
    {
     "worksheet": "Reordering Rules",
     "worksheet_id": "6ac325100e590eb436fe2eff",
-    "words": "workflow «Inventory Reordering: Order、Order the rules chosen、Order To Max、Automate、Refresh Replenishment» (Teh Li Wei): 先找这个产品有没有启用中的 Kit 类 BoM。有就不订货，把原因写进「Replenishment Result」。",
+    "words": "workflow «Inventory Reordering: Order、Order the rules chosen、Order To Max、Automate、Refresh Replenishment» (Teh Li Wei；Order the rules chosen 是 Casimir 的): 先找这个产品有没有启用中的 Kit 类 BoM。有就不订货，把原因写进「Replenishment Result」。",
     "spec": {
      "kind": "flow",
      "workflow": "Inventory Reordering: Order、Order the rules chosen、Order To Max、Automate、Refresh Replenishment",
      "does": "先找这个产品有没有启用中的 Kit 类 BoM。有就不订货，把原因写进「Replenishment Result」。",
-     "owner": "Teh Li Wei"
+     "owner": "Teh Li Wei；Order the rules chosen 是 Casimir 的"
     }
    },
    {
@@ -8229,12 +8229,12 @@
    {
     "worksheet": "Expenses",
     "worksheet_id": "6b20b4bb050e3b2a11d0f8e8",
-    "words": "workflow «Submit» (Casimir): 在「Can it be submitted?」加一条路：「Total」是 0 或空，就把原因写进「Message」，然后停止。",
+    "words": "workflow «Submit» (Travis): 在「Can it be submitted?」加一条路：「Total」是 0 或空，就把原因写进「Message」，然后停止。",
     "spec": {
      "kind": "flow",
      "workflow": "Submit",
      "does": "在「Can it be submitted?」加一条路：「Total」是 0 或空，就把原因写进「Message」，然后停止。",
-     "owner": "Casimir"
+     "owner": "Travis"
     }
    }
   ]
