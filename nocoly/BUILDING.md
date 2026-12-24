@@ -1721,3 +1721,20 @@ grouping. On 23 Dec records were missing in 43 of 198 worksheets: Leads 0 of 27,
 Stock 392 of 1,030. **Pass the worksheet's own id as `viewId`: every record comes back**, and the count agrees with
 `GetFilterRowsTotalNum` on all 198. `common.all_rows` does this. The v3 listing (`hap worksheet record list`, the
 MCP's `get_record_list`) has no such way: with the worksheet as view it returns nothing.
+
+### Read 24 Dec 2026, for the scan: settings the app does not use yet
+
+- **A unique index stops every writer** (help.mingdao.com › *index-acceleration*; read, not tried here): *form settings › More › 检索加速*, or
+  `hap worksheet index create <worksheet> --type unique --fields-json '[…]'`. Up to 5 indexes a worksheet; the fields of one index count together. At
+  most **one** record of the whole worksheet may have the fields empty, and a duplicate in the **recycle bin** counts too (press *empty now*, also for
+  bulk deletions that the bin does not show). It fails to build while duplicates exist. *No duplicates* on a field is checked when a person types, and on an
+  API write; an import skips it. No worksheet has an index today, and no field is enforced on every write.
+- **A table's own rights**: `enumDefault2` 10 = only new rows, 0 = also pick existing ones (11 stands on two tables nobody fills by hand); `advancedSetting.allowcancel` "0" = no unlinking. On
+  24 Dec 47 editable tables of related records still let a person take a line from another record. Transfer and Purchase Orders are done.
+- **Look-ups, roll-ups and formulas work in a picker filter** (45, 3 and 15 uses today), and so does `rowid` (*Record ID*) against this record.
+- **A listing drops filled fields that were added later**: Companies' *Stock Valuation Account*, *Stock Journal*, *Valuation*, *Cost Method* and *Replenishment
+  Horizon* came back empty from `GetFilterRows` and filled from the record itself. Read the record before calling a field empty.
+- **The Stock Ledger is written once an hour** by *Inventory - stock report sync* (or with *Refresh* on *Inventory at Date*). Compare it with Stock only right after
+  a run; `Report Ledger Synced` on a move line says whether it is in.
+- **A check that finds 0 may have looked at nothing**: one that looked for serial numbers through *Track Inventory* found none and proved nothing. *Tracking
+  (Service)* on Product Variants holds *By Lots* / *By Unique Serial Number*. After a 0, see once whether the check could have found anything.
