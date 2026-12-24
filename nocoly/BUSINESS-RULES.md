@@ -1,6 +1,6 @@
 # Business rules that prevent errors — 69 of 23 December 2026, and 79 more from the scan of 24 December
 
-**What is open: the 79 proposals of *The scan of 24 December*, none built.** The first 69 are settled.
+**What is open: 78 of the 79 proposals of *The scan of 24 December*.** The first 69 are settled.
 
 Asked for by Travis after the workflow errors of 22–23 Dec (`WORKFLOW-ERRORS-2026-12.md`). **All 69 of the first round are settled: 67 are live, 2 are not needed** (read back 24 Dec, 05:43; column *Live*). Fifty-nine were built on Travis's word and tested in the browser: eleven on 23 December (*The eleven*) and forty-eight on 24 December (*The forty-eight*). Teh Li Wei built six on 23 December at 20:34, import is off on the three stock history worksheets, and a rule Casimir added at 20:18 covers D3-04.
 Every rule was designed by one agent, attacked by another, turned into HAP's stored form and counted against the live
@@ -19,12 +19,17 @@ Still not tried: whether a server-checked validation also refuses a workflow's w
 use the server check only where no workflow writes the fields. The column *Live records that break it* is the count made
 before a rule was built.
 
-## The scan of 24 December — 79 new proposals, none built
+## The scan of 24 December — 79 new proposals, one built since
 
 Asked for by Travis on 24 December (*扫描现在的app 可以设置什么业务来规避错误 确保整个应用数据更准确*). Read-only: the live app as it stood at 10:06 — 209 worksheets,
 29,869 records, 634 live rules, 1,190 enabled workflows — against **643 checks of Odoo 19.0** (database constraints, checks on save, refusals of a
 deletion or a button, and what the forms require, lock and filter). 318 are covered already, 100 are not needed, 80 belong to features the app does
-not have, 145 are missing; with what the data itself showed they make these 79. **Nothing below is built: each waits for a yes.**
+not have, 145 are missing; with what the data itself showed they make these 79. None of them was built by the scan.
+
+**Live since: N50**, built by Casimir at 10:38 the same morning (a lock on *Status* is *Done*, not tested in the browser here). **N46 is half done**: Casimir gave
+Manufacturing Orders, Manufacturing Components, Unbuild Orders, Repair Orders, Repair Parts and Repair Services the helper fields and the filter between 10:37 and
+10:38; Bills of Materials, BoM Lines and By-products have none yet (read 10:58). Casimir also locked done scraps (*Closed*, a new field) and made the views *Not Yet
+Approved* (Expenses) and *Not on a Statement* (Bank Transactions). **Agree with Casimir who builds what before starting: the other 77 wait for a yes.**
 
 - **56 settings only** (rules in the form, picker filters, number ranges, switches, one lock). None of them reaches a workflow, except the lock on
   *Unbuild Orders*, which no workflow writes after *Done*, and three server-checked rules on fields that no workflow writes.
@@ -487,7 +492,7 @@ history. What was there before is in the session's `build/backups/rules48_*` (no
 
 - Expenses, an own posted or paid expense can be deleted: **N59**. Bank Reconciliation Lines, unlinking or picking a line: **N04** and **N21**. Stock Valuation Account pickers: **N25**. POS Payments › Session: **N72**. «Repair - Create Invoice» leaves out quantity 0: **N53**. «Submit» of an expense of 0: **N58**.
 - Locations › Parent Location: the picker leaves out the location itself since 24 Dec. A longer loop (A in B, B in A) is still possible.
-- Stock Moves: Inventory Administrator, Manufacturing User and Manufacturing Administrator may delete a done operation, and a done scrap can be deleted too. No setting fits: a switch has no condition on the status, a wrong operation of a draft must stay removable, and a lock would stop the workflows that write after *Done*.
+- Stock Moves: Inventory Administrator, Manufacturing User and Manufacturing Administrator may delete a done operation, No setting fits (a done scrap is locked since 24 Dec, 10:38, by Casimir): a switch has no condition on the status, a wrong operation of a draft must stay removable, and a lock would stop the workflows that write after *Done*.
 - «A won stage wins the opportunity; leaving it reopens it» still needs the start condition Stage is not empty.
 - Leftovers of deletions, 24 Dec, 10:06: 36 stock lines without a location (33 with a quantity), 25 without a product, 145 operations without a product, 29 of 73 employee versions without an employee, 3 purchase lines without an order, 3 components and 1 repair part without a parent.
 

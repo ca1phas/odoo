@@ -10,6 +10,7 @@
   "source": "stock/models/stock_quant.py:359, :371 · l10n_my_edi/models/myinvois_document.py:244",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "系统自动写的 14 张表，不能用手新增、导入、修改或删除。",
   "why_zh": "例如库存流水「Stock Ledger」的 3,096 行全部由流程写，但现在谁都能新增、导入、批量编辑，也能直接改数量和日期。改一格，库存历史和预测就错了，而且没有任何单据可以查。LHDN 已经有效的电子发票，现在也能在「MyInvois Documents」里删掉。",
   "test_zh": [
@@ -444,6 +445,7 @@
   "source": "Odoo ondelete=restrict：stock_quant.py:64-73 · crm_lead.py:133 · hr_applicant.py:77 · mail_activity.py:67 · account_cash_rounding.py:9",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "还有 43 张基础资料表没有关掉「删除」，也要只归档或改名。",
   "why_zh": "前一批关了 58 张，这些还开着。删掉一个批号、产品分类、阶段或国家，用到它的记录那一格就会变空，流程也会失败。例如 807 个批号里有 797 个正在用，128 个产品有分类，104 个联系人的国家是「Malaysia」。",
   "test_zh": [
@@ -1152,6 +1154,7 @@
   "source": "point_of_sale/models/pos_order.py:552 · hr_holidays/models/hr_leave_allocation.py:889 · purchase/models/purchase_order_line.py:344 · hr_timesheet/models/project_task.py:260",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "已完成的门店订单、任务、假期额度、采购明细和到岸成本明细不能删。",
   "why_zh": "103 张门店订单里有 98 张已经过账，现在一按就能删：销售额会少，库存和分录却还在。假期额度批准后被删，已经休的假就没有来源。这几张单都有代替的做法：取消、归档或拒绝。",
   "test_zh": [
@@ -1253,6 +1256,7 @@
   "source": "mrp/models/mrp_bom.py:712 · point_of_sale/models/pos_order.py:1660 · product_combo_item.py:13（明细一定要有主单）",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "27 个明细表只能新增自己的行，不能拿别张单的，也不能把行拆走。",
   "why_zh": "一行明细只能属于一张单。现在在 BoM、制造单、维修单、门店订单和银行对账的明细表里，可以选到别张单的行：一选，那张单就少了一行，也没有提示。已经有 3 个制造零件和 1 个维修零件没有主单。采购单和调拨单前一批已经改好。",
   "test_zh": [
@@ -1651,6 +1655,7 @@
   "source": "Odoo 所有选择清单都隐藏已归档的资料",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "37 个选择格不再列出已归档的资料。",
   "why_zh": "现在有 27 个税、65 个科目、16 个单位、13 个日记账已经归档，但是这些格子照样选得到。选了就会用到已经停用的税率或科目。Odoo 的选择清单都不列已归档的资料。",
   "test_zh": [
@@ -2480,6 +2485,7 @@
   "source": "account/models/account_move_line.py:748 · mrp/models/mrp_workorder.py:490 · hr.job no_of_recruitment >= 0；其余照字段的意思",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "68 个数字格不能填负数：价钱、数量、重量、天数、时数。",
   "why_zh": "现在多打一个减号也能保存。例如制造单的「Quantity Producing」填 -5，按「Produce」会当成全部做完；工作中心每小时的成本填负数，产品成本就会变低。会用到负数的格子没有列进来：折扣行、订金行、退货的单价和数量。",
   "test_zh": [
@@ -3135,6 +3141,7 @@
   "source": "sale/wizard/sale_order_discount.py:39",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "11 个百分比格最多填 100。",
   "why_zh": "折扣想填 15，打成 150，这一行就变成负数，订单、发票和库存成本跟着错。现在没有任何地方拦下来。",
   "test_zh": [
@@ -3306,6 +3313,7 @@
   "source": "point_of_sale/models/pos_category.py:81；其余照资料的意思",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "结束日期不能早过开始日期，发票到期日不能早过发票日期。",
   "why_zh": "日期写反时不会有提示：供应商价格从来不生效，车辆合同一存就过期，报表是空的，发票一开就逾期。",
   "test_zh": [
@@ -3608,6 +3616,7 @@
   "source": "stock_warehouse.py:91 · maintenance.equipment unique(serial_no) · hr.employee unique(barcode) · pos_note.py",
   "value": "high",
   "records_breaking_now": 2,
+  "state": "not built",
   "say_zh": "仓库名称、设备序列号、员工工牌和门店备注不能重复。",
   "why_zh": "Odoo 对这四样都有唯一检查，这里还没有。两个仓库同名，选库位时会选错；同一台设备登记两次，保养记录会分成两边。",
   "test_zh": [
@@ -3680,6 +3689,7 @@
   "source": "sale/models/sale_order_line.py:21 · purchase/models/purchase_order_line.py（accountable required fields）",
   "value": "high",
   "records_breaking_now": 10,
+  "state": "not built",
   "say_zh": "选了产品的明细，单位一定要有；采购明细还要有数量。",
   "why_zh": "没有单位，后面的出货、成本分录和账单都没有东西可以换算。Odoo 在数据库里就不让这样的行存在。",
   "test_zh": [
@@ -3757,6 +3767,7 @@
   "source": "account/models/account_payment_term.py:157",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "只列出已启用、而且加起来是 100% 的付款条件。",
   "why_zh": "没有明细或只有 60% 的付款条件可以存进资料库，流程只会打一个记号，单据上照样选得到，到期日和分期就会错。销售单和采购单还会列出 3 个已归档的条件。",
   "test_zh": [
@@ -3906,6 +3917,7 @@
   "source": "sale/views/sale_order_views.xml:502",
   "value": "low",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "已取消的销售单，单独打开明细也不能改。",
   "why_zh": "在订单里明细表已经锁住，但从任务或清单单独打开那一行，还能改数量、价钱和折扣。采购单那边已经有同样的规则。",
   "test_zh": [
@@ -3957,6 +3969,7 @@
   "source": "delivery/models/delivery_price_rule.py:46-52 · delivery_carrier_views.xml:127",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "运费规则的变量、运算符、上限和系数都要填；运费产品只能选服务。",
   "why_zh": "少填一项，「Add Shipping」会找不到运费或用错规则。运费产品选到货品，运费就会变成一行要拣货的库存。",
   "test_zh": [
@@ -4034,6 +4047,7 @@
   "source": "product/models/product_supplierinfo.py:42 · product_pricelist_item.py:372",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "价格里选的款式，一定要是同一个产品的款式。",
   "why_zh": "现在 T 恤的价格可以选椅子的款式。选错以后这个价格永远用不到，采购单和补货会拿到别的价钱。",
   "test_zh": [
@@ -4126,6 +4140,7 @@
   "source": "purchase/views/purchase_views.xml:218, :406",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "采购单确认后不能改「Order Deadline」；全部开完账单后，不能改付款条件和税务身份。",
   "why_zh": "已确认的外币采购单改了下单日期，流程会重新抓汇率，马币金额就在事后变了。开完账单再换税务身份，采购单和账单的税就对不上。",
   "test_zh": [
@@ -4202,6 +4217,7 @@
   "source": "account/models/account_move_line.py:1997",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "发票明细只能在草稿单里新增；不能从清单新增、导入，也不能移到已过账的单。",
   "why_zh": "现在从「Invoice Lines」清单可以新增一行，再选一张已过账的发票：发票合计会变，会计分录却不变。",
   "test_zh": [
@@ -4259,6 +4275,7 @@
   "source": "account/models/account_payment.py:554",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "付款和账单上的收款户口，只列收款人自己的户口和公司的户口。",
   "why_zh": "现在列出所有银行户口，可以选到另一个供应商的，钱就会付错人。",
   "test_zh": [
@@ -4376,6 +4393,7 @@
   "source": "account/models/account_bank_statement.py:186, :321",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "对账单只能放同一个银行日记账的交易；放进去以后，日记账不能再改。",
   "why_zh": "现在可以把别家银行的交易、或已经在另一张对账单上的交易选进来，两张对账单的余额都会错。",
   "test_zh": [
@@ -4492,6 +4510,7 @@
   "source": "account.move.line「Missing required account on accountable line」· account.bank.statement.line journal_id",
   "value": "medium",
   "records_breaking_now": 3,
+  "state": "not built",
   "say_zh": "对账行要写清楚付哪张单、哪个付款或哪个科目；付款、银行交易的金额和分录的科目都要填。",
   "why_zh": "没写完的对账行现在也存得进去，到按「Validate」才说缺什么。没有日记账的银行交易不会做分录，银行余额就少了这一笔。没有金额的付款会过账成 0。",
   "test_zh": [
@@ -4666,6 +4685,7 @@
   "source": "流程「Bank Transactions: a transaction keeps its journal entry」",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "已对账的银行交易，日期和说明不能再改。",
   "why_zh": "对账后还能改这两格，但会计分录不会跟着变，银行清单和账本就会显示不同的日期。",
   "test_zh": [
@@ -4719,6 +4739,7 @@
   "source": "account_bank_statement_line.py:484",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "已套用的对账行不能删，还没套用的才可以。",
   "why_zh": "现在能删掉已套用的行：银行交易仍然显示已对账，发票仍然显示已付，但是再也撤不回来。27 行里有 21 行是已套用的。",
   "test_zh": [
@@ -4764,6 +4785,7 @@
   "source": "account/models/account_move.py:3975, :3982, :6122",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "有号码的单据，就算退回草稿，也不能换日记账和类型。",
   "why_zh": "已过账的发票按「Reset to Draft」后，换另一个日记账再过账，INV 的号码就会出现在别的日记账，原来的号码也断了一个。「Switch into invoice/credit note」还会把号码清成 Draft。",
   "test_zh": [
@@ -4825,6 +4847,7 @@
   "source": "account/models/account_move_line.py:1479 · account_move_views.xml:1084",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "已过账的单据，分析分配、采购单和收款户口不能再改。",
   "why_zh": "分析行只在过账时写一次。过账后再改分配比例，项目的成本和收入不会跟着变，两边就对不上。",
   "test_zh": [
@@ -4916,6 +4939,7 @@
   "source": "account/models/account_move.py:5712, :5722, :5746",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "过账时，日记账、科目或分析科目已归档，就提示并停止。",
   "why_zh": "草稿开好以后才归档的日记账，现在照样可以过账。今天就有 3 张草稿供应商账单，挂在已归档的「TEST HR Purchases」。",
   "test_zh": [
@@ -4946,6 +4970,7 @@
   "source": "account/models/company.py:133-143 · stock_account/models/stock_location.py:11 · pos_payment_method.py:32",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "库存估值、汇兑、折扣和门店的科目，只列类型对的。",
   "why_zh": "这些格子现在列出全部 272 个科目，包括应收、应付、银行和已归档的。选错一次，后面每一笔自动分录都会记到错的地方。",
   "test_zh": [
@@ -5298,6 +5323,7 @@
   "source": "stock_account/models/res_company.py:64 · account_account.py _ensure_code_is_unique",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "公司的 9 个必要科目和日记账不能清空；每个科目都要有编号。",
   "why_zh": "166 个联系人都没有自己的应收应付科目，全部靠公司这一格。有人按错清空，发票、汇兑和库存结账就没有科目可用。",
   "test_zh": [
@@ -5353,6 +5379,7 @@
   "source": "account_account.py:1074, :1171, :1176 · point_of_sale/models/account_journal.py:20",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "还在用的科目和日记账不能归档。",
   "why_zh": "「Archive」现在直接归档，不看有没有人用。科目还挂在税或日记账上，下一次过账就会停下来，说科目已归档。",
   "test_zh": [
@@ -5394,6 +5421,7 @@
   "source": "account/models/company.py:599-609 · point_of_sale/models/res_company.py:45",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "设关账日之前，先检查还有没有没对账的银行交易和没关的门店班次。",
   "why_zh": "现在可以把还没处理完的月份关掉，那些交易就再也记不回原来的月份。以 12 月 31 日来看，会有 9 笔银行交易没对账，还有 1 个班次从 12 月 15 日开到现在。",
   "test_zh": [
@@ -5424,6 +5452,7 @@
   "source": "account/models/company.py:332, :576",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "「Hard Lock Date」不能是将来的日期；财年最后一天要是真的有的日子。",
   "why_zh": "永久关账日设了就不能退回。年份打错，整间公司就不能再记账。财年最后一天填 31 六月，报表的年初会算错。",
   "test_zh": [
@@ -5541,6 +5570,7 @@
   "source": "account/models/account_payment_term.py:157",
   "value": "low",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "付款条件有两期以上，就不能勾「Early Discount」。",
   "why_zh": "早付折扣只会算在一期付清的条件上。现在两期的也勾得到，折扣会算错。",
   "test_zh": [
@@ -5591,6 +5621,7 @@
   "source": "account/models/account_journal.py:587 · pos account_journal.py:15",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "日记账存了以后不换类型；银行日记账只能选公司自己的户口。",
   "why_zh": "用过的银行日记账改成销售日记账，付款、对账单和门店就找不到它。户口选到供应商的，客户会把钱汇错地方。",
   "test_zh": [
@@ -5690,6 +5721,7 @@
   "source": "base res_currency.py:26 · 流程「Confirm one document」读取 Number Sequences",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "马币的代码和单号序列不能用手改。",
   "why_zh": "很多规则靠「MYR」这三个字认出本位币。单号序列改大会跳号，改小会把用过的号码再发一次。",
   "test_zh": [
@@ -5771,6 +5803,7 @@
   "source": "account_tax.py:235 · base res_country.py unique(country_id, code)",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "同名的税、同代码的州属、付款方式和科目对照，用「唯一索引」挡住重复。",
   "why_zh": "现在重复的税照样存得进去，流程只会打一个记号。唯一索引是数据库层的检查，连脚本、导入和流程都会被拦。这个 app 还没有用过。",
   "test_zh": [
@@ -5841,6 +5874,7 @@
   "source": "base res_partner.py:547",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "联系人的公司不能选自己；底下已经有联系人的公司，不能再挂在别的公司下面。",
   "why_zh": "这个 app 只算两层：公司和它的联系人。变成三层以后，最底层的欠款和信用额度就算不进去。",
   "test_zh": [
@@ -5928,6 +5962,7 @@
   "source": "account/models/product.py:134 · stock/models/product.py _onchange_type",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "有库存的产品不能换类型，也不能关掉库存管理；卖过的产品不能换单位。",
   "why_zh": "把还有库存的产品改成服务，那些库存和价值就再也没有人看得到。卖过的产品换单位，旧单上的数量就变成另一个意思。",
   "test_zh": [
@@ -6023,6 +6058,7 @@
   "source": "stock/models/product.py:1394",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "单位存了以后，大小和基准单位不能再改。",
   "why_zh": "有 12 张表会即时读单位的大小。把「Pack of 6」改成 8，旧的出货单、发票和 BoM 全部跟着变。",
   "test_zh": [
@@ -6051,6 +6087,7 @@
   "source": "point_of_sale/models/product_template.py:328",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "还在套餐里、或门店特别用到的产品，不能归档。",
   "why_zh": "「Archive」现在直接归档。门店的套餐会列出已经没有的产品，门店的小费、折扣行也会找不到产品。",
   "test_zh": [
@@ -6092,6 +6129,7 @@
   "source": "product/models/product_pricelist_item.py（compute_price、base、fixed_price required）",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "价目规则要填完整：固定价要有价钱，加价要有计算基准。",
   "why_zh": "固定价没有填价钱，产品就会卖 0 元，或拿到错的价钱。",
   "test_zh": [
@@ -6176,6 +6214,7 @@
   "source": "stock/models/stock_quant.py:591 · stock_orderpoint.py:50 · stock_lot.py:46",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "库存相关的 8 个产品格，只列货品，不列服务和套餐。",
   "why_zh": "现在可以替一项服务建补货规则、批号或库存行。错误要到按「Validate」或「Refresh Replenishment」才出现。",
   "test_zh": [
@@ -6427,6 +6466,7 @@
   "source": "stock/models/stock_quant.py:614",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "货不能放到仓库的最上层位置（KUA、WH 这种），只能放到底下的库位。",
   "why_zh": "最上层只是用来归类。货放到「KUA」而不是「KUA/Stock」，库存表就不当它是库存。",
   "test_zh": [
@@ -6743,6 +6783,7 @@
   "source": "stock_picking_batch_views.xml:138 · delivery_view.xml:23 · stock_move_line_views.xml:85",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "已完成或已取消的作业、明细、调拨和批次，剩下几个还能改的格子也要锁住。",
   "why_zh": "已完成的收货，现在还能把作业改挂到另一张采购单的明细，已收数量就对不上。做完的日期、批号名称和批次的预定日期也还能改。",
   "test_zh": [
@@ -6881,6 +6922,7 @@
   "source": "stock/views/stock_picking_views.xml:239",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "还没完成的调拨，一定要有预定日期。",
   "why_zh": "清空日期以后，这张调拨就不会出现在迟到清单、预测和批次日期里。",
   "test_zh": [
@@ -6929,6 +6971,7 @@
   "source": "stock/models/stock_orderpoint.py:304 · stock_orderpoint_views.xml:36",
   "value": "medium",
   "records_breaking_now": 1,
+  "state": "not built",
   "say_zh": "补货规则存了以后不换产品；自动规则不能暂停。",
   "why_zh": "换了产品，供应商、路线、单位和上一张采购单还是旧产品的，下次就会向错的供应商订货。自动规则填了暂停日期，大家以为停了，它其实照样订。",
   "test_zh": [
@@ -7006,6 +7049,7 @@
   "source": "point_of_sale/models/stock_picking.py:216",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "门店或启用中的库存规则还在用的作业类型，不能归档。",
   "why_zh": "归档后，门店会用一个停用的作业类型出货，库存规则也会一直开出它的调拨单。现在就有 1 条启用的规则「Replenish Stock」用着已归档的作业类型。",
   "test_zh": [
@@ -7036,6 +7080,7 @@
   "source": "mrp/models/stock_warehouse.py:313 · mrp/models/stock_quant.py:9",
   "value": "low",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "套件（Kit）不能有补货规则，也不能盘点；要用它的零件。",
   "why_zh": "套件出货时扣的是零件。套件本身有库存或补货规则，那些数量永远不会用到，库存价值就虚高。",
   "test_zh": [
@@ -7077,6 +7122,7 @@
   "source": "mrp/models/mrp_production.py:118, :431 · repair/models/repair.py:93",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "half built by Casimir, 24 Dec 10:37-10:38: Bills of Materials, BoM Lines and By-products are left",
   "say_zh": "制造和维修的单位格，只列产品自己的单位和包装。",
   "why_zh": "现在 32 个单位全部列出来，桌子可以用 kg 来做。12 月 24 日就有一张：WH/MO/00091，产品算件数，单子却填了 kg，最后只好取消。订单、采购和库存已经有这个筛选。",
   "test_zh": [
@@ -7240,6 +7286,7 @@
   "source": "mrp_production.py:91 · mrp_bom.py:34, :38, :721 · mrp_unbuild.py:20 · repair.py:86",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "只有货品能制造、拆解和维修；BoM 选的款式和工序要属于它自己。",
   "why_zh": "现在也列出 38 项服务和 4 个套餐。BoM 还能选到别的产品的款式。",
   "test_zh": [
@@ -7507,6 +7554,7 @@
   "source": "mrp/models/mrp_production.py:135, :143",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "制造和维修只能选内部库位和启用中的作业类型。",
   "why_zh": "现在可以选「Vendors」「Customers」或报废库位来领料，领料后库存就不对。34 个库位和 57 个作业类型已经归档，也还列着。",
   "test_zh": [
@@ -7656,6 +7704,7 @@
   "source": "mrp/models/mrp_bom.py:133",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "零件不能是成品自己。",
   "why_zh": "成品要用自己来做，会一直绕圈，成本也算不出来。现在只有按「Overview」或「Compute Cost」才会说。",
   "test_zh": [
@@ -7693,6 +7742,7 @@
   "source": "mrp/models/mrp_unbuild.py:139",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "built by Casimir, 24 Dec 10:38",
   "say_zh": "已完成的拆解单锁住，不能改也不能删。",
   "why_zh": "删掉以后，它的两张调拨就没有单据可以解释。拆解是一步做完的，锁住以后没有流程再写它。",
   "test_zh": [
@@ -7735,6 +7785,7 @@
   "source": "mrp/views/mrp_workorder_views.xml:75, :83",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "已完成的工单，工序和预计时间不能再改。",
   "why_zh": "预计分钟数决定工作中心的效率，也会算进成本。做完再改，已经报告的数字就变了。",
   "test_zh": [
@@ -7775,6 +7826,7 @@
   "source": "mrp/models/mrp_workorder.py:663, :945",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "工作中心停用时，工单不能开始，也不能完成。",
   "why_zh": "停用会暂停进行中的工单，但是「Start」马上又能开工。停机时间和生产时间会重叠，设备效率就算错。",
   "test_zh": [
@@ -7816,6 +7868,7 @@
   "source": "23 日复查时记下的缺口",
   "value": "low",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "维修开发票时，说出有哪些行没有开进去。",
   "why_zh": "数量是 0 的零件和服务，现在不声不响就漏掉，可能少收钱。",
   "test_zh": [
@@ -7846,6 +7899,7 @@
   "source": "project/models/project_task.py:248, :283, :350 · sale_project/models/project_project.py:45",
   "value": "medium",
   "records_breaking_now": 1,
+  "state": "not built",
   "say_zh": "有子任务的任务一定要有项目；没有项目就要有负责人；上级和前置任务不能选自己；项目只能选同一个顾客的销售单。",
   "why_zh": "主任务拿掉项目以后，它的工时就没有地方算。没有项目也没有负责人的任务，谁的清单都看不到。",
   "test_zh": [
@@ -7956,6 +8010,7 @@
   "source": "fleet_vehicle_log_contract.py:21 · fleet_vehicle.py:400",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "车辆合同只选合同类；维修保养填的里程，不能比上一次低。",
   "why_zh": "自己打里程时已经有这个检查，从「Services」带进去的却没有，每公里的成本就会算错。",
   "test_zh": [
@@ -8014,6 +8069,7 @@
   "source": "hr_maintenance/views/maintenance_views.xml:87",
   "value": "low",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "设备只显示用得到的一格：员工，或是部门。",
   "why_zh": "现在两格都开着。填错那一格，流程存完会悄悄清掉，设备就没有负责人。",
   "test_zh": [
@@ -8085,6 +8141,7 @@
   "source": "hr_expense/models/hr_expense.py（account_id、tax_ids 的 domain）",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "费用只能选采购税和费用类科目。",
   "why_zh": "现在 27 个销售税、65 个已归档的科目，连应付和银行科目都选得到。选错了，税会记到销售那边，费用也进不了损益表。产品上的同样两格已经有这个筛选。",
   "test_zh": [
@@ -8162,6 +8219,7 @@
   "source": "hr_expense/models/hr_expense.py:294",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "总额是 0 的费用不能提交。",
   "why_zh": "「Submit」只检查分类和员工，不看金额。没有审批人的费用会马上批准，再过账成一张 0 元的单。",
   "test_zh": [
@@ -8192,6 +8250,7 @@
   "source": "hr_expense/models/hr_expense.py:816",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "只有草稿费用能删，批准、过账或付款后就不能。",
   "why_zh": "现在员工可以删掉自己已经付款的费用，剩下的收据和付款就没有来源。31 笔里有 21 笔已经批准、过账或付款。",
   "test_zh": [
@@ -8237,6 +8296,7 @@
   "source": "hr_holidays/models/hr_leave_allocation.py:33-40",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "假期额度只能给需要额度的假期类型，累积计划也要配同一种假。",
   "why_zh": "给不需要额度的假分配天数，那些天永远不会用到。现在有 3 笔就是这样。",
   "test_zh": [
@@ -8319,6 +8379,7 @@
   "source": "hr_holidays/models/hr_leave.py:1285 · hr_leave_allocation.py:952",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "0 天的假不能批准；自己的假期额度不能自己批。",
   "why_zh": "整段都是周末或公共假期的申请是 0 天，现在照样批得过，日历上就显示这个人不在。自己当自己的审批人，也可以给自己多加有薪假。",
   "test_zh": [
@@ -8360,6 +8421,7 @@
   "source": "hr_holidays/models/hr_leave_type.py（allows_negative 的数据库检查）",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "允许透支的假，可以透支的天数要大于 0。",
   "why_zh": "勾了可以透支却没有写上限，检查申请时会用错的上限。",
   "test_zh": [
@@ -8423,6 +8485,7 @@
   "source": "hr_holidays/models/hr_leave_type.py:249",
   "value": "low",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "已经有人请过的假期类型，不能再改需不需要额度。",
   "why_zh": "改了以后，旧的申请会多出一笔额度，或者少一笔，重新计算时就会被拒绝。",
   "test_zh": [
@@ -8453,6 +8516,7 @@
   "source": "hr_holidays/views/hr_leave_views.xml:392",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "请半天假，一定要写上午还是下午。",
   "why_zh": "清空以后，半天假的天数和「同一天先后」都没办法判断。",
   "test_zh": [
@@ -8506,6 +8570,7 @@
   "source": "hr.leave.accrual.level 的视图条件 · hr_leave_accrual_plan_level.py:170",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "累积计划要写清楚哪一天给假、哪一天结转。",
   "why_zh": "少了其中一格，下一次给假的日期就算不出来，员工会在别的日子拿到天数。现在有 2 个每月的计划没有写「First Day」。",
   "test_zh": [
@@ -8665,6 +8730,7 @@
   "source": "hr_leave_allocation_views.xml:139, :153",
   "value": "low",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "批准后的累积额度，不能换计划和结束日期。",
   "why_zh": "换计划以后，接下来会照新的速度给假，和已经给的混在一起。",
   "test_zh": [
@@ -8720,6 +8786,7 @@
   "source": "hr/models/hr_department.py:116",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "部门的上级、员工的主管，不能选自己。",
   "why_zh": "假期和费用的审批人跟着主管走。主管是自己，就等于自己批自己。",
   "test_zh": [
@@ -8757,6 +8824,7 @@
   "source": "hr.applicant 和 crm.lead 的 stage_id domain",
   "value": "low",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "专属某个职位或团队的阶段，只在那里出现。",
   "why_zh": "阶段上可以写「只给这个职位」，但是现在写了没有作用，别的职位的应征者也选得到。",
   "test_zh": [
@@ -8830,6 +8898,7 @@
   "source": "crm/models/crm_lead.py:263",
   "value": "low",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "赢了或输了的销售机会，成功率不能再改。",
   "why_zh": "赢单以后还能把 100 改成 40，预测和报表就不对。",
   "test_zh": [
@@ -8878,6 +8947,7 @@
   "source": "point_of_sale/models/pos_config.py:490",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "门店只能选马币的价目表，默认的那一张也要在可选的里面。",
   "why_zh": "现在可以替门店选新加坡元的价目表，SGD 40 会直接当成 RM 40 收钱。",
   "test_zh": [
@@ -8964,6 +9034,7 @@
   "source": "point_of_sale/models/pos_order.py:599",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "明细只能加到还没付款的门店订单。",
   "why_zh": "现在可以从清单新增一行，再挂到已过账的订单：合计变了，付款、出货和分录却不变。",
   "test_zh": [
@@ -9004,6 +9075,7 @@
   "source": "point_of_sale/models/pos_payment.py:67",
   "value": "high",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "收款只能选开着的门店的付款方式，班次不能自己换。",
   "why_zh": "现在 13 种付款方式全部列出来，4 种已经归档；班次也可以选到别家店。选错了，钱会算进别的抽屉，关班时就对不上。",
   "test_zh": [
@@ -9062,6 +9134,7 @@
   "source": "pos_config.py:535 · pos_payment_method.py:115",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "一种现金付款方式只能给一家店；现金要配现金日记账，银行要配银行日记账。",
   "why_zh": "两家店共用一种现金，两个抽屉就会算在一起。现金配到银行日记账，抽屉的钱会记进银行户口。",
   "test_zh": [
@@ -9121,6 +9194,7 @@
   "source": "point_of_sale/models/pos_payment_method.py:139-153",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "门店营业时，付款方式的启用、公司、名称和现金记号都不能改。",
   "why_zh": "营业中途关掉一种付款方式，或把现金记号改掉，关班的现金和银行就会算错。",
   "test_zh": [
@@ -9174,6 +9248,7 @@
   "source": "point_of_sale/static/src/app/utils/order_payment_validation.js:413",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "挂账一定要有顾客。",
   "why_zh": "没有顾客的挂账，会变成一笔没有人欠的钱。",
   "test_zh": [
@@ -9211,6 +9286,7 @@
   "source": "现场资料：5 个流程写这几格",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "门店订单的出货状态由系统填，不能手改。",
   "why_zh": "现在可以自己选「Delivered」，或挂上别张单的调拨。看起来出了货，库存却没有少。",
   "test_zh": [
@@ -9272,6 +9348,7 @@
   "source": "pos_session_view.xml:66 · pos_session.py:312",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "班次的门店和收银员不能换；关班后，点数也不能改。",
   "why_zh": "还没确认开店时，可以把班次换到另一家店，一家店就会有两个班次。关班后还能改点数，和已经入账的差额就对不上。",
   "test_zh": [
@@ -9341,6 +9418,7 @@
   "source": "pos_config.py:484 · pos_printer.py:72 · pos_order.py company_id",
   "value": "medium",
   "records_breaking_now": 2,
+  "state": "not built",
   "say_zh": "门店资料要填完整：差额上限、服务费、公司、日期、套餐数量和打印机地址。",
   "why_zh": "勾了上限或服务费却没有填金额，等于没有设。没有公司或日期的订单，记不到对的那一天。",
   "test_zh": [
@@ -9471,6 +9549,7 @@
   "source": "pos_category.py:18 · pos_discount/models/pos_config.py:14",
   "value": "medium",
   "records_breaking_now": 0,
+  "state": "not built",
   "say_zh": "门店只能选销售税、合适的特别产品，分类不能选自己当上级。",
   "why_zh": "现在可以在门店明细选采购税，也可以把分类挂在自己下面。",
   "test_zh": [
