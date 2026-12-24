@@ -5432,7 +5432,7 @@
   "records_breaking_before": 0,
   "state": "live",
   "built": "24 Dec 2026, 11:11-14:39, on Travis's word",
-  "tested": "The SST account (seven taxes use it) and the journal Cash are refused with the reason; a free account and a free journal were archived and brought back.",
+  "tested": "SST Control Account (seven taxes use it) and the journal Cash are refused with the reason; a free account and a free journal were archived and brought back.",
   "differs": "",
   "say_zh": "还在用的科目和日记账不能归档。",
   "why_zh": "「Archive」现在直接归档，不看有没有人用。科目还挂在税或日记账上，下一次过账就会停下来，说科目已归档。",
