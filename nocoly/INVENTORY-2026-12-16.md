@@ -1,10 +1,193 @@
-# Inventory: state and changes, 15–22 Dec 2026
+# Inventory: state and changes, 15–25 Dec 2026
 
 **Module Owner, Inventory.** Written for the builders of the other modules: what changed in Inventory since
 `STATE-2026-11-24.md`, what was removed, and what touches your module. Names only, no ids (`PARALLEL-BUILD.md`);
 the Inventory owner keeps the full change list with ids and the test records.
 
-The newest work comes first: *22 Dec 2026* below; everything after it is the state of 15–21 Dec.
+The newest work comes first: *25 Dec 2026* below, then *22 Dec 2026*; everything after it is the state of 15–21 Dec. Where
+an older section says something else, the newer one counts.
+
+## 25 Dec 2026: complete run, and what was built since 22 Dec
+
+Every function of the module was run again, on test transfers in Kuantan, Shah Alam and five test warehouses (archived
+again), with the buttons, at computer and phone size in the browser, and with the scan screen. 737 different checks are
+recorded. For 54 of them the last record was not a pass; each was looked at again on 25 Dec: it had passed later under
+another name, or the expectation was wrong, or it was run again and passed. The main processes were run once more after
+the clean-up of 25 Dec. The differences from Odoo 19 that remain are under *Kept different on purpose* and *Not built*.
+
+### What another builder needs to know
+
+1. **Workflow runs are nearly used up.** On 25 Dec at 07:46 the organisation had used 866,190 of its 1,000,000 runs of
+   December. Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
+   starts in any app and nothing says so. Please hold automated tests, or ask the App Owner first.
+2. **What a person typed stays.** A quantity typed lower than the demand is no longer raised when another operation of
+   the transfer is added or changed; the operation then says *Partially Available*. Sales, Purchase, Manufacturing and
+   Repair call the same reservation.
+3. **Deliveries follow a changed sales order**: more, less, 0, a new line, kits, before and after a part is delivered.
+   No second delivery is made for the same goods.
+4. **Validate** waits up to 7 seconds for the lot of a number typed a moment ago, and closes an older backorder
+   question. *Create Backorder* answers in about 7 seconds and reserves the rest in the background, so a workflow that
+   calls it must not expect the backorder to be reserved already.
+5. **Every refusal and result of an Inventory button is a card on the screen**, also for the users of Manufacturing,
+   Repair, Unbuild and POS who press these buttons.
+6. **A workflow that creates an operation (Stock Moves) must write its Unit.** Without a Unit the goods are not reserved
+   and Validate stops. In general, a record made by a workflow gets none of the form's defaults.
+7. **New route *Replenish on Order (MTO)*** with one rule per warehouse. A delivery of such a product gets its own line
+   on a vendor's RFQ, or its own production order, and waits for exactly these goods.
+8. **A detailed line cannot be deleted any more** (*Delete* is switched off on 58 worksheets since 24 Dec). Set its
+   quantity to 0 instead.
+9. 44 workflows and 14 fields are in the recycle bin since 25 Dec, see *Removed on 25 Dec*.
+10. What each module should look at is in `CLAIMS.md` (25 Dec).
+
+### New since 22 Dec
+
+**Transfers**
+- Buttons *Split*, *Add to Batch*, *Return for Exchange*; *Scrap* opens a ready form; *Create Return* opens the return.
+- *Product Availability* on the form of every open delivery and internal transfer: Available, Expected with its date, or
+  Not Available. Read only, no workflow.
+- Lists *Scraps*, *Next Transfers* and *Backorders*; an *Allocation* tab.
+- A product added to a confirmed transfer is confirmed and reserved. The detailed lines follow a changed demand.
+- Transfers with more than 100 lines; up to 200 lot or serial numbers per press.
+
+**Batches and waves**
+- *Merge*, *Check Availability*, *Unreserve*, *Put In Pack*, *Print Labels*, *Allocation* and *Assign All* for a whole batch.
+- Validate as in Odoo: one question for all partly done transfers; a transfer without goods leaves the batch.
+- Automatic batches and waves tested by contact, country, product, category and location.
+
+**Stock and counts**
+- *Counted* can be typed in the lists, on the form and on a new stock line. *User* says who counted, and is emptied when
+  the count is applied or cleared.
+- *Set to 0*, *Request a Count*, *Relocate*; *Revert Inventory Adjustment* on the detailed lines.
+
+**Replenishment**
+- *Replenish* on a product variant proposes the quantity and offers this product's vendors.
+- Every reordering rule has its own line on the RFQ. A rule for a shelf sends its goods to that shelf. A rule without a
+  route takes the product's route, then Buy, then Manufacture.
+- Resupply between warehouses goes through *Inter-warehouse transit*, follows the steps of both warehouses, and keeps
+  numbers, packages and the incoming date. (Until 23 Dec *Order* refused these routes, although this page called them
+  tested.)
+
+**Warehouses and settings**
+- A new warehouse gets its operation types with Odoo's defaults, locations, routes, rules, barcodes and scan station in
+  about 25 seconds. The barcodes and names follow a new short name; the rules follow a change of steps.
+- *Archive* and *Unarchive* on 8 worksheets, with a refusal while open transfers or rules still need the record.
+
+**Delivery methods**
+- Country, state, ZIP, weight, volume and tags decide whether a method fits; *Add Shipping* says why not. *Real cost*
+  works together with price rules and other currencies.
+
+**Labels and prints**
+- *Print Labels* opens the finished label file after about 3 seconds, for a transfer and for a batch.
+
+**Scan screen**
+- One station per warehouse; warehouse users can scan and count; new lot and serial numbers one after the other; another
+  lot by scan; products that are not on the transfer, when the operation type allows it; the backorder question of a
+  transfer and of a batch; usable on a phone without scrolling to the buttons.
+
+**Screens**
+- One blue main button; buttons that do nothing in a status are hidden; short "New ..." forms; newest records first;
+  status colours; "New" removed from 36 selection lists where Odoo has none; list cards of 16 worksheets, two dashboards
+  and two report pages laid out for a phone.
+
+**Roles**
+- *Inventory User* can scan and count, but not archive, set to 0, relocate or request a count. *Inventory Administrator*
+  can do all of it.
+
+### Speed now
+
+From the click to the finished result, in seconds.
+
+| Action | Seconds |
+|---|---|
+| Mark as To Do / Validate, one or a few products | 4–8 / 5–12 |
+| Validate a batch of 2 | 12–18 |
+| Create Backorder | 7–9 |
+| Put In Pack / Split / Create Return | 2–3 / 8.5 / 1–3 |
+| A changed order quantity reaches the delivery | 23–40 |
+| Waiting deliveries take goods that arrived | 12–18 |
+| Order a reordering rule | 2–4 |
+| Scan a product / open a transfer by scan | 0.1–0.8 / 0.7–1.6 |
+| Apply 1 count / 17 counts | 3 / 32 |
+| Receipt / delivery of 120 serial numbers, Validate | 36 / 46 |
+
+### Answers to `REQUESTS-2026-12-22.md` (branch `19.0`)
+
+- **R3**, active variants only: the product field of all nine worksheets named there has the condition (read on 25 Dec).
+- **R5**, the variant's Cost when no vendor price fits: *Order* does it; a dropship order line does it since 25 Dec.
+- **R6**, rights of *Inventory User*: Delivery Methods, Delivery Price Rules and Vendor Pricelists are read only; Label
+  Prints and Label Sheet Rows are full, because *Print Labels* works with them.
+
+### Faults of ours that touched data, all repaired
+
+- 23 Dec 11:06–18:43: putaway stopped with an error in 6 runs, until the App Owner's guard. Thank you.
+- 23 Dec 23:08–23:17: a faulty version wrote a wrong *Forecasted* on 7 variants.
+- 24 Dec 04:26–04:57: every new detailed line of the app was marked as added by hand and reserved a second time. 123
+  marks were set back; no quantity had changed.
+- 24 Dec 10:39–10:55: a faulty version of the workflow that brings an order line to its delivery was live. It changed
+  nothing.
+- 24 Dec 15:46–15:56: the Batch Transfer print had no company header.
+- 25 Dec 00:00–07:20: 76 rows stood twice in the stock report, because two refreshes ran at the same moment. A refresh
+  now takes its lines first, so this cannot happen again.
+- The route *Stock Replenishment* lost its warehouses on 23 Dec. The earlier value is not known: App Owner, please look.
+
+### Kept different on purpose
+
+- A refusal is a card on the screen, not a dialog.
+- Put In Pack does not ask for the destination when goods go to different places; it takes the first line's and says so.
+- Labels and slips are Word files; PDF output is charged by the platform.
+- After a changed demand a delivery is reserved again at once. A quantity typed above the demand is posted as typed.
+- An order quantity below what was shipped is allowed, with a notice.
+- A batch has one answer for all its partly done transfers, and posts the others when one is refused.
+- A return starts with the whole quantity, and *Return All* leaves it as a draft.
+- *Replenish on Order*: each delivery has its own RFQ line; when nothing can be ordered, the order says so and the goods
+  come from stock; an RFQ stays when its order is cancelled (notice only); components of production orders do not use it.
+- Goods in transit between two warehouses keep their number and package. If the receipt was unreserved in between, it
+  takes the oldest free ones.
+- The Replenish dialog leaves the warehouse empty: the product's usual one is taken.
+- Product Availability is on the form only, and counts a same-day arrival as on time.
+- Scrap with *Should Replenish* orders through a reordering rule only. The weight of a batch leaves out the packages.
+- Limits: 200 numbers per press, 200 lines per label print, 100 transfers per batch.
+
+### Not built
+
+- Courier connections (rates, shipments, labels and returns from a courier) and SMS on a done delivery.
+- *Product Routes Report* and the picture of a product's routes; Lock/Unlock of a done transfer.
+- Quality checks, and the Barcode app's shared barcode database.
+- Valuation of dropship moves (Invoicing).
+
+### Not tested
+
+- The delivery e-mail (*Email Confirmation* is off; no e-mail has been sent).
+- The live camera scan on a real phone.
+
+### Removed on 25 Dec
+
+At the request of their owner, after a search through workflows, views, rules, buttons, prints, charts and pages; tested
+again afterwards. Everything can be restored from the recycle bins for 60 days.
+
+- **44 workflows**, all switched off or replaced: the old *Automatic Package Putaway* with its 16 *Putaway ID reader*
+  flows, the old daily reservation, earlier versions of the forecast and wave steps, test flows, and the three that wrote
+  the date labels ("Today", "In 2 days"); the scan screen now works them out itself.
+- **14 hidden fields**: Activities › Calendar Event ID, Duration minute function, duration minutes; Activity Plan
+  Launches › Created Count, Failed Count, Error Details; Label Prints › GS1 Code (Service); Putaway Rules › Store To
+  Storage Category; Reordering Rules › Min minus Max, one of the two Product Template (Service); Stock Move Lines ›
+  Priority of the Transfer (Service); Stock Moves › one of the two Final Location Category; Stock Rules › Route
+  Warehouses; Transfer › Scheduled Date Label.
+- **Kept:** fields that a button shows although they are hidden (Warehouses › Locations, Storage Categories › Locations,
+  Scrap › Stock Move), the old workflow *Auto Update/Create Route* and four old print templates (*ZZ old - ...*).
+
+### Platform limits we ran into
+
+- A code step reads at most 100 records of a set; a write or delete step on a set takes at most 100 (by condition: no limit).
+- A change of a record is dropped while a run of the same workflow still works on that record, also while that run only
+  waits for a sub-process at its end. Switch *wait* off on a last step that nobody needs.
+- Two runs over the same records write twice. Let each run mark its records first and then read them by the mark.
+- A sub-process does not know who started its caller. A sub-process that is waited for and starts another workflow whose
+  start condition is not met never answers.
+- A comparison with an empty value stops the run. A step after a branch cannot read a step inside a branch.
+- A workflow started by a change begins 5 to 6 seconds later; the workflow of a button begins at once.
+- A new rollup or stored lookup stays empty on old records until they are calculated again.
+- A hidden field can be what a button shows: search the buttons before a field is removed.
 
 ## 22 Dec 2026: speed, and the remaining differences from Odoo 19
 
@@ -12,7 +195,7 @@ The newest work comes first: *22 Dec 2026* below; everything after it is the sta
 
 1. **Waiting transfers now reserve goods by themselves.** When a receipt, a return or an internal transfer is done, or
    a count finds more than before, the transfers waiting for those goods reserve them about 10–15 seconds later. The
-   same is built for finished production, but not tested yet. The order is: operations assigned to that receipt, urgent, scheduled date, oldest. A daily run
+   same happens for finished production (tested on 24 Dec). The order is: operations assigned to that receipt, urgent, scheduled date, oldest. A daily run
    at 06:00 looks at every waiting transfer once. Your module does not have to call a reservation after a receipt.
 2. **What is reserved stays reserved.** Check Availability only looks for the part that is missing. Unreserve frees
    everything that is not picked.
@@ -20,8 +203,8 @@ The newest work comes first: *22 Dec 2026* below; everything after it is the sta
    ticked *Picked*, only those are posted and the rest goes to the backorder question.
 4. **Hidden fields that end in "(Service)" are used by the workflows.** Please do not remove or rename them, also where
    they sit on Products, Product Variants, Product Categories, Purchase Orders, Purchase Order Lines and Contacts.
-5. **24 workflows are renamed "ZZ obsolete - …" and switched off** (the old package putaway with its 16 readers, the
-   old daily reservation of one move, and similar). Nothing calls them; nothing was deleted.
+5. 24 workflows that nothing calls (the old package putaway with its 16 readers, the old daily reservation of one move,
+   and similar) were switched off; since 25 Dec they are in the recycle bin.
 6. Changes in other modules are listed as requests in `CLAIMS.md` (22 Dec).
 
 ### Speed
@@ -96,9 +279,8 @@ Seconds on test transfers in Kuantan and Shah Alam, measured from the click to t
 
 ### How it was tested
 
-Through the API on test transfers, most of it several times, with the times recorded. **Not done yet:** one complete run
-of every function after the last change, and a look at every changed screen on a computer and a phone. The result will be
-added here.
+Through the API on test transfers, most of it several times, with the times recorded. The complete run and the look at
+every changed screen were finished on 25 Dec, see the top of this page.
 
 ## 15–16 Dec 2026: summary
 
@@ -111,7 +293,7 @@ Built and tested end to end:
 - partial validation with the backorder question, cancel;
 - lots, serial numbers and expiry dates;
 - packages (nested, unpack, whole-package moves);
-- multi-step routes (push and pull rules, lead times, cancelling the next steps, resupply between warehouses);
+- multi-step routes (push and pull rules, lead times, cancelling the next steps);
 - reordering rules, including **Buy** (vendor RFQs, with Purchase);
 - physical counts and scheduled counts;
 - scrap (with re-ordering);
@@ -220,7 +402,7 @@ For the Purchase owner to review or fix (also in `CLAIMS.md`):
 - adding transfers to a batch;
 - lot expiry dates from product settings;
 - stock rules' Lead Time, Partner Address and Cancel Next Move;
-- warehouses' Buy to Resupply and Resupply From;
+- warehouses' Buy to Resupply and Resupply From (the orders of Resupply From work since 23 Dec);
 - Allow Full Picking Validation;
 - Set Package Type;
 - a reordering rule's Warehouse sets its Location;
@@ -233,11 +415,12 @@ For the Purchase owner to review or fix (also in `CLAIMS.md`):
 - Tracking refusals read as instructions.
 - Counts date the location and plan the next count.
 - Defaults are set for Priority and Shipping Policy.
-- Detailed operations can be typed on the transfer form.
+- Detailed operations can be typed on the transfer form, also as new lines.
 
-## Still open in Inventory
+## Built between 16 and 21 Dec
 
-Updated 22 Dec 2026. Built and tested between 16 and 21 Dec (22 Dec: see the top of this page):
+What is still open is at the top of this page (25 Dec: *Kept different on purpose*, *Not built*, *Not tested*). Built and
+tested between 16 and 21 Dec:
 - re-tested: removal strategies, consignment (owner), storage capacity, product packagings, partly available POS deliveries;
 - incoming date of stock and the Closest Location / Least Packages removal strategies;
 - push rules chosen per move: Push Applicability, package type routes, product and category routes;
@@ -251,19 +434,6 @@ Updated 22 Dec 2026. Built and tested between 16 and 21 Dec (22 Dec: see the top
 - label formats (21 Dec): Label Prints (Dymo, 2 x 7 / 4 x 7 with price, 4 x 12 with or without price, ZPL with or
   without price; lot labels one per lot or per unit), Print Labels on transfers, printing on validation in the
   operation type's format, package labels as PDF or ZPL.
-
-Not built:
-- carrier integrations (rates, shipments, labels and returns from a courier);
-- SMS on a done delivery (messages with links are blocked in Malaysia; the e-mail is built);
-- *Product Routes Report* and the picture of a product's routes;
-- valuation entries of dropship moves and landed costs (Invoicing).
-
-Small differences from Odoo, kept on purpose:
-- Put In Pack does not ask for the destination when goods go to different places; it takes the first line's and says so;
-- scrap with *Should Replenish* orders through a reordering rule only;
-- the weight of a batch counts the goods, not the packages.
-
-To check on a device: the live camera scan on a phone.
 
 ## The 90 removed hidden fields
 
