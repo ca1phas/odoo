@@ -1722,15 +1722,15 @@ Stock 392 of 1,030. **Pass the worksheet's own id as `viewId`: every record come
 `GetFilterRowsTotalNum` on all 198. `common.all_rows` does this. The v3 listing (`hap worksheet record list`, the
 MCP's `get_record_list`) has no such way: with the worksheet as view it returns nothing.
 
-### Read 24 Dec 2026, for the scan: settings the app does not use yet
+### Read 24 Dec 2026, for the scan: settings the app did not use that morning
 
-- **A unique index stops every writer** (help.mingdao.com › *index-acceleration*; read, not tried here): *form settings › More › 检索加速*, or
+- **A unique index stops every writer** (help.mingdao.com › *index-acceleration*; tried the same afternoon, see below): *form settings › More › 检索加速*, or
   `hap worksheet index create <worksheet> --type unique --fields-json '[…]'`. Up to 5 indexes a worksheet; the fields of one index count together. At
   most **one** record of the whole worksheet may have the fields empty, and a duplicate in the **recycle bin** counts too (press *empty now*, also for
   bulk deletions that the bin does not show). It fails to build while duplicates exist. *No duplicates* on a field is checked when a person types, and on an
-  API write; an import skips it. No worksheet has an index today, and no field is enforced on every write.
+  API write; an import skips it. No worksheet had an index at 10:06, and no field is enforced on every write.
 - **A table's own rights**: `enumDefault2` 10 = only new rows, 0 = also pick existing ones (11 stands on two tables nobody fills by hand); `advancedSetting.allowcancel` "0" = no unlinking. On
-  24 Dec 47 editable tables of related records still let a person take a line from another record. Transfer and Purchase Orders are done.
+  24 Dec, 10:06, 47 editable tables of related records still let a person take a line from another record; since that afternoon the 27 whose lines belong to one document no longer do (N04).
 - **Look-ups, roll-ups and formulas work in a picker filter** (45, 3 and 15 uses today), and so does `rowid` (*Record ID*) against this record.
 - **A listing drops filled fields that were added later**: Companies' *Stock Valuation Account*, *Stock Journal*, *Valuation*, *Cost Method* and *Replenishment
   Horizon* came back empty from `GetFilterRows` and filled from the record itself. Read the record before calling a field empty.
@@ -1738,3 +1738,54 @@ MCP's `get_record_list`) has no such way: with the worksheet as view it returns 
   a run; `Report Ledger Synced` on a move line says whether it is in.
 - **A check that finds 0 may have looked at nothing**: one that looked for serial numbers through *Track Inventory* found none and proved nothing. *Tracking
   (Service)* on Product Variants holds *By Lots* / *By Unique Serial Number*. After a 0, see once whether the check could have found anything.
+
+### Tried 24 Dec 2026, afternoon, while the 79 settings of the scan were built
+
+**Unique index** (tried on a trial sheet in the sandbox org first, then live on Taxes, States and Payment Methods)
+
+- It stops the form, the API and imports, on create and on update. The person reads «資料提交失敗：資料重複».
+- One index takes **at most one option or relation field**, plus text. Two pickers in one index: the build fails (`indexStateId` −1; 0 waiting, 1 built).
+  For three or four fields make one hidden function-formula field that joins them (type 53, `{"type": "mdfunction", "expression": "CONCAT($…$,\"|\",$…$)"}`)
+  and index that.
+- **Records in the recycle bin count** for 60 days: a record deleted and made again is refused. A *sparse* index (`sparseIndex` true) skips records whose
+  field is empty, so old records without the key do not collide.
+- `hap worksheet index create` and `delete` do not work on nocoly.com. The page's own calls do: `Worksheet/AddRowIndex` {appId, worksheetId, customeIndexName,
+  indexFields: [{fieldId, indexType: "1", isSystem: false}], uniqueIndex, wildcardIndex, sparseIndex, backgroundIndex}, and `Worksheet/GetRowIndexes` to read.
+  Building takes about a minute. Delete one on the settings page.
+- **For the lines of one document use the table's own setting instead**: `advancedSetting.uniquecontrols` = a JSON list of field ids (*no doubles*). A
+  relation field in it no longer offers what another line has. Switch off New and Import on the line worksheet, or doubles come in there.
+- The recycle bin is read with `GetFilterRows` and `status: 9, searchType: 1`.
+
+**Conditions**
+
+- **`ctime` *is not empty* means «this record is saved»** in a form rule. With it a field is open on a new record and read-only ever after (Units, Currencies,
+  Journals, Number Sequences).
+- **A picker filter that compares a number** needs the number in `value` ("0"), not only in `values`, and `dataType` 37 for a roll-up. Otherwise the condition is
+  dropped without a word and everything is offered.
+- **A branch of a workflow reads a computed field with another type id**: a roll-up (37) and a formula (31) with `filedTypeId` 6, a function formula (53) with 2, a
+  look-up (30) with the type of its source. With the field's own type the condition is never true, and nothing tells you. In a search or a count a look-up with
+  `filedTypeId` 30 makes the run crash.
+- **«Or» in a search or a count is one block per group**: `[{spliceType: 1, conditions: [[…]]}, {spliceType: 2, conditions: [[…]]}]`. Two groups inside one block
+  are read as something else and find too much.
+- HAP leaves a record out of its own relation lists by itself.
+
+**Helper fields on records that exist already**
+
+- A **default value** reaches new records only. An old record keeps an empty helper, and with `emptyRule` 1 its picker then offers everything: fill the old records.
+- A **look-up** added by `append_controls` is empty on old records: save the form twice with its version, `strDefault` "10" and back to "00".
+- A **function formula** (53) is empty on old records too. One pinned save with a changed expression computes it on all of them, and starts no workflow.
+
+**Rules and switches**
+
+- **A form-only validation is not judged when its helper relation is filled from the parent** and the line is added on the parent's page: the wrong line is saved.
+  Tick the server check. (N49)
+- In a **subtable** (34) `allowcancel` "0" means that rows cannot be **deleted**; in a table of related records (29), that they cannot be **unlinked**.
+- **Delete can be left on in some views only**: `Worksheet/BatchEditSwitch` with the `viewIds` of the switch. Expenses may be deleted in *To Approve* and *Not Yet
+  Approved*, nowhere else.
+- hap-cli refuses `--no-workflow` on an update on nocoly.com. Before writing to old records look which start steps listen to the fields.
+
+**In the browser**
+
+- Pressing refresh right after a button's window closes can bring «程式錯誤，請重整頁面重試»: wait for the message first.
+- Pressing OK in a button's window before its required field is filled leaves the window loading: open the record again.
+- The interface language can change during a test (Traditional Chinese until about 14:50, English after): match both in a script.

@@ -327,6 +327,23 @@ the same section. The colleagues' own tests ran through the new rules all that t
 
 Not tried: whether a workflow's write is refused by a server-checked rule. The one company was not saved (D2-01).
 
+## After the run — the 78 settings of the scan built and tested on 24 Dec (11:11–14:39)
+
+The user: "78 条全部建". All 78 are live, and N50, which Casimir had built that morning, was looked at too. What was refused and what
+passed stands beside each in `BUSINESS-RULES.md` › *The scan of 24 December*, with the 18 workflows that got a check. Around them the ordinary work was done from start to end:
+
+- an expense of 30 submitted and approved, one of 0 refused; a day off approved, a Saturday refused; an own allocation refused;
+- three documents on an archived journal, account and analytic account refused, put right and posted (BILL/2026/00040 and 00041, MISC/2026/00012);
+- a till session opened, an order without a customer refused on account, paid with a customer, the session closed (POS/2026/00075);
+- two repairs invoiced, one with a service of 0 that the notice names (WH/RO/00043 and 00008);
+- a work order refused at a blocked work center, then started and finished; a normal count, and the count of a kit refused;
+- a reordering rule for a kit: nothing ordered, and the rule says why. The colleagues' own orders ran through the same check.
+
+**Run history:** every run of the 1,202 workflows that are on, 11:14 to 14:59. Six failed, none stopped: one was ours (*Confirm one document*, 12:11:58, put
+right at 12:13), five were Teh Li Wei's «ZZ TEST …» trials.
+
+**Not tried:** the extra check on the Hard Lock Date and a Hard Lock Date in the future. An accepted one can never be undone, and there is one real company.
+
 ## Set up so the tests follow the business model
 
 On the user's rule (20 Dec: "All the test must fulfil business model, if not retest it"), a test that used a stand-in
@@ -514,6 +531,7 @@ for the business model is listed under *Set up so the tests follow the business 
 | 23 Dec, night (the eleven rules) | S00482 (TEST QA Customer: TEST QA Widget × 2, TEST QA Service × 1; confirmed, its delivery WH/OUT/01594 Ready), P00144 (TEST QA Vendor: a note and TEST QA Widget; a request for quotation), product category TEST QA Category without accounts (Periodic), MISC/2026/00008 (*TEST QA bank fee*, 100.00, Posted), reconciliation model TEST QA Early payment discount (2 %, switched off), payment method TEST QA On account at the till (Customer Account, switched off). Changed: one draft bill's TEST QA Hotel line has quantity 2 (was 1) at 250.00. Changed and set back: the unit of TEST QA Bolt Kit, BILL/2026/00020, the bank match of TEST QA per diem reimbursement |
 
 | 24 Dec, night (the forty-eight rules) | S00538 (TEST QA Widget × 3, a note, 10 %; confirmed, 243.00, delivery WH/OUT/01887 Ready), S00554 (cancelled), a section on P00144 and its quantity now 2; WH/INT/01925 (Done), BILL/2026/00035 (20.00, Posted); WH/MO/00099 (0.5, confirmed), WH/MO/00104 and 00105 (Draft); a part on WH/RO/00006; POS/2026/00071 and its order; bank transaction *TEST QA bank charges December*; expense *TEST QA parking at the client* (Draft); reordering rule TEST QA Widget at WH/Stock/Shelf 2 (snoozed until 15 Jan 2027); mandatory day *TEST QA Stocktake days* (28 Dec 2025); time off types *TEST QA Errand by the hour* and *TEST QA Half-day leave*, three requests and two allocations of TEST QA Employee, the request *TEST QA replacement day*; project *TEST QA Office move*; contact *TEST QA contact entered twice* (archived). Changed: contract dates on TEST QA New Hire 2, the receipt text of TEST QA Shop, the remark of TEST QA Cash, the account of TEST QA Journal, the phone of TEST Expense 37 - Mona; TEST HR 32 - Alice no longer has Travis's user and got the Employee Type *Employee*. Three *TEST QA throwaway team* records were made and deleted |
+| 24 Dec, day (the 78 settings) | Listed in `BUSINESS-RULES.md` › *The scan of 24 December* › *Test records it left*. In the sandbox org: the trial app *HAP Unique Index Trial* `142e4091-e98b-4f2e-b1a3-de82935d379f` |
 
 ## Left as ZZ obsolete
 
@@ -524,6 +542,11 @@ for the business model is listed under *Set up so the tests follow the business 
 | Contact *ZZ obsolete – TEST QA Employee (made by a broken test run)*, archived | Made by F08-1's first run, whose link step stored text instead of the contact |
 
 ## Mistakes made by the run, and undone
+
+On 24 Dec, 11:37 to 12:11, the new checks in *Start*, *Done* (Work Orders) and *Submit* (Expenses) refused everything, because the branch read a roll-up and a
+formula with the wrong field type. A colleague's test order «TEST PR Assemble» was refused twice (11:37, 11:57). From 12:00 to 12:13 *Confirm one document* failed for a
+like reason, seen only by our own test. From 11:38 to 12:16 four *Archive* buttons refused too much. All of it was found by the browser test and put right (`BUSINESS-RULES.md` ›
+*What went wrong while building*).
 
 On 24 Dec, 04:29 to 04:32, the first form of D5-06 hid *New Stock Move* on every transfer that was confirmed or further. Seen in the
 browser test, switched off after three minutes and built another way. No run failed and no record was made wrong by it.
