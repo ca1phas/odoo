@@ -12,7 +12,7 @@ work once.** What EMS is today stands in the documents one folder up, not here.
 | `operation-deck/` | the plan of the pages (`DECK-SPEC.md`), the state of each part, trials | `../deck/` |
 | `point-of-sale-plug-in/`, `point-of-sale-till/` | the work on the earlier plug-in and on the till; `src/` holds a later state of the plug-in that was never shown | `../pos/`, `../deck/src/modules/register/`, `../screens/` |
 | `menu-and-roles/` | the new side menu, its icons, the 30 roles and *CEO*, the test with *Select Role* | `../worksheets/44-role-plan.md`, `../build/roles-2026-12-25.json` |
-| `buttons/` | the look at every custom button, the trials with its picture, the change of colour, icon, order and menus, the check by role | `../worksheets/45-buttons.md`, `../build/buttons.py`, `../artifacts/ems-buttons/` |
+| `buttons/` | the look at every custom button, the trials with its picture, the change of colour, icon, order and menus, the check by role; `deleted-leftovers/`: how the hidden buttons were looked through, deleted and tested on 26 December | `../worksheets/45-buttons.md`, `../build/buttons.py`, `../artifacts/ems-buttons/` |
 | `dates/` | the trials and the change of all dates; from the night of 25 December also the check of all totals and the repair of a lot on two shelves (`balances.py`, `all_totals.py`, `m2m_totals.py`, `lotfix*.py`, `twoshelf*.py`) | `../DATE-FORMATS-2026-12.md`, `../build/date_formats.py` |
 | `finance/`, `service/` | repairs in Invoicing, bank and tax, and in Repairs, Maintenance and Fleet | `../artifacts/ems-user-flow-test/repairs.json` |
 | `role-plan-page/`, `test-result-page/` | what builds the two pages in Chinese | `../artifacts/ems-role-plan/`, `../artifacts/ems-user-flow-test/` |

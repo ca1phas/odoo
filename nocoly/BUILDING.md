@@ -1837,6 +1837,10 @@ MCP's `get_record_list`) has no such way: with the worksheet as view it returns 
 - **Pressing a button for many records at once** as the page does: `process/startProcess` with `{appId: <worksheet>, sources: [<row ids>], triggerId: <btnId>, pushUniqueId}`;
   125 test transfers were cancelled like this, ten at a time.
 - **Text on a coloured button is always white**, and an icon name HAP does not know shows nothing.
+- **Deleting a button deletes its workflow at once, and every workflow that runs that one as a sub-process fails from then on** (status 4, no warning). Look first:
+  `build/buttons.py callers`. `OptionWorksheetBtn` `optionType` 9 puts the button into the trash (`GetWorksheetBtns` with `status` 9 lists it), 11 brings it back, 999 deletes it for good.
+  After 11 the workflow is there with all its steps, but off: publish it. Renaming a button leaves the name of its workflow as it is (26 Dec 2026).
+- **A hidden button is not always a leftover.** Two carry workflows that others run (`worksheets/45-buttons.md` › 2). HAP hands hidden buttons to no page that asks for the buttons of a record.
 
 ### Dates (25 Dec 2026, tried with trial fields and trial workflows)
 

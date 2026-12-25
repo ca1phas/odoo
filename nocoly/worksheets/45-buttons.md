@@ -51,11 +51,20 @@ Transfers* › Merge, *Contacts* › Merge Contacts.
 
 - 342 buttons in 83 of 210 worksheets. 223 had no colour, 315 no icon, and 12 icons did not show (names such as `icon-check`, which HAP does not know).
 - On up to 30 records of each worksheet, 75 worksheets never showed more than six buttons at once.
-- **Seven leftovers that nobody sees**; the old *Create Bill* still stood beside the right one for five roles until 25 Dec, 23:35. They can be deleted when Travis
-  says so: Leads › Quotation `6ab0cbf4bd43f55762c78575` and the second Won `6ab3475bbd43f55762240a11`, Reordering Rules › the first Order
-  `6ac5be1d5e337edf2bf1f756`, Bank Transactions › Validate one `6b20d6d96833155b66a66d18`, and three named *ZZ obsolete*: Purchase Orders › Create Bill
-  `6b1fa9917b41a95eb722a70c`, Manufacturing Orders › Print Labels `6b2ac95760452c88e555b6c7`, Vehicles › Email the Drivers `6b2b5a6cbb0a1fd6d9c352b8`.
+- **Seven leftovers that nobody saw.** Travis let them go on 26 Dec, on condition that nothing breaks. **Five are deleted** (26 Dec, 02:07): Leads › Quotation
+  `6ab0cbf4bd43f55762c78575` and the second Won `6ab3475bbd43f55762240a11`, Purchase Orders › the old Create Bill `6b1fa9917b41a95eb722a70c` (seven views still named it, taken out first),
+  Manufacturing Orders › the old Print Labels `6b2ac95760452c88e555b6c7`, Vehicles › the old Email the Drivers `6b2b5a6cbb0a1fd6d9c352b8`. The workflows of three of them went with them.
+- **Two stay, hidden, and say so in their name**, because ten live workflows run through theirs: Reordering Rules › *Order one – do not delete* `6ac5be1d5e337edf2bf1f756` (eight, the
+  daily replenishment among them) and Bank Transactions › *Validate one – do not delete* `6b20d6d96833155b66a66d18` (two: the button *Validate* and the reconciliation models).
 - *POS Orders* › Send Receipt was meant to ask for an address and did not: it started at once. It asks now, and the address is filled in from the customer.
+
+### Before you delete a button
+
+1. `python3 nocoly/build/buttons.py callers "Worksheet > Button"` reads every workflow of the app and names those that would break. HAP deletes the workflow of a button together with
+   the button, at once, and a workflow that runs the deleted one fails from then on; nothing warns you (tried on 26 Dec with two trial buttons).
+2. Take the button out of `actions` and `detailbtns` of the views that name it; the same command lists them.
+3. Delete it. It lies in the trash of the worksheet: Set Worksheet › Custom Action › trash. *Restore* brings back the button and its workflow with every step, but switched off: publish the
+   workflow again. Roles keep the id in their list of closed buttons, which does no harm.
 
 ## 3 · Who may press them
 

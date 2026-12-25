@@ -106,7 +106,7 @@ press a button (`trigger_workflow` refuses a button workflow).
 | Button | Custom action | Button workflow (writes) | Action workflow | Odoo |
 |---|---|---|---|---|
 | Confirm Order | `6b1fa991050e3b2a11d0b90c` | `6b1fa991a7d279fdd1b02596` → "Confirm Order" | `6b1fb7319f49f7a967f9e4cd` *Purchase Orders: Confirm Order* | `button_confirm` |
-| Create Bill | `6b1fa9917b41a95eb722a70c` | `6b1fa991406cffbe8aa21ec9` → "Create Bill" | `6b1fb7dfa7d279fdd1b116cd` *Purchase Orders: Create Bill* (v2) | `action_create_invoice` |
+| Create Bill (this button and its workflow were **deleted on 26 Dec 2026**; the button is `6b2db3bf3c113f177063f14c` now, for one or several orders) | `6b1fa9917b41a95eb722a70c` | `6b1fa991406cffbe8aa21ec9` → "Create Bill" | `6b1fb7dfa7d279fdd1b116cd` *Purchase Orders: Create Bill* (v2) | `action_create_invoice` |
 | Cancel | `6b1fa991050e3b2a11d0b90e` | `6b1fa9917550ca82e614b9e0` → "Cancel" | `6b1fb79aa7d279fdd1b11166` *Purchase Orders: Cancel* | `button_cancel` |
 | Set to Draft | `6b1fa9917b41a95eb722a70e` | `6b1fa9917550ca82e614b9e7` — does the work itself: Status RFQ, Billing Status Nothing to Bill | — | `button_draft` |
 

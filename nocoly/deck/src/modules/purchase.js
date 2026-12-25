@@ -23,7 +23,7 @@ const order = {
   form: {
     title: 'Order Reference',
     status: { field: 'Status', steps: ['RFQ', 'RFQ Sent', 'Purchase Order'] },
-    buttons: { primary: ['Approve Order', 'Create Bill', 'Confirm Order', 'Send RFQ', 'Send PO', 'Acknowledge', 'Set to Draft', 'Cancel'], more: ['Send Reminder', 'Lock', 'Unlock', 'Duplicate', 'Merge', 'Schedule Activity', 'Launch Plan'], hide: ['ZZ obsolete – Create Bill'] },
+    buttons: { primary: ['Approve Order', 'Create Bill', 'Confirm Order', 'Send RFQ', 'Send PO', 'Acknowledge', 'Set to Draft', 'Cancel'], more: ['Send Reminder', 'Lock', 'Unlock', 'Duplicate', 'Merge', 'Schedule Activity', 'Launch Plan'] },
     ribbons: [{ label: 'Urgent', tone: 'warning', when: [['Priority', '=', 'Urgent'], ['Status', '!=', 'Cancelled']] }],
     banners: [{ when: [['Purchase Warning', 'set']], field: 'Purchase Warning', text: '' }, { when: [['Merged Into', 'set']], field: 'Merged Into', text: 'This request was merged into', tone: 'info' }],
     stats: [

@@ -548,7 +548,8 @@
   "Analytic Distributions: Remove Share": "6b2e3a9dbb0a1fd6d9c6f0c1",
   "Stock Move Lines, shown on lines that are not Done or Cancelled: Delete Line": "6b2e3b253c113f1770644ff7",
   "Manufacturing Orders: Duplicate": "6b2e3bf93c113f1770645092",
-  "Manufacturing Orders: Update BoM": "6b2e444060452c88e55a651c"
+  "Manufacturing Orders: Update BoM": "6b2e444060452c88e55a651c",
+  "Reordering Rules: Order one – do not delete": "6ac5be1d5e337edf2bf1f756"
  },
  "views": {
   "Units & Packagings: Units & Packagings": "6aa8d14d4a73a3142152d3fa",
