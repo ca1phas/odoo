@@ -6,6 +6,11 @@ all 128 bugs first, then build all the missing features*, whoever's part it is i
 `USER-FLOW-TEST-2026-12.md`; steps, causes and ids are in `artifacts/ems-user-flow-test/data.json`. To resume: take the
 findings still marked *open* in that list, read the object live first (colleagues build at the same time), repair, read back,
 test in the browser with the finding's own steps, then update the list.
+**Decisions of Travis on 25 Dec, 15:10 to 16:40:** the missing features are built in the live app, rights of roles included; the
+tests go on although the workflow runs of the month are nearly used up, more are added when needed; *Inventory - Lot/Serial from
+name* respects "existing lots only"; the new version of the Point of Sale page is shown as soon as it is tested; *Member* no longer
+opens the dashboard with invoice totals; the records `TEST UAT …` stay until Teh Li Wei has tested again, then they are archived, not
+deleted. A new worksheet *Operation Deck* gets one Odoo-like page per module (`CLAIMS.md` › *Requests*).
 
 **Round 2 (21 Dec 2026, from 17:00 app time) — in progress.** The user's seven asks (TEST-RUN › *Round 2*; plan approved:
 every design choice as recommended, choice 15 — the Leads ticket — drafted only). **Done:** A (test data kept; the two

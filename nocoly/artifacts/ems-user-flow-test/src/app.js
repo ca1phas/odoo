@@ -10,6 +10,7 @@ const RS={pass:'通过',fail:'不对',blocked:'做不了',skip:'跳过','':'没�
 const KD={bug:'bug',gap:'缺少的功能'};
 const CH={confirmed:'已确认',fixed_meanwhile:'已经修好',cannot_test:'没法复查','':'未复查',not_confirmed:'第二次没有看到',by_design:'本来就这样设计'};
 const CO={yes:'原因也对。',no:'写的原因不对，要再查。',unclear:'原因还不确定。'};
+const FS={done:'已做好',partly:'做好一部分',colleague:'先前已做好',no:'平台做不到',open:'还没做'}, FO=Object.keys(FS), fs=p=>p.fx?p.fx.s:'';
 const off=p=>p.c==='not_confirmed'||p.c==='by_design';
 const JOB={main:'主要流程',exception:'例外情况',setup:'设置',reporting:'报表'}, TY={refusal:'试错的值',automation:'自动化','cross-module':'跨模块'};
 const OW={platform:'平台','?':'没查明'}, own=p=>p.own.map(o=>OW[o]||o).join('、');
@@ -25,7 +26,7 @@ function show(){
   if(!D) return;
   const m=g&&M[g[2]]?g[2]:'';
   if(t==='flows'&&(one||m)){vf='';$('qf').value='';$('mf').value=m;drawF()}
-  if(t==='findings'&&(one||m)){kp='';for(const i of ['qp','op','rp']) $(i).value='';$('mp').value=m;drawP()}
+  if(t==='findings'&&(one||m)){kp='';for(const i of ['qp','op','rp','sp']) $(i).value='';$('mp').value=m;drawP()}
   if(t==='rest'&&m){$('mr').value=m;drawR()}
   const e=one&&$(h);
   if(e){fill(e);e.open=true;e.scrollIntoView({block:'start'});e.firstElementChild.focus({preventScroll:true})}
@@ -37,7 +38,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'); 
 function bar(n){return VO.filter(v=>n[v]).map(v=>`<i class="c-${v}" style="flex:${Number(n[v])} 0 0px" title="${V[v]} ${Number(n[v])} 个"></i>`).join('')}
 function first(){
   const a=D.all, max=Math.max(...D.modules.map(m=>m.flows)), left=a.steps-a.done, not=D.modules.reduce((t,m)=>t+Number(m.s.blocked||0)+Number(m.s.skip||0),0);
-  $('sum').innerHTML=`${num(a.flows)} 个流程，${num(a.steps)} 步，${left?`做了 ${num(a.done)} 步`:not?`其中 ${num(not)} 步没法在这里测`:'全部做完'}。找到 <a href="#findings">${num(a.bug)} 个 bug 和 ${num(a.gap)} 处缺少的功能</a>${a.fixed?`，${num(a.fixed)} 个已经修好`:''}。`;
+  $('sum').innerHTML=`${num(a.flows)} 个流程，${num(a.steps)} 步，${left?`做了 ${num(a.done)} 步`:not?`其中 ${num(not)} 步没法在这里测`:'全部做完'}。找到 <a href="#findings">${num(a.bug)} 个 bug 和 ${num(a.gap)} 处缺少的功能</a>${a.fixed?`，${num(a.fixed)} 个已经修好`:''}。${D.finds.some(p=>p.fx)?`修复到现在：${FO.map(k=>[k,D.finds.filter(p=>fs(p)===k).length]).filter(x=>x[1]).map(([k,n])=>`${FS[k]} ${num(n)}`).join('，')}。`:''}`;
   $('figs').innerHTML=VO.map(v=>`<li class="c-${v}"><b>${num(a.v[v])}</b><span>${V[v]}</span><small>${VS[v]}</small></li>`).join('');
   $('chart').innerHTML=`<li class="row top" aria-hidden="true"><span>模块</span>${VO.map(v=>`<span>${V[v]}</span>`).join('')}</li>`+D.modules.map(m=>`<li><a class="row" href="#flows-${esc(m.id)}" aria-label="${esc(m.n)}：${VO.map(v=>`${V[v]} ${Number(m.v[v])}`).join('，')}，共 ${Number(m.flows)} 个流程"><span class="m">${esc(m.n)}</span><span class="b"><span style="display:flex;gap:2px;width:${Number(m.flows)/max*100}%">${bar(m.v)}</span></span>${VO.map(v=>`<span class="n${m.v[v]?'':' zero'}">${Number(m.v[v])}</span>`).join('')}</a></li>`).join('');
   $('when').textContent=`数据读取时间：${D.read}（应用时间）。`}
@@ -65,9 +66,9 @@ function drawF(){const q=$('qf').value.trim().toLowerCase(),m=$('mf').value, bas
   $('nf').textContent=`显示 ${l.length} 个，共 ${D.flows.length} 个`;
   $('lf').innerHTML=groups(l,fItem,'没有符合的流程。换一个结果，或清空搜索。')}
 
-const pItem=p=>`<details id="p-${esc(p.id)}"><summary><span class="h"><span class="meta">${tag(off(p)?'':p.k,'bug','gap',KD[p.k])}${E(p.id)}<span>${CH[p.c]}${off(p)?'，不算':''}</span><span>${esc(own(p))}</span></span><span class="name">${T(p.t)}</span></span></summary><div class="body"></div></details>`;
-function drawP(){const q=$('qp').value.trim().toLowerCase(),m=$('mp').value,o=$('op').value,r=$('rp').value;
-  const base=D.finds.filter(p=>hit(p,q)&&(!m||p.m===m)&&(!o||p.own.includes(o))&&(!r||(p.c||'none')===r)), kind=p=>off(p)?'off':p.k;
+const pItem=p=>`<details id="p-${esc(p.id)}"><summary><span class="h"><span class="meta">${tag(off(p)?'':p.k,'bug','gap',KD[p.k])}${E(p.id)}<span>${CH[p.c]}${off(p)?'，不算':''}</span><span>${esc(own(p))}</span>${p.fx?`<span class="state s-${esc(fs(p))}">${FS[fs(p)]}${p.fx.k==='ok'?'，已复查':''}</span>`:''}</span><span class="name">${T(p.t)}</span></span></summary><div class="body"></div></details>`;
+function drawP(){const q=$('qp').value.trim().toLowerCase(),m=$('mp').value,o=$('op').value,r=$('rp').value,z=$('sp').value;
+  const base=D.finds.filter(p=>hit(p,q)&&(!m||p.m===m)&&(!o||p.own.includes(o))&&(!r||(p.c||'none')===r)&&(!z||fs(p)===z)), kind=p=>off(p)?'off':p.k;
   chips('cp',kp,[['','全部',base.length],...[['bug',KD.bug],['gap',KD.gap],['off','复查后不算']].map(([k,l])=>[k,l,base.filter(p=>kind(p)===k).length]).filter(x=>x[2]||x[0]===kp)],k=>{kp=k;drawP()});
   const l=base.filter(p=>!kp||kind(p)===kp);
   $('np').textContent=`显示 ${l.length} 个，共 ${D.finds.length} 个`;
@@ -82,7 +83,7 @@ function fBody(f){const own=f.f.map(i=>P[i]), more=f.o.map(i=>P[i]);
   <div>${own.length?h4('这个流程找到的问题',`<ul class="fl">${own.map(link).join('')}</ul>`):''}${more.length?h4('也受这些问题影响',`<ul class="fl">${more.map(link).join('')}</ul>`):''}${own.length+more.length?'':h4('找到的问题','<p>没有。</p>')}</div>
   <div class="wide"><table class="st"><colgroup><col class="no"><col><col><col><col class="re"></colgroup><thead><tr><th scope="col">步</th><th scope="col">做什么</th><th scope="col">应该看到</th><th scope="col">实际看到</th><th scope="col">结果</th></tr></thead><tbody>${f.st.map(([no,what,where,exp,ty,res,seen,note])=>`<tr><td class="no" lang="en">${esc(no)}</td><td class="what">${E(what)}${where?`<small lang="en">${esc(where)}</small>`:''}${TY[ty]?`<small>${TY[ty]}</small>`:''}</td><td data-l="应该看到">${E(exp)}</td><td data-l="实际看到">${seen?E(seen):'<span class="sub">—</span>'}${note?`<small lang="en">${esc(note)}</small>`:''}</td><td class="re" data-l="结果">${res==='fail'?`<span class="tag hot">${RS.fail}</span>`:res==='blocked'||res==='skip'?`<span class="tag">${RS[res]}</span>`:res?RS[res]:`<span class="sub">${RS['']}</span>`}</td></tr>`).join('')}</tbody></table></div>`}
 function pBody(p){const f=F[p.f];
-  return `<div>${h4('发生了什么',para(p.h))}${h4('应该怎样',para(p.s))}${h4('谁受影响',para(p.e))}${h4('第二次检查',`<p>${CH[p.c]}${p.c?'。':''}${CO[p.cok]||''}</p>${para(p.cz)}`)}
+  return `<div>${p.fx&&p.fx.z?h4(p.k==='bug'?'修复':'补上了什么',`<p>${esc(p.fx.z)}</p><p class="sub">${esc(p.fx.a)}${p.fx.k==='ok'?'，第二位测试员复查通过':''}</p>${p.fx.l?`<p class="sub">还剩：<span${/[一-龥]/.test(p.fx.l)?'':' lang="en"'}>${esc(p.fx.l)}</span></p>`:''}`):''}${h4('发生了什么',para(p.h))}${h4('应该怎样',para(p.s))}${h4('谁受影响',para(p.e))}${h4('第二次检查',`<p>${CH[p.c]}${p.c?'。':''}${CO[p.cok]||''}</p>${para(p.cz)}`)}
   <button class="btn" type="button" data-copy="${esc(p.id)}">复制这个问题</button></div>
   <div>${h4('怎样再看到',en(p.r))}${h4('原因',en(p.y))}${h4('在哪里',en(p.w))}${h4('负责人',en(p.who))}${h4('证据',en(p.ev))}${h4('在哪个流程看到',`<p><a href="#f-${esc(f.id)}">${T(f.n)}</a>（${E(f.id)} 第 ${esc(p.n)} 步）</p>`)}</div>`}
 function fill(e){const b=e.querySelector('.body'), id=e.id.slice(2); if(b&&!b.firstChild) b.innerHTML=e.id[0]==='f'?fBody(F[id]):pBody(P[id])}
@@ -108,7 +109,8 @@ const inl=document.getElementById('data');
   const mods=D.modules.map(m=>[m.id,m.n]); for(const i of ['mf','mp','mr']) opts(i,'全部模块',mods);
   opts('op','全部负责人',['Travis','Casimir','Teh Li Wei','platform','?'].filter(o=>D.finds.some(p=>p.own.includes(o))).map(o=>[o,OW[o]||o]));
   opts('rp','全部复查结果',Object.entries(CH).filter(([k])=>D.finds.some(p=>p.c===k)).map(([k,l])=>[k||'none',`${l}（${D.finds.filter(p=>p.c===k).length}）`]));
-  for(const i of ['qf','mf']) $(i).addEventListener('input',drawF); for(const i of ['qp','mp','op','rp']) $(i).addEventListener('input',drawP); $('mr').addEventListener('input',drawR);
+  opts('sp','全部修复状态',FO.filter(k=>D.finds.some(p=>fs(p)===k)).map(k=>[k,`${FS[k]}（${D.finds.filter(p=>fs(p)===k).length}）`]));
+  for(const i of ['qf','mf']) $(i).addEventListener('input',drawF); for(const i of ['qp','mp','op','rp','sp']) $(i).addEventListener('input',drawP); $('mr').addEventListener('input',drawR);
   first(); drawM(); drawF(); drawP(); drawR(); show()
 }).catch(e=>{$('sum').textContent='数据没有载入，请重新打开这一页。';console.error(e)});
 show();
