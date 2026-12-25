@@ -13,6 +13,9 @@ copies, from 07:27 to 21:31 app time (UTC+8).
 | `charts.tar.xz` | 237 | a chart |
 | `roles.tar.xz` | 93 | a role, or all roles at one moment |
 
+Added on 26 December: **`buttons-2026-12-25.json`**, all 342 custom buttons and the order kept by 314 views, from before colours, icons, order and
+menus were set (`nocoly/worksheets/45-buttons.md` on `19.0`).
+
 **`INDEX.tsv` says which file belongs to which change**: time of the copy, archive, name of the object, finding, what was changed right after,
 file. It opens in Excel. A file is called `<id>.<kind>.<day><hour><minute><second>.json`.
 
