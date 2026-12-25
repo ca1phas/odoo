@@ -109,6 +109,9 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
 - **Names of storage categories and package types** (23:04) can be used once only: the rule "one capacity per product or package
   type" works with the names. In Odoo two may have the same name.
 - **Reserved in Package** (23:09) is now the sum of the package's contents table. Before, it changed only when goods moved.
+- **Journal entry of a count** (26 Dec, 00:43): its label and its reference showed an internal key (`COUNT:...`). *Apply* and *Apply All* now
+  write "Physical Inventory Count" into *Inventory Reference*, which the entry takes; the key stays in *Posting Key*. Entries made before keep the
+  old text.
 
 ### What another builder needs to know
 
@@ -242,6 +245,11 @@ From the click to the finished result, in seconds.
 - Product Availability is on the form only, and counts a same-day arrival as on time.
 - Scrap with *Should Replenish* orders through a reordering rule only. The weight of a batch leaves out the packages.
 - Limits: 200 numbers per press, 200 lines per label print, 100 transfers per batch.
+- Small differences seen in the browser test (25 and 26 Dec): *Free To Use* and *Forecasted* count expired lots; *Docks* of an operation type
+  offers places of other warehouses too; the *Location* window of a lot also lists customers and vendors; the unit of an operation offers the
+  product's unit and packagings, not those of vendor prices and bills of materials; a package's *Location* is read-only (*Relocate* moves its goods);
+  *Picked* stays empty on operations that went out without it; a cancelled operation stays on the done transfer after *Create Backorder*;
+  when *Picked* is taken off, wait five seconds before *Validate* (it says "Nothing to validate" and moves nothing; press again).
 
 ### Not built
 
