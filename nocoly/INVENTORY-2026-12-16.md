@@ -112,6 +112,11 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
 - **Journal entry of a count** (26 Dec, 00:43): its label and its reference showed an internal key (`COUNT:...`). *Apply* and *Apply All* now
   write "Physical Inventory Count" into *Inventory Reference*, which the entry takes; the key stays in *Posting Key*. Entries made before keep the
   old text.
+- **New stock rule** (26 Dec, 00:57): choosing the *Operation Type* fills *Source Location* and *Destination Location* with the places of that
+  type, as in Odoo. Before they stayed empty. Both can still be changed.
+- **Decimals of shipping numbers** (26 Dec, 01:07): *Maximum Value* of a delivery price rule, *Margin on Rate*, *Max Weight* and *Max Volume* of a
+  delivery method were kept as whole numbers, so a rule for a volume above 0.05 was saved as above 0. They keep decimals now; seen in the
+  browser with 0.05 and 0.01, and the shipping price was right in five cases, one for each of five rules (weight, volume, both, price, quantity).
 
 ### What another builder needs to know
 
