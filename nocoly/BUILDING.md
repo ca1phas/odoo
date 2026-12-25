@@ -1806,6 +1806,16 @@ MCP's `get_record_list`) has no such way: with the worksheet as view it returns 
 - **A plug-in view shows the commit named in its settings**, `advancedSetting.plugin_attachement_info` =
   `{"SourceType":0,"CommitId":"…"}`. `mdye push` alone changes nothing for the users; to go back, name the earlier commit.
 
+### Custom buttons: look, order, menus (25 Dec 2026)
+
+- **Rules and tool:** `worksheets/45-buttons.md`, `build/buttons.py`. A new button has no look and stands last until it is named there.
+- **Order and menus belong to the view** (`advancedSetting.detailgroup` for the record page, `listgroup` for the bar above ticked rows), so a new view starts without them.
+- **A button's form needs `clickType` 3, `writeObject` 1, `writeType` 1.** With `clickType` 1 the fields of `writeControls` are kept but never asked: *POS Orders* › Send
+  Receipt started without its address. A field of a related record as the first value: `defsource` `[{"rcid":"<relation>","cid":"<field there>","staticValue":"","isAsync":false}]`.
+- **Pressing a button for many records at once** as the page does: `process/startProcess` with `{appId: <worksheet>, sources: [<row ids>], triggerId: <btnId>, pushUniqueId}`;
+  125 test transfers were cancelled like this, ten at a time.
+- **Text on a coloured button is always white**, and an icon name HAP does not know shows nothing.
+
 ### Dates (25 Dec 2026, tried with trial fields and trial workflows)
 
 - **An own date format changes what a workflow reads.** With `DD/MM/YYYY#EN#` a Date reaches a step as `2026-12-25 00:00:00` and a Date &

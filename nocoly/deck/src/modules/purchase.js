@@ -72,7 +72,7 @@ export default {
     { label: 'To Bill', items: ['toBill', 'toBillLines'] },
     { label: 'Products', items: ['products', 'variants'] },
     { label: 'Reporting', items: ['analysis', 'onTime', 'compare'] },
-    { label: 'Configuration', items: ['vendorPrices', { label: 'Products', items: ['common.attributes', 'common.productCategories', 'common.units'] }, { label: 'Activities', items: ['common.activityTypes', 'common.activityPlans'] }] },
+    { label: 'Configuration', items: ['vendorPrices', { label: 'Products', items: ['common.attributes', 'common.productCategories', 'common.units'] }, { label: 'Activities', items: ['common.activityTypes', 'common.activityPlans'] }, { label: 'Import', items: ['common.importCheck'] }] },
   ],
   actions: {
     rfqs: { dash: 'purchaseRfqs', title: 'Requests for Quotation' },

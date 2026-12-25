@@ -2,6 +2,7 @@
 // of a form { own: [{ label, dash }] }.
 import accountingDashboard from './invoicing.js';
 import inventoryOverview from './inventory.js';
+import importCheck from './importCheck.js';
 import jobCards from './jobCards.js';
 import manufacturingOverview from './manufacturing.js';
 import myExpenses from './expenses.js';
@@ -15,4 +16,4 @@ import { SalesDetails as posSalesDetails, SessionReport as posSessionReport } fr
 import purchaseRfqs from './purchase.js';
 import timeOffDashboard from './timeOffDashboard.js';
 
-export default { accountingDashboard, inventoryOverview, jobCards, manufacturingOverview, myExpenses, orgChart, posByMethod, posClose, posCustomer, posDashboard, posOpen, posOrderLines, posPriceCheck, posReceipt, posRegister, posSalesDetails, posSessionReport, purchaseRfqs, timeOffDashboard };
+export default { accountingDashboard, importCheck, inventoryOverview, jobCards, manufacturingOverview, myExpenses, orgChart, posByMethod, posClose, posCustomer, posDashboard, posOpen, posOrderLines, posPriceCheck, posReceipt, posRegister, posSalesDetails, posSessionReport, purchaseRfqs, timeOffDashboard };

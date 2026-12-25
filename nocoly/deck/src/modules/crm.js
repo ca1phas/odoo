@@ -51,7 +51,7 @@ export default {
   menus: [
     { label: 'Sales', items: ['pipeline', 'myActivities', 'myQuotations', 'teams', 'customers'] },
     { label: 'Reporting', items: ['forecast', 'pipelineAnalysis', 'activityAnalysis'] },
-    { label: 'Configuration', items: ['common.salesTeams', { label: 'Activities', items: ['common.activityTypes', 'common.activityPlans'] }, { label: 'Pipeline', items: ['stages', 'common.tags', 'lostReasons', 'recurringPlans'] }, { label: 'Marketing', items: ['common.campaigns', 'common.mediums', 'common.sources'] }] },
+    { label: 'Configuration', items: ['common.salesTeams', { label: 'Activities', items: ['common.activityTypes', 'common.activityPlans'] }, { label: 'Pipeline', items: ['stages', 'common.tags', 'lostReasons', 'recurringPlans'] }, { label: 'Marketing', items: ['common.campaigns', 'common.mediums', 'common.sources'] }, { label: 'Import', items: ['common.importCheck'] }] },
   ],
   actions: {
     pipeline: { ...lead, title: 'Pipeline', menu: 'My Pipeline' },

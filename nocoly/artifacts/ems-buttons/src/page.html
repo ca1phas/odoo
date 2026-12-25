@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>EMS buttons</title>
+<meta name="claude:search" content="Every custom button in the EMS app: its colour, icon and place, the menus on crowded pages, which buttons are not needed, and who may press them. Shows before and after pictures, a colour key, short tables, and a searchable list of all buttons by worksheet and role.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head><body>
+<header class="band"><div class="wrap">
+<h1>Every EMS button has its colour, its icon and its place</h1>
+<p>Live since 26 December 2026. On every page the next step comes first and what ends or removes something comes last. Only on leads, Lost stays beside Won. Small actions that belong together share a menu, and a menu shows only what fits the record and the role.</p>
+<figure class="pair"><div><span>A transfer before: 12 buttons, five of them behind More</span><img src="img/pv-transfer-before.png" alt="Validate, Unreserve, Add a Product, Put In Pack, Split, Scrap, Print Labels and More" width="962" height="48"></div>
+<div><span>The same transfer now: 5</span><img src="img/pv-transfer-after.png" alt="Validate, Goods menu, Print Labels, Show menu, Undo or Stop menu" width="962" height="48"></div></figure>
+</div></header>
+<main>
+<section class="band"><div class="wrap"><h2>Is every button needed? Almost</h2>
+<p>330 buttons each do something that no other button does. Seven are leftovers that nobody sees any more. Five work on ticked rows, so they stand above the list now and no longer on a single record.</p>
+<div class="two"><div><h3>Can be deleted</h3><ul id="old"></ul></div><div><h3>Moved to the list</h3><ul id="listonly"></ul></div></div>
+<p class="note">One leftover, the old <i>Create Bill</i> on purchase orders, still stood beside the right one for five roles. It is hidden since tonight.</p></div></section>
+<section class="band tint"><div class="wrap"><h2>Nine crowded pages have menus now</h2>
+<p>I looked at up to 30 real records of each of the 83 worksheets with buttons. On 75 of them there were never more than six buttons at once. These nine were the busiest: the most buttons seen on one record before, and the same record now.</p>
+<div id="crowd"></div>
+<div class="shots"><figure class="pair"><div><span>An unpaid invoice before</span><img src="img/pv-invoice-before.png" alt="Reset to Draft, Pay, Send, Generate a Payment Link, Credit Note, Send To MyInvois and More" width="962" height="48"></div><div><span>Now</span><img src="img/pv-invoice-after.png" alt="Pay, Send, Credit Note, MyInvois menu, More Actions menu, Activities menu and More" width="962" height="48"></div></figure>
+<figure class="pair"><div><span>A quotation before</span><img src="img/pv-order-before.png" alt="Send, Confirm, Cancel, Mark as Sent, Apply Discount, Share for Signature and More" width="962" height="48"></div><div><span>Now</span><img src="img/pv-order-after.png" alt="Confirm, Send, Discount and Shipping menu, Other Ways to Send menu, Activities menu, Undo or Stop menu" width="962" height="48"></div></figure>
+<figure class="pair"><div><span>A request for quotation before</span><img src="img/pv-po-before.png" alt="The buttons of a request for quotation today" width="962" height="48"></div><div><span>Now</span><img src="img/pv-po-after.png" alt="Confirm Order, Send RFQ, Vendor menu, More Actions menu, Activities menu, Undo or Stop menu" width="962" height="48"></div></figure></div>
+<p class="note" style="margin-top:28px">The other 36 worksheets with more than an Archive button follow the same order. Stock, Bank Transactions, Employees, Applicants and Tasks have a menu too. The bar above ticked rows in a list looks the same.</p>
+</div></section>
+<section class="band"><div class="wrap"><h2>One meaning for each colour</h2>
+<p>Before, 223 buttons had no colour, 315 had no icon, and 12 icons did not show. The same action has the same colour and icon in every worksheet now.</p><div id="key"></div></div></section>
+<section class="band tint"><div class="wrap"><h2>Who may press them is under control</h2>
+<p>EMS has 31 roles, the CEO included. 317 of the 335 buttons in use are closed for at least one role that can open the record. The other 18 are safe for everybody who sees the record: they open a list, work out a report again, finish an activity, or show only to the approver of the request. Roles that may only look at a record can press nothing that changes it, apart from the approvals of the CEO and a few buttons made for that role.</p>
+<div class="scroll"><table id="sens"><thead><tr><th>Button</th><th>Roles that may press it</th></tr></thead><tbody></tbody></table></div>
+<p class="note">A new button is open to every role that can open the record, and it stands last until it gets its place. Close it for the roles that should not have it on the day it is made.</p></div></section>
+<section class="band"><div class="wrap"><h2>Every button</h2>
+<form id="f"><label>Search<input id="q" type="search" placeholder="Name or what it does"></label><label>Worksheet<select id="w"><option value="">All worksheets</option></select></label><label>Role<select id="r"><option value="">Every role</option></select></label></form>
+<p id="n" class="note" aria-live="polite"></p><div id="all"></div></div></section>
+</main><script src="app.js"></script></body></html>

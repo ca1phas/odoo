@@ -20,6 +20,7 @@ export default {
   key: 'common', name: 'Shared', hidden: true, home: 'activities', menus: [],
   actions: {
     activities,
+    importCheck: { dash: 'importCheck', title: 'Check an Import File' },
     contacts: { ...contacts, title: 'Contacts' },
     products: { ...products, title: 'Products' },
     variants: { ...variants, title: 'Product Variants' },
