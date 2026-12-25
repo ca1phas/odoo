@@ -12,7 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
-| 2026-12-25 14:50 | 2026-12-26 22:00 | Module Owner, Inventory (Li Wei) | Inventory | All Inventory worksheets: test in the browser, with records named TEST | none; a repair the test asks for is written here first, and never in a workflow hong (Travis) repaired on 25 Dec | hong (Travis): what the test finds in a workflow you repaired is written in the list (`USER-FLOW-TEST-2026-12.md`), not changed |
+| 2026-12-25 14:50 | 2026-12-26 22:00 | Module Owner, Inventory (Li Wei) | Inventory | All Inventory worksheets: test in the browser, with records named TEST | never in a workflow hong (Travis) repaired on 25 Dec. Repairs the test asked for: **15:25** a *Scheduled Count Date* typed on a new stock line is kept; *Apply* and *Apply All* ask first when a tracked product is counted without a lot; the message of a line that joined an older one is on the screen too | hong (Travis): what the test finds in a workflow you repaired is written in the list (`USER-FLOW-TEST-2026-12.md`), not changed |
 
 ## Requests to other modules' owners
 
