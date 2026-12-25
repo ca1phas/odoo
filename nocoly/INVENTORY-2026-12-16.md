@@ -72,6 +72,8 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
   package type, on the product or its category, or on the warehouse of the transfer, and the route is active. **A push rule
   you add must sit on a route that the warehouse, product or package type really has.** All 12 push rules in use were checked:
   each is on a route of its warehouse.
+- **A batch shows the package of each line** (18:26): *Detailed Operations* on a batch or wave now has the column *Destination
+  Package*, as in Odoo. Before, one had to open each transfer to see which goods are in which package.
 
 ### What another builder needs to know
 
