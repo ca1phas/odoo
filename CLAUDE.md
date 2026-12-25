@@ -87,6 +87,7 @@ hand-edits these worksheets in the browser while builds run — three times in o
 | **Operation Deck**: the sixteen Odoo-like pages (one per module, Point of Sale included) — source, how to change, check and show a version, how to go back | `nocoly/deck/README.md` · `nocoly/deck/ENGINE.md` |
 | **The code of the own screens** (till, sales reports, scan screen, product availability, ZPL files: custom fields with code), as copies of what is live, and the script that makes them again | `nocoly/screens/README.md` · `nocoly/screens/get.py` |
 | **How the work of 24–25 Dec was done** — every script and note, as run (tests, repairs, roles, dates, pages). To look something up, not to run again: many change the live app | `nocoly/work-2026-12/README.md` |
+| **The settings as they were before each change of 25 Dec** (workflows, fields, rules, views, charts, roles), to take one thing back | branch `ems-settings-backup-2026-12-25`: `README.md`, `INDEX.tsv` |
 | **Round 2 (21 Dec): unused workflows deleted, roles, the design choices, FIFO, Perpetual, F07-1, six features** | `nocoly/TEST-RUN-2026-12.md` › *Round 2* |
 | **FIFO and Perpetual (at invoicing) valuation** — every id, how P2/P3 book, the fixes, F23–F24 | `nocoly/worksheets/41-fifo-perpetual.md` |
 | **Kits, repair Remove/Recycle, recurring maintenance, project stages and milestones, work orders and backorders, analytic distribution on invoice lines** — every id, the differences from Odoo, F27–F32 | `nocoly/worksheets/42-round2-features.md` |

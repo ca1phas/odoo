@@ -53,8 +53,8 @@ changed too, because it stumbled over the new form. Names of documents made befo
 - **Typing a time by hand:** type only `P` or `A`, HAP adds the M itself. `PM` typed out becomes `PMM` and the old value comes back
   without a word; so does a time without seconds or in 24 hours. Pasting the whole text, or choosing in the calendar, works.
 - A longer time can be cut off on a narrow board card.
-- To go back: `date_formats.py` keeps every worksheet's fields in `build/backups/`; the backups of 25 Dec and the workflow versions
-  before the change are listed in `artifacts/ems-user-flow-test/repairs.json` (finding `DATES`).
+- To go back: `date_formats.py` keeps every worksheet's fields in `build/backups/`; the copies of 25 Dec stand in the branch
+  `ems-settings-backup-2026-12-25`, the workflow versions before the change in `artifacts/ems-user-flow-test/repairs.json` (finding `DATES`).
 
 ---
 
