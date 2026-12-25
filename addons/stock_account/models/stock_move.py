@@ -183,7 +183,13 @@ class StockMove(models.Model):
         moves = super()._action_done(cancel_backorder=cancel_backorder)
         moves_out = moves_out.exists()
         moves_in = moves.filtered(lambda m: m.is_in or m.is_dropship)
-        moves_in.with_context(std_price_incremental_recompute=not moves_out)._set_value()
+        out_products = moves_out.product_id
+        moves_in_incremental = moves_in.filtered(lambda m: not moves_out or (
+            m.product_id not in out_products
+            and m.product_id.with_company(m.company_id).cost_method == 'average'
+        ))
+        moves_in_incremental.with_context(std_price_incremental_recompute=True)._set_value()
+        (moves_in - moves_in_incremental).with_context(std_price_incremental_recompute=False)._set_value()
         moves._create_account_move()
         # Update standard price on outgoing fifo or lot valuated average products
         moves_out.product_id.filtered(lambda p: p.cost_method == 'fifo' or (p.cost_method == 'average' and p.lot_valuated))._update_standard_price()
@@ -191,31 +197,40 @@ class StockMove(models.Model):
         return moves
 
     def _create_account_move(self):
-        """ Create account move for specific location or analytic."""
-        aml_vals_list = []
-        move_to_link = set()
+        """ Create account move for specific location or analytic.
+
+        One account move is created per company and accounting partner, as moves
+        validated together may belong to pickings of different partners or companies.
+        """
+        moves_by_company_partner = defaultdict(lambda: self.env['stock.move'])
         for move in self:
             if move._should_create_account_move():
+                moves_by_company_partner[move.company_id, move._get_partner_id_for_valuation_lines()] |= move
+
+        account_moves = self.env['account.move']
+        for (company, partner_id), moves in moves_by_company_partner.items():
+            aml_vals_list = []
+            for move in moves:
                 aml_vals_list += move._get_account_move_line_vals()
-                move_to_link.add(move.id)
-        if not aml_vals_list:
-            return self.env['account.move']
+            if not aml_vals_list:
+                continue
 
-        move_refs = list(set(self.mapped('reference')))
-        joined_refs = ", ".join(move_refs)
-        if len(joined_refs) > 43:
-            joined_refs = joined_refs[:40] + "..."
+            move_refs = list(set(moves.mapped('reference')))
+            joined_refs = ", ".join(move_refs)
+            if len(joined_refs) > 43:
+                joined_refs = joined_refs[:40] + "..."
 
-        account_move = self.env['account.move'].sudo().create({
-            'ref': joined_refs,
-            'partner_id': self._get_partner_id_for_valuation_lines(),
-            'journal_id': self.company_id.account_stock_journal_id.id,
-            'line_ids': [Command.create(aml_vals) for aml_vals in aml_vals_list],
-            'date': self.env.context.get('force_period_date') or fields.Date.context_today(self),
-        })
-        self.env['stock.move'].browse(move_to_link).account_move_id = account_move.id
-        account_move._post()
-        return account_move
+            account_move = self.env['account.move'].sudo().create({
+                'ref': joined_refs,
+                'partner_id': partner_id,
+                'journal_id': company.account_stock_journal_id.id,
+                'line_ids': [Command.create(aml_vals) for aml_vals in aml_vals_list],
+                'date': self.env.context.get('force_period_date') or fields.Date.context_today(self),
+            })
+            moves.account_move_id = account_move.id
+            account_move._post()
+            account_moves |= account_move
+        return account_moves
 
     def _get_partner_id_for_valuation_lines(self):
         return (self.picking_id.partner_id and self.env['res.partner']._find_accounting_partner(self.picking_id.partner_id).id) or False
@@ -328,7 +343,7 @@ class StockMove(models.Model):
                 if not move._is_out():
                     continue
                 if correction_quantity:
-                    previous_qty = move.quantity - correction_quantity
+                    previous_qty = move._quantity_sml() - correction_quantity
                     if previous_qty:
                         ratio = correction_quantity / previous_qty
                         move.value += ratio * move.value
@@ -458,6 +473,48 @@ class StockMove(models.Model):
                 return sum(self.move_line_ids.filtered(lambda ml: ml.lot_id == lot).mapped('quantity_product_uom'))
             return self.product_uom._compute_quantity(self.quantity, self.product_id.uom_id)
         return 0
+
+    def _get_valued_qty_batch(self):
+        """Return {move.id: {False: total_valued_qty, lot: lot_valued_qty}} for each move in `self`.
+
+        The False key holds the total across all lots; lot keys hold per-lot quantities.
+        `self` is expected to only contain done in/out moves (dropshipped moves excluded):
+        meant to be called once on a batch of moves (e.g. in `_run_average_batch_lot`), not
+        per move, as it always runs its own queries regardless of how many moves are in `self`.
+        Use `_get_valued_qty` for a single move or a handful of moves.
+        """
+        valued_qty_by_move_by_lot = defaultdict(lambda: defaultdict(float))
+        in_domain = Domain([
+            ('location_id.is_valued_internal', '=', False),
+            ('location_dest_id.is_valued_internal', '=', True),
+        ])
+        out_domain = Domain([
+            ('location_id.is_valued_internal', '=', True),
+            ('location_dest_id.is_valued_internal', '=', False),
+        ])
+        for company, moves_by_company in self.grouped('company_id').items():
+            base_domain = (
+                Domain([('picked', '=', True)])
+                & (
+                    Domain([('owner_id', '=', False)])
+                    | Domain([('owner_id', '=', company.partner_id.id)])
+                )
+                & (in_domain | out_domain)
+            )
+            for lot_valuated, moves in moves_by_company.grouped(lambda m: m.product_id.lot_valuated).items():
+                groupby = ['move_id'] + (['lot_id'] if lot_valuated else [])
+                for *keys, qty in self.env['stock.move.line']._read_group(
+                    domain=Domain([('move_id', 'in', moves.ids)]) & base_domain,
+                    groupby=groupby,
+                    aggregates=['quantity_product_uom:sum'],
+                ):
+                    move = keys[0]
+                    lot = keys[1] if lot_valuated else None
+                    valued_qty_by_move_by_lot[move.id][False] += qty
+                    if lot:
+                        valued_qty_by_move_by_lot[move.id][lot] = qty
+
+        return valued_qty_by_move_by_lot
 
     def _get_manual_value(self, quantity, at_date=None):
         valuation_data = dict(VALUATION_DICT)
@@ -701,18 +758,51 @@ class StockMove(models.Model):
         dropshipped and non dropshipped moves.
         """
         dropship_moves = self.filtered(lambda m: m._is_dropshipped() or m._is_dropshipped_returned())
-        dropship_quantity = sum(m._get_valued_qty() for m in dropship_moves)
-        dropship_price_unit = dropship_moves._get_price_unit_dropshipped()
+        # interco transit to interco transit is both a dropship and a dropship return
+        delivered_dropship_moves = dropship_moves.filtered(lambda m: not m._is_dropshipped_returned() or (m._is_dropshipped() and not m._is_return()))
+        dropship_quantity = sum(
+            m.product_uom._compute_quantity(m.quantity, m.product_id.uom_id)
+            for m in delivered_dropship_moves
+        )
+        dropship_value = dropship_quantity * delivered_dropship_moves._get_price_unit_dropshipped()
+        # only the returns deducted from the delivered quantity
+        returned_dropship_moves = (dropship_moves - delivered_dropship_moves).filtered(lambda m: m.to_refund)
+        returned_dropship_quantity = sum(
+            m.product_uom._compute_quantity(m.quantity, m.product_id.uom_id)
+            for m in returned_dropship_moves
+        )
+        dropship_value -= returned_dropship_quantity * returned_dropship_moves._get_price_unit_dropshipped()
+        dropship_quantity -= returned_dropship_quantity
         regular_moves = (self - dropship_moves).filtered(lambda m: m.is_out)
         regular_quantity = sum(m._get_valued_qty() for m in regular_moves)
-        regular_price_unit = regular_moves._get_price_unit()
+        regular_value = regular_quantity * regular_moves._get_price_unit()
+        # only the returns deducted from the delivered quantity
+        returned_moves = (self - dropship_moves).filtered(lambda m: m.is_in and m.origin_returned_move_id and m.to_refund)
+        returned_quantity = sum(m._get_valued_qty() for m in returned_moves)
+        regular_value -= returned_quantity * returned_moves._get_price_unit()
+        regular_quantity -= returned_quantity
         total_quantity = dropship_quantity + regular_quantity
         if not total_quantity:
             return self._get_price_unit()
-        return (dropship_quantity * dropship_price_unit + regular_quantity * regular_price_unit) / total_quantity
+        return (dropship_value + regular_value) / total_quantity
 
     def _get_price_unit_dropshipped(self):
-        """ Returns the unit price to value the dropshipped moves."""
-        total_value = sum(m._get_value() for m in self)
-        total_qty = sum(m._get_valued_qty() for m in self)
+        """ Returns the unit price to value the dropshipped moves, as a weighted average of
+        each move's price: the vendor's price if there is one, the product cost otherwise. """
+        total_value = 0.0
+        total_qty = 0.0
+        for move in self:
+            qty = move.product_uom._compute_quantity(move.quantity, move.product_id.uom_id)
+            if not qty:
+                continue
+            seller = move.product_id._select_seller(
+                partner_id=move.partner_id, quantity=move.quantity, date=move.date, uom_id=move.product_uom)
+            if seller:
+                price_unit = seller.product_uom_id._compute_price(seller.price, move.product_id.uom_id)
+                if seller.currency_id != move.company_id.currency_id:
+                    price_unit = seller.currency_id._convert(price_unit, move.company_id.currency_id, move.company_id, move.date)
+            else:
+                price_unit = move.product_id.standard_price
+            total_value += price_unit * qty
+            total_qty += qty
         return total_value / total_qty if total_qty else 0

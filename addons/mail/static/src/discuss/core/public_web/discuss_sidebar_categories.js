@@ -103,7 +103,7 @@ export class DiscussSidebarChannel extends Component {
             "bg-inherit": this.thread.notEq(this.store.discuss.thread),
             "o-active": this.thread.eq(this.store.discuss.thread),
             "o-unread":
-                this.thread.self_member_id?.message_unread_counter > 0 &&
+                this.thread.self_member_id?.message_unread_counter_ui > 0 &&
                 !this.thread.self_member_id?.mute_until_dt,
             "border-bottom-0 rounded-bottom-0": this.bordered,
             "opacity-50": this.thread.self_member_id?.mute_until_dt,
@@ -134,10 +134,10 @@ export class DiscussSidebarChannel extends Component {
     get itemNameAttClass() {
         return {
             "o-unread fw-bolder":
-                this.thread.self_member_id?.message_unread_counter > 0 &&
+                this.thread.self_member_id?.message_unread_counter_ui > 0 &&
                 !this.thread.self_member_id?.mute_until_dt,
             "opacity-75 opacity-100-hover":
-                this.thread.self_member_id?.message_unread_counter === 0 ||
+                this.thread.self_member_id?.message_unread_counter_ui === 0 ||
                 this.thread.self_member_id?.mute_until_dt,
         };
     }
@@ -191,13 +191,13 @@ export class DiscussSidebarChannel extends Component {
 export class DiscussSidebarCategory extends Component {
     static template = "mail.DiscussSidebarCategory";
     static props = ["category"];
-    static components = { Dropdown };
+    static components = { Dropdown, UseHoverOverlay };
 
     setup() {
         super.setup();
         this.store = useService("mail.store");
         this.discusscorePublicWebService = useService("discuss.core.public.web");
-        this.hover = useHover(["root", "floating"], {
+        this.hover = useHover(["root"], {
             onHover: () => {
                 if (this.store.discuss.isSidebarCompact) {
                     this.onHover(true);

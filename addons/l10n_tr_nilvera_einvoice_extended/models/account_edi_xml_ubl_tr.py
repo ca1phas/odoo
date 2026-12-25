@@ -214,6 +214,42 @@ class AccountEdiXmlUblTr(models.AbstractModel):
                 },
             }
 
+    def _add_invoice_line_item_nodes(self, line_node, vals):
+        """Fill <cbc:Name> and <cbc:Description> from the line label.
+
+        The first line of the label is the name (the product name stays when there is a product),
+        the next lines are the description, falling back to the product's sales description.
+        On bills, the description stays the product's purchase description.
+
+        :param line_node: dict representing the invoice line XML structure to update.
+        :param vals: dict containing invoice line data.
+        """
+        # EXTENDS account.edi.xml.ubl_20
+        super()._add_invoice_line_item_nodes(line_node, vals)
+        line = vals['base_line']['record']
+        item_node = line_node['cac:Item']
+        if line.move_id.is_purchase_document():
+            item_node['cbc:Description']['_text'] = self._l10n_tr_get_item_description(line)
+            return
+        name, _separator, description = (line.name or '').partition('\n')
+        if not vals['base_line']['product_id']:
+            item_node['cbc:Name']['_text'] = name.strip() or item_node['cbc:Name']['_text']
+        item_node['cbc:Description']['_text'] = ' '.join(description.split()) or self._l10n_tr_get_item_description(line)
+
+    def _l10n_tr_get_item_description(self, line):
+        """Build the <cbc:Description> value from the product's commercial description.
+
+        Uses the purchase description for purchase documents and the sale description
+        otherwise. The internal reference is not repeated here as it is already
+        reported in <cac:SellersItemIdentification>, so the node is dropped when the
+        description is not set.
+
+        :param line: The invoice line.
+        :return: The description string, or ``False`` when there is nothing to report.
+        """
+        product = line.product_id
+        return product.description_purchase if line.move_id.is_purchase_document() else product.description_sale
+
     def _add_document_line_tax_total_nodes(self, line_node, vals):
         """Adds tax total nodes to a document line.
 
@@ -404,6 +440,15 @@ class AccountEdiXmlUblTr(models.AbstractModel):
                 for tax_details in aggregated_tax_details_by_l10n_tr_tax_withholding_code_id['withholding_tax'].values()
             ]
 
+    def _get_tax_total_node(self, vals):
+        # EXTENDS account.edi.xml.ubl_20
+        tax_total_node = super()._get_tax_total_node(vals)
+        # Only the TrInvoice template has a slot for it: credit notes use the standard UBL template
+        if vals['document_type'] == 'invoice':
+            for sequence, tax_subtotal_node in enumerate(tax_total_node['cac:TaxSubtotal'], start=1):
+                tax_subtotal_node['cbc:CalculationSequenceNumeric'] = {'_text': sequence}
+        return tax_total_node
+
     @api.model
     def _get_withholding_tax_total_node(self, vals):
         """Build the TaxTotal node for withholding taxes in TR E-Invoicing.
@@ -419,6 +464,7 @@ class AccountEdiXmlUblTr(models.AbstractModel):
         precision = vals['currency_dp']
         sign = vals.get('sign', 1)
         is_withholding = vals.get('withholding')
+        is_invoice = vals['document_type'] == 'invoice'
 
         def get_tax_amount_total():
             """Compute total tax amount depending on whether it is withholding."""
@@ -457,10 +503,13 @@ class AccountEdiXmlUblTr(models.AbstractModel):
                         # The percentatge can't be a float as it is expected to return as an integer
                         '_text': grouping_key['percent_withheld'] if is_withholding else grouping_key['amount'],
                     },
+                    'cbc:CalculationSequenceNumeric': {'_text': sequence} if is_invoice else None,
                     'cac:TaxCategory': self._get_tax_category_node({**vals, 'grouping_key': grouping_key}),
                 }
-                for grouping_key, details in aggregated_tax_details.items()
-                if grouping_key
+                for sequence, (grouping_key, details) in enumerate(
+                    ((grouping_key, details) for grouping_key, details in aggregated_tax_details.items() if grouping_key),
+                    start=1,
+                )
             ],
         }
 
@@ -508,3 +557,19 @@ class AccountEdiXmlUblTr(models.AbstractModel):
             if element.text == 'NO_ID':
                 element.text = ''
         return etree.tostring(xml_root, xml_declaration=True, encoding='UTF-8'), errors
+
+    def _import_fill_invoice(self, invoice, tree, qty_factor):
+        # EXTENDS account.edi.xml.ubl_20
+        # Kept for stable: the line label now comes from the XML (see _retrieve_line_vals).
+        return super()._import_fill_invoice(invoice, tree, qty_factor)
+
+    def _retrieve_line_vals(self, tree, document_type=False, qty_factor=1):
+        # EXTENDS account.edi.common
+        # Without a matching product, the label is the item name followed by the item description.
+        line_vals = super()._retrieve_line_vals(tree, document_type, qty_factor)
+        if not line_vals['product_id']:
+            item_name = (tree.findtext('./{*}Item/{*}Name') or '').strip()
+            description = (tree.findtext('./{*}Item/{*}Description') or '').strip()
+            if item_name and description and item_name != description:
+                line_vals['name'] = f'{item_name}\n{description}'
+        return line_vals

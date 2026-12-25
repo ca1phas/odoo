@@ -1,9 +1,13 @@
 # CLAUDE.md
 
 This is an Odoo 19.0 fork. **Everything Claude works on lives in `nocoly/`** — building the Nocoly HAP app
-**ERP Master** as a replica of Odoo. (The owner renamed the app **"CRM odoo"** on 23 Sep 2026; guards accept
-both through `hap.APP_NAMES`. It is now named **EMS**, which `APP_NAMES` does not include yet, so the guards
-stop every script until the owner decides which steps may run again (`nocoly/REVIEW-2026-11-24.md`). "ERP Master" below means that app.) Nothing here asks you to change Odoo itself; `addons/` is read as the
+**ERP Master** as a replica of Odoo. (The owner renamed the app **"CRM odoo"** on 23 Sep 2026 and later
+**"EMS"** — seen 14 Dec 2026. `hap.APP_NAMES` accepts only the first two, so **every build script refuses the app
+today**; widen it only after re-reading what a script will save. "ERP Master" below means that app.)
+
+**The app is much bigger than this directory's notes.** On 14 Dec 2026 it held 91 worksheets and 418 workflows —
+Inventory, Point of Sale, MyInvois, accounting reports — mostly built in the browser by other administrators after
+Sep 2026; by 15 Dec, after Purchase, CRM and Phases 5–6 were built through the API, 111 worksheets and 490 workflows; after Phase 7 (HR), 144 and 535; after its close-out, 535 workflows (recounted live after the obsolete workflows were deleted on the owner's word) and five HR roles with no members. After Phase 8 (Finance: Expenses, Bank Statements, Bank Reconciliation), 148 worksheets and 562 workflows (recounted live 15 Dec, 14:58); on 18 Dec, after other administrators' Inventory barcode work, 146 and 585; after the workflow clean-up that evening (`nocoly/WORKFLOW-CLEANUP-2026-12.md`: 8 unused workflows deleted, then 20 more on the owner's decision; 11 wait for the owner), 146 and 560 (all published); at 21:51, after more of other administrators' Inventory and Purchase work, 149 and 577; on 21 Dec (round 2, 18:47), 149 and 599, and **32 roles** — 13 module roles added (`nocoly/worksheets/40-module-roles.md`); at 22:58, after round 2's valuation and six features and Teh Li Wei's label printing, **155 and 631**; on 23 Dec, 20:24, after two days of the App Owner's building, **205 and 1,163** (1,104 on), 565 business rules; at 22:23 that evening 1,211 workflows (1,149 on), at 22:56 207 worksheets and 601 business rules (581 on); on 24 Dec, 05:46, 1,250 workflows (1,188 on) and 647 business rules (625 on); at 15:00, 209 worksheets, 1,276 workflows (1,202 on) and 721 business rules (699 on). Read **`nocoly/LIVE-STATE.md`** for what exists before trusting a hand-off or a build script. Nothing here asks you to change Odoo itself; `addons/` is read as the
 reference for Odoo's own behaviour.
 
 **The reference tenant casimir.odoo.com is gone** — its trial expired on 22 Sep 2026 and it answers only with a
@@ -16,7 +20,8 @@ below, then read **only** the specific functions the index points at.
 
 ## Never
 
-- **Never write to the Sales app `3e596740-d096-42cd-b948-0b62a0220927`.** It is a separate brownfield app.
+- **Never write to the Sales app `3e596740-d096-42cd-b948-0b62a0220927`.** It is a separate brownfield app — and it has
+  been deleted: on 14 Dec 2026 Nocoly answered "Application deleted". The rule stays in case it is ever restored.
   Reading it to identify a control is fine; writing to it is not.
 - **Never run `nocoly/build/products.py layout`.** Its places and permissions predate another administrator's
   hand changes and running it reverts them. `products.py perms` is the narrow step that is safe.
@@ -39,6 +44,8 @@ below, then read **only** the specific functions the index points at.
   `desc`/`hint` says only what it does, in plain words. No Odoo, no field or model names, no divergences, no
   build notes. Divergences and reasoning go in `nocoly/worksheets/NN-name.md` and `nocoly/DECISIONS.md`.
 - Test records are named `TEST …`.
+- **After every test read the workflows' run history** (*failed* and *stopped*), not only the records on screen: a failed run
+  shows nothing in the app. Delete test data in bulk with `--no-trigger-workflow`.
 
 ## Saving controls
 
@@ -57,6 +64,32 @@ hand-edits these worksheets in the browser while builds run — three times in o
 
 | Need | Where |
 |---|---|
+| **What exists in the app** — worksheets, records, workflows, roles, pages | `nocoly/LIVE-STATE.md` (14 Dec 2026) |
+| **Orders, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Orders in detail* |
+| **Invoices, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Invoices in detail* |
+| **Purchase — requirements, every id, the tests** | `nocoly/worksheets/24-purchase.md`; summary in `LIVE-STATE.md` › *Purchase in detail* |
+| **CRM — requirements, every id, the tests** | `nocoly/worksheets/25-crm.md`; summary in `LIVE-STATE.md` › *CRM in detail* |
+| **Phases 5–6 — Analytic Accounting, Manufacturing, Repair, Maintenance, Project, Timesheet: requirements, every id, the tests** | `nocoly/worksheets/26-analytic.md` … `31-timesheet.md`; summaries in `LIVE-STATE.md` › *<Module> in detail* |
+| **Phase 7 — Employees, Time Off, Recruitment, Fleet, HR bridges: requirements, every id, the tests** | `nocoly/worksheets/32-employees.md` … `36-hr-bridges.md`; summaries in `LIVE-STATE.md` › *<Module> in detail*; what waits for the owner: `nocoly/CLOSE-OUT-PHASE-7-2026-12.md` |
+| **Phase 8 — Expenses, Bank Statements, Bank Reconciliation: requirements, every id, the tests** | `nocoly/worksheets/37-expenses.md` · `38-bank-statements.md` · `39-bank-reconciliation.md`; summaries in `LIVE-STATE.md` › *<Module> in detail*; what waits for the owner: `nocoly/CLOSE-OUT-PHASE-8-2026-12.md` |
+| **Matching through Invoicing without editing it** — *Match a document* called from a sub-process step; a relation read as text stops a code step; a search cannot read a lookup; *relation is empty* is condition 32; MyInvois sends on posted customer documents, so test with vendor bills | `39-bank-reconciliation.md` › §0, §7 · `37-expenses.md` › §7 (whose writes start other workflows) |
+| **Dates in workflows** — any Date-field condition stops the run (`NumberFormatException`) and a Date reaches a code step empty: compare **day numbers** from `dateDiff` steps (they count both ends); a query's `{and:[a,{or:[b,c]}]}` is stored as `(a) or (b and c)`; MCP button OR-conditions are stored as AND | `32-employees.md` › §7 · `33-time-off.md` › §7 |
+| **Using Inventory's own workflows without editing them** — a sub-process step that calls an existing workflow; a guard branch before steps that must not run; button conditions and visibility the MCP saves wrong; a trigger's *or* saved as *and* | `27-manufacturing.md` › *Found while building* · `28-repair.md` › *Found while building* · `31-timesheet.md` › *Found while building*; helper scripts are not committed, the commands are in those sections |
+| **Building through the Nocoly MCP (no hap CLI)** — node placement, sub-processes, what it cannot do | `24-purchase.md` › *Found while building*; a relation set to the trigger record, `record run-action`, a workflow step fixed in place: `25-crm.md` §7 |
+| **Phase 1 close-out** — 15's defects, Payment Terms' rules, TEST records, the four roles, re-read 14 Dec 2026 | `LIVE-STATE.md` › *Phase 1 re-checked live*; `REVIEWING.md` › *Phase 1 close-out* |
+| **The 19–21 Dec whole-app browser test run** — what it fixed (F02–F11; P4-1, P4-4; Phase 8: the findings once left for the owners — POS sessions and till cards, cancelled bills, imports, Amount Due on entries, stock references, invoice line removal, duplicate stock lines, replenishment of a location with shelves, a reordering rule with no route or vendor, a posted POS order's customer, a hand-typed purchase line's empty receipt and a shelf rule's purchase received off the shelf (F03-3c, F03-3d)), how the items once still open were closed (F03-3's rule on a parent location fixed — shelf and bay replenishment; P4-3's **Average Cost (AVCO)** built and tested, FIFO and Perpetual not built; F07-1 kept; F16's Lead Rotting Alert passed 22 Dec, p115), how every one of the failed steps was resolved (each remarked in the artifact's *Failed steps* tab, from `resolutions.json`), the POS consolidated and self-billed e-invoices, opening balance and stock closing tested, the set-up it made, Phases 4–6 (every worksheet, the 19 roles, the schedules), the TEST QA records, the mistakes it undid | `nocoly/TEST-RUN-2026-12.md`; the step-by-step log is the *EMS test plan* artifact (`nocoly/artifacts/ems-test-plan/log.json`) |
+| **Roles for Purchase, Manufacturing, Maintenance, Project, Timesheets, Expenses; the accounting, inventory and employee roles extended** — every cell from Odoo's `ir.model.access.csv`, view restrictions for record rules, the user a member of all 20 | `nocoly/worksheets/40-module-roles.md`; builder `nocoly/build/roles_modules.py` (`plan` · `create` · `extend` · `members` · `check`); re-run `plan` after adding a worksheet |
+| **Round 2 (21 Dec): unused workflows deleted, roles, the design choices, FIFO, Perpetual, F07-1, six features** | `nocoly/TEST-RUN-2026-12.md` › *Round 2* |
+| **FIFO and Perpetual (at invoicing) valuation** — every id, how P2/P3 book, the fixes, F23–F24 | `nocoly/worksheets/41-fifo-perpetual.md` |
+| **Kits, repair Remove/Recycle, recurring maintenance, project stages and milestones, work orders and backorders, analytic distribution on invoice lines** — every id, the differences from Odoo, F27–F32 | `nocoly/worksheets/42-round2-features.md` |
+| **The Simplified Chinese language pack (zh_hans)** — how HAP stores a pack (item types, keys, `EditAppLang`), the terms decided and the per-item overrides, how to preview it without changing anyone's language, how to add new texts | `nocoly/worksheets/43-language-pack.md`; builder `nocoly/build/applang.py` (`export` · `merge` · `lint` · `plan` · `write` · `check`); dictionary `nocoly/build/applang_zh_hans.json` |
+| **Why workflows failed after the test run (22–23 Dec)** — cause and fix of each of 127 workflows, 33 more faults found by reading and checking, what the test run missed; Travis's ten workflows changed and tested on 23 Dec | `nocoly/WORKFLOW-ERRORS-2026-12.md`; in Chinese, with filters: the *EMS 错误与业务规则* artifact (`nocoly/artifacts/ems-errors-rules/`) |
+| **Business rules that prevent errors** — 69 proposed 23 Dec, 67 live and 2 not needed on 24 Dec, 05:43; 59 built on the user's word and tested in the browser (*The eleven*, *The forty-eight*: ids, tests, how to undo): condition, message, Odoo source. **Delete is off on 122 worksheets and batch edit on 41** (since the scan's settings, below): clean up with hap-cli, the MCP or the *Data Management* view | `nocoly/BUSINESS-RULES.md` |
+| **The scan of 24 Dec and the 79 settings that came of it, all live since that afternoon** — 643 checks of Odoo 19.0 against the live app; each setting with the browser test of both sides, the 18 workflows (Casimir's, Teh Li Wei's, Travis's) that got a check, what differs from the proposal, what went wrong and how to undo. **System tables are read-only, lines are added on their own document only, Taxes, States and Payment Methods have a unique index** (deleted records count too). The colleagues build at the same time: before publishing one of those workflows see that the check is still in it | `nocoly/BUSINESS-RULES.md` › *The scan of 24 December*; settings with field ids: `nocoly/build/rules-scan-2026-12-24.json`; in Chinese, with filters: the *EMS 错误与业务规则* artifact |
+| **What a rule, a required field, a lock or a feature switch really stops (and what goes round all of them); when HAP drops a run; empty search values; how to change a published workflow safely; why a notice crashes a run; clean-up without starting workflows** | `nocoly/BUILDING.md` › *Read 22–23 Dec 2026* |
+| **Unique indexes, «this record is saved» in a rule, computed fields in workflow conditions (a wrong type id is never true and nothing says so), «or» in a search, helper fields on old records** | `nocoly/BUILDING.md` › *Tried 24 Dec 2026, afternoon* |
+| **Round 2 gotchas** — *Confirm one document* starts only the workflows on its trigger list; the MCP's batch branch fault again; the MCP cannot use a published workflow as a sub-process (add it with hap-cli); never `node add --place withdraw` (it cut the steps below off; `workflow rollback` without a version discards a draft) | `nocoly/TEST-RUN-2026-12.md` › *Round 2* › *Found while building round 2* |
+| **What is waiting for the owner** | `nocoly/CLOSE-OUT-2026-12.md` (Phase 1, Purchase) · `nocoly/CLOSE-OUT-CRM-2026-12.md` (CRM) · `nocoly/CLOSE-OUT-PHASES-5-6-2026-12.md` (Phases 5–6) · `nocoly/CLOSE-OUT-PHASE-7-2026-12.md` (Phase 7) · `nocoly/CLOSE-OUT-PHASE-8-2026-12.md` (Phase 8) · `nocoly/WORKFLOW-CLEANUP-2026-12.md` (11 workflows that look unused; the 28 deleted on 18 Dec and their backups) |
 | Helpers: `control` `save_controls` `controls_with_version` `add_fields` `append_controls` | `nocoly/build/common.py:85-205` |
 | Rules: `cond` `any_of` `item` `upsert_rules` | `common.py:233-275` |
 | Views: `sort_spec` `switch_filter` `upsert_views` `view_info` | `common.py:275-360` |
@@ -116,8 +149,8 @@ these notes.
 ## Rules and filters
 
 `SHOW HIDE READONLY REQUIRE ERROR = 1 2 4 5 6` (rule item types) · `CONTAINS EQ NE EMPTY NOT_EMPTY = 1 2 6 7 8`
-(filter operators) · `INTERACTION VALIDATION = 0 1`. A rule applies its action while its condition holds and
-**the opposite when it fails** — so write `<action> · equals`, never `<opposite> · not equals`.
+(filter operators) · `INTERACTION VALIDATION = 0 1`. A rule applies its action while its condition holds and,
+for show and hide only, **the opposite when it fails** (read-only, editable and required just stop) — so write `<action> · equals`, never `<opposite> · not equals`.
 `controlIds: []` is normal app-wide; targets live in `ruleItems[].controls`. A filter entry with an empty
 `controlId` is a **group wrapper** whose real condition sits in `groupFilters`.
 
@@ -125,6 +158,16 @@ these notes.
 
 Neither path is complete — see the table above. `common.records` drops hidden fields; `record get` dropped
 controls added after the record existed. **Read both before concluding a field is empty.**
+
+**A listing without a view loses records** (found 23 Dec 2026). `GetFilterRows` with no `viewId` applies one of the
+worksheet's views, so 43 of 198 worksheets came back short: Leads 0 of 27, Tasks 0 of 39, Invoices 81 of 294. Count with
+`common.all_rows` (it passes the worksheet's own id as `viewId`, which means all records), never with `common.records`,
+`hap worksheet record list`, the MCP's `get_record_list` or a pivot on a view (the pivot applies that view's filter). The old "Leads cannot be listed" was this;
+no ticket is needed. **A listing can also misread a checkbox** — Mediums' Active reads 0 there and
+1 through `record get`, a filter and the record log (25 §8.2).
+
+**Re-saving a custom button whole is not round-trip safe**: send a relation condition's values as record ids and
+`addRelationControl` back as `addRelationControlId`, or the save empties them; compare every key after (25 §8.2).
 
 ## Working with the owner
 
@@ -134,12 +177,12 @@ control count. Report what you found instead of adjusting to it silently.
 ## Working beside other builders (draft, 24 Nov 2026)
 
 Several people and AI sessions now build EMS at once. Start with `nocoly/NEXT-STEPS.md`; build by
-`nocoly/BUILD-RULES.md`. Odoo's facts now come from
-the local Odoo 20 and an online instance (`nocoly/REFERENCES.md`). Until the owner settles `nocoly/PARALLEL-BUILD.md`:
+`nocoly/BUILD-RULES.md`. Where `nocoly/reference/odoo-19.4/` and the 19.0 source do not answer, `nocoly/REFERENCES.md`
+names a local Odoo 20 and an online instance. Until the owner settles `nocoly/PARALLEL-BUILD.md`:
 
 - **Write only to your own module** (`nocoly/MODULES.md`); anything else is read-only. Ask its owner instead.
 - **Claim before the first write** in `nocoly/CLAIMS.md`: the worksheets you change, the ones joined to them, and the
-  workflows that write to them. One writer per cluster.
+  workflows that write to them. One writer per cluster. **Requests to your module** stand in the same file: read them first.
 - **Re-read before every change**: the app moves under you.
 - **Name workflows `<Module> - <what>`**; never reuse a name within a module.
 - **Silent traps found since 0.8.31** (`nocoly/TRAPS-HAP-CLI-0.9.md`): OR filters in a get-single-record step are

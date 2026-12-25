@@ -9,6 +9,7 @@
 | Worksheets kept | Countries · States · Taxes · Chart of Accounts · Journals · Payment Terms (and Lines) · Units & Packagings · Product Categories · Incoterms — only their `TEST …` rows go |
 | Never touched | the CRM worksheets (Leads, CRM Reporting, Activities, their Configuration) and the Sales app `3e596740-d096-42cd-b948-0b62a0220927` |
 | Status | **Half A done 23 Sep 2026** — files written, backup taken, dry run clean. Nothing deleted, nothing created. Awaiting the owner's go for Half B |
+| Live, 14 Dec 2026 | **Half B ran** (commit `ee038a9d`, "demo seed complete"). The app now holds Contacts 24, Products 26, Variants 32, Orders 47, Order Lines 136, Invoices 67, Invoice Lines 93 — not compared with `demo.json`; they include whatever has been added since. A "TEST" search still matches up to 8 Orders and 4 Products. See `LIVE-STATE.md` |
 | Date | 23 Sep 2026 |
 
 ---

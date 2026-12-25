@@ -17,8 +17,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-10 18:37+0000\n"
-"PO-Revision-Date: 2026-09-07 10:11+0000\n"
+"POT-Creation-Date: 2026-12-04 17:47+0000\n"
+"PO-Revision-Date: 2026-11-18 04:25+0000\n"
 "Last-Translator: \"Junko Augias (juau)\" <juau@odoo.com>\n"
 "Language-Team: Japanese <https://translate.odoo.com/projects/odoo-19/"
 "purchase/ja/>\n"
@@ -27,7 +27,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: purchase
 #: model:ir.actions.report,print_report_name:purchase.action_report_purchase_order
@@ -80,7 +80,8 @@ msgstr "'見積依頼 - %s' % (object.name)"
 msgid ""
 ", it's 100% free! You'll save time creating beautiful quotations and track "
 "sales."
-msgstr "100％無料です！きれいな見積書を作成し、販売を追跡する時間を節約できます。"
+msgstr ""
+"100％無料です！きれいな見積書を作成し、販売を追跡する時間を節約できます。"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.track_po_line_qty_received_template
@@ -91,12 +92,12 @@ msgstr "-&gt;"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
 msgid "3-way matching"
-msgstr "入荷請求差異照合"
+msgstr "3点照合(発注・入荷・請求)"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_res_config_settings__module_account_3way_match
 msgid "3-way matching: purchases, receptions and bills"
-msgstr "入荷請求差異照合: 購買注文、入荷、請求書"
+msgstr "3点照合: 購買オーダ、入荷、仕入先請求書"
 
 #. module: purchase
 #: model:mail.template,body_html:purchase.email_template_edi_purchase_reminder
@@ -157,8 +158,8 @@ msgstr ""
 "        </t>\n"
 "        入荷希望日: \n"
 "        <t t-if=\"object.date_planned\">\n"
-"            <span style=\"font-weight:bold;\" t-out=\"format_date"
-"(object.date_planned) or ''\">05/05/2021</span>.\n"
+"            <span style=\"font-weight:bold;\" t-"
+"out=\"format_date(object.date_planned) or ''\">05/05/2021</span>.\n"
 "        </t>\n"
 "         <t t-else=\"\">\n"
 "            <span style=\"font-weight:bold;\">未定</span>です。\n"
@@ -238,8 +239,9 @@ msgstr ""
 "        <t t-if=\"object.partner_ref\">\n"
 "            参照番号: <t t-out=\"object.partner_ref or ''\">REF_XXX</t>\n"
 "        </t>\n"
-"        金額: <span style=\"font-weight:bold;\" t-out=\"format_amount"
-"(object.amount_total, object.currency_id) or ''\">$ 10.00</span>\n"
+"        金額: <span style=\"font-weight:bold;\" t-"
+"out=\"format_amount(object.amount_total, object.currency_id) or ''\">$ "
+"10.00</span>\n"
 "        発注元: <t t-out=\"object.company_id.name or ''\">YourCompany</t>. \n"
 "        <br/><br/>\n"
 "        <t t-if=\"object.date_planned\">\n"
@@ -860,8 +862,8 @@ msgid ""
 "you want to change it, please archive the product and create a new one."
 msgstr ""
 "このプロダクトでは、すでに例:%(problem_uom)sなど、他の測定単位(%(uom)sではな"
-"く) が使用されているため、測定単位の変更はできません。変更する場合は、"
-"プロダクトをアーカイブし、新しいプロダクトを作成して下さい。"
+"く) が使用されているため、測定単位の変更はできません。変更する場合は、プロダ"
+"クトをアーカイブし、新しいプロダクトを作成して下さい。"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__message_attachment_count
@@ -1432,6 +1434,12 @@ msgid "Extra line with %s "
 msgstr "%sの余分な行 "
 
 #. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/purchase_order.py:0
+msgid "Failed to send the email."
+msgstr ""
+
+#. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__fiscal_position_id
 #: model:ir.model.fields,field_description:purchase.field_purchase_report__fiscal_position_id
 msgid "Fiscal Position"
@@ -1579,8 +1587,8 @@ msgid ""
 "If enabled, activates 3-way matching on vendor bills : the items must be "
 "received in order to pay the invoice."
 msgstr ""
-"有効にすると、仕入先請求書の3者間照合が有効になります。請求書を支払うには、"
-"アイテムを受け取る必要があります。"
+"有効にすると、仕入先請求書の3者間照合が有効になります。請求書を支払うには、ア"
+"イテムを受け取る必要があります。"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.res_config_settings_view_form_purchase
@@ -1759,7 +1767,8 @@ msgstr "最初の見積依頼を作成しましょう。"
 msgid ""
 "Let's try the Purchase app to manage the flow from purchase to reception and "
 "invoice control."
-msgstr "購入アプリを試して、購入から受付、請求書管理までの流れを管理してみましょう。"
+msgstr ""
+"購入アプリを試して、購入から受付、請求書管理までの流れを管理してみましょう。"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_res_company__po_double_validation
@@ -1958,7 +1967,7 @@ msgstr "名称"
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 msgid "Name, TIN, Email, or Reference"
-msgstr "名称/適格請求書発行事業者番号/Eメール/参照"
+msgstr "名称/適格請求書発行事業者番号/メール/参照番号"
 
 #. module: purchase
 #. odoo-javascript
@@ -2047,7 +2056,7 @@ msgstr "通常"
 #: code:addons/purchase/static/src/views/purchase_dashboard.xml:0
 #: model_terms:ir.ui.view,arch_db:purchase.view_purchase_order_filter
 msgid "Not Acknowledged"
-msgstr "未確認"
+msgstr "受領未確認"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_order
@@ -2127,14 +2136,22 @@ msgstr "入荷数量に基づく"
 msgid ""
 "Once you get the price from the vendor, you can complete the purchase order "
 "with the right price."
-msgstr "ベンダーから価格を入手したら、適切な価格で注文書を完成させることができます。"
+msgstr ""
+"ベンダーから価格を入手したら、適切な価格で注文書を完成させることができます。"
 
 #. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.purchase_form_action
 msgid ""
 "Once you ordered your products to your supplier, confirm your request for "
 "quotation and it will turn into a purchase order."
-msgstr "仕入先にプロダクトをオーダして見積依頼を確定すると、購買オーダになります。"
+msgstr ""
+"仕入先にプロダクトをオーダして見積依頼を確定すると、購買オーダになります。"
+
+#. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/purchase_order.py:0
+msgid "Only a purchase manager can approve this purchase order."
+msgstr ""
 
 #. module: purchase
 #. odoo-python
@@ -2239,8 +2256,8 @@ msgid ""
 "Please select at least two purchase orders with state RFQ and RFQ sent to "
 "merge."
 msgstr ""
-"マージするために少なくとも2つの購買オーダと見積依頼ステータスおよび見積依頼送"
-"信済の購買オーダを選択して下さい。"
+"統合するために少なくとも2つの購買オーダと見積依頼ステータスおよび見積依頼送信"
+"済の購買オーダを選択して下さい。"
 
 #. module: purchase
 #. odoo-python
@@ -2479,6 +2496,7 @@ msgstr "購買オーダ数"
 #: model:ir.actions.act_window,name:purchase.action_purchase_history
 #: model:ir.model,name:purchase.model_purchase_order_line
 #: model:ir.model.fields,field_description:purchase.field_account_move_line__purchase_line_id
+#: model:ir.model.fields,field_description:purchase.field_account_tax__purchase_order_line_ids
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_form
 #: model_terms:ir.ui.view,arch_db:purchase.purchase_order_line_form2
 msgid "Purchase Order Line"
@@ -2645,7 +2663,7 @@ msgstr "請求予定数量"
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__qty_to_invoice
 msgid "Qty to invoice"
-msgstr "未請求数量"
+msgstr "請求予定数量"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order_line__product_qty
@@ -2688,13 +2706,13 @@ msgstr "見積依頼送付済"
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "RFQ merged with %(oldest_rfq_name)s and %(cancelled_rfq)s"
-msgstr "見積依頼が %(oldest_rfq_name)sと  %(cancelled_rfq)sとマージ済"
+msgstr "見積依頼が %(oldest_rfq_name)sと  %(cancelled_rfq)sと統合済"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "RFQ merged with %s"
-msgstr "見積依頼マージ済:%s"
+msgstr "見積依頼統合済:%s"
 
 #. module: purchase
 #: model:ir.actions.act_window,name:purchase.act_res_partner_2_purchase_order
@@ -2846,8 +2864,8 @@ msgid ""
 "will be confirmed and turned into purchase orders."
 msgstr ""
 "見積依頼は、購入を検討しているさまざまなプロダクトの価格見積を依頼するために"
-"仕入先に送られるドキュメントです。仕入先と合意が取れると、見積依頼は確定され"
-"、発注書に変換されます。"
+"仕入先に送られるドキュメントです。仕入先と合意が取れると、見積依頼は確定さ"
+"れ、発注書に変換されます。"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_order__activity_user_id
@@ -3009,7 +3027,8 @@ msgstr "次回活動日が過去のすべてのレコードを表示"
 msgid ""
 "Some order lines are missing a product, you need to correct them before "
 "going further."
-msgstr "一部のオーダ明細にプロダクトが欠落しています。先に進む前に修正してください。"
+msgstr ""
+"一部のオーダ明細にプロダクトが欠落しています。先に進む前に修正してください。"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_union__reference
@@ -3165,8 +3184,8 @@ msgid ""
 "Technical field to filter the available taxes depending on the fiscal "
 "country and fiscal position."
 msgstr ""
-"会計上の国及び会計ポジションによって使用可能な税を絞り込む用の技術フィールド"
-"。"
+"会計上の国及び会計ポジションによって使用可能な税を絞り込む用の技術フィール"
+"ド。"
 
 #. module: purchase
 #: model:ir.model.fields,help:purchase.field_purchase_order_line__selected_seller_id
@@ -3198,6 +3217,12 @@ msgid "The Price of one unit of the product's Unit of Measure"
 msgstr "プロダクトの単位あたりの単価"
 
 #. module: purchase
+#. odoo-python
+#: code:addons/purchase/models/res_partner.py:0
+msgid "The partner cannot be deleted because it is used as a dropship address"
+msgstr ""
+
+#. module: purchase
 #: model_terms:ir.actions.act_window,help:purchase.act_res_partner_2_purchase_order
 msgid ""
 "The request for quotation is the first step of the purchases flow. Once\n"
@@ -3205,8 +3230,8 @@ msgid ""
 "control the receipt\n"
 "                    of the products and the vendor bill."
 msgstr ""
-"見積依頼は、購買フローの最初のステップです。購買オーダに変換されると、"
-"プロダクトの入荷と仕入先の請求書を管理できるようになります。"
+"見積依頼は、購買フローの最初のステップです。購買オーダに変換されると、プロダ"
+"クトの入荷と仕入先の請求書を管理できるようになります。"
 
 #. module: purchase
 #: model_terms:ir.ui.view,arch_db:purchase.portal_my_purchase_orders
@@ -3376,14 +3401,15 @@ msgid ""
 "Unable to cancel purchase order(s): %s. You must first cancel their related "
 "vendor bills."
 msgstr ""
-"この購買オーダをキャンセルできません: %s。最初に、関連する仕入先請求を"
-"キャンセルする必要があります。"
+"この購買オーダをキャンセルできません: %s。最初に、関連する仕入先請求をキャン"
+"セルする必要があります。"
 
 #. module: purchase
 #. odoo-python
 #: code:addons/purchase/models/purchase_order.py:0
 msgid "Unable to cancel purchase order(s): %s. You must first unlock them."
-msgstr "購買オーダ: %s をキャンセルできません。先にロックを解除する必要があります。"
+msgstr ""
+"購買オーダ: %s をキャンセルできません。先にロックを解除する必要があります。"
 
 #. module: purchase
 #: model:ir.model.fields,field_description:purchase.field_purchase_bill_line_match__product_uom_id
@@ -3463,7 +3489,8 @@ msgstr "緊急"
 msgid ""
 "Use the above REST URL to get structured data of the purchase order in UBL "
 "format."
-msgstr "上記のREST URLを使用して、購買オーダの構造データをUBL形式で取得します。"
+msgstr ""
+"上記のREST URLを使用して、購買オーダの構造データをUBL形式で取得します。"
 
 #. module: purchase
 #: model:res.groups,name:purchase.group_purchase_user
@@ -3645,7 +3672,8 @@ msgstr ""
 #: model:ir.model.fields,help:purchase.field_purchase_order__partner_id
 #: model:ir.model.fields,help:purchase.field_purchase_order_line__partner_id
 msgid "You can find a vendor by its Name, TIN, Email or Internal Reference."
-msgstr "ベンダーは、名前、TIN、電子メール、または内部参照で見つけることができます。"
+msgstr ""
+"ベンダーは、名前、TIN、電子メール、または内部参照で見つけることができます。"
 
 #. module: purchase
 #. odoo-javascript

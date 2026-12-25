@@ -1,7 +1,8 @@
 import datetime
 import requests
 
-from base64 import b64encode
+from base64 import b64decode, b64encode
+from cryptography.fernet import Fernet
 from freezegun import freeze_time
 from unittest import mock
 from unittest.mock import patch
@@ -30,6 +31,14 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
     TEST_PAYMENT_DATE = fields.Date.from_string('2025-02-15')
 
     @classmethod
+    def get_default_groups(cls):
+        # needed to create sale orders in test_export_downpayments_partner_fr
+        groups = super().get_default_groups()
+        if cls.env['ir.module.module']._get('sales_team').state != 'installed':
+            return groups
+        return groups | cls.quick_ref('sales_team.group_sale_manager')
+
+    @classmethod
     @TestUblCiiCommon.setup_country('fr')
     def setUpClass(cls):
         super().setUpClass()
@@ -44,7 +53,7 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
             'street': 'Rue Abbé Huet',
             'city': 'Rennes',
             'zip': '35043',
-            'vat': 'FR91746948785',
+            'vat': 'FR74968515759',
             'phone': '+33612345678',
             'pdp_identifier': '968515759_96851575905899'  # Should set company_id, peppol_eas and peppol_endpoint
         })
@@ -77,12 +86,13 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
             'country_id': cls.env.ref('base.fr').id,
             'phone': '+33 1 23 45 67 89',
             'vat': 'FR23334175221',
-            'company_registry': '96851575905823',
+            'company_registry': '33417522105821',
             'invoice_edi_format': 'ubl_21_fr',
             'peppol_eas': '0225',
-            'peppol_endpoint': '968515759_96851575905823',
+            'peppol_endpoint': '334175221_33417522105821',
         })
-        cls.partner_b.write({
+        cls.belgian_partner = cls.partner_b
+        cls.belgian_partner.write({
             'name': 'SUPER BELGIAN PARTNER',
             'street': 'Rue du Paradis, 10',
             'zip': '6870',
@@ -102,6 +112,45 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
     # -------------------------------------------------------------------------
     # REQUEST HANDLING
     # -------------------------------------------------------------------------
+
+    def _import_invoice_from_pdp(self, test_name, uuid, sender=None, *, file_content=None):
+        """ Simulate the reception of a document through the PDP proxy. """
+        self.env.company.peppol_purchase_journal_id = self.company_data['default_journal_purchase']
+        if file_content is None:
+            _filename, file_content = self._import_file_content(test_name, 'xml')
+        enc_key = file_open(f'{FILE_PATH}/enc_key', 'rb').read()
+        fernet_key = self.private_key._decrypt(b64decode(enc_key))
+        document = b64encode(Fernet(fernet_key).encrypt(file_content))
+
+        def _request_handler(s: requests.Session, r: requests.PreparedRequest, /, **kwargs):
+            message = {
+                'uuid': uuid,
+                'origin_message_uuid': uuid,
+                'accounting_supplier_party': None,
+                'filename': test_name,
+                'state': 'done',
+                'direction': 'incoming',
+                'document_type': 'Invoice',
+            }
+            responses = {
+                '/api/pdp/1/get_all_documents': {'messages': [{
+                    **message,
+                    'sender': sender,
+                    'receiver': self.proxy_user.edi_identification,
+                }]},
+                '/api/pdp/1/get_document': {uuid: {**message, 'enc_key': enc_key, 'document': document}},
+                '/api/pdp/1/ack': {},
+            }
+            if r.path_url not in responses:
+                return self._request_handler(s, r, **kwargs)
+            response = requests.Response()
+            response.status_code = 200
+            response.json = lambda: {'result': responses[r.path_url]}
+            return response
+
+        with patch.object(requests.sessions.Session, 'send', _request_handler):
+            self.proxy_user._peppol_get_new_documents()
+        return self.env['account.move'].search([('peppol_message_uuid', '=', uuid)])
 
     # We block all requests by default.
     @classmethod
@@ -149,6 +198,7 @@ class TestL10nFrPdpCommon(TestUblCiiCommon, TestAccountMoveSendCommon):
                             {
                                 "href": f"http://iap-services.odoo.com/iso6523-actorid-upis%3A%3A{url_quoted_peppol_identifier}/services/busdox-docid-qns%3A%3Aurn%3Aoasis%3Anames%3Aspecification%3Aubl%3Aschema%3Axsd%3AInvoice-2%3A%3AInvoice%23%23urn%3Acen.eu%3Aen16931%3A2017%23compliant%23urn%3Afdc%3Apeppol.eu%3A2017%3Apoacc%3Abilling%3A3.0%3A%3A2.1",
                                 "document_id": "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2::Invoice##urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0::2.1",
+                                "formats": ["urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0"],
                             },
                         ] if ubl3_services else [],
                 }

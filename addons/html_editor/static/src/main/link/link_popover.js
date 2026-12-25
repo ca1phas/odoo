@@ -14,6 +14,7 @@ import { browser } from "@web/core/browser/browser";
 import { cleanZWChars, deduceLinkUrl, normalizeLinkUrlInput } from "./utils";
 import { useColorPicker } from "@web/core/color_picker/color_picker";
 import { CheckBox } from "@web/core/checkbox/checkbox";
+import { isAbsoluteURLInCurrentDomain } from "@html_editor/utils/url";
 
 const DEFAULT_CUSTOM_TEXT_COLOR = "#714B67";
 const DEFAULT_CUSTOM_FILL_COLOR = "#ffffff";
@@ -28,6 +29,8 @@ const formatColor = (color) => {
     }
     return color;
 };
+
+const formatContentColor = (color) => (isCSSVariable(color) ? `var(--${color})` : color);
 
 function useContentChange(el, callback) {
     onMounted(() => {
@@ -96,11 +99,11 @@ export class LinkPopover extends Component {
     ];
     buttonShapeData = [
         { shape: "", label: "Default" },
-        { shape: "rounded-circle", label: "Default + Rounded" },
+        { shape: "rounded-pill", label: "Default + Rounded" },
         { shape: "outline", label: "Outline" },
-        { shape: "outline rounded-circle", label: "Outline + Rounded" },
+        { shape: "outline rounded-pill", label: "Outline + Rounded" },
         { shape: "fill", label: "Fill" },
-        { shape: "fill rounded-circle", label: "Fill + Rounded" },
+        { shape: "fill rounded-pill", label: "Fill + Rounded" },
         { shape: "flat", label: "Flat" },
     ];
     setup() {
@@ -116,6 +119,10 @@ export class LinkPopover extends Component {
 
         const computedStyle = this.props.document.defaultView.getComputedStyle(linkElement);
         const currentRelValues = linkElement.rel.split(" ");
+        this.linkPreviewTarget =
+            linkElement.hash?.length && isAbsoluteURLInCurrentDomain(linkElement.href)
+                ? "_self"
+                : "_blank";
         this.state = useState({
             editing: this.props.LinkPopoverState.editing,
             // `.getAttribute("href")` instead of `.href` to keep relative url
@@ -456,6 +463,9 @@ export class LinkPopover extends Component {
             const regexParts = parts.map((cls) => {
                 if (["outline", "fill"].includes(cls)) {
                     cls = `btn-${cls}`;
+                } else if (cls === "rounded-pill") {
+                    // Rounded matches both rounded-pill and rounded-circle buttons.
+                    cls = "rounded-(pill|circle)";
                 }
                 return `(?=.*\\b${cls}\\b)`;
             });
@@ -546,9 +556,9 @@ export class LinkPopover extends Component {
                     return {};
                 });
 
-            this.state.urlTitle = externalMetadata?.og_title || this.state.url;
-            this.state.urlDescription = externalMetadata?.og_description || "";
-            this.state.imgSrc = externalMetadata?.og_image || "";
+            this.state.urlTitle = externalMetadata?.og_title?.trim() || this.state.url;
+            this.state.urlDescription = externalMetadata?.og_description?.trim() || "";
+            this.state.imgSrc = externalMetadata?.og_image?.trim() || "";
             if (
                 externalMetadata?.og_image &&
                 this.state.label &&
@@ -607,7 +617,8 @@ export class LinkPopover extends Component {
 
     get classes() {
         const classes = [...this.props.linkElement.classList].filter(
-            (value) => !value.match(/^(btn.*|rounded-circle|flat|(text|bg)-(o-color-\d$|\d{3}$))$/)
+            (value) =>
+                !value.match(/^(btn.*|rounded-(circle|pill)|flat|(text|bg)-(o-color-\d$|\d{3}$))$/)
         );
 
         let stylePrefix = "";
@@ -662,7 +673,7 @@ export class LinkPopover extends Component {
 
         const borderColor = this.customBorderColorState.selectedColor;
         customStyles += `border-width: ${this.state.customBorderSize}px; `;
-        customStyles += `border-color: ${formatColor(borderColor)}; `;
+        customStyles += `border-color: ${formatContentColor(borderColor)}; `;
         customStyles += `border-style: ${this.state.customBorderStyle}; `;
 
         return customStyles;
@@ -691,7 +702,12 @@ export class LinkPopover extends Component {
     }
 
     isLogoutUrl() {
-        return !!this.state.url.match(/\/web\/session\/logout\b/);
+        return (
+            !!this.state.url.match(/\/web\/session\/logout\b/) ||
+            !!this.state.url.match(/\/hr_attendance\/kiosk_mode_menu\/\d+/) ||
+            !!this.state.url.match(/\/hr_attendance\/[0-9a-f]{32}/) ||
+            !!this.state.url.match(/\/hr_attendance\/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}/)
+        );
     }
     isAttachmentUrl() {
         return !!this.state.url.match(/\/web\/content\/\d+/);

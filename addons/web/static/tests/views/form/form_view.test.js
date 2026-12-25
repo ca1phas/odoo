@@ -9,6 +9,7 @@ import {
     queryAllAttributes,
     queryAllTexts,
     queryFirst,
+    resize,
     setInputFiles,
     waitFor,
 } from "@odoo/hoot-dom";
@@ -82,6 +83,7 @@ import { FileUploader } from "@web/views/fields/file_handler";
 
 const fieldsRegistry = registry.category("fields");
 const widgetsRegistry = registry.category("view_widgets");
+const oldXXL = 1534;
 
 class Partner extends models.Model {
     name = fields.Char({ translate: true });
@@ -339,6 +341,7 @@ test(`button box rendering on big screen`, async () => {
         btnString += `<button class="oe_stat_button" id="btn${i}">My Button ${i}</button>`;
     }
 
+    await resize({ width: oldXXL });
     await mountView({
         resModel: "partner",
         type: "form",
@@ -354,6 +357,10 @@ test(`button box rendering on big screen`, async () => {
     for (const btn of buttonBox.children) {
         expect(btn).toHaveRect({ top: buttonBoxRect.top });
     }
+
+    await resize({ width: oldXXL - 2 });
+    await animationFrame();
+    expect(`.o-form-buttonbox > button`).toHaveCount(6);
 });
 
 test(`button box rendering invisible`, async () => {
@@ -6183,6 +6190,40 @@ test("empty required fields in an existing record are highlighted", async () => 
     expect(queryAllTexts`.o_column_sortable div span`).toEqual(["Name"]);
 });
 
+test("empty required field is cleared when switching to another record", async () => {
+    Partner._fields.foo = fields.Char({ required: true });
+    Partner._records[0].name = "info@example.com";
+    Partner._records[2].foo = false;
+    Partner._records[2].name = false;
+
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="name" widget="email" required="1"/>
+            </form>
+        `,
+        resIds: [1, 4],
+        resId: 1,
+    });
+    expect(".o_field_widget[name=foo] input").toHaveValue("yop");
+    expect(".o_field_widget[name=name] input").toHaveValue("info@example.com");
+    expect(".o_field_invalid").toHaveCount(0);
+
+    await contains(".o_pager_next").click();
+    expect(".o_field_widget[name=foo] input").toHaveValue("");
+    expect(".o_field_widget[name=foo]").toHaveClass("o_field_invalid");
+    expect(".o_field_widget[name=name] input").toHaveValue("");
+    expect(".o_field_widget[name=name]").toHaveClass("o_field_invalid");
+
+    await contains(".o_pager_previous").click();
+    expect(".o_field_widget[name=foo] input").toHaveValue("yop");
+    expect(".o_field_widget[name=name] input").toHaveValue("info@example.com");
+    expect(".o_field_invalid").toHaveCount(0);
+});
+
 test(`display a dialog if onchange result is a warning`, async () => {
     Partner._onChanges = { foo: true };
 
@@ -7969,6 +8010,7 @@ test(`correct amount of buttons`, async () => {
         </button>
     `);
 
+    await resize({ width: oldXXL - 2 });
     const formView = await mountView({
         resModel: "partner",
         type: "form",
@@ -11323,6 +11365,27 @@ test(`status indicator: discard dirty state`, async () => {
     expect(`.o_field_widget input`).toHaveValue("yop");
 });
 
+test(`status indicator: discard dirty state after retyping same value with different text`, async () => {
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `<form><field name="float_field"/></form>`,
+        resId: 1,
+    });
+    expect(`.o_form_status_indicator_buttons.invisible`).toHaveCount(1);
+
+    await contains(`.o_field_widget input`).edit("1.2");
+    expect(`.o_form_status_indicator_buttons.invisible`).toHaveCount(0);
+
+    // retype a different text that parses to the same value as what was
+    // just committed: the field should no longer be considered dirty
+    await contains(`.o_field_widget input`).edit("1.200");
+
+    await contains(`.o_form_button_cancel`).click();
+    expect(`.o_form_status_indicator_buttons.invisible`).toHaveCount(1);
+    expect(`.o_field_widget input`).toHaveValue("0.44");
+});
+
 test(`status indicator: invalid state`, async () => {
     onRpc("web_save", () => {
         expect.step("save"); // not called
@@ -12975,6 +13038,251 @@ test("attach_document widget also works inside a dropdown", async () => {
     await manuallyDispatchProgrammaticEvent(fileInput, "change");
     await animationFrame();
     expect.verifySteps(["post"]);
+});
+
+test("onchange: open a new x2m record after an update of an x2m of its form view", async () => {
+    Partner._onChanges = {
+        foo(record) {
+            record.child_ids = [[0, 0, { name: "new line" }]];
+        },
+        int_field(record) {
+            const virtualId = record.child_ids[0][1];
+            record.child_ids = [[1, virtualId, { type_ids: [[4, 12]] }]];
+        },
+    };
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        const [command] = args[1].child_ids;
+        expect(command[0]).toBe(0);
+        expect(command[2].name).toBe("new line");
+        expect(command[2].type_ids).toEqual([[4, 12]]);
+    });
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="child_ids">
+                    <list>
+                        <field name="name"/>
+                    </list>
+                    <form>
+                        <field name="name"/>
+                        <field name="type_ids" widget="many2many_tags"/>
+                    </form>
+                </field>
+            </form>
+        `,
+        resId: 1,
+    });
+
+    await contains(`.o_field_widget[name=foo] input`).edit("trigger");
+    expect(queryAllTexts(`.o_data_cell`)).toEqual(["new line"]);
+    await contains(`.o_field_widget[name=int_field] input`).edit("3");
+    await contains(`.o_data_cell`).click();
+    expect(queryAllTexts(`.o_dialog .o_field_widget[name=type_ids] .o_tag`)).toEqual(["gold"]);
+    await contains(`.o_dialog .o_form_button_save`).click();
+    await contains(`.o_form_button_save`).click();
+    expect.verifySteps(["web_save"]);
+});
+
+test("onchange: reopen an x2m record after an update of an x2m of its form view", async () => {
+    Partner._records[0].child_ids = [2];
+    Partner._onChanges = {
+        int_field(record) {
+            record.child_ids = [[1, 2, { type_ids: [[4, 12]] }]];
+        },
+    };
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1].child_ids).toEqual([[1, 2, { type_ids: [[4, 12]] }]]);
+    });
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <field name="int_field"/>
+                <field name="child_ids">
+                    <list>
+                        <field name="name"/>
+                    </list>
+                    <form>
+                        <field name="name"/>
+                        <field name="type_ids" widget="many2many_tags"/>
+                    </form>
+                </field>
+            </form>
+        `,
+        resId: 1,
+    });
+
+    await contains(`.o_data_cell`).click();
+    expect(`.o_dialog .o_field_widget[name=type_ids] .o_tag`).toHaveCount(0);
+    await contains(`.o_dialog .o_form_button_cancel`).click();
+    await contains(`.o_field_widget[name=int_field] input`).edit("3");
+    await contains(`.o_data_cell`).click();
+    expect(queryAllTexts(`.o_dialog .o_field_widget[name=type_ids] .o_tag`)).toEqual(["gold"]);
+    await contains(`.o_dialog .o_form_button_save`).click();
+    await contains(`.o_form_button_save`).click();
+    expect.verifySteps(["web_save"]);
+});
+
+test("onchange: update an existing x2m record after an invisible x2m update", async () => {
+    Partner._records[0].child_ids = [2];
+    Partner._onChanges = {
+        foo(record) {
+            record.child_ids = [[1, 2, { name: "first update", type_ids: [[4, 12]] }]];
+        },
+        int_field(record) {
+            record.child_ids = [[1, 2, { name: "second update" }]];
+        },
+    };
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1].child_ids).toEqual([[1, 2, { name: "second update", type_ids: [[4, 12]] }]]);
+    });
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="child_ids">
+                    <list editable="bottom">
+                        <field name="name"/>
+                        <field name="type_ids" column_invisible="1"/>
+                    </list>
+                </field>
+            </form>
+        `,
+        resId: 1,
+    });
+
+    await contains(`.o_field_widget[name=foo] input`).edit("trigger");
+    expect(queryAllTexts(`.o_data_cell`)).toEqual(["first update"]);
+    await contains(`.o_field_widget[name=int_field] input`).edit("3");
+    expect(queryAllTexts(`.o_data_cell`)).toEqual(["second update"]);
+    await contains(`.o_form_button_save`).click();
+    expect.verifySteps(["web_save"]);
+});
+
+test("onchange: update a new x2m record after an invisible x2m update", async () => {
+    Partner._onChanges = {
+        foo() {},
+        int_field() {},
+    };
+    onRpc("onchange", ({ args }) => {
+        const [fieldName] = args[2];
+        if (fieldName !== "foo" && fieldName !== "int_field") {
+            return;
+        }
+        const virtualId = args[1].child_ids[0][1];
+        const values =
+            fieldName === "foo"
+                ? { name: "first update", type_ids: [[4, 12, { id: 12 }]] }
+                : { name: "second update" };
+        return { value: { child_ids: [[1, virtualId, values]] } };
+    });
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        const [command] = args[1].child_ids;
+        expect(command[0]).toBe(0);
+        expect(command[2].name).toBe("second update");
+        expect(command[2].type_ids).toEqual([[4, 12]]);
+    });
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="child_ids">
+                    <list editable="bottom">
+                        <field name="name"/>
+                        <field name="type_ids" column_invisible="1"/>
+                    </list>
+                </field>
+            </form>
+        `,
+        resId: 1,
+    });
+
+    await contains(`.o_field_x2many_list_row_add a`).click();
+    await contains(`.o_data_row .o_field_widget[name=name] input`).edit("new line", {
+        confirm: "blur",
+    });
+    await contains(`.o_field_widget[name=foo] input`).edit("trigger");
+    expect(queryAllTexts(`.o_data_cell`)).toEqual(["first update"]);
+    await contains(`.o_field_widget[name=int_field] input`).edit("3");
+    expect(queryAllTexts(`.o_data_cell`)).toEqual(["second update"]);
+    await contains(`.o_form_button_save`).click();
+    expect.verifySteps(["web_save"]);
+});
+
+test("onchange: update an x2m record while loading it to fill the page", async () => {
+    Partner._records[0].child_ids = [2, 4, 5];
+    Partner._onChanges = {
+        foo(record) {
+            record.child_ids = [[1, 5, { name: "first update" }]];
+        },
+        int_field(record) {
+            record.child_ids = [[2, 2]];
+        },
+        bar(record) {
+            record.child_ids = [[1, 5, { name: "second update" }]];
+        },
+    };
+    const def = new Deferred();
+    onRpc("web_read", async ({ args }) => {
+        if (args[0][0] === 5) {
+            expect.step("web_read");
+            await def;
+        }
+    });
+    onRpc("onchange", ({ args }) => {
+        expect.step(`onchange ${args[2][0]}`);
+    });
+    onRpc("web_save", ({ args }) => {
+        expect.step("web_save");
+        expect(args[1].child_ids).toEqual([
+            [1, 5, { name: "second update" }],
+            [2, 2],
+        ]);
+    });
+    await mountView({
+        resModel: "partner",
+        type: "form",
+        arch: `
+            <form>
+                <field name="foo"/>
+                <field name="int_field"/>
+                <field name="bar"/>
+                <field name="child_ids">
+                    <list limit="2">
+                        <field name="name"/>
+                    </list>
+                </field>
+            </form>
+        `,
+        resId: 1,
+    });
+
+    expect(queryAllTexts(`.o_data_cell`)).toEqual(["second record", "aaa"]);
+    await contains(`.o_field_widget[name=foo] input`).edit("trigger");
+    await contains(`.o_field_widget[name=int_field] input`).edit("3");
+    expect.verifySteps(["onchange foo", "onchange int_field", "web_read"]);
+    await contains(`.o_field_widget[name=bar] input`).click();
+    expect.verifySteps(["onchange bar"]);
+    def.resolve();
+    await animationFrame();
+    expect(queryAllTexts(`.o_data_cell`)).toEqual(["aaa", "second update"]);
+    await contains(`.o_form_button_save`).click();
+    expect.verifySteps(["web_save"]);
 });
 
 test(`do not perform button action for records with invalid datas`, async () => {

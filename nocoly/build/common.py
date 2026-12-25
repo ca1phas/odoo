@@ -422,9 +422,27 @@ def structure(pid):
 
 # ── records ─────────────────────────────────────────────────────────────────
 
+def all_rows(ws, page_size=200):
+    """Every record through the web API with the worksheet itself as the view, keyed by field id (plus rowid).
+    `records` goes through the v3 listing, which applies a view's filter and grouping: on 23 Dec 2026 records were
+    missing that way in 43 of 198 worksheets (Leads 0 of 27)."""
+    from hap_cli.core.session import Session
+    session, out, page = Session.load(None), [], 1
+    while True:
+        res = session.api_call('Worksheet', 'GetFilterRows', {
+            'worksheetId': ws, 'viewId': ws, 'pageSize': page_size, 'pageIndex': page, 'status': 1,
+            'filterControls': [], 'searchType': 1, 'getType': 1})
+        rows = res.get('data') or []
+        out += rows
+        if len(rows) < page_size:
+            return out
+        page += 1
+
+
 def records(ws, app, page_size=200):
-    """Every record, keyed by field id (plus rowid), archived or not. Hidden fields come back empty:
-    read those with `record get`. Pages on row count, as `total` lags just after a write."""
+    """Records as the v3 listing gives them, keyed by field id (plus rowid): not always all of them, so count with
+    `all_rows`. Hidden fields come back empty: read those with `record get`. Pages on row count, as `total` lags
+    just after a write."""
     out, page = [], 1
     while True:
         res = hap.run('worksheet', 'record', 'list', ws, '-a', app, '-n', str(page_size), '-p', str(page),

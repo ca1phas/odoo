@@ -4,7 +4,7 @@ import base64
 
 from odoo import Command
 from odoo.fields import Domain
-from odoo.tests import tagged, TransactionCase, Form
+from odoo.tests import tagged, TransactionCase, Form, new_test_user
 
 
 @tagged('recruitment')
@@ -339,35 +339,6 @@ class TestRecruitment(TransactionCase):
             app_2
         )
 
-    def test_applicant_refuse_mail_from_template(self):
-        mail_template = self.env['mail.template'].create({
-            'name': 'Test template',
-            'model_id': self.env['ir.model']._get('hr.applicant').id,
-            'email_from': 'test@test.test',
-        })
-        refuse_reason = self.env['hr.applicant.refuse.reason'].create({
-            'name': 'Not good',
-        })
-        applicant = self.env['hr.applicant'].create({
-            'partner_name': 'Laurie Poiret',
-            'email_from': 'laurie.poiret@aol.ru',
-        })
-        applicant_get_refuse_reason = self.env['applicant.get.refuse.reason'].create([{
-            'refuse_reason_id': refuse_reason.id,
-            'applicant_ids': applicant.ids,
-            'duplicates': True,
-        }])
-        mail_values = applicant_get_refuse_reason._prepare_mail_values(applicant)
-        self.assertEqual(mail_values['email_from'], self.env.user.email_formatted)
-
-        refuse_reason_template = self.env['hr.applicant.refuse.reason'].create({
-            'name': 'Fired',
-            'template_id': mail_template.id,
-        })
-        applicant_get_refuse_reason.refuse_reason_id = refuse_reason_template
-        mail_values = applicant_get_refuse_reason._prepare_mail_values(applicant)
-        self.assertEqual(mail_values['email_from'], 'test@test.test')
-
     def test_copy_attachments_while_creating_employee(self):
         """
         Test that attachments are copied when creating an employee from an applicant
@@ -391,6 +362,85 @@ class TestRecruitment(TransactionCase):
             ('res_id', '=', employee_applicant['res_id']),
         ])
         self.assertEqual(applicant_attachment['datas'], attachment_employee_applicant['datas'])
+
+    def _create_shared_job_with_other_company_department(self):
+        other_company = self.env['res.company'].create({'name': 'Other Company'})
+        department = self.env['hr.department'].create({
+            'name': 'Other Company Department',
+            'company_id': other_company.id,
+        })
+        job = self.env['hr.job'].create({
+            'name': 'Shared Job',
+            'company_id': False,
+            'department_id': department.id,
+        })
+        recruiter = new_test_user(
+            self.env, 'recruiter_multi_company',
+            groups='base.group_user,hr.group_hr_user,hr_recruitment.group_hr_recruitment_user',
+            company_id=self.company.id,
+            company_ids=[Command.set((self.company + other_company).ids)],
+        )
+        return job, department, recruiter
+
+    def test_shared_job_department_other_company(self):
+        """
+        A job shared between companies can have a department of another company.
+        An applicant of that job created in another company must not get this
+        department, and creating the employee must not raise an access error.
+        """
+        job, _department, recruiter = self._create_shared_job_with_other_company_department()
+        applicant = self.env['hr.applicant'].with_user(recruiter).with_context(
+            allowed_company_ids=self.company.ids,
+        ).create({
+            'partner_name': 'Applicant Shared Job',
+            'email_from': 'shared_job_applicant@example.com',
+            'job_id': job.id,
+        })
+        self.assertEqual(applicant.company_id, self.company)
+        self.assertFalse(applicant.department_id)
+
+        action = applicant.create_employee_from_applicant()
+        employee = self.env['hr.employee'].browse(action['res_id'])
+        self.assertFalse(employee.department_id)
+
+    def test_create_employee_applicant_department_other_company(self):
+        """
+        Applicants created before the department compute was fixed can still
+        hold a department of another company. Creating the employee must not
+        raise an access error and must not use this department.
+        """
+        job, department, recruiter = self._create_shared_job_with_other_company_department()
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Applicant Shared Job',
+            'email_from': 'shared_job_applicant@example.com',
+            'job_id': job.id,
+        })
+        applicant.department_id = department
+        self.assertEqual(applicant.company_id, self.company)
+
+        action = applicant.with_user(recruiter).with_context(
+            allowed_company_ids=self.company.ids,
+        ).create_employee_from_applicant()
+        employee = self.env['hr.employee'].browse(action['res_id'])
+        self.assertFalse(employee.department_id)
+        self.assertEqual(employee.work_email, 'shared_job_applicant@example.com')
+
+    def test_shared_job_shared_department(self):
+        """ A department without company is kept on the applicant of a shared job. """
+        department = self.env['hr.department'].create({
+            'name': 'Shared Department',
+            'company_id': False,
+        })
+        job = self.env['hr.job'].create({
+            'name': 'Shared Job',
+            'company_id': False,
+            'department_id': department.id,
+        })
+        applicant = self.env['hr.applicant'].create({
+            'partner_name': 'Applicant Shared Job',
+            'job_id': job.id,
+        })
+        self.assertEqual(applicant.department_id, department)
 
     def test_other_applications_count(self):
         """
@@ -492,6 +542,23 @@ class TestRecruitment(TransactionCase):
         applicant_get_refuse_reason._prepare_send_refusal_mails()
         mail = self.env['mail.mail'].search([('subject', '=', 'Application refused: Mario')], limit=1)
         self.assertEqual(mail.partner_ids, app_1.partner_id)
+
+    def test_create_employee_from_applicant_other_company(self):
+        """
+        The employee created from an applicant must be in the company of the
+        application, with its working hours, and not in the current company of the user
+        """
+        company_b = self.env['res.company'].create({'name': 'Company B'})
+        self.env.user.company_ids |= company_b
+        job = self.env['hr.job'].create({'name': 'Job B', 'company_id': company_b.id})
+        applicant = self.env['hr.applicant'].create({'partner_name': 'Test Applicant', 'job_id': job.id})
+        self.assertEqual(applicant.company_id, company_b)
+
+        employee = self.env['hr.employee'].browse(applicant.create_employee_from_applicant()['res_id'])
+
+        self.assertNotEqual(self.env.company.resource_calendar_id, company_b.resource_calendar_id)
+        self.assertEqual(employee.company_id, company_b)
+        self.assertEqual(employee.resource_calendar_id, company_b.resource_calendar_id)
 
     def test_default_template_applicant_refuse_reason_when_archived(self):
         """

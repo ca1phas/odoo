@@ -242,6 +242,7 @@ class MailMessage(models.Model):
             )
 
     @api.depends('model', 'res_id')
+    @api.depends_context("lang", "uid")
     def _compute_record_name(self):
         free = self.filtered(lambda m: not m.model or not m.res_id or m.model not in self.env)
         free.record_name = False
@@ -265,6 +266,7 @@ class MailMessage(models.Model):
             else:
                 message.is_current_user_or_guest_author = False
 
+    @api.depends_context("uid")
     def _compute_needaction(self):
         """ Need action on a mail.message = notified on my channel """
         my_messages = self.env['mail.notification'].sudo().search([
@@ -591,11 +593,9 @@ class MailMessage(models.Model):
                     message.get('message_type') != 'user_notification'):
                 model_docid_msgids[message['model']][message['res_id']].append(mid)
         for model, docid_msgids in model_docid_msgids.items():
-            allowed = self._filter_records_for_message_operation(model, docid_msgids, operation)
-            for doc_id, msg_ids in docid_msgids.items():
-                if doc_id in allowed.ids:
-                    for mid in msg_ids:
-                        messages_to_check.pop(mid)
+            for doc_id in self._filter_records_for_message_operation(model, docid_msgids, operation).ids:
+                for mid in docid_msgids.get(doc_id, []):
+                    messages_to_check.pop(mid)
 
         if not messages_to_check:
             return forbidden
@@ -608,16 +608,18 @@ class MailMessage(models.Model):
                     parent_ids_msg_ids[message['parent_id']].append(mid)
             if parent_ids_msg_ids:
                 query = SQL(
-                    """ SELECT m.id
+                    """ SELECT m.id, m.model, m.res_id
                         FROM "mail_message" m
                         JOIN "mail_message_res_partner_rel" partner_rel
                             ON partner_rel.mail_message_id = m.id AND partner_rel.res_partner_id = %s
-                        WHERE m.id = ANY(%s) """,
+                        WHERE m.id = ANY(%s) AND m.message_type != 'user_notification' """,
                     self.env.user.partner_id.id, list(parent_ids_msg_ids),
                 )
-                for [parent_id] in self.env.execute_query(query):
+                for parent_id, parent_model, parent_res_id in self.env.execute_query(query):
                     for mid in parent_ids_msg_ids[parent_id]:
-                        messages_to_check.pop(mid)
+                        message = messages_to_check[mid]
+                        if (message["model"], message["res_id"]) == (parent_model, parent_res_id):
+                            messages_to_check.pop(mid)
 
             if not messages_to_check:
                 return forbidden
@@ -632,7 +634,7 @@ class MailMessage(models.Model):
                 followers = self.env['mail.followers'].sudo().search_fetch(domain, ['res_id'])
                 for follower in followers:
                     for mid in docid_msgids[follower.res_id]:
-                        messages_to_check.pop(mid)
+                        messages_to_check.pop(mid, None)
 
             if not messages_to_check:
                 return forbidden
@@ -772,17 +774,16 @@ class MailMessage(models.Model):
         if attachments_tocheck:
             attachments_tocheck.check_access('read')
 
-        for message, values, tracking_values_cmd in zip(messages, vals_list, tracking_values_list):
+        for message, tracking_values_cmd in zip(messages, tracking_values_list):
             if tracking_values_cmd:
                 vals_lst = [dict(cmd[2], mail_message_id=message.id) for cmd in tracking_values_cmd if len(cmd) == 3 and cmd[0] == 0]
                 other_cmd = [cmd for cmd in tracking_values_cmd if len(cmd) != 3 or cmd[0] != 0]
                 if vals_lst:
                     self.env['mail.tracking.value'].sudo().create(vals_lst)
                 if other_cmd:
-                    message.sudo().write({'tracking_value_ids': tracking_values_cmd})
+                    message.write({'tracking_value_ids': other_cmd})
 
-            if message._is_thread_message_visible(vals=values):
-                message._invalidate_documents(values.get('model'), values.get('res_id'))
+        messages.filtered(lambda message: message._is_thread_message_visible())._invalidate_documents()
 
         return messages
 
@@ -811,10 +812,10 @@ class MailMessage(models.Model):
         if not (self.env.su or self.env.user.has_group('base.group_user')):
             vals.pop('author_id', None)
             vals.pop('email_from', None)
-        record_changed = 'model' in vals or 'res_id' in vals
+        record_changed = {'message_type', 'model', 'res_id'} & vals.keys()
         if record_changed and not self.env.is_system():
-            raise AccessError(_("Only administrators can modify 'model' and 'res_id' fields."))
-        if record_changed or 'message_type' in vals:
+            raise AccessError(_("Only administrators can modify 'model', 'res_id' and 'message_type' fields."))
+        if record_changed:
             self._invalidate_documents()
         res = super().write(vals)
         if vals.get('attachment_ids'):
@@ -960,9 +961,14 @@ class MailMessage(models.Model):
         if search_term:
             # we replace every space by a % to avoid hard spacing matching
             search_term = search_term.replace(" ", "%")
+            attachment_domain = Domain("name", "ilike", search_term)
+            if thread:
+                attachment_domain &= (
+                    Domain("res_model", "=", thread._name) & Domain("res_id", "=", thread.id)
+                ) | Domain("res_model", "=", "mail.message")
             message_domain = Domain.OR([
-                # sudo: access to attachment is allowed if you have access to the parent model
-                [("attachment_ids", "in", self.env["ir.attachment"].sudo()._search([("name", "ilike", search_term)]))],
+                # any!: access to attachment is allowed if you have access to the parent model
+                Domain("attachment_ids", "any!", attachment_domain),
                 [("body", "ilike", search_term)],
                 [("subject", "ilike", search_term)],
                 [("subtype_id.description", "ilike", search_term)],
@@ -978,8 +984,6 @@ class MailMessage(models.Model):
                 accessible_tracking_value_ids = tracking_values._filter_has_field_access(self.env)
                 message_domain |= Domain("id", "in", accessible_tracking_value_ids.mail_message_id.ids)
             domain &= message_domain
-        if search_term or is_notification is not None:
-            res["count"] = self.search_count(domain)
         if around is not None:
             messages_before = self.search(domain & Domain('id', '<=', around), limit=limit // 2, order="id DESC")
             messages_after = self.search(domain & Domain('id', '>', around), limit=limit // 2, order='id ASC')
@@ -1447,11 +1451,17 @@ class MailMessage(models.Model):
         """ Invalidate the cache of the documents followed by ``self``. """
         fnames = ['message_ids', 'message_needaction', 'message_needaction_counter']
         self.flush_recordset(['model', 'res_id'])
-        for record in self:
-            model = model or record.model
-            res_id = res_id or record.res_id
-            if model in self.pool and issubclass(self.pool[model], self.pool['mail.thread']):
-                self.env[model].browse(res_id).invalidate_recordset(fnames)
+        # collect documents before invalidating: invalidating 'message_ids' also
+        # drops its inverse 'mail.message.res_id' from cache, for all messages
+        res_ids_by_model = defaultdict(set)
+        if model and res_id:
+            res_ids_by_model[model].add(res_id)
+        for message in self:
+            if message.model and message.res_id:
+                res_ids_by_model[message.model].add(message.res_id)
+        for model_name, res_ids in res_ids_by_model.items():
+            if model_name in self.pool and issubclass(self.pool[model_name], self.pool['mail.thread']):
+                self.env[model_name].browse(res_ids).invalidate_recordset(fnames)
 
     def _records_by_model_name(self):
         ids_by_model = defaultdict(OrderedSet)

@@ -6,6 +6,7 @@
 | Odoo menus | Sales › Configuration › **Quotation Templates** (action 530) and **Headers/Footers** (action 539) |
 | Reference | `nocoly/reference/odoo-19.4/quotation.document.md` |
 | Status | **One optional bundle, `bqb`, not core.** Moved out of Phase 3 on 21 Sep 2026. Quotation Templates left Phase 3 the same day and was **dropped from the plan entirely** — §1.1 |
+| Live, 14 Dec 2026 | **Still not built**: there is no Headers/Footers and no Quotation Templates worksheet. Templates live on Orders itself: *Is Template*, *Template Name*, a *Create* choice (Create Quotation · Create Template), *Create from Template* and a *Quotation Template* relation back to Orders, a *Templates* view, and the workflow *Orders: a record created as a template is ticked Is Template*. See `LIVE-STATE.md` |
 | Date | 21 Sep 2026. Everything below was read off casimir, and the view definitions were read rather than inferred |
 
 ---

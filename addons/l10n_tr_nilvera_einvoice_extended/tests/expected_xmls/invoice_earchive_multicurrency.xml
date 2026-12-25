@@ -17,7 +17,7 @@
   <cbc:Note>KUR : 40.000000 TL</cbc:Note>
   <cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode>
   <cbc:PricingCurrencyCode>USD</cbc:PricingCurrencyCode>
-  <cbc:LineCountNumeric>3</cbc:LineCountNumeric>
+  <cbc:LineCountNumeric>1</cbc:LineCountNumeric>
   <cac:OrderReference>
     <cbc:ID>EIN/2025/1</cbc:ID>
     <cbc:IssueDate>2025-03-03</cbc:IssueDate>
@@ -115,6 +115,7 @@
     <cac:TaxSubtotal>
       <cbc:TaxableAmount currencyID="USD">132.00</cbc:TaxableAmount>
       <cbc:TaxAmount currencyID="USD">26.40</cbc:TaxAmount>
+      <cbc:CalculationSequenceNumeric>1</cbc:CalculationSequenceNumeric>
       <cbc:Percent>20.0</cbc:Percent>
       <cac:TaxCategory>
         <cac:TaxScheme>
@@ -145,6 +146,7 @@
       <cac:TaxSubtotal>
         <cbc:TaxableAmount currencyID="USD">132.00</cbc:TaxableAmount>
         <cbc:TaxAmount currencyID="USD">26.40</cbc:TaxAmount>
+        <cbc:CalculationSequenceNumeric>1</cbc:CalculationSequenceNumeric>
         <cbc:Percent>20.0</cbc:Percent>
         <cac:TaxCategory>
           <cac:TaxScheme>
@@ -155,7 +157,6 @@
       </cac:TaxSubtotal>
     </cac:TaxTotal>
     <cac:Item>
-      <cbc:Description>product_a</cbc:Description>
       <cbc:Name>product_a</cbc:Name>
     </cac:Item>
     <cac:Price>

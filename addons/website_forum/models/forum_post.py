@@ -475,7 +475,7 @@ class ForumPost(models.Model):
         return True
 
     def reopen(self):
-        if any(post.parent_id or post.state != 'close' for post in self):
+        if any(post.parent_id or post.state != 'close' or not post.can_close for post in self):
             return False
 
         reason_offensive = self.env.ref('website_forum.reason_7')
@@ -657,6 +657,8 @@ class ForumPost(models.Model):
         is created. Nothing is done if the comment's author already answered the
         question. """
         comment_sudo = self.env['mail.message'].sudo().browse(message_id)
+        if comment_sudo.model != 'forum.post':
+            return False
         post = self.browse(comment_sudo.res_id)
         if not comment_sudo.author_id or not comment_sudo.author_id.user_ids:  # only comment posted by users can be converted
             return False
@@ -751,27 +753,27 @@ class ForumPost(models.Model):
 
     def message_post(self, *, message_type='notification', **kwargs):
         if self.ids and message_type == 'comment':  # user comments have a restriction on karma
+            self.ensure_one()
+            if not self.can_comment:
+                raise AccessError(_('%d karma required to comment.', self.karma_comment))
+            if not kwargs.get('force_record_name') and self.parent_id.name:
+                kwargs['force_record_name'] = self.parent_id.name
+        return super().message_post(message_type=message_type, **kwargs)
+
+    def _notify_get_recipients(self, message, msg_vals=False, **kwargs):
+        msg_vals = (msg_vals or {}).copy()
+        if (msg_vals.get('message_type') or message.sudo().message_type) == 'comment':
             # add followers of comments on the parent post
             if self.parent_id:
-                partner_ids = kwargs.get('partner_ids', [])
+                partner_ids = msg_vals['partner_ids'] if 'partner_ids' in msg_vals else message.sudo().partner_ids.ids
                 comment_subtype = self.sudo().env.ref('mail.mt_comment')
                 question_followers = self.env['mail.followers'].sudo().search([
                     ('res_model', '=', self._name),
                     ('res_id', '=', self.parent_id.id),
                     ('partner_id', '!=', False),
                 ]).filtered(lambda fol: comment_subtype in fol.subtype_ids).mapped('partner_id')
-                partner_ids += question_followers.ids
-                kwargs['partner_ids'] = partner_ids
-
-            self.ensure_one()
-            if not self.can_comment:
-                raise AccessError(_('%d karma required to comment.', self.karma_comment))
-            if not kwargs.get('force_record_name') and self.parent_id.name:
-                kwargs['force_record_name'] = self.parent_id.name
-            # Users should be able to comment and notify question_followers
-            # even if they don't have read access to them
-            return super(ForumPost, self.sudo()).message_post(message_type=message_type, **kwargs)
-        return super().message_post(message_type=message_type, **kwargs)
+                msg_vals['partner_ids'] = partner_ids + question_followers.ids
+        return super()._notify_get_recipients(message, msg_vals, **kwargs)
 
     def _notify_thread_by_inbox(self, message, recipients_data, msg_vals=False, **kwargs):
         # Override to avoid keeping all notified recipients of a comment.

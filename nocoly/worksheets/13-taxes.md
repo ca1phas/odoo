@@ -950,3 +950,17 @@ The owner's rule of 22 Sep 2026: a description in the app says only what the fie
 | Active | desc | Set active to false to hide the tax without removing it. | Untick to hide the tax without deleting it. |
 | Duplicate name | desc | Another tax of the same country, type and scope already has this Tax Name. Ticked by the workflow "Taxes: the key and the duplicate check" — Odoo refuses such a record outright (unique(company, name, type_tax_use, tax_scope, country_id)); HAP runs its workflow after the save, so here the duplicate is created and named. | Ticked when another tax of the same country, type and scope already has this Tax Name. |
 | Tax key | desc | Odoo's five-way uniqueness constraint as one field: the country's code, the Tax Type, the Tax Scope and the Tax Name, separated by bars — "MY\|sale\|consu\|10% G". Hidden and read-only, and written only by the workflow "Taxes: the key and the duplicate check", which writes it after proving no other tax holds it. No duplicates on this control refuses an API write of a key another tax already has (resultCode 11) and is not applied to a workflow's own write, so it is a backstop on imports rather than what keeps the key unique. | *(empty)* |
+
+## Whole-app browser test, 20 Dec 2026 — Replaces keys (`TEST-RUN-2026-12.md` F09-2)
+
+Added later than this bundle (by the Invoicing owner): a tax's **Replaces** (`6ac33be4896787ba36304d27`, the taxes it
+stands in for under its fiscal position) and the hidden **Replaces keys** (`6ac340a55e337edf2bf1c299`) that the fiscal
+position swap reads. Only the build had filled the keys, so Replaces set on the form did nothing: a quotation given an
+export fiscal position lost its 8% S instead of taking the export tax.
+
+New workflow **Taxes: Replaces keys follow Replaces** `6b27353ebecccd95cfc7f031` (published): when Replaces changes, a
+get-records step reads the taxes it names and a code step writes their keys into Replaces keys. Its first version handed
+the relation itself to the code step, which receives a multi-record relation as its count ("2"); the get-records step
+fixed that. Every tax's keys were read and match its Replaces. Retested in the browser on S00281 and S00283 — see
+the test run.
+

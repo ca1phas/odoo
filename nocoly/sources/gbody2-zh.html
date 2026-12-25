@@ -1,8 +1,8 @@
 <section>
   <div class="col">
-    <p class="eyebrow">Phase 2–4</p>
+    <p class="eyebrow">Phase 2–3</p>
     <h2>Sales group，逐个 app 推进</h2>
-    <p>三个 app，各自独立上线。下面每一张 worksheet 都<em>向下</em>关联进 Phase 1，绝不横向关联到另一个 app——唯一的例外是把 Orders 接到 Leads 上的那一个 control，而在这里它是免费的，因为 CRM 先建好了。</p>
+    <p>两个 app，各自独立上线。下面每一张 worksheet 都<em>向下</em>关联进 Phase 1，绝不横向关联到另一个 app——唯一的例外是把 Orders 接到 Leads 上的那一个 control，而在这里它是免费的，因为 CRM 先建好了。</p>
   </div>
 
   <div class="pgroup">
@@ -32,21 +32,18 @@
     <p class="pintro">然后是让它成为一个 app 的那些 workflow：按 Pricelist 给 line 定价、Confirm、Create Invoice（写入 Move Type = Customer Invoice 的 Invoices）、Register Payment、Lock 与 Cancel——以及把 line 上的 Taxes 汇总成订单总额的那条 Formula 与 Rollup 链。</p>
   </div>
 
-  <div class="pgroup">
-    <div class="phead"><span class="pn">Phase 4</span><h3>Point of Sale</h3><span class="pc">12 张 worksheet · 新 app</span></div>
-    <p class="pintro"><b>在 Phase 5 之前无法开工。</b><code>point_of_sale</code> 硬依赖 <code>stock_account</code>——每一笔 POS 单据都会动库存并产生 journal entry。先把 Inventory 建起来，这个阶段就很普通；在这里硬上，它会拖着一部分 Inventory 一起进来。它的 worksheet 是 POS Configs、Sessions、POS Orders 与 POS Order Lines、POS Payments 与 POS Payment Methods、POS Categories、Bills、Notes、Presets、Printers 和 Combos，全部关联进 Phase 1 的 catalogue；Inventory 建好之后再接到 Transfers 上。</p>
-  </div>
 </section>
 
 <section>
   <div class="col">
-    <p class="eyebrow">Phase 5–11</p>
+    <p class="eyebrow">Phase 4–11</p>
     <h2>其余各 group</h2>
-    <p>排序原则是让每个 group 的硬依赖都已经立好。每一个展开之后都跟 Phase 2–4 是同一个形状：先按依赖顺序建 worksheet、边建边接 Relation control，然后是 view、role 和 workflow。</p>
+    <p>排序原则是让每个 group 的硬依赖都已经立好。每一个展开之后都跟 Phase 2–3 是同一个形状：先按依赖顺序建 worksheet、边建边接 Relation control，然后是 view、role 和 workflow。</p>
   </div>
   <div class="tw"><table>
     <thead><tr><th class="s">#</th><th>group</th><th class="n">表数</th><th>包含的 app</th><th>为什么排在这里</th></tr></thead><tbody>
-    <tr><td class="s">5</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="r">Purchase 3 · Inventory 21 · Manufacturing 14 · Maintenance 5 · Repair 2</td><td class="r">解开 Phase 4 的锁；Purchase 把 procure-to-pay 闭环接到已经建好的 Invoices 上</td></tr>
+    <tr><td class="s">4</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="r">Purchase 3 · Inventory 21 · Manufacturing 14 · Maintenance 5 · Repair 2</td><td class="r">Purchase 把 procure-to-pay 闭环接到已经建好的 Invoices 上；Point of Sale 要立在 Inventory 之上</td></tr>
+    <tr><td class="s">5</td><td class="w"><b>Point of Sale</b></td><td class="n">12</td><td class="r">Point of Sale 12</td><td class="r"><code>point_of_sale</code> 硬依赖 <code>stock_account</code>——每一笔 POS 单据都会动库存并产生 journal entry——所以排在 Inventory 之后</td></tr>
     <tr><td class="s">6</td><td class="w"><b>Services</b></td><td class="n">12</td><td class="r">Project 11 · Timesheet 1</td><td class="r">需要 Analytic Accounts 与 Analytic Lines，Phase 1 已经铺好</td></tr>
     <tr><td class="s">7</td><td class="w"><b>Human Resources</b></td><td class="n">35</td><td class="r">Employees 10 · Recruitment 8 · Time Off 6 · Fleet 11</td><td class="r">与 Sales 完全没有 bridge——从 Phase 2 起可以和任何阶段并行推进</td></tr>
     <tr><td class="s">8</td><td class="w"><b>Finance</b></td><td class="n">4</td><td class="r">Expenses · Bank Statements · Reconciliation</td><td class="r">很薄，因为 Invoices、Journals、Taxes 和 Chart of Accounts 都在 Phase 1。Expenses 需要 Employees，所以排在 Phase 7 之后</td></tr>
@@ -80,12 +77,12 @@
   </div>
   <div class="tw"><table class="tl">
     <thead><tr><th class="s">Phase</th><th>名称</th><th class="n">表数</th><th class="n">工时</th><th>每周 40 小时</th><th class="n">累计周</th></tr></thead>
-    <tbody><tr><td class="s">1</td><td class="w"><b>Core Foundation</b></td><td class="n">7</td><td class="n">48 h</td><td class="wk found"><i style="width:13%"></i>1.2 周</td><td class="n">1</td></tr><tr><td class="s">1</td><td class="w"><b>Optional bundles —— 全部 17 个</b></td><td class="n">29</td><td class="n">100 h</td><td class="wk found"><i style="width:27%"></i>2.5 周</td><td class="n">4</td></tr><tr><td class="s">2</td><td class="w"><b>CRM</b></td><td class="n">4</td><td class="n">36 h</td><td class="wk "><i style="width:10%"></i>0.9 周</td><td class="n">5</td></tr><tr><td class="s">3</td><td class="w"><b>Sales</b></td><td class="n">5</td><td class="n">73 h</td><td class="wk "><i style="width:20%"></i>1.8 周</td><td class="n">6</td></tr><tr><td class="s">4</td><td class="w"><b>Point of Sale</b></td><td class="n">12</td><td class="n">77 h</td><td class="wk "><i style="width:21%"></i>1.9 周</td><td class="n">8</td></tr><tr><td class="s">5</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="n">288 h</td><td class="wk big"><i style="width:78%"></i>7.2 周</td><td class="n">16</td></tr><tr><td class="s">6</td><td class="w"><b>Services</b></td><td class="n">12</td><td class="n">97 h</td><td class="wk "><i style="width:26%"></i>2.4 周</td><td class="n">18</td></tr><tr><td class="s">7</td><td class="w"><b>Human Resources</b></td><td class="n">35</td><td class="n">184 h</td><td class="wk "><i style="width:50%"></i>4.6 周</td><td class="n">23</td></tr><tr><td class="s">8</td><td class="w"><b>Finance</b></td><td class="n">4</td><td class="n">49 h</td><td class="wk "><i style="width:13%"></i>1.2 周</td><td class="n">24</td></tr><tr><td class="s">9</td><td class="w"><b>Marketing</b></td><td class="n">28</td><td class="n">165 h</td><td class="wk "><i style="width:45%"></i>4.1 周</td><td class="n">28</td></tr><tr><td class="s">10</td><td class="w"><b>Website</b></td><td class="n">49</td><td class="n">367 h</td><td class="wk big"><i style="width:100%"></i>9.2 周</td><td class="n">37</td></tr><tr><td class="s">11</td><td class="w"><b>Productivity</b></td><td class="n">3</td><td class="n">20 h</td><td class="wk "><i style="width:5%"></i>0.5 周</td><td class="n">38</td></tr></tbody>
+    <tbody><tr><td class="s">1</td><td class="w"><b>Core Foundation</b></td><td class="n">7</td><td class="n">48 h</td><td class="wk found"><i style="width:13%"></i>1.2 周</td><td class="n">1</td></tr><tr><td class="s">1</td><td class="w"><b>Optional bundles —— 全部 17 个</b></td><td class="n">29</td><td class="n">100 h</td><td class="wk found"><i style="width:27%"></i>2.5 周</td><td class="n">4</td></tr><tr><td class="s">2</td><td class="w"><b>CRM</b></td><td class="n">4</td><td class="n">36 h</td><td class="wk "><i style="width:10%"></i>0.9 周</td><td class="n">5</td></tr><tr><td class="s">3</td><td class="w"><b>Sales</b></td><td class="n">5</td><td class="n">73 h</td><td class="wk "><i style="width:20%"></i>1.8 周</td><td class="n">6</td></tr><tr><td class="s">4</td><td class="w"><b>Inventory &amp; Manufacturing</b></td><td class="n">45</td><td class="n">288 h</td><td class="wk big"><i style="width:78%"></i>7.2 周</td><td class="n">14</td></tr><tr><td class="s">5</td><td class="w"><b>Point of Sale</b></td><td class="n">12</td><td class="n">77 h</td><td class="wk "><i style="width:21%"></i>1.9 周</td><td class="n">16</td></tr><tr><td class="s">6</td><td class="w"><b>Services</b></td><td class="n">12</td><td class="n">97 h</td><td class="wk "><i style="width:26%"></i>2.4 周</td><td class="n">18</td></tr><tr><td class="s">7</td><td class="w"><b>Human Resources</b></td><td class="n">35</td><td class="n">184 h</td><td class="wk "><i style="width:50%"></i>4.6 周</td><td class="n">23</td></tr><tr><td class="s">8</td><td class="w"><b>Finance</b></td><td class="n">4</td><td class="n">49 h</td><td class="wk "><i style="width:13%"></i>1.2 周</td><td class="n">24</td></tr><tr><td class="s">9</td><td class="w"><b>Marketing</b></td><td class="n">28</td><td class="n">165 h</td><td class="wk "><i style="width:45%"></i>4.1 周</td><td class="n">28</td></tr><tr><td class="s">10</td><td class="w"><b>Website</b></td><td class="n">49</td><td class="n">367 h</td><td class="wk big"><i style="width:100%"></i>9.2 周</td><td class="n">37</td></tr><tr><td class="s">11</td><td class="w"><b>Productivity</b></td><td class="n">3</td><td class="n">20 h</td><td class="wk "><i style="width:5%"></i>0.5 周</td><td class="n">38</td></tr></tbody>
     <tfoot><tr><td class="s"></td><td class="w"><b>全部</b></td><td class="n">233</td><td class="n">1502 h</td><td class="wk">38 周</td><td class="n">≈ 8.6 个月</td></tr></tfoot>
   </table></div>
   <div class="note">
     <p><b>有两个阶段把总数拉偏了。</b><em>Website</em> 占 9 周，是整个方案的四分之一，而且它根本不是 worksheet 的活——Nocoly 是数据库，不是建站工具，所以 eCommerce 和公开页面意味着要另做一个前端，通过 v3 API 跟 HAP 对话。把它当成一个独立项目看待。<em>Inventory &amp; Manufacturing</em> 的 7 周是实打实的：45 张 worksheet，外加回接 Sales 的那 27 个 control 的 bridge pack。</p>
-    <p>把这两个去掉，能跑起来的那套 ERP——foundation、CRM、Sales、Point of Sale、Services、Human Resources、Finance、Marketing——大约 <b>21 周</b>落地，五个月左右。</p>
+    <p>把这两个去掉，能跑起来的那套 ERP——foundation、CRM、Sales、Services、Human Resources、Finance、Marketing——大约 <b>19 周</b>落地，四个半月左右。Point of Sale 随 Inventory 一起去掉，因为它立在 Inventory 之上。</p>
   </div>
   <div class="note acc">
     <p><b>这个速率的前提。</b>每周 40 小时是你给的输入——而且这是你已经做到过的节奏：现有的 Sales app 用了七天约 100 小时，明显高于每周四十。至于这四十小时里的产出效率，用的是你自己那一套：同时驱动几个后台 agent、旁边开着 Odoo 作参照、结果一律读回来验证而不是直接相信。一个人单独在 HAP 表单设计器里点，会慢上好几倍。这份估算里没有留出"某张 worksheet 建错了要重做"的余量——而这正是本方案的依赖排序要预防的事。</p>
@@ -96,7 +93,7 @@
       <li><b>第 1 周</b> —— Core Foundation 立起来。七张 worksheet，还没有任何 app，但之后每个阶段都有东西可以关联进去了。</li>
       <li><b>第 5 周</b> —— CRM 上线。第一个完整 app：pipeline、view、role、rule、Won 转报价的 workflow，背后还跟着一轮 UI click-through。</li>
       <li><b>第 6 周</b> —— quote to cash。Orders、Order Lines、Invoices、Payments、报价 PDF。系统从这一刻起开始真正替代某样东西。</li>
-      <li><b>第 16 周</b> —— 实体业务。Inventory、Purchase、Manufacturing 接入；按发货驱动开票变成真的，而不是模拟出来的。</li>
+      <li><b>第 14 周</b> —— 实体业务。Inventory、Purchase、Manufacturing 接入；按发货驱动开票变成真的，而不是模拟出来的。</li>
       <li><b>第 28 周</b> —— 除公开 Website 之外的一切。</li>
     </ul>
   </div>

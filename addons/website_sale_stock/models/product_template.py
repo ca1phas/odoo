@@ -23,14 +23,14 @@ class ProductTemplate(models.Model):
         If a product inventory is not tracked, or if it's allowed to be sold regardless
         of availabilities, the product is never considered sold out.
 
-        Note: only checks the availability of the first variant of the template.
+        Note: the template is sold out only when all of its variants are.
 
         :return: whether the product can still be sold
         :rtype: bool
         """
         if not self.is_storable or self.allow_out_of_stock_order:
             return False
-        return not self.product_variant_id or self.product_variant_id._is_sold_out()
+        return all(variant._is_sold_out() for variant in self.product_variant_ids)
 
     def _website_show_quick_add(self):
         return (
@@ -123,7 +123,7 @@ class ProductTemplate(models.Model):
         :return: A dict containing additional data about the specified product.
         """
         data = super()._get_additional_configurator_data(
-            product_or_template, date, currency, pricelist, **kwargs
+            product_or_template, date, currency, pricelist, uom=uom, **kwargs
         )
 
         if (website := ir_http.get_request_website()) and product_or_template.is_product_variant:

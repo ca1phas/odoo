@@ -193,19 +193,18 @@ def fill_form_fields_pdf(writer, form_fields):
     for page_id in range(0, nbr_pages):
         page = writer.getPage(page_id)
 
-        if pypdf_version >= parse_version('2.11.0'):
+        # Crashes on PyPDF2 < 2.11 and logs a useless warning on later versions
+        if not page.get('/Annots'):
+            _logger.info("No fields to update in this page")
+        elif pypdf_version >= parse_version('2.11.0'):
             writer.update_page_form_field_values(page, form_fields)
         else:
-            # Known bug on previous versions of PyPDF2, fixed in 2.11
-            if not page.get('/Annots'):
-                _logger.info("No fields to update in this page")
-            else:
-                try:
-                    writer.updatePageFormFieldValues(page, form_fields)
-                except ValueError:
-                    # Known bug on previous versions of PyPDF2 for some PDFs, fixed in 2.4.2
-                    _logger.info("Fields couldn't be filled in this page.")
-                    continue
+            try:
+                writer.updatePageFormFieldValues(page, form_fields)
+            except ValueError:
+                # Known bug on previous versions of PyPDF2 for some PDFs, fixed in 2.4.2
+                _logger.info("Fields couldn't be filled in this page.")
+                continue
 
 
 def rotate_pdf(pdf):
@@ -357,6 +356,11 @@ def reshape_text(text):
     if first_letter_is_rtl and no_letter_is_ltr:
         text = reshape(text)
         text = text[::-1]
+        # Numbers are written left-to-right even inside right-to-left text,
+        # so restore the original order of their digits after the flip.
+        text = re.sub(r'\d+(?:[.,:/\u00A0\u060C\u066B\u066C\u202F]\d+)*', lambda match: match[0][::-1], text)
+        # Brackets are mirrored in right-to-left text.
+        text = text.translate(str.maketrans('()[]{}<>«»', ')(][}{><»«'))
 
     return text
 
@@ -508,20 +512,32 @@ class OdooPdfFileWriter(PdfFileWriter):
             self._header = header[0]
             # Also check the second line. If it is PDF/A, it should be a line starting by % following by four bytes + \n
             second_line = stream.readlines(1)[0]
-            if second_line.decode('latin-1')[0] == '%' and len(second_line) == 6:
-                self.is_pdfa = True
-                # This is broken in pypdf 3+ and pypdf2 has been automatically
-                # writing a binary comment since 1.27
-                # py-pdf/pypdf@036789a4664e3f572292bc7dceec10f08b7dbf62 so we
-                # only need this if running on 1.x
-                #
-                # incidentally that means the heuristic above is completely broken
-                if SUBMOD == '._pypdf2_1':
-                    self._header += second_line
+            # This is broken in pypdf 3+ and pypdf2 has been automatically
+            # writing a binary comment since 1.27
+            # py-pdf/pypdf@036789a4664e3f572292bc7dceec10f08b7dbf62 so we
+            # only need this if running on 1.x
+            if SUBMOD == '._pypdf2_1' and second_line.decode('latin-1')[0] == '%' and len(second_line) == 6:
+                self._header += second_line
+        # Any pypdf output has the binary comment line: check the PDF/A markers instead.
+        self.is_pdfa = self._is_pdfa_document(reader)
         # clone_reader_document_root clones reader._ID since 3.2 (py-pdf/pypdf#1520)
         if not hasattr(self, '_ID'):
             # Look if we have an ID in the incoming stream and use it.
             self._set_id(reader.trailer.get('/ID', None))
+
+    @staticmethod
+    def _is_pdfa_document(reader):
+        try:
+            root = reader.trailer['/Root'].getObject()
+            output_intents = root.get('/OutputIntents')
+            if not output_intents or not any(
+                intent.getObject().get('/S') == '/GTS_PDFA1' for intent in output_intents.getObject()
+            ):
+                return False
+            metadata = root.get('/Metadata')
+            return bool(metadata) and b'pdfaid:part' in metadata.getObject().getData()
+        except Exception:  # noqa: BLE001
+            return False
 
     def _set_id(self, pdf_id):
         if not pdf_id:
@@ -598,7 +614,7 @@ class OdooPdfFileWriter(PdfFileWriter):
             # First browse through all the pages of the pdf file, to get a reference to all the fonts used in the PDF.
             for page in pages:
                 for font in page.getObject()['/Resources']['/Font'].values():
-                    for descendant in font.getObject()['/DescendantFonts']:
+                    for descendant in font.getObject().get('/DescendantFonts', []):
                         fonts[descendant.idnum] = descendant.getObject()
 
             # Then for each font, rewrite the width array with the information taken directly from the font file.
@@ -657,8 +673,9 @@ class OdooPdfFileWriter(PdfFileWriter):
 
                 annot[NameObject('/F')] = NumberObject(flags)
 
-        outlines = self._root_object['/Outlines'].getObject()
-        outlines[NameObject('/Count')] = NumberObject(1)
+        if '/Outlines' in self._root_object:
+            outlines = self._root_object['/Outlines'].getObject()
+            outlines[NameObject('/Count')] = NumberObject(1)
 
         # [6.7.2.2-1] include a MarkInfo dictionary containing "Marked" with true value
         mark_info = DictionaryObject({NameObject("/Marked"): BooleanObject(True)})

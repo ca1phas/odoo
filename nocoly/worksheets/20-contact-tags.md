@@ -7,6 +7,7 @@
 | Bundle | **Contact Tags**, `btag`, 1 worksheet, 1.1 h — ground-up build page |
 | Source | the 19.0 source only. casimir.odoo.com expired on 22 Sep 2026, and no extract of this model was taken |
 | Status | **Built and self-checked 22 Sep 2026** (`build/contacttags.py`), not yet UI-tested. **Roles moved to Odoo's access list** and **Tags wired onto Contacts** the same day (§6 › Roles, §7) — Tags parked at row 9999 for the owner to place |
+| Live, 14 Dec 2026 | **Built as described**: 10 tags; seven fields (Name, Color, Category, Active, Complete Name, Child Tags and the parent lookup); views *Contact Tags*, *By Category* and *Archived*; no workflows. Contacts carries **Tags**, two-way. Orders' own **Tags** field points at *CRM Tags*, not Contact Tags, as Odoo's `sale.order.tag_ids` points at `crm.tag`. See `LIVE-STATE.md` |
 | Date | 22 Sep 2026 |
 
 ---

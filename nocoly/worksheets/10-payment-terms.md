@@ -878,3 +878,30 @@ The owner's rule of 22 Sep 2026: a description in the app says only what the fie
 |---|---|---|---|
 | Display name | desc | Due, Value, After and Delay Type — how a line reads wherever HAP shows its title. | How the line reads in lists: Due, Value, After and Delay Type together. |
 | Payment Terms | desc | The term this line belongs to — the link the Due Terms table on the term is built on. | The payment terms this line belongs to. |
+
+## 4 · Does it add up to 100 % — built 14 Dec 2026
+
+On the owner's decision of 14 Dec 2026 (`CLOSE-OUT-2026-12.md`, decision 1), Odoo's `_check_lines`
+(`addons/account/models/account_payment_term.py:157`: the Percent lines must come to 100) is checked **after
+save** instead of refused. The two rules of test 5 stay built and disabled.
+
+| What | Id | Notes |
+|---|---|---|
+| **Does not add up to 100%** (`x_payterm__not_100`) | `6b1fc9d7050e3b2a11d0c47d` | Checkbox, read-only, off the create form; appended at row 10 — the other 12 controls read back unchanged (DSL before and after) |
+| View **Does not add up to 100%** | `6b1fca30a62994a5e39a3471` | the ticked terms, archived ones included |
+| Workflow: a line added or changed (Due, Value or term) | `6b1fc9e2a7d279fdd1bb076f` | sums the term's Percent lines; ticks unless the sum is exactly 100, else unticks |
+| Workflow: a line deleted | `6b1fca0aa7d279fdd1bb145d` | the same, on the lines left |
+| Workflow: a new term | `6b1fca0ca7d279fdd1bb1472` | waits one minute, so the lines saved with the term are counted; catches a term with no line |
+
+| # | Test (14 Dec 2026, through the API) | Result |
+|---|---|---|
+| 23 | A TEST term with one Percent line of 50 | ticked — **pass** |
+| 24 | The line changed to 100 | unticked — **pass** |
+| 25 | A Fixed line of 10 added | still unticked: Fixed lines do not count — **pass** |
+| 26 | A TEST term saved with no line | ticked 65 s later — **pass** |
+| 27 | A line deleted | **pass** (owner's decision 24 (b), 14 Dec, late) — deleting the 100 % Percent line of *TEST does not add up* left only its 10 Fixed line; the workflow ran at 20:27:30 and ticked the term (Percent total 0) |
+
+Both TEST terms (*TEST does not add up* `bc7bc41b-5619-4f96-82be-1a68eca26c78`, *TEST term with no line*
+`37265abf-edc6-45c5-a56f-7ec0f56033a5`) were archived so they stay out of the pickers; they are on the TEST list in
+`CLOSE-OUT-2026-12.md`. Read with care: the listing read showed the new tick as 0 where the record read and the
+view's filter both showed 1 — the read-path gap CLAUDE.md describes.

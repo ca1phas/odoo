@@ -9,7 +9,7 @@ Before this pass, several worksheets had only ever been compared against **extra
 `fields_get`, record reads) rather than against its screens: 08 and 09 had never been compared at all, 02 was
 written when the tenant's screen for it could not be reached, and 04 and 06 were compared from data alone.
 
-*The same page, for a reviewer: https://claude.ai/artifact/PWWjfHTutqNycCMcBXZBzn*
+*The same page, for a reviewer: https://claude.ai/artifact/W5wYQbSEBHgNvsP4mDjBVq (republished 14 Dec 2026 from `artifacts/crosscheck.html`; private to its owner until shared)*
 
 ## What the pass found
 

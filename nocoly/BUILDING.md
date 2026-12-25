@@ -1,5 +1,9 @@
 # Building a worksheet
 
+> **Read `LIVE-STATE.md` first.** The app is now named **EMS** (first ERP Master, then CRM odoo) and holds 91 worksheets,
+> most built by hand after September 2026. The build scripts' name guard (`build/hap.py` `APP_NAMES`) refuses it under
+> that name, and what this file describes may have been changed by hand since.
+
 How ERP Master is built, for whoever builds or changes a worksheet — a person or an implementation agent. Why
 things are this way is in `DECISIONS.md`; how a worksheet is reviewed is in `REVIEWING.md`.
 
@@ -31,6 +35,9 @@ hap auth whoami
 - Build scripts import the CLI's own builders, so run them with the CLI's interpreter:
   `~/.hap-venv/bin/python nocoly/build/<worksheet>.py <step>`.
 - Pass the app id explicitly. The `nocoly` profile's default app is an unrelated training app.
+- **On the owner's Windows machine there is no `~/.hap-venv`** (15 Dec 2026): hap-cli 0.9.24 is in the system
+  Python 3.14, and the active profile is a mingdao.com one. Run with `HAP_PROFILE=nocoly` — `hap.run` and
+  `Session.load(None)` both honour it — and with the Python that imports `hap_cli`.
 - hap-cli upgrades itself when it runs. Everything here was verified on **0.8.31**; if a flag vanishes, read
   `hap <command> --help` again rather than guessing.
 
@@ -428,6 +435,9 @@ What decides is **whether the value being compared is in the write**.
   `advancedSetting.filters`. A filtered 汇总 — and every Formula on it — shows its **saved** value (0 on a new record)
   until the save. The picker's rows (`ChooseRelationRows`) carry the target's numbers, so an unfiltered sum of one is
   live. Order Lines' and Invoice Lines' Tax rate hit this (23 Sep 2026); `common.LIVE` is the fix.
+- **A button condition can only compare a *stored* lookup** (`strDefault` "00"). On a display-only
+  lookup ("10") Time Off's *Time Off Approver is the current user* never matched, whoever was set; switched to "00" by a
+  pinned save it matched at once and follows its source on every change (33 §8, 15 Dec 2026).
 - **A lookup (type 30) over a multi-record relation stores nothing** — blank through `record get`, the listing and
   `GetRowDetail`, even with one record picked and after an update — and a Formula reading it gets 0. In the form it
   shows the **first** picked record's value only (pd-openweb `getOtherWorksheetFieldValue`). Measured on Order Lines,
@@ -501,7 +511,9 @@ What decides is **whether the value being compared is in the write**.
 - A validation rule with `--check-type 1` is enforced on API writes too — but the server checks it **only when one
   of its condition fields is in the write**. A rule that tests only a lookup or formula never fires on the API; add
   the field being edited as a condition. A refused write returns `resultCode 32` naming `<ruleId>:<rowid>`.
-- **…and only on an update.** `record create` (`AddWorksheetRow`) is not checked: Chart of Accounts' *A receivable
+- **…and a create is not always checked.** On 23 Dec 2026, 23:37, a `record create` on Product Categories was refused
+  too (`resultCode` 32, server-checked *Perpetual valuation needs an expense account*; `--ignore-rules` does not help). In
+  September `record create` (`AddWorksheetRow`) had passed: Chart of Accounts' *A receivable
   or payable account must be reconcilable* (check type 1) refused two `record update`s (`UpdateWorksheetRow`) —
   one sending Type, one sending the box, with the same `0` encoding — and **accepted a `record create` of a Payable
   account with the box unchecked**, both condition fields in the write. The form enforces it; seed and import
@@ -511,8 +523,9 @@ What decides is **whether the value being compared is in the write**.
   workflow that would have fixed the value never starts (Chart of Accounts: re-typing a Current Assets account
   as Receivable without ticking Payment Reconciliation is refused, and automation A never runs).
 - A rule condition can compare with the record id (`dynamicSource: [{cid: "rowid"}]`).
-- A rule **applies its action while its condition holds and the opposite when it does not**, so show and hide are two
-  ways of writing the same toggle — except on an empty field. "Show when Type is Sales" keeps the field hidden on a
+- A *show* or *hide* rule **applies its action while its condition holds and the opposite when it does not**, so the two are
+  ways of writing the same toggle — except on an empty field. **Read-only, editable and required have no opposite: they
+  only stop applying** (read in HAP's page code, `rv2/js/common.e6726ca2.entry.js`, 23 Dec 2026). "Show when Type is Sales" keeps the field hidden on a
   new record whose Type is still empty, while "hide when Type is not Sales" depends on how the server compares an
   empty option. Choose the form by what a **new record** should show: *show · equals* leaves the field hidden until
   the driver is set (Journals' four field rules), *hide · equals* leaves the target visible from the start
@@ -545,6 +558,36 @@ What decides is **whether the value being compared is in the write**.
   **None of that is readable from the CLI** — the stored rule looks the same whether the browser greys the table,
   hides the row controls or ignores it — so a rule acting on a control type this app has not used before has to
   be proved in the UI before it is written down as working.
+- **A date-time control made by the MCP's `create_worksheet` stores `showformat "yyyy-MM-dd HH:mm"`**, and the
+  browser shows the weekday where the day should be (*2026-12-Mo 17:39*, Purchase Orders, 14 Dec 2026). The app's
+  own dates store `"0"`; a version-pinned save of that key fixes it.
+- **A date control made through the MCP must get `showformat "0"` and the right `showtype` after it is created**
+  (owner's rule, 15 Dec 2026 — `DATE-FORMATS-2026-12.md`): Date `"0"` / `"3"` (2026-12-15), Date & Time `"0"` / `"1"`
+  (2026-12-15 14:30). Made outside the designer, a date control keeps whatever its route wrote: besides the
+  `yyyy-MM-dd HH:mm` above, the Phase 5–7 sections (built through the MCP and hap-cli, 14–15 Dec) stored
+  `showformat "1"` (2026年12月15日) with an **empty** `showtype` on 41 date controls. *Untested lead:* `32-employees.md`
+  §7's `NumberFormatException: For input string: ""` on a Date-field workflow condition came on such Date controls,
+  while Date-times with a `showtype` worked; they now carry `"3"`. **The MCP returns neither key**, so set and check them through hap-cli, in
+  one version-pinned save per worksheet that changes nothing else. showformat: `0` YYYY-MM-DD · `1` YYYY年M月D日 ·
+  `2` M/D/YYYY · `3` D/M/YYYY · `4` YYYY/MM/DD · anything else a custom moment format (`hh:mm A` is a 12-hour
+  clock). showtype: `1` minute · `2` hour · `3` day · `4` year-month · `5` year · `6` second · empty = the type's
+  default (hap-cli `record_defaults.py`, `record_rules.py`). Prove such a save before making it: build the payload
+  as hap-cli sends it (`common.relation_defaults_by_id`, then hap-cli's `_checked_values` and
+  `_normalize_defsource`) and diff it with `common.control_signature` against what was read.
+- **A rule on a parent can name a relation table's columns** — `childControlIds` on the relation's entry in
+  `ruleItems[].controls` — and the server stores and returns them (Purchase Orders' four rules on Order Lines, a
+  type-29 relation shown as an editable table, 14 Dec 2026). **They act only in the parent's form**: the same line
+  opened as its own record ignored them (owner's screenshot) — give the child the rule too, on a lookup of the
+  parent's status. Such a lookup fills when a child is created and follows the parent's changes. hap-cli runs a
+  worksheet's **own** rules before a record write and refuses what the form would (`hap guide record 7.2`), so a
+  line-level rule can be tested from the terminal — the refused write sends nothing. **A lookup over a multi-record relation fills in an open record
+  form but not in a line edited inside a table (a mounted subtable)** — Purchase lines showed the first tax at once,
+  Sales lines only after the save (14 Dec 2026). **HAP starts no workflow when
+  a lookup's value changes** (a stored lookup follows its source, and a workflow watching it never ran — Purchase,
+  14 Dec 2026). **Workflow notices land in the
+  Workflow inbox (lightning icon), not under the bell.** But `record update` re-applies
+  the form's follow-on defaults unless given `--no-defaults`: rewriting a line's unchanged Product reset its
+  Description and Unit Price.
 - **Deleting a control does not take it out of the rules that name it.** Invoices' *A posted or cancelled document is
   closed for editing* still listed the deleted text stand-in `6aa920d74a73a3142152e68d` among its read-only controls
   after the full save that removed it (bundle 3). Give the rule its replacement **before** the deletion — the build
@@ -552,7 +595,8 @@ What decides is **whether the value being compared is in the write**.
   afterwards (`invoices.py rules`). Views, buttons and workflow nodes were scanned the same way (`payterms.py
   deadrefs`); a workflow node's `controls`, `addControls`, `filedControls`, `flowNodeList` and `flowNodeAppDtos` are the
   worksheet's control catalogue and name every control, dead or alive, so a scan must leave them out.
-- The CLI cannot delete a rule. Disable it (`save-rule --rule-id … --disabled`) and delete it in the UI: worksheet
+- The CLI deletes a rule with `save-rule --rule-id … --edit-attrs '["delete"]'` (hap-cli's guide, not tried here;
+  until 23 Dec 2026 this line said it cannot). Or disable it (`--disabled`) and delete it in the UI: worksheet
   ⋯ › Set Worksheet › Business Rules › hover the rule › trash icon.
 
 ### Buttons
@@ -608,6 +652,27 @@ What decides is **whether the value being compared is in the write**.
   `filters: [{spliceType: 2, conditions: [[{nodeId: <that node>, filedId, filedTypeId, conditionId: "9",
   conditionValues: [{value: {key, value}}]}]]}]` — with `workflow node save --type 13`. `--nodes` sends
   `operateCondition` instead, which the UI does not use.
+- **An OR in a search step's filter is one block per AND group** (21 Dec 2026):
+  `filters: [{spliceType: 2, conditions: [[A, B]]}, {spliceType: 2, conditions: [[C, D]]}]` is (A and B) or (C and D)
+  — the shape the product writes (hap-cli `condition_to_filters`; Refresh Replenishment's incoming and outgoing totals).
+  One block holding several groups is read another way: with `spliceType` 1 the groups are OR'ed and each group's
+  conditions AND'ed (the MyInvois steps *Get the General Public*), but with `spliceType` 2 the conditions **inside** each
+  group are OR'ed as well — a lookup with four groups of three conditions matched every active stock rule. A group of
+  one condition reads the same either way (*Bank Reconciliation Lines Sub - Undo one line* › *Its matches*). The app
+  holds no other block of several groups (all 600 workflows scanned).
+- **A code step's outputs exist only after a code test** (`flowNode/codeTest`, hap-cli `flow_node.test_code`): a
+  `saveNode` that sends `controls` stores none, and a later step's `$<code step>-<output>$` then has nothing to read.
+  Run the test once with sample inputs; it also proves the code. An input sent with its `nodeId` set is stored empty:
+  send `nodeId: ""` and the value `$<node>-<control>$`, as the product does.
+- **Send a code test its inputs in the step's saved order.** Sent in another order, one input reached the code as
+  `undefined` and the test answered wrong; the same inputs in the saved order came through whole (21 Dec 2026, F03-3c's
+  *Where the move goes*). A run fills the inputs from the step's own saved list, so only the test is affected.
+- **Do not compare a Relation inside a code step with a Record ID.** F03-3c passed the line's *Reordering Rule* (a
+  Relation) into *Where the move goes* and compared it with the rule a search found: the code test, fed the stored JSON
+  `[{"sid": …}]`, matched, but at run time it never did, and every line went to the default place (21 Dec 2026, 14:03–15:11).
+  Decide it with a search instead and pass that step's `rowid`: *Does the line name a rule?* finds the line itself when its
+  Relation is not empty (`conditionId` 31) and nothing otherwise. An input sent to a code test as an empty string also made the
+  test answer wrong (`to` came back empty); a blank was read as empty, as at run time.
 - `workflow node get` returns a branch path's conditions as `conditions`; `workflow node save --type 2` expects
   `operateCondition`.
 - A get-records filter on a Relation uses conditionId **33**, with `conditionValues: [{nodeId, controlId}]` —
@@ -688,7 +753,8 @@ What decides is **whether the value being compared is in the write**.
   refused the open API and accepted the workflow, leaving two records holding `MY|ZZ-01`. The run says nothing
   about it either — `status` **2**, every node **2**. So a workflow cannot lean on a unique field to stop
   itself: if a step must not write a value, the **path has to end before it**, in an abort node (below).
-  Whether a validation rule catches a step's write is a different question and is not answered.
+  Whether a validation rule catches a step's write is a different question and is not answered (hap-cli's own guide
+  says a server-checked rule applies to every writer; nobody has tried it here, see *Read 22–23 Dec 2026*).
 - **A code block (flowNodeType 14) is built with `node add`, `saveNode` and `codeTest`**, and the organisation runs
   it (bundle 3, automations C and D and Confirm):
   1. `hap workflow node add <pid> --type 14 -n … --after <node> -a 102` inserts it after that node (102 JavaScript ·
@@ -723,6 +789,11 @@ What decides is **whether the value being compared is in the write**.
   none. So every later step or path that reads a record found that way must first check the Relation it was found
   through (automation B's guarded paths). 值为空时忽略 (`ignoreValueEmpty`) is a different switch, and the editor does
   not offer it on Record ID *equals*.
+- **A search step set to stop when it finds nothing ends the run as *stopped* (status 3, *查找节点无数据*), and HAP sends the
+  workflow's owner a *[Workflow error]* message.** Where finding nothing is normal, set it to continue (`node save-search
+  --not-found 2`; stored `specialNode.executeType` 0 stop · 2 continue) and branch on the found record's Record ID being not
+  empty (conditionId 7). `save-search` also sets the step's `specialNode.relation` false; both values occur on working steps.
+  A worksheet-event workflow can be run on one record with `hap workflow trigger <wf> -s <rowid>` to test it (37 §7).
 - **`approval history-detail` gives each step's `sourceId`** — the record a search found or an update wrote — which is
   how to see what a step actually read.
 - A path of an exclusive gateway takes **several OR-ed condition groups**: `operateCondition` is a list of AND-groups,
@@ -1442,7 +1513,8 @@ line's Subtotal; not found → create it. A second sub-process then prices each 
   filled every line at once, and so did Invoice Lines' lookups. The difference is not in the control: apart from
   `sourceControlType` the four read back identical. **Re-saving a line's unchanged Orders link does not fill them**
   (coordinator's test). **A new line fills them when it is created.** So an appended lookup holds values only on
-  records made after it, until the records are re-created. Read a few rows before counting on one.
+  records made after it, until the records are re-created — **or until the link is changed**: moving a Purchase
+  Order Line to another order and back filled its *Order Status* with its own order's value (14 Dec 2026, six lines). Read a few rows before counting on one.
 - **A chart's `dotFormat` "1" drops trailing zeros** ("RM 1,383,107.2"); **"0" keeps `dot` decimals.** Use "0" for
   money.
 
@@ -1464,3 +1536,256 @@ line's Subtotal; not found → create it. A second sub-process then prices each 
 - **hap-cli 0.9's `batch-add` refuses `not_empty` on a Relation** in a branch condition ("It takes: all_contains,
   eq, ne") — the guard *Does the line belong to an order?* that o2i built under 0.8. Build the path with no
   condition, then write *Orders is not empty* (conditionId 7) with `node save --type 2`, which still takes it.
+
+## Read 22–23 Dec 2026: what stops a write, and when a run is dropped
+
+Sources: HAP's help (help.mingdao.com, help.nocoly.com), HAP's public front-end source (`mingdaocom/pd-openweb`,
+7.6.1, the version nocoly.com shows), and the run history of this app. Where something was only read and not tried,
+it says so.
+
+### Who a rule, a required field, a lock or a switch stops
+
+| | A person in the form | Typing in a list cell | Import | API, CLI, MCP | Workflow, button |
+|---|---|---|---|---|---|
+| Interaction rule (required, read-only, hide) | yes | yes where the view has rules on (all 463 views here do); hide acts as read-only, a rule's *required* is not checked | no | no | no |
+| Validation rule, form check | yes | yes, as above | no | no | no |
+| Validation rule with *check again on the server* (`checkType` 1) | yes | yes | not tried | an update is refused (32); a create too (seen 23 Dec, 23:37), though one passed in September | **not proven**: hap-cli's guide says every writer, nobody has tried it here |
+| Required field | yes | a filled cell cannot be emptied | no | no | no |
+| Required field with *enforce on every write* (`advancedSetting.required = "1"`) | yes | yes | the row is skipped | refused | the step stops with an error |
+| Lock rule | yes, and no delete | yes | yes | refused (72) | **the step fails (20038)** |
+| Feature switch *Delete* / *Batch delete* off | the control is gone, for administrators too | – | – | still deletes (hap-cli and MCP, tried 24 Dec) | still deletes (tried 24 Dec) |
+| Any of these in the *Data Management* view (administrators only) | **stops nothing**, and Delete is there (tried 24 Dec) | the same | – | – | – |
+
+- **Batch edit** (switch 24) reads no business rule at all: one click can change a field that rules close, on many posted
+  documents. Tried 24 Dec on two posted test bills: Delivery Date, read-only by a rule, was changed; the window also offers
+  the vendor and the type. The *Batch Operation* › *Edit* of a **line table in a
+  form** reads the column, not the row's rules: tried 23 Dec on a confirmed order, where Product is grey in the row and the
+  batch edit changed it all the same (cancelled, not saved). A table that a rule closes as a whole offers no batch edit.
+- The switch *Quick edit* (22) also rules typing in a table of **related records** inside a form: off on the line
+  worksheet, nobody can type a quantity in the document any more. Leave it on.
+- A new custom button is open to every role that can open the record until it is switched off role by role, and its
+  workflow acts without asking for the user's right. A *Delete* button would let read-only roles delete.
+- Lock only a **final** state. The lock on Manufacturing Orders first hit *Done* and stopped the workflow that still
+  had to write the by-products; it now waits for *Closed*.
+- One lock rule per worksheet, conditions on selects and checkboxes only; it is judged when a condition field changes.
+- A *whole record read-only* rule (item type 7) does not take Delete away. A lock does.
+- When two rules meet on one line table, *read-only* beats *editable with add and edit* (Orders, a locked order: no row can
+  be added; seen 23 Dec).
+- After a **button** changes a status, the record that is still open keeps the old rules until it is opened again. A change
+  saved in the form itself (Locked) counts at once (seen 23 Dec).
+- A validation rule whose condition fields are all hidden, and which has no server check, stops nothing (read in the page
+  code, not tried). Three rules of 23 Dec, 20:36, are like that; Teh Li Wei should tick the server check or show a field:
+  one lot or serial number per product, one capacity per product or package type, one reordering rule per product and
+  location.
+- `SaveControlRule` replaces the whole rule: send every attribute that was read, or the missing ones are emptied.
+- A look-up's own options are not in `GetWorksheetControls`; `GetWorksheetInfo` has them. A condition on a look-up of a
+  single select needs those option keys.
+- To count the records a new rule would touch, use a server filter or read them one by one: a record listing never returned
+  Products › On Hand, Forecasted, Total Value, nor Orders › Warehouse, Discount Type and Discount Value.
+- A Delete switch limited to views is checked only when the record was opened from a view. Opened from another
+  record it counts as on: of the app's 1,014 relation fields 45 name an opening view.
+- Rows of a **subtable** ignore the worksheet's Delete switch. Rows of a table of **related records** follow the line
+  worksheet's switch.
+- A rule can open or close adding, editing and deleting **subtable** rows with a condition: `ruleItems` type 3 with
+  `controls: [{controlId, isCustom: true, permission: ["add","edit"]}]`; what is not listed is refused. Live example:
+  Orders, *The lines of a confirmed order cannot be removed*.
+- Date comparisons in a filter: 33 later than, 34 on or after, 35 before, 36 on or before, 37 / 38 is / is not.
+
+### Tried 24 Dec 2026, while the last 48 rules were built
+
+- **A rule on a table of related records (type 29) can take the New button away.** The rule sets the table's rights anew: with
+  *add* it allows new rows **and** picking existing ones; without *add* a table that already allows new rows only
+  (`enumDefault2` 10) allows neither (11). An empty list of rights therefore keeps *New* only where picking was allowed before.
+  To take only *unlink* away on such a table, use the field setting `advancedSetting.allowcancel = "0"` (Transfer › Operations).
+- **A picker filter whose value is another field of the form** needs `emptyRule`: 1 leaves the condition out while that field is
+  empty (all left out: every record is offered), 2 leaves it out too (all left out: none), 3 offers nothing, 4 searches for the
+  empty value. Without it a form with no product yet offers an empty list.
+- **The Create switch off** (10) takes the New button away and nothing else: custom buttons, relation fields, workflows, hap-cli
+  and the browser's own API still create.
+- **No duplicates works on a member field** (Employees › Related User). It complains while the person types, lets the holder be
+  saved again and lets it stay empty.
+- A server-checked `< 0` lets an **empty** number pass (a create through the API, 23 Dec, 23:37). `<= 0` with an empty number on
+  the server is not proven; on the form an empty number counts as *not above 0* only where the condition says *or is empty*.
+- **Any full save of a form** turns the empty `strDefault` of an auto-number field into `increase`, the value the app's other
+  numbering fields have. The numbers go on (188, then 189).
+- `SaveWorksheetControls` with an old version is refused (code 10, 数据过时) and names who saved last and when.
+- An edit that is not saved in the browser comes back when the record is opened again (*已恢復到上次中斷內容*). Press 取消 before
+  leaving a test, or the next save carries it.
+- *Select Role* › Accountant on a new expense: no employee is offered, because the role cannot read Employees. People who work
+  in accounting need the *Employee* role as well.
+
+### When a run starts, and when it is dropped
+
+- While a run of a workflow works or pauses on a record, a further change of that record starts **no** second run of
+  it, and the change is not caught up later (P00061, P00096, WH/RO/00013). Never count on a second run: look at the
+  record again at the end of the same run and do the work a second time. Calls as a sub-process are not dropped.
+- **The start comes 5 to 6 seconds after the change, and only then does HAP look whether a run is still at work**
+  (measured on *Products - On Hand and Forecasted follow the stock moves*, 23 Dec: of 76 changes made during a run, the
+  13 made 5 seconds or less before its end got their own run, the 63 others none). So a workflow that adds up at once
+  and takes a second loses nothing; a pause at its start makes it lose changes, unless the run reads the newest state
+  after the pause. Do not add a pause to a short adding-up workflow.
+- A workflow's own write never starts it again, so a marker written "for the next run" does nothing.
+- *Run mode* (`process/getProcessConfig` → `executeType`: 1 parallel, 2 in order, 3 one at a time, 4 one queue per
+  value of a field) can be set only for workflows started by a new record, a deleted record or a button. The queue
+  belongs to one workflow; two different workflows on one document do not wait for each other.
+- When a record is deleted, HAP empties the links to it on every living record, and that counts as a change. A line
+  removed in its document's form is detached first and deleted after, so a workflow on its deletion finds no document.
+- After a pause or a wait, look the record up again before writing to it. Even a look at the start of the run is not
+  enough when other steps stand in between. Smallest form: *Get a single record* › *Query and update records*
+  (action 421) with *continue* when nothing is found: it searches and writes in one step. A search and then a write as
+  two steps still failed once on 23 Dec (19:46): the line went between them.
+- Two runs on one document: let each write its own run id into a text field of the document at the start, and write the
+  result only while the field still holds it; the older run ends quietly. Teh Li Wei's reservation does this with
+  *Reservation Run (Service)* on Transfer (`6b2bb3feee32e0febcf2c42f`): Check Availability and Unreserve met seven times
+  on one transfer that evening, and no run failed.
+
+### Searches and sub-processes
+
+- An **empty search value** fails the run (`筛选条件值为空`, 100000), whatever the *nothing found* setting says. Put a
+  branch before the search. HAP V13.1 (18 Dec 2026) adds *filter settings* to both search steps: *no result for this
+  condition* when the value is empty. nocoly.com is on 7.6.1 and its workflow editor does not have it yet (page files
+  read 23 Dec, 18:05).
+- A code step takes at most **100 records of one search**; with more the run fails (`批量动作来源数据太多`, 20006). Give the
+  list step a number of 100 and read a long document from both ends, or count first and refuse. On 23 Dec one button was
+  left without either: *POS - Create Invoices*. A sub-process takes longer lists (1,000 are in use).
+- A sub-process that is waited for and only **stops** (nothing found, no branch passed) makes its caller fail. Inside a
+  sub-process use *continue* and a branch, never *stop* as an "if".
+- A waited sub-process whose start condition is not met makes no run, and the caller waits for ever: filter the
+  source to records that will start it (a note line has no product).
+- A pause takes 0–59 seconds, 0–59 minutes, 0–23 hours. 300 seconds fails (20019).
+- A relation or a look-up read as text in a code step, a condition or a notice gives `他表字段配置异常 null`. Read the
+  related record first.
+
+- `Reservation Commit Marker` on Transfer is not a free field: *Active Reservation Quantity* multiplies by it, and
+  Reserved and Free To Use of every stock balance come from that. Never write a run number into it.
+
+### Found while fixing ten workflows (23 Dec, evening)
+
+How a published workflow was changed safely, through `hap_cli.core` (`workflow`, `flow_node`), one at a time:
+
+1. `workflow.get_publish_info`: `publishStatus` **2** means nobody has unpublished changes, `lastPublishDate` is the live
+   version. Stop when either is not what you planned on. (`get_version_history` lists the working copy too: the row whose
+   id is the workflow's own id. The published versions are the others, and each can be read by its id.)
+2. Back up every step's settings (`get_nodes`, `get_node_detail`), change, read again and compare: only the steps you
+   meant may differ. Then `hap workflow validate`, publish, and read the published version back.
+
+The two edits that cure *record deleted while the workflow runs*:
+
+- **A write to the start record becomes one step that finds and writes**: `add_node(7, action_id='421', app_id=…)` after the
+  old step, `save_node(…, 7, {actionId: '421', executeType: 2, fields: <the old step's fields>, filters: [{spliceType: 1,
+  conditions: [[Record ID is the start record's rowid]]}], …})`, then delete the old step. Check first that no later step
+  reads the old one.
+- **A guard**: the search goes on when nothing is found (`executeType` 2), then `add_node(1, prev_id=<search>,
+  extra={'gatewayType': 2, 'moveType': 1})` puts every later step into the new branch's first path. Give that path
+  *Record ID of <search> is not empty* (condition 7) and leave the other path empty.
+
+What came up on the way:
+
+- **A notice's receiver must carry `roleTypeId: 0`.** Stored without it the workflow validates and publishes, and the run
+  crashes when it reaches the notice (`NullPointerException … CandidateUser.getRoleTypeId() is null`). A comparison that
+  treats 0 as empty does not show the gap. Receiver *Trigger*: `TRIGGER_USER` in `build/orders.py`; a member field of
+  the start record is the same with `entityId` = the start step, `roleId` = the field, `flowNodeType` 0, `appType` 1.
+- A notice to *Trigger* reaches nobody when another workflow's write started the run (the trigger is then *Workflow*).
+  Name a member field of the record as a second receiver.
+- **A waited sub-process can sit in HAP's queue for a minute** (73 seconds seen) before its first step. A check in the
+  caller does not cover that wait: the called workflow needs its own.
+- A waited sub-process step over a search that finds nothing goes on at once. Over a list read **from a record that is
+  gone** it fails (`子流程来源数据为空`).
+- A record deleted within 5 to 6 seconds after it was made starts no run, or its run fails in its very first write.
+- `save_node` on a search step drops its `relation: true` unless you send it back. Nothing changes, but a comparison shows it.
+- **Restoring a record from the recycle bin** (the list's *···* menu) keeps its id, puts the links back and starts the
+  workflows of the records that link to it. Two allocations that came back in one second made two equal balances.
+- A custom button can be shown in some views only: *Approve*, *Refuse* and *Cancel* on Time Off are in *To Approve*, not in
+  *All* and not on the record's own page. *Cancel* there asks twice.
+- In the browser, a script that opens a list row by its text can open the wrong record (the text also matched another
+  record's *Manager*). Read the open record's title before pressing Delete.
+
+### After every test, read the run history
+
+The app shows nothing when a workflow fails. Its owner alone gets a notice, once in 120 minutes for the same error.
+Read *failed* and *stopped* for every workflow since the test began (`instance/getHistoryList`, status 4 and 3); a
+failed run can be retried from the failed step in the workflow's history. *Save each node's input and output* in a
+workflow's settings keeps what every step read and wrote for 90 days.
+
+### Clean up test data without starting workflows
+
+`hap worksheet record delete … --no-trigger-workflow`, or `triggerWorkflow: false` in the MCP's `batch_delete_records`.
+On 23 Dec one bulk delete without it gave 260 failed runs in two minutes (15:51), another 26 (20:13), and a mass save of
+old purchase lines at 19:17 made seven receipts nobody had ordered. Delete everything that belongs to the document in the
+same go: no workflow tidies up after it.
+
+### Listing records: name the view, or records are missing
+
+`Worksheet/GetFilterRows` without a `viewId` silently applies one of the worksheet's views, its filter and its
+grouping. On 23 Dec records were missing in 43 of 198 worksheets: Leads 0 of 27, Tasks 0 of 39, Invoices 81 of 294,
+Stock 392 of 1,030. **Pass the worksheet's own id as `viewId`: every record comes back**, and the count agrees with
+`GetFilterRowsTotalNum` on all 198. `common.all_rows` does this. The v3 listing (`hap worksheet record list`, the
+MCP's `get_record_list`) has no such way: with the worksheet as view it returns nothing.
+
+### Read 24 Dec 2026, for the scan: settings the app did not use that morning
+
+- **A unique index stops every writer** (help.mingdao.com › *index-acceleration*; tried the same afternoon, see below): *form settings › More › 检索加速*, or
+  `hap worksheet index create <worksheet> --type unique --fields-json '[…]'`. Up to 5 indexes a worksheet; the fields of one index count together. At
+  most **one** record of the whole worksheet may have the fields empty, and a duplicate in the **recycle bin** counts too (press *empty now*, also for
+  bulk deletions that the bin does not show). It fails to build while duplicates exist. *No duplicates* on a field is checked when a person types, and on an
+  API write; an import skips it. No worksheet had an index at 10:06, and no field is enforced on every write.
+- **A table's own rights**: `enumDefault2` 10 = only new rows, 0 = also pick existing ones (11 stands on two tables nobody fills by hand); `advancedSetting.allowcancel` "0" = no unlinking. On
+  24 Dec, 10:06, 47 editable tables of related records still let a person take a line from another record; since that afternoon the 27 whose lines belong to one document no longer do (N04).
+- **Look-ups, roll-ups and formulas work in a picker filter** (45, 3 and 15 uses today), and so does `rowid` (*Record ID*) against this record.
+- **A listing drops filled fields that were added later**: Companies' *Stock Valuation Account*, *Stock Journal*, *Valuation*, *Cost Method* and *Replenishment
+  Horizon* came back empty from `GetFilterRows` and filled from the record itself. Read the record before calling a field empty.
+- **The Stock Ledger is written once an hour** by *Inventory - stock report sync* (or with *Refresh* on *Inventory at Date*). Compare it with Stock only right after
+  a run; `Report Ledger Synced` on a move line says whether it is in.
+- **A check that finds 0 may have looked at nothing**: one that looked for serial numbers through *Track Inventory* found none and proved nothing. *Tracking
+  (Service)* on Product Variants holds *By Lots* / *By Unique Serial Number*. After a 0, see once whether the check could have found anything.
+
+### Tried 24 Dec 2026, afternoon, while the 79 settings of the scan were built
+
+**Unique index** (tried on a trial sheet in the sandbox org first, then live on Taxes, States and Payment Methods)
+
+- It stops the form, the API and imports, on create and on update. The person reads «資料提交失敗：資料重複».
+- One index takes **at most one option or relation field**, plus text. Two pickers in one index: the build fails (`indexStateId` −1; 0 waiting, 1 built).
+  For three or four fields make one hidden function-formula field that joins them (type 53, `{"type": "mdfunction", "expression": "CONCAT($…$,\"|\",$…$)"}`)
+  and index that.
+- **Records in the recycle bin count** for 60 days: a record deleted and made again is refused. A *sparse* index (`sparseIndex` true) skips records whose
+  field is empty, so old records without the key do not collide.
+- `hap worksheet index create` and `delete` do not work on nocoly.com. The page's own calls do: `Worksheet/AddRowIndex` {appId, worksheetId, customeIndexName,
+  indexFields: [{fieldId, indexType: "1", isSystem: false}], uniqueIndex, wildcardIndex, sparseIndex, backgroundIndex}, and `Worksheet/GetRowIndexes` to read.
+  Building takes about a minute. Delete one on the settings page.
+- **For the lines of one document use the table's own setting instead**: `advancedSetting.uniquecontrols` = a JSON list of field ids (*no doubles*). A
+  relation field in it no longer offers what another line has. Switch off New and Import on the line worksheet, or doubles come in there.
+- The recycle bin is read with `GetFilterRows` and `status: 9, searchType: 1`.
+
+**Conditions**
+
+- **`ctime` *is not empty* means «this record is saved»** in a form rule. With it a field is open on a new record and read-only ever after (Units, Currencies,
+  Journals, Number Sequences).
+- **A picker filter that compares a number** needs the number in `value` ("0"), not only in `values`, and `dataType` 37 for a roll-up. Otherwise the condition is
+  dropped without a word and everything is offered.
+- **A branch of a workflow reads a computed field with another type id**: a roll-up (37) and a formula (31) with `filedTypeId` 6, a function formula (53) with 2, a
+  look-up (30) with the type of its source. With the field's own type the condition is never true, and nothing tells you. In a search or a count a look-up with
+  `filedTypeId` 30 makes the run crash.
+- **«Or» in a search or a count is one block per group**: `[{spliceType: 1, conditions: [[…]]}, {spliceType: 2, conditions: [[…]]}]`. Two groups inside one block
+  are read as something else and find too much.
+- HAP leaves a record out of its own relation lists by itself.
+
+**Helper fields on records that exist already**
+
+- A **default value** reaches new records only. An old record keeps an empty helper, and with `emptyRule` 1 its picker then offers everything: fill the old records.
+- A **look-up** added by `append_controls` is empty on old records: save the form twice with its version, `strDefault` "10" and back to "00".
+- A **function formula** (53) is empty on old records too. One pinned save with a changed expression computes it on all of them, and starts no workflow.
+
+**Rules and switches**
+
+- **A form-only validation is not judged when its helper relation is filled from the parent** and the line is added on the parent's page: the wrong line is saved.
+  Tick the server check. (N49)
+- In a **subtable** (34) `allowcancel` "0" means that rows cannot be **deleted**; in a table of related records (29), that they cannot be **unlinked**.
+- **Delete can be left on in some views only**: `Worksheet/BatchEditSwitch` with the `viewIds` of the switch. Expenses may be deleted in *To Approve* and *Not Yet
+  Approved*, nowhere else.
+- hap-cli refuses `--no-workflow` on an update on nocoly.com. Before writing to old records look which start steps listen to the fields.
+
+**In the browser**
+
+- Pressing refresh right after a button's window closes can bring «程式錯誤，請重整頁面重試»: wait for the message first.
+- Pressing OK in a button's window before its required field is filled leaves the window loading: open the record again.
+- The interface language can change during a test (Traditional Chinese until about 14:50, English after): match both in a script.

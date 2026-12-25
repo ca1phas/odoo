@@ -658,8 +658,10 @@ Versions:
                             if leave.request_date_to_period == 'am':
                                 total_days -= 0.5
                         days = max(0, total_days)
-                    else:
+                    elif leave.employee_id.sudo().is_fully_flexible or not calendar.hours_per_day:
                         days = hours / 24
+                    else:
+                        days = hours / calendar.hours_per_day
                 elif leave.leave_type_request_unit == 'day' and check_leave_type:
                     # list of tuples (day, hours)
                     work_time_per_day_list = work_time_per_day_mapped[leave.date_from, leave.date_to, leave.holiday_status_id.include_public_holidays_in_duration, calendar][leave.employee_id.id]
@@ -979,19 +981,22 @@ Versions:
             validated_leaves._remove_resource_leave()
 
         employee_id = values.get('employee_id', False)
+        if values.get('state'):
+            self._check_approval_update(values['state'])
+            if any(holiday.validation_type == 'both' for holiday in self):
+                if values.get('employee_id'):
+                    employees = self.env['hr.employee'].browse(values.get('employee_id'))
+                else:
+                    employees = self.mapped('employee_id')
+                self._check_double_validation_rules(employees, values['state'])
         if not self.env.context.get('leave_fast_create'):
-            if values.get('state'):
-                self._check_approval_update(values['state'])
-                if any(holiday.validation_type == 'both' for holiday in self):
-                    if values.get('employee_id'):
-                        employees = self.env['hr.employee'].browse(values.get('employee_id'))
-                    else:
-                        employees = self.mapped('employee_id')
-                    self._check_double_validation_rules(employees, values['state'])
+            employee = self.env['hr.employee'].browse(employee_id) or self.employee_id
             if 'date_from' in values:
-                values['request_date_from'] = values['date_from']
+                date_from = fields.Datetime.to_datetime(values['date_from'])
+                values['request_date_from'] = date_from.astimezone(pytz.timezone(employee.tz)).date()
             if 'date_to' in values:
-                values['request_date_to'] = values['date_to']
+                date_to = fields.Datetime.to_datetime(values['date_to'])
+                values['request_date_to'] = date_to.astimezone(pytz.timezone(employee.tz)).date()
         result = super().write(values)
 
         # If the dates of a validated leave were changed, amend the resource calendar leave dates
@@ -1151,7 +1156,7 @@ Versions:
 
             meeting_values = {
                 'name': meeting_name,
-                'duration': holiday.number_of_days * (holiday.resource_calendar_id.hours_per_day or HOURS_PER_DAY),
+                'duration': self.env['calendar.event']._get_duration(start_value, stop_value),
                 'description': holiday.notes,
                 'user_id': user.id,
                 'start': start_value,
@@ -1226,6 +1231,7 @@ Versions:
         to avoid one day leave.
         """
         new_leaves_vals = []
+        modified_leaves = self.env['hr.leave']
         if not split_date_to:
             split_date_to = split_date_from
 
@@ -1261,17 +1267,20 @@ Versions:
                     'request_date_from': vals['request_date_from'],
                     'request_date_to': vals['request_date_to'],
                 })
+                modified_leaves += leave
                 if target_leave_vals:
                     new_leaves_vals.extend(target_leave_vals)
 
-        if not new_leaves_vals:
-            return self.env['hr.leave']
-        return self.env['hr.leave'].with_context(
-            tracking_disable=True,
-            mail_activity_automation_skip=True,
-            leave_fast_create=True,
-            leave_skip_state_check=True
-        ).create(new_leaves_vals)
+        new_leaves = self.env['hr.leave']
+        if new_leaves_vals:
+            new_leaves = self.env['hr.leave'].with_context(
+                tracking_disable=True,
+                mail_activity_automation_skip=True,
+                leave_fast_create=True,
+                leave_skip_state_check=True
+            ).create(new_leaves_vals)
+        new_leaves.filtered(lambda leave: leave.state == 'validate')._create_resource_leave()
+        return new_leaves
 
     def _action_validate(self, check_state=True):
         current_employee = self.env.user.employee_id
@@ -1634,8 +1643,12 @@ is approved, validated or refused.')
 
     def _track_subtype(self, init_values):
         if 'state' in init_values and self.state == 'validate':
-            leave_notif_subtype = self.holiday_status_id.leave_notif_subtype_id
-            return leave_notif_subtype or self.env.ref('hr_holidays.mt_leave')
+            leave_notif_subtype = (
+                self.holiday_status_id.leave_notif_subtype_id
+                or self.env.ref('hr_holidays.mt_leave', raise_if_not_found=False)
+            )
+            if leave_notif_subtype:
+                return leave_notif_subtype
         return super()._track_subtype(init_values)
 
     def message_subscribe(self, partner_ids=None, subtype_ids=None):

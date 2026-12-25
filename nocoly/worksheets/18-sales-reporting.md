@@ -6,6 +6,7 @@
 | Odoo menus | Sales › Reporting › **Sales** (481) · **By Salespersons** (482) · **By Products** (483) · **By Customers** (484) |
 | HAP shape | one **custom page** (`type=1`) holding chart components, as CRM Reporting `6ab0be302e0e812bfe7099bc` already does |
 | Status | **Requirements only.** Nothing built |
+| Live, 14 Dec 2026 | **Still not built as specified**: there is no Sales Reporting page. The *Dashboards* group holds seven chart pages instead, among them *Sales Operations Dashboard*, *Sales Performance Dashboard* (the page built in 23) and *Sales Manager Dashboard*. Their charts were not compared with this plan. See `LIVE-STATE.md` |
 | Date | 21 Sep 2026, read from casimir over read-only RPC |
 
 ---

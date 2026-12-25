@@ -6,6 +6,7 @@
 | Odoo menus | Sales › Orders › **Quotations** (action 497) and **Orders** (action 496) — two filtered views of one table |
 | Reference | `nocoly/reference/odoo-19.4/sale.order.md` |
 | Status | **Requirements, plus §6 — the three interaction rules are built.** The owner is building the rest of this worksheet by hand; `build/orders.py` owns the rules and nothing else. Since then §8–§11 (22 Sep 2026) and **§12 Incoterm** (22 Sep 2026) |
+| Live, 14 Dec 2026 | **Built and in use**, by hand after this hand-off: 47 orders and 136 order lines. Orders has about 75 business fields and 28 workflows (one closed: *Deliver*); Order Lines has 22 (two closed: *Tax-included price from the product* and one copy of *Inventory Sub - Sales line to Stock Move*). Added after §12: **Pricelist** (changing it re-prices the lines), **Fiscal Position** (swaps the lines' taxes), **Payment Method**, **Warehouse**, quotation templates on Orders itself (see 17), stock availability on quotations, and the links to Inventory deliveries (Nov–Dec 2026). Views read live: *Quotations & Orders* and *Templates*. Every field, button and workflow as it stands: `LIVE-STATE.md` › *Orders in detail* |
 | Date | 21 Sep 2026, read from casimir before the trial expires; rules built 21 Sep 2026 |
 
 ---
@@ -1106,6 +1107,21 @@ and every line's Subtotal, Tax rate, Tax Amount and Total, read through both pat
 `6ab354ac…807`); nothing was deleted. **TEST records**: order `TEST live tax order` (S00038) with six `TEST live
 tax –` lines (ids in `ids.json` under `Order Lines: TEST live tax …`).
 
+### 13.1 · A tax filled in by a default — tried 14 Dec 2026, put back
+
+**The gap.** The live sum U counts only taxes **picked** in the form (the picker's rows carry their Amount). A tax
+filled in by a **default** — the product's Sales Taxes, §14's template copy — shows Tax Amount 0.00 until the save.
+
+**Tried** (owner's choice, with Purchase): a hidden lookup *Tax rate (first tax)* `6b200122050e3b2a11d0d0f5` of the taxes' Amount standing
+in for U while nothing was picked. On Purchase Order Lines, whose lines open as their own form, it works in the
+browser. **Here it did not:** the owner's look at quotation S00154 showed the tax only after the save — a line edited
+inside the order's table does not fill the lookup until then. **Put back the same evening** by one version-pinned
+save: Subtotal, Tax Amount and Total read their old rate again, and the lookup is renamed *ZZ obsolete – Tax rate
+(first tax)*, hidden, and **deleted later that evening on the owner's word** (decision 32: one version-pinned save
+dropped only it; the other 66 controls and every line's and order's amounts read back unchanged). 67 controls compared, only those four changed. All 136 lines
+read back as before the change, and all 49 orders' totals equal the sum of their lines. The owner's test line on
+S00154 (myMouse, 379.00 + 37.90 = 416.90, `67de3cd8-34fa-4c50-b52a-80da385f932f`) is a TEST record. The build scripts match the app again.
+
 ## 14 · Start a quotation from a template — built 23 Sep 2026 (`templates.py`)
 
 The owner's design: a toggle **Create from Template** on a new quotation; ticking it shows **Quotation Template**, a
@@ -1296,3 +1312,19 @@ edit of an existing row. Cosmetic; noted for the walkthrough.
 
 **The Apply Discount button is the owner's fill-in form** (clickType 3, asking Discount Type and Discount Value);
 `check` accepts it as long as it asks for both.
+
+## 17 · Fixes from the whole-app browser test (19 Dec 2026)
+
+Found by the EMS browser test run (test plan artifact, flow F02) and fixed directly on the user's word ("when got
+error direct fix it, no need get approval"). Both saves were version-pinned and signature-diffed: only the named
+controls moved. Backups are in `nocoly/build/backups/` (not committed).
+
+| Fix | What was wrong | What it is now | Proved in the browser |
+|---|---|---|---|
+| **F02-2** · Order Lines › Goods line `6ab39f6d7d58b0f4498fe6ee` (Order Lines version 177 → 178) | Someone had widened §15.1's formula to `Product Type == "Goods" \|\| "Service"`, so a service line and a delivery-charge line counted as goods to deliver and held an order at *Partially Delivered* after its delivery was done (S00275) | `IF(Display Type == "Product" && Product Type == "Goods" && Is a Delivery != 1, 1, 0)` — §15.1's rule, plus Odoo's rule that a delivery-charge line is never delivered | S00276 (Widget + Service): delivery validated → *Fully Delivered* |
+| **F02-3** · Orders › Invoice Address `6ab0a141805aef703286cf83` and Delivery Address `6ab0a141805aef703286cf85` (Orders version 188 → 190) | The picker showed Street, Street 2, City, State, ZIP and Country only — no name — so contacts without a street were blank rows and none could be told apart | `advancedSetting.chooseshow` `"1"` and `chooseshowids` = Name, Company, Street, City, State (Contacts). The picker reads `chooseshowids` **only when `chooseshow` is `"1"`**; otherwise it shows the card's `showControls` (front-end `cardControls`, read 19 Dec). The first save set the list without the switch and changed nothing | S00277: TEST QA Delivery Address picked by name, saved, and carried to delivery WH/OUT/00627 |
+
+Left for the owner (Casimir), not changed: **an order line made in the form gets its Description only from the
+product's Sales Description** (the default chain Product → Product Template → Sales Description), so a line for a
+product with none is blank and titled "Unnamed" (S00275–S00279). Odoo starts the line with the product's name and adds
+the Sales Description below it. Changing the default would drop the Sales Description the owner chose to copy.

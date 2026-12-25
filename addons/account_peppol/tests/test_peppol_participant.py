@@ -121,7 +121,7 @@ class TestPeppolParticipant(PeppolConnectorCommon):
                 self._mock_connect(peppol_state='rejected'),
                 self._mock_lookup_participant(),
             ]),
-            self.assertRaisesRegex(UserError, "There was an issue with the Peppol Participant"),
+            self.assertRaisesRegex(UserError, "Unable to register, please contact our support team at peppol.support@odoo.com."),
         ):
             wizard = self.env['peppol.registration'].create({})
             self.assertRecordValues(wizard, [{'smp_registration': True}])
@@ -169,7 +169,7 @@ class TestPeppolParticipant(PeppolConnectorCommon):
         }])
 
         wizard.write({
-            'contact_email': "turlututu@tsointsoin",
+            'contact_email': "turlututu@tsointsoin.com",
             'phone_number': "+3236656565",
             'peppol_eas': '0208',
             'peppol_endpoint': '0239843188',
@@ -190,7 +190,7 @@ class TestPeppolParticipant(PeppolConnectorCommon):
             'peppol_parent_company_id': False,
             'peppol_eas': '0208',
             'peppol_endpoint': '0477472701',
-            'account_peppol_contact_email': "turlututu@tsointsoin",
+            'account_peppol_contact_email': "turlututu@tsointsoin.com",
             'account_peppol_phone_number': "+3236656565",
         }])
 

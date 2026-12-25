@@ -75,13 +75,7 @@ export class OdooPivot {
         this.odooDataProvider = services.odooDataProvider;
 
         /** @protected @type {Object} */
-        this.context = omit(
-            definition.context,
-            ...Object.keys(user.context),
-            "pivot_measures",
-            "pivot_row_groupby",
-            "pivot_column_groupby"
-        );
+        this.context = this._purgeContext(definition.context);
 
         /** @protected */
         this.domainWithGlobalFilters = this.coreDefinition.domain;
@@ -91,7 +85,7 @@ export class OdooPivot {
      * @param {OdooPivotCoreDefinition} nextDefinition
      */
     onDefinitionChange(nextDefinition) {
-        this.context = omit(nextDefinition.context, ...Object.keys(user.context));
+        this.context = this._purgeContext(nextDefinition.context);
         const actualDefinition = this.coreDefinition;
         this.coreDefinition = nextDefinition;
         if (!deepEquals(actualDefinition.sortedColumn, nextDefinition.sortedColumn)) {
@@ -129,6 +123,24 @@ export class OdooPivot {
             }
         }
         this.load({ reload: true });
+    }
+
+    /**
+     * Remove the user context keys and the PivotView related keys, which would
+     * otherwise override the measures and groupbys of the definition.
+     *
+     * @protected
+     * @param {Object} context
+     * @returns {Object}
+     */
+    _purgeContext(context) {
+        return omit(
+            context,
+            ...Object.keys(user.context),
+            "pivot_measures",
+            "pivot_row_groupby",
+            "pivot_column_groupby"
+        );
     }
 
     /**
@@ -685,7 +697,10 @@ pivotRegistry.add("ODOO", {
         field.groupable &&
         !field.isCustomField &&
         ["many2one", "char", "one2many", "many2many", "selection"].includes(field.type),
-    isGroupable: (field) => field.groupable && pivotNormalizationValueRegistry.contains(field.type),
+    // Property definitions have no groupable attribute, they can all be grouped on
+    isGroupable: (field) =>
+        (field.groupable || field.is_property) &&
+        pivotNormalizationValueRegistry.contains(field.type),
 });
 
 supportedPivotPositionalFormulaRegistry.add("ODOO", true);

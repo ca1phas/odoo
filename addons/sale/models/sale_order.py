@@ -184,7 +184,7 @@ class SaleOrder(models.Model):
         comodel_name="account.payment.method.line", string="Payment Method",
         compute="_compute_preferred_payment_method_line_id",
         store=True, precompute=True, readonly=False, check_company=True,
-        domain="[('payment_type', '=', 'inbound'), ('company_id', '=', company_id)]")
+        domain=[('payment_type', '=', 'inbound')])
     pricelist_id = fields.Many2one(
         comodel_name='product.pricelist',
         string="Pricelist",
@@ -574,7 +574,7 @@ class SaleOrder(models.Model):
         # existing invoices. This is necessary since such a refund is not
         # directly linked to the SO.
         for order in self:
-            invoices = order.order_line.invoice_lines.move_id.filtered(lambda r: r.move_type in ('out_invoice', 'out_refund'))
+            invoices = order.order_line.invoice_lines.move_id.filtered(lambda r: r.move_type in ('out_invoice', 'out_refund', 'out_receipt'))
             order.invoice_ids = invoices
             order.invoice_count = len(invoices)
 
@@ -594,7 +594,7 @@ class SaleOrder(models.Model):
                 # A solution is using the 'not any' operators with inverted search first
                 # ("orders with invoiced lines").
                 falsy_domain = [('order_line', 'not any', [
-                    ('invoice_lines.move_id.move_type', 'in', ('out_invoice', 'out_refund'))
+                    ('invoice_lines.move_id.move_type', 'in', ('out_invoice', 'out_refund', 'out_receipt'))
                 ])]
                 if len(value) == 1:
                     return falsy_domain
@@ -606,13 +606,13 @@ class SaleOrder(models.Model):
                     JOIN account_move_line aml ON aml.id = soli_rel.invoice_line_id
                     JOIN account_move am ON am.id = aml.move_id
                 WHERE
-                    am.move_type in ('out_invoice', 'out_refund') AND
+                    am.move_type in ('out_invoice', 'out_refund', 'out_receipt') AND
                     am.id = ANY(%s)
             """, (list(value),))
             so_ids = self.env.cr.fetchone()[0] or []
             return [('id', 'in', so_ids)] + falsy_domain
         return [('order_line.invoice_lines', 'any', [
-            ('move_id.move_type', 'in', ('out_invoice', 'out_refund')),
+            ('move_id.move_type', 'in', ('out_invoice', 'out_refund', 'out_receipt')),
             ('move_id', operator, value),
         ])]
 
@@ -710,6 +710,8 @@ class SaleOrder(models.Model):
 
         self.env['sale.order'].flush_model(['company_id', 'partner_id', 'client_order_ref', 'origin', 'state'])
 
+        accessible_orders = self.env['sale.order']._search([])
+
         result = self.env.execute_query(SQL("""
             SELECT
                 sale_order.id AS order_id,
@@ -724,10 +726,12 @@ class SaleOrder(models.Model):
                     sale_order.origin = duplicate_order.name
                     OR sale_order.client_order_ref = duplicate_order.client_order_ref
                 )
+                AND duplicate_order.id IN %(accessible_orders)s
              WHERE sale_order.id IN %(orders)s
              GROUP BY sale_order.id
             """,
             orders=tuple(orders.ids),
+            accessible_orders=accessible_orders.subselect(),
         ))
         return {
             order_id: set(duplicate_ids)
@@ -1016,7 +1020,7 @@ class SaleOrder(models.Model):
 
     def _get_copiable_order_lines(self):
         """Returns the order lines that can be copied to a new order."""
-        return self.order_line.filtered(lambda l: not l.is_downpayment)
+        return self.order_line.filtered(lambda l: not l.is_downpayment).sorted('id')
 
     def copy_data(self, default=None):
         default = dict(default or {})
@@ -1030,6 +1034,15 @@ class SaleOrder(models.Model):
                     for line_vals in order._get_copiable_order_lines().copy_data()
                 ]
         return vals_list
+
+    def copy_translations(self, new, excluded=()):
+        # Since we skip some lines in the copy process, we have to handle the copy of the lines
+        # ourselves, otherwise the super call would crash when trying to map lines to their copies.
+        super().copy_translations(new, excluded={*excluded, 'order_line'})
+        if 'order_line' not in excluded:
+            old_lines = self._get_copiable_order_lines()
+            for old_line, new_line in zip(old_lines, new.order_line.sorted('id')):
+                old_line.copy_translations(new_line)
 
     @api.ondelete(at_uninstall=False)
     def _unlink_except_draft_or_cancel(self):
@@ -1281,6 +1294,11 @@ class SaleOrder(models.Model):
         cron = self.env.ref('sale.send_pending_emails_cron', raise_if_not_found=False)
         cron_enabled = cron and cron.sudo().active
         if async_send and cron_enabled and allow_deferred_sending:
+            if self.pending_email_template_id and mail_template == self.env.ref(
+                'sale.mail_template_sale_payment_executed', raise_if_not_found=False
+            ):
+                # Only one email can wait, and the waiting one is what the customer expects.
+                return
             # Schedule the email to be sent asynchronously.
             self.pending_email_template_id = mail_template
             cron._trigger()
