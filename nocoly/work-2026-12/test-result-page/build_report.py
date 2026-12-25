@@ -209,7 +209,7 @@ def state_of(i, seen={}):
     if not seen and FIXES.exists():
         seen.update(json.loads(FIXES.read_text('utf-8')))
     f = seen.get(i)
-    return dict(s=f['s'], z=f['zh'], l=f.get('leftzh') or f['left'], a=f['at'], k=f['check']) if f else None
+    return dict(s=f['s'], z=f['zh'], l=f.get('leftzh') or f['left'], a=f['at'], k=f['check'], **({'w': f['liwei']} if f.get('liwei') else {})) if f else None
 
 
 def flow_now(verdict, own, steps, checks):
