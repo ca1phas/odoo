@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EMS 用户流程测试结果</title>
-<meta name="claude:search" content="Chinese report of the user-flow test of the EMS app on 24 and 25 December 2026: the real jobs of 11 modules done from start to end in the browser, each marked as satisfied, partly satisfied, with a bug or not finished. Filter the flows and the findings by module, owner and result, open a flow for its steps with what was expected and what was seen, and copy a finding to send to a colleague. NOCOLY brand, white page, deep blue at night. Also called a UAT report, acceptance test result or test summary.">
+<meta name="claude:search" content="Chinese report of the user-flow test of the EMS app on 24 and 25 December 2026 and of the repairs that followed: the real jobs of 11 modules done from start to end in the browser, each with its state now (satisfied, repaired, partly left) and its result on the day of the test. Filter the flows and the findings by module, owner and result, open a flow for its steps with what was expected and what was seen, and copy a finding to send to a colleague. NOCOLY brand, white page, deep blue at night. Also called a UAT report, acceptance test result or test summary.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,9 +14,10 @@
   <div class="lead">
     <div>
       <h1>EMS 用户流程测试结果</h1>
-      <p class="sub">2026-12-24 / 25</p>
-      <p>像真的用户一样，在浏览器里把 11 个模块的工作从头做到尾。只找问题，没有修改应用。</p>
+      <p class="sub">测试：2026-12-24 / 25，状态更新：25 日晚上</p>
+      <p>像真的用户一样，在浏览器里把 11 个模块的工作从头做到尾。找到的问题在 25 日逐个修好，几乎都由另一位测试员再看过。</p>
       <p id="sum">正在读取数据……</p>
+      <p id="then"></p>
       <ul class="figs" id="figs"></ul>
     </div>
     <div><ul class="chart" id="chart"></ul></div>
@@ -37,7 +38,7 @@
 <section class="band" id="t-flows" hidden><div class="wrap">
   <h2>每个流程的结果</h2>
   <p class="sub">一个流程就是一件真的工作，从开始做到结束。点开可以看到目标、找到的问题，还有每一步应该看到什么、实际看到什么。步骤保留英文。</p>
-  <p class="sub">满足：每一步都对，不用绕路，也没有失败的运行。部分满足：工作做得完，但是缺了东西、要绕路，或者有一部分在这里测不了。有 bug：有一步结果不对、报错、运行失败，或者做不下去。</p>
+  <p class="sub">满足：测试时每一步都对。已修好：这个流程找到的每个问题都修好了，另一位测试员再看过的写着「已复查」；整个流程没有从头再走一次。还有一部分：有一项没修完，或者有一步在这里测不了。下面每一步的结果，是测试时看到的。</p>
   <div class="chips" id="cf" role="group" aria-label="结果"></div>
   <div class="tools"><input type="search" id="qf" placeholder="搜索流程、步骤或编号" aria-label="搜索流程、步骤或编号"><select id="mf" aria-label="模块"></select></div>
   <p class="count" id="nf" aria-live="polite"></p>

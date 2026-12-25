@@ -5,7 +5,9 @@ const num=n=>Number(n).toLocaleString('en');
 const raw=v=>typeof v==='string'?v:v?.en??'', T=v=>typeof v==='string'?esc(v):`<span lang="en">${esc(raw(v))}</span>`;
 const E=v=>`<span lang="en">${esc(v)}</span>`;
 const V={satisfied:'满足',partly:'部分满足',bug:'有 bug',open:'未测完'}, VO=Object.keys(V);
-const VS={satisfied:'每一步都对',partly:'做得完，但有不足',bug:'有一步做错或做不了',open:'还没有结论'};
+// how a flow stands now: the verdict of the test, then the repairs of its findings
+const W={satisfied:'满足',repaired:'已修好',partly:'还有一部分',bug:'还有 bug'}, WO=Object.keys(W);
+const WS={satisfied:'测试时每一步都对',repaired:'找到的问题都修好了',partly:'有一项没修完，或有一步在这里测不了',bug:'还有没修的 bug'};
 const RS={pass:'通过',fail:'不对',blocked:'做不了',skip:'跳过','':'没做'};
 const KD={bug:'bug',gap:'缺少的功能'};
 const CH={confirmed:'已确认',fixed_meanwhile:'已经修好',cannot_test:'没法复查','':'未复查',not_confirmed:'第二次没有看到',by_design:'本来就这样设计'};
@@ -35,19 +37,21 @@ addEventListener('hashchange',show);
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'); if(a&&a.getAttribute('href')===location.hash) show()});
 
 /* ---- first screen ---- */
-function bar(n){return VO.filter(v=>n[v]).map(v=>`<i class="c-${v}" style="flex:${Number(n[v])} 0 0px" title="${V[v]} ${Number(n[v])} 个"></i>`).join('')}
+function bar(n){return WO.filter(v=>n[v]).map(v=>`<i class="c-${v}" style="flex:${Number(n[v])} 0 0px" title="${W[v]} ${Number(n[v])} 个"></i>`).join('')}
 function first(){
   const a=D.all, max=Math.max(...D.modules.map(m=>m.flows)), left=a.steps-a.done, not=D.modules.reduce((t,m)=>t+Number(m.s.blocked||0)+Number(m.s.skip||0),0);
-  $('sum').innerHTML=`${num(a.flows)} 个流程，${num(a.steps)} 步，${left?`做了 ${num(a.done)} 步`:not?`其中 ${num(not)} 步没法在这里测`:'全部做完'}。找到 <a href="#findings">${num(a.bug)} 个 bug 和 ${num(a.gap)} 处缺少的功能</a>${a.fixed?`，${num(a.fixed)} 个已经修好`:''}。${D.finds.some(p=>p.fx)?`修复到现在：${FO.map(k=>[k,D.finds.filter(p=>fs(p)===k).length]).filter(x=>x[1]).map(([k,n])=>`${FS[k]} ${num(n)}`).join('，')}。`:''}`;
-  $('figs').innerHTML=VO.map(v=>`<li class="c-${v}"><b>${num(a.v[v])}</b><span>${V[v]}</span><small>${VS[v]}</small></li>`).join('');
-  $('chart').innerHTML=`<li class="row top" aria-hidden="true"><span>模块</span>${VO.map(v=>`<span>${V[v]}</span>`).join('')}</li>`+D.modules.map(m=>`<li><a class="row" href="#flows-${esc(m.id)}" aria-label="${esc(m.n)}：${VO.map(v=>`${V[v]} ${Number(m.v[v])}`).join('，')}，共 ${Number(m.flows)} 个流程"><span class="m">${esc(m.n)}</span><span class="b"><span style="display:flex;gap:2px;width:${Number(m.flows)/max*100}%">${bar(m.v)}</span></span>${VO.map(v=>`<span class="n${m.v[v]?'':' zero'}">${Number(m.v[v])}</span>`).join('')}</a></li>`).join('');
+  $('sum').innerHTML=`${num(a.flows)} 个流程，${num(a.steps)} 步，${left?`做了 ${num(a.done)} 步`:not?`其中 ${num(not)} 步没法在这里测`:'全部做完'}。找到 <a href="#findings">${num(a.bug)} 个 bug 和 ${num(a.gap)} 处缺少的功能</a>${a.fixed?`，其中 ${num(a.fixed)} 个在测试期间就修好了`:''}。${D.finds.some(p=>p.fx)?`其余的到现在：${FO.map(k=>[k,D.finds.filter(p=>fs(p)===k).length]).filter(x=>x[1]).map(([k,n])=>`${FS[k]} ${num(n)}`).join('，')}。`:''}`;
+  $('then').textContent=`测试时的结果：${VO.filter(v=>a.v[v]).map(v=>`${num(a.v[v])} 个${V[v]}`).join('，')}。下面是修复以后的状态。`;
+  $('figs').innerHTML=WO.map(v=>`<li class="c-${v}"><b>${num(a.z[v])}</b><span>${W[v]}</span><small>${WS[v]}</small></li>`).join('');
+  $('chart').innerHTML=`<li class="row top" aria-hidden="true"><span>模块</span>${WO.map(v=>`<span>${W[v]}</span>`).join('')}</li>`+D.modules.map(m=>`<li><a class="row" href="#flows-${esc(m.id)}" aria-label="${esc(m.n)}：${WO.map(v=>`${W[v]} ${Number(m.z[v])}`).join('，')}，共 ${Number(m.flows)} 个流程"><span class="m">${esc(m.n)}</span><span class="b"><span style="display:flex;gap:2px;width:${Number(m.flows)/max*100}%">${bar(m.z)}</span></span>${WO.map(v=>`<span class="n${m.z[v]?'':' zero'}">${Number(m.z[v])}</span>`).join('')}</a></li>`).join('');
   $('when').textContent=`数据读取时间：${D.read}（应用时间）。`}
 
 /* ---- modules ---- */
 function drawM(){$('mods').innerHTML=D.modules.map(m=>{const s=m.s;
   return `<li><div><h3>${esc(m.n)}</h3><p class="sub" lang="en">${esc(m.en)}${m.cls===m.en?'':` · ${esc(m.cls)}`}</p><p>${esc(m.say)}</p>
   <p class="sub">${m.ws.length} 张工作表：${E(m.ws.join(', '))}</p>${m.pages.length?`<p class="sub">${m.pages.length} 个页面：${E(m.pages.join(', '))}</p>`:''}<p class="sub">${num(m.buttons)} 个按钮，${num(m.rules)} 条业务规则，${num(m.wf)} 个工作流（开着 ${num(m.on)} 个）</p></div>
-  <div><p>${m.flows} 个流程：${VO.filter(v=>m.v[v]).map(v=>`${m.v[v]} 个${V[v]}`).join('，')}。</p>
+  <div><p>${m.flows} 个流程，现在：${WO.filter(v=>m.z[v]).map(v=>`${m.z[v]} 个${W[v]}`).join('，')}。</p>
+  <p class="sub">测试时：${VO.filter(v=>m.v[v]).map(v=>`${m.v[v]} 个${V[v]}`).join('，')}。</p>
   <p>${num(m.steps)} 步：${['pass','fail','blocked','skip',''].filter(r=>s[r]).map(r=>`${num(s[r])} 步${RS[r]}`).join('，')}。</p>
   <p>${m.bug} 个 bug，${m.gap} 处缺少的功能${m.off?`；另外 ${m.off} 个复查后不算`:''}。</p>
   <p class="links"><a href="#flows-${esc(m.id)}">看流程</a><a href="#findings-${esc(m.id)}">看问题</a><a href="#rest-${esc(m.id)}">没测到的</a></p></div></li>`}).join('')}
@@ -57,12 +61,12 @@ const hit=(o,q)=>!q||o._s.includes(q);
 function chips(id,cur,list,set){$(id).innerHTML=list.map(([k,l,n])=>`<button type="button" data-k="${k}" aria-pressed="${cur===k}">${l}<b>${n}</b></button>`).join('');
   $(id).onclick=e=>{const b=e.target.closest('button'); if(b){set(b.dataset.k);$(id).querySelector(`[data-k="${b.dataset.k}"]`)?.focus()}}}
 const groups=(l,item,none)=>D.modules.map(m=>[m,l.filter(x=>x.m===m.id)]).filter(x=>x[1].length).map(([m,x])=>`<div class="group"><h3>${esc(m.n)}</h3><div class="items">${x.map(item).join('')}</div></div>`).join('')||`<p class="none">${none}</p>`;
-const tag=(k,hot,soft,l)=>k===hot?`<span class="tag hot">${l}</span>`:k===soft?`<span class="tag">${l}</span>`:`<span${k==='satisfied'?' class="plain"':''}>${l}</span>`;
+const tag=(k,hot,soft,l)=>k===hot?`<span class="tag hot">${l}</span>`:k===soft?`<span class="tag">${l}</span>`:`<span${k==='satisfied'||k==='repaired'?' class="plain"':''}>${l}</span>`;
 
-const fItem=f=>`<details id="f-${esc(f.id)}"><summary><span class="h"><span class="meta">${tag(f.v,'bug','partly',V[f.v])}${E(f.id)}<span>${JOB[f.k]||esc(f.k)}</span><span>${f.done<f.st.length?`${f.done} / ${f.st.length} 步`:`${f.st.length} 步`}</span></span><span class="name">${T(f.n)}</span>${f.w?`<span class="say">${T(f.w)}</span>`:''}</span></summary><div class="body"></div></details>`;
+const fItem=f=>`<details id="f-${esc(f.id)}"><summary><span class="h"><span class="meta">${tag(f.z,'bug','partly',W[f.z]||V[f.v])}${E(f.id)}${f.v==='satisfied'?'':`<span>测试时：${V[f.v]}</span>`}<span>${JOB[f.k]||esc(f.k)}</span><span>${f.done<f.st.length?`${f.done} / ${f.st.length} 步`:`${f.st.length} 步`}</span></span><span class="name">${T(f.n)}</span>${f.w?`<span class="say">${T(f.w)}</span>`:''}</span></summary><div class="body"></div></details>`;
 function drawF(){const q=$('qf').value.trim().toLowerCase(),m=$('mf').value, base=D.flows.filter(f=>hit(f,q)&&(!m||f.m===m));
-  chips('cf',vf,[['','全部',base.length],...VO.map(v=>[v,V[v],base.filter(f=>f.v===v).length]).filter(x=>x[2]||x[0]===vf)],k=>{vf=k;drawF()});
-  const l=base.filter(f=>!vf||f.v===vf);
+  chips('cf',vf,[['','全部',base.length],...WO.map(v=>[v,W[v],base.filter(f=>f.z===v).length]).filter(x=>x[2]||x[0]===vf)],k=>{vf=k;drawF()});
+  const l=base.filter(f=>!vf||f.z===vf);
   $('nf').textContent=`显示 ${l.length} 个，共 ${D.flows.length} 个`;
   $('lf').innerHTML=groups(l,fItem,'没有符合的流程。换一个结果，或清空搜索。')}
 
