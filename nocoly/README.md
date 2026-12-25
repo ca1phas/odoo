@@ -13,6 +13,7 @@ from.
 | **Asking what exists** | [`LIVE-STATE.md`](LIVE-STATE.md) — every worksheet, its records and workflows, read from the app on 14 Dec 2026, and Orders and Invoices field by field |
 | **Reviewing a worksheet** | [`REVIEWING.md`](REVIEWING.md) — access, how to review, and the status of every hand-off, 01–23 |
 | **Building or changing one** | [`BUILDING.md`](BUILDING.md) — setup, the per-worksheet loop, conventions, HAP traps. The scripts in `build/` refuse the app under its current name; see below |
+| **Asking what works and what does not** | [`USER-FLOW-TEST-2026-12.md`](USER-FLOW-TEST-2026-12.md) — the test of 24–25 Dec 2026, job by job, with the state of every repair; the page with filters is [`artifacts/ems-user-flow-test/index.html`](artifacts/ems-user-flow-test/index.html) (download it, then open it) |
 | **Asking why** | [`DECISIONS.md`](DECISIONS.md) — every decision, with its reason and who made it |
 
 ```
