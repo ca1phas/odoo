@@ -16,7 +16,7 @@ work once.** What EMS is today stands in the documents one folder up, not here.
 | `dates/` | the trials and the change of all dates; from the night of 25 December also the check of all totals and the repair of a lot on two shelves (`balances.py`, `all_totals.py`, `m2m_totals.py`, `lotfix*.py`, `twoshelf*.py`) | `../DATE-FORMATS-2026-12.md`, `../build/date_formats.py` |
 | `finance/`, `service/` | repairs in Invoicing, bank and tax, and in Repairs, Maintenance and Fleet | `../artifacts/ems-user-flow-test/repairs.json` |
 | `role-plan-page/`, `test-result-page/` | what builds the two pages in Chinese | `../artifacts/ems-role-plan/`, `../artifacts/ems-user-flow-test/` |
-| `github/` | what writes the documents and the claims | the documents one folder up |
+| `github/` | what writes the documents and the claims; `closing-26-dec/`: the last run (page, list of repairs, ids, backup copies) | the documents one folder up |
 | `single/` | short scripts that belong to none of these | |
 
 ## Worth using again
