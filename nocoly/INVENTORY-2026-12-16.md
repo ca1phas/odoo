@@ -66,11 +66,17 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
   product and place that already has one joins it, and a message on the screen says so.
 - **Return for Exchange:** the message says that both transfers are being confirmed.
 - **Request a Count** (17:13; seen by hong (Travis), BAL/04181): on a product with more than 100 lots at one place the workflow stopped (20006, too many source records). The set of records and the write behind it are now one step *update records by condition*, which has no such limit. Tried from the form and from the list with 175 lots at KUA/Stock: date and person go onto all of them, and off again.
+- **Goods that go on by themselves (push rules)** (17:55): a push rule of any route was used, also one of a route made for
+  one product or package type, and of an archived route. In a warehouse with three receiving steps the goods went from Input
+  straight to a bin instead of Quality Control. Now, as in Odoo, a rule counts only when its route is on the move, on the
+  package type, on the product or its category, or on the warehouse of the transfer, and the route is active. **A push rule
+  you add must sit on a route that the warehouse, product or package type really has.** All 12 push rules in use were checked:
+  each is on a route of its warehouse.
 
 ### What another builder needs to know
 
-1. **Workflow runs are nearly used up.** On 25 Dec the organisation had used 866,190 of its 1,000,000 runs of
-   December at 07:46, and 908,250 at 16:49. Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
+1. **Workflow runs are limited.** On 25 Dec the organisation had used 866,190 of its 1,000,000 runs of
+   December at 07:46, and 908,250 at 16:49; the allowance is 1,500,000 since then. Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
    starts in any app and nothing says so. Please hold automated tests, or ask the App Owner first.
 2. **What a person typed stays.** A quantity typed lower than the demand is no longer raised when another operation of
    the transfer is added or changed; the operation then says *Partially Available*. Sales, Purchase, Manufacturing and
