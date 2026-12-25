@@ -44,7 +44,7 @@ export default {
         groupBy: ['Model', 'Brand', 'State|Status', 'Fuel Type', 'Category', 'Driver', 'Fleet Manager'],
       },
       form: {
-        title: 'Name', image: 'Photo', tags: 'Tags', status: { field: 'State', columns: stages, click: true }, buttons: { primary: ['Apply New Driver'], more: ['Email the Drivers'], hide: ['ZZ obsolete – Email the Drivers'] }, ribbons: archived,
+        title: 'Name', image: 'Photo', tags: 'Tags', status: { field: 'State', columns: stages, click: true }, buttons: { primary: ['Apply New Driver'], more: ['Email the Drivers'] }, ribbons: archived,
         banners: [{ when: overdue, tone: 'danger', text: 'A contract of this vehicle has expired and is not renewed.' }, { when: due, text: 'A contract of this vehicle ends soon.' }],
         stats: [{ label: 'Drivers History', icon: 'user', relation: 'Assignment Logs', to: 'fleet.drivers', always: true, asList: true }, { label: 'Contracts', icon: 'book', relation: 'Contracts', to: 'fleet.contracts', always: true, asList: true }, { label: 'Services', icon: 'wrench', relation: 'Services Logs', to: 'fleet.services', always: true, asList: true }, { label: 'Odometer', icon: 'trend', relation: 'Odometer Readings', to: 'fleet.odometers', always: true, asList: true }, { label: 'Cost this Year', icon: 'dollar', field: 'Cost this Year', relation: 'Costs', to: 'fleet.costs', domain: [['Date', '>=', 'year']], asList: true }],
         groups: [

@@ -1,0 +1,6 @@
+"""the deleted buttons and their workflows, for the backup branch: pictures and addresses of people taken out, looked through for anything private"""
+import sys,json,re,os; sys.path.insert(0,'/tmp/claude-0/s/904649822862/scratchpad/pr2'); import mask_backup as M
+D='/tmp/claude-0/s/904649822862/scratchpad/buttons/seven_before/'; B=json.load(open(D+'buttons.json')); o={'read':'2026-12-26, before 02:07 (UTC+8)','note':'Five buttons deleted on 26 December 2026 on the word of Travis, with the workflows of three of them, and the two that were kept and renamed (as they were before). A deleted button also lies in the trash of its worksheet: Set Worksheet > Custom Action > trash.','buttons':M.mask(B),'workflows':{f.split('.')[1]:M.mask(json.load(open(D+f))) for f in os.listdir(D) if f.startswith('workflow.')},'views of Purchase Orders that named the old Create Bill':M.mask([{k:v for k,v in x.items() if k in('viewId','name','advancedSetting')} for x in json.load(open(D+'purchase-views.json'))])}
+t=json.dumps(o,ensure_ascii=False,indent=1); print(len(t)//1024,'KB'); 
+for n,r in (('mail',M.MAIL),('phone',M.TEL),('ic',M.IC),('key',M.KEY),('number',M.NUM)): print(n,set(r.findall(t)))
+open('/tmp/claude-0/s/904649822862/scratchpad/buttons/deleted-buttons-2026-12-26.json','w',encoding='utf-8').write(t+'\n')

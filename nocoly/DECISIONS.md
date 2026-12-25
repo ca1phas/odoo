@@ -653,5 +653,6 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 | 25 Dec 2026 | **Six colours, each with one meaning; every button has a colour and an icon** (`worksheets/45-buttons.md`) | The user: "Some of the colour is warning caution can use a suitable colour. Try not to blank the colour. If some of it have icon, make all have icon. you decide it" | User |
 | 26 Dec 2026 | **One order on every page, and menus for small actions that belong together**, on 45 worksheets and 230 views | The user, after seeing the plan: "all custom action button using this planned" | User |
 | 26 Dec 2026 | **Five buttons that work on ticked rows left the record page** | On one record they do what another button does better (*Pay*, *Invoice*) or nothing (*Merge*) | User, with the plan |
-| 26 Dec 2026 | **Seven hidden leftovers stay until Travis says delete** | A deleted button does not come back | Claude |
+| 26 Dec 2026 | ~~**Seven hidden leftovers stay until Travis says delete**~~ | ~~A deleted button does not come back~~ (wrong: it does, from the trash). Settled the same night, next line | Claude |
+| 26 Dec 2026 | **Five hidden leftover buttons deleted; two kept and renamed *… – do not delete*** | Travis: "can delete but make sure there is no any issue after delete". The workflows of the two are run by ten others, the daily replenishment and the bank validation among them; HAP deletes a workflow together with its button | Travis |
 

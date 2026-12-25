@@ -27,7 +27,7 @@ const lead = {
   form: {
     title: 'Opportunity',
     status: { field: 'Stage', columns: STAGES, click: true },
-    buttons: { primary: ['New Quotation', 'New Quotation…', 'Won', 'Lost', 'Restore'], more: ['Schedule Activity', 'Apply Activity Plan', 'Quotation'], hide: ['New', 'Qualified', 'Proposition', 'Won#2'] },
+    buttons: { primary: ['New Quotation', 'New Quotation…', 'Won', 'Lost', 'Restore'], more: ['Schedule Activity', 'Apply Activity Plan'], hide: ['New', 'Qualified', 'Proposition'] },
     ribbons: [{ label: 'Won', tone: 'success', when: [['Status', '=', 'Won']] }, { label: 'Lost', tone: 'danger', when: [['Status', '=', 'Lost']] }],
     stats: [
       { label: 'Quotations', icon: 'file', relation: 'Orders', count: 'Quotations', to: 'sales.quotations', domain: [['Status', 'in', ['Quotation', 'Quotation Sent']]], always: true },

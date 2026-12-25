@@ -29,7 +29,7 @@ const order = {
     groupBy: ['Product', 'State|Status', 'MO Readiness|Material Availability', 'Start|Date', 'Responsible', 'Bill of Material', 'Operation Type'], default: ['To Do'],
   },
   form: {
-    title: 'Reference', status: { field: 'State', steps: ['Draft', 'Confirmed', 'In Progress', 'To Close', 'Done'] }, buttons: { primary: ['Confirm', 'Produce All', 'Produce', 'Check availability'], more: ['Change Quantity', 'Print Labels'], hide: ['ZZ obsolete – Print Labels'] },
+    title: 'Reference', status: { field: 'State', steps: ['Draft', 'Confirmed', 'In Progress', 'To Close', 'Done'] }, buttons: { primary: ['Confirm', 'Produce All', 'Produce', 'Check availability'], more: ['Change Quantity', 'Print Labels'] },
     stats: [
       { label: 'Child MO', icon: 'wrench', ws: 'Manufacturing Orders', where: [['Made For', '=', '$id']], to: 'manufacturing.orders', if: [['Has Sub-Assemblies', '=', true]] }, { label: 'Source MO', icon: 'wrench', relation: 'Made For', to: 'manufacturing.orders' }, { label: 'Backorder of', icon: 'layers', relation: 'Backorder of', to: 'manufacturing.orders' }, { label: 'Sale', icon: 'dollar', relation: 'Sales Order', to: 'sales.orders' },
       { label: 'Components Transfer', icon: 'truck', relation: 'Components Transfer', to: 'inventory.transfers' }, { label: 'Finished Transfer', icon: 'truck', relation: 'Finished Products Transfer', to: 'inventory.transfers' }, { label: 'By-Products Transfer', icon: 'truck', relation: 'By-Products Transfer', to: 'inventory.transfers' },

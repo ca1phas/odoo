@@ -4,12 +4,15 @@
     python3 nocoly/build/buttons.py look ["Orders|Leads"]    colour and icon of the buttons, as LOOK says
     python3 nocoly/build/buttons.py order ["Orders|Leads"]   order and menus on the record page and above ticked rows, as ORDER says
     python3 nocoly/build/buttons.py roles ["Orders"]         which roles may press each button (only reads)
+    python3 nocoly/build/buttons.py callers "Reordering Rules > Order"    BEFORE DELETING a button: the workflow it carries and who runs that workflow
+                                                                         (only reads, about a minute). HAP deletes the workflow together with the button.
 
 A new button: add its name to LOOK and, on a worksheet named in ORDER, its place there; run check, look, order. Then close it for the roles that
 should not have it (BUILDING.md). Changes only colour, icon and the two settings of a view, reads everything back and stops when anything else
 moved; what was there goes to nocoly/build/backups/ (not committed). A second run saves nothing. Needs hap-cli and the profile `nocoly`."""
 import concurrent.futures as cf, copy, datetime, json, os, sys, time, uuid
 from hap_cli.core.session import Session
+from hap_cli.core.workflow import get_process_list
 
 APP = '6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9'
 BACKUPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'backups')
@@ -30,7 +33,7 @@ LOOK={
  'Archive':(CARE,ARCH),'Unarchive':(GO,OUT),'Schedule Activity':(PLAN,CAL),'Launch Plan':(PLAN,ROAD),'Apply Activity Plan':(PLAN,ROAD),'Cancel':(STOP,X),'Confirm':(GO,CHECK),'Validate':(OK,SHIELD),'Approve':(OK,SEAL),'Refuse':(STOP,X),'Merge':(CARE,JOIN),'Duplicate':(TOOL,COPY),
  'Reset to Draft':(CARE,BACK),'Set to Draft':(CARE,BACK),'Set to Quotation':(CARE,BACK),'Reset':(CARE,BACK),'Back to Approval':(CARE,BACK),'Restore':(GO,OUT),'Reopen Request':(GO,OUT),'Reactivate':(GO,OUT),'Compute':(TOOL,CALC),'Compute Cost from Bill':(TOOL,CALC),
  # CRM and sales
- 'Won':(OK,S('2_6_trophy')),'Lost':(STOP,'close'),'New':(GO,PLUS),'Qualified':(GO,S('10_6_thumbs_up')),'Proposition':(GO,DOC),'Quotation':(GO,S('1_5_create_new')),'New Quotation':(GO,S('1_5_create_new')),'New Quotation…':(GO,S('1_5_create_new')),'Send':(GO,PLANE),'Mark as Sent':(TOOL,MAIL),'Unmark as Sent':(CARE,BACK),
+ 'Won':(OK,S('2_6_trophy')),'Lost':(STOP,'close'),'New':(GO,PLUS),'Qualified':(GO,S('10_6_thumbs_up')),'Proposition':(GO,DOC),'New Quotation':(GO,S('1_5_create_new')),'New Quotation…':(GO,S('1_5_create_new')),'Send':(GO,PLANE),'Mark as Sent':(TOOL,MAIL),'Unmark as Sent':(CARE,BACK),
  'Apply Discount':(TOOL,S('coupon_finance')),'Share for Signature':(TOOL,S('signature_symbol')),'Create Invoice':(GO,BILL),'Create Invoices':(GO,BILL),'Invoice':(GO,BILL),'Down Payment':(GO,PERCENT),'Add Shipping':(TOOL,TRUCK),'Remove Shipping':(CARE,TRUCK),'Send Pro-Forma Invoice':(TOOL,S('newsletter_office')),
  # Point of Sale
  'Open Session':(GO,S('13_1_shop')),'Confirm Opening':(OK,CHECK),'Close & Reconcile':(OK,LOCK),'Cash In / Out':(TOOL,S('3_1_coins')),'Accept Difference & Close':(CARE,CHECK),'Cancel Session':(STOP,X),'Consolidate Orders':(TOOL,LAYERS),'Deliver & Post Inventory':(OK,TRUCK),'Register Payment':(OK,MONEY),'Validate Order':(OK,SHIELD),'Refund':(CARE,S('currency-exchange_finance')),'Send Receipt':(TOOL,PLANE),'Cancel Order':(STOP,X),
@@ -40,7 +43,7 @@ LOOK={
  'Moves':(TOOL,LIST),'Returns':(TOOL,LIST),'Batch':(TOOL,LAYERS),'Transfers':(TOOL,LIST),'Stock Moves':(TOOL,LIST),'Detailed Operations':(TOOL,LIST),'Stock Operation':(TOOL,LIST),'Routes':(TOOL,S('crossroad_place')),'Locations':(TOOL,S('9_1_map_marker')),'Location':(TOOL,S('9_1_map_marker')),'Putaway Rules':(TOOL,LIST),'Products':(TOOL,LIST),
  'Add a Product':(TOOL,PLUS),'Mark as To Do':(GO,S('todo_office')),'Check Availability':(GO,FIND),'Check availability':(GO,FIND),'Unreserve':(CARE,BACK),'Cancel Transfer':(STOP,X),'Cancel / Detach':(STOP,X),'Create Backorder':(GO,S('delivery-time_traffic')),'No Backorder':(STOP,X),'Create Return':(CARE,BACK),'Return All':(TOOL,ALL),'Return for Exchange':(CARE,SWAP),
  'Clear':(CARE,ERASE),'Put In Pack':(TOOL,BOX),'Unpack':(CARE,BOX),'Allocation':(TOOL,S('pins_traffic')),'Assign All':(TOOL,ALL),'Assign':(TOOL,CHECK),'Unassign':(CARE,BACK),'Print Labels':(TOOL,PRINT),'Print':(TOOL,PRINT),'Sign':(GO,S('signature_symbol')),'Scrap':(STOP,TRASH),'Continue Scrap':(STOP,TRASH),'Split':(TOOL,SPLIT),'Add to Batch':(TOOL,LAYERS),'Add to Wave':(TOOL,LAYERS),'Create Repair':(TOOL,TOOLS),
- 'Generate Serials / Lots':(TOOL,S('hash-mark_finance')),'Revert Inventory Adjustment':(CARE,BACK),'Delete Line':(STOP,TRASH),'Snooze':(TOOL,S('4_3_alarm_clock')),'Undo Manual Quantity':(CARE,BACK),'Refresh Replenishment':(TOOL,AGAIN),'Order':(GO,CART),'Order To Max':(GO,CART),'Automate':(TOOL,S('gear1_office')),'Replenish':(GO,CART),'Add a Capacity':(TOOL,PLUS),
+ 'Generate Serials / Lots':(TOOL,S('hash-mark_finance')),'Revert Inventory Adjustment':(CARE,BACK),'Delete Line':(STOP,TRASH),'Snooze':(TOOL,S('4_3_alarm_clock')),'Undo Manual Quantity':(CARE,BACK),'Refresh Replenishment':(TOOL,AGAIN),'Order':(GO,CART),'Order one – do not delete':(GO,CART),'Order To Max':(GO,CART),'Automate':(TOOL,S('gear1_office')),'Replenish':(GO,CART),'Add a Capacity':(TOOL,PLUS),
  'Count':(GO,S('math_office')),'Apply':(OK,CHECK),'Apply All':(OK,ALL),'Set to Quantity On Hand':(TOOL,S('18_5_warehouse')),'Set to 0':(CARE,ERASE),'Request a Count':(TOOL,CAL),'Relocate':(TOOL,S('9_1_map_marker')),'Refresh Contents':(TOOL,AGAIN),'Update extra prices':(CARE,AGAIN),
  # Manufacturing, repair, maintenance, fleet
  'Produce':(OK,FACTORY),'Produce All':(OK,FACTORY),'Change Quantity':(TOOL,PEN),'Plan':(PLAN,CAL),'Unplan':(CARE,BACK),'Update BoM':(TOOL,AGAIN),'Start':(GO,'play_arrow'),'Pause':(CARE,CLOCK),'Done':(OK,ALL),'Unbuild':(CARE,S('12_4_puzzle')),'Overview':(TOOL,S('hierarchy_symbol')),'Block':(CARE,LOCK),'Unblock':(GO,KEY),
@@ -48,7 +51,7 @@ LOOK={
  # Invoicing and bank
  'Pay':(OK,MONEY),'Register Payments':(OK,MONEY),'Generate a Payment Link':(TOOL,S('credit-card_finance')),'Update Taxes and Accounts':(TOOL,PERCENT),'Credit Note':(CARE,BACK),'Debit Note':(CARE,S('folder-money_office')),'Send To MyInvois':(GO,CLOUD),'Submit To MyInvois':(GO,CLOUD),'Request Cancel':(STOP,X),'Cancel Submission':(STOP,X),'Update MyInvois Status':(TOOL,AGAIN),'Update Submission Status':(TOOL,AGAIN),
  'Switch into invoice/credit note':(CARE,SWAP),'Add':(TOOL,PLUS),'Purchase Matching':(TOOL,JOIN),'Unmatch':(CARE,BACK),'Reverse Entry':(CARE,SWAP),'Create Landed Costs':(TOOL,S('anchor_traffic')),'Review':(OK,S('10_10_visible')),'Add to Purchase Order':(TOOL,CART),'Reject':(STOP,X),'Send Statement':(TOOL,PLANE),'Statement of Account':(TOOL,S('bank-statement_finance')),
- 'Generate Entries':(GO,BOOK),'Make Closing Entry':(GO,BOOK),'Move to Another Period':(CARE,CAL),'Reconcile':(OK,JOIN),'Unreconcile':(CARE,BACK),'Consolidate Invoices':(TOOL,LAYERS),'Transfer Money':(TOOL,MOVE),'Load File':(GO,FOLDER),'Validate one':(OK,SHIELD),'Bank Charges':(TOOL,S('3_2_money_box')),'Interest':(TOOL,PERCENT),'Write Off':(CARE,ERASE),'Propose Again':(TOOL,S('wand_office')),
+ 'Generate Entries':(GO,BOOK),'Make Closing Entry':(GO,BOOK),'Move to Another Period':(CARE,CAL),'Reconcile':(OK,JOIN),'Unreconcile':(CARE,BACK),'Consolidate Invoices':(TOOL,LAYERS),'Transfer Money':(TOOL,MOVE),'Load File':(GO,FOLDER),'Validate one – do not delete':(OK,SHIELD),'Bank Charges':(TOOL,S('3_2_money_box')),'Interest':(TOOL,PERCENT),'Write Off':(CARE,ERASE),'Propose Again':(TOOL,S('wand_office')),
  'Delete Transaction':(STOP,TRASH),'Remove Line':(STOP,TRASH),'Remove Share':(STOP,TRASH),'Delete Hours':(STOP,TRASH),
  # Expenses, people, projects, contacts
  'Submit':(GO,PLANE),'Post Journal Entries':(OK,BOOK),'Cap Reimbursement to Policy':(CARE,S('measure-big_office')),'Delete Expense':(STOP,TRASH),'Cancel Departure':(CARE,BACK),'Generate':(GO,S('gear1_office')),'Create Employee':(GO,S('5_4_contact_card')),'Add to Pool':(TOOL,S('6_1_user_group')),'Apply to Jobs':(TOOL,S('8_3_briefcase')),'Meeting':(PLAN,S('17_1_meeting')),'New Talent':(GO,PLUS),
@@ -186,8 +189,39 @@ def roles(pick):
             print(f"{ws} > {b['name']}: {', '.join(may) or 'administrators only'}")
 
 
+
+def callers(text, M):
+    """a deleted button takes its workflow with it, and every workflow that runs that one fails from then on: who would that be?"""
+    ws, _, name = text.partition('>'); ws, name = ws.strip(), name.strip()
+    if ws not in M: sys.exit(f'No such worksheet: {ws}. Write it as "Worksheet > Button".')
+    mine = [b for b in buttons(M[ws]) if name in (b['name'], b['btnId'])]
+    if not mine: sys.exit(f'No button {name!r} on {ws}. There are: ' + ', '.join(b['name'] for b in buttons(M[ws])))
+    flow = {}
+    for b in mine:
+        r = s.workflow_call('process/getProcessByTriggerId', {'appId': M[ws], 'triggerId': b['btnId']}, method='GET'); r = r.get('data', r) if isinstance(r, dict) else r
+        for x in r or []: flow[x['id']] = b
+    r = get_process_list(s, APP, page_size=5000); L = r if isinstance(r, list) else r['data']
+    def steps(x):
+        for k in range(5):
+            try: q = s.workflow_call('flowNode/get', {'processId': x['id'], 'count': 1000}, method='GET'); return x, (q.get('data', q).get('flowNodeMap') or {}).values()
+            except Exception as e: err = e; time.sleep(.5 * (k + 1))
+        sys.exit(f"{x['name']}: not read ({err}), so nothing can be said")
+    with cf.ThreadPoolExecutor(10) as ex: got = list(ex.map(steps, L)) if flow else []
+    V = views(M[ws])
+    for b in mine:
+        print(f"{ws} > {b['name']} {b['btnId']}: " + ('hidden everywhere' if dead(b) else 'shown'))
+        named = [v['name'] for v in V if b['btnId'] in json.dumps(v)]; print('   named in the settings of these views:', ', '.join(named) or 'none')
+        f = [i for i, x in flow.items() if x is b]
+        if not f: print('   carries no workflow')
+        for i in f:
+            who = [x['name'] + ('' if x.get('enabled') else ' (off)') for x, n in got if any(q.get('subProcessId') == i for q in n)]
+            print(f'   workflow {i}: ' + (f'DO NOT DELETE THE BUTTON, {len(who)} workflows run it: ' + ', '.join(who) if who else f'nobody else runs it ({len(L)} workflows read)'))
+
+
 if __name__ == '__main__':
-    what = sys.argv[1] if len(sys.argv) > 1 else ''; M = menu(); names = sys.argv[2].split('|') if len(sys.argv) > 2 else sorted(M)
+    what = sys.argv[1] if len(sys.argv) > 1 else ''; M = menu()
+    if what == 'callers' and len(sys.argv) > 2: callers(sys.argv[2], M); sys.exit()
+    names = sys.argv[2].split('|') if len(sys.argv) > 2 else sorted(M)
     if what not in ('check', 'look', 'order', 'roles') or [n for n in names if n not in M]: sys.exit(__doc__ if what not in ('check', 'look', 'order', 'roles') else f'No such worksheet: {[n for n in names if n not in M]}')
     pick = [(n, M[n]) for n in names]
     if what == 'roles': roles(pick); sys.exit()

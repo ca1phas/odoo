@@ -4,7 +4,7 @@
 - *User-flow test of 24–25 Dec* (191 jobs, 11 modules): all 233 findings are repaired, built or were already done; the last 14 jobs were finished on the night of 25 Dec
   (`USER-FLOW-TEST-2026-12.md` › *The last 14 jobs*). Every changed object and the way back: `artifacts/ems-user-flow-test/repairs.json`.
 - *Custom buttons*: a colour with a meaning, an icon and a place for each, menus on 14 worksheets (`worksheets/45-buttons.md`); `build/buttons.py check` looks for new ones.
-  **Waits for Travis:** the word to delete seven hidden leftovers named there.
+  Five hidden leftovers are deleted (26 Dec, 02:07); two stay hidden because ten workflows run through theirs.
 - *Operation Deck*: sixteen Odoo-like pages, Point of Sale included; source and guide in `deck/README.md`.
 - *Roles*: all 30 set after `worksheets/44-role-plan.md`, new role *CEO*, tested as seven roles. No members were added: who gets which role is
   Travis's decision, and a role limits a person only once they are no administrator.

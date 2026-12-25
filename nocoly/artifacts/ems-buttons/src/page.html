@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>EMS buttons</title>
-<meta name="claude:search" content="Every custom button in the EMS app: its colour, icon and place, the menus on crowded pages, which buttons are not needed, and who may press them. Shows before and after pictures, a colour key, short tables, and a searchable list of all buttons by worksheet and role.">
+<meta name="claude:search" content="Every custom button in the EMS app: its colour, icon and place, the menus on crowded pages, which hidden buttons must stay, and who may press them. Shows before and after pictures, a colour key, short tables, and a searchable list of all buttons by worksheet and role.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head><body>
 <header class="band"><div class="wrap">
 <h1>Every EMS button has its colour, its icon and its place</h1>
@@ -9,10 +9,10 @@
 <div><span>The same transfer now: 5</span><img src="img/pv-transfer-after.png" alt="Validate, Goods menu, Print Labels, Show menu, Undo or Stop menu" width="962" height="48"></div></figure>
 </div></header>
 <main>
-<section class="band"><div class="wrap"><h2>Is every button needed? Almost</h2>
-<p>330 buttons each do something that no other button does. Seven are leftovers that nobody sees any more. Five work on ticked rows, so they stand above the list now and no longer on a single record.</p>
-<div class="two"><div><h3>Can be deleted</h3><ul id="old"></ul></div><div><h3>Moved to the list</h3><ul id="listonly"></ul></div></div>
-<p class="note">One leftover, the old <i>Create Bill</i> on purchase orders, still stood beside the right one for five roles. It is hidden since tonight.</p></div></section>
+<section class="band"><div class="wrap"><h2>Is every button needed? Yes, now</h2>
+<p>337 buttons are left. 330 each do something that no other button does. Five work on ticked rows, so they stand above the list and no longer on a single record. Two are hidden on purpose, because other workflows run through them.</p>
+<div class="two"><div><h3>Deleted on 26 December</h3><ul><li>Leads: <b>Quotation</b> and the second <b>Won</b></li><li>Purchase Orders: the old <b>Create Bill</b></li><li>Manufacturing Orders: the old <b>Print Labels</b></li><li>Vehicles: the old <b>Email the Drivers</b></li></ul></div><div><h3>Hidden, but must stay</h3><ul id="keep"></ul><h3 style="margin-top:20px">Moved to the list</h3><ul id="listonly"></ul></div></div>
+<p class="note">HAP deletes the workflow of a button together with the button, and every workflow that runs it fails from then on. Before you delete one, run <i>buttons.py callers</i>: it names them. A deleted button lies in the trash of its worksheet (Custom Action). Restore brings its workflow back switched off, so publish it again.</p></div></section>
 <section class="band tint"><div class="wrap"><h2>Nine crowded pages have menus now</h2>
 <p>I looked at up to 30 real records of each of the 83 worksheets with buttons. On 75 of them there were never more than six buttons at once. These nine were the busiest: the most buttons seen on one record before, and the same record now.</p>
 <div id="crowd"></div>
