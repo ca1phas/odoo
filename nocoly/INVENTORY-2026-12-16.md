@@ -18,7 +18,8 @@ the clean-up of 25 Dec. The differences from Odoo 19 that remain are under *Kept
 **This run did not find everything.** Much of it went through the API. The user-flow test of 24–25 Dec
 (`USER-FLOW-TEST-2026-12.md`, on the branch of hong (Travis)) went through whole jobs in the browser and lists 23 bugs and
 11 missing features in Inventory. That list is the one to use for what is still open. hong (Travis) repairs its findings,
-also those in Inventory's workflows; Inventory leaves these workflows alone until that is done (see `CLAIMS.md`).
+also those in Inventory's workflows. Since 25 Dec 13:49 Inventory takes nine of them itself (see *Active claims* in
+`CLAIMS.md`) and leaves the other workflows alone until that is done.
 
 ### Later on 25 Dec
 

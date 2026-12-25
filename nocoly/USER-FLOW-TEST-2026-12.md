@@ -238,7 +238,7 @@ B is a bug, G a missing feature. *Job* is the flow on the page where it was seen
 | WMS-B3 | The weight of a line in Cartons counts the cartons as single pieces | Travis | WMS-02 | open |
 | WMS-B6 | A detailed line set to 0 keeps its goods reserved | Teh Li Wei | WMS-07 | open |
 | WMS-B7 | Put In Pack does not look at Picked: everything goes into one box | Teh Li Wei | WMS-08 | open |
-| WMS-B9 | The same lot number can be made twice for one product | Travis | WMS-09 | open |
+| WMS-B9 | The same lot number can be made twice for one product | Travis | WMS-09 | in repair by Teh Li Wei, since 25 Dec 13:49 |
 | WMS-B10 | Expired goods are reserved for deliveries, and even first | Teh Li Wei | WMS-09 | open |
 | WMS-B11 | A serial number that is already delivered can be delivered again | Teh Li Wei | WMS-10 | open |
 | WMSB-B1 | A serial number can be counted as 2 pieces | Teh Li Wei | WMS-11 | open |
@@ -255,18 +255,18 @@ B is a bug, G a missing feature. *Job* is the flow on the page where it was seen
 | WMSC-B2 | A transfer scanned in part and validated on its form is posted in full, without a question | Teh Li Wei | WMS-22 | open |
 | WMSD-B1 | Goods that belong to somebody else are counted in the product's Total Value | Casimir | WMS-20 | open |
 | WMSD-B2 | The value of the stock is a few sen off, because it is worked out from a rounded cost | Casimir | WMS-20 | open |
-| WMSD-B3 | Allocation does not put an urgent delivery first | Teh Li Wei | WMS-19 | open |
-| WMSD-B4 | Allocation of a batch counts only one of its receipts | Teh Li Wei | WMS-19 | open |
+| WMSD-B3 | Allocation does not put an urgent delivery first | Teh Li Wei | WMS-19 | in repair by Teh Li Wei, since 25 Dec 13:49 |
+| WMSD-B4 | Allocation of a batch counts only one of its receipts | Teh Li Wei | WMS-19 | in repair by Teh Li Wei, since 25 Dec 13:49 |
 | WMS-B2 | After a warehouse gets another short name its operation types kept the old barcodes (repaired at 20:36, seen working) | Teh Li Wei | WMS-01 | done by a colleague before the repairs began |
-| WMS-B4 | The reason for a relocation is not shown in Moves History | Teh Li Wei | WMS-06 | open |
+| WMS-B4 | The reason for a relocation is not shown in Moves History | Teh Li Wei | WMS-06 | being built by Teh Li Wei, since 25 Dec 13:49 |
 | WMS-B5 | A line in Detailed Operations of an open transfer cannot be deleted | Travis | WMS-07 | open |
 | WMS-B8 | Create New Lots/Serial Numbers switched off does not stop new lots on a receipt | Teh Li Wei | WMS-09 | open |
 | WMSB-G1 | A count below zero is accepted | Teh Li Wei | WMS-11 | done by a colleague before the repairs began |
-| WMSB-G2 | The advice for a product without a vendor is wrong | Teh Li Wei | WMS-15 | open |
-| WMSB-G3 | A finished batch still says that nothing has been moved | Teh Li Wei | WMS-17 | open |
-| WMSC-G1 | Scrap on a done receipt proposes the warehouse stock, not the shelf where the goods are | not found out | WMS-12 | open |
-| WMSC-G2 | No way from a product to its stock lines, movements, reordering rules or forecast | not found out | WMS-23 | open |
-| WMSC-G3 | Inventory at Date and Forecast say they are updated every 15 minutes, but it happens once an hour | Teh Li Wei | WMS-23 | open |
+| WMSB-G2 | The advice for a product without a vendor is wrong | Teh Li Wei | WMS-15 | being built by Teh Li Wei, since 25 Dec 13:49 |
+| WMSB-G3 | A finished batch still says that nothing has been moved | Teh Li Wei | WMS-17 | being built by Teh Li Wei, since 25 Dec 13:49 |
+| WMSC-G1 | Scrap on a done receipt proposes the warehouse stock, not the shelf where the goods are | not found out | WMS-12 | being built by Teh Li Wei, since 25 Dec 13:49 |
+| WMSC-G2 | No way from a product to its stock lines, movements, reordering rules or forecast | not found out | WMS-23 | being built by Teh Li Wei, since 25 Dec 13:49 |
+| WMSC-G3 | Inventory at Date and Forecast say they are updated every 15 minutes, but it happens once an hour | Teh Li Wei | WMS-23 | being built by Teh Li Wei, since 25 Dec 13:49 |
 | WMSD-G1 | The tick Landed Costs is not shown on the lines of a vendor bill | Casimir | WMS-21 | open |
 
 ### Manufacturing (MRP)
