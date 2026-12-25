@@ -1,0 +1,1 @@
+const B=W.keep.B; await ems.open('Batch Transfers',B); const {loc}=await ems.item('Responsible'); await loc.scrollIntoViewIfNeeded(); await loc.click(); await L.sleep(1200); await ems.shot('resp'); say((await loc.innerHTML()).replace(/https?:[^"]+/g,'').slice(0,900));

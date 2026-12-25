@@ -1,0 +1,1 @@
+const I=await tr(IN,'alloc B',4); log('in',I); await ems.press('Allocation',{confirm:true}); await slp(18000); const ds=await api.find('Transfer','UWA/OUT',['Reference'],{pageSize:4}); await st(...ds.map(x=>x._rowid),I);

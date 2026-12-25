@@ -1,0 +1,2 @@
+const O='f7bdace7-8066-4508-b44b-a0323e814627';const nap=ms=>new Promise(r=>setTimeout(r,ms));
+const rd=async t=>{const o=await api.get('Orders',O,['Number','Untaxed Amount','Total']);log(t,o.Number,o['Untaxed Amount'],o.Total);for(const x of await api.related('Orders',O,'Order Lines',['Display Type','Product','Description','Quantity','Discount','Unit Price','Subtotal','Optional Line']))log('  ',[x['Display Type'],x.Product,x.Description,'q',x.Quantity,x['Unit Price'],x.Discount,x.Subtotal,x['Optional Line']].join(' | '));};

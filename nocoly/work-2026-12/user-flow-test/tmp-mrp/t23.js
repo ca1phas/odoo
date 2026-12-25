@@ -1,0 +1,3 @@
+const id='e0e87c7c-bd9c-48c5-9883-b2489c51447c'; const pg=ems.page; await pg.getByRole('button',{name:/^OK$/}).last().click().catch(async()=>{ await pg.getByText('OK',{exact:true}).last().click(); });
+let hit=''; for(let i=0;i<40&&!hit;i++){ await sl(400); hit=await pg.evaluate(()=>{const t=document.body.innerText; const m=t.match(/[^\n]*(one piece|0 or 1|exactly one)[^\n]*/); return m?m[0].slice(0,250):'';}); if(hit) await ems.shot('b1-msg'); } log('screen:',hit||'nothing'); await ems.shot('b1-after');
+log(JSON.stringify(await api.get('Stock',id,['Count Validation Message','On Hand','Counted'])));

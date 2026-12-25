@@ -1,0 +1,4 @@
+await page.setViewportSize({width:1500,height:950}); const er=[]; page.on('console',m=>{ if(m.type()==='error'&&!/WebSocket|404|Failed to load/.test(m.text())) er.push(m.text().slice(0,300)); });
+await page.goto('https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/'+LIST[0][3]+'/'+LIST[0][1]+'/'+LIST[0][2],{waitUntil:'domcontentloaded'}); await page.waitForTimeout(9000);
+for(const f of page.frames()){ const b=f.getByText('Orders',{exact:false}).locator('visible=true'); const n=await b.count().catch(()=>0); for(let i=0;i<n;i++){ const t=(await b.nth(i).innerText()).trim(); if(/^🧾?\s*Orders$/.test(t)){ await b.nth(i).click(); await page.waitForTimeout(4500); const x=await f.evaluate(()=>document.body.innerText); log('orders list:',x.replace(/\n+/g,' | ').slice(0,900)); break; } } }
+await page.screenshot({path:'/tmp/claude-0/s/904649822862/scratchpad/dates/till.jpg',type:'jpeg',quality:60}); log('errors',JSON.stringify(er.slice(0,4)));

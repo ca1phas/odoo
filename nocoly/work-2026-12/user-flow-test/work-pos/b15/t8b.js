@@ -1,0 +1,9 @@
+globalThis.pickRec=async(id,nums)=>{ await ems.open('Journal Items',id); await ems.press('Reconcile',{confirm:false}); const out=[];
+ for(const n of nums){ const m=page.locator('.hap-modal:visible').last(); const o=page.getByText(n,{exact:false}).filter({visible:true}); if(!await o.count()){ await m.locator('.hap-select').first().click({position:{x:8,y:8}}); await sleep(2400); } if(!await o.count()){ await m.locator('.hap-select input').first().focus(); await page.keyboard.press('ArrowDown'); await sleep(1500); } out.push([n,await o.count()]); await o.first().click(); await sleep(500);} 
+ const m=page.locator('.hap-modal:visible').last(); await m.locator('text=Reconcile').first().click(); await sleep(300); await ems.shot('b15_window'); out.push((await m.innerText()).replace(/\s*\n\s*/g,' · ')); await m.locator('button').filter({hasText:/^OK$/}).click(); await sleep(1500); out.push(await ems.msgs()); return out; };
+globalThis.JF=['Number','Debit','Credit','Residual Amount','Matching #','Reconcile With'];
+const S22='4044334a-5851-4fcc-ad4b-f182c59357bc',S28='734184b4-bfb9-4c2f-a09c-d6b29577143b',P4='adb0721b-713b-4f15-be92-a39fb9104e90',P9='bd0b617c-d2fc-4027-9776-aa68240bf419',A=['Number','Matching #','Residual Amount','Reconcile With'];
+const show=async t=>{log(t);for(const i of [S22,S28,P4,P9]) log(J(await api.get('Journal Items',i,A)).slice(0,130));}; const idle=async(i)=>{for(let k=0;k<25;k++){await sleep(1500); const x=await api.get('Journal Items',i,A); if(x['Matching #']&&!x['Reconcile With']) return;}};
+log(J(await pickRec(S22,['PUPBK/2026/00009','PUPBK/2026/00004']))); await idle(S22); await show('both payments on 22');
+log(J(await pickRec(S28,['PUPBK/2026/00004']))); await idle(S28); await show('28 with the rest of 4');
+log(J((await api.find('Reconciliations','PUPBK/2026/0000',['Name','Number','Amount','Matching #'])).filter(x=>/POSC/.test(x.Name))));

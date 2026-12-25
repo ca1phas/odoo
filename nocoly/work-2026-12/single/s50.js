@@ -1,0 +1,6 @@
+const M=process.mainModule.require(_p); const k=W.keep;
+const pid=(await api.find('Products',W.P+'B Bracket',['Name'])).find(x=>x.Name===W.P+'B Bracket')._rowid; say('weight '+await W.edit('Products',pid,{'Weight':2,'Volume':0.01}).catch(e=>e.message.slice(0,200)));
+say('type '+await W.edit('Operation Types',k.T,{'Automatic Batches':'off','Dispatch Management':'on'}).catch(e=>e.message.slice(0,250))); await L.sleep(2000);
+await ems.open('Operation Types',k.T); say('docks '+JSON.stringify(await ems.state('Docks').catch(e=>e.message.slice(0,100)))); const r=await W.edit('Operation Types',k.T,{'Docks':['UWA/Stock/'+W.P+'B Dock 1','UWA/Stock/'+W.P+'B Dock 2']}).catch(e=>e.message.slice(0,300)); say(r); await L.sleep(2000); say(JSON.stringify(await api.related('Operation Types',k.T,'Docks',['Complete Name']).catch(async e=>await api.get('Operation Types',k.T,['Docks']))));
+const V=await api.get('Vehicles',k.V,['Category','Vehicle Type','Model']).catch(e=>e.message.slice(0,120)); say(JSON.stringify(V));
+for(const n of ['q1','q2']){ const d=await W.make('B Deliveries',{'Contact':W.P+'Customer','Source Document':W.P+'B WMS-18 '+n},[{Product:W.P+'B Bracket',Demand:5}]); k[n]=d.id; k['r'+n]=d.ref; await W.press(d.id,'Mark as To Do',{confirm:true}); await W.until(d.id,'Ready',40); say(await W.tt(d.id)); }

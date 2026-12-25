@@ -1,0 +1,1 @@
+const id='e0e87c7c-bd9c-48c5-9883-b2489c51447c'; await ems.open('Stock',id); await ems.press('Clear',{confirm:true}).catch(e=>log(String(e).slice(0,120))); await sl(8000); log(JSON.stringify(await api.get('Stock',id,['On Hand','Counted']))); await ems.list('Stock').catch(()=>{});

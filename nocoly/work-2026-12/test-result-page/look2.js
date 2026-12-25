@@ -1,0 +1,26 @@
+const { chromium } = require('playwright'); const http=require('http'),fs=require('fs'),path=require('path');
+const root=path.join(__dirname,'site'), T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.woff2':'font/woff2'};
+const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]), f=path.join(root,u==='/'?'/index.html':u); fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);r.end();return} r.writeHead(200,{'content-type':T[path.extname(f)]||'text/plain'});r.end(b)})}).listen(0,'127.0.0.1',async()=>{
+ const base=`http://127.0.0.1:${srv.address().port}/`, b=await chromium.launch({args:['--disable-dev-shm-usage','--disable-gpu']}), bad=[], ok=(n,v)=>console.log(v?'ok  ':'FAIL',n);
+ const D=JSON.parse(fs.readFileSync(path.join(root,'data.json')));
+ const c=await b.newContext({viewport:{width:1280,height:800},colorScheme:'dark',permissions:['clipboard-read','clipboard-write']}); const p=await c.newPage();
+ p.on('console',m=>{if(m.type()==='error'&&!/favicon/.test(m.location().url)) bad.push(m.text())}); p.on('pageerror',e=>bad.push(String(e)));
+ await p.goto(base); await p.waitForSelector('#chart a'); await p.screenshot({path:'shot-dark-top.png'});
+ await p.click('#chart a[href="#flows-hr"]'); await p.waitForTimeout(100);
+ ok('module row opens its flows', await p.locator('#lf details').count()===D.flows.filter(f=>f.m==='hr').length);
+ await p.click('#cf button[data-k="bug"]'); ok('chip bug', await p.locator('#lf details').count()===D.flows.filter(f=>f.m==='hr'&&f.v==='bug').length);
+ await p.click('#lf details summary'); await p.waitForSelector('#lf details[open] .st'); const id=await p.locator('#lf details[open]').getAttribute('id'); const f=D.flows.find(x=>'f-'+x.id===id);
+ ok('steps of the opened flow', await p.locator('#lf details[open] .st tbody tr').count()===f.st.length);
+ await p.locator('#lf details[open] .fl a').first().click(); await p.waitForTimeout(150); ok('link to a finding', /^#p-/.test(await p.evaluate(()=>location.hash))&&await p.locator('#lp details[open]').count()===1);
+ await p.locator('#lp details[open] [data-copy]').click(); await p.waitForTimeout(100); const t=await p.evaluate(()=>navigator.clipboard.readText()); console.log(t.slice(0,700)); ok('copied', t.length>200);
+ await p.goto(base+'#findings'); await p.waitForSelector('#lp details'); 
+ ok('all findings', await p.locator('#lp details').count()===D.finds.length);
+ await p.selectOption('#op','Casimir'); ok('owner filter', await p.locator('#lp details').count()===D.finds.filter(x=>x.own.includes('Casimir')).length);
+ await p.selectOption('#op',''); await p.fill('#qp','S00702'); console.log('search S00702:',await p.locator('#np').textContent()); await p.fill('#qp','zzzz'); ok('empty list text', (await p.locator('#lp').textContent()).includes('没有符合'));
+ await p.fill('#qp',''); await p.selectOption('#rp','none'); ok('unchecked filter', await p.locator('#lp details').count()===D.finds.filter(x=>!x.c).length);
+ await p.click('nav.tabs a[href="#rest"]'); await p.waitForTimeout(100); ok('rest rows', await p.locator('#lr li').count()===D.rest.length+D.flows.flatMap(f=>f.st).filter(s=>s[5]==='blocked'||s[5]==='skip').length);
+ ok('no markup from the data', await p.evaluate(()=>!document.querySelector('main script, main img, main iframe')));
+ await p.setViewportSize({width:360,height:740}); await p.goto('about:blank'); await p.goto(base+'#f-PRJ-08'); await p.waitForSelector('details[open] .st'); await p.evaluate(()=>document.querySelector('details[open] .st tbody tr:nth-child(3)').scrollIntoView()); await p.waitForTimeout(200); await p.screenshot({path:'shot-360-steps.png'});
+ ok('no sideways scrolling at 360', await p.evaluate(()=>document.documentElement.scrollWidth<=360));
+ await p.goto('about:blank'); await p.goto(base+'#p-FINB-B2'); await p.waitForSelector('details[open] .btn'); await p.waitForTimeout(200); await p.screenshot({path:'shot-360-finding.png'});
+ await p.keyboard.press('Tab'); console.log('errors',bad.length,bad); await b.close(); srv.close()});

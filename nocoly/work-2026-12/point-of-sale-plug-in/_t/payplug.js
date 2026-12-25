@@ -1,0 +1,5 @@
+const F0 = process.getBuiltinModule('path').join(DIR, 'payplug.json'), out = JSON.parse(fsx.existsSync(F0) ? fsx.readFileSync(F0, 'utf8') : '{}');
+if (!vf() || !(await vf().locator('aside').count().catch(() => 0))) { await useMine(page); log(J(await view())); }
+await hold(true);
+for (const ws of LIST) { try { await newWin(ws); for (const [k, v] of Object.entries(FILL[ws])) await put(k, v); page._kept.length = 0; await create(); for (let i = 0; i < 20 && !page._kept.length; i++) await sleep(300); const p = page._kept[0]; out[ws] = p ? p.receiveControls.map(c => [c.controlId, c.type, c.value]) : 'NOT SENT ' + (await toast()) + J((await readWin()).filter(x => x.error)); log(ws + ': ' + (p ? p.receiveControls.length + ' values' : out[ws]) + ' | says ' + (await toast())); await closeWin(); } catch (e) { log(ws + ' ERR ' + e.message.slice(0, 260)); await page.keyboard.press('Escape'); await sleep(300); await page.keyboard.press('Escape'); await sleep(300); } }
+await hold(false); fsx.writeFileSync(F0, JSON.stringify(out));

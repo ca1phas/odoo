@@ -1,0 +1,2 @@
+#!/bin/bash
+../uat/roletest.sh ga "Accounting Administrator|Invoicing" "Inventory User|Inventory" "POS Manager|Point of Sale" "Purchase Administrator|Purchase" "Manufacturing Administrator|Manufacturing" "Accounting Administrator|Expenses" "Employee|Expenses" "HR Officer|Employees" "Employee|Time Off" "Timesheets - Own Timesheets|Project" "Accounting Administrator|Contacts" "Invoicing|Contacts" "POS Cashier|Contacts" "HR Officer|Contacts" "Purchase Administrator|Contacts" "Project User|Contacts" "Expenses Administrator|Contacts" > sim/out0.txt 2>&1

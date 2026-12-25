@@ -1,0 +1,1 @@
+const B=globalThis.BILL; log(J(await api.get('Invoices',B,['Type','Total','Status']))); await ems.open('Invoices',B); log(J(await ems.press('Confirm',{confirm:true})).slice(0,200)); log(J(await api.wait('Invoices',B,'Status','Posted',50)));

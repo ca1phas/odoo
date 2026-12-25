@@ -1,0 +1,10 @@
+page=ems.page;
+const CAR={1:'b1b10599-d59b-4d04-b85e-3c7583f20930',2:'54c4355d-12d9-4d70-91ed-71edc8892a77',3:'7b5c022c-2be6-4f34-beb9-b36d906553b0'};
+const car=async n=>{const v=await api.get('Vehicles',CAR[n],['Contract Count','Cost this Year','Has Contracts to renew','Has Contracts Overdue','Distance this Year (km)','Cost per km','Services','Last Odometer']);return JSON.stringify(v)};
+const CF=['Name','Status','Contract Start Date','Contract Expiration Date','Cost per Month','Expiring Soon','Policy Number','Responsible'];
+const con=async id=>JSON.stringify(await api.get('Contracts',id,CF));
+const costs=async n=>JSON.stringify((await api.related('Vehicles',CAR[n],'Costs',['Description','Date','Cost','Cost Type'])).map(x=>[x.Description,x.Date,x.Cost,x['Cost Type']].join(' ')));
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+const NEW=async(ws,view)=>{for(let i=0;i<3;i++){await ems.list(ws,view); try{await page.waitForSelector('.addRecord, .addRecordBtn, .addNewRecord, [class*=addRecord]',{state:'visible',timeout:15000});await ems.startNew();return}catch(e){if(i==2)throw e}}};
+const MAKE=async(ws,view,v)=>{await NEW(ws,view);const b=await ems.fill(v);const r=await ems.submit();return {...r,back:b}};
+const HAS=async(ws,vw)=>{await ems.list(ws,vw); let t='',w=0; for(;w<20;w++){t=await page.locator('body').innerText(); if(/Total [1-9]\d* row/.test(t)||/TUS 120\d/.test(t)) break; await sl(1500);} await sl(1500); t=await page.locator('body').innerText(); return `${ws}/${vw}: ${[...new Set(t.match(/TUS 120\d/g)||[])].join(' ')||'-'} ${(t.match(/Total \d+ row/)||[''])[0]}`};

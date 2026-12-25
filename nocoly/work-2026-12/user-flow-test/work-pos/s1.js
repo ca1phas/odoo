@@ -1,0 +1,1 @@
+log(await api.find('Sessions','POS/2026',['Session ID','Status','Point of Sale','Cashier'].filter(f=>L.wsMeta('Sessions').controls? L.wsMeta('Sessions').controls.some(c=>c.controlName===f):true)).then(r=>r.slice(0,8)));

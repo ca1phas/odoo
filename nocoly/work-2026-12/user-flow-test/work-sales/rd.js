@@ -1,0 +1,3 @@
+const O='e8de9083-3a3f-47ff-b4b7-385d20b04057';
+const rd=async t=>{const o=await api.get('Orders',O,['Number','Untaxed Amount','Total']);log(t,o['Untaxed Amount'],o.Total);for(const x of await api.related('Orders',O,'Order Lines',['Display Type','Product','Description','Quantity','Discount','Unit Price','Subtotal','Optional Line']))log('  ',[x['Display Type'],x.Product,x.Description,'q',x.Quantity,x['Unit Price'],x.Discount,x.Subtotal,x['Optional Line']].join(' | '));};
+const opt=async(n,v)=>{await ems.open('Orders',O);await nap(6000);await ems.editRow('Order Lines',n,{'Optional Line':v});log(v,JSON.stringify(await ems.save()).slice(0,150));};

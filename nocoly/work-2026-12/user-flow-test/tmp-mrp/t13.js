@@ -1,0 +1,1 @@
+const u=(await api.find('Unbuild Orders','',['Reference'],{pageSize:1}))[0]; log(u.Reference); const m=await api.find('Manufacturing Orders','TEST UAT MRP',['Reference','Product','State','Quantity To Produce'],{pageSize:60}); log(JSON.stringify(m.filter(x=>x.State==='Done').map(x=>[x.Reference,x.Product.slice(13),x['Quantity To Produce']].join('|'))));

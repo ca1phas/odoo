@@ -1,0 +1,10 @@
+const A='9e11993b-cda4-4a42-bd5f-a97e7a856e2e', B='15530c4c-9f5d-4357-81ea-8d50127c8d3f';
+const O={ws:'Activities'};
+const J=(x,n=500)=>JSON.stringify(x).slice(0,n);
+const winOpen=async(ws,id,btn,f,wws)=>{ await ems.open(ws,id,ws==='Leads'?'All Opportunities':undefined); await ems.press(btn,{confirm:false}); for(let i=0;i<30;i++){ if(await ems.visible(f,{ws:wws}).catch(()=>0)) break; await page.waitForTimeout(400);} await page.waitForTimeout(800); };
+const sched=async(id,t,vals)=>{ await winOpen('Leads',id,'Schedule Activity','Activity Types','Activities'); await ems.fill({'Activity Types':t},O); await page.waitForTimeout(1500); if(vals) await ems.fill(vals,O); return ems.submit(); };
+const LD='c48c3269-7c3b-4e34-8603-5dfe7eaffbdc'; const g=async t=>log(t,J(await api.get('Leads',LD,['Sales Team','Stage','Status'])));
+await ems.open('Leads',LD,'All Opportunities'); log(J(await ems.press('Qualified',{}),300)); await api.wait('Leads',LD,'Stage','Qualified',30);
+await ems.edit('Leads',LD,{'Sales Team':'TEST UAT CRM Klang Valley team'},'All Opportunities'); await page.waitForTimeout(9000); await g('general stage');
+log(J(await ems.edit('Leads',LD,{'Stage':'TEST UAT CRM Negotiation'},'All Opportunities'),400)); await page.waitForTimeout(3000); await g('negotiation');
+await ems.edit('Leads',LD,{'Sales Team':'TEST UAT CRM Penang team'},'All Opportunities'); log(J(await api.wait('Leads',LD,'Stage','New',30))); await g('penang again');

@@ -1,0 +1,2 @@
+const id='2bf5318a-f56e-403c-a4aa-caec5a831226'; await ems.edit('Unbuild Orders',id,{Quantity:2}); await ems.open('Unbuild Orders',id); await ems.press('Unbuild',{confirm:true}); log(JSON.stringify(await api.wait('Unbuild Orders',id,'Status','Done',60)));
+const t=(await api.find('Transfer','WH/MFG/03479',['Reference','Status']))[0]; await ems.open('Transfer',t._rowid); log((await ems.buttons()).join(',')); log(JSON.stringify(await ems.press('Cancel Transfer',{confirm:true}).catch(e=>String(e))).slice(0,200));

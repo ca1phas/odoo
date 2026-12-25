@@ -1,0 +1,5 @@
+const F=['Product','Location','On Hand','Counted','Lot/Serial Number'];
+const show=async id=>JSON.stringify(await api.get('Stock',id,[...F,'Count Message'].filter(x=>x!=='Count Message')));
+const cnt=async(id,q,apply)=>{ await ems.open('Stock',id); const a=await ems.press('Count',{fill:{Counted:q}}); await sl(9000); const t=await ems.page.evaluate(()=>[...document.querySelectorAll('.ant-modal,.mui-dialog,.ant-notification,[class*=notif],[class*=ushDialog]')].map(e=>e.innerText).join(' / ').slice(0,300)); log('count',q,JSON.stringify([a.messages,a.errors]),'|',t); await ems.open('Stock',id); await ems.shot('b1-'+q); const bs=(await ems.buttons()).map(b=>b.name).join(','); log('buttons',bs.slice(0,150)); if(apply&&/Apply/.test(bs)){ await ems.press('Apply',{confirm:true}); await sl(12000);} log(await show(id)); };
+const sn=(await api.find('Stock','UWQ-0001',F,{pageSize:10})); log(JSON.stringify(sn.map(x=>[x._rowid,x.Location,x['On Hand']])));
+const l=sn.find(x=>/Bin/.test(x.Location)); await cnt(l._rowid,CQ,CA);

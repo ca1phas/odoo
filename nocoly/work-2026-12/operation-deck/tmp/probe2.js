@@ -1,0 +1,20 @@
+const f = page.frames().find(f => /widgetview/.test(f.url()));
+const r = await f.evaluate(async () => {
+  const out = {}; const APP = window.config.appId; const O = '6ab09897e43d174ab3752d7b', L = '6aad111de43d174ab374fb5f';
+  const t = async (n, c, a, p) => { const s = performance.now(); let r; try { r = await window.api.call(c, a, p); } catch (e) { r = { ERR: String(e && e.errorMessage || e && e.message || JSON.stringify(e)).slice(0, 200) }; } const x = JSON.stringify(r === undefined ? null : r); out[n] = { ms: Math.round(performance.now() - s), kb: Math.round((x || '').length / 1024) }; return r; };
+  out.runtimeUrl = (() => { try { return window.parent.md.global.Config.PluginRuntimeUrl; } catch (e) { return 'ERR ' + e.message; } })();
+  const info = await t('info Orders', 'worksheet', 'getWorksheetInfo', { worksheetId: O, getTemplate: true, getViews: true });
+  out.infoKeys = Object.keys(info || {}).join(' ').slice(0, 300);
+  const base = { appId: APP, worksheetId: O, searchType: 1, status: 1, pageIndex: 1, pageSize: 80, keyWords: '', filterControls: [], sortControls: [], isGetWorksheet: false };
+  const a = await t('rows all', 'worksheet', 'getFilterRows', { ...base, viewId: O });
+  out.count = [a.count, a.data && a.data.length, a.resultCode, Object.keys(a).join(' ')];
+  const row = JSON.parse(JSON.stringify(a.data[0])); const sizes = Object.entries(row).map(([k, v]) => [k, String(typeof v === 'string' ? v : JSON.stringify(v)).length]).sort((x, y) => y[1] - x[1]); out.big = sizes.slice(0, 5); out.nkeys = sizes.length;
+  const b = await t('rows view', 'worksheet', 'getFilterRows', { ...base, viewId: info.views[0].viewId }); out.countView = b.count; out.nkeysView = Object.keys(b.data[0]).length;
+  await t('rows 500', 'worksheet', 'getFilterRows', { ...base, viewId: O, pageSize: 500 });
+  const rep = await t('report sum', 'worksheet', 'getFilterRowsReport', { appId: APP, worksheetId: O, viewId: O, searchType: 1, status: 1, keyWords: '', filterControls: [], columnRpts: [{ controlId: '6ab0a141805aef703286cf7f', rptType: 1 }] }); out.rep = JSON.stringify(rep).slice(0, 300);
+  const li = await t('info Leads', 'worksheet', 'getWorksheetInfo', { worksheetId: L, getTemplate: true, getViews: true });
+  const pv = li.views.find(v => v.name === 'My Pipeline'); out.pv = [pv.viewId, pv.viewType, pv.viewControl];
+  const kb = await t('kanban', 'worksheet', 'getFilterRows', { appId: APP, worksheetId: L, viewId: pv.viewId, searchType: 1, status: 1, pageIndex: 1, pageSize: 20, kanbanSize: 20, kanbanIndex: 1, keyWords: '', filterControls: [] }); out.kb = kb && kb.data ? kb.data.slice(0, 8).map(g => typeof g === 'object' ? Object.keys(g).slice(0, 12).join(',') + ' | ' + (g.name || '') + ' n=' + g.totalNum : g) : JSON.stringify(kb).slice(0, 200);
+  return out;
+});
+log(r);

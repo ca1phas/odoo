@@ -1,0 +1,6 @@
+const copyIt=async(word,key)=>{ await ems.list('Projects'); await sleep(1200); await ems.listRows(word); await sleep(1200); const t=await page.locator('text=/Total \\d+ row/').first().innerText(); if(!/Total 1 row/.test(t)) throw new Error('not one row: '+t);
+ const old=(await api.find('Projects',word,['Name'],{pageSize:50})).map(x=>x._rowid);
+ await page.mouse.click(291,150); await sleep(1200); await page.getByText(/^\s*(Copy|复制)\s*$/).first().click(); await sleep(1200); await page.locator('.hap-modal:visible button, .mdModal:visible button, .mdModal:visible .Button').filter({hasText:/^\s*(OK|确定)\s*$/}).last().click(); await sleep(3000);
+ const w=await until(async()=>(await api.find('Projects',word,['Name'],{pageSize:50})).filter(x=>!old.includes(x._rowid)),v=>v.length>0,40); keep(key,w.v[0]._rowid); await sleep(20000);
+ log(js(await pj(S[key],[...PF,'Analytic Account','Start Date','Expiration Date','Milestone Count','Sales Order','Sales Order Item'])));
+ for(const x of await api.related('Projects',S[key],'Tasks',['Title'])) log(js(await tk(x._rowid,['Title','Parent Task','Milestone','Deadline','Stage','State','Project','Customer','Time Spent']))); log(js(await api.related('Projects',S[key],'Milestones',['Name','Deadline','Reached']))); };

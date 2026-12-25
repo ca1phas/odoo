@@ -1,0 +1,4 @@
+const f = vf(), inp = f.locator('.fixed input'); for (const [i, v] of [[0, '4'], [1, '1'], [5, '3'], [7, '2'], [8, '1']]) await inp.nth(i).fill(v); await sleep(500);
+log((await vwin()).match(/Counted[^·]*· [^·]*· [^·]*/)[0]); await f.locator('.fixed button').filter({ hasText: /^Close & reconcile$/ }).click(); log(J(await watch(25000))); await sleep(5000);
+const s = await api.get('Sessions', '42c4cbc1-179f-4cad-9f6d-4fcdcec84e87', ['Session ID', 'Status', 'Closing Cash Counted', 'Cash Difference', 'Closing Cash Expected'].filter(x => has('Sessions', x))); log(J(s)); log(errsNow());
+const ln = await api.find('Sessions', '00118', []).catch(() => []); log(J((L.wsMeta('Sessions').controls || L.wsMeta('Sessions').fields).filter(c => /Closing|Entry|Journal|Differ/i.test(c.controlName)).map(c => c.controlName)));

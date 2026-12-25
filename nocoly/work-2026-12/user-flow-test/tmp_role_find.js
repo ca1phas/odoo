@@ -1,0 +1,3 @@
+// which call does Select Role make? Read the script only; nothing is pressed
+const hits=[]; const h=async r=>{ if(!/\.js(\?|$)/.test(r.url())) return; try{ const t=await r.text(); for(const m of t.matchAll(/setDebugRoles[^;]{0,220}|SetDebugRoles[^;]{0,160}/g)) hits.push(r.url().split('/').pop().slice(0,30)+' :: '+m[0].slice(0,230)); }catch(e){} }; page.on('response',h);
+await page.goto('https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/_/6aba250de320fa9d4cd87cbd',{waitUntil:'domcontentloaded'}); await page.waitForTimeout(8000); page.off('response',h); log([...new Set(hits)].slice(0,8).join('\n'));

@@ -1,0 +1,5 @@
+const M=process.mainModule.require(_p); const k=W.keep; const F='WMS-17';
+await W.S(F,10,'List of Batch Transfers: tick BATCH/00107 (receipts) and 00105 (deliveries), Merge; then tick 00105 and 00106, Merge','Older holds all four, the other Cancelled and says where they went; different operation types refused','Receipts with deliveries: nothing changed, message Not merged. Batch or wave transfers with different operation types cannot be merged. 00105 + 00106: BATCH/00105 holds 4 deliveries, BATCH/00106 Cancelled, Operation Result Merged into BATCH/00105.','pass','The four deliveries lose their Responsible, because the batches had none; Odoo does the same.');
+say(await M.bgo(ems,api,L,W,k.M1,'Cancel / Detach','Cancelled')); await L.sleep(9000); say(await M.bt(api,W,k.M1)); for(const h of ['h1','h2','h3','h4']) say((await W.tt(k[h])).split('\n')[0]);
+say(await M.tick(ems,L,'Transfer','All Transfers','B WMS-17 h',/UWA\/OUT\/030(59|62|67|73)/,/UWA\/OUT\/030(59|62)/).catch(async e=>{await ems.shot('t2');return e.message})); await ems.shot('trtick');
+const p=ems.page; say('bar: '+L.norm(await p.locator('body').innerText()).match(/Selected 2 items.{0,300}/));

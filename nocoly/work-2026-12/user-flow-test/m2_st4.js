@@ -1,0 +1,3 @@
+const m=(await api.find('Manufacturing Orders','MRP2 FIX byproduct four',['Reference','State']))[0]; log(JSON.stringify(m)); const id=m._rowid; log(await mo(id));
+log(JSON.stringify(await api.related('Manufacturing Orders', id, 'By-Products', ['By-product','To Produce','Quantity Produced'])), JSON.stringify(await api.get('Manufacturing Orders', id, ['By-Products Transfer','Planned Cost','Real Cost'])));
+for (const w of await api.related('Manufacturing Orders', id, 'Finished Products', ['Product'])) log(Object.values(await api.get('Stock Moves', w._rowid, ['Product','Demand','Quantity','Value','Value Description','Status'])).join('|'));

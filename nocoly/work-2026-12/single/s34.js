@@ -1,0 +1,2 @@
+const M=process.mainModule.require(_p); const k=W.keep;
+for(const n of ['w1','w2']){ const d=await W.make('Main: Delivery Orders',{'Contact':W.P+'Customer','Source Document':W.P+'B WMS-18 '+n},[{Product:W.P+'B Bracket',Demand:4},{Product:W.P+'B Hinge',Demand:4}]); k[n]=d.id; if(d.bad.length) say(JSON.stringify(d.bad)); await W.press(d.id,'Mark as To Do',{confirm:true}); await W.until(d.id,'Ready',40); await L.sleep(2500); say(await W.tt(d.id)); }

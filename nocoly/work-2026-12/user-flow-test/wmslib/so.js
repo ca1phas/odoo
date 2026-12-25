@@ -1,0 +1,5 @@
+// orders for the wms repairs: make(ref, [[product, qty]]), read(id), qty(id, line, q)
+module.exports=(ems,api,W)=>{ const z=ms=>new Promise(r=>setTimeout(r,ms)); const c=module.require('/tmp/claude-0/s/904649822862/scratchpad/uat/wmsclib/w.js');
+ const S={}; S.make=async(ref,lines)=>{ for(let k=0;;k++){try{await ems.startNew('Orders');break;}catch(e){if(k>=6)throw e;await z(4000);}} for(let k=0;;k++){try{await ems.fill({Customer:'TEST UAT WMS Customer'});break;}catch(e){if(k>=3)throw e;await ems.page.keyboard.press('Tab').catch(()=>{});await z(2500);}} await ems.fill({'Customer Reference':'TEST UAT WMS FIX '+ref,Warehouse:'TEST UAT WMS Main'}); for(const [p,q] of lines)await ems.addRow('Order Lines',{Product:p,Quantity:q}); const r=await ems.submit(); return {id:r.rowId,ok:r.ok,err:r.errors}; };
+ S.read=id=>{ if(c.soRead){ W.po=W.po||(async()=>({txt:''})); return c.soRead(api,W,id);} throw Error('no soRead'); };
+ S.qty=async(id,n,q)=>{ await ems.open('Orders',id); await ems.editRow('Order Lines',n,{Quantity:q}); const r=await ems.save(); return r.ok?'saved':'NOT SAVED '+JSON.stringify(r.errors||r.messages); }; return S; };

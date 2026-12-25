@@ -1,0 +1,1 @@
+log(await api.find('Reordering Rules','REO/00114',['Name','Trigger','Product','Location','Active','On Hand','Forecast','Min','Max','Suggested To Order','Replenishment Result','Asked to Order At (Service)','Last Manufacturing Order']).catch(e=>String(e).slice(0,300)));

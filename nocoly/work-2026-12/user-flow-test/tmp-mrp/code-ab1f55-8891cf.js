@@ -1,0 +1,7 @@
+// What to tell
+// What became of the replenishment
+function t(v) { return String(v === undefined || v === null ? '' : v).trim(); }
+var m = t(input.message), doc = t(input.po) || t(input.transfer) || t(input.mo), what = t(input.po) ? 'request for quotation' : t(input.transfer) ? 'transfer' : 'manufacturing order';
+output = { ok: doc ? '1' : '0', say: doc ? t(input.product) + ': ' + t(input.qty) + ' ' + t(input.unit) + ' for ' + t(input.wh) + ' are on the ' + what + ' ' + doc + '.' : 'Not replenished. ' + t(input.product) + ': ' + (m && !/^OK/.test(m) ? m : 'no route supplies it here. Look at the routes of the product.') };
+
+// INPUTS [{"name": "message", "value": "$6b2bcda0becccd95cf888d01-6ac5ba6e0e590eb436fe66f4$", "type": null, "nodeId": ""}, {"name": "po", "value": "$6b2bcda0becccd95cf888d44-6b1fa881a62994a5e39a2c20$", "type": null, "nodeId": ""}, {"name": "transfer", "value": "$6b2bcda0becccd95cf888d8c-6ac313b75e337edf2bf1ba04$", "type": null, "nodeId": ""}, {"name": "mo", "value": "$6b2bcda1becccd95cf888e07-6b200bba6833155b66a63a38$", "type": null, "nodeId": ""}, {"name": "qty", "value": "$6b2bcd9dfde3866cd8900af6-qty$", "type": null, "nodeId": ""}, {"name": "wh", "value": "$6b2bcd9cbecccd95cf888be4-6ac322a5896787ba36304902$", "type": null, "nodeId": ""}, {"name": "product", "value": "$6b2bcd9cfde3866cd8900aa7-6aa90cd04720c515252bf923$", "type": null, "nodeId": ""}, {"name": "unit", "value": "$6b2bcd9cfde3866cd8900aa7-6aa90c9f4a22ad87b728e9fa$", "type": null, "nodeId": ""}]

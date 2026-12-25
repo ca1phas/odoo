@@ -1,0 +1,5 @@
+const fs=require('fs'); const code=fs.readFileSync('g7_which.js','utf8'); const run=input=>new Function('input','var output;'+code+';return output')(input);
+const J=JSON.stringify; const st={snames:J(['New','Qualified','Won']),sseq:J(['1','2','70'])};
+const mk=(rows)=>{const o={...st};for(const k of ['ids','names','stage','prob','status','notes','made','revenue','priority','email','phone','company','contact','referred'])o[k]=J(rows.map(r=>r[k]||''));return o;};
+let r=run(mk([{ids:'a',names:'A',stage:'New',status:'Open',made:'2',notes:'na',revenue:'0.00',priority:'1'},{ids:'b',names:'B',stage:'Qualified',status:'Open',made:'3',phone:'+6'},{ids:'c',names:'C',stage:'Qualified',status:'Lost',made:'1',notes:'nc',revenue:'1,500.50',priority:'3'}])); console.log(r);
+console.log(run(mk([{ids:'a',names:'A',stage:'New',status:'Open',made:'2'},{ids:'b',names:'B',stage:'New',status:'Open',made:'1'}])).keep, run(mk([{ids:'a',names:'A',status:'Won'},{ids:'b',names:'B',status:'Open'}])).say, run({}).say, run(mk([1,2,3,4,5,6].map(i=>({ids:''+i,status:'Open'})))).say);

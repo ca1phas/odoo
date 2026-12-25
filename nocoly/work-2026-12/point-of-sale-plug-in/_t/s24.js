@@ -1,0 +1,7 @@
+const f = vf(), g = T2(); const both2 = async fn => { const a = await fn(f), b = await fn(g); log((J(a) === J(b) ? 'SAME ' : 'DIFFERENT ') + J(a) + (J(a) === J(b) ? '' : ' / real till: ' + J(b))); };
+for (const x of [f, g]) await X.b(x, /^\s*Clear\s*$/).catch(() => {});
+await both2(async x => { await X.tile(x, 'Radio'); await sleep(2500); const w = await X.win(x); await x.locator('.absolute.inset-0 .cursor-pointer').first().click(); await sleep(400); return [w.slice(0, 200), await X.cart(x)]; });
+await both2(async x => { await X.keys(x, ['+/-']); const c = await X.cart(x); await x.locator('button').filter({ hasText: /^\s*(Payment|Refund)\s*$/ }).last().click(); await sleep(500); const t = await x.evaluate(() => [...document.querySelectorAll('.bg-slate-900')].map(e => e.innerText).join('|')); await sleep(300); await x.locator('button').filter({ hasText: /^\s*Serials/ }).first().click(); await sleep(2500); return [c, t, (await X.win(x)).slice(0, 260)]; });
+for (const x of [f, g]) { await x.locator('.absolute.inset-0 button').filter({ hasText: /^✕$/ }).first().click(); await sleep(200); await X.b(x, /^\s*Clear\s*$/); }
+await both2(async x => { await X.tile(x, 'Tea'); await X.keys(x, ['0']); await sleep(200); const t = await x.evaluate(() => [...document.querySelectorAll('.text-rose-700')].map(e => e.innerText).join('|')); const en = await x.locator('button').filter({ hasText: /^\s*(Payment|Refund)\s*$/ }).last().isEnabled(); await X.b(x, /^\s*Clear\s*$/); return [t, 'Payment on: ' + en]; });
+log(J(await hand())); log(errsNow());

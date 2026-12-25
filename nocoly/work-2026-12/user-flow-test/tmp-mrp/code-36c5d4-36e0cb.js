@@ -1,0 +1,30 @@
+// Inventory Reordering - check_inventory_pull
+// May the transfer of this stock rule be made (Odoo 19 stock.rule._run_pull and _get_stock_move_values)? The operation type may be of any kind; an open
+// supply transfer does not stop another order, because its goods are in the forecast already.
+function parsed(v) { if (typeof v === 'string' && /^[\[{]/.test(v.trim())) { try { return JSON.parse(v); } catch (e) { return v; } } return v; }
+function one(v) { v = parsed(v); if (Array.isArray(v)) return v.length === 1 ? one(v[0]) : ''; if (v && typeof v === 'object') return one(v.sid || v.rowid || v.id || v.key || v.value || ''); return v === null || v === undefined ? '' : String(v).trim(); }
+function key(v) { v = parsed(v); if (Array.isArray(v)) return v.length === 1 ? key(v[0]) : ''; if (v && typeof v === 'object') return String(v.key || v.value || ''); return one(v); }
+function val(v) { var s = one(v); return s === '' ? NaN : Number(s); }
+function enabled(v) { var s = one(v); return s !== '' && (Number(s) === 1 || s.toLowerCase() === 'true'); }
+function isOption(v, id, label) { var k = key(v); return k === id || k === label; }
+var r = { valid: 0, error: 'Order rejected.', origin: one(input.reorderName), to_transfer: 'none', to_move: 'none' }, q = val(input.qty), count = val(input.ruleCount) || 0, why = one(input.chain);
+var src = one(input.source), dst = one(input.dest), loc = one(input.location), stop = one(input.opDest), last = one(input.last) === '1';
+if (!isOption(input.trigger, '8f22214f-bd8b-42bd-b03e-9bf04350a92a', 'Manual') && !isOption(input.trigger, '75a66a34-f4a3-4925-8db1-e93eb312a6f8', 'Auto')) r.error = 'Set the rule Trigger to Manual or Auto before ordering.';
+else if (!isFinite(q) || q <= 0) r.error = 'Order requires a positive To Order quantity after Refresh Replenishment.';
+else if (!one(input.selectedRoute) || one(input.routeId) !== one(input.selectedRoute)) r.error = 'Select one valid Inventory Route with a Stock Rule for this Location.';
+else if (!enabled(input.routeActive)) r.error = 'The selected Route is archived.';
+else if (count < 1) r.error = 'The route has no active stock rule into this location. Check the Route, or its rules.';
+else if (why && why !== 'none') r.error = why;
+else if (!one(input.ruleId)) r.error = 'The route has no active stock rule into this location. Check the Route, or its rules.';
+else if (!isOption(input.action, 'b40a3e74-3ec3-493d-ada7-d14caf443261', 'Pull From') && !isOption(input.action, '8a66c901', 'Pull & Push') && !/^8a66c901/.test(key(input.action))) r.error = 'The stock rule does not pull goods from another location.';
+else if (!src || !dst || src === dst) r.error = 'The stock rule needs two different locations, a source and a destination.';
+else if (!one(input.opId)) r.error = 'The stock rule has no Operation Type.';
+else {
+  r.valid = 1; r.error = 'The transfer of the stock rule is made.';
+  // a receipt stops where its operation type says (Input of a multi-step warehouse); otherwise the rule's destination, the last leg goes to the rule's own shelf
+  var halt = isOption(input.opCode, 'b32aec67-c27f-4170-9d65-e1c8a5e8228d', 'Receipt') && stop && stop !== dst && stop !== loc && stop !== src;
+  r.to_transfer = halt ? stop : dst; r.to_move = halt ? stop : last && loc ? loc : dst;
+}
+output = r;
+
+// INPUTS [{"name": "qty", "value": "$6ac5be4aacc2cad9b036cf03-toOrder$", "type": null, "nodeId": ""}, {"name": "trigger", "value": "$6ac5be31acc2cad9b036c967-6ac32516896787ba36304a83$", "type": null, "nodeId": ""}, {"name": "reorderId", "value": "$6ac5be31acc2cad9b036c967-rowid$", "type": null, "nodeId": ""}, {"name": "reorderName", "value": "$6ac5be31acc2cad9b036c967-6ac32516896787ba36304a80$", "type": null, "nodeId": ""}, {"name": "selectedRoute", "value": "$6ac5e708f43c1c6efbf79e1f-rowid$", "type": null, "nodeId": ""}, {"name": "routeId", "value": "$6ac5e708f43c1c6efbf79e1f-rowid$", "type": null, "nodeId": ""}, {"name": "routeActive", "value": "$6ac5e708f43c1c6efbf79e1f-6ac3222f0e590eb436fe2ced$", "type": null, "nodeId": ""}, {"name": "ruleCount", "value": "$6ac5be515fa8a0f29674deab-number_fx_id$", "type": null, "nodeId": ""}, {"name": "method", "value": "$6ac5be52c95312eaa172337d-6ac3240991143e1169ecc120$", "type": null, "nodeId": ""}, {"name": "source", "value": "$6ac61cd5f43c1c6efbfb70f2-rowid$", "type": null, "nodeId": ""}, {"name": "dest", "value": "$6b2888c4e4b29d3f7dc75c14-rowid$", "type": null, "nodeId": ""}, {"name": "location", "value": "$6ac5be3cc95312eaa17230b3-rowid$", "type": null, "nodeId": ""}, {"name": "sourceUsage", "value": "$6ac61cd5f43c1c6efbfb70f2-6ac322a50e590eb436fe2d70$", "type": null, "nodeId": ""}, {"name": "opId", "value": "$6ac61ca5f43c1c6efbfb6a77-rowid$", "type": null, "nodeId": ""}, {"name": "opCode", "value": "$6ac61ca5f43c1c6efbfb6a77-6ac322a55e337edf2bf1bdec$", "type": null, "nodeId": ""}, {"name": "opSource", "value": "$6ac61d15a7d6780599a3a124-rowid$", "type": null, "nodeId": ""}, {"name": "opDest", "value": "$6ac61d3af43c1c6efbfb9326-rowid$", "type": null, "nodeId": ""}, {"name": "linkedSupply", "value": "$6ac5be31acc2cad9b036c967-6ac5ba6e0e590eb436fe66f2$", "type": null, "nodeId": ""}, {"name": "linkedId", "value": "$6ac61d58c95312eaa176fcb8-rowid$", "type": null, "nodeId": ""}, {"name": "linkedState", "value": "$6ac61d58c95312eaa176fcb8-6ac313b75e337edf2bf1ba0a$", "type": null, "nodeId": ""}, {"name": "openMoves", "value": "$6ac5be5cacc2cad9b036dedd-number_fx_id$", "type": null, "nodeId": ""}, {"name": "ruleId", "value": "$6b2bdba5ffa867db9165fc97-rowid$", "type": null, "nodeId": ""}, {"name": "ruleActive", "value": "$6b2bdba5ffa867db9165fc97-6ac3240991143e1169ecc11d$", "type": null, "nodeId": ""}, {"name": "action", "value": "$6b2bdba5ffa867db9165fc97-6ac3240991143e1169ecc11e$", "type": null, "nodeId": ""}, {"name": "chain", "value": "$6b2bdba4ffa867db9165fb12-why$", "type": null, "nodeId": ""}, {"name": "last", "value": "$6b2bdba4ffa867db9165fb12-last$", "type": null, "nodeId": ""}]

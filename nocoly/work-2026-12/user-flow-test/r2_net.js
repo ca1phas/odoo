@@ -1,0 +1,2 @@
+const page=ems.page; const urls=await page.evaluate(()=>performance.getEntriesByType('resource').map(r=>r.name).filter(u=>/\.js(\?|$)/.test(u)));
+const hits=[]; for (const u of urls){ const t=await page.evaluate(async u=>{try{return await (await fetch(u)).text()}catch(e){return ''}},u); const n=(t.match(/cellErrors/g)||[]).length; if(n) { hits.push([u.split('/').pop(),n,t.length]); require('fs').writeFileSync('/tmp/claude-0/s/904649822862/scratchpad/uat/dl_crm_'+hits.length+'.txt',t);} } log(urls.length,hits);

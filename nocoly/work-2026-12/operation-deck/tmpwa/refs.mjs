@@ -1,0 +1,4 @@
+import fs from 'node:fs'; import { execSync } from 'node:child_process';
+const R = '/tmp/claude-0/s/904649822862/scratchpad/deck'; const mods = {}; for (const k of ['purchase', 'inventory', 'invoicing', 'expenses']) mods[k] = (await import(`${R}/wa/src/modules/${k}.js`)).default;
+const refs = new Set(); for (const w of ['wa', 'wb', 'wc']) { const out = execSync(`grep -rohE "'(purchase|inventory|invoicing|expenses)\\.[a-zA-Z0-9]+'" ${R}/${w}/src/modules || true`).toString().split('\n').filter(Boolean).map((x) => x.slice(1, -1)); out.forEach((x) => refs.add(x)); }
+console.log([...refs].filter((r) => { const [m, a] = r.split('.'); return !mods[m].actions[a]; }).join(', ') || 'every reference to my modules exists'); console.log(Object.entries(mods).map(([k, m]) => `${k} ${Object.keys(m.actions).length}`).join(' · '));

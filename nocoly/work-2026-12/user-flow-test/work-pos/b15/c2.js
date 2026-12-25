@@ -1,0 +1,2 @@
+const S='3e61d1a7-3617-401d-ba4f-45dee09188cb'; await T.click('Close the session'); for(let i=0;i<40;i++){ await sleep(1500); if(/is closed|not closed|Your notices|Proceed/i.test(await T.win())) break; } log((await T.win()).slice(0,250));
+log(J(await api.wait('Sessions',S,'Status','Closed & Posted',30))); log(J(await api.get('Sessions',S,['Closing Cash Counted','Closing Difference']))); const e=await api.related('Sessions',S,'Journal Entries',['Number','Status']); log(J(e)); for(const x of e) if(x.Number) log(J(await items(x.Number)).slice(0,900));

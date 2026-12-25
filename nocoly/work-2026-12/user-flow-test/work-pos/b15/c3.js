@@ -1,0 +1,2 @@
+const S='3e61d1a7-3617-401d-ba4f-45dee09188cb'; const v=await api.get('Sessions',S); log(Object.entries(v).filter(([k,x])=>/ntry|ntries|oved|otal/.test(k)).map(x=>x.join(': ')).join(' | ').slice(0,500));
+const o=await api.find('POS Orders','POS/2026/12/00462',['Status','Inventory Status','Delivery Transfer','Closing Entry','Preset Time']); log(J(o)); const n=o[0]['Closing Entry']; if(n) log(J(await items(n)).slice(0,1500));

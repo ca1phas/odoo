@@ -1,0 +1,4 @@
+const { chromium } = require('playwright'); (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 1000 } }); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto('file:///tmp/claude-0/s/904649822862/scratchpad/roleplan/ems-role-plan.html');
+const go = async t => { await p.click(`nav button[data-t="${t}"]`); await p.waitForTimeout(150); };
+await p.screenshot({ path: 's1.png', fullPage: true }); await go('sheets'); await p.click('#mods button:nth-child(5)'); await p.screenshot({ path: 's2.png', fullPage: true }); await go('roles'); await p.click('#rlist button[data-i="1"]'); await p.screenshot({ path: 's3.png', fullPage: true }); await go('pages'); await p.screenshot({ path: 's4.png', fullPage: true }); await go('buttons'); await p.screenshot({ path: 's5.png', fullPage: true }); await go('how'); await p.screenshot({ path: 's6.png' });
+console.log('errors', errs); await b.close(); })();

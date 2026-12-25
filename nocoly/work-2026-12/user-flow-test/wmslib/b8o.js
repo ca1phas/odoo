@@ -1,0 +1,2 @@
+const r = await api.find('Operation Types', '', ['Operation Type','Type of Operation','Create New Lots/Serial Numbers','Use Existing Lots/Serial Numbers','Warehouse'], {pageSize:300});
+say(r.length); const c={}; r.forEach(x=>{const k=x['Type of Operation']+'|'+x['Create New Lots/Serial Numbers']+'|'+x['Use Existing Lots/Serial Numbers']; (c[k]=c[k]||[]).push(x.Warehouse+': '+x['Operation Type'])}); for(const k in c) say(k, c[k].length, c[k].slice(0,8).join('; '));

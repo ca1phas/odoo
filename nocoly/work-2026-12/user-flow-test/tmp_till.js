@@ -1,0 +1,5 @@
+const v=(await api.find('Product Variants','TEST UAT POS Tea',['Display Name','Barcode']))[0]; log(JSON.stringify(v)); const t=await T.open(TILL); log('till:',t.slice(0,120));
+const opts=await T.f().evaluate(()=>[...document.querySelectorAll('select')].map(s=>[...s.options].map(o=>o.value.slice(0,8)+'='+o.text))); log(JSON.stringify(opts).slice(0,500));
+const pick=async(re)=>{ const s=T.f().locator('select').filter({hasText:'No preset'}).first(); const o=await s.evaluate((e,r)=>{const x=[...e.options].find(o=>new RegExp(r,'i').test(o.text)); return x?{v:x.value,t:x.text}:null},re); if(!o) return 'none'; await s.selectOption(o.v); await sleep(700); return o.t; };
+log('preset →',await pick('return|refund|back')); log('preset →',await pick('^No preset')); await scan(v.Barcode); await sleep(700); const a=await T.text(); log('after scan 1:',await T.toast(),'|',a.slice(Math.max(0,a.indexOf('Tea')-60),a.indexOf('Tea')+120));
+const o=await order().catch(e=>e.message); log('order:',String(o).slice(0,260));

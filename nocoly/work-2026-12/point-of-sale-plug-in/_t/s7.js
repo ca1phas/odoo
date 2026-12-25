@@ -1,0 +1,1 @@
+ears(); _errs.length = 0; log(await openAlone()); log((await vt()).slice(0, 400)); log(J(_errs.filter(x => !/WebSocket|status of 400/.test(x)))); await page.screenshot({ path: '/tmp/claude-0/s/904649822862/scratchpad/plugin_work/_t/alone1.jpg', type: 'jpeg', quality: 70 });

@@ -1,0 +1,2 @@
+const f=(await api.find('Transfer','TEST UAT WMS2 r',['Reference','Status','Source Document'],{pageSize:60})).filter(x=>/STOR/.test(x.Reference));
+for (const x of f){ const m=await api.related('Transfer',x._rowid,'Operations',['Demand','Quantity','Status']); const d=await api.related('Transfer',x._rowid,'Detailed Operations',['Quantity']); log(x.Reference,x['Source Document'],x.Status,m.map(o=>W.n(o.Demand)+'/'+W.n(o.Quantity)+' '+o.Status).join(),'lines',d.length); }

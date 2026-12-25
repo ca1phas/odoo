@@ -1,0 +1,8 @@
+_errs.length = 0; log(await openAlone()); const f = vf(); log((await vt()).slice(0, 130));
+await scanF(f, '9551234560079'); await sleep(3000); log('pack of honey: ' + (await X.win(f)).slice(0, 100)); await f.locator('.absolute.inset-0 .cursor-pointer').first().click(); await sleep(300); await X.keys(f, ['2']); await X.tile(f, 'Tea'); log(J(await X.cart(f)));
+log(await payNow('Cash', ['5', '0'])); await pic('alone4');
+const html = await f.evaluate(() => { window.dispatchEvent(new Event('beforeprint')); const h = document.documentElement.outerHTML; window.dispatchEvent(new Event('afterprint')); return h; });
+const p2 = await page.context().newPage(); await p2.setContent(html.replace(/<script[\s\S]*?<\/script>/g, ''), { waitUntil: 'domcontentloaded' }); await sleep(800); await p2.pdf({ path: '/tmp/claude-0/s/904649822862/scratchpad/plugin_work/_t/receipt2.pdf', format: 'A5' }); await p2.close();
+await newOrder(); log((await saved()).text); log(errsNow());
+// what the styles do outside the register: the deck's own bar must look the same with and without it
+log(J(await f.evaluate(() => { const n = document.querySelector('.dk-nav'), c = getComputedStyle(n); const css = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (e) { return []; } }).filter(r => /pos-till/.test(r.cssText)); const flat = css.flatMap(r => r.cssRules && !r.selectorText ? [...r.cssRules] : [r]); return { bar: [c.fontSize, c.borderBottomWidth, c.height], rules: flat.length, outside: flat.filter(r => r.selectorText && !r.selectorText.split(',').every(x => /\.pos-till/.test(x))).map(r => r.selectorText).slice(0, 5) }; })));

@@ -1,0 +1,2 @@
+const A='https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9'; await page.setViewportSize({width:1280,height:4700}); await page.goto(A+'/_/6aba250de320fa9d4cd87cbd',{waitUntil:'domcontentloaded'}); await page.waitForTimeout(9000);
+await page.screenshot({path:'/tmp/claude-0/s/904649822862/scratchpad/nav/side.png',clip:{x:0,y:0,width:250,height:4640}}); await page.setViewportSize({width:1440,height:900});

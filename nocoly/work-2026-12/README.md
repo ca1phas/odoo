@@ -1,0 +1,38 @@
+# Work files of 24 and 25 December 2026
+
+Every script and note Claude wrote for Travis in these two days: testing EMS as its users, repairing it, building the Operation Deck, setting
+the roles and changing the dates. They are kept as they were run, so that nobody has to guess how something was done.
+
+**Look here to see how something was done. Do not run a script again: 340 of the 1,234 Python files change the live app, and they did their
+work once.** What EMS is today stands in the documents one folder up, not here.
+
+| Folder | What it is | Where the result stands |
+|---|---|---|
+| `user-flow-test/` | the test of 191 jobs and the 233 repairs: guides for the testers (`GUIDE.md`, `RUN.md`) and for the repairs (`FIX-GUIDE.md`), the helpers, one folder per module | `../USER-FLOW-TEST-2026-12.md`, `../artifacts/ems-user-flow-test/` |
+| `operation-deck/` | the plan of the pages (`DECK-SPEC.md`), the state of each part, trials | `../deck/` |
+| `point-of-sale-plug-in/`, `point-of-sale-till/` | the work on the earlier plug-in and on the till; `src/` holds a later state of the plug-in that was never shown | `../pos/`, `../deck/src/modules/register/`, `../screens/` |
+| `menu-and-roles/` | the new side menu, its icons, the 30 roles and *CEO*, the test with *Select Role* | `../worksheets/44-role-plan.md`, `../build/roles-2026-12-25.json` |
+| `dates/` | the trials and the change of all dates | `../DATE-FORMATS-2026-12.md`, `../build/date_formats.py` |
+| `finance/`, `service/` | repairs in Invoicing, bank and tax, and in Repairs, Maintenance and Fleet | `../artifacts/ems-user-flow-test/repairs.json` |
+| `role-plan-page/`, `test-result-page/` | what builds the two pages in Chinese | `../artifacts/ems-role-plan/`, `../artifacts/ems-user-flow-test/` |
+| `github/` | what writes the documents and the claims | the documents one folder up |
+| `single/` | short scripts that belong to none of these | |
+
+## Worth using again
+
+- `user-flow-test/fixlib.py`: changes one workflow or worksheet safely. It keeps what was there, changes only what is named, publishes, reads
+  back and writes a log. It stops when a colleague has unpublished changes.
+- `user-flow-test/lib/ems.js` with `user-flow-test/e`: works in EMS in a real browser as a user does (open, fill, save, press a button, read
+  the messages). `GUIDE.md` › 3 says how.
+- `user-flow-test/hist.py`: the runs of all workflows since a given time, failed ones first.
+- `user-flow-test/wf.py`: shows how a workflow works, step by step.
+
+The scripts expect the folders of that session, `/tmp/claude-0/s/904649822862/scratchpad/`: there `user-flow-test` was called `uat`,
+`operation-deck` `deck`, `menu-and-roles` `nav`, `role-plan-page` `roleplan`, `test-result-page` `report`, `github` `pr2`, `point-of-sale-plug-in`
+`plugin_work`, `finance` `fin`, `finb`, `finrel3`. They need hap-cli and the profile `nocoly`.
+
+## What is not here
+
+This repository is public, so the copies of EMS made before each change (1,589 files with the app's settings and the people in them) and the
+pictures of the screens are not here; Travis has the copies. HAP's own program files are not ours to pass on. A workflow can also be taken back
+without them: `repairs.json` names the version before each change.

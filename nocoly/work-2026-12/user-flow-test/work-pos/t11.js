@@ -1,0 +1,1 @@
+log((await T.text()).slice(0,120)); const l=await api.find('POS Orders','POS/2026/12',['Order Reference','Status','Total','Amount Paid','Refund Of','Inventory Status','POS Preset']); log(l.slice(0,3).map(x=>J(x)));

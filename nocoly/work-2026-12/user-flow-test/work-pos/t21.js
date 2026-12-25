@@ -1,0 +1,3 @@
+const id=(await api.find('Sessions','POS/2026/00098',['Session ID']))[0]._rowid; await ems.open('Sessions',id); await ems.tab('POS Payments').catch(()=>{}); await sleep(1500);
+const c=page.getByText('PAY/2026/00466').first(); if(await c.count()){ await c.scrollIntoViewIfNeeded(); await c.click(); await sleep(2500); await page.locator('.moreBtn').last().click(); await sleep(900);} log('delete offered:', await page.getByText('Delete',{exact:true}).filter({visible:true}).count(), 'record open:', await page.getByText('PAY/2026/00466').count()); await ems.shot('fix-sespay');
+log(J(await api.get('POS System',TILL,['Station Status'])),J(await api.get('POS System',KTILL,['Station Status'])));

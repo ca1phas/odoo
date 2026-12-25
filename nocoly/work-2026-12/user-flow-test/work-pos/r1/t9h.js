@@ -1,0 +1,2 @@
+await T.click('Payment'); await sleep(900); await T.click('TEST UAT POS Cash',false); await sleep(400); await T.click('Validate'); for(let i=0;i<20;i++){await sleep(700); if(/full by now|New Order/.test(await T.text()))break;} log((await T.text()).slice(170,520)); await ems.shot('b9_race');
+log(await T.f().evaluate(()=>[...document.querySelectorAll('button')].filter(b=>b.offsetParent).map(b=>b.innerText).join(' | ').slice(-300)));

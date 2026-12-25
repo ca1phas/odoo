@@ -1,0 +1,1 @@
+F.po=async(n)=>{const po=(await api.find('Purchase Orders',n,['Order Reference','Bill Count','Billing Status']))[0]; const b=await api.related('Purchase Orders',po._rowid,'Bills',['Number','Type','Status','Total']); return n+' '+po['Bill Count']+' '+po['Billing Status']+' | '+b.map(x=>[x.Number,x.Type,x.Status,x.Total].join(' ')).join('; ');};

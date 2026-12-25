@@ -1,0 +1,3 @@
+globalThis.finI = async qty=>{ await ems.tab('Invoice Lines'); await zz(700); await ems.addRow('Lines',{'Product':'TEST UAT SALES B Desk','Quantity':qty}); return ems.submit(); };
+globalThis.mkInv = async (qty)=>{ await ems.list('Invoices','Invoices'); await zz(1500); await ems.startNew('Invoices','Invoices').catch(async()=>{await zz(2500); await ems.startNew('Invoices','Invoices')}); await ems.fill({'Customer / Vendor':'TEST UAT SALES Buyer','Journal':'TEST UAT SALES Invoices','Invoice Date':'2026-11-20','Customer Reference':'TEST UAT SALESB INV'}); return finI(qty); };
+globalThis.ig = async id => JSON.stringify(await api.get('Invoices',id,['Number','Type','Status','Invoice Date','Due Date','Total','Amount Due','Payment Status']));

@@ -1,0 +1,8 @@
+const fs=require('fs'); const run=(f,i)=>{return new Function('input','var output;'+fs.readFileSync(f,'utf8')+';return output;')(i)};
+let k=0; const D=(type,amount,x={})=>JSON.stringify(Object.assign({id:'d'+(++k),type,no:'N'+k,ref:'',partner:'P',holder:'P',acc:'A',cur:'MYR',curkey:'',bank:'',amount:amount.toFixed(2),early:'0',part:'0',dec:2},x));
+const I=(work,g)=>({mode:'plan',chosen:String(work.length),date:'2026-12-25',group:g||'Each customer or vendor',journal:'J',jname:'Bank',method:'',lid:['m1','m2'],lname:['Manual','Manual'],ltype:['Inbound','Outbound'],work,work_2:work,prefix:'PB/2026/',lastno:'PB/2026/00007'});
+const CI='Customer Invoice',CN='Customer Credit Note',VB='Vendor Bill',VN='Vendor Credit Note';
+const T={net:[D(CI,300),D(CN,50)],netout:[D(CI,50),D(CN,300)],zero:[D(CI,50),D(CN,50)],many:[D(CI,100),D(CN,130),D(CI,80),D(CN,20),D(CI,10)],vend:[D(VB,300,{bank:'b1'}),D(VN,40.4)],twoBanks:[D(VB,300,{bank:'b1'}),D(VB,100,{bank:'b2'}),D(VN,40)],early:[D(CI,300,{early:'1'}),D(CN,50)],two:[D(CI,300),D(CN,50,{holder:'Q',partner:'Q'})],plain:[D(CI,10),D(CI,20.05)]};
+for(const n in T){const o=run('b8new.js',I(T[n])),q=run('b8old.js',I(T[n])); const s=o=>o.first.map(p=>p.ptype+' '+p.amount+' ['+p.docs+'] '+p.memo+' '+p.number.slice(-2)+' '+p.method+p.bank).join(' ; ');
+ console.log(n,'| OLD',s(q),'| NEW',s(o),'| pairs',o.pairs.map(p=>p.doc+'-'+p.with).join(' '),o.pcount,'|',o.say.replace('\n',' // '));}
+for(const n in T){const a=run('b8new.js',I(T[n],'Each document')),b=run('b8old.js',I(T[n],'Each document'));delete a.pairs;delete a.pcount;console.log(n,JSON.stringify(a)===JSON.stringify(b));}

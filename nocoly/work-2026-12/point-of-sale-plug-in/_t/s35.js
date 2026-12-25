@@ -1,0 +1,2 @@
+await vf().locator('.fixed button').filter({ hasText: /^Close session$/ }).click(); log(J(await watch(20000)));
+let s = {}; for (let i = 0; i < 20; i++) { s = await api.get('Sessions', '42c4cbc1-179f-4cad-9f6d-4fcdcec84e87', ['Session ID', 'Status', 'Closing Cash Counted', 'Closing Difference', 'Closing Date', 'Journal Entries']); if (/Closed/.test(s.Status)) break; await sleep(3000); } log(J(s));

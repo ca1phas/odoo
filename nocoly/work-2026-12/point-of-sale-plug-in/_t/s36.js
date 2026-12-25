@@ -1,0 +1,3 @@
+log(J(await hand()));
+const os = await api.related('Sessions', '42c4cbc1-179f-4cad-9f6d-4fcdcec84e87', 'POS Orders', ['Order Reference', 'Status', 'Total', 'Balance Due', 'Inventory Status', 'Delivery Transfer', 'Return Transfer']); log(os.map(o => [o['Order Reference'], o.Status, o.Total, 'due ' + o['Balance Due'], o['Inventory Status'], o['Delivery Transfer'], o['Return Transfer']].join(' | ')).join('\n'));
+const je = await api.find('Journal Entries', 'POSC/2026/000', ['Number', 'Status', 'Total', 'Payment Status', 'Reference', 'Amount Due'].filter(f => has('Journal Entries', f))).catch(e => e.message); log(J(je).slice(0, 200));

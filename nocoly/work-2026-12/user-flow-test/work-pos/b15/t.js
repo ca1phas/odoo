@@ -1,0 +1,8 @@
+const fs=require('fs');const run=(f,input)=>new Function('input','var output;'+fs.readFileSync('work-pos/b15/'+f,'utf8')+';return output')(input);
+const base={iid:'I',ientry:'EI',inum:'PUPBK/4',istat:'Posted',iacc:'k',ires:'-91.50',idate:'2026-12-24',imatch:'',icur:'',ipay:'PAY1',itype:'Journal Entry',ijournal:'Bank',cid:'C',centry:'EC',cnum:'POSC/22',cstat:'Posted',cacc:'k',cres:'91.50',cdate:'2026-12-23',cmatch:'',ccur:'MYR',cpay:'',ctype:'Journal Entry',cjournal:'Miscellaneous'};
+let n=0,bad=0;const t=(g,w)=>{n++;for(const k in w)if(g[k]!==w[k]){bad++;console.log('BAD',n,k,g[k],w[k])}};
+t(run('plan.js',base),{ok:'1',amount:'91.50',debit:'C',credit:'I',date:'2026-12-24',dorigin:'Journal Entry',corigin:'Payment',n1:'-',name:'POSC/22 – PUPBK/4',entries:'EC,EI',invoice:'0'});
+t(run('plan.js',{...base,cres:'27.5',imatch:'P9'}),{ok:'1',amount:'27.50',ileft:'64.00',cleft:'0.00',n1:'P9'}); t(run('plan.js',{...base,cres:'-5'}),{ok:'0'}); t(run('plan.js',{...base,ccur:'USD'}),{ok:'0'}); t(run('plan.js',{...base,cacc:'z'}),{ok:'0'}); t(run('plan.js',{...base,ires:'0'}),{ok:'0'}); t(run('plan.js',{...base,ctype:'Customer Invoice'}),{invoice:'1',dorigin:'Customer Invoice'}); t(run('plan.js',{}),{ok:'0'});
+const q={n1:'-',n2:'-',made:'000461',gid:'[]',gres:'[]',iid:'I',cid:'C',ileft:'0.00',cleft:'0.00'};
+t(run('number.js',q),{number:'461'}); t(run('number.js',{...q,cleft:'8.50'}),{number:'P461'}); t(run('number.js',{...q,n1:'P405',gid:'["I","X"]',gres:'["-91.5","0"]'}),{number:'405'}); t(run('number.js',{...q,n1:'P405',gid:'["I","X"]',gres:'["-91.5","3"]'}),{number:'P405'}); t(run('number.js',{...q,n1:'P99',n2:'P405'}),{number:'99'});
+console.log(n,'cases',bad,'wrong');

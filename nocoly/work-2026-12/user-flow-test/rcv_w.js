@@ -1,0 +1,2 @@
+const A='9e11993b-cda4-4a42-bd5f-a97e7a856e2e'; const t=new Date(Date.now()+8*3600e3+20*60e3).toISOString().slice(0,16).replace('T',' ');
+await ems.cancelNew(); await H.actOpen(A); await ems.fill({'Activity Types':'Call'}); await page.waitForTimeout(1200); const b=await ems.fill({'Summary':'TEST UAT CRM verify reminder','Due Date':t}); log(JSON.stringify(b), JSON.stringify(await ems.submit()).slice(0,200));

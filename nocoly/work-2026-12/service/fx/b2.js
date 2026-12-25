@@ -1,0 +1,1 @@
+const EF=['Used By','Assigned Employee','Assigned Department','Owner','Assigned Date']; const id='ad7cf7ed-deb8-48ac-8550-09a4acae4f42'; const g=async()=>{const o=await api.get('Equipment',id,EF);delete o._rowid;return js(o)};

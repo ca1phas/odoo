@@ -1,0 +1,1 @@
+globalThis.SES='3e61d1a7-3617-401d-ba4f-45dee09188cb'; await T.open(TILL); await T.f().locator('button').filter({hasText:'POS/2026/00114'}).first().click(); await sleep(4500); log((await T.win()).slice(0,700)); log(await T.f().evaluate(()=>JSON.stringify([...document.querySelectorAll('.absolute.inset-0 input')].map(i=>[i.type,i.value,i.placeholder]))));

@@ -1,0 +1,11 @@
+const J=(x,n=500)=>JSON.stringify(x).slice(0,n); const F='1cfb19a9-a60d-49f9-9841-a8f2b9cd772e',S='b15df44d-1e71-40bc-9390-455be8ea42c1';
+await ems.open('Orders',S);
+await ems.addRow('Order Lines',{'Product':'TEST UAT CRM office layout service','Quantity':2,'Unit Price':500}); await page.waitForTimeout(1500);
+await ems.addRow('Order Lines',{'Product':'TEST UAT CRM office layout service','Quantity':1,'Unit Price':300}); await page.waitForTimeout(1500);
+log(J(await ems.save())); await page.waitForTimeout(6000); await ems.reload();
+log(J(await ems.rows('Order Lines'),900));
+log(J(await ems.press('Confirm'),500));
+log(J(await api.wait('Orders',S,'Status','Sales Order',40)));
+await page.waitForTimeout(5000);
+log(J(await api.get('Orders',S,['Untaxed Amount','Total','Status']).catch(e=>e.message)));
+log(J(await api.get('Leads',F,['Quotations','Sum of Orders','Expected Revenue','Stage'])));

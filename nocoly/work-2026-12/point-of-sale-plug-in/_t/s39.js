@@ -1,0 +1,2 @@
+for (let i = 0; i < 8; i++) { const r = await api.get('Invoices', '05b4dd68-4d77-4dda-b020-d7f08a1457e5', ['Number', 'Status', 'Payment Status', 'Amount Due']); if (r['Payment Status'] === 'Paid' || i === 7) { log(J(r)); break; } await sleep(5000); }
+const f = vf(); await regPage(); log((await openVT('TEST UAT POS Plug-in Till')).slice(0, 150)); await f.locator('header button').filter({ hasText: 'No open session' }).click(); await sleep(2500); log('go: ' + (await V.main()).slice(24, 90)); log(errsNow());

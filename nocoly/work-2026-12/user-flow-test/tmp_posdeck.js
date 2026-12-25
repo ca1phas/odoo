@@ -1,0 +1,5 @@
+const f=page.frames().find(x=>x!==page.mainFrame()&&x.url()&&true); let g=null; for(const x of page.frames()) if(x!==page.mainFrame()&&await x.evaluate(()=>/Point of Sale/.test(document.body?document.body.innerText:'')).catch(()=>false)) g=x;
+const errs=[]; page.on('console',m=>{ if(m.type()==='error'&&/plugin|bundle|React|TypeError/i.test(m.text())) errs.push(m.text().slice(0,120)) });
+const out=[]; for(const n of ['Sessions','Orders','Payments','Deliveries','Reports','Customers','Products','Pricing','Terminals','POS Configs','Payment Methods','Presets','Coins & Bills','POS Notes','Printers','Register']){ await g.getByText(n,{exact:true}).first().click({timeout:6000}).catch(e=>out.push(n+' NOT FOUND')); await page.waitForTimeout(2600); const t=(await g.evaluate(()=>document.body.innerText)).replace(/\s+/g,' '); const i=t.indexOf('Boon Hong Chai'); out.push(n+': '+t.slice(i+23,i+95)+(/(went wrong|failed|no access|undefined)/i.test(t)?' <<< LOOK':'')); }
+log(out.join('\n')); log('errors',errs.length,errs[0]||'');
+await page.screenshot({path:'/tmp/claude-0/s/904649822862/scratchpad/deck/shots/live-PointofSale.jpg',type:'jpeg',quality:55});

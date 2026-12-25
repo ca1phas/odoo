@@ -1,0 +1,2 @@
+const ts=require('/opt/node-tools/node_modules/typescript'),fs=require('fs');
+for(const f of process.argv.slice(2)){const r=ts.transpileModule(fs.readFileSync(f,'utf8'),{reportDiagnostics:true,fileName:'x.jsx',compilerOptions:{jsx:'react',target:'es2020',allowJs:true}});console.log(f,'syntax errors',r.diagnostics.length,r.diagnostics.slice(0,3).map(d=>ts.flattenDiagnosticMessageText(d.messageText,' ')+' @'+d.start));fs.writeFileSync(f+'.out.js',r.outputText);}

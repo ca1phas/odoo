@@ -1,0 +1,3 @@
+globalThis.rules=async(ws,word)=>{const m=L.wsMeta(ws);const d=await api.call('Worksheet/GetControlRules',{worksheetId:m.id,type:1});const a=d.data||d;return a.filter(x=>!word||JSON.stringify(x).includes(word)).map(x=>(x.disabled?'OFF ':'')+x.name+' «'+(x.ruleItems||[]).map(q=>q.type+':'+(q.message||'')).join(',')+'»').join('\n');};
+globalThis.D={A:'ff57e5c8-1f74-440e-b599-191250d1c998',B:'b132729f-9ba0-41a4-8c4e-c1a99b328d68',ap1:'76ee142c-fccf-43d0-905f-66247cd2e575'};
+Object.assign(D,{Ver:'5022b550-3303-43ce-a150-7020051066db',Fix:'4372cabb-3b24-421d-ba77-8b75600552f1',Taken:'b5711d85-5c59-4e2d-ab59-f8051992d1f8',Two:'336004c3-7dee-404c-adbf-6488684e856a',Leaver:'db1ba0b7-3e02-468f-bfb8-fef9eb32ab90'});

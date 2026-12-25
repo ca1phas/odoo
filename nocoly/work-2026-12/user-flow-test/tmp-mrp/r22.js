@@ -1,0 +1,2 @@
+const b=(await api.find('Batch Transfers','BATCH/00146',['Batch Reference']))[0]._rowid, D=['acebcde0-f9c6-4897-b4ab-c35ae5e53807','3b568823-79e9-4df9-afcd-9e9e1d869801'];
+await ems.open('Batch Transfers',b); await ems.press('Assign All',{confirm:true}); await slp(25000); await st(...D); await ems.reload(); await ems.press('Validate',{confirm:true}); await api.wait('Transfer','f4346107-7c05-43ae-b92b-c661622c1634','Status','Done',30); await slp(8000); await st(...D,'f4346107-7c05-43ae-b92b-c661622c1634','c0bb672a-bd26-4463-8177-ed27bbe9eb54');

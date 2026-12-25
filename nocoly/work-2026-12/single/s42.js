@@ -1,0 +1,7 @@
+const M=process.mainModule.require(_p); const k=W.keep; const p=ems.page;
+const got=[]; const h=async r=>{ const q=r.request(); if(q.method()==='POST'&&/Row|Relat|process/i.test(r.url())&&!/GetRow|GetFilterRows|Discuss|Log/i.test(r.url())) got.push(r.url().split('/').pop().slice(0,40)+' '+String(q.postData()).slice(0,500)); };
+await ems.open('Batch Transfers',k.E); await L.sleep(3000); p.on('response',h);
+const {loc}=await ems.item('Transfers to Add'); await loc.scrollIntoViewIfNeeded(); await loc.getByText('Select Record').click(); await L.sleep(4000); const d=p.locator('.selectRecordsDialog:visible').last(); say('rows '+L.norm(await d.innerText()).slice(0,200));
+await d.locator('.recordListKeyword input, input[type=text]').first().fill('UWA/OUT/03108'); await p.keyboard.press('Enter'); await L.sleep(4000); await d.locator('[class*="control-val-"]').filter({hasText:'UWA/OUT/03108'}).first().click(); await L.sleep(1500); await d.locator('button').filter({hasText:/^Confirm/}).last().click(); await L.sleep(4000); say('after confirm: '+got.splice(0).join('\n   ')); say('chips '+L.norm(await loc.innerText()));
+await loc.click({position:{x:300,y:5}}).catch(()=>{}); await L.sleep(1000); const bars=p.locator('.editingBar'); for(let i=0;i<await bars.count();i++){ const b=await bars.nth(i).boundingBox(); say(i+' '+JSON.stringify(b)); }
+await bars.first().getByText(/^Save$/).click(); await L.sleep(7000); p.off('response',h); say('after save: '+got.join('\n   ')); await ems.shot('add-existing'); say(await M.bt(api,W,k.E));

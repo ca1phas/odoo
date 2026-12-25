@@ -1,0 +1,1 @@
+for(const v of ['Shelf (Walnut)','Shelf (Oak)']){const r=await order(v,1,'FIX B17'); const b=await api.wait('Manufacturing Orders',r.id,'Bill of Material',x=>!!x,25); log(v,r.ref,JSON.stringify(b)); }

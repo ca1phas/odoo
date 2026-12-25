@@ -1,0 +1,3 @@
+const B=W.keep.B; await ems.open('Batch Transfers',B); await W.edit('Batch Transfers',B,{'Description':'TEST UAT WMS B morning round'});
+await ems.open('Batch Transfers',B); const {loc}=await ems.item('Responsible'); await loc.scrollIntoViewIfNeeded(); await loc.hover(); await L.sleep(500); const d=loc.locator('.icon-close, .icon-minus-square, .icon-cancel, .cancelBtn'); say('remove icons '+await d.count()); if(await d.count()) { await d.first().click({force:true}); await L.sleep(500); const r=await ems.save().catch(e=>({e:e.message.slice(0,200)})); say(JSON.stringify(r).slice(0,300)); } await L.sleep(6000);
+say(JSON.stringify(await api.get('Batch Transfers',B,['Responsible']))); say(JSON.stringify(await api.get('Transfer',W.keep.b,['Responsible','Status'])));

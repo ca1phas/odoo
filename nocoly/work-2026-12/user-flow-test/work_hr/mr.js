@@ -1,0 +1,1 @@
+globalThis.newMR=async(o,emps,deps)=>{await ems.startNew('Multiple Requests'); for(const [k,v] of Object.entries(o)) await ems.set(k,v).catch(e=>log(k,e.message.slice(0,300))); if(emps) log('emp',await pickMany('Employees',emps)); if(deps) log('dep',await pickMany('Departments',deps));};

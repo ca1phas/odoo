@@ -1,0 +1,3 @@
+await regPage(); log((await openVT('TEST UAT POS Plug-in Till')).slice(0, 200)); await page.screenshot({ path: '/tmp/claude-0/s/904649822862/scratchpad/plugin_work/_t/old1.jpg', type: 'jpeg', quality: 70 });
+const m = f => f.evaluate(() => { const b = [...document.querySelectorAll('button[title]')].find(x => /myDisplay/.test(x.innerText)); const n = b.children[1], cs = getComputedStyle(n), r = b.getBoundingClientRect(); return { h: r.height, w: r.width, name: n.getBoundingClientRect().height, lh: cs.lineHeight, fs: cs.fontSize, ff: cs.fontFamily.slice(0, 60), cls: b.className, inner: [...b.children].map(c => c.getBoundingClientRect().height) }; });
+log(J(await m(vf())));

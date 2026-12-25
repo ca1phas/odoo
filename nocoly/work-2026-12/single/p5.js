@@ -1,0 +1,6 @@
+await st('PRJ-15',8,'Looked for the archived project in new hours, a new task and a new order','Not offered','Not offered in any of the three (hours and tasks: No matching results; orders: only two other projects with refit in the name)','pass');
+log(js(await change('Projects',S.A,{'Active':'on'},'Archived')).slice(0,150));
+const w=await until(async()=>(await api.related('Projects',S.A,'Tasks',['Title','Archived'])).map(x=>x.Archived),v=>v.length&&v.every(x=>x==='off'),50); log(w.s,js(w.v));
+await ems.list('Projects','Projects'); await sleep(2500); await ems.listRows('Office refit').catch(()=>{}); await sleep(1500); const p1=(await page.locator('body').innerText()).includes(P+'Office refit 2027');
+await ems.list('Tasks','Archived'); await sleep(3000); const t=await page.locator('body').innerText(); const left=['Paint the walls','Design the layout','Chase the landlord'].map(n=>t.includes(P+n)); const a=await pj(S.A,['Task Count','Closed Task Count','Time Spent','Costs']); log(p1,js(left),js(a));
+await st('PRJ-15',9,'Ticked Active on the project again','Back in Projects; all three tasks back, also the one archived before','In Projects: '+p1+'; archived flags of the three tasks after '+w.s+' s: '+w.v.join(' / ')+'; still in Tasks > Archived: '+left.join(' / ')+'; '+js(a),p1&&w.ok&&!left.some(Boolean)?'pass':'fail');

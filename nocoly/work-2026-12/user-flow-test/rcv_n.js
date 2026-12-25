@@ -1,0 +1,13 @@
+const A='9e11993b-cda4-4a42-bd5f-a97e7a856e2e', B='15530c4c-9f5d-4357-81ea-8d50127c8d3f';
+const O={ws:'Activities'};
+const J=(x,n=500)=>JSON.stringify(x).slice(0,n);
+const winOpen=async(ws,id,btn,f,wws)=>{ await ems.open(ws,id,ws==='Leads'?'All Opportunities':undefined); await ems.press(btn,{confirm:false}); for(let i=0;i<30;i++){ if(await ems.visible(f,{ws:wws}).catch(()=>0)) break; await page.waitForTimeout(400);} await page.waitForTimeout(800); };
+const sched=async(id,t,vals)=>{ await winOpen('Leads',id,'Schedule Activity','Activity Types','Activities'); await ems.fill({'Activity Types':t},O); await page.waitForTimeout(1500); if(vals) await ems.fill(vals,O); return ems.submit(); };
+const F='1cfb19a9-a60d-49f9-9841-a8f2b9cd772e',S='b15df44d-1e71-40bc-9390-455be8ea42c1';
+await page.locator('.ant-modal:visible, .hap-modal:visible, [role=dialog]:visible').last().getByText(/^Cancel order$/).click();
+log(J(await api.wait('Orders',S,'Status','Cancelled',30))); log(J(await api.wait('Leads',F,'Sum of Orders','0.00',30)));
+const r=await ems.create('Leads',{'Opportunity':'TEST UAT CRM verify team','Contact':'TEST QA Customer','Sales Team':'TEST UAT CRM Klang Valley team','Stage':'TEST UAT CRM Negotiation'},'All Opportunities'); log(J(r,400));
+log(J(await api.get('Leads',r.rowId,['Sales Team','Stage'])));
+log(J(await ems.edit('Leads',r.rowId,{'Sales Team':'TEST UAT CRM Penang team'},'All Opportunities')));
+log(J(await api.wait('Leads',r.rowId,'Stage','New',40)));
+log(J(await api.get('Leads',r.rowId,['Sales Team','Stage','Status'])));

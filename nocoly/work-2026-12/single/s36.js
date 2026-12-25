@@ -1,0 +1,1 @@
+const {loc}=await ems.item('Select Wave Operations'); await loc.getByText('Select Record').click(); await L.sleep(4000); await ems.shot('wavepick'); const w=ems.page.locator('.hap-modal:visible, .mdModal:visible').last(); say(L.norm(await w.innerText()).slice(0,900));

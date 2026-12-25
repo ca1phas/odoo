@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMS 用户流程测试结果</title>
+<meta name="claude:search" content="Chinese report of the user-flow test of the EMS app on 24 and 25 December 2026: the real jobs of 11 modules done from start to end in the browser, each marked as satisfied, partly satisfied, with a bug or not finished. Filter the flows and the findings by module, owner and result, open a flow for its steps with what was expected and what was seen, and copy a finding to send to a colleague. NOCOLY brand, white page, deep blue at night. Also called a UAT report, acceptance test result or test summary.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <img class="logo logo-l" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAuMTEgMTAxLjQ5Ij48ZyBpZD0i5Zu+5bGCXzIiIGRhdGEtbmFtZT0i5Zu+5bGCIDIiIGZpbGw9IiMwMDAwMDAiPjxnIGlkPSLlm77lsYJfMS0yIiBkYXRhLW5hbWU9IuWbvuWxgiAxIj48cGF0aCBkPSJNMTk3LjE4LDI5YTI2LjEsMjYuMSwwLDEsMCwyNi4wOSwyNi4wOUEyNi4wOSwyNi4wOSwwLDAsMCwxOTcuMTgsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsMjE1LjYsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsMTk3LjE4LDczLjUyWiIvPjxwYXRoIGQ9Ik03OS43NCwyOWEyNi4xLDI2LjEsMCwxLDAsMjYuMSwyNi4wOUEyNi4xLDI2LjEsMCwwLDAsNzkuNzQsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsOTguMTcsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsNzkuNzQsNzMuNTJaIi8+PHBhdGggZD0iTTEzOS40LDczLjIyYTE4LjEzLDE4LjEzLDAsMSwxLDE3LjA5LTI0LjE3bDcuMjQtMi41NmEyNS44LDI1LjgsMCwxLDAsLjQ2LDE1Ljc3bC03LjM4LTIuMTNBMTguMTksMTguMTksMCwwLDEsMTM5LjQsNzMuMjJaIi8+PHJlY3QgeD0iMjMzLjQyIiB3aWR0aD0iOC43IiBoZWlnaHQ9Ijc5Ljc0Ii8+PHBvbHlnb24gcG9pbnRzPSIyOTEuNDIgMzAuNDUgMjc2LjA0IDY4LjEyIDI3NC4zMSA2My43OSAyNjAuOTcgMzAuNDUgMjUyLjI3IDMwLjQ1IDI3MS42NCA3OC44OCAyNjIuNDIgMTAxLjQ5IDI3MS4xMiAxMDEuNDkgMjc5LjQgODEuMTkgMjgwLjM0IDc4Ljg4IDMwMC4xMSAzMC40NSAyOTEuNDIgMzAuNDUiLz48cGF0aCBkPSJNMjIuNTQsMjloMEEyMi40MywyMi40MywwLDAsMCw4LjcsMzMuNzdWMjlIMFY3OS43NEg4Ljd2LTI5YzAtNS44LDUuOC0xMywxNC41LTEzYTEyLjgsMTIuOCwwLDAsMSwxMywxMy4wOHYyOWg4LjkxVjUxLjU0QTIyLjU0LDIyLjU0LDAsMCwwLDIyLjU0LDI5WiIvPjwvZz48L2c+PC9zdmc+Cg==" alt="NOCOLY">
+  <img class="logo logo-d" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAuMTEgMTAxLjQ5Ij48ZyBpZD0i5Zu+5bGCXzIiIGRhdGEtbmFtZT0i5Zu+5bGCIDIiIGZpbGw9IiNGRkZGRkYiPjxnIGlkPSLlm77lsYJfMS0yIiBkYXRhLW5hbWU9IuWbvuWxgiAxIj48cGF0aCBkPSJNMTk3LjE4LDI5YTI2LjEsMjYuMSwwLDEsMCwyNi4wOSwyNi4wOUEyNi4wOSwyNi4wOSwwLDAsMCwxOTcuMTgsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsMjE1LjYsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsMTk3LjE4LDczLjUyWiIvPjxwYXRoIGQ9Ik03OS43NCwyOWEyNi4xLDI2LjEsMCwxLDAsMjYuMSwyNi4wOUEyNi4xLDI2LjEsMCwwLDAsNzkuNzQsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsOTguMTcsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsNzkuNzQsNzMuNTJaIi8+PHBhdGggZD0iTTEzOS40LDczLjIyYTE4LjEzLDE4LjEzLDAsMSwxLDE3LjA5LTI0LjE3bDcuMjQtMi41NmEyNS44LDI1LjgsMCwxLDAsLjQ2LDE1Ljc3bC03LjM4LTIuMTNBMTguMTksMTguMTksMCwwLDEsMTM5LjQsNzMuMjJaIi8+PHJlY3QgeD0iMjMzLjQyIiB3aWR0aD0iOC43IiBoZWlnaHQ9Ijc5Ljc0Ii8+PHBvbHlnb24gcG9pbnRzPSIyOTEuNDIgMzAuNDUgMjc2LjA0IDY4LjEyIDI3NC4zMSA2My43OSAyNjAuOTcgMzAuNDUgMjUyLjI3IDMwLjQ1IDI3MS42NCA3OC44OCAyNjIuNDIgMTAxLjQ5IDI3MS4xMiAxMDEuNDkgMjc5LjQgODEuMTkgMjgwLjM0IDc4Ljg4IDMwMC4xMSAzMC40NSAyOTEuNDIgMzAuNDUiLz48cGF0aCBkPSJNMjIuNTQsMjloMEEyMi40MywyMi40MywwLDAsMCw4LjcsMzMuNzdWMjlIMFY3OS43NEg4Ljd2LTI5YzAtNS44LDUuOC0xMywxNC41LTEzYTEyLjgsMTIuOCwwLDAsMSwxMywxMy4wOHYyOWg4LjkxVjUxLjU0QTIyLjU0LDIyLjU0LDAsMCwwLDIyLjU0LDI5WiIvPjwvZz48L2c+PC9zdmc+Cg==" alt="NOCOLY">
+  <div class="lead">
+    <div>
+      <h1>EMS 用户流程测试结果</h1>
+      <p class="sub">2026-12-24 / 25</p>
+      <p>像真的用户一样，在浏览器里把 11 个模块的工作从头做到尾。只找问题，没有修改应用。</p>
+      <p id="sum">正在读取数据……</p>
+      <ul class="figs" id="figs"></ul>
+    </div>
+    <div><ul class="chart" id="chart"></ul></div>
+  </div>
+</div></header>
+
+<nav class="tabs band" aria-label="页面内容"><div class="wrap">
+  <a href="#modules" data-tab="modules">模块</a><a href="#flows" data-tab="flows">流程</a><a href="#findings" data-tab="findings">问题</a><a href="#rest" data-tab="rest">没测到的</a>
+</div></nav>
+
+<main>
+<section class="band" id="t-modules"><div class="wrap">
+  <h2>每个模块测了什么</h2>
+  <p class="sub">EMS 分成 11 个模块，每个模块有自己的一套流程，合起来就是整个应用的测试。<span id="when"></span></p>
+  <ul class="mods" id="mods"></ul>
+</div></section>
+
+<section class="band" id="t-flows" hidden><div class="wrap">
+  <h2>每个流程的结果</h2>
+  <p class="sub">一个流程就是一件真的工作，从开始做到结束。点开可以看到目标、找到的问题，还有每一步应该看到什么、实际看到什么。步骤保留英文。</p>
+  <p class="sub">满足：每一步都对，不用绕路，也没有失败的运行。部分满足：工作做得完，但是缺了东西、要绕路，或者有一部分在这里测不了。有 bug：有一步结果不对、报错、运行失败，或者做不下去。</p>
+  <div class="chips" id="cf" role="group" aria-label="结果"></div>
+  <div class="tools"><input type="search" id="qf" placeholder="搜索流程、步骤或编号" aria-label="搜索流程、步骤或编号"><select id="mf" aria-label="模块"></select></div>
+  <p class="count" id="nf" aria-live="polite"></p>
+  <div id="lf"></div>
+</div></section>
+
+<section class="band" id="t-findings" hidden><div class="wrap">
+  <h2>找到的问题</h2>
+  <p class="sub">bug 是结果不对、报错，或做不下去。「缺少的功能」是工作需要、但应用没有的。每个问题再由另一个测试员看一次，没有看过的写着「未复查」。</p>
+  <div class="chips" id="cp" role="group" aria-label="种类"></div>
+  <div class="tools"><input type="search" id="qp" placeholder="搜索问题、工作流或编号" aria-label="搜索问题、工作流或编号"><select id="mp" aria-label="模块"></select><select id="op" aria-label="负责人"></select><select id="rp" aria-label="复查结果"></select></div>
+  <p class="count" id="np" aria-live="polite"></p>
+  <div id="lp"></div>
+</div></section>
+
+<section class="band" id="t-rest" hidden><div class="wrap">
+  <h2>没测到的</h2>
+  <p class="sub">EMS 正在使用中，所以有些事不能试，例如会把消息发出去、会改到公司设置的。每一项都写了原因。</p>
+  <div class="tools"><select id="mr" aria-label="模块"></select></div>
+  <div id="lr"></div>
+</div></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

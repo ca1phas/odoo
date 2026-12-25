@@ -1,0 +1,3 @@
+for (const id of ['adb0721b-713b-4f15-be92-a39fb9104e90','4044334a-5851-4fcc-ad4b-f182c59357bc','5ef3b0ef-de4f-406d-bd6e-19662e51ef87']) { await ems.open('Journal Items',id); log(await ems.buttons()); }
+await ems.open('Journal Items','adb0721b-713b-4f15-be92-a39fb9104e90'); const r=await ems.press('Reconcile',{confirm:false}); log(J(r).slice(0,400));
+const m=page.locator('.hap-modal:visible, .customButtonModal, .workSheetNewRecord:visible').last(); await m.locator('.hap-select, .cellRelateRecordTags, [class*=relate]').first().click().catch(e=>log(e.message.slice(0,100))); await sleep(2500); await ems.shot('b15_pick');

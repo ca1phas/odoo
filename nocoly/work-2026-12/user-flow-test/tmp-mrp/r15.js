@@ -1,0 +1,2 @@
+const B='7ba6e1f9-6a47-4132-8e50-19ff66f6ab47',O='97f4370f-63f6-4cd2-8eac-d67f553954d1';
+await ems.open('Batch Transfers',B); const r=await ems.press('Validate',{confirm:true}); log(JSON.stringify({w:r.window,m:r.messages,e:r.errors}).slice(0,300)); await api.wait('Transfer','ce089433-dfb1-4217-bb97-c072afb2b069','Status','Done',40); await api.wait('Transfer',O,'Status','Ready',30); await st(O,'ce089433-dfb1-4217-bb97-c072afb2b069','0248efda-bcdf-4272-a87c-fef930be444f');

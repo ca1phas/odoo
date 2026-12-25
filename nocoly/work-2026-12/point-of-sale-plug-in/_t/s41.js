@@ -1,0 +1,2 @@
+const l = (await api.find('Sessions', 'POS/2026/001', ['Session ID', 'Status', 'POS Configuration', 'Opening Cash Expected', 'Opening Cash Counted'].filter(f => has('Sessions', f)))).filter(x => /0011[89]|0012\d/.test(x['Session ID'])); log(l.map(J).join('\n'));
+const now = l.find(x => x['Session ID'] === 'POS/2026/00120'); if (now) log((await rlog('Sessions', now._rowid, 6)).join('\n').slice(0, 900));

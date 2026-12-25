@@ -1,0 +1,2 @@
+const h2 = await hand(); log(J(h2)); 
+for (const no of ['00489', '00490', '00491', '00492']) { const o = (await api.find('POS Orders', no, ['Order Reference', 'Inventory Status', 'Status'])).find(x => x['Order Reference'].endsWith(no)); const m = L.wsMeta('POS Orders').controls || L.wsMeta('POS Orders').fields; const tf = m.filter(c => /Transfer|Picking/i.test(c.controlName)).map(c => c.controlName); const d = await api.get('POS Orders', o._rowid, tf.concat(['Inventory Status'])); log(no + ' ' + J(d)); }

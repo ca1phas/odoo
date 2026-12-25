@@ -1,0 +1,9 @@
+// Buy - which line is it?
+function ticked(v){v=v===null||v===undefined?'':String(v).trim();if(v==='')return false;if(!isNaN(Number(v)))return Number(v)>0;return !/^(false|null|\[\]|\["?0(\.0)?"?\])$/i.test(v);} // a checkbox arrives as "1.0" or "0.0"
+// Odoo 19 (purchase.order.line._find_candidate): a rule adds to its own line only; a request made once (button Replenish: a rule that is not active) adds to any line of the product.
+function L(v){if(v===undefined||v===null||v==='')return [];if(Object.prototype.toString.call(v)==='[object Array]')return v;try{var j=JSON.parse(v);return Object.prototype.toString.call(j)==='[object Array]'?j:[j];}catch(e){return [v];}}
+function T(v){if(v&&typeof v==='object')v=v.name||v.value||'';return v===null||v===undefined?'':String(v).trim();}
+var ids=L(input.ids),of=L(input.rules),me=T(input.me),on=ticked(T(input.active)),own=T(input.own)!=='',at=-1;   // own: x_for_move, the rule belongs to one operation (Replenish on Order)
+for(var i=0;i<ids.length;i++)if((!on&&!own)||(me&&T(of[i])===me)){at=i;break;}
+output={id:at<0?'none':T(ids[at]),info:ids.length+' lines, rule '+me+(on?'':' (once)')};
+// INPUTS [{"name": "me", "value": "$6ac5be31acc2cad9b036c967-6ac32516896787ba36304a80$", "type": null, "nodeId": ""}, {"name": "active", "value": "$6ac5be31acc2cad9b036c967-6ac32516896787ba36304a8e$", "type": null, "nodeId": ""}, {"name": "ids", "value": "$6b2c5a94f628c04aa3fb9bf7-rowid$", "type": null, "nodeId": ""}, {"name": "rules", "value": "$6b2c5a94f628c04aa3fb9bf7-6b221f01050e3b2a11d20ffb$", "type": null, "nodeId": ""}, {"name": "own", "value": "$6ac5be31acc2cad9b036c967-6b2caf0660452c88e559baa4$", "type": null, "nodeId": ""}]

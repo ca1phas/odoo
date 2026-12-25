@@ -1,0 +1,1 @@
+const u = JSON.parse(fsx.readFileSync('/tmp/claude-0/s/904649822862/scratchpad/plugin_work/_t/used.json', 'utf8')); log(Object.entries(u).map(([k, id]) => { try { return k + '=' + L.wsMeta(id).name; } catch (e) { return k + '=?'; } }).join(', '));

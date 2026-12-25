@@ -1,0 +1,2 @@
+const id=await moId('WH/MO/00256'); const pl=async()=>(await api.related('Manufacturing Orders',id,'Work Orders',['Work Order','Status','Planned Start','Planned End'])).map(w=>`${sh(w['Work Order'])} ${w.Status} ${w['Planned Start']}→${w['Planned End']}`).join('; ');
+await ems.open('Manufacturing Orders',id); log(JSON.stringify(await ems.press('Plan',{confirm:true})).slice(0,120)); log(await until(pl,v=>(v.match(/→2026/g)||[]).length==2,30));

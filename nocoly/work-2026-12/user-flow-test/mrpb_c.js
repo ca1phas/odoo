@@ -1,0 +1,2 @@
+const cmp = async id => (await api.related('Manufacturing Orders', id, 'Components', ['Product','To Consume'])).map(x=>sh(x.Product)+' '+n0(x['To Consume'])).join(', ');
+const g = async id => { const o = await api.get('Manufacturing Orders', id, ['Reference','State','Product','Bill of Material','Quantity To Produce','MO Readiness']); return `${o.Reference} ${o.State} ${o['MO Readiness']} ${n0(o['Quantity To Produce'])} ${sh(o.Product)} [${sh(o['Bill of Material'])}] {${await cmp(id)}}`; };

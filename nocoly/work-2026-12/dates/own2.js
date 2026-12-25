@@ -1,0 +1,3 @@
+await page.setViewportSize({width:1440,height:950}); const er=[]; page.on('console',m=>{ if(['error','warning'].includes(m.type())&&!/WebSocket|404|Failed to load/.test(m.text())) er.push(m.text().slice(0,300)); }); page.on('pageerror',e=>er.push('PAGE '+String(e).slice(0,300)));
+for(const x of LIST){ await page.goto('https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/'+x[3]+'/'+x[1]+'/'+x[2],{waitUntil:'domcontentloaded'}); for(let i=0;i<4;i++){ await page.waitForTimeout(6000); const t=await page.evaluate(()=>{ const c=[...document.querySelectorAll('.customFormItem')].map(e=>e.innerText.trim().slice(0,160).replace(/\n+/g,' | ')); return JSON.stringify(c.slice(0,8)); }); log(x[0],(i+1)*6,'s',t.slice(0,500)); } }
+log('errors',JSON.stringify(er.slice(0,6)));

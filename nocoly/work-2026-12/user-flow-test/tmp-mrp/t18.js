@@ -1,0 +1,1 @@
+const id='e38c2bb2-4994-4143-a4ec-de19f6f48e95'; log(JSON.stringify(await api.get('Unbuild Orders',id,['Reference','Lot/Serial Number','Status']))); await ems.open('Unbuild Orders',id); log('buttons',JSON.stringify(await ems.buttons())); await ems.shot('b21-nolot');
