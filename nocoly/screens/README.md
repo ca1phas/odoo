@@ -10,6 +10,7 @@ the code can be read, compared and brought back. `python3 nocoly/screens/get.py`
 | Sales report of any period | Sales Details › *Report* (the same code as the one above) | `sales-details.report.jsx` |
 | Barcode scanning | Barcode › *Scan Screen* | `barcode.scan-screen.jsx` |
 | Product availability | Transfers › *Product Availability* | `transfers.product-availability.jsx` |
+| Missing parts | Repair Orders › *Missing Parts* (26 Dec 2026; the same card as *Product Availability*: change both together) | `repair-orders.missing-parts.jsx` |
 | Label file for a ZPL printer | Label Prints and Packages › *ZPL File* (the same code twice) | `label-prints.zpl-file.jsx`, `packages.zpl-file.jsx` |
 
 - **To change one:** in EMS, worksheet › form editor › the field › edit the code. Then run `get.py` and commit, so that the copy stays right.
