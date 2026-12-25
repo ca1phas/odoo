@@ -79,6 +79,12 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
 - **A new reordering rule with no route** (18:59): the rule got its route (*Buy*, *Manufacture*) a second after it was saved, but
   its result still said "No rule has been found to replenish". The workflow that gives the route now works the numbers out once
   more: *To Order*, *Forecast* and the result are right without *Refresh Replenishment*.
+- **Goods a customer returned, warehouse with two or three steps in** (19:27): since the change of 17:55 the return got no next
+  transfer. The operation of a return has no operation type of its own; its transfer has one. "Inventory Sub - push one done move"
+  now reads it from the transfer. Seen on the screen with three steps: Input, *Quality Control*, *Storage*.
+- **A location renamed on its form** (19:35): the places below it kept the old *Full Location Path*, because the form writes the new
+  path in the same save and the workflow then finds nothing changed. New workflow "Inventory - Places below a location renamed on
+  its form take the new path"; it also gives the stock rules into that place the new path.
 
 ### What another builder needs to know
 
