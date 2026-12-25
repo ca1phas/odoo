@@ -33,6 +33,7 @@ The scripts expect the folders of that session, `/tmp/claude-0/s/904649822862/sc
 
 ## What is not here
 
-This repository is public, so the copies of EMS made before each change (1,589 files with the app's settings and the people in them) and the
-pictures of the screens are not here; Travis has the copies. HAP's own program files are not ours to pass on. A workflow can also be taken back
-without them: `repairs.json` names the version before each change.
+The settings of EMS as they were before each change stand in a branch of their own,
+[`ems-settings-backup-2026-12-25`](https://github.com/ca1phas/odoo/tree/ems-settings-backup-2026-12-25): 1,679 copies, with a list that says which
+file belongs to which change. This repository is public, so contact data of leads and pictures of colleagues are left out there; Travis has the
+complete copy. The pictures of the screens are not here, and HAP's own program files are not ours to pass on.
