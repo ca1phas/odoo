@@ -74,6 +74,11 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
   each is on a route of its warehouse.
 - **A batch shows the package of each line** (18:26): *Detailed Operations* on a batch or wave now has the column *Destination
   Package*, as in Odoo. Before, one had to open each transfer to see which goods are in which package.
+- **The notice after *Order*, *Order To Max* and *Automate*** (18:36): a manufacturing order that was made for a rule was listed
+  under *Not ordered*. It now stands under *A manufacturing order was made (Last Manufacturing Order)*.
+- **A new reordering rule with no route** (18:59): the rule got its route (*Buy*, *Manufacture*) a second after it was saved, but
+  its result still said "No rule has been found to replenish". The workflow that gives the route now works the numbers out once
+  more: *To Order*, *Forecast* and the result are right without *Refresh Replenishment*.
 
 ### What another builder needs to know
 
