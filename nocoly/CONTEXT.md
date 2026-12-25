@@ -1,5 +1,12 @@
 # CONTEXT — Phase 8 (Finance) run, 15 Dec 2026 — **read this first to resume**
 
+**Now (25 Dec 2026): repairs after the user-flow test.** On 24–25 Dec the app was tested job by job in the browser: 191
+flows in 11 modules, 128 bugs, 110 missing features, each repeated by a second tester. The user decided on 25 Dec: *repair
+all 128 bugs first, then build all the missing features*, whoever's part it is in. The list with the state of each repair is
+`USER-FLOW-TEST-2026-12.md`; steps, causes and ids are in `artifacts/ems-user-flow-test/data.json`. To resume: take the
+findings still marked *open* in that list, read the object live first (colleagues build at the same time), repair, read back,
+test in the browser with the finding's own steps, then update the list.
+
 **Round 2 (21 Dec 2026, from 17:00 app time) — in progress.** The user's seven asks (TEST-RUN › *Round 2*; plan approved:
 every design choice as recommended, choice 15 — the Leads ticket — drafted only). **Done:** A (test data kept; the two
 truly unused workflows deleted, 601 → 599; 13 module roles and 7 extended, the user in all 20 — `worksheets/40-module-roles.md`,

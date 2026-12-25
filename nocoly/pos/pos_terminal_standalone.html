@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Nocoly Point of Sale - Odoo 20 Parity Terminal</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-receipt, #printable-receipt * {
+        visibility: visible;
+      }
+      #printable-receipt {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 80mm;
+        margin: 0;
+        padding: 5mm;
+        font-family: monospace;
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-800 antialiased p-4 min-h-screen flex items-center justify-center font-sans select-none">
+
+  <!-- TERMINAL CONTAINER -->
+  <div class="w-full max-w-7xl h-[840px] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-slate-700">
+    
+    <!-- 1. TOP HEADER -->
+    <header class="h-14 bg-slate-900 text-white px-5 flex items-center justify-between shrink-0 border-b border-slate-800">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center font-black text-white text-base shadow-sm">
+          POS
+        </div>
+        <div>
+          <div class="font-bold text-sm leading-tight flex items-center gap-2">
+            <span>Register 01 - Main Counter</span>
+            <span class="text-xs bg-emerald-700/80 text-emerald-200 px-2 py-0.5 rounded-full font-medium">Session POS/2026/00003</span>
+          </div>
+          <div class="text-xs text-slate-400">Cashier: Boon Hong Chai (Travis) | Float: RM 200.00</div>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-4">
+        <!-- Preset Toggle -->
+        <div class="bg-slate-800 p-1 rounded-xl flex border border-slate-700 text-xs">
+          <button id="btn-preset-dinein" onclick="setPreset('dineIn')" class="px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition-all shadow-sm">
+            🍽️ Dine-in (+10% Fee)
+          </button>
+          <button id="btn-preset-takeaway" onclick="setPreset('takeaway')" class="px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition-all">
+            🥡 Takeaway
+          </button>
+        </div>
+
+        <!-- Hardware Status -->
+        <div class="flex items-center gap-2 text-xs text-slate-300 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Scanner: Ready</span>
+          <span class="text-slate-600">|</span>
+          <span>🖨️ 80mm ESC/POS</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. MAIN CASHIER SPLIT WORKSPACE -->
+    <div class="flex-1 flex overflow-hidden">
+      
+      <!-- LEFT PANEL: CART & TOUCH NUMPAD (42% width) -->
+      <div class="w-[42%] bg-white border-r border-slate-200 flex flex-col justify-between">
+        
+        <!-- Customer 360 Card -->
+        <div class="p-3 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between text-xs">
+          <div class="flex items-center space-x-2.5">
+            <span class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm">
+              👤
+            </span>
+            <div>
+              <span class="font-bold text-slate-900">TEST Walk-in Customer</span>
+              <span class="ml-2 text-indigo-700 font-bold bg-indigo-100 px-1.5 py-0.5 rounded text-[11px]">
+                VIP Gold
+              </span>
+              <div class="text-slate-500 text-[11px]">+60 12-888 1928</div>
+            </div>
+          </div>
+
+          <div class="text-right">
+            <div class="text-indigo-900 font-bold" id="customer-points">1,250 Pts</div>
+            <button id="btn-redeem-pts" onclick="togglePointsRedemption()" class="text-[11px] px-2 py-0.5 rounded font-semibold border border-indigo-300 bg-white text-indigo-600 hover:bg-indigo-50">
+              Redeem Pts
+            </button>
+          </div>
+        </div>
+
+        <!-- Cart Lines Container -->
+        <div id="cart-container" class="flex-1 overflow-y-auto p-2 space-y-1 divide-y divide-slate-100">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- AI Copilot Banner -->
+        <div class="px-3.5 py-2 bg-gradient-to-r from-violet-600 to-indigo-600 text-white text-xs flex items-center justify-between shadow-xs">
+          <div class="flex items-center gap-2">
+            <span class="text-base">🤖</span>
+            <span id="ai-copilot-text"><strong>AI Copilot:</strong> Pair bundle with myPods Pro (+RM 600.00) for +15% margin</span>
+          </div>
+          <button onclick="addSuggestedProduct('p-coffee-latte')" class="bg-white/20 hover:bg-white/30 text-white px-2 py-0.5 rounded font-semibold text-[11px] backdrop-blur-sm">
+            + Quick Add
+          </button>
+        </div>
+
+        <!-- Touch Keypad & Financial Totals -->
+        <div class="p-3 bg-slate-50 border-t border-slate-200 space-y-2">
+          
+          <!-- Keypad Modes -->
+          <div class="grid grid-cols-4 gap-1.5 text-xs font-bold">
+            <button id="mode-qty" onclick="setNumpadMode('qty')" class="py-2 rounded-lg border bg-indigo-600 text-white border-indigo-700 shadow-sm">
+              Quantity
+            </button>
+            <button id="mode-disc" onclick="setNumpadMode('disc')" class="py-2 rounded-lg border bg-white text-slate-700 border-slate-300 hover:bg-slate-100">
+              Disc %
+            </button>
+            <button id="mode-price" onclick="setNumpadMode('price')" class="py-2 rounded-lg border bg-white text-slate-700 border-slate-300 hover:bg-slate-100">
+              Price
+            </button>
+            <button onclick="handleNumpadKey('BACK')" class="py-2 rounded-lg border bg-slate-200 text-slate-700 border-slate-300 hover:bg-slate-300">
+              ⌫ Back
+            </button>
+          </div>
+
+          <!-- Numeric Buttons -->
+          <div class="grid grid-cols-4 gap-1.5 text-sm font-bold">
+            <button onclick="handleNumpadKey('1')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">1</button>
+            <button onclick="handleNumpadKey('2')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">2</button>
+            <button onclick="handleNumpadKey('3')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">3</button>
+            <button onclick="handleNumpadKey('+/-')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">+/-</button>
+
+            <button onclick="handleNumpadKey('4')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">4</button>
+            <button onclick="handleNumpadKey('5')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">5</button>
+            <button onclick="handleNumpadKey('6')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">6</button>
+            <button onclick="handleNumpadKey('0')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">0</button>
+
+            <button onclick="handleNumpadKey('7')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">7</button>
+            <button onclick="handleNumpadKey('8')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">8</button>
+            <button onclick="handleNumpadKey('9')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">9</button>
+            <button onclick="handleNumpadKey('.')" class="py-2.5 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 active:scale-95">.</button>
+          </div>
+
+          <!-- Financial Breakdown -->
+          <div class="pt-2 border-t border-slate-200 space-y-1 text-xs">
+            <div class="flex justify-between text-slate-500">
+              <span>Subtotal (Untaxed)</span>
+              <span id="txt-subtotal">RM 0.00</span>
+            </div>
+            <div class="flex justify-between text-slate-500">
+              <span>SST (10%)</span>
+              <span id="txt-tax">RM 0.00</span>
+            </div>
+            <div id="row-service-fee" class="flex justify-between text-indigo-600">
+              <span>Service Fee (10% Dine-in)</span>
+              <span id="txt-service-fee">RM 0.00</span>
+            </div>
+            <div id="row-points-discount" class="hidden flex justify-between text-amber-600">
+              <span>Loyalty Points Redeemed</span>
+              <span id="txt-points-disc">-RM 0.00</span>
+            </div>
+            <div class="flex justify-between text-base font-bold text-slate-900 pt-1 border-t border-slate-300">
+              <span>Total Due</span>
+              <span id="txt-grand-total" class="text-indigo-700 text-lg">RM 0.00</span>
+            </div>
+          </div>
+
+          <!-- PAYMENT BUTTON -->
+          <button id="btn-payment" onclick="openPaymentModal()" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-base shadow-lg transition-all active:scale-[0.98] flex items-center justify-center space-x-2">
+            <span>💳</span>
+            <span id="btn-payment-label">PAYMENT / TENDER (RM 0.00)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: PRODUCT CATALOG (58% width) -->
+      <div class="w-[58%] bg-slate-100 flex flex-col">
+        
+        <!-- Search & Category Bar -->
+        <div class="p-3 bg-white border-b border-slate-200 space-y-2 shrink-0">
+          <div class="relative">
+            <input
+              id="input-search"
+              type="text"
+              oninput="handleSearch(this.value)"
+              placeholder="🔍 Scan barcode or search product / SKU..."
+              class="w-full pl-9 pr-4 py-2 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50"
+            />
+            <span class="absolute right-3 top-2 text-[11px] text-slate-400 font-mono">
+              [Auto-scans HID]
+            </span>
+          </div>
+
+          <!-- Category Pills -->
+          <div id="category-bar" class="flex space-x-1.5 overflow-x-auto pb-1 text-xs">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="flex-1 overflow-y-auto p-3">
+          <div id="product-grid" class="grid grid-cols-3 gap-3">
+            <!-- Rendered via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL: COMBO SELECTION -->
+  <div id="modal-combo" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl w-[560px] max-w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+        <div>
+          <h3 id="combo-modal-title" class="font-bold text-sm">SAMPLE Creator Studio Bundle</h3>
+          <p class="text-xs text-slate-400">Configure bundle slots and upgrades</p>
+        </div>
+        <button onclick="closeComboModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+
+      <div id="combo-slots-container" class="p-4 space-y-4 max-h-[460px] overflow-y-auto divide-y divide-slate-100 text-xs">
+        <!-- Rendered via JS -->
+      </div>
+
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-between items-center">
+        <div>
+          <span class="text-xs text-slate-500">Base Price: RM 8,500.00</span>
+          <div id="combo-total-price" class="font-bold text-indigo-700 text-sm">Total Bundle: RM 8,500.00</div>
+        </div>
+        <div class="flex space-x-2">
+          <button onclick="closeComboModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-100 font-medium text-xs">
+            Cancel
+          </button>
+          <button onclick="confirmComboToCart()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold text-xs shadow-md">
+            Add Bundle to Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PREP NOTES -->
+  <div id="modal-notes" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl w-[400px] shadow-2xl p-4 space-y-3">
+      <h3 class="font-bold text-sm text-slate-900">Add Preparation Note</h3>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button onclick="applyNote('Less Sugar / No Ice')" class="p-2 border border-slate-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 text-slate-800 text-left font-medium">🏷️ Less Sugar / No Ice</button>
+        <button onclick="applyNote('Takeaway / Packed')" class="p-2 border border-slate-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 text-slate-800 text-left font-medium">🏷️ Takeaway / Packed</button>
+        <button onclick="applyNote('Rush Order')" class="p-2 border border-slate-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 text-slate-800 text-left font-medium">🏷️ Rush Order</button>
+        <button onclick="applyNote('Allergy Alert: Nuts')" class="p-2 border border-slate-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 text-slate-800 text-left font-medium">🏷️ Allergy Alert: Nuts</button>
+        <button onclick="applyNote('Extra Hot')" class="p-2 border border-slate-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 text-slate-800 text-left font-medium">🏷️ Extra Hot</button>
+        <button onclick="applyNote('Separate Sauce')" class="p-2 border border-slate-200 rounded-lg hover:border-indigo-500 hover:bg-indigo-50 text-slate-800 text-left font-medium">🏷️ Separate Sauce</button>
+      </div>
+      <button onclick="closeNotesModal()" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold">
+        Close
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: SUPERVISOR APPROVAL -->
+  <div id="modal-supervisor" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl w-[440px] shadow-2xl p-5 space-y-3 border-2 border-amber-400">
+      <div class="flex items-center space-x-2 text-amber-600 font-bold text-base">
+        <span>⚠️</span>
+        <span>Supervisor Remote Approval Required</span>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Discounts exceeding <strong>20%</strong> require supervisor authorization. A remote push has been sent to Store Manager on DingTalk / WeChat Work.
+      </p>
+      <div class="p-3 bg-amber-50 rounded-lg text-xs text-amber-900 space-y-1">
+        <div><strong>Terminal:</strong> Register 01 - Main Counter</div>
+        <div><strong>Discount:</strong> &gt; 20% Authorization Request</div>
+        <div><strong>Status:</strong> 📲 Push Notification Dispatched...</div>
+      </div>
+      <div class="flex space-x-2 pt-2">
+        <button onclick="revertSupervisorDiscount()" class="flex-1 py-2 border border-slate-300 rounded-lg text-slate-700 font-medium text-xs hover:bg-slate-100">
+          Cancel / Revert
+        </button>
+        <button onclick="approveSupervisorDiscount()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs shadow-md">
+          ✓ Simulate Mobile Approval
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SPLIT TENDER & PAYMENT -->
+  <div id="modal-payment" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl w-[620px] max-w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-4 bg-slate-900 text-white flex justify-between items-center">
+        <div>
+          <h3 class="font-bold text-sm">Tender / Split Payment</h3>
+          <p id="payment-due-label" class="text-xs text-slate-400">Total Due: RM 0.00</p>
+        </div>
+        <button onclick="closePaymentModal()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-3 gap-3">
+          <button onclick="setTenderMode('cash')" id="btn-tender-cash" class="p-3 rounded-xl border border-emerald-600 bg-emerald-50 text-emerald-900 font-bold text-center">
+            <div class="text-xl mb-1">💵</div>
+            <div>Cash Drawer</div>
+          </button>
+          <button onclick="setTenderMode('bank')" id="btn-tender-bank" class="p-3 rounded-xl border border-slate-200 text-center hover:bg-slate-50">
+            <div class="text-xl mb-1">💳</div>
+            <div>Bank Terminal</div>
+          </button>
+          <button onclick="setTenderMode('points')" id="btn-tender-points" class="p-3 rounded-xl border border-slate-200 text-center hover:bg-slate-50">
+            <div class="text-xl mb-1">⭐</div>
+            <div>Loyalty Points</div>
+          </button>
+        </div>
+
+        <!-- Fast Cash Denominations -->
+        <div class="p-3 bg-slate-50 rounded-xl space-y-2">
+          <div class="font-semibold text-slate-700">Quick Cash Tender (Coins & Bills)</div>
+          <div class="grid grid-cols-5 gap-2 font-mono font-bold text-xs">
+            <button onclick="quickCash('exact')" class="py-2 bg-white border border-slate-300 rounded hover:bg-slate-100">Exact</button>
+            <button onclick="quickCash(10)" class="py-2 bg-white border border-slate-300 rounded hover:bg-slate-100">+RM 10</button>
+            <button onclick="quickCash(20)" class="py-2 bg-white border border-slate-300 rounded hover:bg-slate-100">+RM 20</button>
+            <button onclick="quickCash(50)" class="py-2 bg-white border border-slate-300 rounded hover:bg-slate-100">+RM 50</button>
+            <button onclick="quickCash(100)" class="py-2 bg-white border border-slate-300 rounded hover:bg-slate-100">+RM 100</button>
+          </div>
+        </div>
+
+        <!-- Tender Table -->
+        <div class="space-y-1.5 p-3 bg-slate-100 rounded-xl">
+          <div class="flex justify-between font-semibold items-center">
+            <span>Cash Tendered:</span>
+            <input id="input-tender-cash" type="number" oninput="updatePaymentTenders()" class="w-32 text-right bg-white px-2 py-1 rounded border border-slate-300 font-mono" value="0.00" />
+          </div>
+          <div class="flex justify-between font-semibold items-center">
+            <span>Bank Card Tendered:</span>
+            <input id="input-tender-bank" type="number" oninput="updatePaymentTenders()" class="w-32 text-right bg-white px-2 py-1 rounded border border-slate-300 font-mono" value="0.00" />
+          </div>
+          <div class="pt-2 border-t border-slate-200 flex justify-between font-bold text-sm">
+            <span>Change / Return:</span>
+            <span id="txt-change-due" class="text-emerald-700 font-mono">RM 0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end space-x-2">
+        <button onclick="closePaymentModal()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-700 font-medium text-xs">
+          Back to Cart
+        </button>
+        <button id="btn-validate-order" onclick="validateAndPrintReceipt()" class="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold text-xs shadow-lg">
+          Validate & Print Receipt
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 80mm ESC/POS RECEIPT -->
+  <div id="modal-receipt" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-[460px] shadow-2xl p-6 flex flex-col space-y-4">
+      
+      <div id="printable-receipt" class="bg-slate-50 p-4 border border-dashed border-slate-300 rounded-lg font-mono text-[12px] text-slate-800 leading-tight space-y-2">
+        <div class="text-center space-y-0.5">
+          <div class="font-bold text-sm">NOCOLY RETAIL STORE</div>
+          <div>Reg No: 202601019283 (1428392-X)</div>
+          <div>Lot 10.02, Level 10, Pavilion Tower</div>
+          <div>Kuala Lumpur, Malaysia</div>
+          <div class="pt-1">--------------------------------</div>
+        </div>
+
+        <div>
+          <div>Receipt: REC-20261027-00007</div>
+          <div>Order: POS/2026/10/00007</div>
+          <div id="receipt-date">Date: 2026-10-27 15:30:00</div>
+          <div>Cashier: Travis (Register 01)</div>
+          <div>Customer: TEST Walk-in Customer</div>
+          <div id="receipt-mode">Mode: Dine-in</div>
+          <div>--------------------------------</div>
+        </div>
+
+        <div id="receipt-lines" class="space-y-1">
+          <!-- Rendered via JS -->
+        </div>
+
+        <div class="space-y-0.5 text-right pt-1 border-t border-slate-400">
+          <div class="flex justify-between">
+            <span>Subtotal:</span>
+            <span id="receipt-subtotal">RM 0.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span>SST (10%):</span>
+            <span id="receipt-tax">RM 0.00</span>
+          </div>
+          <div id="receipt-service-row" class="flex justify-between">
+            <span>Service Fee (10%):</span>
+            <span id="receipt-service">RM 0.00</span>
+          </div>
+          <div id="receipt-points-row" class="hidden flex justify-between text-amber-700">
+            <span>Points Redeemed:</span>
+            <span id="receipt-points">-RM 0.00</span>
+          </div>
+          <div class="flex justify-between font-bold text-sm pt-1 border-t border-slate-400">
+            <span>TOTAL:</span>
+            <span id="receipt-total">RM 0.00</span>
+          </div>
+        </div>
+
+        <div class="pt-1 border-t border-dashed border-slate-300 text-right space-y-0.5">
+          <div class="flex justify-between">
+            <span>Tendered:</span>
+            <span id="receipt-tendered">RM 0.00</span>
+          </div>
+          <div class="flex justify-between font-bold">
+            <span>Change:</span>
+            <span id="receipt-change">RM 0.00</span>
+          </div>
+        </div>
+
+        <div class="text-center pt-2 text-[11px] space-y-0.5">
+          <div id="receipt-points-earned">Points Earned: +0 Pts</div>
+          <div>Thank you for your visit!</div>
+          <div>Powered by Nocoly Point of Sale</div>
+          <div class="pt-1 tracking-widest font-bold">|||| | ||||| |||| || ||||||</div>
+        </div>
+      </div>
+
+      <div class="flex space-x-2">
+        <button onclick="window.print()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow-md flex items-center justify-center space-x-1.5">
+          <span>🖨️</span>
+          <span>Print 80mm Receipt</span>
+        </button>
+        <button onclick="resetForNextOrder()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md">
+          Next Order (New Ticket)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT STATE ENGINE -->
+  <script>
+    const CATALOG = [
+      { id: 'p-bundle-01', name: 'SAMPLE Creator Studio Bundle', sku: 'MY-BUNDLE-STUDIO', barcode: '955512340001', price: 8500.00, category: 'Combos', isCombo: true, stock: 15 },
+      { id: 'p-phone-16', name: 'myPhone 16 (256GB Teal)', sku: 'MYP-16-256-TEAL', barcode: '955512340002', price: 4000.00, category: 'Electronics', stock: 28 },
+      { id: 'p-book-pro', name: 'myBook Pro 14" (16GB RAM)', sku: 'MYB-14-16GB', barcode: '955512340003', price: 7200.00, category: 'Electronics', stock: 12 },
+      { id: 'p-coffee-latte', name: 'Artisan Cafe Latte (Hot/Cold)', sku: 'BEV-LATTE-01', barcode: '955512340004', price: 14.50, category: 'Beverages', stock: 150 },
+      { id: 'p-coffee-americano', name: 'Classic Americano', sku: 'BEV-AME-01', barcode: '955512340005', price: 11.00, category: 'Beverages', stock: 200 },
+      { id: 'p-food-burger', name: 'Wagyu Brioche Burger', sku: 'FOOD-BURGER-01', barcode: '955512340006', price: 36.00, category: 'Food', stock: 45 },
+      { id: 'p-food-pasta', name: 'Truffle Mushroom Pasta', sku: 'FOOD-PASTA-01', barcode: '955512340007', price: 32.00, category: 'Food', stock: 38 },
+      { id: 'p-bake-croissant', name: 'French Butter Croissant', sku: 'BAKE-CRO-01', barcode: '955512340008', price: 9.50, category: 'Bakery & Desserts', stock: 60 },
+      { id: 'p-bake-cake', name: 'Burnt Basque Cheesecake', sku: 'BAKE-CAKE-01', barcode: '955512340009', price: 18.00, category: 'Bakery & Desserts', stock: 24 }
+    ];
+
+    const COMBO_SLOTS = [
+      {
+        slotName: 'Workstation Computer Choice',
+        options: [
+          { id: 'opt-w1', name: 'myBook Pro 14" (16GB RAM) - Standard', extraPrice: 0.00 },
+          { id: 'opt-w2', name: 'myBook Pro 14" (24GB RAM) - Upgrade', extraPrice: 400.00 }
+        ]
+      },
+      {
+        slotName: 'Input Peripheral Choice',
+        options: [
+          { id: 'opt-i1', name: 'myMouse - Standard', extraPrice: 0.00 },
+          { id: 'opt-i2', name: 'myKeyboard - Upgrade', extraPrice: 120.00 }
+        ]
+      },
+      {
+        slotName: 'Accessory / Audio Choice',
+        options: [
+          { id: 'opt-a1', name: 'USB-C 7-in-1 Hub - Standard', extraPrice: 0.00 },
+          { id: 'opt-a2', name: 'myPods Pro ANC Earphones - Upgrade', extraPrice: 600.00 }
+        ]
+      }
+    ];
+
+    const CATEGORIES = ['All', 'Combos', 'Food', 'Beverages', 'Bakery & Desserts', 'Electronics'];
+
+    // State
+    let cart = [];
+    let selectedLineId = null;
+    let numpadMode = 'qty'; // 'qty' | 'disc' | 'price'
+    let preset = 'dineIn'; // 'dineIn' | 'takeaway'
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let customerPoints = 1250;
+    let redeemedPoints = 0;
+
+    let pendingComboProduct = null;
+    let selectedComboChoices = {};
+
+    let cashTendered = 0;
+    let bankTendered = 0;
+
+    // Initialize
+    function init() {
+      renderCategories();
+      renderProducts();
+      // Seed initial sample item
+      addProductToCart(CATALOG[0]);
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('category-bar');
+      container.innerHTML = CATEGORIES.map(cat => `
+        <button onclick="setCategory('${cat}')" class="px-3 py-1.5 rounded-lg whitespace-nowrap font-medium transition-all ${
+          activeCategory === cat ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+        }">${cat}</button>
+      `).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const container = document.getElementById('product-grid');
+      const filtered = CATALOG.filter(p => {
+        const matchCat = activeCategory === 'All' || p.category === activeCategory;
+        const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            p.sku.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            p.barcode.includes(searchQuery);
+        return matchCat && matchSearch;
+      });
+
+      container.innerHTML = filtered.map(p => `
+        <div onclick="handleProductClick('${p.id}')" class="bg-white border border-slate-200 hover:border-indigo-400 hover:shadow-md rounded-xl p-3 cursor-pointer transition-all flex flex-col justify-between group active:scale-95">
+          <div>
+            <div class="flex justify-between items-start mb-1.5">
+              <span class="text-[10px] text-indigo-700 font-semibold bg-indigo-50 px-1.5 py-0.5 rounded">${p.category}</span>
+              ${p.isCombo ? '<span class="text-[10px] text-amber-700 font-bold bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">Bundle</span>' : ''}
+            </div>
+            <h3 class="font-semibold text-xs text-slate-900 group-hover:text-indigo-600 line-clamp-2 leading-tight">${p.name}</h3>
+            <div class="text-[11px] text-slate-400 mt-1 font-mono">${p.sku}</div>
+          </div>
+          <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between">
+            <span class="font-bold text-sm text-slate-900">RM ${p.price.toFixed(2)}</span>
+            <span class="text-[11px] text-emerald-600 font-medium">Stock: ${p.stock}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleProductClick(id) {
+      const p = CATALOG.find(item => item.id === id);
+      if (!p) return;
+      if (p.isCombo) {
+        openComboModal(p);
+      } else {
+        addProductToCart(p);
+      }
+    }
+
+    function addProductToCart(p) {
+      const existing = cart.find(l => l.productId === p.id && (!l.selectedCombos || l.selectedCombos.length === 0));
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        const newLine = {
+          lineId: 'line-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+          productId: p.id,
+          productName: p.name,
+          sku: p.sku,
+          unitPrice: p.price,
+          qty: 1,
+          discount: 0,
+          taxRate: 10,
+          note: ''
+        };
+        cart.push(newLine);
+        selectedLineId = newLine.lineId;
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-container');
+      if (cart.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-slate-400 py-16">
+            <span class="text-4xl mb-2">🛒</span>
+            <p class="text-sm font-medium">Cart is Empty</p>
+            <p class="text-xs">Scan barcode or tap products from catalog</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = cart.map(line => {
+          const isSelected = line.lineId === selectedLineId;
+          const comboExtra = (line.selectedCombos || []).reduce((s, c) => s + c.extraPrice, 0);
+          const effectivePrice = (line.unitPrice + comboExtra) * (1 - line.discount / 100);
+          const lineTotal = effectivePrice * line.qty;
+
+          return `
+            <div onclick="selectLine('${line.lineId}')" class="p-2.5 rounded-lg cursor-pointer transition-all ${
+              isSelected ? 'bg-indigo-50/80 border-2 border-indigo-500 shadow-sm' : 'hover:bg-slate-50 border border-transparent'
+            }">
+              <div class="flex justify-between items-start">
+                <div class="font-semibold text-sm text-slate-900">${line.productName}</div>
+                <div class="font-bold text-sm text-slate-900">RM ${lineTotal.toFixed(2)}</div>
+              </div>
+
+              ${line.selectedCombos && line.selectedCombos.length > 0 ? `
+                <div class="mt-1 space-y-0.5 pl-2 border-l-2 border-indigo-200">
+                  ${line.selectedCombos.map(cb => `
+                    <div class="text-[11px] text-slate-500 flex justify-between">
+                      <span>↳ ${cb.choiceName}</span>
+                      ${cb.extraPrice > 0 ? `<span class="text-indigo-600 font-medium">+RM ${cb.extraPrice.toFixed(2)}</span>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              ${line.note ? `
+                <div class="mt-1">
+                  <span class="inline-flex items-center text-[11px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-medium">🏷️ ${line.note}</span>
+                </div>
+              ` : ''}
+
+              <div class="mt-1.5 flex items-center justify-between text-xs text-slate-500">
+                <div class="flex items-center space-x-2">
+                  <span class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold">${line.qty}x</span>
+                  <span>@ RM ${(line.unitPrice + comboExtra).toFixed(2)}</span>
+                  ${line.discount > 0 ? `<span class="bg-red-100 text-red-700 px-1.5 py-0.5 rounded font-bold">-${line.discount}%</span>` : ''}
+                </div>
+
+                <div class="flex items-center space-x-2">
+                  <button onclick="openNotesModal('${line.lineId}', event)" class="text-indigo-600 hover:text-indigo-800 text-[11px] underline">+ Note</button>
+                  <button onclick="removeLine('${line.lineId}', event)" class="text-red-500 hover:text-red-700 text-sm">✕</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      updateTotals();
+    }
+
+    function selectLine(id) {
+      selectedLineId = id;
+      renderCart();
+    }
+
+    function removeLine(id, e) {
+      if (e) e.stopPropagation();
+      cart = cart.filter(l => l.lineId !== id);
+      if (selectedLineId === id) selectedLineId = cart.length > 0 ? cart[0].lineId : null;
+      renderCart();
+    }
+
+    function updateTotals() {
+      let untaxedSubtotal = 0;
+      let totalTax = 0;
+
+      cart.forEach(item => {
+        const comboExtra = (item.selectedCombos || []).reduce((s, c) => s + c.extraPrice, 0);
+        const effectivePrice = (item.unitPrice + comboExtra) * (1 - item.discount / 100);
+        const lineSubtotal = effectivePrice * item.qty;
+        const lineTax = lineSubtotal * (item.taxRate / 100);
+        untaxedSubtotal += lineSubtotal;
+        totalTax += lineTax;
+      });
+
+      const serviceFee = preset === 'dineIn' ? untaxedSubtotal * 0.10 : 0;
+      const pointsDisc = redeemedPoints / 100;
+      const grandTotal = Math.max(0, untaxedSubtotal + totalTax + serviceFee - pointsDisc);
+
+      document.getElementById('txt-subtotal').innerText = 'RM ' + untaxedSubtotal.toFixed(2);
+      document.getElementById('txt-tax').innerText = 'RM ' + totalTax.toFixed(2);
+      document.getElementById('txt-service-fee').innerText = 'RM ' + serviceFee.toFixed(2);
+      
+      const ptsRow = document.getElementById('row-points-discount');
+      if (redeemedPoints > 0) {
+        ptsRow.classList.remove('hidden');
+        document.getElementById('txt-points-disc').innerText = '-RM ' + pointsDisc.toFixed(2);
+      } else {
+        ptsRow.classList.add('hidden');
+      }
+
+      document.getElementById('txt-grand-total').innerText = 'RM ' + grandTotal.toFixed(2);
+      document.getElementById('btn-payment-label').innerText = `PAYMENT / TENDER (RM ${grandTotal.toFixed(2)})`;
+      document.getElementById('payment-due-label').innerText = `Total Due: RM ${grandTotal.toFixed(2)}`;
+
+      return { untaxedSubtotal, totalTax, serviceFee, pointsDisc, grandTotal };
+    }
+
+    function setNumpadMode(mode) {
+      numpadMode = mode;
+      ['qty', 'disc', 'price'].forEach(m => {
+        const btn = document.getElementById('mode-' + m);
+        if (m === mode) {
+          btn.className = 'py-2 rounded-lg border bg-indigo-600 text-white border-indigo-700 shadow-sm';
+        } else {
+          btn.className = 'py-2 rounded-lg border bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+        }
+      });
+    }
+
+    function handleNumpadKey(key) {
+      if (!selectedLineId) return;
+      const line = cart.find(l => l.lineId === selectedLineId);
+      if (!line) return;
+
+      let currentVal = numpadMode === 'qty' ? line.qty : numpadMode === 'disc' ? line.discount : line.unitPrice;
+      let strVal = currentVal.toString();
+
+      if (key === 'BACK') {
+        strVal = strVal.length > 1 ? strVal.slice(0, -1) : '0';
+      } else if (key === '+/-') {
+        strVal = (-parseFloat(strVal)).toString();
+      } else {
+        if (strVal === '0' && key !== '.') strVal = key;
+        else strVal += key;
+      }
+
+      const parsed = parseFloat(strVal) || 0;
+
+      if (numpadMode === 'disc') {
+        if (parsed > 20) {
+          document.getElementById('modal-supervisor').classList.remove('hidden');
+        }
+        line.discount = Math.min(100, Math.max(0, parsed));
+      } else if (numpadMode === 'qty') {
+        line.qty = Math.max(1, parsed);
+      } else {
+        line.unitPrice = Math.max(0, parsed);
+      }
+
+      renderCart();
+    }
+
+    function setPreset(p) {
+      preset = p;
+      if (p === 'dineIn') {
+        document.getElementById('btn-preset-dinein').className = 'px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition-all shadow-sm';
+        document.getElementById('btn-preset-takeaway').className = 'px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition-all';
+        document.getElementById('row-service-fee').classList.remove('hidden');
+      } else {
+        document.getElementById('btn-preset-takeaway').className = 'px-3 py-1.5 rounded-lg font-semibold bg-indigo-600 text-white transition-all shadow-sm';
+        document.getElementById('btn-preset-dinein').className = 'px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white transition-all';
+        document.getElementById('row-service-fee').classList.add('hidden');
+      }
+      updateTotals();
+    }
+
+    function togglePointsRedemption() {
+      if (redeemedPoints > 0) {
+        redeemedPoints = 0;
+        document.getElementById('btn-redeem-pts').className = 'text-[11px] px-2 py-0.5 rounded font-semibold border border-indigo-300 bg-white text-indigo-600 hover:bg-indigo-50';
+        document.getElementById('btn-redeem-pts').innerText = 'Redeem Pts';
+      } else {
+        redeemedPoints = 1000; // RM 10.00
+        document.getElementById('btn-redeem-pts').className = 'text-[11px] px-2 py-0.5 rounded font-semibold border border-amber-600 bg-amber-500 text-white';
+        document.getElementById('btn-redeem-pts').innerText = 'Redeemed -RM 10.00';
+      }
+      updateTotals();
+    }
+
+    // COMBO MODAL LOGIC
+    function openComboModal(product) {
+      pendingComboProduct = product;
+      document.getElementById('combo-modal-title').innerText = product.name;
+      selectedComboChoices = {};
+      COMBO_SLOTS.forEach(slot => {
+        selectedComboChoices[slot.slotName] = { choiceName: slot.options[0].name, extraPrice: slot.options[0].extraPrice };
+      });
+      renderComboSlots();
+      document.getElementById('modal-combo').classList.remove('hidden');
+    }
+
+    function renderComboSlots() {
+      const container = document.getElementById('combo-slots-container');
+      container.innerHTML = COMBO_SLOTS.map(slot => `
+        <div class="pt-3 first:pt-0">
+          <div class="font-bold text-slate-800 mb-2">${slot.slotName}</div>
+          <div class="space-y-1.5">
+            ${slot.options.map(opt => {
+              const isSelected = selectedComboChoices[slot.slotName]?.choiceName === opt.name;
+              return `
+                <div onclick="selectComboOption('${slot.slotName}', '${opt.name}', ${opt.extraPrice})" class="p-2.5 rounded-lg border cursor-pointer flex justify-between items-center transition-all ${
+                  isSelected ? 'border-indigo-600 bg-indigo-50/70 text-indigo-900 font-semibold shadow-xs' : 'border-slate-200 hover:bg-slate-50 text-slate-700'
+                }">
+                  <span>${opt.name}</span>
+                  <span class="${opt.extraPrice > 0 ? 'text-indigo-600 font-bold' : 'text-slate-400'}">
+                    ${opt.extraPrice > 0 ? `+RM ${opt.extraPrice.toFixed(2)}` : 'Included'}
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const extraTotal = Object.values(selectedComboChoices).reduce((s, c) => s + c.extraPrice, 0);
+      document.getElementById('combo-total-price').innerText = `Total Bundle: RM ${(pendingComboProduct.price + extraTotal).toFixed(2)}`;
+    }
+
+    function selectComboOption(slotName, choiceName, extraPrice) {
+      selectedComboChoices[slotName] = { choiceName, extraPrice };
+      renderComboSlots();
+    }
+
+    function confirmComboToCart() {
+      if (!pendingComboProduct) return;
+      const combosArray = Object.entries(selectedComboChoices).map(([slotName, c]) => ({
+        slotName, choiceName: c.choiceName, extraPrice: c.extraPrice
+      }));
+
+      const newLine = {
+        lineId: 'line-combo-' + Date.now(),
+        productId: pendingComboProduct.id,
+        productName: pendingComboProduct.name,
+        sku: pendingComboProduct.sku,
+        unitPrice: pendingComboProduct.price,
+        qty: 1,
+        discount: 0,
+        taxRate: 10,
+        selectedCombos: combosArray,
+        note: ''
+      };
+
+      cart.push(newLine);
+      selectedLineId = newLine.lineId;
+      closeComboModal();
+      renderCart();
+    }
+
+    function closeComboModal() {
+      document.getElementById('modal-combo').classList.add('hidden');
+      pendingComboProduct = null;
+    }
+
+    // NOTES MODAL
+    function openNotesModal(lineId, e) {
+      if (e) e.stopPropagation();
+      selectedLineId = lineId;
+      document.getElementById('modal-notes').classList.remove('hidden');
+    }
+
+    function applyNote(note) {
+      const line = cart.find(l => l.lineId === selectedLineId);
+      if (line) line.note = note;
+      closeNotesModal();
+      renderCart();
+    }
+
+    function closeNotesModal() {
+      document.getElementById('modal-notes').classList.add('hidden');
+    }
+
+    // SUPERVISOR APPROVAL
+    function revertSupervisorDiscount() {
+      const line = cart.find(l => l.lineId === selectedLineId);
+      if (line) line.discount = 20;
+      document.getElementById('modal-supervisor').classList.add('hidden');
+      renderCart();
+    }
+
+    function approveSupervisorDiscount() {
+      document.getElementById('modal-supervisor').classList.add('hidden');
+    }
+
+    // PAYMENT MODAL
+    function openPaymentModal() {
+      const totals = updateTotals();
+      cashTendered = totals.grandTotal;
+      bankTendered = 0;
+      document.getElementById('input-tender-cash').value = cashTendered.toFixed(2);
+      document.getElementById('input-tender-bank').value = '0.00';
+      updatePaymentTenders();
+      document.getElementById('modal-payment').classList.remove('hidden');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('modal-payment').classList.add('hidden');
+    }
+
+    function setTenderMode(mode) {
+      const totals = updateTotals();
+      if (mode === 'cash') {
+        cashTendered = totals.grandTotal;
+        bankTendered = 0;
+      } else if (mode === 'bank') {
+        bankTendered = totals.grandTotal;
+        cashTendered = 0;
+      }
+      document.getElementById('input-tender-cash').value = cashTendered.toFixed(2);
+      document.getElementById('input-tender-bank').value = bankTendered.toFixed(2);
+      updatePaymentTenders();
+    }
+
+    function quickCash(amt) {
+      const totals = updateTotals();
+      if (amt === 'exact') {
+        cashTendered = totals.grandTotal;
+      } else {
+        cashTendered += amt;
+      }
+      document.getElementById('input-tender-cash').value = cashTendered.toFixed(2);
+      updatePaymentTenders();
+    }
+
+    function updatePaymentTenders() {
+      const totals = updateTotals();
+      cashTendered = parseFloat(document.getElementById('input-tender-cash').value) || 0;
+      bankTendered = parseFloat(document.getElementById('input-tender-bank').value) || 0;
+      const totalPaid = cashTendered + bankTendered + totals.pointsDisc;
+      const change = Math.max(0, totalPaid - totals.grandTotal);
+      document.getElementById('txt-change-due').innerText = 'RM ' + change.toFixed(2);
+      document.getElementById('btn-validate-order').disabled = totalPaid < totals.grandTotal;
+    }
+
+    // RECEIPT MODAL
+    function validateAndPrintReceipt() {
+      closePaymentModal();
+      const totals = updateTotals();
+
+      document.getElementById('receipt-date').innerText = 'Date: ' + new Date().toLocaleString();
+      document.getElementById('receipt-mode').innerText = 'Mode: ' + (preset === 'dineIn' ? 'Dine-in' : 'Takeaway');
+      document.getElementById('receipt-subtotal').innerText = 'RM ' + totals.untaxedSubtotal.toFixed(2);
+      document.getElementById('receipt-tax').innerText = 'RM ' + totals.totalTax.toFixed(2);
+      document.getElementById('receipt-service').innerText = 'RM ' + totals.serviceFee.toFixed(2);
+      document.getElementById('receipt-total').innerText = 'RM ' + totals.grandTotal.toFixed(2);
+      document.getElementById('receipt-tendered').innerText = 'RM ' + (cashTendered + bankTendered).toFixed(2);
+      document.getElementById('receipt-change').innerText = 'RM ' + Math.max(0, (cashTendered + bankTendered) - totals.grandTotal).toFixed(2);
+      document.getElementById('receipt-points-earned').innerText = 'Points Earned: +' + Math.floor(totals.grandTotal) + ' Pts';
+
+      const linesContainer = document.getElementById('receipt-lines');
+      linesContainer.innerHTML = cart.map(l => `
+        <div>
+          <div class="flex justify-between font-bold">
+            <span>${l.qty}x ${l.productName}</span>
+            <span>RM ${(l.unitPrice * l.qty).toFixed(2)}</span>
+          </div>
+          ${l.selectedCombos?.map(c => `
+            <div class="text-[11px] text-slate-500 flex justify-between pl-2">
+              <span>↳ ${c.choiceName}</span>
+              ${c.extraPrice > 0 ? `<span>+${c.extraPrice.toFixed(2)}</span>` : ''}
+            </div>
+          `).join('') || ''}
+          ${l.note ? `<div class="text-[11px] text-slate-500 pl-2">Note: ${l.note}</div>` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('modal-receipt').classList.remove('hidden');
+    }
+
+    function resetForNextOrder() {
+      document.getElementById('modal-receipt').classList.add('hidden');
+      cart = [];
+      selectedLineId = null;
+      redeemedPoints = 0;
+      cashTendered = 0;
+      bankTendered = 0;
+      renderCart();
+    }
+
+    function addSuggestedProduct(id) {
+      handleProductClick(id);
+    }
+
+    // Run init
+    init();
+  </script>
+</body>
+</html>
