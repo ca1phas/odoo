@@ -19,6 +19,9 @@ menus were set (`nocoly/worksheets/45-buttons.md` on `19.0`).
 Also added on 26 December: **`night-of-25-december.tar.xz`**, 97 copies from 22:43 to 01:32, from before the last 14 jobs of the user-flow test were finished and the
 quantity of a lot was put right (`nocoly/USER-FLOW-TEST-2026-12.md` › *The last 14 jobs* on `19.0`). They stand at the end of `INDEX.tsv`.
 
+**`deleted-buttons-2026-12-26.json`**: the five buttons deleted on 26 December at 02:07 with the workflows of three of them, and the two that were kept and renamed, as they were
+before. Quicker: the deleted ones lie in the trash of their worksheet (Set Worksheet › Custom Action); after *Restore* publish the workflow again.
+
 **`INDEX.tsv` says which file belongs to which change**: time of the copy, archive, name of the object, finding, what was changed right after,
 file. It opens in Excel. A file is called `<id>.<kind>.<day><hour><minute><second>.json`.
 
