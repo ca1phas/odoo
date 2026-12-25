@@ -1,10 +1,12 @@
-// Orders back office: find orders, open one, take payment, refund, cancel, edit notes, reprint.
+// Orders back office: find orders, open one, cancel, edit notes, reprint. Paying and refunding are done in the register.
 import React, { useEffect, useState } from 'react';
-import { getSchema, listRows, getRow, addRow, updateRow, deleteRows, relationRows, relationFull, runButton, relEq, optEq, waitFor, currentUser } from '../hap';
-import { rel, keysOf, stamp } from '../lib/fields';
+import { getSchema, listRows, getRow, updateRow, deleteRows, relationRows, relationFull, optEq } from '../hap';
+import { rel, keysOf } from '../lib/fields';
 import { Btn, Modal, Spinner, ErrorBox, useUI } from '../ui/kit';
+import { useNav } from '../ui/nav';
+import { F } from '../till/names';
 import { WS } from './ids';
-import { OF, LF, PF, OK, STATE, INV, REFUND_BTN, PM, CASH_KEY, CFG_METHODS, SES_CONFIG, num, r2, money, dateFilter, RANGES } from './orderShared';
+import { OF, LF, PF, OK, STATE, INV, num, r2, money, dateFilter, RANGES } from './orderShared';
 
 const PAGE = 50;
 const LOT_NAME = '6adaffb2cf693fce891ada5c';
@@ -87,15 +89,14 @@ export default function Orders() {
 
 export function OrderDetail({ rowId, onClose, onOpen, onChanged }) {
   const { toast, confirm } = useUI();
+  const { go } = useNav();
   const [o, setO] = useState(null);
   const [lines, setLines] = useState([]);
   const [lots, setLots] = useState({});
   const [pays, setPays] = useState([]);
   const [refunds, setRefunds] = useState([]);
-  const [methods, setMethods] = useState([]);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState('');
-  const [pay, setPay] = useState(null);
   const [notes, setNotes] = useState(null);
   const [qtyEdit, setQtyEdit] = useState({});
 
@@ -109,15 +110,6 @@ export function OrderDetail({ rowId, onClose, onOpen, onChanged }) {
       const lm = {};
       await Promise.all(tracked.map(async (l) => { try { lm[l.rowid] = (await relationRows(WS.orderLines, LF.packLots, l.rowid)).map((x) => x[LOT_NAME]).filter(Boolean); } catch (e) {} }));
       setLots(lm);
-      const ses = rel(row[OF.session])[0];
-      if (ses) {
-        try {
-          const s = (await getRow(WS.sessions, ses.sid)).row; const cfg = rel(s[SES_CONFIG])[0];
-          const c = cfg ? (await getRow(WS.configs, cfg.sid)).row : {};
-          const ms = await Promise.all(rel(c[CFG_METHODS]).map((m) => getRow(WS.methods, m.sid).then((x) => x.row).catch(() => null)));
-          setMethods(ms.filter((m) => m && m[PM.active] === '1').map((m) => ({ id: m.rowid, name: m[PM.name], isCash: keysOf(m[PM.type])[0] === CASH_KEY })));
-        } catch (e) { setMethods([]); }
-      }
     } catch (e) { setErr(e.message || String(e)); }
   }
   useEffect(() => { setO(null); load(); }, [rowId]);
@@ -136,41 +128,8 @@ export function OrderDetail({ rowId, onClose, onOpen, onChanged }) {
   const editLines = st === OK.new && isRefund && pays.length === 0;
   const after = async (msg) => { toast(msg, 'success'); await load(); onChanged && onChanged(); };
 
-  async function doPay(method, amount, ref) {
-    const me = currentUser();
-    const ses = rel(o[OF.session])[0];
-    setBusy('Recording payment…');
-    try {
-      await addRow(WS.payments, [
-        { controlId: PF.order, type: 29, value: JSON.stringify([{ sid: rowId }]) },
-        { controlId: PF.method, type: 29, value: JSON.stringify([{ sid: method.id }]) },
-        { controlId: PF.amount, type: 8, value: String(r2(amount)) },
-        { controlId: PF.date, type: 16, value: stamp(new Date()) },
-        me.accountId ? { controlId: PF.user, type: 26, value: JSON.stringify([{ accountId: me.accountId }]) } : null,
-        ses ? { controlId: PF.session, type: 29, value: JSON.stringify([{ sid: ses.sid }]) } : null,
-        ref ? { controlId: PF.ref, type: 2, value: ref } : null,
-      ]);
-      setPay(null);
-      setBusy('Confirming…');
-      const paid = await waitFor(async () => keysOf((await getRow(WS.orders, rowId)).row[OF.state])[0] === OK.paid, { tries: 15 });
-      await after(paid ? 'Payment recorded. Order is Paid.' : 'Payment recorded. The order is not fully paid yet.');
-    } catch (e) { toast(e.message || String(e), 'error'); } finally { setBusy(''); }
-  }
-  async function doRefund() {
-    if (!(await confirm({ title: 'Refund ' + o[OF.name], message: 'Create a refund order for everything not yet refunded? You can lower quantities on the refund before paying it out. The refund goes into the open session of this shop.', okText: 'Create refund' }))) return;
-    setBusy('Creating refund…');
-    try {
-      const before = new Set(refunds.map((r) => r.rowid));
-      await runButton(WS.orders, rowId, REFUND_BTN);
-      const ref = await waitFor(async () => (await relationFull(WS.orders, OF.refunds, rowId, WS.orders)).find((r) => !before.has(r.rowid) || keysOf(r[OF.state])[0] === OK.new), { tries: 15 });
-      if (!ref) throw new Error('No refund was created. Make sure a session is open for this shop, and that no unfinished refund exists.');
-      // Wait for the copied lines before showing it.
-      await waitFor(async () => num((await getRow(WS.orders, ref.rowid)).row[OF.lines]) > 0, { tries: 10 });
-      onChanged && onChanged();
-      toast('Refund ' + (ref[OF.name] || '') + ' created', 'success');
-      onOpen(ref.rowid);
-    } catch (e) { toast(e.message || String(e), 'error'); } finally { setBusy(''); }
-  }
+  // Money is taken and paid out in one place, the register: it rounds cash and checks a payment as the shop's till does.
+  const toRegister = (kind) => go('register', { kind, id: rowId, name: o[OF.name], shop: (rel(o[F.oShop])[0] || {}).sid });
   async function doCancel() {
     if (!(await confirm({ title: 'Cancel order', message: 'Cancel ' + o[OF.name] + '? It has no payments.', okText: 'Cancel order', danger: true, cancelText: 'Keep' }))) return;
     setBusy('Cancelling…');
@@ -201,8 +160,8 @@ export function OrderDetail({ rowId, onClose, onOpen, onChanged }) {
         {canCancel && <Btn kind="ghost" className="mr-auto text-rose-600" disabled={!!busy} onClick={doCancel}>Cancel order</Btn>}
         <Btn disabled={!!busy} onClick={() => setNotes({ note: o[OF.note] || '', internal: o[OF.internal] || '' })}>Notes</Btn>
         <Btn disabled={!!busy} onClick={() => window.print()}>🖨 Receipt</Btn>
-        {canRefund && <Btn disabled={!!busy} onClick={doRefund}>↩ Refund</Btn>}
-        {canPay && <Btn kind="primary" disabled={!!busy || !methods.length} onClick={() => setPay({ method: methods[0], amount: due.toFixed(2), ref: '' })}>{isRefund ? 'Pay out refund' : 'Take payment'}</Btn>}
+        {canRefund && <Btn disabled={!!busy} onClick={() => toRegister('refund')}>↩ Refund</Btn>}
+        {canPay && <Btn kind="primary" disabled={!!busy} onClick={() => toRegister('pay')}>{isRefund ? 'Pay out refund' : 'Take payment'}</Btn>}
         <Btn kind={canPay ? 'default' : 'primary'} disabled={!!busy} onClick={onClose}>Close</Btn>
       </>}>
       <div className="p-4 flex flex-col gap-4 text-sm">
@@ -253,6 +212,7 @@ export function OrderDetail({ rowId, onClose, onOpen, onChanged }) {
             <div className="w-64 text-sm">
               {[['Untaxed', o[OF.untaxed]], ['Taxes', o[OF.tax]]].map(([k, v]) => <div key={k} className="flex justify-between text-slate-600"><span>{k}</span><span className="font-mono">{money(v)}</span></div>)}
               <div className="flex justify-between font-bold text-base border-t mt-1 pt-1"><span>Total</span><span className="font-mono">{money(total)}</span></div>
+              {num(o[F.oRounding]) !== 0 && <div className="flex justify-between text-slate-600"><span>Rounding</span><span className="font-mono">{money(o[F.oRounding])}</span></div>}
               <div className="flex justify-between text-slate-600"><span>Paid</span><span className="font-mono">{money(o[OF.paid])}</span></div>
               {num(o[OF.changeGiven]) > 0 && <div className="flex justify-between text-slate-600"><span>Change given</span><span className="font-mono">{money(o[OF.changeGiven])}</span></div>}
               {Math.abs(due) >= 0.005 && <div className="flex justify-between font-semibold text-rose-600"><span>Balance due</span><span className="font-mono">{money(due)}</span></div>}
@@ -275,20 +235,6 @@ export function OrderDetail({ rowId, onClose, onOpen, onChanged }) {
         </div>
       </div>
 
-      {pay && (
-        <Modal title={(isRefund ? 'Pay out ' : 'Payment for ') + o[OF.name]} onClose={() => setPay(null)} width="max-w-md" z="z-[60]"
-          footer={<><Btn onClick={() => setPay(null)}>Cancel</Btn><Btn kind="primary" disabled={!!busy || !num(pay.amount)} onClick={() => doPay(pay.method, (isRefund ? -1 : 1) * Math.abs(num(pay.amount)), pay.ref)}>Record {money((isRefund ? -1 : 1) * Math.abs(num(pay.amount)))}</Btn></>}>
-          <div className="p-4 flex flex-col gap-3">
-            <div className="text-sm text-slate-600">Balance due <b className="font-mono">{money(due)}</b></div>
-            <div className="flex flex-wrap gap-2">{methods.map((m) => (
-              <button key={m.id} onClick={() => setPay({ ...pay, method: m })} className={'px-3 py-2 rounded-lg border text-sm font-semibold ' + (pay.method && pay.method.id === m.id ? 'bg-[#714B67] text-white border-[#714B67]' : 'bg-white')}>{m.isCash ? '💵 ' : '💳 '}{m.name}</button>))}</div>
-            <label><div className="text-xs text-slate-600 mb-1">Amount</div>
-              <input autoFocus inputMode="decimal" value={pay.amount.replace('-', '')} onChange={(e) => setPay({ ...pay, amount: e.target.value.replace(/[^\d.]/g, '') })} className="w-full border rounded-lg px-3 py-2 font-mono text-lg" /></label>
-            {!isRefund && pay.method && !pay.method.isCash && num(pay.amount) > Math.abs(due) + 0.001 && <div className="text-xs text-rose-600">Only cash can be more than the balance (to give change).</div>}
-            {pay.method && !pay.method.isCash && <label><div className="text-xs text-slate-600 mb-1">Card / payment reference</div>
-              <input value={pay.ref} onChange={(e) => setPay({ ...pay, ref: e.target.value })} className="w-full border rounded-lg px-3 py-1.5 text-sm" placeholder="Optional" /></label>}
-          </div>
-        </Modal>)}
       {notes && (
         <Modal title="Notes" onClose={() => setNotes(null)} width="max-w-md" z="z-[60]"
           footer={<><Btn onClick={() => setNotes(null)}>Cancel</Btn><Btn kind="primary" disabled={!!busy} onClick={saveNotes}>Save</Btn></>}>

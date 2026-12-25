@@ -25,7 +25,9 @@ const money = (n) => 'RM ' + (Number(n) || 0).toLocaleString('en-MY', { minimumF
 const lsGet = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
-export default function Register({ visible }) {
+const shopOf = (r) => (rel(r[F.config])[0] || {}).sid;
+
+export default function Register({ visible, order, onTaken }) {
   const worksheetId = WS.workbench;
   const [list, setList] = useState({ loading: true, error: '', rows: [] });
   const [search, setSearch] = useState('');
@@ -49,6 +51,14 @@ export default function Register({ visible }) {
   useEffect(() => { loadTerminals(); }, []);
   useEffect(() => { if (visible && !active) loadTerminals(); }, [visible]);
 
+  // An order handed over by another page opens a register of its shop: the one on the screen, the only one, or the one used here last. Else the list asks.
+  useEffect(() => {
+    if (!order || list.loading || (active && shopOf(active) === order.shop)) return;
+    const own = list.rows.filter((r) => shopOf(r) === order.shop), row = own.length === 1 ? own[0] : own.find((r) => r.rowid === lsGet(LAST_KEY));
+    setActive(null);
+    if (row) openTerminal(row);
+  }, [order, list.loading]);
+
   async function openTerminal(row) {
     setOpening(row.rowid);
     try { const fresh = (await getRow(worksheetId, row.rowid)).row; lsSet(LAST_KEY, row.rowid); setActive(fresh); }
@@ -56,15 +66,15 @@ export default function Register({ visible }) {
     finally { setOpening(''); }
   }
 
-  if (active) return <POSTerminal key={active.rowid} terminal={active} visible={visible} onBack={() => { setActive(null); loadTerminals(); }} />;
+  if (active) return <POSTerminal key={active.rowid} terminal={active} visible={visible} order={order && shopOf(active) === order.shop ? order : null} onTaken={onTaken} onBack={() => { setActive(null); loadTerminals(); }} />;
 
   const q = search.trim().toLowerCase();
-  const shown = list.rows.filter((r) => !q || [r[F.name], (rel(r[F.config])[0] || {}).name].join(' ').toLowerCase().includes(q));
+  const shown = list.rows.filter((r) => (!order || shopOf(r) === order.shop)).filter((r) => !q || [r[F.name], (rel(r[F.config])[0] || {}).name].join(' ').toLowerCase().includes(q));
 
   return (
     <div className="h-full flex flex-col min-h-0">
       <div className="px-5 pt-4 pb-3 flex items-center gap-3 flex-wrap">
-        <div className="mr-auto"><div className="text-lg font-semibold">Register</div><div className="text-xs text-slate-500">Choose a terminal to start selling</div></div>
+        <div className="mr-auto"><div className="text-lg font-semibold">Register</div><div className="text-xs text-slate-500">{order ? 'Choose the terminal for order ' + order.name : 'Choose a terminal to start selling'}</div></div>
         <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search terminals" className="border rounded-lg px-3 py-1.5 text-sm w-56 bg-white" />
         <Btn onClick={loadTerminals} title="Reload">⟳</Btn>
         <Btn kind="primary" onClick={() => setForm({ rowId: null })}>+ New terminal</Btn>
@@ -73,7 +83,7 @@ export default function Register({ visible }) {
         {list.loading && <Spinner text="Loading terminals…" />}
         {!list.loading && list.error && <ErrorBox error={list.error} onRetry={loadTerminals} />}
         {!list.loading && !list.error && shown.length === 0 && (
-          <div className="text-sm text-slate-500 py-10 text-center">{list.rows.length ? 'No terminals match.' : 'No terminals yet. Use "+ New terminal" and link a POS Configuration.'}</div>)}
+          <div className="text-sm text-slate-500 py-10 text-center">{order && !q ? 'The shop of order ' + order.name + ' has no terminal yet. Use "+ New terminal".' : list.rows.length ? 'No terminals match.' : 'No terminals yet. Use "+ New terminal" and link a POS Configuration.'}</div>)}
         <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
           {!list.loading && shown.map((r) => {
             const st = STATUS[keysOf(r[F.status])[0]] || STATUS['d5fb895a-ae69-4601-bca7-42c49f3a2c8f'];

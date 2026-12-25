@@ -561,9 +561,10 @@ What decides is **whether the value being compared is in the write**.
 - **A date-time control made by the MCP's `create_worksheet` stores `showformat "yyyy-MM-dd HH:mm"`**, and the
   browser shows the weekday where the day should be (*2026-12-Mo 17:39*, Purchase Orders, 14 Dec 2026). The app's
   own dates store `"0"`; a version-pinned save of that key fixes it.
-- **A date control made through the MCP must get `showformat "0"` and the right `showtype` after it is created**
-  (owner's rule, 15 Dec 2026 — `DATE-FORMATS-2026-12.md`): Date `"0"` / `"3"` (2026-12-15), Date & Time `"0"` / `"1"`
-  (2026-12-15 14:30). Made outside the designer, a date control keeps whatever its route wrote: besides the
+- **A date control made through the MCP must get the app's form after it is created** (rule of 25 Dec 2026, `DATE-FORMATS-2026-12.md`):
+  `python3 nocoly/build/date_formats.py fields "<Worksheet>"`. Date: showformat `DD/MM/YYYY#EN#`, showtype `3`; Date & Time: the same
+  with showtype `6` and hour12 `1`. Until 25 Dec the app used `"0"` / `"3"` and `"0"` / `"1"`. Made outside the designer, a date control
+  keeps whatever its route wrote: besides the
   `yyyy-MM-dd HH:mm` above, the Phase 5–7 sections (built through the MCP and hap-cli, 14–15 Dec) stored
   `showformat "1"` (2026年12月15日) with an **empty** `showtype` on 41 date controls. *Untested lead:* `32-employees.md`
   §7's `NumberFormatException: For input string: ""` on a Date-field workflow condition came on such Date controls,
@@ -1804,3 +1805,25 @@ MCP's `get_record_list`) has no such way: with the worksheet as view it returns 
   `useExecCount` and `limitExecCount` for all apps together. Browser tests of EMS used 3,000 to 13,000 an hour.
 - **A plug-in view shows the commit named in its settings**, `advancedSetting.plugin_attachement_info` =
   `{"SourceType":0,"CommitId":"…"}`. `mdye push` alone changes nothing for the users; to go back, name the earlier commit.
+
+### Dates (25 Dec 2026, tried with trial fields and trial workflows)
+
+- **An own date format changes what a workflow reads.** With `DD/MM/YYYY#EN#` a Date reaches a step as `2026-12-25 00:00:00` and a Date &
+  Time as `2026-12-25 18:30:15`; with format `0` they were `2026-12-25` and `2026-12-25 18:30`. With the ready-made D/M/YYYY (`3`) the
+  step gets `3/2/2026`, which no date code can read safely. A code step that takes the first ten letters works with both. Text put
+  together in a field of a step does not: `$journal$ Statement $date$` would end in 00:00:00. Make the day a text first:
+  `CONCAT(RIGHT(CONCAT("0",DAY(x)),2),"/",RIGHT(CONCAT("0",MONTH(x)),2),"/",YEAR(x))`.
+- **A look-up takes the form of its source. A roll-up has its own, but the record form ignores it** (lists and cards follow it): put a
+  function field beside it and hide the roll-up.
+- **HAP's system times (created, last modified) have a fixed form in lists.** A function field `DATEADD($ctime$,"+0m",2)` with
+  `enumDefault2` 16 shows the same time in the app's form.
+- **Word print templates follow the form of the field**; a text formula made for a print does not and needs its own change.
+- **A chart's date axis** has its own setting, `xaxes.showFormat`: `4` = 2026/12/25, `3` = 25/12/2026 and 12/2026 for months.
+- **The code of an own screen (custom field) runs its helpers outside the component too.** A helper written inside the component is not
+  known to the functions below it: the sales report stayed empty from 20:56 to 21:26, with a `ReferenceError` only in the
+  browser's console. Look at every screen after a change of its code, and search the code for names that are not defined.
+- **A step that shows a message on the screen (push, type 17) cannot be seen in the browser of a cloud session**: it comes over a web
+  socket, which is refused there. The run history tells whether the step ran.
+- **A save of all fields can bring back leftovers.** Saving *Locations* made two relation fields *Scrap* without a partner appear; they
+  are hidden and renamed `ZZ obsolete – Scrap 1/2`. Compare the number of fields before and after each save.
+- **What a role gets from HAP differs from what an administrator gets**: `worksheets/44-role-plan.md` › *HAP answers a role differently*.

@@ -1,0 +1,13 @@
+{
+  "private": true,
+  "scripts": {
+    "resolve": "node tools/resolve.mjs",
+    "build": "node tools/resolve.mjs --quiet && mdye build",
+    "check": "node tools/check.mjs"
+  },
+  "dependencies": {
+    "mdye": "^0.0.17",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}

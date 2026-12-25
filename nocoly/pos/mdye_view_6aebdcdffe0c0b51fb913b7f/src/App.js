@@ -53,7 +53,8 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 export default function App() {
   const [nav, setNav] = useState(() => (ALL.some((x) => x.key === lsGet(NAV_KEY)) ? lsGet(NAV_KEY) : 'register'));
   const [collapsed, setCollapsed] = useState(false);
-  const go = (k) => { setNav(k); lsSet(NAV_KEY, k); };
+  const [order, setOrder] = useState(null);                                      // handed over to the register by another page
+  const go = (k, what) => { setNav(k); lsSet(NAV_KEY, k); setOrder(what || null); };
   const cur = ALL.find((x) => x.key === nav) || ALL[0];
   const me = currentUser();
 
@@ -80,7 +81,7 @@ export default function App() {
         </aside>
         <main className="flex-1 min-w-0 min-h-0 relative">
           {/* Register stays mounted so the open till and cart survive switching modules. */}
-          <div className={nav === 'register' ? 'h-full' : 'hidden'}><Register visible={nav === 'register'} /></div>
+          <div className={nav === 'register' ? 'h-full' : 'hidden'}><Register visible={nav === 'register'} order={order} onTaken={() => setOrder(null)} /></div>
           {cur.screen && <cur.screen key={cur.key} />}
           {cur.ws && <RecordList key={cur.key} worksheetId={cur.ws} title={cur.label} subtitle={cur.note} readOnly={cur.readOnly} lock={cur.lock} />}
         </main>
