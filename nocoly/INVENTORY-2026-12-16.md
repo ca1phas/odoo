@@ -10,10 +10,27 @@ an older section says something else, the newer one counts.
 ## 25 Dec 2026: complete run, and what was built since 22 Dec
 
 Every function of the module was run again, on test transfers in Kuantan, Shah Alam and five test warehouses (archived
-again), with the buttons, at computer and phone size in the browser, and with the scan screen. 737 different checks are
+again), with the buttons, at computer and phone size in the browser, and with the scan screen. 718 different checks are
 recorded. For 54 of them the last record was not a pass; each was looked at again on 25 Dec: it had passed later under
 another name, or the expectation was wrong, or it was run again and passed. The main processes were run once more after
 the clean-up of 25 Dec. The differences from Odoo 19 that remain are under *Kept different on purpose* and *Not built*.
+
+**This run did not find everything.** Much of it went through the API. The user-flow test of 24–25 Dec
+(`USER-FLOW-TEST-2026-12.md`, on the branch of hong (Travis)) went through whole jobs in the browser and lists 23 bugs and
+11 missing features in Inventory. That list is the one to use for what is still open. hong (Travis) repairs its findings,
+also those in Inventory's workflows; Inventory leaves these workflows alone until that is done (see `CLAIMS.md`).
+
+### Later on 25 Dec
+
+- **An operation without a demand and without a quantity** is left out by *Validate* and becomes *Cancelled*, as in Odoo.
+  Before, one with a detailed line of 0 stopped the validation. This also repairs MRP-B15 of the user-flow test (a draft
+  return with a line of 0). When no operation has a quantity, *Validate* says so.
+- **Expired lots:** the two messages of *Validate* no longer tell the user to remove a line, because *Delete* is off since
+  24 Dec. They say: set the Quantity of the line to 0, or tick *Accept Expired Lots*.
+- **Landed Costs** (built by the App Owner on 23 Dec, not part of the run above) was tested, nothing in it was changed. 21
+  checks, all right: refusals, the five split methods over FIFO, average, standard and perpetual goods, costs that come
+  after the goods have left, negative costs, *Validate* pressed twice, *Cancel*, shares changed by hand, a vendor bill in
+  ringgit and in Singapore dollar, and manufacturing orders.
 
 ### What another builder needs to know
 
@@ -157,7 +174,8 @@ From the click to the finished result, in seconds.
 
 ### Not tested
 
-- The delivery e-mail (*Email Confirmation* is off; no e-mail has been sent).
+- The delivery e-mail with the company switch on: *Email Confirmation* is off. One e-mail was sent in a test on 23 Dec, and
+  one with the same words and slip on 25 Dec.
 - The live camera scan on a real phone.
 
 ### Removed on 25 Dec
@@ -272,9 +290,10 @@ Seconds on test transfers in Kuantan and Shah Alam, measured from the click to t
 
 - Companies › Inventory: annual count day and month, replenishment horizon, *Email Confirmation* (off).
 - Every balance has a next count date, from the location's frequency or the company's annual day.
-- *Email Confirmation* sends the customer the delivery slip when a delivery is done. It is built but switched off and
-  **no e-mail has been sent yet**.
-- Inventory at Date and Forecast are brought up to date every 15 minutes, and only for what changed. Both pages have a
+- *Email Confirmation* sends the customer the delivery slip when a delivery is done. It is built but switched off;
+  it was tried on 23 Dec.
+- Inventory at Date and Forecast are brought up to date once an hour, and only for what changed (the pages still say every
+  15 minutes). Both pages have a
   *Refresh* button.
 
 ### How it was tested
