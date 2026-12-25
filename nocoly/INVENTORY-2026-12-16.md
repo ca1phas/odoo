@@ -17,9 +17,26 @@ the clean-up of 25 Dec. The differences from Odoo 19 that remain are under *Kept
 
 **This run did not find everything.** Much of it went through the API. The user-flow test of 24–25 Dec
 (`USER-FLOW-TEST-2026-12.md`, on the branch of hong (Travis)) went through whole jobs in the browser and lists 23 bugs and
-11 missing features in Inventory. That list is the one to use for what is still open. hong (Travis) repairs its findings,
-also those in Inventory's workflows. Since 25 Dec 13:49 Inventory takes nine of them itself (see *Active claims* in
-`CLAIMS.md`) and leaves the other workflows alone until that is done.
+11 missing features in Inventory. That list is the one to use for what is still open; its column *State* says what
+happened to each. hong (Travis) repairs its findings, also those in Inventory's workflows. Nine that nobody had touched
+were taken by Inventory on 25 Dec at 13:49 and were all seen working in the browser between 14:11 and 14:50.
+
+### Afternoon of 25 Dec: the nine findings, repaired and seen in the browser
+
+- **Allocation** gives incoming goods to urgent transfers first (*Priority*), then by date. One delivery can take its goods
+  from several receipts of a batch; *Allocation* on the batch says how many come from which receipt.
+- **A batch** says at the end whether all its transfers are done, or done and cancelled.
+- **Replenish on Order (MTO)** without a vendor price: the order's *Delivery Message* names the product and what to add.
+- **Moves History** (view of Stock Move Lines) shows a *Reason*: the one typed for a relocation, a count or a scrap number.
+- **Lots:** the same number may be used for another product; the same number for the same product is refused.
+- **Inventory at Date** and **Forecast** say when their figures were last made.
+- **Products and Product Variants** have a tab *Stock*: stock by location, incoming and outgoing, moves history, reordering
+  rules.
+- **Scrap** on a transfer proposes the place of the detailed line (the shelf the goods were put on, or are reserved at),
+  not the place on the head of the transfer.
+- **Archived records in drop-downs** (found on the way): *Relocate To* on Stock, *Vehicle* on Batch Transfers, *Warehouse* on
+  the scan screen, *Delivery Method* on Delivery Price Rules and the routes of a warehouse offered archived records. They
+  no longer do.
 
 ### Later on 25 Dec
 

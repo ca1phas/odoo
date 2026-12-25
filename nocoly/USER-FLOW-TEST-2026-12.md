@@ -264,8 +264,8 @@ B is a bug, G a missing feature. *Job* is the flow on the page where it was seen
 | WMSB-G1 | A count below zero is accepted | Teh Li Wei | WMS-11 | done by a colleague before the repairs began |
 | WMSB-G2 | The advice for a product without a vendor is wrong | Teh Li Wei | WMS-15 | repaired by Teh Li Wei, seen working in the browser 25 Dec 14:36 |
 | WMSB-G3 | A finished batch still says that nothing has been moved | Teh Li Wei | WMS-17 | repaired by Teh Li Wei, seen working in the browser 25 Dec 14:20 |
-| WMSC-G1 | Scrap on a done receipt proposes the warehouse stock, not the shelf where the goods are | not found out | WMS-12 | being built by Teh Li Wei, since 25 Dec 13:49 |
-| WMSC-G2 | No way from a product to its stock lines, movements, reordering rules or forecast | not found out | WMS-23 | being built by Teh Li Wei, since 25 Dec 13:49 |
+| WMSC-G1 | Scrap on a done receipt proposes the warehouse stock, not the shelf where the goods are | not found out | WMS-12 | repaired by Teh Li Wei, tested again in the browser 25 Dec 14:50 |
+| WMSC-G2 | No way from a product to its stock lines, movements, reordering rules or forecast | not found out | WMS-23 | built by Teh Li Wei, seen working in the browser 25 Dec 14:45 |
 | WMSC-G3 | Inventory at Date and Forecast say they are updated every 15 minutes, but it happens once an hour | Teh Li Wei | WMS-23 | repaired before the claim, seen in the browser 25 Dec 14:27: both pages say 'updated every hour' |
 | WMSD-G1 | The tick Landed Costs is not shown on the lines of a vendor bill | Casimir | WMS-21 | open |
 
