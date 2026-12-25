@@ -85,6 +85,30 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
 - **A location renamed on its form** (19:35): the places below it kept the old *Full Location Path*, because the form writes the new
   path in the same save and the workflow then finds nothing changed. New workflow "Inventory - Places below a location renamed on
   its form take the new path"; it also gives the stock rules into that place the new path.
+- **Labels of lots** (20:36): the dialog asked for *Quantity to Print* and *Copies*, which had no effect for lots. Both are hidden
+  there; the format says whether there is one label per lot or one per unit, as in Odoo.
+- **Operations assigned to a receipt** (20:49, 21:01): when the goods land in a place the operation cannot take from (a dock beside
+  the stock), it waited for ever. It is now served from the stock again. *Assign All* lists what waits by itself first.
+- **Validate straight from the draft** (21:20 to 21:36): the goods were taken from the source location itself, also when they lay on
+  a shelf below it, which made that place negative; a product with lots was refused. Now the workflow looks for the shelf, lot,
+  package and owner first, as *Mark as To Do* does. Transfers of the Point of Sale are left as they were.
+- **Product Availability and expired goods** (21:51): lots past their removal date no longer count. *Free To Use* on a stock line
+  and *Forecasted* on a product still count them (Odoo does not).
+- **Packages inside packages, by hand** (22:04 to 22:21): the outer package, and the one that holds it, take the place of what lies
+  inside. A package that is emptied, also by *Unpack*, has no place any more. A package cannot be put into one that lies inside
+  it, and the list of *Container* offers only packages at the same place or without one. New workflow "Inventory - a Container
+  chosen on a package: both packages follow".
+- **Generate Serials / Lots** (22:35 to 22:52): pressed a second time it added the same lots once more. It now takes the place of the
+  lines that are there, for *Lots to Import* too; the new tick *Keep Current Lines* adds to them. The window opens empty with the
+  demand proposed, a refusal is a card on the screen, and the button stands only on receipts, dropships and goods made. It
+  also says when the operation type does not create new lots.
+- **Status of a detailed line** (23:03): the workflows know three states of a line. The first was called *Waiting*, also on a Ready
+  transfer; it is now *To Do*. The finer status (Waiting, Partially Available, Ready) stands on the operation. The option's key is
+  the same (`60927576-...`).
+- **Weight and Volume of a transfer** (23:03) leave out cancelled operations, as in Odoo.
+- **Names of storage categories and package types** (23:04) can be used once only: the rule "one capacity per product or package
+  type" works with the names. In Odoo two may have the same name.
+- **Reserved in Package** (23:09) is now the sum of the package's contents table. Before, it changed only when goods moved.
 
 ### What another builder needs to know
 
