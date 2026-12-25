@@ -82,7 +82,7 @@ export default {
   menus: [
     { label: 'Employees', action: 'employees' }, { label: 'Directory', action: 'directory' }, { label: 'Org Chart', action: 'orgChart' }, { label: 'Departments', action: 'departments' },
     { label: 'Reporting', items: ['analysis', 'versions', 'endingSoon', 'leaving'] },
-    { label: 'Configuration', items: [{ label: 'Employee', items: ['common.activityPlans', 'workLocations', 'schedules', 'departureReasons', 'tags'] }, { label: 'Recruitment', items: ['jobs', 'employmentTypes', 'structureTypes'] }] },
+    { label: 'Configuration', items: [{ label: 'Employee', items: ['common.activityPlans', 'workLocations', 'schedules', 'departureReasons', 'tags'] }, { label: 'Recruitment', items: ['jobs', 'employmentTypes', 'structureTypes'] }, { label: 'Import', items: ['common.importCheck'] }] },
   ],
   actions: {
     // the public form stands first: a link from another module opens the first form of a worksheet

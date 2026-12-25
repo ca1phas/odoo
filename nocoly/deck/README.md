@@ -30,6 +30,9 @@ python3 tools/show.py <new version>                  # all sixteen pages show it
 - **A worksheet or field renamed in EMS** keeps working, because the pages use ids. The next `resolve` stops at the old name: write the
   new one in `src/modules/`. On 25 December *Transfer* became *Transfers* and *POS System* became *POS Terminals*.
 - **A page for a new module:** `ENGINE.md` › *Adding a module*, then a new view of the worksheet with the module's name.
+- **Check an Import File** (Configuration › Import in Contacts, CRM, Sales, Purchase, Inventory and Employees; `src/modules/dash/importCheck.js`,
+  `src/hap/sheet.js`) reads an Excel or CSV file in the browser and names the rows that are already there, twice in the file, nearly the same or without a
+  name, before anybody imports it. HAP's own report only counts them. Nothing is saved.
 - **Dates** are DD/MM/YYYY and hh:mm:ss AM/PM everywhere (`src/hap/format.js`; rule in `../DATE-FORMATS-2026-12.md`).
 - **Roles:** HAP answers a role differently from an administrator (`../worksheets/44-role-plan.md` › *Things to know*). Look at a changed
   page with *Select Role* too, for example as Employee; while a role is chosen nothing else may work with the same account.

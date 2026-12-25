@@ -59,7 +59,7 @@ export default {
     { label: 'To Invoice', items: ['toInvoice', 'toUpsell'] },
     { label: 'Products', items: ['products', 'variants', 'pricelists'] },
     { label: 'Reporting', items: ['analysis', 'bySalesperson', 'byProduct', 'byCustomer'] },
-    { label: 'Configuration', items: ['common.salesTeams', { label: 'Sales Orders', items: ['templates', 'common.tags'] }, { label: 'Products', items: ['common.attributes', 'common.combos', 'common.productCategories', 'common.productTags', 'common.units'] }, { label: 'Activities', items: ['common.activityTypes', 'common.activityPlans'] }] },
+    { label: 'Configuration', items: ['common.salesTeams', { label: 'Sales Orders', items: ['templates', 'common.tags'] }, { label: 'Products', items: ['common.attributes', 'common.combos', 'common.productCategories', 'common.productTags', 'common.units'] }, { label: 'Activities', items: ['common.activityTypes', 'common.activityPlans'] }, { label: 'Import', items: ['common.importCheck'] }] },
   ],
   actions: {
     quotations: {

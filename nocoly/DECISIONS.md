@@ -645,3 +645,13 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 | 25 Dec 2026 | **All 30 roles are set after the plan in `worksheets/44-role-plan.md`**, and a role *CEO* is added: sees every module and every page of the Operation Deck, approves, changes nothing | The user, 25 Dec: "把这个计划upload去 github 然后跟着你的计划设置 / 添加一个 CEO 之类的" | user |
 | 25 Dec 2026 | **No member was added to a role or taken out** | A role limits a colleague only once they are given it and are no administrator; who gets which role is the user's decision | user |
 | 25 Dec 2026 | **A role is tested with *Select Role* on the user's own account, one role at a time, while nothing else runs** | It switches the whole account, the API included | Claude |
+
+## Custom buttons (25–26 Dec 2026)
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 25 Dec 2026 | **Six colours, each with one meaning; every button has a colour and an icon** (`worksheets/45-buttons.md`) | The user: "Some of the colour is warning caution can use a suitable colour. Try not to blank the colour. If some of it have icon, make all have icon. you decide it" | User |
+| 26 Dec 2026 | **One order on every page, and menus for small actions that belong together**, on 45 worksheets and 230 views | The user, after seeing the plan: "all custom action button using this planned" | User |
+| 26 Dec 2026 | **Five buttons that work on ticked rows left the record page** | On one record they do what another button does better (*Pay*, *Invoice*) or nothing (*Merge*) | User, with the plan |
+| 26 Dec 2026 | **Seven hidden leftovers stay until Travis says delete** | A deleted button does not come back | Claude |
+
