@@ -139,3 +139,6 @@ summary .h{grid-column:1}
 .st col.no{width:40px}.st col.re{width:88px}
 .st{table-layout:fixed}
 @media(max-width:899px){.st,.st tbody,.st tr,.st td{display:block}.st thead,.st colgroup{display:none}.st tr{position:relative;padding:16px 0;border-bottom:1px solid var(--line)}.st td{padding:0;border:0}.st td+td{margin-top:8px}.st td::before{content:attr(data-l);display:block;font-size:14px;line-height:24px;color:var(--sub)}.st td.no{font-size:14px;color:var(--sub)}.st td.no::before{content:"第 ";display:inline}.st td.no::after{content:" 步"}.st td.what{margin-top:0}.st td.what::before,.st td.re::before{content:none}.st td.re{position:absolute;top:16px;right:0;margin:0}}
+/* what became of a finding */
+.meta .state{font-weight:600}
+.meta .state.s-open,.meta .state.s-no{font-weight:400}
