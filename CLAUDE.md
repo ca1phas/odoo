@@ -44,6 +44,9 @@ below, then read **only** the specific functions the index points at.
   `desc`/`hint` says only what it does, in plain words. No Odoo, no field or model names, no divergences, no
   build notes. Divergences and reasoning go in `nocoly/worksheets/NN-name.md` and `nocoly/DECISIONS.md`.
 - Test records are named `TEST …`.
+- **Everything you make goes on GitHub in the same piece of work** (Travis, 25 Dec 2026): the source of plug-ins and own screens
+  (`nocoly/deck/`, `nocoly/screens/get.py`), pages, scripts, documents. This repository is public: keys, share links, copies of the
+  app's data and people's private data stay out; say so and give them to the user another way.
 - **After every test read the workflows' run history** (*failed* and *stopped*), not only the records on screen: a failed run
   shows nothing in the app. Delete test data in bulk with `--no-trigger-workflow`.
 
