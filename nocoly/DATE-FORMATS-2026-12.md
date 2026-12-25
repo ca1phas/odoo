@@ -1,4 +1,64 @@
-# Date formats — 15 Dec 2026
+# Date formats
+
+**Rule since 25 December 2026 (Travis): every date in EMS is shown in English as DD/MM/YYYY, every date with a time as
+DD/MM/YYYY hh:mm:ss AM/PM.** It replaces the rule of 15 December (2026-12-15, HH:mm), whose record stands below.
+
+| Field | `showformat` | `showtype` | `hour12` | Shows |
+|---|---|---|---|---|
+| Date (15) | `DD/MM/YYYY#EN#` | `3` | | 25/12/2026 |
+| Date & Time (16) | `DD/MM/YYYY#EN#` | `6` | `1` | 25/12/2026 06:30:15 PM |
+| Roll-up (37) that gives a date | as its kind | as its kind | as its kind | right in lists and on cards; the *form* ignores it, so a function field stands there |
+| Look-up (30) of a date | none | | | takes the form of its source |
+| Date axis of a chart | `xaxes.showFormat` = `3` | | | 25/12/2026, a month 12/2026 |
+
+`#EN#` keeps AM and PM in English when somebody uses HAP in Chinese. Stored values did not change: the API still gives 2026-12-25
+and 2026-12-25 18:30:15. How an Excel export writes them was not checked.
+
+**A new date field:** `python3 nocoly/build/date_formats.py fields "<Worksheet>"` puts it right, `… check` shows what is not in
+this form, `… charts` does the charts. Checked on 25 Dec, 21:35: 235 date fields on 78 worksheets and 616 charts, none left.
+
+## 25 December 2026 · what was changed
+
+| What | How many | Where |
+|---|---:|---|
+| Date and Date & Time fields | 221 on 77 worksheets | one save per worksheet, pinned to the version read; every other field compared before and after |
+| Charts with a date axis | 227 of 616 | only `xaxes.showFormat`, 4 to 3 |
+| Printed dates | 6 formulas | Orders *Printed expiration*; Invoices *Printed due date*; Purchase Orders *Printed date, arrival, ship date*; Manufacturing Orders *Printed date* |
+| Stored print texts of invoices | 199 records | *Printed payments* and *Printed instalments*: "Paid on 2026-12-25" became "Paid on 25/12/2026" |
+| Dates inside sentences | 14 workflows | see the list below |
+| Own screens | 5 | Terminal Cashier Screen, Daily Sales Report, Sales Details, Product Availability, Scan Screen; also the Operation Deck |
+| System times in lists | 3 | *Created On* in Lots & Serial Numbers and Label Prints is a function field now (`DATEADD($ctime$,"+0m",2)`); *Next Activity Deadline* on Leads stands beside its hidden roll-up |
+
+Workflows whose text changed: *POS Sub - Is this session open too long?*, *Purchase - Send PO*, *Purchase - Send Reminder*, *Time
+Off: a new request is counted, checked and routed*, *Invoicing - The other lock dates are checked*, *Invoicing Sub - Make a
+statement of account*, *Timesheets - Work out a monthly timesheet*, *Test Connection*, *Invoicing Sub - What a document's print says
+of its payments*, *Notify Activity Assignee*, *Notify Activity Reassignment*, *Invoicing - Make the closing entry of a tax return*,
+*Bank Statements: a statement takes its place in the journal*, *Bank Statements - Load File*. *Invoicing - Move to Another Period*
+changed too, because it stumbled over the new form. Names of documents made before keep their text ("UBNK Statement 2026-12-25").
+
+## What was tested
+
+- **Workflows read the fields differently now** (`BUILDING.md` › *Dates*), so all 138 code steps that receive a date were run outside
+  the app with both forms, 55,200 comparisons: 5 differ, none of them harmfully. The engine's own steps (count, compare, add, difference,
+  functions) gave the same in 12 pairs, copying a date between fields was right in 6 combinations, a start by date fired.
+- **1,216 workflows** were read after the change: no failed run between 20:45 and 22:04.
+- **23 business rules compare dates**; tried in the browser with a date (Projects) and a time (Maintenance Requests): the wrong value is
+  refused with its message, the right one is saved.
+- 33 worksheets and all 27 pages opened in the browser; an order, a purchase order and two invoices printed; the till, the reports
+  and the scan screen opened; the 16 pages of the Operation Deck, 828 screens, without a fault.
+
+## What cannot be changed, and what to know
+
+- **HAP's own lines** keep HAP's form: "Today 18:11 … updated" above a record, the log, comments, messages.
+- **Typing a time by hand:** type only `P` or `A`, HAP adds the M itself. `PM` typed out becomes `PMM` and the old value comes back
+  without a word; so does a time without seconds or in 24 hours. Pasting the whole text, or choosing in the calendar, works.
+- A longer time can be cut off on a narrow board card.
+- To go back: `date_formats.py` keeps every worksheet's fields in `build/backups/`; the backups of 25 Dec and the workflow versions
+  before the change are listed in `artifacts/ems-user-flow-test/repairs.json` (finding `DATES`).
+
+---
+
+# The earlier rule — 15 Dec 2026 (replaced on 25 Dec)
 
 **Goal (owner, 15 Dec 2026):** every Date and Date & Time field in EMS shows dates as 2026-12-15. Date & Time
 fields keep the time as HH:mm.

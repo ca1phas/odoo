@@ -1,0 +1,130 @@
+[
+ {
+  "type": 11,
+  "fieldId": "module",
+  "controlName": "Module",
+  "paramName": "Module",
+  "desc": "Which module this page opens. Left on the first choice, the page goes by the name of the view.",
+  "required": false,
+  "advancedSetting": {
+   "showtype": "0",
+   "sorttype": "zh",
+   "direction": "2",
+   "checktype": "1"
+  },
+  "options": [
+   {
+    "key": "auto",
+    "value": "By the view's name",
+    "checked": false,
+    "isDeleted": false,
+    "index": 1
+   },
+   {
+    "key": "crm",
+    "value": "CRM",
+    "checked": false,
+    "isDeleted": false,
+    "index": 2
+   },
+   {
+    "key": "sales",
+    "value": "Sales",
+    "checked": false,
+    "isDeleted": false,
+    "index": 3
+   },
+   {
+    "key": "purchase",
+    "value": "Purchase",
+    "checked": false,
+    "isDeleted": false,
+    "index": 4
+   },
+   {
+    "key": "inventory",
+    "value": "Inventory",
+    "checked": false,
+    "isDeleted": false,
+    "index": 5
+   },
+   {
+    "key": "manufacturing",
+    "value": "Manufacturing",
+    "checked": false,
+    "isDeleted": false,
+    "index": 6
+   },
+   {
+    "key": "repairs",
+    "value": "Repairs",
+    "checked": false,
+    "isDeleted": false,
+    "index": 7
+   },
+   {
+    "key": "maintenance",
+    "value": "Maintenance",
+    "checked": false,
+    "isDeleted": false,
+    "index": 8
+   },
+   {
+    "key": "fleet",
+    "value": "Fleet",
+    "checked": false,
+    "isDeleted": false,
+    "index": 9
+   },
+   {
+    "key": "invoicing",
+    "value": "Invoicing",
+    "checked": false,
+    "isDeleted": false,
+    "index": 10
+   },
+   {
+    "key": "expenses",
+    "value": "Expenses",
+    "checked": false,
+    "isDeleted": false,
+    "index": 11
+   },
+   {
+    "key": "employees",
+    "value": "Employees",
+    "checked": false,
+    "isDeleted": false,
+    "index": 12
+   },
+   {
+    "key": "timeoff",
+    "value": "Time Off",
+    "checked": false,
+    "isDeleted": false,
+    "index": 13
+   },
+   {
+    "key": "recruitment",
+    "value": "Recruitment",
+    "checked": false,
+    "isDeleted": false,
+    "index": 14
+   },
+   {
+    "key": "project",
+    "value": "Project",
+    "checked": false,
+    "isDeleted": false,
+    "index": 15
+   },
+   {
+    "key": "contacts",
+    "value": "Contacts",
+    "checked": false,
+    "isDeleted": false,
+    "index": 16
+   }
+  ]
+ }
+]

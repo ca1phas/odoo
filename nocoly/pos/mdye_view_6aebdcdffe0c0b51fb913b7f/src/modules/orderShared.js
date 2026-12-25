@@ -35,11 +35,6 @@ export const INV = {
   '2968c6cd-db0e-4f5f-ae25-4a8de4c09f02': { label: 'Delivered', cls: 'text-emerald-700' },
   'e22955de-de7a-4e8e-8ace-031927576948': { label: 'Failed', cls: 'text-rose-600' },
 };
-export const REFUND_BTN = '6ae993eccf181d9d86356ad7';
-export const PM = { type: '6ad9aa9fcf181d9d8633979d', name: '6ad9aa9fcf181d9d8633979c', active: '6ad9aa9fcf181d9d8633979f' };
-export const CASH_KEY = 'af7ae9dd-0516-42fd-9c5b-c8d566c4987e';
-export const CFG_METHODS = '6ad9aab2fe0c0b51fb8e260c';
-export const SES_CONFIG = '6ad9aacb8b55cec05721f233';
 
 export const num = (v) => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
 export const r2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;

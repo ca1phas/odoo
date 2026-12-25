@@ -1,0 +1,23 @@
+# Own screens: the code in custom fields
+
+Seven screens of EMS are written in code inside a custom field of a worksheet. The app holds the original; these files are copies, so that
+the code can be read, compared and brought back. `python3 nocoly/screens/get.py` makes the copies again and says which ones changed.
+
+| Screen | Where in EMS | File |
+|---|---|---|
+| The till | POS Terminals › *Terminal Cashier Screen* | `pos-terminals.terminal-cashier-screen.jsx` |
+| Sales report of one session | Sessions › *Daily Sales Report* | `sessions.daily-sales-report.jsx` |
+| Sales report of any period | Sales Details › *Report* (the same code as the one above) | `sales-details.report.jsx` |
+| Barcode scanning | Barcode › *Scan Screen* | `barcode.scan-screen.jsx` |
+| Product availability | Transfers › *Product Availability* | `transfers.product-availability.jsx` |
+| Label file for a ZPL printer | Label Prints and Packages › *ZPL File* (the same code twice) | `label-prints.zpl-file.jsx`, `packages.zpl-file.jsx` |
+
+- **To change one:** in EMS, worksheet › form editor › the field › edit the code. Then run `get.py` and commit, so that the copy stays right.
+- **The component must stay the first declaration of the file**: HAP renames the first declared name. A helper that other functions use as well
+  stands beside them, not inside the component; inside, they cannot see it and the screen stays empty (`BUILDING.md` › *Dates*).
+- The two sales reports are changed together, and so are the two ZPL files.
+- The Point of Sale page of the Operation Deck has its own copy of the till's selling part: `nocoly/deck/src/modules/register/`. A change of the till
+  is copied there too.
+
+The view plug-ins (whole pages) are elsewhere: *Operation Deck* in `nocoly/deck/`, the earlier *Point of Sale* in
+`nocoly/pos/mdye_view_6aebdcdffe0c0b51fb913b7f/`. EMS uses no other plug-in (read on 25 December 2026: 210 worksheets, 17 plug-in views).

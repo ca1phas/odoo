@@ -565,7 +565,10 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 
 | Date | Decision | Why | By |
 |---|---|---|---|
-| 15 Dec 2026 | **Owner, 15 Dec 2026: all dates 2026-12-15; date-times keep HH:mm.** Every Date control carries `showformat "0"` `showtype "3"` and every Date & Time control `"0"` `"1"` — all 139 in EMS, 50 of them changed on 24 worksheets by one version-pinned save each (`DATE-FORMATS-2026-12.md`) | The owner's rule. It retires the 年月日 form on 42 controls, two custom formats — POS's 12-hour clock with AM/PM (4 controls) and Locations' *Dec 15, 2026* (2) — and the seconds on MyInvois Documents' *Validation Time*. A date control made through the MCP gets the two keys after it is created (`BUILDING.md`) | owner |
+| 15 Dec 2026 | **Owner, 15 Dec 2026: all dates 2026-12-15; date-times keep HH:mm.** *(replaced on 25 Dec, next lines)* Every Date control carries `showformat "0"` `showtype "3"` and every Date & Time control `"0"` `"1"` — all 139 in EMS, 50 of them changed on 24 worksheets by one version-pinned save each (`DATE-FORMATS-2026-12.md`) | The owner's rule. It retires the 年月日 form on 42 controls, two custom formats — POS's 12-hour clock with AM/PM (4 controls) and Locations' *Dec 15, 2026* (2) — and the seconds on MyInvois Documents' *Validation Time*. A date control made through the MCP gets the two keys after it is created (`BUILDING.md`) | owner |
+| 25 Dec 2026 | **Every date is shown in English as DD/MM/YYYY, every date with a time as DD/MM/YYYY hh:mm:ss AM/PM** (`DATE-FORMATS-2026-12.md`; `build/date_formats.py` checks it and puts new fields right) | The user, 25 Dec: "make sure all timedate field should all english, DD/MM/YYYY HH:MM:SS AM/PM". It counts for fields, charts, prints, sentences in messages, the own screens and the Operation Deck | user |
+| 25 Dec 2026 | **The form is an own format with `#EN#`, not HAP's ready-made D/M/YYYY** | The ready-made one writes 3/2/2026 without zeros and hands the same text to workflows, which code steps cannot read; without `#EN#` a Chinese HAP writes 晚上 instead of PM | Claude |
+| 25 Dec 2026 | **Names of documents made before keep their old date text**, print texts of invoices were rewritten | A name may stand on a printed paper already; a print text is only used for the next print | Claude |
 
 ## Workflow clean-up (18 Dec 2026)
 
@@ -634,3 +637,11 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 | 24 Dec 2026 | **Expenses are deleted in two views instead of with a new button** (N59) | *To Approve* and *Not Yet Approved* hold drafts, submitted and refused expenses only, which is what Odoo allows to delete | Claude |
 | 24 Dec 2026 | **61 older records got their hidden unit helper by script** (N46) | A default reaches new records only; without it an old bill offers every unit. No workflow listens to these fields | Claude |
 | 23 Dec 2026 | **D3-02 and D3-03 are dropped**: no rule or default for a timesheet's employee | The workflow fills the employee, or tells the person, since 22:16 | Claude |
+
+## Role plan of the whole app and the role CEO (25 Dec 2026)
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 25 Dec 2026 | **All 30 roles are set after the plan in `worksheets/44-role-plan.md`**, and a role *CEO* is added: sees every module and every page of the Operation Deck, approves, changes nothing | The user, 25 Dec: "把这个计划upload去 github 然后跟着你的计划设置 / 添加一个 CEO 之类的" | user |
+| 25 Dec 2026 | **No member was added to a role or taken out** | A role limits a colleague only once they are given it and are no administrator; who gets which role is the user's decision | user |
+| 25 Dec 2026 | **A role is tested with *Select Role* on the user's own account, one role at a time, while nothing else runs** | It switches the whole account, the API included | Claude |

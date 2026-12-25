@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Asked by | Travis, 25 Dec 2026: a role plan for "每一张worksheet 全部整个app"; then "把这个计划upload去 github 然后跟着你的计划设置 添加一个 CEO 之类的" |
-| Status | Plan approved; the settings are being made on the evening of 25 Dec 2026. Please leave the roles alone until the claim in `CLAIMS.md` is gone. |
+| Status | Done on 25 December 2026, 20:40: all 30 roles set and read back cell by cell; role *CEO* made; seven roles tested with *Select Role* (section 8) |
 | Page | `nocoly/artifacts/ems-role-plan/index.html` (opens with a double click, in Chinese): every worksheet by every role, one role at a time, pages, buttons. Data: `data.json` beside it |
 | Every setting | `nocoly/build/roles-2026-12-25.json`: per role each setting that changes, before and after. This is also the way back |
 | Reference | [19.0] `security/ir.model.access.csv` and implied groups in `addons/`, and the owner's decisions of September (`DECISIONS.md`); how the older roles were made: `40-module-roles.md` |
@@ -117,3 +117,31 @@ A button that makes a record of another worksheet (*Create Repair*, *Debit Note*
 - A list that is opened to a role brings all its buttons open. Copy the closed buttons from a role that already looks at the list.
 - The Operation Deck reads a list for a role only through a view the role may open, because the app keeps Odoo's record rules in
   views (private projects, bills only for purchasing, hours only for the timesheet roles).
+- **HAP answers a role differently from an administrator** (found by testing, 25 Dec 2026):
+  - A request with the worksheet's own id as view is refused (code 7). Ask through a view that is open to the role.
+  - A board, and a table with a grouping, answers with *groups*, not with records, and shows only one group unless
+    `relationWorksheetId` and `kanbanSize` are sent. The same view asked with `getType 7` gives plain records, only the role's own;
+    their number comes from `GetFilterRowsTotalNum` without a type.
+  - `GetWorksheetInfo` answers "yes" for a worksheet of which the role may open no view: look at `views`, not at the code.
+  - A changed role reaches a browser that still holds the old data only after a refused request or a reload.
+
+## 8 · Tested with *Select Role*, 25 December 2026, evening
+
+Travis's own account was switched to a role, the pages of the Operation Deck were opened with an empty browser, every menu entry was
+pressed, the first record was opened, and every answer of the server was read. The account is an administrator again; no member was
+added or removed.
+
+| Role | Pages | Result |
+|---|---|---|
+| Employee | Time Off, Expenses, Employees, Maintenance | nothing refused; *Accrual Plans*, *Multiple Requests*, *Employee Versions*, *Activity Plans* are not offered; colleagues' records open for reading only |
+| Salesperson - Personal Pipeline | CRM, Sales, Contacts | nothing refused; sees the own 72 opportunities, none of other people |
+| Project User | Project, Contacts | nothing refused; the hours are not offered (they belong to the timesheet roles) |
+| Inventory User | Inventory, Repairs, Contacts | nothing refused; *Landed Costs* is not offered |
+| Accounting Read-only | Invoicing (40 menu entries), Expenses, Contacts | nothing refused; no *New*, no buttons, records say *Open* instead of *Edit* |
+| CEO | all 16 pages | nothing refused; no *New*; the only buttons are *Moves* and *Print Receipt* (they only show) and *Refuse* on an expense |
+| POS Cashier | Point of Sale (23 menu entries), Contacts | nothing refused; a whole day was worked as cashier in *TEST UAT POS Deck shop*: opened with RM 100.00, one order of RM 6.60 paid in cash, closed and posted, difference RM 0.00 |
+
+As CEO an expense of our own (*TEST UAT HR hotel in Ipoh*) was approved on the Expenses page: approving works for that role.
+
+Five faults of the pages came out and were repaired the same evening: lists were read as a whole and refused; the menu offered closed
+lists; a board was taken for one unnamed record; *Edit* was offered to readers; a changed role needed a reload.
