@@ -1,0 +1,10 @@
+const J=(x,n=500)=>JSON.stringify(x).slice(0,n);
+await page.setViewportSize({width:3600,height:1500}); await ems.list('Leads','Forecast'); await page.waitForTimeout(5000);
+log(J(await page.locator('.boardTitle').allInnerTexts()));
+const plus=async(month,name,extra)=>{ const col=page.locator('.boardDataRecordListWrap').filter({has:page.locator('.boardTitle',{hasText:new RegExp('^'+month+'$')})}).first(); await col.hover(); await col.locator('.addBoardRecord').click({force:true}); await page.waitForTimeout(3500); await ems.fill({'Opportunity':name,'Expected Revenue':600,'Contact':'TEST QA Customer',...(extra||{})}); return ems.submit(); };
+const f=await plus('February','TEST UAT CRM verify Feb'); log('feb',J(f,200));
+log(J(await api.wait('Leads',f.rowId,'Expected Closing','2027-02-28',40)));
+log(J(await api.get('Leads',f.rowId,['Expected Closing','Month','Stage'])));
+await ems.shot('rcv-fc');
+log(J(await ems.edit('Leads',f.rowId,{'Expected Closing':'2027-05-10'},'All Opportunities')));
+await page.waitForTimeout(8000); log('edited',J(await api.get('Leads',f.rowId,['Expected Closing','Month'])));

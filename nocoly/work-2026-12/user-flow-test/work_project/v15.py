@@ -1,0 +1,2 @@
+from v import *
+flow('PRJ-15','satisfied',"A finished project gets its last update and the stage Done, can be reopened, archived and brought back. Its tasks follow, hours and costs stay, archived projects are offered nowhere, and Delete is not there.","Projects: TEST UAT PROJECT Office refit 2027 (active again), Warehouse refit|Tasks: Order the furniture (active; its two sub-tasks stay archived), Paint the walls, Chase the landlord|Project Updates: TEST UAT PROJECT handed over")

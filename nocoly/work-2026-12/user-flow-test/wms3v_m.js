@@ -1,0 +1,2 @@
+const S=r=>JSON.stringify(r).slice(0,500); const T=async(n,f)=>{let r; try{r=await f()}catch(e){r=String(e).slice(0,300)} log(n,S(r)); return r;};
+const mv=async()=>{ for(const m of await api.related('Transfer',tid,'Operations',['Product'])) log(JSON.stringify(await api.get('Stock Moves',m._rowid,['Product','Demand','Unit','Status','Deadline','Weight']))); log('T',JSON.stringify(await api.get('Transfer',tid,['Reference','Status','Deadline','Weight']))); };

@@ -1,0 +1,4 @@
+const seen=[]; const h=r=>{const u=r.url(); if(/\/p\/6aebdcdfec7a|5scH980X|ci5n2Z8c/.test(u)) seen.push(u.split('/').pop().slice(0,24)+' '+r.status());}; page.on('response',h);
+await page.goto('https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/'+'6aba24fae320fa9d4cd87cb6'+'/6ae057d18b55cec05722b722/6aebdcdffe0c0b51fb913b7f',{waitUntil:'domcontentloaded'}); 
+for(let i=0;i<30&&!seen.length;i++) await page.waitForTimeout(1000); await page.waitForTimeout(6000); page.off('response',h);
+const fr=page.frames().filter(f=>f!==page.mainFrame()); const t=[]; for(const f of fr){ const x=await f.evaluate(()=>document.body?document.body.innerText.replace(/\s+/g,' ').slice(0,300):'').catch(()=>''); if(x) t.push(x);} log('bundle',seen,'frames',fr.length,t); await ems.shot('pos-plugin-live');

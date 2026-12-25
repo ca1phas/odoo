@@ -1,0 +1,1 @@
+for (const w of ['POSC/2026/00048', 'POSC/2026/00049', 'RPOSC/2026/00023', 'RPOSC/2026/00024']) { const r = (await api.find('Invoices', w, ['Number', 'Status', 'Total', 'Payment Status', 'Amount Due', 'Untaxed Amount', 'Tax'])).filter(x => x.Number === w); log(w + ' ' + J(r)); }

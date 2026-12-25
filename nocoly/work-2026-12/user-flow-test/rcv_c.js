@@ -1,0 +1,11 @@
+const A='9e11993b-cda4-4a42-bd5f-a97e7a856e2e', B='15530c4c-9f5d-4357-81ea-8d50127c8d3f';
+const O={ws:'Activities'};
+const J=(x,n=500)=>JSON.stringify(x).slice(0,n);
+const winOpen=async(ws,id,btn,f,wws)=>{ await ems.open(ws,id,ws==='Leads'?'All Opportunities':undefined); await ems.press(btn,{confirm:false}); for(let i=0;i<30;i++){ if(await ems.visible(f,{ws:wws}).catch(()=>0)) break; await page.waitForTimeout(400);} await page.waitForTimeout(800); };
+const sched=async(id,t,vals)=>{ await winOpen('Leads',id,'Schedule Activity','Activity Types','Activities'); await ems.fill({'Activity Types':t},O); await page.waitForTimeout(1500); if(vals) await ems.fill(vals,O); return ems.submit(); };
+log('visit note', J(await api.get('Activities','c9950cc2-5813-4b98-b26c-d294e6bef75e',['Notes','Status','Summary'])));
+log('meet B',J(await sched(B,'Meeting',{'Summary':'TEST UAT CRM verify meeting B','Meeting Start':'2026-12-29 10:00','Meeting End':'2026-12-29 11:00'})));
+log('done offer', await (async()=>{await ems.open('Activities','ceb6e286-5154-4131-b6f6-8aa47fbf1ef0'); return J(await ems.press('Mark Done'));})());
+await ems.open('Leads',B,'All Opportunities');
+await page.locator('.recordHeader .icon-more_horiz, .icon-more_horiz').first().click(); await page.waitForTimeout(700);
+log(J(await page.locator('.ming.Menu:visible, .hap-dropdown:visible').allInnerTexts(),600)); await ems.shot('rcv-more');

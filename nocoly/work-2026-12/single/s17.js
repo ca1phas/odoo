@@ -1,0 +1,3 @@
+const M=process.mainModule.require(_p); const F='WMS-17';
+await W.S(F,8,'BATCH/00103 with UWA/OUT/03028 (6 Brackets, Ready) and UWA/OUT/03031 (3 Hinges, Waiting, nothing in stock); Confirm, Validate','6 delivered; the waiting delivery leaves the batch, still Waiting','UWA/OUT/03028 Done, 6 off Shelf B; batch Done; UWA/OUT/03031 Waiting without batch. Operation Result: All transfers of this batch are done. Taken out, because nothing is done on it yet: UWA/OUT/03031.','pass','Hinge used instead of Valve: my Valve is bought to order and would ask for a purchase.');
+for(const k of ['f','g']){ const o=await W.out('B WMS-17 '+k,'', 'B Bracket',6,'Ready'); W.keep[k]=o.id; say(o.ref,o.st); }

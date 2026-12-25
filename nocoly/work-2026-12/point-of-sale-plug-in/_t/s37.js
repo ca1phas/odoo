@@ -1,0 +1,3 @@
+const m = (L.wsMeta('Invoices').controls || L.wsMeta('Invoices').fields).map(c => c.controlName), want = ['Number', 'Status', 'Total', 'Payment Status', 'Payment State', 'Amount Due', 'Reference', 'Untaxed Amount', 'Tax', 'Taxes'].filter(x => m.includes(x)); log(J(want));
+for (const w of ['RPOSC/2026/000', 'POSC/2026/000']) { const r = (await api.find('Invoices', w, want)).filter(x => String(x.Number || J(x)).includes('POSC/2026/000')).sort((a, b) => String(b.Number).localeCompare(String(a.Number))).slice(0, 2); log(J(r)); }
+const s = await api.get('Sessions', '42c4cbc1-179f-4cad-9f6d-4fcdcec84e87', (L.wsMeta('Sessions').controls || L.wsMeta('Sessions').fields).map(c => c.controlName).filter(x => /Closing|Rounding|Refund|Invoice|Entr/i.test(x))); log(J(s));

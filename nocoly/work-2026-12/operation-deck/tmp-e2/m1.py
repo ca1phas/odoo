@@ -1,0 +1,32 @@
+from rep import run
+P='src/modules/project.js'; E='src/modules/employees.js'; R='src/modules/recruitment.js'; C='src/modules/crm.js'; S='src/modules/shared/people.js'
+run([
+# ---- project: a task keeps to the stages of its project, a card opens the tasks, stars for the priority
+(P, "const urgent = { f: 'Priority', badge: PRIORITY, if: [['Priority', 'in', ['Medium priority', 'High priority', 'Urgent']]] };\n", "// the stages offered, as in the app's own form: a task those of its project, a project the active ones\nconst TASK_STAGES = { sort: 'Sequence', fold: 'Folded', domain: [['Projects', '=', '$Project']] }; const PROJECT_STAGES = { sort: 'Sequence', fold: 'Folded', domain: [['Active', '=', true]] };\n"),
+(P, "groupBy: 'Stage', columns: { sort: 'Sequence', fold: 'Folded', domain: [['Active', '=', true]] }, drag: true, title: 'Name', avatar: 'Project Manager',", "groupBy: 'Stage', columns: PROJECT_STAGES, drag: true, title: 'Name', avatar: 'Project Manager',"),
+(P, "    title: 'Name', tags: 'Tags',\n    status: { field: 'Stage', columns: { sort: 'Sequence', fold: 'Folded' }, click: true },", "    title: 'Name', tags: 'Tags',\n    status: { field: 'Stage', columns: PROJECT_STAGES, click: true },"),
+(P, "['Main task is a template (Service)', '=', false], ['Archived', '=', false],", "['Main task is a template (Service)', '=', false],"),
+(P, "  ws: 'Tasks', domain: seen, sort:", "  ws: 'Tasks', active: '!Archived', domain: seen, sort:"),
+(P, "{ f: 'Assignees', optional: 'show' }, { f: 'Deadline', widget: 'remaining', optional: 'show' }, { f: 'Priority', optional: 'hide' }, '@activity',", "{ f: 'Assignees', optional: 'show' }, { ...due, optional: 'show' }, { f: 'Priority', widget: 'stars', width: 110, optional: 'hide' }, '@activity',"),
+(P, "    groupBy: 'Stage', columns: { sort: 'Sequence', fold: 'Folded' }, drag: true, title: 'Title', tags: 'Tags', badge: 'State', avatar: 'Assignees', activity: true,\n    lines: ['Project', { f: 'Milestone', icon: 'flag' }, { ...due, icon: 'clock' }, urgent, percent(", "    groupBy: 'Stage', columns: TASK_STAGES, drag: true, title: 'Title', tags: 'Tags', stars: 'Priority', badge: 'State', avatar: 'Assignees', activity: true,\n    lines: ['Project', { f: 'Milestone', icon: 'flag' }, { ...due, icon: 'clock' }, percent("),
+(P, "    title: 'Title', tags: 'Tags', over: ['Project'],\n    status: { field: 'Stage', columns: { sort: 'Sequence', fold: 'Folded' }, click: true },", "    title: 'Title', tags: 'Tags', over: ['Project'], stars: 'Priority',\n    status: { field: 'Stage', columns: TASK_STAGES, click: true },"),
+(P, "'Assignees', 'State', 'Priority'], ['Customer',", "'Assignees', 'State'], ['Customer',"),
+(P, "    projects: { ...project, title: 'Projects' },", "    projects: { ...project, title: 'Projects', open: { to: 'project.projectTasks', by: 'Project' } },"),
+(P, "['Task', 'set']], open: 'Task', create: false, sort: ['Deadline', 'Creation Time'],", "['Task', 'set']], open: 'Task', newWs: 'Tasks', defaults: { Assignees: 'me' }, sort: ['Deadline', 'Creation Time'],"),
+(P, "list: { columns: ['Title', 'Project', { f: 'Deadline', widget: 'remaining' }, 'Priority', 'State', 'Stage|Personal Stage'] },\n      kanban: { groupBy: 'Stage', drag: true, title: 'Title', lines: ['Project', { f: 'Deadline', widget: 'remaining', icon: 'clock' }, urgent], badge: 'State', quickCreate: false },", "list: { columns: ['Title', 'Project', { f: 'Deadline', widget: 'remaining' }, { f: 'Priority', widget: 'stars', width: 110 }, 'State', 'Stage|Personal Stage'] },\n      kanban: { groupBy: 'Stage', drag: true, title: 'Title', lines: ['Project', { f: 'Deadline', widget: 'remaining', icon: 'clock' }], stars: 'Priority', badge: 'State', quickCreate: false },"),
+(P, "help: 'A task shows here once you are one of its assignees. Create one under Tasks › All Tasks.' },", "help: 'A task shows here some seconds after you became one of its assignees.' },"),
+(P, "    // as in Odoo: over all projects the board shows the stages in use\n    tasks: { ...task, title: 'All Tasks', kanban: { ...task.kanban, columns: undefined } },", "    // as in Odoo: over all projects the board shows the stages in use, for one project (the next one) all of its own\n    tasks: { ...task, title: 'All Tasks' },"),
+# ---- employees: the fields a role may not read are refused by the app itself, so no mark is needed
+(E, "// Employees: the people, who works where, contracts, departments. Only configuration; names as they stand in the app.\n// Private data (private details, contract, dates of leaving) belongs to HR: the parts marked `view` are those that the app\n// shows only in its view \"Employees\", not in \"Employees (public)\". See ENGINE-WISHES.md.\n", "// Employees: the people, who works where, contracts, departments. Only configuration; names as they stand in the app.\n// Private data (private details, contract, wage) belongs to HR: the app refuses these fields to every other role, and what a\n// user may not read does not appear on the page, neither label nor tab.\n"),
+(E, "const HR = 'Employees'; const when = (f, label)", "const when = (f, label)"),
+(E, "  ...colleagues, view: HR, create: true,", "  ...colleagues, create: true,"),
+(E, "{ label: 'Resume', view: HR, groups:", "{ label: 'Resume', groups:"),
+(E, "{ label: 'Personal', view: HR, groups:", "{ label: 'Personal', groups:"),
+(E, "{ label: 'Payroll', view: HR, list:", "{ label: 'Payroll', list:"),
+(E, "{ label: 'Settings', view: HR, groups:", "{ label: 'Settings', groups:"),
+(S, "kanban: { title: 'Employee Name', badge: 'Presence', avatar: 'Related User', lines:", "kanban: { title: 'Employee Name', badge: 'Presence', image: 'Related User', person: true, lines:"),
+# ---- recruitment, crm: the stages offered, as in the app's own forms
+(R, "const applicant = {\n", "// the stages offered: the general ones and those of the applicant's own job\nconst STAGES = { sort: 'Sequence', fold: 'Folded in Kanban', domain: [{ or: [['Job Specific', 'not set'], ['Job Specific', '=', '$Job Position']] }] };\nconst applicant = {\n"),
+(R, "    // as in Odoo: the general stages, and a stage of one job only where somebody stands in it\n    groupBy: 'Stage', columns: { sort: 'Sequence', fold: 'Folded in Kanban', domain: [['Job Specific', 'not set']] }, drag: true,", "    groupBy: 'Stage', columns: STAGES, drag: true,"),
+(R, "status: { field: 'Stage', columns: { sort: 'Sequence', fold: 'Folded in Kanban' }, click: true },", "status: { field: 'Stage', columns: STAGES, click: true },"),
+])

@@ -1,0 +1,4 @@
+// mv(order): every delivery with its moves (relief 2)
+const mv=async(O)=>{for(const t of await api.related('Orders',O,'Deliveries',['Reference','Status'])){const h=await api.get('Transfer',t._rowid,['Contact','Deadline','Scheduled Date','Source Document']);log('  ',t._rowid,t.Reference,t.Status,h.Contact,'DL',h.Deadline,'SD',h['Scheduled Date']);for(const m of await api.related('Transfer',t._rowid,'Operations',['Product','Demand','Quantity','Status']))log('     mv',(m.Product||'').replace('TEST UAT SALES ',''),'dem',m.Demand,'qty',m.Quantity,m.Status);}};
+// edl(order,row,values,wait): edit one order line, save, wait
+const edl=async(O,n,v,w=28000)=>{await ems.open('Orders',O);log(JSON.stringify(await ems.editRow('Order Lines',n,v)));log(JSON.stringify(await ems.save()).slice(0,300));await nap(w);};

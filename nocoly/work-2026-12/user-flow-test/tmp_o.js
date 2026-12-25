@@ -1,0 +1,1 @@
+const r=await ems.open('Currencies','54fe3076-29e6-43e8-ab1c-9b312e869f4e').catch(e=>({err:e.message.slice(0,200)})); log(JSON.stringify(await ems.readForm(['Name','Current Rate','Last Rate Update']).catch(e=>e.message.slice(0,200))).slice(0,400));

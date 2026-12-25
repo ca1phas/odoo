@@ -1,0 +1,4 @@
+const M=process.mainModule.require(_p); const k=W.keep; const F='WMS-18';
+await W.S(F,2,'Add to Wave on BATCH/00111 with nothing chosen; new own operation type TEST UAT WMS B Deliveries with Automatic Batches on and no Group by, Submit','Both refused with a reason','Add to Wave: Nothing added. Choose the operations under Select Wave Operations first, then press Add to Wave again. Operation type: not saved, If the Automatic Batches feature is enabled, at least one Group by option must be selected.','pass');
+await ems.fill({'Batch by Contact':'on','Auto-confirm':'on','Maximum transfers':2}); const r=await W.send(); say(JSON.stringify(r)); if(!r.ok){await ems.shot('typefail');return;} k.T=r.id; await L.sleep(3000);
+say(JSON.stringify(await api.get('Operation Types',k.T,['Operation Type','Source Location','Destination Location','Automatic Batches','Batch by Contact','Auto-confirm','Maximum transfers','Reservation Method','Sequence Prefix'])));

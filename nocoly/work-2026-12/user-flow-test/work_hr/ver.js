@@ -1,0 +1,1 @@
+globalThis.ver=async(emp,vals)=>{ await ems.startNew('Employee Versions','All'); await ems.fill({'Employee':emp,...vals}); await ems.page.waitForTimeout(2500); const e0=await ems.formErrors(); const r=await ems.submit(); const o={vals,ok:r.ok,rowId:r.rowId,errors:r.errors,before:e0}; if(!r.ok) await ems.cancelNew().catch(()=>{}); return JSON.stringify(o); };

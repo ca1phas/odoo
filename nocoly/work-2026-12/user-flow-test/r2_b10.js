@@ -1,0 +1,2 @@
+globalThis.meet = async (name, start, end, allday, extra={}) => { await ems.open('Leads', S.A); await ems.press('Schedule Activity',{confirm:false}); await sleep(2500); await H.rel('Activity Types','Meeting',AO); await sleep(1500);
+  await ems.fill({'Summary':name,'Meeting Start':start,...(end?{'Meeting End':end}:{}),...(allday?{'All Day':'on'}:{}),...extra},AO); await ems.shot('b10-form'); const r=await ems.submit(); log(name, r.ok, r.rowId, r.errors, r.messages); return r; };

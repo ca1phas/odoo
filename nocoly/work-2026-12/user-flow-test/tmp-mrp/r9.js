@@ -1,0 +1,1 @@
+await ems.open('Transfer','fe162b8e-5206-482e-9fcd-932bca31fd4d','All Transfers'); await ems.tab('Allocation').catch(e=>log('t',String(e).slice(0,80))); await slp(2500); const x=await ems.rows('Allocation').catch(e=>String(e).slice(0,200)); log(JSON.stringify(x).slice(0,900)); await ems.shot('b3-ordinary');

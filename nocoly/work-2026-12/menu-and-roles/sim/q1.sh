@@ -1,0 +1,2 @@
+#!/bin/bash
+../uat/roletest.sh gb "Accountant|Invoicing" "Inventory Administrator|Inventory" "Member|CRM" "Salesperson - Personal Pipeline|CRM" "Inventory User|Repairs" "Maintenance Manager|Maintenance" "Accountant|Expenses" "Expenses - Team Approver|Expenses" "Employee|Employees" "Recruiter|Recruitment" "Timesheets - All Timesheets|Project" "Accounting Read-only|Contacts" "POS Manager|Contacts" "Recruiter|Contacts" "Manufacturing User|Contacts" "Project Administrator|Contacts" "Product Manager|Contacts" > sim/out1.txt 2>&1

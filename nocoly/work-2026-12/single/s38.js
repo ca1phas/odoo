@@ -1,0 +1,1 @@
+const M=process.mainModule.require(_p); const k=W.keep; say(await M.bt(api,W,k.WV), JSON.stringify(await api.get('Batch Transfers',k.WV,['Operation Result','Is a Wave','Select Wave Operations']))); await ems.open('Batch Transfers',k.WV); await ems.shot('wv'); say((await W.tt(k.w1))); say(await M.notices(ems,L,'ave'));

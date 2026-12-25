@@ -1,0 +1,2 @@
+const k=W.keep; await L.sleep(3000); const seen=new Set(); for(const w of ['UWA/BOUT','B WMS-18','B WMS-17 r']) for(const x of await W.find(w)) { if(seen.has(x._rowid)||!/Ready|Waiting|Draft/.test(x.Status)||!String(x['Source Document']).startsWith(W.P+'B WMS-1')) continue; seen.add(x._rowid); const r=await W.go(x._rowid,'Cancel Transfer','Cancelled').catch(e=>e.message.slice(0,80)); say(x.Reference,x['Source Document'],r.slice(0,45)); }
+say(await W.st(W.P+'B Bracket'),'|',await W.st(W.P+'B Hinge'));

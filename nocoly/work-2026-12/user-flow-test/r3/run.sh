@@ -1,0 +1,3 @@
+#!/bin/bash
+# run.sh [secs] : snippet on stdin, with fresh field definitions in memory of my own browser
+{ echo 'const fs=process.mainModule.require("fs");for(const n of ["Purchase Orders","Purchase Order Lines","Contacts","Invoices","Products","Orders","Transfers"]){try{const m=L.wsMeta(n);const p=L.ROOT+"/r3/"+m.id+".json";const d=JSON.parse(fs.readFileSync(p));m.controls=d.template.controls;m.views=d.views;m.rules=d.rules||[]}catch(e){}}'; echo 'const PO="Purchase Orders",POL="Purchase Order Lines",P="TEST UAT PURCHASE ",DELTA=P+"Delta Office Sdn. Bhd.",ALPHA=P+"Alpha Furniture Sdn. Bhd.";const J=x=>log(JSON.stringify(x).slice(0,900));'; cat; } | ./e -t ${1:-90} recheck3 | cut -c1-1200

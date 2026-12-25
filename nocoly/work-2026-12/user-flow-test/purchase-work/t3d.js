@@ -1,0 +1,3 @@
+const sl=n=>new Promise(r=>setTimeout(r,n)); const ctx=page.context();
+const [np]=await Promise.all([ctx.waitForEvent('page',{timeout:20000}).catch(()=>null),page.getByText('Request for Quotation',{exact:true}).last().click()]);
+if(np){await np.waitForLoadState('load').catch(()=>{}); await sl(9000); log(np.url().slice(0,80)); await np.screenshot({path:'/tmp/claude-0/s/904649822862/scratchpad/uat/shots/purchase/b3page.jpg',type:'jpeg'}); let t=''; for(const f of np.frames()) t+=await f.evaluate(()=>document.body?document.body.innerText:'').catch(()=>''); const i=t.indexOf('Ergo'); log('at',i,t.slice(Math.max(0,i-160),i+90)); await np.close();} else {log('no tab'); await ems.shot('b3nopage');}

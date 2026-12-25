@@ -1,0 +1,2 @@
+const fs=process.mainModule.require('fs'); let raw=''; const h=async r=>{ if(/report\/custom\/getPage\?appId=6aba250de320fa9d4cd87cbd/.test(r.url())) raw=await r.text(); }; page.on('response',h);
+await page.goto('https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/_/6aba250de320fa9d4cd87cbd',{waitUntil:'domcontentloaded'}); for(let i=0;i<20&&!raw;i++) await page.waitForTimeout(500); page.off('response',h); fs.writeFileSync('/tmp/claude-0/s/904649822862/scratchpad/nav/settings_raw.json',raw); log(raw.length);

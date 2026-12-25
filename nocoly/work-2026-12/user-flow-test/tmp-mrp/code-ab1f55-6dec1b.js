@@ -1,0 +1,3 @@
+// When it has to start
+var m = String(input.want || '').match(/^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?/); var t = m ? new Date(m[1] + 'T' + (m[2] || '00:00') + ':00Z').getTime() : 0; output = { start: m ? new Date(t - 3600000).toISOString().replace('T', ' ').slice(0, 19) : '' }; // Odoo: one hour before the date wanted
+// INPUTS [{"name": "want", "value": "$6b2bcd9cfde3866cd8900aa7-6b2bcd92bb0a1fd6d9c47d60$", "type": null, "nodeId": ""}]

@@ -1,0 +1,3 @@
+globalThis.mk=async function(opts,cust){ await ems.list('Orders','Quotations & Orders'); await ems.page.waitForSelector('.addRecord, .addRecordBtn, .addNewRecord, [class*=addRecord], .workSheetHeader .icon-plus',{timeout:40000}); await ems.page.waitForTimeout(1500);
+ await ems.startNew(); for(let i=0;i<3;i++){ try{ await ems.fill({'Customer':cust||'TEST UAT SALES Buyer'}); break;}catch(e){ if(i==2) throw e; await ems.page.keyboard.press('Escape').catch(()=>0); await ems.page.waitForTimeout(2500);} }
+ for(const o of opts) await ems.addRow('Order Lines',o); const r=await ems.submit(); return r.rowId||r; }

@@ -1,0 +1,8 @@
+import sys; sys.path.insert(0,'.')
+from fixlib import *
+log_fix('mrp','WMSD-B2','done','The value of the stock equals the sum of the movements. For products at average cost this now also holds when one receipt brings the same product on several lines: the cost is the value of all stock divided by its quantity.','库存价值等于各笔移动金额之和。平均成本的产品，即使同一张收货单有几行相同产品，成本也正确：以全部库存价值除以数量计算。',
+ objects=['workflow Invoicing - A receipt updates the average cost 6b28b7d2fde3866cd8b3fef2: a pause of 3 seconds and five new steps','from the first repair: fields Cost Rounding (Service) 6b2df52fee32e0febcf4f610, Product Cost Rounding (Service) 6b2df6f74c38d63d3e83c7ac; workflows 6b2905c2ffa867db91e50f29, 6b17952e9f49f7a967027677, 6b179eeca7d279fdd106d226, 6b2b1cf6becccd95cfed5a2b'],
+ undo="undo('6b28b7d2fde3866cd8b3fef2','6b2df659ffa867db91551cb4') for this part",
+ test='Browser: TEST UAT MRPV Avg Bolt (9 pieces, movements 110.00, but cost 11.09 from the fault): one purchase with 1 at 12.00 and 2 at 14.00 received together, then one with 3 at 20.00. All 84 average cost products compared by reading: sum of the movements against quantity times cost.',
+ seen='After the first receipt 12 pieces, cost 12.50, value 150.00 = 110 + 40; after the second 15 pieces, cost 14.00, value 210.00. No failed runs.',
+ left='The new cost is there some seconds after the receipt; goods delivered in between leave at the cost before. Read before the repair, 5 other test products are still off by up to 19.54 (TEST UAT MRP Dining Table) from earlier; their next receipt at another price puts them right. Goods that are manufactured get their cost in another workflow, which was not changed or tested for this.', records=['P00414','WH/IN/03954','P00415','WH/IN/03957'])

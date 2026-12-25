@@ -1,0 +1,4 @@
+const J=(x,n=500)=>JSON.stringify(x).slice(0,n);
+for (const [id,t] of [['6a994686-6e43-4a4b-984e-ab2e5a38a14a','Ask for a referral'],['6a68233a-89e8-4995-9865-86fbe253bbcc','Prepare first']]) {
+ await ems.open('Activity Plan Steps',id); const {loc}=await ems.item('Note'); await loc.scrollIntoViewIfNeeded(); await loc.locator('.customFormItemControl').first().click(); await page.waitForTimeout(1500);
+ const ed=page.locator('.ck-editor__editable:visible, [contenteditable=true]:visible').last(); await ed.click(); await page.keyboard.type(t); await page.waitForTimeout(400); await ems.shot('rcv-note'); await page.locator('.recordTitle').first().click().catch(()=>{}); await page.waitForTimeout(800); log(J(await ems.save(),200)); await page.waitForTimeout(1000); log(J(await api.get('Activity Plan Steps',id,['Note']))); }

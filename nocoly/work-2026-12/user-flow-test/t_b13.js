@@ -1,0 +1,3 @@
+const t0=Date.now(); const go=async()=>{ await page.goto(DASH,{waitUntil:'domcontentloaded',timeout:45000}); await page.locator('.tabsHeader .tab').first().waitFor({timeout:30000}); await sleep(1200); };
+for(const [i,name] of LIST){ if(Date.now()-t0>80000){ log('stop at',name); break; } await go(); await page.locator('.tabsHeader .tab').nth(i).click(); await sleep(900); await page.getByText(name,{exact:true}).last().click(); let ok=''; for(let k=0;k<10&&!ok;k++){ await sleep(700); if(page.url().includes(L.wsMeta(name).id)) ok='opens'; } const pop=page.context().pages().length; log(name,ok||page.url(),pop); }
+await go(); await page.locator('.tabsHeader .tab').nth(2).click(); await sleep(2500); await ems.shot('b13f');

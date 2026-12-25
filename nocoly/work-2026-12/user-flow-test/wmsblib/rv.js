@@ -1,0 +1,5 @@
+module.exports=(ems,api,L,W)=>({ vend:async(id,price)=>{ for(let k=0;k<4;k++){ await ems.open('Products',id); await ems.tab('Inventory').catch(()=>{}); await L.sleep(4000+3000*k); try{ const v=await ems.addRow('Vendors',{Vendor:'TEST UAT WMS B Supplier','Unit Price':price}); if(v.ok) return 'vendor ok'; return JSON.stringify(v).slice(0,300);}catch(e){ if(k==3) return e.message.slice(0,200);} } } });
+const _old=module.exports; module.exports=(ems,api,L,W)=>{ const o=_old(ems,api,L,W); const Mx=process.mainModule.require('/tmp/claude-0/s/904649822862/scratchpad/uat/wmsblib/w.js');
+ o.in=async(n,prod,q)=>{ const m=await W.make('Recheck B: Receipts',{'Contact':W.P+'Supplier','Source Document':W.P+'Q in '+n},[{Product:W.P+prod,Demand:q}]); if(!m.id||m.bad.length) return null; await W.press(m.id,'Mark as To Do',{confirm:true}); await W.until(m.id,'Ready',30); return m.id; };
+ o.nx=async(id,secs=30)=>{ let n=[]; const t0=Date.now(); while(!n.length&&Date.now()-t0<secs*1000){ await L.sleep(3000); n=await Mx.next(api,id);} if(!n[0]) return 'NO NEXT'; await L.sleep(14000); return n.length?(await W.tt(n[0][0])).replace(/\n\s*/g,' | '):''; };
+ return o; };

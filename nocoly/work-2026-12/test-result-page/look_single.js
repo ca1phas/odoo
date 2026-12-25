@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1280,height:900}});const e=[];p.on('pageerror',x=>e.push(String(x)));p.on('requestfailed',r=>e.push(r.url().slice(0,80)));
+await p.goto('file:///home/user/odoo/nocoly/artifacts/ems-user-flow-test/index.html');await p.waitForTimeout(1500);
+console.log(await p.evaluate(async()=>{await document.fonts.ready;return [document.getElementById('sum').innerText,[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family).join(', '),document.querySelectorAll('#mods li').length]}),e);await b.close()})();

@@ -1,0 +1,4 @@
+const A='https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9'; await page.setViewportSize({width:1280,height:1500}); await page.goto(A+'/_/6aba250de320fa9d4cd87cbd',{waitUntil:'domcontentloaded'}); await page.waitForTimeout(8000);
+for(const n of ['Inventory','Sales']){ await page.locator(`text="${n}"`).first().click({timeout:4000}).catch(e=>log(n,e.message.slice(0,60))); await page.waitForTimeout(900); }
+await page.screenshot({path:'/tmp/claude-0/s/904649822862/scratchpad/nav/names.png',clip:{x:0,y:0,width:620,height:1500}}); log(await page.title());
+const cut=await page.evaluate(()=>[...document.querySelectorAll('span,div,a')].filter(e=>e.children.length===0&&e.getBoundingClientRect().left<200&&e.getBoundingClientRect().width>40&&e.scrollWidth>e.clientWidth+1&&e.innerText.trim()).map(e=>e.innerText.trim()).slice(0,12)); log('names cut off in the open folders:',cut.length?cut.join(' · '):'none'); await page.setViewportSize({width:1440,height:900});

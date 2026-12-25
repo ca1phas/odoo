@@ -1,0 +1,5 @@
+log('first session entries',J(await api.related('Sessions','21ecb292-d79c-400d-8def-ce5c9df4d394','Journal Entries',['Number','Status'])));
+await T.click('Open a session'); await sleep(4000); for(let i=0;i<15;i++){ if(/last closing left/.test(await T.win())) break; await sleep(1000);} log((await T.win()).slice(0,140));
+await T.f().locator('.absolute.inset-0 input').first().fill('190'); await T.click('Open the register'); await sleep(16000);
+const r=(await api.related('POS Configs',KIOSK,'Sessions',['Session ID','Status'])).find(x=>x.Status!=='Closed & Posted'); log(J(r)); const e=await api.related('Sessions',r._rowid,'Journal Entries',['Number','Status']); log(J(e)); for(const x of e) if(x.Number) log(await items(x.Number));
+await T.f().locator('button').filter({hasText:r['Session ID']}).first().click(); await sleep(3500); await T.click('Close the session'); for(let i=0;i<30;i++){ await sleep(1500); if(/is closed|not closed|Your notices|Proceed/i.test(await T.win())) break; } log((await T.win()).slice(0,200));

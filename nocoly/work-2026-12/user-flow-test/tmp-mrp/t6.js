@@ -1,0 +1,2 @@
+const id=await moId('WH/MO/00256'); const pl=async()=>(await api.related('Manufacturing Orders',id,'Work Orders',['Work Order','Status','Planned Start','Planned End'])).map(w=>`${sh(w['Work Order'])} ${w.Status} ${w['Planned Start']}→${w['Planned End']}`).join('; ');
+const c=(await api.find('Work Centers',P+'Cutting',['Work Center','Working Hours']))[0]; log(JSON.stringify(c)); log(await pl(), (await api.get('Manufacturing Orders',id,['Start'])).Start);

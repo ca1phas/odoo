@@ -1,0 +1,3 @@
+await T.f().locator('.absolute.inset-0 input').first().fill('126'); await sleep(300);
+await T.click('Close the session'); for(let i=0;i<35;i++){ await sleep(1500); if(/is closed|not closed|Your notices|Proceed/i.test(await T.win())) break; } log((await T.win()).slice(0,300));
+const S='d4bb9eec-9cb0-46f7-a89d-08cc84c6a1fc'; log(await api.wait('Sessions',S,'Status','Closed & Posted',30)); log(await api.get('Sessions',S,['Closing Cash Counted','Closing Difference'])); const e=await api.related('Sessions',S,'Journal Entries',['Number','Status']); log(J(e)); for(const x of e) if(x.Number) log(await items(x.Number)); log(J((await api.related('Sessions',S,'POS Orders',['Order Reference','Status','Total']))));

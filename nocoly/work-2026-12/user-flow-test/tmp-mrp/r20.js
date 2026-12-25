@@ -1,0 +1,1 @@
+await slp(5000); const l=await api.find('Transfer','UWA/',['Reference','Status','Priority','Batch Transfer','Operation Type'],{pageSize:8}); for(const x of l){const m=await api.related('Transfer',x._rowid,'Operations',['Product','Demand']); log(x.Reference,x.Status,x.Priority,x['Batch Transfer'],m.map(y=>y.Product+' '+y.Demand).join(';'),x._rowid);}

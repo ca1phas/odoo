@@ -1,0 +1,5 @@
+- 25 Dec 15:00 (check of lane wms2): *Validate* on a draft delivery that was never marked as To Do took the goods from UWA/Stock instead of Shelf A where they lie, so UWA/Stock went to -3 (UWA/OUT/03696, 03857). Not known whether it is new. To be looked at.
+- 25 Dec (wms2): with its only line set to 0 by hand a transfer stays Ready (UWA/OUT/03652); Validate explains it.
+- 25 Dec (wms3): two receipt lines given the same NEW lot number in the same second: in 2 of 4 tries one line stayed without its lot; type the number again.
+- 25 Dec (wms3): two storage categories with the same name: the second is refused a product the first has (the key uses the name).
+- 25 Dec (wms3): the Weight of a transfer also counts cancelled operations.

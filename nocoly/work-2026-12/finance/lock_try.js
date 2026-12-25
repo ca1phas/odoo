@@ -1,0 +1,16 @@
+const f=require('./confirm_step.js'); const base={mode:'confirm',state:'Draft',name:'Draft',partner:'x',total:'108',lines:'108',products:'1',noacc:'0',lcode:'',lname:'',today:'2026-12-24 18:00:00',jtype:'Sales',hastax:'1'};
+const t=(n,o)=>console.log(n,JSON.stringify(f({...base,...o})));
+t('sale under global lock',{type:'Customer Invoice',inv:'2026-11-28',acc:'2026-11-28',glock:'2026-11-30'});
+t('bill under global lock',{type:'Vendor Bill',inv:'2026-11-28',acc:'2026-11-28',glock:'2026-11-30',jtype:'Purchase'});
+t('payment under lock',{mode:'entry',acc:'2026-11-28',glock:'2026-11-30',jtype:'Bank'});
+t('reset under lock',{mode:'locked',state:'Posted',type:'Customer Invoice',acc:'2026-11-28',glock:'2026-11-30'});
+t('tax lock, with tax',{type:'Customer Invoice',inv:'2026-11-28',acc:'2026-11-28',tlock:'2026-11-30',hastax:'1'});
+t('tax lock, no tax',{type:'Customer Invoice',inv:'2026-11-28',acc:'2026-11-28',tlock:'2026-11-30',hastax:'00'});
+t('sales lock on a bill',{type:'Vendor Bill',inv:'2026-11-28',acc:'2026-11-28',slock:'2026-11-30',jtype:'Purchase'});
+t('purchase lock on a sale',{type:'Customer Invoice',inv:'2026-11-28',acc:'2026-11-28',plock:'2026-11-30'});
+t('draft notice',{mode:'draft',type:'Customer Invoice',inv:'2026-11-28',acc:'2026-11-28',glock:'2026-11-30'});
+t('hard removed',{mode:'hard',hlock:'',kept:'2026-11-30'}); t('hard earlier',{mode:'hard',hlock:'2026-10-31',kept:'2026-11-30'});
+t('no tax counts as text 00?',{type:'Customer Invoice',inv:'2026-11-28',acc:'2026-11-28',tlock:'2026-11-30',hastax:'0'});
+t('bill dated 28 Nov, no lock',{type:'Vendor Bill',inv:'2026-11-28',acc:'',jtype:'Purchase'});
+t('bill draft 28 Nov, no lock',{mode:'draft',type:'Vendor Bill',inv:'2026-11-28',acc:'2026-12-24',jtype:'Purchase'});
+t('bill draft 20 Dec, no lock',{mode:'draft',type:'Vendor Bill',inv:'2026-12-20',acc:'2026-12-24',jtype:'Purchase'});

@@ -1,0 +1,2 @@
+const rc=(await api.find('Reconciliations','BILL/2026/00079',['Name','Matching #'])); await ems.open('Reconciliations',rc[0]._rowid); await ems.press('Unreconcile',{confirm:true}); log(J(await api.wait('Invoices',globalThis.BILL,'Payment Status','Not Paid',50))); await sleep(3000);
+log(J(await api.get('Invoices',globalThis.BILL,['Payment Status','Amount Due','Payments'])),J(await api.get('Journal Items','fcc8ea9e-17ae-49d4-9d1a-6ebb72de62ae',['Matching #','Residual Amount'])));

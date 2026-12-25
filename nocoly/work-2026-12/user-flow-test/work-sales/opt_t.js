@@ -1,0 +1,12 @@
+const fs=require('fs'),c=fs.readFileSync(__dirname+'/opt.js','utf8');const run=i=>new Function('input','var output;'+c+';return output;')(i);
+const H={h_seq:'["10","10","10","20"]',h_pos:'["1","5","8","12"]',h_type:'["Section","Section","Subsection","Section"]',h_opt:'["0.0","1.0","0.0","0.0"]',h_seen:'["0.0","1.0","",""]'};
+let n=0,ok=0;const t=(name,i,f)=>{n++;const o=run({...H,...i});if(f(o))ok++;else console.log('FAIL',name,o)};
+t('tick',{type:'Section',seq:10,pos:5,opt:'1.0',seen:0},o=>o.what=='off'&&o.mid_after=='10'&&o.mid_before=='20'&&o.last_seq=='20'&&o.last_before=='12'&&o.own_after=='5');
+t('untick',{type:'Section',seq:10,pos:5,opt:0,seen:1},o=>o.what=='on');
+t('plain section',{type:'Section',seq:10,pos:1,opt:0,seen:''},o=>o.what==''&&o.own_before=='5');
+t('seen',{type:'Section',seq:10,pos:5,opt:'1.0',seen:1},o=>o.what=='');
+t('last',{type:'Section',seq:20,pos:12,opt:'1.0',seen:0},o=>o.what=='off'&&+o.last_seq<0&&+o.mid_before==1e9);
+t('sub',{type:'83f20d55-b006',seq:10,pos:8,opt:1},o=>o.what=='off'&&o.last_seq=='20');
+t('note',{type:'Note',seq:10,pos:20},o=>o.what=='');
+const e=run({type:'Product',seq:10,pos:1});n++;if(e.what==='')ok++;
+console.log(ok+'/'+n);

@@ -1,0 +1,5 @@
+const M=process.mainModule.require(_p); const B=W.keep.B; const F='WMS-17';
+await W.S(F,1,'New batch BATCH/00101 (Main: Delivery Orders, Travis, my description) with UWA/OUT/03006 (5, Ready), 03007 (10, Ready), 03008 (15, Draft); Confirm','In Progress with 3; the draft confirmed; batch, Responsible on each; earliest date; Transfers button lists them','Draft with 3 transfers and date 26 Dec 08:00 (the earliest) by itself; after Confirm In Progress, all three Ready, each Responsible Travis; button Batch on a transfer, button Transfers lists the 3','pass');
+const r=await W.make('Main: Receipts',{'Contact':W.P+'Supplier','Source Document':W.P+'B WMS-17 r'},[{Product:W.P+'B Bracket',Demand:5}]); W.keep.r=r.id; say(r.ref);
+await ems.open('Batch Transfers',B); let a; try { await ems.fill({'Transfers to Add':[r.ref]}); a=await ems.save(); say('ADDED '+JSON.stringify(a)); } catch(e){ a=e.message; say('REFUSED '+a.slice(0,300)); await ems.shot('addreceipt'); await ems.discard().catch(()=>{}); }
+await L.sleep(9000); say(await M.bt(api,W,B)); say(await W.tt(r.id));

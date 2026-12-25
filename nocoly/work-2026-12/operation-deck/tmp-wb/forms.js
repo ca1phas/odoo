@@ -1,0 +1,3 @@
+const rec = async (ws, id) => { await F().evaluate(([w, i]) => window.__deck.record(w, i), [L.wsMeta(ws).id, id]); await quiet(); await sleep(700); await quiet(); };
+const pairs = () => F().evaluate(() => Object.fromEntries([...document.querySelectorAll('.dk-group-f dt')].map((d) => [d.innerText.replace(/\s*\?\s*$/, '').trim(), (d.nextElementSibling || {}).innerText.replace(/\s+/g, ' ').trim()])));
+const comp = async (ws, id, map) => { await rec(ws, id); const p = await pairs(); const a = await api.get(ws, id, Object.values(map)); log(ws, await crumb()); for (const [l, f] of Object.entries(map)) log('   ', l, '|', p[l], '|', JSON.stringify(a[f])); };

@@ -1,0 +1,3 @@
+await ems.list('Manufacturing Orders'); await sl(5000); const o=await order('Dining Table',1,'G1 second order',{Start:'2026-12-28 08:00'}); log(o.ref,(await ems.buttons()).map(b=>b.name).join(',')); await ems.press('Confirm',{confirm:true}); await until(()=>wos(o.id),v=>/Ready/.test(v)&&/Waiting/.test(v),40); await sl(2000); await ems.reload(); log(JSON.stringify(await ems.press('Plan',{confirm:true})).slice(0,100));
+const pl=async()=>(await api.related('Manufacturing Orders',o.id,'Work Orders',['Work Order','Status','Planned Start','Planned End'])).map(w=>`${sh(w['Work Order'])} ${w.Status} ${w['Planned Start']}→${w['Planned End']}`).join('; ');
+log(await until(pl,v=>(v.match(/→2026/g)||[]).length==2,30));

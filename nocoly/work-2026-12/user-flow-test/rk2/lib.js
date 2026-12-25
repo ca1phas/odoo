@@ -1,0 +1,11 @@
+const RSHOP='937d06c2-da4b-4727-bc47-059bbb6d2469';
+const openS=async c=>(await api.related('POS Configs',c,'Sessions',['Session ID','Status'])).filter(x=>x.Status!=='Closed & Posted');
+const R2='202dad1e-fdc9-4283-8c1f-3e29132fae11', R2T='367b6548-8696-49dd-a351-8ad0cc86a674';
+const st=async t=>J(await api.get('POS System',t,['Station Status','Active Session']));
+const inputs=async()=>T.f().evaluate(()=>[...document.querySelectorAll('.absolute.inset-0 button, .absolute.inset-0 input')].map(b=>(b.tagName=='INPUT'?'['+b.placeholder+'='+b.value+']':b.innerText.replace(/\s+/g,' ')+(b.disabled?'(off)':''))).join(' | '));
+const ent=async sid=>{ const o=[]; for(const x of await api.related('Sessions',sid,'Journal Entries',['Number','Status'])) o.push('# '+x.Number+' '+x.Status, ...(x.Number&&x.Number!=='Draft'?await items(x.Number):[])); return o; };
+const SID='d9c75814-5afa-4c09-9bd5-a967c3260748';
+const cardx=async()=>(await api.related('Sessions',SID,'Counted by Method',['Payment Method','Expected','Counted'])).map(x=>x.Expected+'/'+x.Counted).join(',');
+const waitx=async(v,s=40)=>{ const t0=Date.now(); let x; while(Date.now()-t0<s*1000){ x=await cardx(); if(x.startsWith(v+'/')) break; await sleep(1500);} return x+' after '+Math.round((Date.now()-t0)/1000)+'s, drawer '+(await api.get('Sessions',SID,['Expected Cash in Drawer']))['Expected Cash in Drawer']; };
+const del=async()=>{ const n=await page.getByText(/^(Delete|删除)$/).filter({visible:true}).count(); return 'Delete shown: '+n; };
+const menu=async()=>page.evaluate(()=>[...document.querySelectorAll('.hap-dropdown,.hap-menu,.hap-trigger-popup,.ming.Menu')].filter(e=>e.offsetParent&&!/trigger /.test(e.className)).map(e=>e.innerText.replace(/\s*\n\s*/g,' / ')).filter(Boolean).pop()||'(no menu)');

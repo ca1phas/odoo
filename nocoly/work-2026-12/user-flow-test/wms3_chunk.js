@@ -1,0 +1,2 @@
+const p=page; const seen=[]; const h=async r=>{const u=r.url(); if(/\.js(\?|$)/.test(u)){try{const t=await r.text(); const i=t.indexOf('responseEnum'); if(i>=0) seen.push(u.split('/').pop()+' '+t.slice(Math.max(0,i-900),i+900));}catch(e){}}};
+p.on('response',h); await p.goto('https://www.nocoly.com/worksheet/formSet/edit/6ac3227691143e1169ecc09f/indexSetting'); await p.waitForTimeout(12000); p.off('response',h); log(p.url()); for(const s of seen) log(s); log((await p.locator('body').innerText()).slice(0,500)); await ems.shot('idx');

@@ -1,0 +1,11 @@
+const f=require('../../fin/confirm_step.js'), h=require('./hard_step.js');
+const base={mode:'confirm',state:'Draft',name:'Draft',partner:'x',total:'108',lines:'108',products:'1',noacc:'0',lcode:'',lname:'',today:'2026-12-25 02:15:00',jtype:'Sales',hastax:'1'};
+const S={type:'Customer Invoice',inv:'2026-11-28',acc:'2026-11-28'},B={type:'Vendor Bill',inv:'2026-11-28',acc:'2026-11-28',jtype:'Purchase'},K='2026-11-30';
+const t=(n,o,g=f)=>{let r;try{r=g({...base,...o});}catch(e){r='ERR '+e.message;}console.log(n,'=>',JSON.stringify(r).slice(0,330));};
+t('sale no lock',S);t('sale global',{...S,glock:K});t('bill global',{...B,glock:K});t('payment entry',{mode:'entry',acc:'2026-11-28',glock:K,jtype:'Bank'});
+t('reset global',{...S,mode:'locked',state:'Posted',glock:K});t('reset 1 Dec',{...S,mode:'locked',state:'Posted',acc:'2026-12-01',glock:K});t('reset misc entry',{mode:'locked',type:'Journal Entry',jtype:'Miscellaneous',state:'Posted',acc:'2026-11-28',glock:K,hastax:'00'});
+t('tax lock with tax',{...S,tlock:K});t('tax lock no tax 00',{...S,tlock:K,hastax:'00'});
+t('sales lock sale',{...S,slock:K});t('sales lock bill',{...B,slock:K});t('purch lock bill',{...B,plock:K});t('purch lock sale',{...S,plock:K});
+t('hard lock sale',{...S,hlock:K});
+t('draft notice',{...S,mode:'draft',glock:K});t('draft notice tax lock',{...S,mode:'draft',tlock:K});
+t('hard removed',{mode:'hard',hlock:'',kept:K},h);t('hard earlier',{mode:'hard',hlock:'2026-10-31',kept:K},h);t('hard later',{mode:'hard',hlock:'2026-12-31',kept:K},h);t('hard first',{mode:'hard',hlock:K,kept:''},h);

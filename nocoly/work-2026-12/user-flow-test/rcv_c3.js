@@ -1,0 +1,5 @@
+const J=(x,n=900)=>JSON.stringify(x).slice(0,n); const M='9f6e2324-06b1-4676-80f7-538d0893653e';
+const view=async(n)=>{ await ems.list('Activities','All'); await page.waitForTimeout(1500); await page.goto(page.url().replace(/[0-9a-f]{24}([^0-9a-f]*)$/,'6b2dedfabb0a1fd6d9c6b9d6$1')); log(page.url().slice(-60)); await page.waitForTimeout(5000); await ems.shot(n); return page.evaluate(()=>[...document.querySelectorAll('.fc-event')].map(e=>{const td=e.closest('[data-date]'); return e.innerText.replace(/\s+/g,' ').slice(0,60)+' @'+(td?td.getAttribute('data-date'):'')+Math.round(e.getBoundingClientRect().x)}).filter(t=>/verify/.test(t))); };
+await ems.open('Activities',M); log(J(await ems.press('Cancel'),250)); log(J(await api.wait('Activities',M,'Status','Cancelled',30))); log(J(await view('rcv-mc2')));
+const w=await H.resch('78276623-2e8e-4800-bb66-c3aa104fe0d0',{'Due Date':'2027-05-03 11:00'}); log(J(w)); log(J(await api.get('Activities','78276623-2e8e-4800-bb66-c3aa104fe0d0',['Summary','Due Date','Status'])));
+log(J((await api.find('Activities','UAT2 lead due date todo',['Activity Types','Meeting Start','Due Date','Status'])),400));

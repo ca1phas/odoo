@@ -1,0 +1,4 @@
+const M=process.mainModule.require(_p); const k=W.keep; await ems.open('Batch Transfers',k.WV); 
+say(await M.wavePick(ems,L,'TEST UAT WMS B Bracket',['UWA/OUT/03106','UWA/OUT/03108'])); 
+const got=[]; const h=async r=>{ if(/UpdateWorksheetRow/.test(r.url())){ got.push('REQ '+String(r.request().postData()).replace(/"viewId":"[^"]*",?/,'').slice(0,1300)); got.push('RES '+(await r.text().catch(()=>'')).slice(0,900)); } }; ems.page.on('response',h);
+for(const n of [1,0]){ if(got.length) break; const b=ems.page.locator(".editingBar").nth(n); say(n+" box "+JSON.stringify(await b.boundingBox())); await b.getByText(/^Save$/).click({timeout:4000}).catch(e=>say("no click "+n)); await L.sleep(5000);} ems.page.off('response',h); for(const g of got) say(g.replace(/https?:[^"\\]+/g,'')); say(JSON.stringify(await api.get('Batch Transfers',k.WV,['Select Wave Operations'])));

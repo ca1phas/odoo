@@ -1,0 +1,2 @@
+const poll=async()=>page.evaluate(async()=>{const k=window.IM.socket;k.io.opts.transports=['polling'];k.disconnect();k.connect();await new Promise(r=>setTimeout(r,6000));return k.connected});
+const print=async(tag)=>{let dl=null;const h=d=>{dl=d};page.on('download',h);J(['live',await poll()]);await ems.press('Print RFQ');for(let i=0;i<40&&!dl;i++)await page.waitForTimeout(1000);page.off('download',h);if(!dl)return 'no download';await dl.saveAs(L.ROOT+'/r3/'+tag+'.pdf');return dl.suggestedFilename()};

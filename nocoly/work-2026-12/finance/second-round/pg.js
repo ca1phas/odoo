@@ -1,0 +1,2 @@
+// pg(id,name): open a custom page and wait for its figures; returns text
+const pg=async(id,name)=>{ const p=ems.page; await p.goto(`${L.BASE}/worksheet/${id}`,{waitUntil:'domcontentloaded',timeout:45000}); await sleep(3000); if(!p.url().includes(id)||!(await p.locator('.customPageContentWrap, [class*=customPage]').count())) log('url',p.url()); let t='',s=0; for(let k=0;k<16&&s<3;k++){ await sleep(1500); const x=await p.evaluate(()=>{const b=document.body.innerText; return b;}); s=(x===t&&x.length>200)?s+1:0; t=x; } return t.replace(/\n+/g,' ¦ ').replace(/\s+/g,' '); };

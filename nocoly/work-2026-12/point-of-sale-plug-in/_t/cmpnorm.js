@@ -1,0 +1,3 @@
+const out = JSON.parse(fsx.existsSync(OUT) ? fsx.readFileSync(OUT, 'utf8') : '{}');
+for (const [ws, view] of LIST) { try { await newForm(ws, view); await sleep(1500); const m = L.wsMeta(ws), v = await ems.readForm(), r = []; for (const n of Object.keys(v)) { const s = await ems.state(n).catch(() => null); const c = (m.controls || m.fields).find(c => c.controlName === n) || {}; if (s) r.push({ name: n, must: !!s.required, locked: !!s.readonly, value: v[n] === (c.desc || '~') ? '' : v[n] }); } out[ws] = r; log(ws + ': ' + r.length + ' fields'); await ems.cancelNew(); } catch (e) { log(ws + ' ERR ' + e.message.slice(0, 200)); await ems.cancelNew().catch(() => {}); } }
+fsx.writeFileSync(OUT, JSON.stringify(out));

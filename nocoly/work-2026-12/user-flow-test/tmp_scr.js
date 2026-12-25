@@ -1,0 +1,2 @@
+const l=await api.find('Products','TEST UAT WMS',['Product Name','On Hand','Tracking'],{pageSize:12}).catch(e=>String(e).slice(0,200)); log(Array.isArray(l)?l.map(x=>x['Product Name']+' | '+x['On Hand']+' | '+(x['Tracking']||'')).slice(0,12):l);
+const sc=await api.find('Scrap','SCRAP/0009',['Reference','Status','Product','Scrap Location','Source Location','Quantity'],{pageSize:8}).catch(e=>String(e).slice(0,300)); log(sc);

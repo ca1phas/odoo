@@ -1,0 +1,10 @@
+await ems.list('Orders','Quotations & Orders');await nap(5000);
+await ems.startNew('Orders');const fc=()=>ems.fill({'Customer':'TEST UAT SALES Buyer'});await fc().catch(async()=>{await nap(3000);await fc();});await ems.fill({'Customer Reference':'UAT G4','Journal':'TEST UAT SALES Invoices'});
+await ems.addRow('Order Lines',{'Display Type':'Section','Description':'Furniture'});
+await ems.addRow('Order Lines',{'Product':'TEST UAT SALES Desk','Quantity':1});
+await ems.addRow('Order Lines',{'Display Type':'Section','Description':'Extras','Optional Line':'on'});
+await ems.addRow('Order Lines',{'Product':'TEST UAT SALES Chair','Quantity':2});
+await ems.addRow('Order Lines',{'Product':'TEST UAT SALES Assembly','Quantity':1});
+const r=await ems.submit();log(JSON.stringify(r).slice(0,300));await nap(25000);
+const O=r.rowId;const o=await api.get('Orders',O,['Number','Untaxed Amount','Total']);log(JSON.stringify(o));
+for(const x of await api.related('Orders',O,'Order Lines',['Display Type','Product','Description','Quantity','Unit Price','Subtotal','Optional Line']))log(JSON.stringify(x));

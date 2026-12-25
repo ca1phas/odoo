@@ -1,0 +1,3 @@
+const fs=process.mainModule.require('fs'), N='/tmp/claude-0/s/904649822862/scratchpad/nav/'; const re=/report\/custom\/getPage\?appId=6aba250de320fa9d4cd87cbd/;
+await page.unroute(re).catch(()=>{}); await page.route(re,r=>r.fulfill({status:200,contentType:'application/json;charset=UTF-8',body:fs.readFileSync(N+'settings_proposal.json','utf8')}));
+await page.setViewportSize({width:1440,height:H}); await page.goto('https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/_/6aba250de320fa9d4cd87cbd',{waitUntil:'domcontentloaded'}); await page.waitForTimeout(8500); await page.screenshot({path:N+OUT,clip:{x:240,y:0,width:1140,height:H}}); await page.unroute(re);

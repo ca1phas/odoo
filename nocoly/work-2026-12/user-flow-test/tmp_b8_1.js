@@ -1,0 +1,10 @@
+const T='TEST UAT WMS C Receipts'; const ot=(await api.find('Operation Types',T,['Operation Type','Create New Lots/Serial Numbers','Use Existing Lots/Serial Numbers']))[0]; say('type',JSON.stringify(ot));
+say('set', JSON.stringify(await W.edit('Operation Types', ot._rowid, {'Create New Lots/Serial Numbers': false})));
+say('type now',JSON.stringify(await api.get('Operation Types',ot._rowid,['Create New Lots/Serial Numbers','Use Existing Lots/Serial Numbers'])));
+const id=await W.recv('FIX B8 a',[['Paint',2]],'C Receipts'); say('receipt',id);
+say(await W.go(id,'Mark as To Do','Ready'));
+say('line', JSON.stringify(await W.line(id,1,{'Lot/Serial Number Name':'NOLOT-B8-1'})));
+await sleep(12000);
+const d=await api.related('Transfer',id,'Detailed Operations',['Product','Quantity','Lot/Serial Number','Lot/Serial Number Name']); say(JSON.stringify(d));
+say('lots called so:', (await api.find('Lots & Serial Numbers','NOLOT-B8-1',['Lot/Serial Number'])).length);
+globalThis.b8={id,ot:ot._rowid};

@@ -1,0 +1,2 @@
+_errs.length = 0; log(await openAlone()); const a = await readTiles(vf()), b = await readTiles(T2()); log('alone: tiles ' + a.n + ', as the real till: ' + (J(a) === J(b))); await scanF(vf(), '9551234560062'); await X.keys(vf(), ['+/-']); log(J(await X.cart(vf()))); await X.b(vf(), /^\s*Clear\s*$/);
+log(await openReg()); const c = await readTiles(vf()); log('in the old plug-in: tiles ' + c.n + ', as the real till: ' + (J(c) === J(b))); log(errsNow());

@@ -1,0 +1,1 @@
+const id='e5edddca-e34c-4d11-a400-a60670a69d77'; const g=async()=>{const r=await api.get('Leads',id,['Expected Closing','Closing Month','Prorated Revenue']);return [r['Expected Closing'],r['Closing Month'],r['Prorated Revenue']]};

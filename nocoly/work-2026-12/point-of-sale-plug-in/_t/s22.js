@@ -1,0 +1,6 @@
+const f = vf(); await X.b(f, /^\s*Clear\s*$/).catch(() => {});
+await X.tile(f, 'T-shirt'); await X.w(f, /^S/); await X.tile(f, 'Mug'); await X.keys(f, ['2', '+/-']); log('exchange, S out, 2 mugs back: ' + J(await X.cart(f))); await pic('exch');
+await f.locator('button').filter({ hasText: /^\s*(Payment|Refund)\s*$/ }).last().click(); await sleep(500); await X.b(f, /Cash\s*$/); await X.keys(f, ['3']); log('3.00 typed: ' + await X.pay(f) + ' validate on: ' + await f.locator('button').filter({ hasText: /^\s*Validate( refund)?\s*$/ }).isEnabled()); await X.b(f, /Back to order/);
+log(await payNow('Cash')); await newOrder(); log((await saved()).text);
+await X.tile(f, 'Mug'); await X.preset(f, 'TEST UAT POS Returns'); log('Return Mode: ' + await vtoast() + ' ' + J(await X.cart(f))); await X.tile(f, 'Honey'); await sleep(3000); log((await X.win(f)).slice(0, 260)); await f.locator('.absolute.inset-0 .cursor-pointer').first().click(); await sleep(400); await X.keys(f, ['+/-']); log('+/-: ' + await vtoast()); log(J(await X.cart(f)));
+log(await payNow('Card')); await newOrder(); log((await saved()).text); log('preset now: ' + await f.locator('select').first().evaluate(e => e.selectedOptions[0].text)); log(errsNow());

@@ -1,0 +1,5 @@
+const fs=require('fs');const F=new Function('input','let output;const module=undefined;'+fs.readFileSync(__dirname+'/b11_norm.js','utf8')+';return output');
+const g=n=>'00000000-0000-4000-8000-00000000000'+n;
+const b={source:g(1),dest:g(2),product:g(3),line:g(4),lot:g(5),lot_product:g(3),quantity:'1',demand:'1',factor:'1',base:'1',post_stock:'1',tracking_raw:'["6b007aa7-9beb-499b-a879-34994f220fdf"]',operation_code:'x',source_usage:'Internal',dest_usage:'Customer',serial_source:'1',serial_dest:'0'};
+const t=(n,o)=>{const r=F({...b,...o});console.log(n,r.valid,r.error)};
+t('ordinary',{});t('empty sums',{serial_source:'',serial_dest:''});t('twice at customer',{serial_source:'0',serial_dest:'1.000000'});t('left already',{serial_source:'-1'});t('to scrap again',{serial_dest:'1',dest_usage:'Inventory Loss'});t('packing',{dest:g(1),result_package:g(6),serial_dest:'1'});t('by lots',{tracking_raw:'["d36d1a50-fe71-4740-bb56-f0cea3a35b7b"]',serial_dest:'9'});t('zero',{quantity:'0',serial_dest:'1'});

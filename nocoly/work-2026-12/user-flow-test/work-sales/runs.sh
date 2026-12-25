@@ -1,0 +1,1 @@
+./hist.py --since "$1" --wf ${2:-6b2ba3e1ffa867db912a63af} --status all > work-sales/runs.txt; cut -c1-200 work-sales/runs.txt; for r in $(grep -o 'run [0-9a-f]*' work-sales/runs.txt | cut -d' ' -f2); do echo "== $r"; python3 wms_run.py $r | tail -${3:-5} | cut -c1-330; done

@@ -1,0 +1,2 @@
+const hits=[]; const h=async r=>{ const u=r.url(); if(/custom|getPage/i.test(u)&&!/\.js|\.css/.test(u)){ let b=''; try{ b=(await r.text()).slice(0,120);}catch(e){} hits.push(r.request().method()+' '+u.slice(0,140)+' | '+(r.request().postData()||'').slice(0,120)+' | '+b); } }; page.on('response',h);
+await page.goto('https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/_/6aba250de320fa9d4cd87cbd',{waitUntil:'domcontentloaded'}); await page.waitForTimeout(8000); page.off('response',h); log(hits.join('\n'));

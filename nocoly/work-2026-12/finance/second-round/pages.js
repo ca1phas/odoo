@@ -1,0 +1,4 @@
+const p=ems.page; const pick=async()=>{ const b=await p.locator('.customPageContent .hap-select').first().boundingBox(); await p.mouse.click(b.x+80,b.y+b.height/2); await sleep(700); await p.getByText('This Month',{exact:true}).last().click(); await sleep(5000); };
+const txt=async(re)=>{const t=(await p.evaluate(()=>document.querySelector('.customPageContent').innerText)).replace(/\n+/g,' ¦ '); return t;};
+await pg('6b2abd666f4d484d6cd618fb'); let t=await txt(); log('IA all',t.slice(0,200)); await pick(); t=await txt(); log('IA dec',t.slice(0,160),'|| Merlion',(t.match(/[^¦]*Merlion[^¦]*¦[^¦]*¦[^¦]*/)||['-'])[0]); await ems.shot('ia-dec2');
+await pg('6b2abe120463b3f6b07eed78'); t=await txt(); log('CF all',t.slice(0,220),'||',(t.match(/210900[^¦]*(¦[^¦]*){6}/)||['-'])[0]); await pick(); t=await txt(); log('CF dec',t.slice(0,220),'||',(t.match(/210900[^¦]*(¦[^¦]*){6}/)||['-'])[0]); await ems.shot('cf-dec2');

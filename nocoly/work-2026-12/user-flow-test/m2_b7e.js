@@ -1,0 +1,2 @@
+// edit a line of the By-Products table of the open order in its own window
+const bpEdit = async (id, vals) => { await ems.open('Manufacturing Orders', id); await sl(2500); const { loc } = await ems.item('By-Products'); await loc.scrollIntoViewIfNeeded(); await loc.locator('.row-0[class*="control-val-6b2e336d3c113f177064499d"]').first().click(); await sl(3000); return page.locator('.recordInfoModal:visible').last(); };

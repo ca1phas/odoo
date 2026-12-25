@@ -1,0 +1,11 @@
+const J=(x,n=500)=>JSON.stringify(x).slice(0,n);
+await page.setViewportSize({width:3600,height:1500}); await ems.list('Leads','Forecast'); await page.waitForTimeout(5000);
+log(J(await page.locator('.boardTitle').allInnerTexts()));
+const plus=async(month,name,extra)=>{ const col=page.locator('.boardDataRecordListWrap').filter({has:page.locator('.boardTitle',{hasText:new RegExp('^'+month+'$')})}).first(); await col.hover(); await col.locator('.addBoardRecord').click({force:true}); await page.waitForTimeout(3500); await ems.fill({'Opportunity':name,'Expected Revenue':600,'Contact':'TEST QA Customer',...(extra||{})}); return ems.submit(); };
+const f=await plus('December','TEST UAT CRM verify Dec'); log('dec',J(f,200));
+log(J(await api.wait('Leads',f.rowId,'Expected Closing','2026-12-31',40)));
+await ems.list('Leads','Forecast'); await page.waitForTimeout(5000);
+const card=page.locator('.boardDataRecordListWrap [class*=ecord]').filter({hasText:'TEST UAT CRM verify Feb'}).last(); 
+log((await page.locator('.boardDataRecordListWrap').filter({hasText:'TEST UAT CRM verify Feb'}).first().innerText()).slice(0,60).replace(/\n/g,' | '));
+const c2=page.getByText('TEST UAT CRM verify Feb',{exact:true}).first(); log(J(await c2.boundingBox())); await ems.shot('rcv-fc2');
+log('old button',await page.getByText(/^Quotation$/).count(),'new',await page.getByText(/^New Quotation$/).count());

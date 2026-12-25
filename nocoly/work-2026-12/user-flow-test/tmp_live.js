@@ -1,0 +1,1 @@
+await page.setViewportSize({width:1440,height:900}); await page.goto('https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/_/6aba250de320fa9d4cd87cbd',{waitUntil:'domcontentloaded'}); await page.waitForTimeout(8000); await page.screenshot({path:'/tmp/claude-0/s/904649822862/scratchpad/nav/live-settings.jpg',type:'jpeg',quality:55});

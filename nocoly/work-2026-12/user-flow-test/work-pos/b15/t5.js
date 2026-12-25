@@ -1,0 +1,2 @@
+const rc=(await api.find('Reconciliations','POSC/2026/00022',['Name','Number','Debit key','Credit key','Debit entry key','Credit entry key','Debit Move','Credit Move','Matching #','Max Date of Matched Lines'])).filter(x=>/PUPBK/.test(x.Name)); log(J(rc));
+const o=(await api.find('Reconciliations','PBNK1',['Name','Number','Debit key','Credit key','Debit entry key','Credit entry key'])).slice(0,1); log(J(o));

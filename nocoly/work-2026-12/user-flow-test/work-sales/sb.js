@@ -1,0 +1,5 @@
+const nw=async()=>{for(let i=0;i<4;i++){try{await ems.startNew('Orders','Quotations & Orders');return;}catch(e){await page.waitForTimeout(2500);}}throw new Error('no New');};
+const csel=()=>page.locator('.customFormItem:visible, .formItem:visible').filter({hasText:/^\*?\s*Customer(?! Ref)/}).first().locator('.hap-select').first();
+const srch=async(w)=>{const s=csel();await s.click();await page.waitForTimeout(400);await s.locator('input').first().fill(w);await page.waitForTimeout(2500);return page.locator('.RelateRecordListItem:visible');};
+const O='297fde62-c8c7-4d77-a3dd-5e44a645d4ac';
+const show=async(id=O)=>{const o=await api.get('Orders',id,['Number','Status','Total','Delivery Method']);log(JSON.stringify(o));for(const x of await api.related('Orders',id,'Order Lines',['Display Type','Product','Description','Quantity','Unit Price','Subtotal','Optional Line','Route']))log('  ',[x['Display Type'],x.Product,x.Description,x.Quantity,x['Unit Price'],x.Subtotal,'opt',x['Optional Line'],x.Route].join(' / ').slice(0,170));};

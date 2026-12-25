@@ -1,0 +1,1 @@
+const f = vf(); const b = f.locator('header button.bg-amber-400').first(); log('amber: ' + await b.innerText()); await b.click(); await sleep(3000); log('go: ' + (await V.main()).slice(24, 110)); await regPage(); await sleep(1500); log('back: ' + (await vt()).slice((await vt()).indexOf('← Terminals'), (await vt()).indexOf('← Terminals') + 130)); log(errsNow());

@@ -1,0 +1,18 @@
+// finb helper: H.mk(key, view, values) makes a report on the screen; H.S = ids; H.rep(key) header; H.lines(key) lines
+const H={}; const fs=process.mainModule.require('fs'); const SP='/tmp/claude-0/s/904649822862/scratchpad/finb/s.json';
+H.S=fs.existsSync(SP)?JSON.parse(fs.readFileSync(SP,'utf8')):{}; H.keep=(k,v)=>{H.S[k]=v;fs.writeFileSync(SP,JSON.stringify(H.S));return v;};
+H.mk=async(k,view,v)=>{ await ems.list('Accounting Reports',view); {const b=ems.page.locator('.addRecord, .addRecordBtn, .addNewRecord, [class*=addRecord]').first(); for(let k=0;k<50&&!(await b.count()&&await b.isVisible());k++)await sleep(400);} await ems.startNew(); await ems.fill({'Report':view,...v}); const r=await ems.submit(); log(k,r.ok,r.rowId,JSON.stringify(r.errors||[]),JSON.stringify(r.messages||[]).slice(0,200)); if(r.ok)H.keep(k,r.rowId); else r.shot=await ems.shot('rep-refused-'+k); return r;};
+H.head=async(k,more=[])=>api.get('Accounting Reports',H.S[k],['Name','Status','Computed On','Message',...more]);
+H.ready=async(k,s=60)=>{const w=await api.wait('Accounting Reports',H.S[k],'Status','Ready',s); log(k,w.ok,w.after,JSON.stringify(await H.head(k)));return w;};
+// several values of a relation shown as a select: opened at its right edge (a click on a chip opens that record), one search per value
+H.many=async(field,list)=>{ const p=ems.page; const box=p.locator('.workSheetNewRecord .customFormItem:visible, .recordInfoForm .customFormItem:visible').filter({has:p.locator('.hap-select')}).filter({hasText:new RegExp('^\\s*'+field)}).first(); const sel=box.locator('.hap-select').first();
+  for(const w of list){ let ok=false; for(let k=0;k<5&&!ok;k++){ const b=await sel.boundingBox(); await p.mouse.click(b.x+b.width-12,b.y+b.height/2); await sleep(400); await sel.locator('input').first().fill(w); await sleep(1500+k*1500); const o=p.locator('.hap-select-dropdown:visible .RelateRecordListItem, .hap-select-dropdown:visible .hap-select-item-option').filter({hasText:w}).first(); if(await o.count()){ await o.click(); ok=true; await sleep(500);} if(!ok){await p.keyboard.press('Tab'); await sleep(300);} } if(!ok) throw new Error('H.many: '+w+' not offered'); }
+  await box.locator('.customFormItemLabel, .controlLabelName').first().click().catch(()=>{}); await sleep(400); return ems.value(field); };
+H.open=async(view)=>{ await ems.list('Accounting Reports',view); for(let k=0;k<50;k++){ if(await ems.page.locator('.addRecord, .addRecordBtn, .addNewRecord, [class*=addRecord]').first().isVisible().catch(()=>false))break; await sleep(400);} await ems.startNew(); };
+H.done=async(k)=>{ const r=await ems.submit(); log(k,r.ok,r.rowId,JSON.stringify(r.errors||[]),JSON.stringify(r.messages||[]).slice(0,200)); if(r.ok)H.keep(k,r.rowId); return r; };
+// press Compute on report k and wait until it is worked out again
+H.again=async(k,fill)=>{ const id=H.S[k]; const a=(await api.get('Accounting Reports',id,['Computed On']))['Computed On']; await H.show(k); if(fill){await ems.fill(fill); await ems.save();} const p=await ems.press('Compute'); let g; for(let i=0;i<30;i++){ await sleep(2000); g=await H.head(k); if(g.Status==='Ready'&&g['Computed On']!==a)break; } log(k,JSON.stringify(p.messages),g.Status,a,'->',g['Computed On'],g.Name,g.Message); return g; };
+H.show=async(k)=>{ const r=(await api.get('Accounting Reports',H.S[k],['Report'])).Report; await ems.open('Accounting Reports',H.S[k],r); await sleep(1200); };
+const P_='/tmp/claude-0/s/904649822862/scratchpad/fin/fin.js'; { const M=process.mainModule.require('module'); delete M._cache[P_]; } const F=process.mainModule.require(P_)(ems,api,log,L,sleep);
+// F.keep writes into the main tester's state file: keep my ids in mine
+F.keep=(k,v)=>H.keep('b_'+k,v);

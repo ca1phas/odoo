@@ -1,0 +1,1 @@
+const k=W.keep; say(await W.tt(k.q1)); say(JSON.stringify(await api.get('Transfer',k.q1,['Source Location','Stock Validation Message']))); const m=await api.related('Transfer',k.q1,'Operations',['Product']); say(JSON.stringify(await api.get('Stock Moves',m[0]._rowid,['Source Location','Status'])));

@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Run a JS snippet in a module's own open browser.   ./e <tag> <<'EOF' … EOF
+   ./e --restart <tag>   close that browser and start a fresh one      ./e --quit <tag>
+   ./e --reload <tag>    load a changed helper without closing the browser
+   -t <seconds>          time limit of this call (default 100)"""
+import json, os, subprocess, sys, time, urllib.request, urllib.error
+R = os.path.dirname(os.path.abspath(__file__))
+PORTS = {t: 9300 + i for i, t in enumerate(['dev', 'crm', 'sales', 'pos', 'purchase', 'wms', 'mrp', 'service', 'finance', 'hr', 'project', 'master', 'recheck', 'recheck2', 'recheck3', 'wmsb', 'finb', 'salesb', 'mrpb', 'wmsc', 'wmsd', 'wmsz', 'fixer', 'wms2', 'wms3', 'wms2v', 'wms3v', 'ga', 'gb', 'gc', 'sales2', 'mrp2', 'plug', 'pos2', 'hr2'])}
+a = sys.argv[1:]; limit = 100
+if '-t' in a: i = a.index('-t'); limit = int(a[i + 1]); del a[i:i + 2]
+cmd = a.pop(0) if a and a[0].startswith('--') else ''
+if not a or a[0] not in PORTS: sys.exit('Tag must be one of ' + ', '.join(PORTS))
+tag = a[0]; port = PORTS[tag]
+def call(path, body=b'', timeout=None):
+    r = urllib.request.Request(f'http://127.0.0.1:{port}{path}', data=body, headers={'x-limit': str(limit)}, method='POST')
+    return json.load(urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r, timeout=timeout or limit + 70))
+def up():
+    try: call('/', b'return 1', 5); return True
+    except urllib.error.URLError: return False
+    except Exception: return True
+def start():
+    log = open(f'{R}/lib/{tag}.log', 'w')
+    subprocess.Popen(['node', f'{R}/lib/daemon.js', tag, str(port)], stdout=log, stderr=log, start_new_session=True)
+    for _ in range(60):
+        time.sleep(.5)
+        if 'ready' in open(f'{R}/lib/{tag}.log').read(): return
+    sys.exit('The browser did not start: ' + open(f'{R}/lib/{tag}.log').read()[-500:])
+if cmd in ('--quit', '--restart'):
+    try: call('/quit', timeout=10)
+    except Exception: print('(it was not running)')
+    time.sleep(1)
+    if cmd == '--quit': sys.exit()
+    start(); print('fresh browser for', tag); sys.exit()
+import runs; runs.guard(tag)        # stops the tests before the organisation's workflow runs of the month are used up
+if not up(): start()
+if cmd == '--reload': print(call('/reload')); sys.exit()
+o = call('/', sys.stdin.read().encode())
+for l in o.get('out') or []: print(l)
+if o.get('result') is not None: print(o['result'] if isinstance(o['result'], str) else json.dumps(o['result'], ensure_ascii=False, indent=1))
+if o.get('error'):
+    print('ERROR:', o['error']); print(o.get('at') or ''); print('screenshot:', o.get('shot') or '-'); sys.exit(1)

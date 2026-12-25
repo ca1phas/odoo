@@ -1,0 +1,2 @@
+#!/bin/bash
+../uat/roletest.sh plug "Accounting Read-only|Invoicing" "Salesperson - Personal Pipeline|Sales" "POS Cashier|Point of Sale" "Purchase User|Purchase" "Manufacturing User|Manufacturing" "Fleet Manager|Fleet" "Accounting Read-only|Expenses" "Expenses Administrator|Expenses" "Time Off Officer|Time Off" "Project Administrator|Project" "Member|Contacts" "Accountant|Contacts" "Sales Manager|Contacts" "Inventory Administrator|Contacts" "Purchase User|Contacts" "Maintenance Manager|Contacts" "Expenses - All Approver|Contacts" > sim/out3.txt 2>&1

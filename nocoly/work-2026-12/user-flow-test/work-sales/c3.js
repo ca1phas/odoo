@@ -1,0 +1,3 @@
+globalThis.ready=async()=>{ for(let i=0;i<12;i++){ const r=await ems.rows('Order Lines').catch(()=>[]); if(r&&r.length) break; await ems.page.waitForTimeout(1500);} await ems.page.waitForTimeout(1500); };
+globalThis.pick=async(c)=>{ await ready(); await ems.editRow('Order Lines',1,{'Combo Choices':''}); const a=await ems.editRow('Order Lines',1,{'Combo Choices':[c]}); const s=await ems.save(); return JSON.stringify([a,s.ok,s.errors,new Date().toISOString().slice(11,19)]); };
+await ems.open('Orders',C2); log(await pick('TEST UAT SALES Chair').catch(e=>String(e).slice(0,300))); await ems.shot('combo-pick');

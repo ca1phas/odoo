@@ -1,0 +1,5 @@
+await page.setViewportSize({width:1440,height:950}); await page.goto('https://www.nocoly.com/worksheet/'+X.w+'/row/'+X.row,{waitUntil:'domcontentloaded'}); await page.waitForTimeout(6500);
+const seen=[]; const on=async(r)=>{ if(/startProcess|TriggerProcess|process/i.test(r.url())) seen.push(r.url().split('/').slice(-2).join('/')+' '+r.status()); }; page.on('response',on);
+const b=page.getByText('Unarchive',{exact:true}).locator('visible=true').first(); await b.click(); await page.waitForTimeout(1500); await page.screenshot({path:'/tmp/claude-0/s/904649822862/scratchpad/dates/b5_1.jpg',type:'jpeg',quality:55});
+log('dialog:',await page.evaluate(()=>[...document.querySelectorAll('.mui-dialog-container,.ant-modal,.mdAlertDialog,[role=dialog]')].map(e=>e.innerText.trim().replace(/\n+/g,' | ')).filter(Boolean).join(' // ').slice(0,300)));
+await page.waitForTimeout(7000); await page.screenshot({path:'/tmp/claude-0/s/904649822862/scratchpad/dates/b5_2.jpg',type:'jpeg',quality:55}); log('asked:',JSON.stringify(seen)); page.off('response',on);

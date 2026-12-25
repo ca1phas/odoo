@@ -1,0 +1,1 @@
+const inv=F.S.b12inv; const oc=async t=>log(t, (await api.get('Invoices',inv,['Amount Due','Payment Status'])), (await api.related('Invoices',inv,'Outstanding Credits',['Number','Credit','Residual Amount'])).map(x=>[x.Number,x.Credit,x['Residual Amount']].join('|')).join('  '));

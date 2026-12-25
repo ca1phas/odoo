@@ -1,0 +1,3 @@
+const t=(await api.find('Transfer','P00414',['Reference','Status','Source Document']))[0]; log(JSON.stringify(t)); const B='TEST UAT MRPV Avg Bolt';
+const v=async()=>{ const x=(await api.find('Product Variants',B,['Name','On Hand','Cost','Total Value']))[0]; const st=(await api.find('Stock',B,['Location','On Hand','Value'])).filter(q=>/Stock/.test(q.Location)); return JSON.stringify([x['On Hand'],x.Cost,x['Total Value'],st.map(q=>q.Location+' '+q['On Hand']+' '+q.Value)]); };
+log(await v()); await ems.open('Transfer',t._rowid,'All Transfers'); log((await ems.buttons()).map(b=>b.name).join(',')); log(JSON.stringify(await ems.press('Validate',{confirm:true})).slice(0,200)); await api.wait('Transfer',t._rowid,'Status','Done',45); await sl(15000); log(await v());

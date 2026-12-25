@@ -1,0 +1,2 @@
+const mk=async(mo,q,lot)=>{ await ems.startNew('Unbuild Orders'); await ems.fill({'Manufacturing Order':mo}); await sl(2500); const v={Quantity:q}; if(lot) v['Lot/Serial Number']=lot; await ems.fill(v); await sl(500); log(mo,'lot field shown',JSON.stringify((await ems.state('Lot/Serial Number').catch(e=>({shown:false}))).shown)); const r=await ems.submit(); return r.rowId; };
+const id=await mk(MOREF,QTY,LOT); log(id); await ems.open('Unbuild Orders',id); await ems.press('Unbuild',{confirm:true}); log(JSON.stringify(await api.wait('Unbuild Orders',id,'Status','Done',60)));

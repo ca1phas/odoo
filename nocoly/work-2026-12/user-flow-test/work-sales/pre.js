@@ -1,0 +1,4 @@
+const SEEN='6b2e11fc3c113f1770642e5e', OLW='6ab0c740e43d174ab37535b2';
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+const one=async id=>{const d=await api.call('Worksheet/GetRowDetail',{worksheetId:OLW,rowId:id,getType:1,appId:'6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9',getTemplate:false}); let x=d.rowData||d; if(typeof x==='string')x=JSON.parse(x); return [id.slice(0,8),'qty',x['6ab0c864e43d174ab37535fb'],'price',x['6ab0ca1be43d174ab3753657'],'disc',x['6ab0ca1be43d174ab3753658'],'key',x['6abd2a8e5e337edf2bf159b2'],'seen',x[SEEN],'rule',x['6abd25325e337edf2bf15972'],'comp',x['6abd25325e337edf2bf1596f']].join(' ').replace(/\n/g,' ');};
+const lines=async o=>{const l=await api.related('Orders',o,'Order Lines',['Product']); const ids=l.map(x=>x._rowid); for(const i of ids) log(await one(i)); return ids;};

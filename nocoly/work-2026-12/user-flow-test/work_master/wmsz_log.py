@@ -1,0 +1,10 @@
+import sys; sys.path.insert(0,'/tmp/claude-0/s/904649822862/scratchpad/uat')
+from fixlib import *
+c=lambda i,t,r=(): log_check(i,True,t,list(r),'wmsz')
+c('MASTER-B16','Both purchase roles read all 5 lists of Reordering Rules and Packaging Barcodes, cannot add, change or delete, 9 buttons closed: same as Inventory User. Nothing else moved. Both lists open with rows. Role read, not tried as a member.')
+c('MASTER-B17','Invoice Analysis is ticked for all four accounting roles; Invoicing also reads the Invoices and Invoice Lines behind it. The page opens from Dashboards > Invoicing with figures. Role read, not tried as a member.')
+c('MASTER-B18','Sales Manager may add, change, delete both lists and reads all their relations. The job, as administrator: method made, price rule added on its form, price changed, archived. No failed run. A rule is added on the method, not from the rules list.',['Delivery Method 0e570066'])
+c('MASTER-B19','Sales Performance is ticked for Sales Manager, Settings for the 12 set-up roles and Product Manager; only these cells moved. Both pages open from the menu. Roles read, not tried as a member.')
+c('MASTER-B21','Compared with the role saved before: only the three Hourly Cost cells moved, plus the page Settings of MASTER-B19. Of the roles that can open Employees only HR Officer reads it. Only member: Travis.')
+c('MASTER-B22','Invoices, Invoice Lines, Payments closed, no add; import, export, share and Sales Performance off; the rest as before. Only member: Nocoly Test. Still reads 64 lists, with Total Invoiced on Contacts and balances on Chart of Accounts.')
+c('MASTER-B15','Product Manager: adds and changes the product lists, every relation of a product except stock, bills, projects and tasks is readable, nothing on documents, no members. As administrator: product made and price changed. Role read, not tried as a member.',['Product ac9b853b'])

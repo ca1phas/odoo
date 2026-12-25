@@ -1,0 +1,1 @@
+module.exports=(ems,api,L,W,hap)=>async(prod,q,at)=>{ const r=await W.create('Scrap',{'Product':prod,'Quantity':q,'Source Location':at,'Should Replenish':'on','Source Document':'TEST UAT WMS FIX B1'}); return r; };

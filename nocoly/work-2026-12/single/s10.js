@@ -1,0 +1,2 @@
+const a=JSON.parse((await api.get('Batch Transfers',W.keep.B,['Printed Documents']))['Printed Documents'])[0]; const fs=process.mainModule.require('fs');
+let got=''; for(const k of ['DownloadUrl','downloadUrl','privateDownloadUrl','fileRealPath','privateFileUrl']) if(a[k]){ const r=await ems.page.request.get(a[k]); const b=await r.body(); got+=`${k} ${r.status()} ${b.length}; `; if(r.ok()&&b.slice(0,2).toString()==='PK'){ fs.writeFileSync('/tmp/claude-0/s/904649822862/scratchpad/uat/dl_wmsb/b101.docx',b); got+='saved'; break; } } say(got);

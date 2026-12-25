@@ -1,0 +1,6 @@
+const M=process.mainModule.require(_p); const k=W.keep; const F='WMS-18';
+await W.S(F,4,'Own type changed to Wave by Product (Batch by Contact off); two deliveries with 2 Brackets and 3 Hinges each, Mark as To Do','One wave with the Bracket lines of both, one with the Hinge lines','BATCH/00117 (wave, In Progress) with the 2 + 2 Brackets, BATCH/00118 (wave, In Progress) with the 3 + 3 Hinges; each delivery was split in one transfer per product','pass');
+const wv=(await api.find('Batch Transfers','BATCH/00117',['Batch Reference']))[0]._rowid; say(await M.bgo(ems,api,L,W,wv,'Validate','Done')); await L.sleep(5000); const h=(await api.find('Batch Transfers','BATCH/00118',['Batch Reference']))[0]._rowid; say(await M.bt(api,W,wv),await M.bt(api,W,h), await W.st(W.P+'B Bracket'), await W.st(W.P+'B Hinge'));
+for(const n of ['Dock 1','Dock 2']){ const r=await W.create('Locations',{'Location Name':W.P+'B '+n,'Parent Location':W.L('')}).catch(e=>e.message.slice(0,300)); say(JSON.stringify(r).slice(0,300)); }
+const v=(await api.find('Vehicles','TEST QA 1234',undefined))[0]; k.V=v._rowid; await ems.open('Vehicles',v._rowid); say(JSON.stringify(await ems.readForm()).slice(0,900));
+const pr=(await api.find('Products',W.P+'B Bracket',['Name','Weight','Volume']))||[]; say(JSON.stringify(pr).slice(0,400));

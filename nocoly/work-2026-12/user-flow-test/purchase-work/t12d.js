@@ -1,0 +1,2 @@
+const id=P.ids.so12; const n=(await api.get('Orders',id,['Status'])); log(n);
+const w=await P.until(async()=>{const x=await api.find('Purchase Orders','TEST UAT WMS B Supplier',['Order Reference','Source','Status'],{pageSize:3}).catch(()=>[]);const y=await api.find('Purchase Orders','S008',['Order Reference','Source','Status'],{pageSize:5});return y.some(v=>v._created>'2026-12-25 12:50')?y.filter(v=>v._created>'2026-12-25 12:50'):null;},60); log(w);
