@@ -50,10 +50,26 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
   after the goods have left, negative costs, *Validate* pressed twice, *Cancel*, shares changed by hand, a vendor bill in
   ringgit and in Singapore dollar, and manufacturing orders.
 
+### Found by our own browser test and repaired (25 Dec, afternoon)
+
+- **Returns of received goods** reserve only the lots, serial numbers and owners the original transfer brought, at most
+  the quantity of each. Before, an older lot in the same place could be sent back to the vendor.
+- **Status after a person lowers the reserved quantity:** with *When all products are ready* the transfer goes back to
+  *Waiting* when one operation is not complete; with *As soon as possible* when nothing is reserved any more. Raising the
+  quantity makes it *Ready* again.
+- **Returns** copy *Priority* and *Shipping Policy* of the transfer. A transfer made by a workflow without them gets
+  *Normal* and *As soon as possible*, the values the form gives.
+- **Relocate** takes goods out of their package when anything else of that package stays, in the same place or
+  another (the rest in another place: not yet tried in the browser).
+- **Counts:** a *Scheduled Count Date* typed on a new stock line is kept. *Apply* asks first when a product tracked by
+  lots is counted without a lot (*Apply All* has the same check, not yet tried in the browser). A line added for a
+  product and place that already has one joins it, and a message on the screen says so.
+- **Return for Exchange:** the message says that both transfers are being confirmed.
+
 ### What another builder needs to know
 
-1. **Workflow runs are nearly used up.** On 25 Dec at 07:46 the organisation had used 866,190 of its 1,000,000 runs of
-   December. Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
+1. **Workflow runs are nearly used up.** On 25 Dec the organisation had used 866,190 of its 1,000,000 runs of
+   December at 07:46, and 908,250 at 16:49. Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
    starts in any app and nothing says so. Please hold automated tests, or ask the App Owner first.
 2. **What a person typed stays.** A quantity typed lower than the demand is no longer raised when another operation of
    the transfer is added or changed; the operation then says *Partially Available*. Sales, Purchase, Manufacturing and
