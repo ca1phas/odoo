@@ -111,7 +111,7 @@ hand-edits these worksheets in the browser while builds run — three times in o
 
 `2` text · `6` number · `8` currency · `11` dropdown · `14` attachment · `15` date · `16` date-time ·
 `22` divider · `26` member · `29` relation · `30` lookup · `31` formula · `33` auto-number · `34` subtable ·
-`36` checkbox · `37` rollup (汇总) · `41` rich text · `42` signature · `49` search button · `52` section.
+`36` checkbox · `37` rollup · `41` rich text · `42` signature · `49` search button · `52` section.
 Full map: `hap_cli/core/worksheet.py` `_TYPES`.
 
 **`fieldPermission` is three inverted flags** — hidden / read-only / hidden-on-create, where `0` turns the
@@ -140,9 +140,9 @@ these notes.
 - A **function default** (`advancedSetting.defaulttype "1"` + `defaultfunc`) is evaluated **client-side, in
   the form only**. A seeded or API-written record stores it **empty**. Anything not typed by a person must be
   a **Formula (type 31)**.
-- A control that reads a **汇总** must likewise be a Formula — a roll-up is computed server-side and has no
+- A control that reads a **rollup** must likewise be a Formula — a roll-up is computed server-side and has no
   value while the form is open.
-- A 汇总 needs `dataSource='$<relation control id>$'` and `sourceControlId='<child control id>'`;
+- A rollup needs `dataSource='$<relation control id>$'` and `sourceControlId='<child control id>'`;
   `enumDefault` 5 = sum, 6 = count. Its own `advancedSetting.filters` writes a single select's "is" as
   `filterType` **51**, where a business rule writes **2**.
 
@@ -173,3 +173,18 @@ no ticket is needed. **A listing can also misread a checkbox** — Mediums' Acti
 
 They build in the browser at the same time, so **app state moves under you**. Read it; do not trust a brief's
 control count. Report what you found instead of adjusting to it silently.
+
+## Working beside other builders (draft, 24 Nov 2026)
+
+Several people and AI sessions now build EMS at once. Start with `nocoly/NEXT-STEPS.md`; build by
+`nocoly/BUILD-RULES.md`. Where `nocoly/reference/odoo-19.4/` and the 19.0 source do not answer, `nocoly/REFERENCES.md`
+names a local Odoo 20 and an online instance. Until the owner settles `nocoly/PARALLEL-BUILD.md`:
+
+- **Write only to your own module** (`nocoly/MODULES.md`); anything else is read-only. Ask its owner instead.
+- **Claim before the first write** in `nocoly/CLAIMS.md`: the worksheets you change, the ones joined to them, and the
+  workflows that write to them. One writer per cluster. **Requests to your module** stand in the same file: read them first.
+- **Re-read before every change**: the app moves under you.
+- **Name workflows `<Module> - <what>`**; never reuse a name within a module.
+- **Silent traps found since 0.8.31** (`nocoly/TRAPS-HAP-CLI-0.9.md`): OR filters in a get-single-record step are
+  ignored when written in the old slot (P41); "equals" on a multi-record relation compares the whole set; do not
+  save V3-made roles in the role editor (P43).

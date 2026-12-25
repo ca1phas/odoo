@@ -14,6 +14,11 @@ from.
 | **Reviewing a worksheet** | [`REVIEWING.md`](REVIEWING.md) — access, how to review, and the status of every hand-off, 01–23 |
 | **Building or changing one** | [`BUILDING.md`](BUILDING.md) — setup, the per-worksheet loop, conventions, HAP traps. The scripts in `build/` refuse the app under its current name; see below |
 | **Asking why** | [`DECISIONS.md`](DECISIONS.md) — every decision, with its reason and who made it |
+| **Starting now (Nov 2026)** | [`NEXT-STEPS.md`](NEXT-STEPS.md) — the plan from here, and a prompt that walks your AI through this hand-over; [`REFERENCES.md`](REFERENCES.md) — the local Odoo 20 and the online instance that replace casimir.odoo.com; [`tools/odoo20-local/`](tools/odoo20-local/) — set up the local Odoo 20 |
+| **Rebuilding an Odoo module** | [`BUILD-RULES.md`](BUILD-RULES.md) — the rules of the Odoo Replica (AI) programme: plan first, native first, laid-out forms, every step tested in the UI, nothing of Odoo cut silently, and when a module is done |
+| **Building beside other people or AI sessions** | [`PARALLEL-BUILD.md`](PARALLEL-BUILD.md) — owners, claims, naming, the register scan; [`MODULES.md`](MODULES.md) — who owns which module; [`CLAIMS.md`](CLAIMS.md) — who is writing what now, and the open requests to each module (24–25 Dec 2026) |
+| **Working on, or with, Inventory** | [`INVENTORY-2026-12-16.md`](INVENTORY-2026-12-16.md) — what it does today, what the other modules need to know, speed, where it differs from Odoo on purpose, and what is not built (25 Dec 2026) |
+| **Catching up on the app as it is** | [`STATE-2026-11-24.md`](STATE-2026-11-24.md) — the app, this repo and its branches on 24 Nov 2026; [`REVIEW-2026-11-24.md`](REVIEW-2026-11-24.md) — what to keep, what to add, how to re-review; [`TRAPS-HAP-CLI-0.9.md`](TRAPS-HAP-CLI-0.9.md) — traps found since hap-cli 0.8.31 (drafts) |
 
 ```
 LIVE-STATE.md     what the app holds, read live on 14 Dec 2026
@@ -79,7 +84,7 @@ not as the schedule.
 | | |
 |---|---|
 | Ground-up plan (interactive) | `artifacts/ground-up-build.html` · https://claude.ai/artifact/4nVCuuiwYdskSqNe4JwK8E — carries the live status of 15 Dec 2026 |
-| 中文 | `artifacts/ground-up-build.zh.html` · https://claude.ai/artifact/LqHorcQ9MVhgEnuQ8Fyqur — carries the live status of 15 Dec 2026 |
+| Chinese version | `artifacts/ground-up-build.zh.html` · https://claude.ai/artifact/LqHorcQ9MVhgEnuQ8Fyqur — carries the live status of 15 Dec 2026 |
 | Brownfield alternative | `artifacts/expansion-map.html` · https://claude.ai/artifact/M5eX6JHpiWgznmXsMKxTrG — analysis of 14 Sep 2026, with its status of 15 Dec 2026 |
 
 The three pages were republished from these files on 14 Dec 2026, and again on 15 Dec 2026 (about 01:02 app time) with the
