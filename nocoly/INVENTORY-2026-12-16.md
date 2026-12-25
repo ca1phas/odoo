@@ -65,6 +65,7 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
   lots is counted without a lot (*Apply All* has the same check, not yet tried in the browser). A line added for a
   product and place that already has one joins it, and a message on the screen says so.
 - **Return for Exchange:** the message says that both transfers are being confirmed.
+- **Request a Count** (17:13; seen by hong (Travis), BAL/04181): on a product with more than 100 lots at one place the workflow stopped (20006, too many source records). The set of records and the write behind it are now one step *update records by condition*, which has no such limit. Tried from the form and from the list with 175 lots at KUA/Stock: date and person go onto all of them, and off again.
 
 ### What another builder needs to know
 
