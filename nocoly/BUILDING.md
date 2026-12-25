@@ -1815,7 +1815,7 @@ MCP's `get_record_list`) has no such way: with the worksheet as view it returns 
   touch, both shelves are right. **Bulk and simultaneous updates of the lines themselves lose nothing**: so a total on a shared record has to hang on what the
   lines get by an update of their own (here: status *Done*, own base quantity), not on a look-up from the document. When you add a total, look whether its
   records are reached twice by one change, and compare all stored totals with their records afterwards (`work-2026-12/dates/balances.py` for stock,
-  `lost_check.py` and `orderlines.py` for the other totals that feed totals: all right on 26 December, 01:12).
+  `all_totals.py`, `m2m_totals.py` and `orderlines.py` for the 230 totals of the app: all right on 26 December, 01:20).
 - **New helpers on old records need an order:** first the look-ups (save with `strDefault` "10", then "00"), then the function (a second save with a changed
   expression), and when both stand on *every* record the total above them (save it with another filter and back). The total was worked out while the function was
   still being filled, and 112 of 1,295 lots were wrong until it was done again. Count, do not trust the save.

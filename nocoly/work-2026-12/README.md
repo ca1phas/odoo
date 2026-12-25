@@ -1,18 +1,19 @@
-# Work files of 24 and 25 December 2026
+# Work files of 24 to 26 December 2026
 
-Every script and note Claude wrote for Travis in these two days: testing EMS as its users, repairing it, building the Operation Deck, setting
-the roles and changing the dates. They are kept as they were run, so that nobody has to guess how something was done.
+Every script and note Claude wrote for Travis in these days: testing EMS as its users, repairing it, building the Operation Deck, setting
+the roles, changing the dates and giving the buttons one look. They are kept as they were run, so that nobody has to guess how something was done.
 
-**Look here to see how something was done. Do not run a script again: 340 of the 1,234 Python files change the live app, and they did their
+**Look here to see how something was done. Do not run a script again: about 430 of the 1,400 Python files change the live app, and they did their
 work once.** What EMS is today stands in the documents one folder up, not here.
 
 | Folder | What it is | Where the result stands |
 |---|---|---|
-| `user-flow-test/` | the test of 191 jobs and the 233 repairs: guides for the testers (`GUIDE.md`, `RUN.md`) and for the repairs (`FIX-GUIDE.md`), the helpers, one folder per module | `../USER-FLOW-TEST-2026-12.md`, `../artifacts/ems-user-flow-test/` |
+| `user-flow-test/` | the test of 191 jobs and the 233 repairs: guides for the testers (`GUIDE.md`, `RUN.md`), for the repairs (`FIX-GUIDE.md`) and for the last 14 jobs (`LAST14.md`), the helpers, one folder per module | `../USER-FLOW-TEST-2026-12.md`, `../artifacts/ems-user-flow-test/` |
 | `operation-deck/` | the plan of the pages (`DECK-SPEC.md`), the state of each part, trials | `../deck/` |
 | `point-of-sale-plug-in/`, `point-of-sale-till/` | the work on the earlier plug-in and on the till; `src/` holds a later state of the plug-in that was never shown | `../pos/`, `../deck/src/modules/register/`, `../screens/` |
 | `menu-and-roles/` | the new side menu, its icons, the 30 roles and *CEO*, the test with *Select Role* | `../worksheets/44-role-plan.md`, `../build/roles-2026-12-25.json` |
-| `dates/` | the trials and the change of all dates | `../DATE-FORMATS-2026-12.md`, `../build/date_formats.py` |
+| `buttons/` | the look at every custom button, the trials with its picture, the change of colour, icon, order and menus, the check by role | `../worksheets/45-buttons.md`, `../build/buttons.py`, `../artifacts/ems-buttons/` |
+| `dates/` | the trials and the change of all dates; from the night of 25 December also the check of all totals and the repair of a lot on two shelves (`balances.py`, `all_totals.py`, `m2m_totals.py`, `lotfix*.py`, `twoshelf*.py`) | `../DATE-FORMATS-2026-12.md`, `../build/date_formats.py` |
 | `finance/`, `service/` | repairs in Invoicing, bank and tax, and in Repairs, Maintenance and Fleet | `../artifacts/ems-user-flow-test/repairs.json` |
 | `role-plan-page/`, `test-result-page/` | what builds the two pages in Chinese | `../artifacts/ems-role-plan/`, `../artifacts/ems-user-flow-test/` |
 | `github/` | what writes the documents and the claims | the documents one folder up |
@@ -24,6 +25,7 @@ work once.** What EMS is today stands in the documents one folder up, not here.
   back and writes a log. It stops when a colleague has unpublished changes.
 - `user-flow-test/lib/ems.js` with `user-flow-test/e`: works in EMS in a real browser as a user does (open, fill, save, press a button, read
   the messages). `GUIDE.md` › 3 says how.
+- `dates/all_totals.py`: reads every total of the app (230) and compares it with the records it adds up; `balances.py` does it for the stock. Both only read.
 - `user-flow-test/hist.py`: the runs of all workflows since a given time, failed ones first.
 - `user-flow-test/wf.py`: shows how a workflow works, step by step.
 

@@ -218,8 +218,8 @@ def flow_now(verdict, own, steps, checks):
         return verdict
     ids = [i for i in own if checks.get(i, {}).get('result') not in DROPPED]
     st = [(state_of(i) or {}).get('s') or ('colleague' if checks.get(i, {}).get('result') == 'fixed_meanwhile' else 'open') for i in ids]
-    if ids and all(s in ('done', 'colleague') for s in st) and not any(s[5] in ('blocked', 'skip') for s in steps):
-        return 'repaired'
+    if all(s in ('done', 'colleague') for s in st) and not any(s[5] in ('blocked', 'skip') for s in steps) and (ids or not any(s[5] == 'fail' for s in steps)):
+        return 'repaired'  # with no finding of its own: every step that was left passes by now
     return verdict if 'open' in st else 'partly'
 
 
@@ -294,6 +294,18 @@ def build(D, zh):
     now = time.strftime('%Y-%m-%d %H:%M', time.gmtime(time.time() + 8 * 3600))
     line = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
     out = '{"read":%s,\n"all":%s' % (line(now), line(total))
+    # tested on the night of 25 December, with Travis's word: e-invoices in LHDN's Pre-Production system, the receipt of the till
+    done = {'Invoice、Create Invoices、Consolidate Orders、Send Receipt（这些按钮，只打开窗口）': 'Create Invoices、Consolidate Orders（这两个按钮，只打开窗口）'}
+    ran = ('POS - Invoice one order、', 'Point of Sale - Send Receipt、', 'POS Sub - Invoice the group this order leads、', 'POS Sub - The lines of one till order on its invoice、', 'POS Sub - The payments of one till order on its invoice、', 'POS Sub - One till line on its invoice、', 'POS Sub - One payment of a till order on its invoice、', 'POS Sub - One order follows its e-invoices、')
+    for x in rest:
+        if x['m'] == 'pos' and x['i'] in done:
+            x['i'], x['y'] = done[x['i']], '它们会为多张订单开发票并送到 MyInvois。单张订单的 Invoice 和 Send Receipt 已经在 25 日晚上真的按过（POS-17）。'
+        elif x['m'] == 'pos' and str(x['i']).startswith('POS - Invoice one order、POS - Create Invoices'):
+            for name in ran:
+                x['i'] = x['i'].replace(name, '', 1)
+            x['y'] = '只有一次为多张收银订单开发票、合并开票，或客人自己要求电子发票时才会启动。单张订单的已经在 25 日晚上试过（POS-17）。'
+        elif str(x['i']).startswith('送到 LHDN：Send To MyInvois'):
+            x['i'], x['y'] = 'MyInvois: Document Synchronization（自动化）', '定时流程，不能手动运行。发票上的六个 MyInvois 按钮已经在 25 日晚上用 LHDN 的 Pre-Production 系统试过（FIN-22）。'
     for k, l in (('modules', mods), ('flows', flows), ('finds', finds), ('rest', rest)):
         out += ',\n"%s":[\n%s\n]' % (k, ',\n'.join(map(line, l)))
     (SITE / 'data.json').write_text(out + '}\n', 'utf-8')

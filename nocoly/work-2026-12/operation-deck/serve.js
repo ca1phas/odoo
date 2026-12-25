@@ -1,0 +1,2 @@
+// serves the built bundle for looking at it in the browser before it is pushed: node serve.js 9441
+const http = require('http'), fs = require('fs'); http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'application/javascript', 'access-control-allow-origin': '*' }); fs.createReadStream('/tmp/claude-0/s/904649822862/scratchpad/deck/plugin/dist/bundle.js').pipe(r); }).listen(Number(process.argv[2]));

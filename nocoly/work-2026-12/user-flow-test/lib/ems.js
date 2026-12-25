@@ -244,19 +244,17 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
       await o.click(); await sleep(250);
     }
   }
-  async setDate(box, c, val) {                                                  // 'YYYY-MM-DD' or 'YYYY-MM-DD HH:mm'
-    const p = this.page;
-    if (!(await box.locator('input').count())) { await box.click(); await sleep(200); }
-    const inp = box.locator('input').first();
-    await inp.click(); await sleep(250);
+  async setDate(box, c, val) {                                                  // 'YYYY-MM-DD' or 'YYYY-MM-DD HH:mm'; the app shows DD/MM/YYYY hh:mm:ss AM/PM since 25 Dec 2026
+    const p = this.page; if (!(await box.locator('input').count())) { await box.click(); await sleep(200); }
+    const inp = box.locator('input').first(); await inp.click(); await sleep(250);
     if (val === '' || val === null) { await this.closePop(); await box.hover(); await box.locator('.hap-picker-clear').click(); await sleep(200); return; }
-    await inp.fill(String(val)); await sleep(250);
-    const pop = p.locator('.hap-picker-dropdown:visible').last();
-    const ok = pop.locator('.hap-picker-ok button');
-    if (await ok.count() && await ok.isEnabled().catch(() => false)) await ok.click();
-    else { const day = pop.locator(`td[title="${String(val).slice(0, 10)}"]`).first(); if (await day.count()) await day.click(); else await p.keyboard.press('Enter'); }
-    await sleep(300);
-    await this.closePop();
+    const m = /^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d)(?::(\d\d))?)?$/.exec(String(val)); let t = String(val);
+    if (m) { t = `${m[3]}/${m[2]}/${m[1]}`; if (c.type === 16) { const h = Number(m[4] || 0); t += ` ${String(h % 12 || 12).padStart(2, '0')}:${m[5] || '00'}:${m[6] || '00'} ${h < 12 ? 'AM' : 'PM'}`; } }
+    await inp.fill(t); await sleep(300);
+    const pop = p.locator('.hap-picker-dropdown:visible').last(), ok = pop.locator('.hap-picker-ok button');
+    if (await ok.count() && await ok.isEnabled().catch(() => false)) await ok.click(); else await p.keyboard.press('Enter');
+    await sleep(300); await this.closePop();
+    const got = await box.locator('input').first().inputValue().catch(() => ''); if (got && got !== t) throw new Error(`The date ${t} was typed, but the box says ${got}`);
   }
   async pickMember(box, c, val) {
     for (const w of (Array.isArray(val) ? val : [val])) {

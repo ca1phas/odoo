@@ -433,7 +433,14 @@
   "Manufacturing - Open orders are told that a line of their bill was taken out": "6b2e44d4ffa867db91863652",
   "Manufacturing - Open orders are told that their bill is for another quantity": "6b2e44e3ffa867db918678f4",
   "Manufacturing - A set is counted again when a part is removed": "6b2e4a5fbecccd95cfd50330",
-  "Manufacturing - A bill of materials that goes round in a circle is not active": "6b2e511bfde3866cd8e9113b"
+  "Manufacturing - A bill of materials that goes round in a circle is not active": "6b2e511bfde3866cd8e9113b",
+  "CRM Sub - Who is in a saved sales team leaves another team": "6b2e8144ffa867db918eb2f7",
+  "Products - An attribute value without its attribute is archived": "6b2e8b81becccd95cfe44a58",
+  "Inventory Sub - one reservation of a transfer at a time": "6b2e82f6becccd95cfdd0c0c",
+  "Inventory Loop - until a transfer is free for the next reservation": "6b2e830affa867db918ee129",
+  "Manufacturing - The lots of by-products are named on their order": "6b2e949affa867db9192a6d2",
+  "Unbuild Orders Sub - A lot is named on the order": "6b2e94debecccd95cfe53f92",
+  "Unbuild Orders Sub - A lot goes back with its own number": "6b2ea159f628c04aa325461e"
  },
  "buttons": {
   "Archive": "6aa8a5654720c515252bda3d",
@@ -1937,7 +1944,25 @@
   "Manufacturing Orders: # Work Orders to Plan (Service)": "6b2e40be4c38d63d3e8408f1",
   "Manufacturing Orders: Outdated BoM": "6b2e442bee32e0febcf5368d",
   "Lots & Serial Numbers: Created On": "6b2e68c14c38d63d3e8417a3",
-  "Label Prints: Created On": "6b2e68c660452c88e55a7286"
+  "Label Prints: Created On": "6b2e68c660452c88e55a7286",
+  "Attribute Values: Made on the Form (Service)": "6b2e8e1cee32e0febcf549c9",
+  "Transfers: Reserving Now (Service)": "6b2e82623c113f177064686d",
+  "Transfers: Reserving Since (Service)": "6b2e82623c113f177064686e",
+  "Activities: Reminder Time (Service)": "6b2e82fa3c113f1770646872",
+  "Repair Parts: Move Status Kept (Service)": "6b2e85d74c38d63d3e841f8a",
+  "Repair Parts: Repair Status Kept (Service)": "6b2e85d74c38d63d3e841f8b",
+  "Repair Parts: Availability": "6b2e85d94c38d63d3e841f8e",
+  "Repair Parts: Reserved Kept (Service)": "6b2e867b3c113f17706468b4",
+  "Repair Orders: Parts Level (Service)": "6b2e8680bb0a1fd6d9c71024",
+  "Repair Orders: Parts Availability": "6b2e86833c113f17706468b6",
+  "Repair Orders: Missing Parts": "6b2e88b460452c88e55a7bce",
+  "Unbuild Orders: Lots Used": "6b2e9400ee32e0febcf54ab1",
+  "Unbuild Orders: Lots Made": "6b2e9400ee32e0febcf54ab3",
+  "Lots & Serial Numbers: Unbuild Orders": "6b2e940aee32e0febcf54ab9",
+  "Stock Move Lines: Location Type of From (Service)": "6b2e9fe94c38d63d3e8423c1",
+  "Stock Move Lines: Location Type of To (Service)": "6b2e9fe94c38d63d3e8423c2",
+  "Stock Move Lines: Change of Own Stock (Service)": "6b2ea0273c113f1770646cb7",
+  "Lots & Serial Numbers: Stock Move Lines (Service)": "6ac327555e337edf2bf1bfab"
  },
  "rules": {
   "Journals: Payment Communications only for Sales": "6aa9dae5e54d2a34fa4dfde2",

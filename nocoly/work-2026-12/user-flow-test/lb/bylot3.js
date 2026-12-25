@@ -1,0 +1,3 @@
+const by='0208a805-4f1d-4d65-beb9-2f18726e4812', m='db679c3e-54b4-4839-bf37-ccd11b4b6d7c'; const t0=Date.now(), T=()=>((Date.now()-t0)/1000).toFixed(0)+'s';
+await ems.open('Transfer', by, 'All Transfers'); log(JSON.stringify(await ems.rows('Detailed Operations')).slice(0,220)); const a=await ems.press('Validate').catch(e=>'ERR '+e.message.slice(0,200)); log(T(), JSON.stringify(await api.wait('Transfer',by,'Status','Done',40)));
+let r; for(let i=0;i<9;i++){ await sleep(4000); r=await api.related('Manufacturing Orders',m,'Lots Made',['Lot/Serial Number']); if(r.length>1) break; } log(T(), JSON.stringify(r.map(x=>x['Lot/Serial Number'])));
