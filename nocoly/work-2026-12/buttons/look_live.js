@@ -1,0 +1,2 @@
+// the record pages as they are now: which buttons and menus stand on them
+globalThis.HEAD = async (ws, id) => { await ems.open(ws, id); await sleep(2600); return page.evaluate(() => { const bar = [...document.querySelectorAll('button')].filter((b) => b.offsetWidth && b.getBoundingClientRect().top < 125 && b.getBoundingClientRect().left < 1100 && b.innerText.trim() && !/AI Action/.test(b.innerText)); return bar.map((b) => b.innerText.trim() + (b.querySelector('.groupedChevron') ? ' ▾' : '')); }); };

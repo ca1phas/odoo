@@ -1,14 +1,14 @@
 # CONTEXT — Phase 8 (Finance) run, 15 Dec 2026 — **read this first to resume**
 
-**Now (25 Dec 2026, evening): the repairs, the Operation Deck, the roles and the dates are finished; nothing is half done.**
-- *User-flow test of 24–25 Dec* (191 jobs, 11 modules): of 233 findings 213 are repaired or built, 6 in part, 12 were already done, 2 cannot
-  be done on the platform; Li Wei tested the 24 repairs in Inventory once more, they hold. List and state: `USER-FLOW-TEST-2026-12.md`;
-  every changed object and the way back: `artifacts/ems-user-flow-test/repairs.json`.
+**Now (26 Dec 2026, night): the user-flow test has nothing left, and all custom buttons follow one plan; nothing is half done.**
+- *User-flow test of 24–25 Dec* (191 jobs, 11 modules): all 233 findings are repaired, built or were already done; the last 14 jobs were finished on the night of 25 Dec
+  (`USER-FLOW-TEST-2026-12.md` › *The last 14 jobs*). Every changed object and the way back: `artifacts/ems-user-flow-test/repairs.json`.
+- *Custom buttons*: a colour with a meaning, an icon and a place for each, menus on 14 worksheets (`worksheets/45-buttons.md`); `build/buttons.py check` looks for new ones.
+  **Waits for Travis:** the word to delete seven hidden leftovers named there.
 - *Operation Deck*: sixteen Odoo-like pages, Point of Sale included; source and guide in `deck/README.md`.
 - *Roles*: all 30 set after `worksheets/44-role-plan.md`, new role *CEO*, tested as seven roles. No members were added: who gets which role is
   Travis's decision, and a role limits a person only once they are no administrator.
 - *Dates*: DD/MM/YYYY and hh:mm:ss AM/PM in English everywhere (`DATE-FORMATS-2026-12.md`); `build/date_formats.py check` looks for new ones.
-- Waiting for others: the pop-up of a refused *Unarchive* to be looked at once (Li Wei).
 - Not done: the Chinese language pack. 6,457 of the 10,229 texts of the app were written or changed after 22 Dec and show in English to somebody who uses HAP in
   Chinese (`worksheets/43-language-pack.md` › 8; `build/applang.py plan` lists them).
 

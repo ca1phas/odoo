@@ -1,0 +1,7 @@
+const fs=require('fs'); const code=fs.readFileSync('work_lc/names.js','utf8'); const run=input=>{ let output; eval(code); return output; }; let ok=0,bad=0; const t=(n,c)=>{ c?ok++:(bad++,console.log('WRONG',n)); };
+let r=run({me:'c',made:'2026-12-25 23:40:10',ids:'["c","b","a","z"]',names:'["Coral, dark","Amber","Teal","Old"]',times:'["2026-12-25 23:40:10","2026-12-25 23:40:10","2026-12-25 23:40:09","2026-12-25 02:05:21"]'}); console.log(r); t('last of three',r.mine==='1'&&/^3 attribute values/.test(r.text)&&r.text.includes('Teal, Amber, Coral, dark.')&&!r.text.includes('Old'));
+t('not the last',run({me:'b',made:'2026-12-25 23:40:10',ids:'["c","b","a"]',names:'["C","B","A"]',times:'["2026-12-25 23:40:10","2026-12-25 23:40:10","2026-12-25 23:40:09"]'}).mine==='0');
+r=run({me:'a',made:'2026-12-25 23:40:10',ids:['a'],names:['Olive'],times:['2026-12-25 23:40:10']}); console.log(r.text); t('one',r.mine==='1'&&/^The attribute value Olive came in/.test(r.text));
+t('it has its attribute now',run({me:'a',made:'2026-12-25 23:40:10',ids:'[]',names:'[]',times:'[]'}).mine==='0'); t('nothing at all',run({me:'a',made:'2026-12-25 23:40:10',ids:'',names:'',times:''}).mine==='0');
+const L=[...Array(100)].map((_,i)=>'r'+i); r=run({me:'r0',made:'2026-12-25 23:40:10',ids:JSON.stringify(L),names:JSON.stringify(L.map(x=>x.toUpperCase())),times:JSON.stringify(L.map(()=>'2026-12-25 23:40:10'))}); console.log(r.text.slice(0,200)); t('hundred',r.mine==='1'&&/and 90 or more others/.test(r.text));
+console.log(ok+' right, '+bad+' wrong');

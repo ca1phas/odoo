@@ -1806,6 +1806,28 @@ MCP's `get_record_list`) has no such way: with the worksheet as view it returns 
 - **A plug-in view shows the commit named in its settings**, `advancedSetting.plugin_attachement_info` =
   `{"SourceType":0,"CommitId":"…"}`. `mdye push` alone changes nothing for the users; to go back, name the earlier commit.
 
+### Found in the night of 25 December 2026, while the last jobs of the user-flow test were finished
+
+- **A total on a record that several lines share can make HAP leave out lines.** A receipt put 6 and 4 of one lot on two shelves; the second shelf kept its
+  old On Hand. The posting comes down from the transfer to its lines through a **look-up**, and goes up from the lines into the totals of the shelves. The two lines
+  also share the lot, and the lot had a total that changed with the posting (*On Hand Quantity*, made on 24 December: first the sum of its shelves, in a trial the
+  sum of the lines' posted quantity). Then the second line is left out, every time, and nothing says so. With a lot total that the posting does not
+  touch, both shelves are right. **Bulk and simultaneous updates of the lines themselves lose nothing**: so a total on a shared record has to hang on what the
+  lines get by an update of their own (here: status *Done*, own base quantity), not on a look-up from the document. When you add a total, look whether its
+  records are reached twice by one change, and compare all stored totals with their records afterwards (`work-2026-12/dates/balances.py` for stock,
+  `all_totals.py`, `m2m_totals.py` and `orderlines.py` for the 230 totals of the app: all right on 26 December, 01:20).
+- **New helpers on old records need an order:** first the look-ups (save with `strDefault` "10", then "00"), then the function (a second save with a changed
+  expression), and when both stand on *every* record the total above them (save it with another filter and back). The total was worked out while the function was
+  still being filled, and 112 of 1,295 lots were wrong until it was done again. Count, do not trust the save.
+- **The other side of an existing relation** is added with a full save of the *other* worksheet: the id reserved in `sourceControlId`, `sourceControlId` = the
+  relation, `sourceControlType` 6, `enumDefault` 2. Nothing else on either form changes, and old records are linked at once.
+- **Taking people out of a member field** works in a step that updates one record (`addType` 2). In a step that updates many records at once it does nothing.
+- **A function field that gives a date and time can start a workflow by date**, and the start moves with it: that is how the reminder of a meeting follows a meeting that is moved.
+- **An import that starts no workflows** (*Trigger Workflow* not ticked) goes round every check that a workflow makes.
+- **What HAP's *Identify duplicates* › *Skip* sees**: an equal value on a record, and the second of two equal values in the file. Capitals and spaces between words make another
+  value; spaces before and after do not count. *Check an Import File* in the Operation Deck names such rows before the import.
+- **A signature cannot be stored from the browser of a cloud session** (*token parse error*): the connection replaces the header the upload needs. In a normal browser it is stored.
+
 ### Custom buttons: look, order, menus (25 Dec 2026)
 
 - **Rules and tool:** `worksheets/45-buttons.md`, `build/buttons.py`. A new button has no look and stands last until it is named there.

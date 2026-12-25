@@ -1,0 +1,5 @@
+const t0=Date.now(), T=()=>((Date.now()-t0)/1000).toFixed(0)+'s';
+const r=await ems.create('Unbuild Orders',{'Manufacturing Order':'__MO__','Quantity':__Q__,'Lot/Serial Number':'__LOT__'}).catch(e=>'ERR '+e.message.slice(0,400)); if(!r.rowId) { log(JSON.stringify(r).slice(0,300)); return; }
+await ems.open('Unbuild Orders', r.rowId); const a=await ems.press('Unbuild').catch(e=>'ERR '+e.message.slice(0,200)); log(T(), JSON.stringify(a).slice(0,120));
+log(T(), JSON.stringify(await api.wait('Unbuild Orders',r.rowId,'Status','Done',55))); const o=await api.get('Unbuild Orders',r.rowId,['Reference','Status','Product Transfer','Components Transfer']); log(r.rowId, JSON.stringify(o));
+for(const k of ['Product Transfer','Components Transfer']) if(o[k]){ const t=(await api.find('Transfer',o[k],['Reference','Status']))[0]; log(k, o[k], JSON.stringify((await api.related('Transfer',t._rowid,'Detailed Operations',['Product','Quantity','Lot/Serial Number','From'],20)).map(x=>[x.Product,x.Quantity,x['Lot/Serial Number'],x.From]))); }
