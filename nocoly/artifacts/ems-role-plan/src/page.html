@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMS 角色权限计划</title>
+<meta name="claude:search" content="Chinese plan for the role permissions of the whole EMS app: what each of 31 roles may see, add, change and delete on all 204 worksheets and 26 pages, now and after the plan. Look at one module as a table of worksheets by roles, show only the cells that change, search a worksheet, or pick one role and read everything it may do. NOCOLY brand, white page, deep blue at night. Also called an access matrix, permission matrix or role-based access plan.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <img class="logo logo-l" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAuMTEgMTAxLjQ5Ij48ZyBpZD0i5Zu+5bGCXzIiIGRhdGEtbmFtZT0i5Zu+5bGCIDIiIGZpbGw9IiMwMDAwMDAiPjxnIGlkPSLlm77lsYJfMS0yIiBkYXRhLW5hbWU9IuWbvuWxgiAxIj48cGF0aCBkPSJNMTk3LjE4LDI5YTI2LjEsMjYuMSwwLDEsMCwyNi4wOSwyNi4wOUEyNi4wOSwyNi4wOSwwLDAsMCwxOTcuMTgsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsMjE1LjYsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsMTk3LjE4LDczLjUyWiIvPjxwYXRoIGQ9Ik03OS43NCwyOWEyNi4xLDI2LjEsMCwxLDAsMjYuMSwyNi4wOUEyNi4xLDI2LjEsMCwwLDAsNzkuNzQsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsOTguMTcsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsNzkuNzQsNzMuNTJaIi8+PHBhdGggZD0iTTEzOS40LDczLjIyYTE4LjEzLDE4LjEzLDAsMSwxLDE3LjA5LTI0LjE3bDcuMjQtMi41NmEyNS44LDI1LjgsMCwxLDAsLjQ2LDE1Ljc3bC03LjM4LTIuMTNBMTguMTksMTguMTksMCwwLDEsMTM5LjQsNzMuMjJaIi8+PHJlY3QgeD0iMjMzLjQyIiB3aWR0aD0iOC43IiBoZWlnaHQ9Ijc5Ljc0Ii8+PHBvbHlnb24gcG9pbnRzPSIyOTEuNDIgMzAuNDUgMjc2LjA0IDY4LjEyIDI3NC4zMSA2My43OSAyNjAuOTcgMzAuNDUgMjUyLjI3IDMwLjQ1IDI3MS42NCA3OC44OCAyNjIuNDIgMTAxLjQ5IDI3MS4xMiAxMDEuNDkgMjc5LjQgODEuMTkgMjgwLjM0IDc4Ljg4IDMwMC4xMSAzMC40NSAyOTEuNDIgMzAuNDUiLz48cGF0aCBkPSJNMjIuNTQsMjloMEEyMi40MywyMi40MywwLDAsMCw4LjcsMzMuNzdWMjlIMFY3OS43NEg4Ljd2LTI5YzAtNS44LDUuOC0xMywxNC41LTEzYTEyLjgsMTIuOCwwLDAsMSwxMywxMy4wOHYyOWg4LjkxVjUxLjU0QTIyLjU0LDIyLjU0LDAsMCwwLDIyLjU0LDI5WiIvPjwvZz48L2c+PC9zdmc+Cg==" alt="NOCOLY">
+  <img class="logo logo-d" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAuMTEgMTAxLjQ5Ij48ZyBpZD0i5Zu+5bGCXzIiIGRhdGEtbmFtZT0i5Zu+5bGCIDIiIGZpbGw9IiNGRkZGRkYiPjxnIGlkPSLlm77lsYJfMS0yIiBkYXRhLW5hbWU9IuWbvuWxgiAxIj48cGF0aCBkPSJNMTk3LjE4LDI5YTI2LjEsMjYuMSwwLDEsMCwyNi4wOSwyNi4wOUEyNi4wOSwyNi4wOSwwLDAsMCwxOTcuMTgsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsMjE1LjYsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsMTk3LjE4LDczLjUyWiIvPjxwYXRoIGQ9Ik03OS43NCwyOWEyNi4xLDI2LjEsMCwxLDAsMjYuMSwyNi4wOUEyNi4xLDI2LjEsMCwwLDAsNzkuNzQsMjlabTAsNDQuNTJBMTguNDMsMTguNDMsMCwxLDEsOTguMTcsNTUuMDksMTguNDUsMTguNDUsMCwwLDEsNzkuNzQsNzMuNTJaIi8+PHBhdGggZD0iTTEzOS40LDczLjIyYTE4LjEzLDE4LjEzLDAsMSwxLDE3LjA5LTI0LjE3bDcuMjQtMi41NmEyNS44LDI1LjgsMCwxLDAsLjQ2LDE1Ljc3bC03LjM4LTIuMTNBMTguMTksMTguMTksMCwwLDEsMTM5LjQsNzMuMjJaIi8+PHJlY3QgeD0iMjMzLjQyIiB3aWR0aD0iOC43IiBoZWlnaHQ9Ijc5Ljc0Ii8+PHBvbHlnb24gcG9pbnRzPSIyOTEuNDIgMzAuNDUgMjc2LjA0IDY4LjEyIDI3NC4zMSA2My43OSAyNjAuOTcgMzAuNDUgMjUyLjI3IDMwLjQ1IDI3MS42NCA3OC44OCAyNjIuNDIgMTAxLjQ5IDI3MS4xMiAxMDEuNDkgMjc5LjQgODEuMTkgMjgwLjM0IDc4Ljg4IDMwMC4xMSAzMC40NSAyOTEuNDIgMzAuNDUiLz48cGF0aCBkPSJNMjIuNTQsMjloMEEyMi40MywyMi40MywwLDAsMCw4LjcsMzMuNzdWMjlIMFY3OS43NEg4Ljd2LTI5YzAtNS44LDUuOC0xMywxNC41LTEzYTEyLjgsMTIuOCwwLDAsMSwxMywxMy4wOHYyOWg4LjkxVjUxLjU0QTIyLjU0LDIyLjU0LDAsMCwwLDIyLjU0LDI5WiIvPjwvZz48L2c+PC9zdmc+Cg==" alt="NOCOLY">
+  <div class="lead">
+    <div>
+      <h1>EMS 角色权限计划</h1>
+      <p class="sub">2026-12-25，只是计划，还没有改动任何权限</p>
+      <p>整个 app 有 204 张表、26 个页面和 31 个角色，其中 CEO 是新加的。大部分权限本来就合理：原来 30 个角色的 6,120 格里只改 93 格，其中 64 格是默认角色 Member。</p>
+      <p>现在还没有同事只用这些角色，所以角色权限还没有对任何人生效。等同事放进对应的角色，才会照这份计划限制。</p>
+      <ul class="figs">
+        <li><b>64 → 4</b><small>Member 看得到的表</small></li>
+        <li><b>200</b><small>张表 CEO 看得到</small></li>
+        <li><b>4</b><small>张表对个别角色收紧</small></li>
+        <li><b>13</b><small>张表开放给需要的角色</small></li>
+        <li><b>18</b><small>个新按钮对只能看的角色关掉</small></li>
+        <li><b>16</b><small>个 Operation Deck 页面分给各自的角色</small></li>
+      </ul>
+    </div>
+    <div>
+      <h3>改后，每个角色在每个模块能做什么</h3>
+      <p class="key"><span style="--k:var(--see)">只能看</span><span style="--k:var(--edit)">能改一部分</span><span style="--k:var(--full)">能改大部分</span><span class="kc">会改</span></p>
+      <table class="map" id="map"></table>
+    </div>
+  </div>
+</div></header>
+
+<nav class="tabs band" aria-label="页面内容"><div class="wrap">
+  <a href="#changes" data-tab="changes">会改什么</a><a href="#sheets" data-tab="sheets">每张表</a><a href="#roles" data-tab="roles">每个角色</a><a href="#pages" data-tab="pages">页面</a><a href="#buttons" data-tab="buttons">按钮和敏感资料</a><a href="#steps" data-tab="steps">怎么做</a>
+</div></nav>
+
+<main>
+<section id="s-changes" class="band"><div class="wrap">
+  <h2>新加的角色：CEO</h2>
+  <ul class="facts">
+    <li><b>看得到</b><span>全公司 200 张表、24 个页面和 Operation Deck 的 16 个页面。<a href="#role-ceo">看是哪些</a></span></li>
+    <li><b>可以审批</b><span>采购订单、报销，以及指定由 CEO 批准的休假。</span></li>
+    <li><b>不能改</b><span>不能新增、修改或删除任何单据。只能加自己的活动和计算会计报表。</span></li>
+    <li><b>看不到</b><span>员工的私人资料、工资和合同，仍然只有人事看得到。</span></li>
+    <li><b>自己请假或报销</b><span>同一个人再加上 Employee 角色就可以。</span></li>
+  </ul>
+  <h2>要收紧的</h2>
+  <table class="t stack four"><thead><tr><th>哪张表</th><th>哪个角色</th><th>改成</th><th>原因</th></tr></thead><tbody><tr><td>64 张表和 6 个页面</td><td><span class="who">默认成员<i lang="en">Member</i></span></td><td class=to>只留 4 张表</td><td>没有指定岗位的人，现在看得到全公司的订单、线索和库存，还能新增税率和仓库。改后只看得到联系人、产品、产品变体，和自己的活动。</td></tr><tr><td><span class="who" style="font-weight:500">银行账户<i lang="en">Bank Accounts</i></span></td><td><span class="who">采购主管<i lang="en">Purchase Administrator</i></span></td><td class=to>只能看</td><td>供应商的银行账户只由财务修改，避免付错钱</td></tr><tr><td><span class="who" style="font-weight:500">供应商价格表<i lang="en">Vendor Pricelists</i></span></td><td><span class="who">仓库主管<i lang="en">Inventory Administrator</i></span></td><td class=to>只能看</td><td>供应商价格由采购和产品负责人维护</td></tr><tr><td><span class="who" style="font-weight:500">价格规则<i lang="en">Price Rules</i></span></td><td><span class="who">采购主管<i lang="en">Purchase Administrator</i></span><span class="who">生产主管<i lang="en">Manufacturing Administrator</i></span></td><td class=to>只能看</td><td>销售价格只由销售经理和产品负责人改</td></tr><tr><td><span class="who" style="font-weight:500">分析行<i lang="en">Analytic Lines</i></span></td><td><span class="who">团队报销审批<i lang="en">Expenses - Team Approver</i></span><span class="who">全公司报销审批<i lang="en">Expenses - All Approver</i></span><span class="who">报销管理员<i lang="en">Expenses Administrator</i></span></td><td class=to>只能看</td><td>审批报销不需要修改别人的工时和成本</td></tr></tbody></table>
+  <h2>要开放的</h2>
+  <table class="t stack four"><thead><tr><th>哪张表</th><th>哪个角色</th><th>改成</th><th>原因</th></tr></thead><tbody><tr><td><span class="who" style="font-weight:500">包装条码<i lang="en">Packaging Barcodes</i></span><span class="who" style="font-weight:500">单位和包装<i lang="en">Units &amp; Packagings</i></span></td><td><span class="who">收银员<i lang="en">POS Cashier</i></span><span class="who">门店经理<i lang="en">POS Manager</i></span></td><td class=to>只能看</td><td>收银员扫得到整包的条码</td></tr><tr><td><span class="who" style="font-weight:500">报废<i lang="en">Scrap</i></span></td><td><span class="who">生产人员<i lang="en">Manufacturing User</i></span><span class="who">生产主管<i lang="en">Manufacturing Administrator</i></span></td><td class=to>看、新增、修改</td><td>生产时可以登记报废的材料</td></tr><tr><td><span class="who" style="font-weight:500">活动<i lang="en">Activities</i></span></td><td><span class="who">维护主管<i lang="en">Maintenance Manager</i></span></td><td class=to>只限自己的</td><td>维护主管可以在维修申请上排活动</td></tr><tr><td><span class="who" style="font-weight:500">活动类型<i lang="en">Activity Types</i></span></td><td><span class="who">维护主管<i lang="en">Maintenance Manager</i></span></td><td class=to>只能看</td><td>排活动时要看活动类型</td></tr><tr><td><span class="who" style="font-weight:500">CRM 标签<i lang="en">CRM Tags</i></span><span class="who" style="font-weight:500">联系人标签<i lang="en">Contact Tags</i></span></td><td><span class="who">销售员<i lang="en">Salesperson - Personal Pipeline</i></span></td><td class=to>看、新增、修改</td><td>销售员工作中可以自己加标签</td></tr><tr><td><span class="who" style="font-weight:500">来源<i lang="en">Sources</i></span><span class="who" style="font-weight:500">媒介<i lang="en">Mediums</i></span><span class="who" style="font-weight:500">雇佣类型<i lang="en">Employment Types</i></span></td><td><span class="who">招聘专员<i lang="en">Recruiter</i></span></td><td class=to>只能看</td><td>招聘要看来源、渠道和雇用类型</td></tr><tr><td><span class="who" style="font-weight:500">车辆<i lang="en">Vehicles</i></span></td><td><span class="who">人事<i lang="en">HR Officer</i></span></td><td class=to>只能看</td><td>人事要看员工开哪辆公司车</td></tr><tr><td><span class="who" style="font-weight:500">调拨<i lang="en">Transfers</i></span><span class="who" style="font-weight:500">库存移动<i lang="en">Stock Moves</i></span></td><td><span class="who">财务主管<i lang="en">Accounting Administrator</i></span><span class="who">会计<i lang="en">Accountant</i></span><span class="who">开票员<i lang="en">Invoicing</i></span><span class="who">查账<i lang="en">Accounting Read-only</i></span></td><td class=to>只能看</td><td>财务付款前可以核对有没有收到货</td></tr></tbody></table>
+  <h2>今天新做的东西</h2>
+  <ul class="facts">
+    <li><b>Operation Deck 的 16 个页面</b><span>现在只有管理员看得到。改后，每个角色看到自己模块的页面。<a href="#pages">看是哪些</a></span></li>
+    <li><b>9 个新视图和报销分析页</b><span>现在对所有角色关闭。改后，只给用得到的角色。<a href="#buttons">看是哪些</a></span></li>
+    <li><b>18 个新按钮</b><span>现在打开记录的人都能按。改后，对只能看的角色关掉。<a href="#buttons">看是哪些</a></span></li>
+  </ul>
+  <h2>保持不变的</h2>
+  <ul class="facts">
+    <li><b>删除</b><span>122 张表已经整张关掉删除，任何角色都删不了，改用归档或取消。其余的表照现状。</span></li>
+    <li><b>导出、导入和公开分享</b><span>角色里只有财务主管可以导出。导入和公开分享，所有角色都不行。</span></li>
+    <li><b>九月已经决定的</b><span>会计可以改日记账，财务角色可以新增订单，州/省和联系人标签由财务维护。</span></li>
+    <li><b>流程自动写入的表</b><span>30 张表不能手动新增。</span></li>
+  </ul>
+</div></section>
+
+<section id="s-sheets" class="band" hidden><div class="wrap">
+  <h2>每张表，每个角色</h2>
+  <div class="chips" id="mods"></div>
+  <div class="tools"><input type="search" id="find" placeholder="找一张表，例如 发票" aria-label="找一张表"><label for="only"><input type="checkbox" id="only">只看会改的</label></div>
+  <p class="legend"><span><span class="c l1">看</span>只能看</span><span><span class="c l2">看增改</span>也能新增和修改</span><span><span class="c l3">看增改删</span>还能删除</span><span><span class="c l1 ch">看</span>加框的会改</span><span>空白是看不到</span><span>小字是范围，例如「自己的」「供应商账单」</span></p>
+  <div class="scroll" id="grid" tabindex="0" role="region" aria-label="每张表的权限"></div>
+</div></section>
+
+<section id="s-roles" class="band" hidden><div class="wrap">
+  <div class="tools" style="margin-top:0"><label for="role">选一个角色</label><select id="role"></select></div>
+  <div id="one"></div>
+</div></section>
+
+<section id="s-pages" class="band" hidden><div class="wrap">
+  <h2>Operation Deck 的页面</h2>
+  <p>现在只有管理员看得到。圆点代表改后看得到。</p>
+  <div class="scroll" id="deck" tabindex="0" role="region" aria-label="Operation Deck 的页面"></div>
+  <h2>其他页面</h2>
+  <p>圆点代表看得到。加框的会改：实心是新开放，空心是会关掉。</p>
+  <div class="scroll" id="dash" tabindex="0" role="region" aria-label="其他页面"></div>
+</div></section>
+
+<section id="s-buttons" class="band" hidden><div class="wrap">
+  <h2>要对这些角色关掉的新按钮</h2>
+  <p>旧的按钮都检查过：341 个在用的按钮里，只能看的角色按不到不该按的旧按钮。</p>
+  <table class="t stack"><thead><tr><th>哪张表</th><th>按钮</th><th>对谁关掉</th></tr></thead><tbody><tr><td><span class="who" style="font-weight:500">阶段<i lang="en">Stages</i></span></td><td><span class="who">归档<i lang="en">Archive</i></span><span class="who">取消归档<i lang="en">Unarchive</i></span></td><td><span class="who">销售员<i lang="en">Salesperson - Personal Pipeline</i></span></td></tr><tr><td><span class="who" style="font-weight:500">来源<i lang="en">Sources</i></span></td><td><span class="who">归档<i lang="en">Archive</i></span><span class="who">取消归档<i lang="en">Unarchive</i></span></td><td><span class="who">销售员<i lang="en">Salesperson - Personal Pipeline</i></span></td></tr><tr><td><span class="who" style="font-weight:500">订单<i lang="en">Orders</i></span></td><td><span class="who">拿掉运费<i lang="en">Remove Shipping</i></span></td><td><span class="who">查账<i lang="en">Accounting Read-only</i></span><span class="who">仓管员<i lang="en">Inventory User</i></span><span class="who">仓库主管<i lang="en">Inventory Administrator</i></span></td></tr><tr><td><span class="who" style="font-weight:500">采购订单<i lang="en">Purchase Orders</i></span></td><td><span class="who">打印询价单<i lang="en">Print RFQ</i></span></td><td><span class="who">查账<i lang="en">Accounting Read-only</i></span><span class="who">仓管员<i lang="en">Inventory User</i></span><span class="who">仓库主管<i lang="en">Inventory Administrator</i></span></td></tr><tr><td><span class="who" style="font-weight:500">调拨<i lang="en">Transfers</i></span></td><td><span class="who">开维修单<i lang="en">Create Repair</i></span></td><td><span class="who">销售员<i lang="en">Salesperson - Personal Pipeline</i></span><span class="who">销售经理<i lang="en">Sales Manager</i></span><span class="who">收银员<i lang="en">POS Cashier</i></span><span class="who">门店经理<i lang="en">POS Manager</i></span><span class="who">生产人员<i lang="en">Manufacturing User</i></span><span class="who">生产主管<i lang="en">Manufacturing Administrator</i></span><span class="who">采购员<i lang="en">Purchase User</i></span><span class="who">采购主管<i lang="en">Purchase Administrator</i></span></td></tr><tr><td><span class="who" style="font-weight:500">库存移动行<i lang="en">Stock Move Lines</i></span></td><td><span class="who">删除明细行<i lang="en">Delete Line</i></span></td><td><span class="who">收银员<i lang="en">POS Cashier</i></span><span class="who">门店经理<i lang="en">POS Manager</i></span></td></tr><tr><td><span class="who" style="font-weight:500">制造订单<i lang="en">Manufacturing Orders</i></span></td><td><span class="who">排期<i lang="en">Plan</i></span><span class="who">取消排期<i lang="en">Unplan</i></span><span class="who">复制<i lang="en">Duplicate</i></span><span class="who">更新物料清单<i lang="en">Update BoM</i></span></td><td><span class="who">仓管员<i lang="en">Inventory User</i></span><span class="who">仓库主管<i lang="en">Inventory Administrator</i></span></td></tr><tr><td><span class="who" style="font-weight:500">发票<i lang="en">Invoices</i></span></td><td><span class="who">开借记单<i lang="en">Debit Note</i></span></td><td><span class="who">查账<i lang="en">Accounting Read-only</i></span><span class="who">销售员<i lang="en">Salesperson - Personal Pipeline</i></span><span class="who">销售经理<i lang="en">Sales Manager</i></span><span class="who">团队报销审批<i lang="en">Expenses - Team Approver</i></span><span class="who">全公司报销审批<i lang="en">Expenses - All Approver</i></span><span class="who">报销管理员<i lang="en">Expenses Administrator</i></span></td></tr><tr><td><span class="who" style="font-weight:500">日记账项目<i lang="en">Journal Items</i></span></td><td><span class="who">核销<i lang="en">Reconcile</i></span></td><td><span class="who">查账<i lang="en">Accounting Read-only</i></span></td></tr><tr><td><span class="who" style="font-weight:500">分析行<i lang="en">Analytic Lines</i></span></td><td><span class="who">删除工时<i lang="en">Delete Hours</i></span></td><td><span class="who">查账<i lang="en">Accounting Read-only</i></span><span class="who">销售员<i lang="en">Salesperson - Personal Pipeline</i></span><span class="who">销售经理<i lang="en">Sales Manager</i></span></td></tr><tr><td><span class="who" style="font-weight:500">分析分配<i lang="en">Analytic Distributions</i></span></td><td><span class="who">删除分摊<i lang="en">Remove Share</i></span></td><td><span class="who">查账<i lang="en">Accounting Read-only</i></span></td></tr><tr><td><span class="who" style="font-weight:500">活动计划<i lang="en">Activity Plans</i></span></td><td><span class="who">归档<i lang="en">Archive</i></span><span class="who">取消归档<i lang="en">Unarchive</i></span></td><td><span class="who">财务主管<i lang="en">Accounting Administrator</i></span><span class="who">会计<i lang="en">Accountant</i></span><span class="who">开票员<i lang="en">Invoicing</i></span><span class="who">销售员<i lang="en">Salesperson - Personal Pipeline</i></span><span class="who">采购员<i lang="en">Purchase User</i></span><span class="who">采购主管<i lang="en">Purchase Administrator</i></span><span class="who">项目成员<i lang="en">Project User</i></span><span class="who">项目主管<i lang="en">Project Administrator</i></span></td></tr></tbody></table>
+  <h2>要开放的新视图</h2>
+  <table class="t stack"><thead><tr><th>哪个视图</th><th>用来做什么</th><th>给谁</th></tr></thead><tbody><tr><td>阶段<span class="en" lang="en">Stages › Archived</span></td><td>找回已归档的阶段</td><td><span class="who">销售经理<i lang="en">Sales Manager</i></span></td></tr><tr><td>来源<span class="en" lang="en">Sources › Archived</span></td><td>找回已归档的来源</td><td><span class="who">销售经理<i lang="en">Sales Manager</i></span></td></tr><tr><td>活动计划<span class="en" lang="en">Activity Plans › Archived</span></td><td>找回已归档的活动计划</td><td><span class="who">销售经理<i lang="en">Sales Manager</i></span><span class="who">人事<i lang="en">HR Officer</i></span></td></tr><tr><td>POS 付款<span class="en" lang="en">POS Payments › Unpaid Orders</span></td><td>删除还没付清的订单上的付款</td><td><span class="who">收银员<i lang="en">POS Cashier</i></span><span class="who">门店经理<i lang="en">POS Manager</i></span></td></tr><tr><td>工单<span class="en" lang="en">Work Orders › Open Work Orders</span></td><td>看还没完成的工单</td><td><span class="who">生产人员<i lang="en">Manufacturing User</i></span><span class="who">生产主管<i lang="en">Manufacturing Administrator</i></span></td></tr><tr><td>工单<span class="en" lang="en">Work Orders › Planning</span></td><td>看工单的排期</td><td><span class="who">生产人员<i lang="en">Manufacturing User</i></span><span class="who">生产主管<i lang="en">Manufacturing Administrator</i></span></td></tr><tr><td>服务<span class="en" lang="en">Services › All</span></td><td>看全部服务记录，包括已停用的车</td><td><span class="who">车队主管<i lang="en">Fleet Manager</i></span></td></tr><tr><td>分析行<span class="en" lang="en">Analytic Lines › Not Billed</span></td><td>看还没开票的工时</td><td><span class="who">财务主管<i lang="en">Accounting Administrator</i></span><span class="who">会计<i lang="en">Accountant</i></span><span class="who">开票员<i lang="en">Invoicing</i></span><span class="who">项目主管<i lang="en">Project Administrator</i></span><span class="who">工时审批<i lang="en">Timesheets - All Timesheets</i></span><span class="who">工时管理员<i lang="en">Timesheets Administrator</i></span></td></tr><tr><td>活动<span class="en" lang="en">Activities › Meetings Calendar</span></td><td>看会议日历</td><td><span class="who">销售员<i lang="en">Salesperson - Personal Pipeline</i></span><span class="who">销售经理<i lang="en">Sales Manager</i></span></td></tr></tbody></table>
+  <h2>敏感资料，保持现状</h2>
+  <table class="t stack"><thead><tr><th>资料</th><th>哪些角色看得到</th></tr></thead><tbody><tr><td>员工的私人资料、合同和银行账户</td><td><span class="who">人事<i lang="en">HR Officer</i></span></td></tr><tr><td>工时成本和每小时成本</td><td><span class="who">CEO<i lang="en">CEO</i></span><span class="who">财务主管<i lang="en">Accounting Administrator</i></span><span class="who">会计<i lang="en">Accountant</i></span><span class="who">开票员<i lang="en">Invoicing</i></span><span class="who">查账<i lang="en">Accounting Read-only</i></span><span class="who">项目主管<i lang="en">Project Administrator</i></span></td></tr><tr><td>项目的成本和利润</td><td><span class="who">CEO<i lang="en">CEO</i></span><span class="who">项目主管<i lang="en">Project Administrator</i></span></td></tr><tr><td>会计科目余额和发票分录</td><td><span class="who">CEO<i lang="en">CEO</i></span><span class="who">财务主管<i lang="en">Accounting Administrator</i></span><span class="who">会计<i lang="en">Accountant</i></span><span class="who">查账<i lang="en">Accounting Read-only</i></span></td></tr><tr><td>联系人上的发票、订单和采购统计</td><td>CEO 看得到全部；每个部门只看得到跟自己有关的部分</td></tr></tbody></table>
+</div></section>
+
+<section id="s-steps" class="band" hidden><div class="wrap two">
+  <div><h2>步骤</h2><ol class="steps">
+    <li>先换上新版 Operation Deck：角色只能通过自己有权看的视图读资料。</li>
+    <li>备份 30 个角色现在的设置，再新加 CEO。</li>
+    <li>一次改一个角色，改完马上读回来，逐格核对。</li>
+    <li>用一个账号切换成 7 个角色各看一遍，约 10 分钟：收银员、销售员、一般员工、项目成员、仓管员、查账和 CEO。</li>
+    <li>有不对的地方当场改，最后切换回管理员。</li>
+    <li>把结果写进 GitHub，让同事知道。</li>
+  </ol></div>
+  <div><h2>影响和还原</h2><ul class="steps">
+    <li>管理员不受影响，所以没有人会突然看不到东西。</li>
+    <li>不会新增或移除角色成员，也不会改动任何记录。</li>
+    <li>切换角色测试时，这个账号在 EMS 会看到受限的画面，测完就恢复。</li>
+    <li>要还原：用备份把角色设置放回去。</li>
+    <li>谁放进哪个角色，由 Travis 决定。</li>
+  </ul></div>
+</div></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
