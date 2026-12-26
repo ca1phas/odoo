@@ -86,7 +86,7 @@ def play(flow):
     return got,note,round(time.time()-t0)
 V=json.load(open(f'{R}/verdicts/{k}.json'))['flows'] if os.path.exists(f'{R}/verdicts/{k}.json') else []
 # not for the machine: warehouses that stay open, night jobs in two halves, phone, company switches
-ONCE={'E2E-WMS-01',*[f'E2E-NEW-{n:02}' for n in (1,2,3,4,5,6,7,18,19,20,25,26,27,28)]}
+ONCE={'E2E-WMS-01',*[f'E2E-NEW-{n:02}' for n in (1,2,3,4,5,6,7,18,19,20,25,26,27,28,*range(31,45))]}
 todo=a or [v['id'] for v in V if v['id'] not in ONCE]; F=first(k)
 if not todo: sys.exit(f'{k}: no flow has a verdict yet')
 fresh(); n=0

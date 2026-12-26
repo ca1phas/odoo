@@ -3,7 +3,8 @@
 **Request (Travis, 26 Dec, edited 12:54):** split EMS into modules by the usual kinds of business software; one agent per module writes end-to-end user flows as a complete set of tests; test each flow and say which are satisfied, partly, or have a bug.
 Watch the weekly and 5-hour usage; run without a break until the weekly reset on Monday 28 December, 10:00 (UTC+8). **Repeat the test to ensure system stability.** At 13:00 he added: "is there anything you haven't tested? include the test to something new".
 **Repairs:** verdict first ("as found"), then a bug may be repaired under his standing rule of 19-20 December (fix errors of an EMS test run directly, no approval), one object at a time with `fixlib.py`, claimed in `nocoly/CLAIMS.md`, tested again, shown in the result as "found, then repaired".
-**Asked, no answer yet:** may the test send e-mails to his own address, the signature link, MyInvois Pre-Production? Until yes: not tested.
+**Allowed at 14:10 ("yes, test the emails, signature link and e-invoices too"):** e-mails to his own address only (it stands in `own.json`, never copied to the repository; scripts say `T.mail`), the signature link of an own test order, e-invoices to LHDN Pre-Production only. Not Stripe, no other address. Flows E2E-NEW-31 and later, about 15 mails, at most one repeat; then look in his mailbox whether they arrived.
+**Asked, no answer yet:** hide the company's registration and tax number in the old public file `nocoly/artifacts/ems-test-plan/log.json`?
 
 **Workspace:** `/tmp/claude-0/s/540252497051/scratchpad/uft`. Copy in the repository (public): `nocoly/work-2026-12/e2e-26-dec/`, made by `./save.sh "message"` (looks for private data, commits, pushes). New machine: copy it back, `./snap.py`, `python3 build_modules.py`, then go on.
 
@@ -39,3 +40,4 @@ extra: 01-07 evening half today 16:00-23:00, morning half tomorrow after 09:00, 
 - First verdicts: PUR-01 and POS-01 satisfied, SVC-14 partly (*Folded in Kanban* of a vehicle state does nothing).
 - To look at (from the writers, not proved): Public Holidays has no 1 January 2027; *Price to Compare (MYR)* is 0.00 for quantity 0 and so ranks as cheapest; a journal's *Communication Standard* seems to have no effect; *Repair - Create Invoice* seems to ignore only cancelled invoices, not credited ones; about 600 shown texts have no Chinese in the dictionary file.
 - 14:05 result page made. A tested flow costs about 3.80 dollars so far (target 2): each tester looked everything up again. Since then `./fl forms <module> <FLOW>` prints the forms of a flow, and an agent writes `COOKBOOK.md` from the proven scripts; next testers get both.
+- 14:10 set "What leaves the app" allowed by Travis; an agent writes its flows (topics NEW-G30 to G35).

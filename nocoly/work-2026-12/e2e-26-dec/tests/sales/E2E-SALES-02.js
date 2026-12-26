@@ -53,11 +53,12 @@ const shownStep = async field => { const { loc } = await ems.item(field); return
 // Print › <label> on the open record: the file behind the print page, as text
 const run = (cmd, args) => process.getBuiltinModule('child_process').execFileSync(cmd, args, {maxBuffer: 2e7}).toString();
 const printed = async label => {
-  await ems.page.locator('.recordHeader .icon-print, .recordHeader [class*=print]').first().click(); await sleep(900);
-  const news = ems.page.context().waitForEvent('page', {timeout: 20000}); await ems.page.locator('.hap-dropdown:visible li, .ming.Menu:visible .MenuItem').filter({hasText: new RegExp('^\\s*' + label + '\\s*$')}).first().click();
-  const n = await news; try {
-    await n.waitForLoadState('domcontentloaded'); const b = n.locator('.icon-download, .icon-file_download, [class*=download]').first(); await b.waitFor({timeout: 45000}); await sleep(4000); await n.screenshot({path: `${ems.dir}/${T.id}-print.jpg`, type: 'jpeg', quality: 60}).catch(() => {});
-    const w = n.waitForEvent('download', {timeout: 45000}); await b.click(); const d = await w, f = `${ems.dir}/${T.id}-${label.replace(/\W+/g, '-')}.docx`; await d.saveAs(f);
+  const icon = ems.page.locator('.recordHeader .icon-print, .recordHeader [class*=print]').first(), item = ems.page.locator('.hap-dropdown:visible li, .ming.Menu:visible .MenuItem').filter({hasText: new RegExp('^\\s*' + label + '\\s*$')}).first();
+  await ems.idle(700, 6000); for (let i = 0; i < 4 && !(await item.isVisible().catch(() => false)); i++) { await icon.click(); await item.waitFor({timeout: 5000}).catch(() => {}); }
+  const news = ems.page.context().waitForEvent('page', {timeout: 25000}).catch(() => null); await item.click();
+  const n = await news; if (!n) throw new Error(`the print "${label}" opened no window`); try {
+    await n.waitForLoadState('domcontentloaded'); const b = n.locator('.icon-download, .icon-file_download, [class*=download]').first(); await b.waitFor({timeout: 45000}); await sleep(3000);
+    const w = n.waitForEvent('download', {timeout: 45000}).catch(() => null); await b.click(); const d = await w; if (!d) throw new Error(`the print "${label}" gave no file`); const f = `${ems.dir}/${T.id}-${label.replace(/\W+/g, '-')}.docx`; await d.saveAs(f);
     return run('unzip', ['-p', f, 'word/document.xml']).replace(/<\/w:p>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
   } finally { await n.close().catch(() => {}); }
 };
@@ -65,7 +66,8 @@ await T.step(4, async c => {
   await ems.open('Orders', T.need('order')); const p = await printed('Quotation'), g = await api.get('Orders', S.order, ['Expiration']);
   c.has('customer', p, N.buyer); c.has('order number', p, S.number); c.has('expiration date', p, shown(String(g.Expiration).slice(0, 10)));
   c.ok('the desk with its description', p.includes(N.desk) && p.indexOf('Oak top, 160 x 80 cm') > p.indexOf(N.desk), p.slice(p.indexOf(N.desk), p.indexOf(N.desk) + 120)); c.has('assembly', p, N.assembly);
-  c.ok('tax 10% apart: 100.00', /10%[^%]{0,40}\b100\.00/.test(p), p.slice(-420)); c.ok('tax 8% apart: 12.80', /8%[^%]{0,40}\b12\.80/.test(p), p.slice(-420)); c.has('total', p, '1,272.80');
+  const sums = (p.match(/Untaxed Amount.*/) || [p.slice(-300)])[0].slice(0, 200); // the two tax lines stand in one cell, their amounts in the next
+  c.ok('tax 8% and tax 10% stand apart', /8% on RM 160\.00.*10% on RM 1,000\.00.*RM 12\.80.*RM 100\.00/.test(sums), sums); c.has('total', p, '1,272.80');
 }, {limit: 200});
 await T.step(5, async c => {
   const id = T.need('order'); await ems.open('Orders', id); fine(c, 'Mark as Sent', await ems.press('Mark as Sent'));
@@ -101,3 +103,26 @@ await T.step(9, async c => {
   await c.lines('Orders', id, 'Order Lines', [{'Product': N.desk, 'Quantity Delivered': 2}, {'Product': N.assembly, 'Quantity Delivered': 2}], {secs: 30});
   await c.until('Orders', id, {'Delivery Status': 'Fully Delivered', 'Invoice Status': 'To Invoice'}, 90);
 }, {limit: 200});
+
+// ═══ part 3
+const B = T.from('E2E-SALES-01'), N = B.names, figure = x => Number(String(x || 0).replace(/[^\d.-]/g, '')) || 0, none = x => figure(x) === 0;
+const names = async () => (await ems.buttons()).filter(x => x.enabled).map(x => x.name);
+const fine = (c, label, p) => c.ok(`${label}: no error`, !(p.errors || []).length, (p.errors || []).join(' '));
+await T.step(10, async c => {
+  const id = T.need('order');
+  if (!S.invoice) {
+    await ems.open('Orders', id); fine(c, 'Create Invoice', await ems.press('Create Invoice', {fill: {'One Invoice For': 'Each order'}}));
+    let r = []; for (const t0 = Date.now(); Date.now() - t0 < 90000 && !r.length; await sleep(1500)) r = await api.related('Orders', id, 'Invoices', ['Status']); c.eq('invoices', r.length, 1); S.invoice = r[0] && r[0]._rowid;
+  }
+  await c.until('Invoices', T.need('invoice'), {'Status': 'Draft', 'Type': 'Customer Invoice', 'Customer / Vendor': new RegExp(N.accounts + '$'), 'Delivery Address': new RegExp(N.store + '$'), 'Customer Reference': T.name('PO-1001'), 'Source Document': S.number, 'Payment Terms': '30 Days', 'Journal': /Sales/, 'Untaxed Amount': 1160, 'Tax': 112.8, 'Total': 1272.8}, 90);
+  await c.lines('Invoices', S.invoice, 'Lines', [{'Product': N.desk, 'Quantity': 2, 'Unit Price': 500}, {'Product': N.assembly, 'Quantity': 2, 'Unit Price': 80}], {secs: 30});
+  await c.until('Orders', id, {'Invoice Status': 'Fully Invoiced'}, 90); await ems.open('Orders', id); await c.form({'Invoice Status': 'Fully Invoiced'});
+  const b = await names(); c.ok('Create Invoice not offered', !b.includes('Create Invoice'), b.join(', '));
+}, {limit: 240});
+await T.step(11, async c => {
+  const id = T.need('invoice'); if ((await api.get('Invoices', id, ['Status'])).Status === 'Draft') { await ems.open('Invoices', id); fine(c, 'Confirm', await ems.press('Confirm')); }
+  await c.until('Invoices', id, {'Status': 'Posted', 'Number': /^INV/, 'Invoice Date': T.day(0), 'Due Date': T.day(30), 'Amount Due': 1272.8, 'Payment Status': 'Not Paid', 'MyInvois State': ''}, 90);
+  S.invoiceNo = (await api.get('Invoices', id, ['Number'])).Number;
+  await c.lines('Invoices', id, 'Items', [{'Account': /^220100/, 'Debit': 1272.8, 'Credit': none}, {'Account': /^510000/, 'Debit': none, 'Credit': 1000}, {'Account': /^510000/, 'Debit': none, 'Credit': 160}, {'Account': /^470200/, 'Debit': none, 'Credit': 100}, {'Account': /^470200/, 'Debit': none, 'Credit': 12.8}], {secs: 90});
+  await ems.open('Invoices', id); await c.form({'Number': S.invoiceNo, 'Total': 1272.8, 'Amount Due': 1272.8}); await ems.tab('Journal Items'); let rows = []; for (const t0 = Date.now(); Date.now() - t0 < 20000 && rows.length < 5; await sleep(1000)) rows = await ems.rows('Items').catch(() => []); c.eq('lines on the tab Journal Items', rows.length, 5);
+}, {limit: 240});

@@ -72,3 +72,11 @@ One long flow (up to 20 steps) with own vendor, customer, products, employee and
 
 ## Broken-off work (NEW-G29)
 Reload or close the page a moment after pressing Confirm, Validate, Create Invoice; the workflow must finish by itself or be repeatable.
+
+## What leaves the app (NEW-G30 to NEW-G35; allowed by the owner on 26 December, 14:10)
+The owner allowed exactly three things: **e-mails to his own address, the signature link of an own test order, e-invoices to LHDN's trial system (Pre-Production)**. Not allowed: any other address, the Stripe payment link, the real tax system, a message to a colleague.
+- Every contact, applicant, driver or vendor that gets a mail is made in the flow and has the owner's address, written in a step as "[own address]" (the tester's tool knows it: `T.mail`). Never write the address itself.
+- Before a mail goes out, the step reads the window: exactly one recipient, [own address], nothing in Cc. Before an e-invoice goes out, a step reads that the company stands on *Pre-Production* (page MyInvois Setup); if not, the flow stops there.
+- As few mails as prove the job: about 15 in the whole set, once in the first test and at most once more. Every mail has "TEST 26DEC" in its subject or document name. The last step of a flow lists the mails sent (subject, minute, attachment), so that the main session can look for them in the owner's mailbox.
+- What was found on 25 December about these buttons stands in `old/finance.md` (FIN-22), `old/pos.md` (POS-17), `old/sales.md`, `old/hr.md`, and in the entries "skip" of `flows/<module>.json` (not_covered).
+- An own till is needed for the till flow (made in the flow); close its session at the end.

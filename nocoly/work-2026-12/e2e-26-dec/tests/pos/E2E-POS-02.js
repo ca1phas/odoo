@@ -88,3 +88,27 @@ await T.step(6, async c => {
   for (const [k, qty] of [['mug', 50], ['glass', 20], ['tea', 100], ['coffee', 50], ['S', 5], ['M', 5], ['L', 5], ['radio', 3], ['honey', 10], ['postcard', 0]]) { const w = await api.wait('Product Variants', T.need('v_' + k), 'On Hand', v => Number(v || 0) === qty, 90); c.eq(`product ${k}`, Number(w.value || 0), qty); }
   c.eq('stock lines of the postcard', (await api.find('Stock', '', ['On Hand'], {where: {'Product': S.v_postcard}})).length, 0);
 }, {limit: 720});
+
+// ═══ part 5
+const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
+const N = S.names, combos = {cup: {free: 1, max: 1, upsell: 'off', price: 25, items: [['mug', 0], ['glass', 5]]}, drink: {free: 1, max: 3, upsell: 'off', price: 4.2, items: [['tea', 0], ['coffee', 0]]}, extra: {free: 0, max: 1, upsell: 'on', price: 8, items: [['wrapping', 0]]}};
+await T.step(7, async c => {
+  for (const [k, x] of Object.entries(combos)) {
+    if (!S[k]) { const r = await Till.make('Product Combos', {'Combo Choice Name': N[k], 'Is Upsell': x.upsell, 'Free Quantity': x.free, 'Maximum Quantity': x.max}, 'All'); c.saved(k, r); S[k] = r.rowId; }
+    const have = (await api.related('Product Combos', T.need(k), 'Combo Items', ['Product Variant'])).map(r => r['Product Variant']);
+    if (have.length < x.items.length) { await ems.open('Product Combos', S[k]); for (const [p, more] of x.items) if (!have.includes(N[p])) c.saved(`${p} in ${k}`, await Till.addRow('Combo Items', {'Product Variant': N[p], ...(more ? {'Extra Price Surcharge': more} : {})})); }
+    await c.lines('Product Combos', S[k], 'Combo Items', x.items.map(([p, more]) => ({'Product Variant': N[p], 'Extra Price Surcharge': v => Number(v || 0) === more})), {secs: 20});
+    await c.until('Product Combos', S[k], {'Free Quantity': x.free, 'Maximum Quantity': x.max, 'Is Upsell': x.upsell, 'Combo Price': x.price, 'Number of Products': x.items.length}, 60);
+  }
+}, {limit: 300});
+await T.step(8, async c => {
+  const no = async (k, v, label, rx) => { const r = await ems.edit('Product Combos', T.need(k), v); c.refused(label, r, rx); await ems.discard(); };
+  await no('cup', {'Maximum Quantity': 0}, 'maximum 0', /The maximum quantity must be 1 or more\./); await no('cup', {'Free Quantity': 0}, 'nothing free', /The free quantity must be 1 or more\./);
+  await no('cup', {'Free Quantity': 2, 'Maximum Quantity': 1}, '2 free, at most 1', /The free quantity cannot be more than the maximum quantity\./); await no('extra', {'Free Quantity': 1}, 'upsell with 1 free', /The free quantity of an upsell choice must be 0\./);
+  await ems.open('Product Combos', S.cup); await c.form({'Free Quantity': 1, 'Maximum Quantity': 1}); await c.rec('Product Combos', S.extra, {'Free Quantity': 0, 'Maximum Quantity': 1});
+}, {limit: 200});
+await T.step(9, async c => {
+  if (!S.giftSet) { await Till.fresh('Products', 'Products'); await ems.fill({'Name': N.giftSet, 'Product Type': 'Combo', 'Sales Price': 40}); await Till.choose('Combo Choices', [N.cup, N.drink, N.extra]); await ems.fill({'Available in POS': 'on', 'Point of Sale Category': N.gifts}); const r = await ems.submit(); c.saved('gift set', r); S.giftSet = r.rowId; }
+  await c.rec('Products', T.need('giftSet'), {'Product Type': 'Combo', 'Sales Price': 40, 'Available in POS': 'on'}); await c.lines('Products', S.giftSet, 'Combo Choices', [{'Combo Choice Name': N.cup}, {'Combo Choice Name': N.drink}, {'Combo Choice Name': N.extra}], {secs: 20});
+  const l = await c.lines('Products', S.giftSet, 'Variants', [{}], {secs: 60}); if (l.length === 1) S.v_giftSet = l[0]._rowid;
+});

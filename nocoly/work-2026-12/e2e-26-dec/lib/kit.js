@@ -74,6 +74,8 @@ module.exports = (L, getApi) => {
     code(key, n = 5, set = 'ABCDEFGHJKLMNPQRSTUVWXYZ') { const k = 'code_' + key; if (!this.S[k]) { let s = ''; while (s.length < n) s += set[Math.floor(Math.random() * set.length)]; this.S[k] = s; } return this.S[k]; }
     // a day in app time:  T.day(7) → '2027-01-02'
     day(plus = 0) { return new Date(Date.now() + 8 * 3600e3 + plus * 864e5).toISOString().slice(0, 10); }
+    // the owner's own e-mail address, the only one a test may write to (flows E2E-NEW-31 and later). Never print it, never write it into a script.
+    get mail() { return JSON.parse(fs.readFileSync(path.join(R, 'own.json'))).mail; }
     // something an earlier step had to make
     need(k) { if (this.S[k] === undefined || this.S[k] === '' || this.S[k] === null) { const e = new Error(`"${k}" is missing: the step that makes it did not work`); e.blocked = true; throw e; } return this.S[k]; }
     // what another flow made (its last run)
