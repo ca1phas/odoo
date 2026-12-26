@@ -62,6 +62,7 @@ def grid(widths, rows, border='', pad=(0, 0), ind=0):
             f'<w:tblCellMar><w:top w:w="{pad[0]}" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="{pad[1]}" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>'
             f'<w:tblGrid>{"".join(f"""<w:gridCol w:w="{w}"/>""" for w in widths)}</w:tblGrid>{"".join(rows)}</w:tbl>')
 def frame(colour, size=6): return edge(**{k: (size, colour) for k in ('top', 'left', 'bottom', 'right')})
+def joint(colour, side): return edge(**{k: (12 if k == side else 4, colour) for k in ('top', 'left', 'bottom', 'right')})      # two cells that must look like one
 def share(n, width=WIDTH): return [width // n] * (n - 1) + [width - width // n * (n - 1)]
 def several(x): return list(x) if isinstance(x, (list, tuple)) else [x]
 
@@ -113,7 +114,7 @@ def beside(sums, notes, scan=None, split=False):
     w = sum(SUMS); left = WIDTH - w; rows = []
     for k, (kind, a, b) in enumerate(sums):
         st, g, v = {'sum': ('Sum', '', (0, 0)), 'due': ('Due', '', (30, 0)), 'total': ('Total', BRAND, (120, 120))}[kind]; v = (0, 60) if kind == 'sum' and k + 1 < len(sums) and sums[k + 1][0] == 'total' else v
-        rows.append(row([cell(SUMS[0], p(st, a, left=PAD, right=IN), g, frame(g, 4) if g else '', pad=v, v='center' if g else 'top'), cell(SUMS[1], p(st, b, left=IN, right=PAD, jc='right'), g, frame(g, 4) if g else '', pad=v, v='center' if g else 'top')]))
+        rows.append(row([cell(SUMS[0], p(st, a, left=PAD, right=IN), g, joint(g, 'right') if g else '', pad=v, v='center' if g else 'top'), cell(SUMS[1], p(st, b, left=IN, right=PAD, jc='right'), g, joint(g, 'left') if g else '', pad=v, v='center' if g else 'top')]))
     code = [space(80), grid([1830, left - 1830], [row([cell(1830, p('Text', scan[0])), cell(left - 1830, p('Label', scan[1], right=300), v='center')])]), space(20)] if scan else [p('Text')]
     return grid([left, w], [row([cell(left, [p('Text', x, right=300) for x in notes] + code), cell(w, (grid(SUMS, rows) if rows else '') + space(20))], split=split)])
 def pairs(*rows):
@@ -248,7 +249,7 @@ def timesheet():
 def report(rel, cols, total=None, small=False, facts_more=(), after=''):
     """All accounting reports: company, name with the period, when it was worked out, one table, its sum row."""
     F = lambda f: f if f.startswith('#') else f'#{{{rel}.{f}}}'
-    return [head(*COMPANY), title('#{Name}'), facts([('Computed on', '#{Computed On}'), *facts_more]), text('#{Message}'), space(GAP_SMALL), lines([(h, F(f), w, jc) for h, f, w, jc in cols], small=small, total=total), after], ''
+    return [head(*COMPANY), title('#{Name}'), facts([('Computed on', '#{Computed On}')], *([facts_more] if facts_more else [])), text('#{Message}'), space(GAP_SMALL), lines([(h, F(f), w, jc) for h, f, w, jc in cols], small=small, total=total), after], ''
 def reports():
     n = lambda *names, w=1500: [(h, h, w, 'r') for h in names]; T = lambda *f: ['Total'] + [f'#{{Total {x}}}' for x in f]; age = ('At Date', '1-30', '31-60', '61-90', '91-120', 'Older')
     return {'6b2ac94cc936918a141d61be': lambda: report('Ledger Lines', [('Account', 'Name', 0, 'l'), ('Date', 'Date', 1100, 'l'), ('Entry', 'Number', 1850, 'l'), *n('Debit', 'Credit', w=1300), ('Balance', 'Running Balance', 1300, 'r')], small=True),

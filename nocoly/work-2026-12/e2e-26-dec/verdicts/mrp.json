@@ -39,6 +39,20 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MRP-05",
+   "verdict": "bug",
+   "why": "One sales order starts the cabinets and by itself the drawers; everything is made, delivered and costed right (RM 300.00 and RM 150.00, RM 450.00 out of stock). But the order made for the rest does not name the sales order in the field Sales Order, so the sales order does not list it.",
+   "records": [
+    "Orders: S01045",
+    "Manufacturing Orders: WH/MO/00316, 00317, 00318",
+    "second look: Orders S01046, Manufacturing Orders WH/MO/00319, 00320 (left open: the rest of one TEST Shelf)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MRP-B2"
+   ]
   }
  ],
  "findings": [
@@ -62,6 +76,27 @@
    "old": "",
    "flow": "E2E-MRP-01",
    "id": "E2E-MRP-B1"
+  },
+  {
+   "step": 8,
+   "kind": "bug",
+   "title": "The order for the rest does not name its sales order, and the sales order does not list it",
+   "happens": "A manufacturing order for a sales order is finished in part with Produce. The new order for the rest has the number of the sales order in Source, but its field Sales Order is empty and not shown. The sales order lists the first order and the order for the drawers under Other Info > Manufacturing Orders, not the order for the rest.",
+   "should": "The order for the rest belongs to the same sales order and is listed there, as in Odoo (sale_mrp/models/sale_order.py: all orders of the first level with the same reference, a backorder keeps the reference).",
+   "repeat": "Product with a bill and the route Replenish on Order (MTO). Orders > New: sell 2 of it, Confirm. When the manufacturing order reads Ready, type 1 in Quantity Producing, save, press Produce. Open the new order in the view Backorders: Source is there, Sales Order is not. Open the sales order, Other Info: only the first order is listed.",
+   "cause": "Proved in the settings: workflow 'Manufacturing Orders: Produce makes the quantity producing; the rest becomes a backorder' (6b2939bee4b29d3f7dd88f2f), step 'The backorder', copies Source, Deadline, Responsible, the bill and Backorder of, and leaves Sales Order (6b2b5d634c38d63d3e808687) without a value. Made For and Reordering Rule are left empty in the same step.",
+   "where": "Manufacturing Orders 6b200bba6833155b66a63a2e / workflow 6b2939bee4b29d3f7dd88f2f, step The backorder",
+   "owner": "Travis",
+   "effect": "The salesperson sees only the part that is done and does not see that the rest is still being made.",
+   "evidence": [
+    "WH/MO/00318, backorder of WH/MO/00316, S01045",
+    "WH/MO/00320, backorder of WH/MO/00319, S01046",
+    "shots/mrp/E2E-MRP-05-r1-8.jpg"
+   ],
+   "times_seen": 2,
+   "old": "MRP-B11",
+   "flow": "E2E-MRP-05",
+   "id": "E2E-MRP-B2"
   }
  ],
  "noticed": []
