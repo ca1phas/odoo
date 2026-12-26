@@ -1,6 +1,6 @@
 const B=T.from('E2E-PRJ-01'), N=B.names;
 S.names=S.names||{tpl:T.name('Fit-out template'), ready:T.name('Design ready'), keys:T.name('Keys handed over'), survey:T.name('Survey'), design:T.name('Design'), draw:T.name('Draw the plan'), shop:T.name('Shop fit-out'), kiosk:T.name('Kiosk fit-out'), mins:T.name('template hour')}; const M=S.names;
-const found=async(ws,view,word)=>{ await ems.list(ws,view); const r=await ems.listRows(word); return (Array.isArray(r)?r:[]).filter(x=>Object.values(x).includes(word)).length; };
+const found=async(ws,view,word)=>{ await ems.list(ws,view); const r=await ems.listRows(word); return (Array.isArray(r)?r:[]).filter(x=>ws==='Tasks' && x.Title!==undefined ? x.Title===word : Object.values(x).includes(word)).length; };
 const board=async(ws,view,word)=>{ await ems.list(ws,view); await ems.listRows(word); await sleep(2500); return ems.page.locator('.boardDataRecordItemWrap .titleText').filter({hasText:word}).count(); };
 const tid=async(name)=>(await api.related('Projects',S.tpl,'Tasks',['Title'])).find(x=>x.Title===name)?._rowid;
 await T.step(1, async c=>{ if(!S.tpl){ const r=await ems.create('Projects',{'Name':M.tpl,'Is Template':'on','Start Date':T.day(-20),'Expiration Date':T.day(-6),'Allocated Time':30,'Use Milestones':'on','Task Dependencies':'on'},'Projects'); c.saved('template',r); S.tpl=r.rowId; }

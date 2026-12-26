@@ -99,6 +99,18 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-POS-09",
+   "verdict": "satisfied",
+   "why": "Without a customer nothing goes on account; two sales leave 91.50 on account and 7.50 in the drawer; the closing invoice of 99.00 reads Paid and the debt stands on the right customer; two payments at the office settle it in two parts with Reconcile, and at the end he owes 0.00 at the till too. The field Total Receivable is not on the contact's page here (it comes only with the company's credit limits, as in Odoo): the figures were read at the till, in Journal Items and in the sum behind them.",
+   "records": [
+    "Sessions: POS/2026/00145",
+    "Invoices: POSC/2026/00063 (closing invoice), POSC/2026/00064 (debt of the customer)",
+    "Payments: PB1321/2026/00007, PB1321/2026/00008"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

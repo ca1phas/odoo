@@ -55,7 +55,7 @@ await T.step(7, async c => {
   if (/^RFQ/.test((await api.get('Purchase Orders', S.po, ['Status'])).Status)) { await ems.open('Purchase Orders', S.po); await press(c, 'Confirm Order'); }
   S.receipt = S.receipt || await born('Purchase Orders', S.po, 'Receipts'); await c.until('Transfers', T.need('receipt'), {'Status': /Ready|Done/}, 90);
   if ((await api.get('Transfers', S.receipt, ['Status'])).Status === 'Ready') { await ems.open('Transfers', S.receipt); await press(c, 'Validate'); }
-  await c.until('Transfers', S.receipt, {'Status': 'Done'}, 90); await c.until('Products', S.candle, {'On Hand': 144, 'Forecasted': 144, 'Total Value': 216}, 90);
+  await c.until('Transfers', S.receipt, {'Status': 'Done'}, 90); if (!S.so) await c.until('Products', S.candle, {'On Hand': 144, 'Forecasted': 144, 'Total Value': 216}, 90);
 }, {limit: 240});
 await T.step(8, async c => {
   if (!S.so) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': C.co, 'Customer Reference': N.ref}); await sleep(2500);
@@ -83,7 +83,7 @@ await T.step(10, async c => {
   const UV = 'Units & Packagings', Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
   const offered = async () => { await ems.startNew('Products', 'Products'); await ems.fill({'Unit': 'Units'}); await ems.tab('Sales'); const o = await Till.offers('Packagings', N.carton); await ems.cancelNew(); return o.some(x => String(x).includes(N.carton)); };
   const inView = async v => { await ems.list(UV, v); return JSON.stringify(await ems.listRows(N.carton)).includes(N.carton); };
-  if (!S.archived) { await ems.open(UV, T.need('carton')); const p = await ems.press('Archive', {confirm: false}); c.has('question', p.window || JSON.stringify(p), 'Are you sure that you want to archive this record?'); c.saved('archived', await ems.submit()); S.archived = true; await sleep(6000); }
+  if (!S.archived) { await ems.open(UV, T.need('carton')); const p = await ems.press('Archive'); c.saved('archived', p); c.ok('asks before archiving', /Are you sure that you want to archive this record\?/.test(JSON.stringify(p)), JSON.stringify(p).slice(0, 250)); S.archived = true; await sleep(6000); }
   if (!S.back) {
     c.ok('in the view Archived', await inView('Archived'), 'not there'); c.ok('not offered while archived', !(await offered()), 'offered');
     await c.lines('Purchase Orders', S.po, 'Order Lines', [{'Unit': N.box, 'Quantity': 2}, {'Unit': N.carton, 'Quantity': 1}], {secs: 20});

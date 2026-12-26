@@ -8,9 +8,9 @@ const totals = (c, id, u, t, g) => c.until('Orders', id, {'Untaxed Amount': u, '
 const quote = async (c, ref, buyer, rows) => { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': buyer, 'Customer Reference': T.name(ref)}); for (const r of rows) await ems.addRow('Order Lines', r); const r = await ems.submit(); c.saved(ref, r); return r.rowId; };
 const setRow = () => rowAt(r => r.Product === P.set), lamp = r => /lamp/.test(r.Product) , chair = r => r.Product === N.chair;
 const wait = async (label, c, ok) => { let l = []; for (let i = 0; i < 40; i++) { l = await lines(S.o); if (ok(l)) break; await sleep(1500); } c.ok(label, ok(l), brief(l)); await calm('Orders', S.o); };
-const choose = async (c, list) => { await calm('Orders', S.o); await ems.open('Orders', S.o); c.saved('choice', await ems.editRow('Order Lines', await setRow(), {'Combo Choices': list})); c.saved('save', await ems.save()); await sleep(30000); };
+const choose = async (c, list) => { await calm('Orders', S.o); await ems.open('Orders', S.o); const n0 = await setRow(); await ems.editRow('Order Lines', n0, {'Combo Choices': ''}); c.saved('choice', await ems.editRow('Order Lines', n0, {'Combo Choices': list})); c.saved('save', await ems.save()); await sleep(8000); };
 await T.step(7, async c => {
-  T.need('o'); await calm('Orders', S.o); await ems.open('Orders', S.o); const n = await rowAt(lamp); await ems.deleteRow('Order Lines', n); c.saved('delete the lamp line', await ems.save()); await sleep(30000);
+  T.need('o'); await calm('Orders', S.o); if (!(await lines(S.o)).some(lamp)) { await choose(c, [N.desk, S.brass]); await wait('start: the set holds desk and lamp', c, l => l.length === 3 && l.some(lamp)); } await ems.open('Orders', S.o); const n = await rowAt(lamp); await ems.deleteRow('Order Lines', n); c.saved('delete the lamp line', await ems.save()); await sleep(8000);
   await wait('the deleted line comes back', c, l => l.length === 3 && l.some(lamp));
   await choose(c, [N.desk, N.chair]); await wait('chair instead of lamp at 73.04', c, l => l.length === 3 && l.some(r => chair(r) && num(r['Unit Price']) === 73.04) && !l.some(lamp));
   await choose(c, [N.desk, S.brass]); await wait('lamp again at 78.04', c, l => l.length === 3 && l.some(r => lamp(r) && num(r['Unit Price']) === 78.04) && !l.some(chair));

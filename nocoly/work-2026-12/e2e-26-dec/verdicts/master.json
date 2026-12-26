@@ -33,6 +33,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-04",
+   "verdict": "satisfied",
+   "why": "All 10 steps work: box and carton convert in purchase, stock, sale and invoice (144, 127, 190.50, 68.00), barcodes stay unique and archiving works. The product's line warning shows on the purchase order in Products with a Purchase Warning; Purchase Warning holds the vendor's.",
+   "records": [
+    "Products: TEST 26DEC MASTER candle"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
