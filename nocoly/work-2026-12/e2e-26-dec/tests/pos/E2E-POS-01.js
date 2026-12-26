@@ -1,5 +1,5 @@
 // ═══ part 1
-S.names = {drawer: T.name('drawer'), cardBank: T.name('card bank'), cash: T.name('cash'), card: T.name('card'), onAccount: T.name('on account'), wrong: T.name('wrong method'), secondCash: T.name('second cash'), walkin: T.name('walk-in customer'), shop: T.name('shop'), till: T.name('till')};
+S.names = {drawer: T.name('drawer'), cardBank: T.name('card bank'), cash: T.name('cash'), card: T.name('card'), onAccount: T.name('on account'), wrong: T.name('wrong method'), secondCash: T.name('second cash'), walkin: T.name('walk-in customer'), shop: T.name('shop'), till: T.name('till'), header: T.name('Welcome to our shop'), footer: T.name('Thank you and come again')};
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const none = x => x === '' || Number(String(x).replace(/[^\d.-]/g, '')) === 0;
 await T.step(1, async c => {

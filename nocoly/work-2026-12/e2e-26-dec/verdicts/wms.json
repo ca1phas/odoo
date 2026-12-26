@@ -15,6 +15,42 @@
    "findings": [
     "E2E-WMS-B1"
    ]
+  },
+  {
+   "id": "E2E-WMS-02",
+   "verdict": "satisfied",
+   "why": "The delivery was received, put on two shelves by hand and valued: 100 brackets are worth 800.00 and two cartons of hinges count as 24 pieces worth 60.00, the same on the operation, the stock line and the product. An unannounced receipt posts straight from the draft, a done receipt is closed, and the product shows its places and movements.",
+   "records": [
+    "Products: TEST 26DEC WMS bracket, hinge",
+    "Transfers: XVQ/IN/04402 and the second receipt of 10 brackets"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-03",
+   "verdict": "partly",
+   "why": "Every step that can be tested here is right: 150 panels were promised to three deliveries, moved to the urgent one, shipped with slip and tracking link, the rest followed by itself when goods came, and two people at the same moment did not reserve the same goods twice. Only the storing of the signature cannot be seen in this test browser.",
+   "records": [
+    "Transfers: XVQ/OUT/04419 (delivery B), XVQ/OUT/04421 (delivery C), delivery A with its backorder, D and E (cancelled)",
+    "Product TEST 26DEC WMS panel, delivery method TEST 26DEC WMS Courier"
+   ],
+   "not_tested": [
+    "step 9: the window Sign opens and takes the drawing, but the file store refuses it from the browser of a cloud session (400 token parse error, known: nocoly/BUILDING.md). So the stored picture and the button that goes away were not seen."
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-04",
+   "verdict": "satisfied",
+   "why": "Less, more or nothing on the truck is booked as it came: 40 of 60 with a backorder of 20, 15 of those 20 without a rest, 12 instead of 10, seals that did not come at all, a type that always or never splits. Late dates, an extra product on the receipt and closing the special type work, and the seven receipts add up to the 81 valves on hand.",
+   "records": [
+    "Products: TEST 26DEC WMS valve, seal",
+    "Transfers: XVQ/IN/04438 with backorder XVQ/IN/04441, XVQ/IN/04465 and the receipts between them, two with XVQ/SPL/",
+    "Operation type TEST 26DEC WMS Split receipts (archived at the end)"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

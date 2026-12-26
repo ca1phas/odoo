@@ -4,8 +4,9 @@ const tag = process.argv[2], port = +process.argv[3], R = path.join(__dirname, '
 let ems, L, api, kit, job = null;
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 function load() {
-  for (const f of ['ems.js', 'api.js', 'kit.js']) delete require.cache[require.resolve(path.join(__dirname, f))];
-  L = require('./ems.js'); api = require('./api.js')(() => ems, L); kit = require('./kit.js')(L, () => api);
+  const v = process.env.EMS_NEXT ? '.next' : '';                                  // EMS_NEXT=1 ./t dev …  tries lib/ems.next.js and lib/kit.next.js without touching the testers' version
+  for (const f of [`ems${v}.js`, 'api.js', `kit${v}.js`]) delete require.cache[require.resolve(path.join(__dirname, f))];
+  L = require(`./ems${v}.js`); api = require('./api.js')(() => ems, L); kit = require(`./kit${v}.js`)(L, () => api);
 }
 const text = a => a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ');
 async function run(o, j) {

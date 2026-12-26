@@ -13,7 +13,7 @@ def opt(n,val=True):
     i=a.index(n)
     if not val: del a[i]; return True
     v=a[i+1]; del a[i:i+2]; return v
-rnd=opt('--round') or '2'; secs=int(opt('-s') or 540); wait=opt('--wait',False); table=opt('--table',False); every=opt('--all',False); work=opt('--work',False); mark=opt('--even',False)
+rnd=opt('--round') or '2'; secs=min(int(opt('-s') or 240),240); wait=opt('--wait',False); table=opt('--table',False); every=opt('--all',False); work=opt('--work',False); mark=opt('--even',False)
 def first(k):
     """last result of every step in the first test, by the testers"""
     o={}
@@ -75,10 +75,10 @@ def parts(flow):
 def play(flow):
     """one replay; returns {step: result}"""
     call('/start',json.dumps(dict(flow=flow,run='new',round=rnd,upto=0,code='\n'.join('{\n'+p+'\n}' for p in parts(flow)))).encode()); t0=time.time(); note=[]
-    while time.time()-t0<1500:
+    while time.time()-t0<2700:
         r=call('/poll'); note+=[l for l in r.get('lines') or [] if l.startswith('ERROR')]
         if r.get('done'): break
-    else: note.append('not finished after 25 minutes'); fresh()
+    else: note.append('not finished after 45 minutes'); fresh()
     st=json.load(open(f'{D}/state/{flow}.json')) if os.path.exists(f'{D}/state/{flow}.json') else dict(run=0); got={}
     for l in open(f'{D}/{k}.jsonl') if os.path.exists(f'{D}/{k}.jsonl') else []:
         r=json.loads(l)
@@ -94,6 +94,7 @@ for flow in todo:
     why=meter.guard()
     if why: print('STOP',why,flush=True); break
     if not parts(flow): print(flow,'has no script',flush=True); continue
+    while os.getloadavg()[0]>8.5: time.sleep(20)                                      # on an overloaded machine a repeat proves nothing
     n+=1
     if n%4==0: fresh()                                                               # a fresh browser every few flows: pages grow slow
     base={key[1]:r['result'] for key,r in F.items() if key[0]==flow}; tries=[]

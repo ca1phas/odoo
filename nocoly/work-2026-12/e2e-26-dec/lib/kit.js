@@ -27,9 +27,15 @@ module.exports = (L, getApi) => {
     has(label, got, part) { return this.put(label, norm(typeof got === 'string' ? got : JSON.stringify(got)).toLowerCase().includes(norm(part).toLowerCase()), got, `contains "${part}"`); }
     not(label, got, part) { return this.put(label, !norm(typeof got === 'string' ? got : JSON.stringify(got)).toLowerCase().includes(norm(part).toLowerCase()), got, `without "${part}"`); }
     saw(text) { this.notes.push(short(text, 400)); }
-    // the answer of ems.submit / save / create / edit / press
-    saved(label, r) { return this.put(label, r && r.ok !== false && !(r.errors || []).length, [r && r.ok, ...(r && r.errors || []), ...(r && r.messages || [])].join(' · '), 'saved'); }
-    refused(label, r, rx) { const t = [...(r.errors || []), ...(r.messages || []), r.window || ''].join(' · '); return this.put(label, !r.ok && (!rx || rx.test(t)), (r.ok ? 'SAVED ' : 'refused: ') + t, 'refused' + (rx ? ' ' + rx : '')); }
+    // the answer of ems.submit / save / create / edit / press. A press that did nothing at all, or whose window never closed, is not saved
+    saved(label, r) { return this.put(label, r && r.ok !== false && !r.silent && !(r.errors || []).length, [r && r.ok, ...(r && r.silent ? ['no proof: nothing happened, or no answer came'] : []), ...(r && r.errors || []), ...(r && r.messages || [])].join(' · '), 'saved'); }
+    // refused needs proof. With words: they stand in an error, a message or the window (not in the field names of a form that opened). Without: an error, a message that says no, or ok === false from the form or the server
+    refused(label, r, rx) {
+      r = r || {}; const errs = (r.errors || []).filter(Boolean), msgs = (r.messages || []).filter(Boolean), t = [...errs, ...msgs, r.window || ''].filter(Boolean).join(' · '), said = [...errs, ...msgs, r.form ? '' : r.window || ''].filter(Boolean).join(' · '), stored = r.ok === true && !('pressed' in r);
+      const no = /cannot|can't|could not|unable|not (allowed|possible|permitted|valid|saved|found)|no permission|\bmust\b|required|please (fill|enter|select|choose|correct)|fail|error|invalid|already|refus|denied|duplicate|不|无法|無法|失败|失敗|错误|錯誤|请|請/i;
+      const proof = !stored && (rx ? rx.test(said) : errs.length > 0 || r.ok === false && !r.silent || msgs.some(m => no.test(m)));
+      return this.put(label, proof, (stored ? 'SAVED ' : proof ? 'refused: ' : 'NO PROOF of a refusal: ') + (t || 'no error, no message, no window text') + (!proof && r.calls && r.calls.length ? ' · calls: ' + r.calls.join(', ') : ''), 'refused' + (rx ? ' ' + rx : ''));
+    }
     // what the open form shows:            await c.form({'Status':'Purchase Order','Total':830})
     async form(want, opts) {
       const read = async () => { const g = {}; for (const f of Object.keys(want)) g[f] = await this.ems.value(f, opts); return g; }; let g = await read();
@@ -110,5 +116,5 @@ module.exports = (L, getApi) => {
     }
     summary() { const n = this.flow.steps.map(s => s.no), c = {}; n.forEach(k => { const r = this.done[k] || 'open'; (c[r] = c[r] || []).push(k); }); return `${this.id} run ${this.run}: ` + Object.entries(c).map(([k, v]) => `${v.length} ${k}${k === 'pass' ? '' : ' (' + v.join(',') + ')'}`).join(', '); }
   }
-  return { Flow, same, num, day };
+  return { Flow, Checks, same, num, day };
 };

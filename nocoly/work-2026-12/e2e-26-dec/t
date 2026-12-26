@@ -16,7 +16,7 @@ def opt(n,val=True):
     i=a.index(n)
     if not val: del a[i]; return True
     v=a[i+1]; del a[i:i+2]; return v
-s=opt('-s'); watch=int(s) if s else watch
+s=opt('-s'); watch=min(int(s),240) if s else watch                       # a call of more than 5 minutes makes the agent read everything anew
 part=opt('--part'); upto=opt('--upto'); rerun=opt('--rerun',False); look=opt('--look',False); wait=opt('--wait',False); restart=opt('--restart',False); quit_=opt('--quit',False); reload_=opt('--reload',False); bad=opt('--bad',False)
 if not a: sys.exit(__doc__)
 tag=a.pop(0); mod=re.sub(r'\d*[a-z]?$','',tag); mod=mod if mod in MODS else tag

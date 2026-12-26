@@ -13,6 +13,30 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-SALES-02",
+   "verdict": "satisfied",
+   "why": "A quotation went all the way to the bank: addresses, terms and prices came by themselves, the print is right, delivery, invoice, journal entry, payment and the figures of customer and product all agree. A line without a product or without a unit is refused; the red mark on the cell says what to fill in.",
+   "records": [
+    "Orders: S00977 (all steps), S00992 (steps 1-4 again)",
+    "Invoices: INV/2026/00060",
+    "Products: TEST 26DEC SALES oak desk, assembly"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-05",
+   "verdict": "satisfied",
+   "why": "Dealer prices by category, quantity and date, a second list on top of the first, six wrong rules refused with a clear message, a loop caught and shown, and the order took the right price each time, also by the pack through delivery and invoice. Settled: a price list in ringgit has an empty Currency, because the form says so and the picker offers only foreign money.",
+   "records": [
+    "Pricelists: TEST 26DEC SALES Dealer prices, VIP prices, Loop A and Loop B (both archived)",
+    "Contacts: TEST 26DEC SALES Johor Office Dealer has the price list Dealer prices",
+    "Orders: three quotations with Customer Reference TEST 26DEC SALES dealer 1, 2, 3; dealer 3 is delivered and has a draft invoice"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],

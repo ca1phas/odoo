@@ -31,8 +31,7 @@ You find, prove and explain. You repair nothing. Work folder: `/tmp/claude-0/s/5
    `c.saw('the flow expected …, but DECISIONS.md › … says …')`. If the app is wrong, **see it a second time with a fresh record** (`./t <tag> <FLOW> --rerun --upto N`, or by hand in `--look`), then find the cause: `./wf.py <workflow id> | head -40`, `--detail | grep`, the rule or field in `snap/ws/<id>.json`.
 5. After the last step: `./t <tag> --bad <FLOW>` lists failed workflow runs of the module and of the flow's other modules since the flow began. A failed run on **your** record is a bug even when the screen looks right. Runs on others' records are not yours: leave them out (say so in `noticed` if they repeat).
 6. `./vd <module> <<'JSON' … JSON` stores the verdict and the findings; it says what is missing. Then the next flow. Do not wait for a slow automation with nothing to do: `c.until` waits just as long as needed.
-7. **When all your flows have a verdict: replay them.** `./again.py <tag> <your flows>` runs them all once more with new records, in the background; `./again.py <tag> --wait` watches (up to 9 minutes a call). A step that passed for you and fails now is replayed once more by itself. Look at every such step:
-   is it the script (put that part right with `./t <tag> <FLOW> --part N`, then replay that flow), or does the app work only sometimes? That is a finding of kind `bug`: say how often it was right and how often wrong, and add it to the verdict (`./vd` again). A flow whose script cannot repeat itself is not finished.
+7. **No replay by you.** When your flows have a verdict you are done: the machine replays them all afterwards, and somebody else looks at what came out differently. So leave every script in a state that runs from its first line to its last with new records (parts in order, nothing that only worked because of an earlier try), and never let one call last longer than 4 minutes.
 
 **Verdicts.** satisfied: every step gives the result a business needs, no way round, no failed run. partly: the job can be finished, but something is missing or needs a way round (a finding of kind `gap`), or part of it could not be tested here (`not_tested`).
 bug: a step gives a wrong result, an error or a failed run, or stops the job. A recorded, deliberate difference from Odoo is no fault. A slow machine is no fault: judge nothing by a time-out alone.
@@ -40,19 +39,21 @@ bug: a step gives a wrong result, an error or a failed run, or stops the job. A 
 **Stay small, and quick.** Several short calls at the same time are better than one long one; never let a call wait for nothing. Every call re-reads all that was printed before. Print only what decides; no `readForm()` of whole records, no whole JSON, no lists over 15 rows, no whole `--detail`. Put independent reads into one call.
 
 ## 3. The script
+**Read `COOKBOOK.md` before your first script**: recipes that work, traps, how long the automations take.
+
 Variables: `T` (the flow), `S` (what the flow made; kept between parts: `S.order = id`), `ems` (the screen), `api` (reads only), `log`, `sleep`, `page` (Playwright). JavaScript, `await` everywhere.
 
 ```js
 await T.step(1, async c => {                                  // the texts of the step come from the flow
-  const r = await ems.create('Contacts', {'Name': T.name('Kedai Aman'), 'Country': 'Malaysia'}, 'All Contacts');   // view is optional
+  const r = await ems.create('Contacts', {'Name': T.name('Kedai Aman'), 'Country': 'Malaysia'}, 'Contacts');   // view is optional
   c.saved('contact', r); S.customer = r.rowId;
 });
 await T.step(2, async c => {
-  await ems.startNew('Orders', 'Quotations');
+  await ems.startNew('Orders', 'Quotations & Orders');
   await ems.fill({'Customer': T.name('Kedai Aman'), 'Customer Reference': T.name('chairs')});
   await ems.addRow('Order Lines', {'Product': T.name('office chair'), 'Quantity': 4});
   const r = await ems.submit(); c.saved('quotation', r); S.order = r.rowId;
-  await c.until('Orders', S.order, {'Untaxed Amount': 720, 'Taxes': 72, 'Total': 792}, 40);     // stored values, waits up to 40 s
+  await c.until('Orders', S.order, {'Untaxed Amount': 720, 'Tax': 72, 'Total': 792}, 40);     // stored values, waits up to 40 s
 });
 await T.step(3, async c => {
   await ems.open('Orders', T.need('order')); const p = await ems.press('Confirm');               // {fill:{…}} fills its window, {confirm:false} stops at the window
@@ -60,7 +61,7 @@ await T.step(3, async c => {
   await ems.reload(); await c.form({'Status': 'Sales Order'});                                   // what the screen shows
   await c.lines('Orders', S.order, 'Deliveries', [{'Status': /Ready|Waiting/}], {secs: 60});
 });
-await T.step(4, async c => { const r = await ems.edit('Orders', S.order, {'Customer Reference': ''}); c.refused('empty reference', r, /required/i); await ems.discard(); });
+await T.step(4, async c => { await ems.startNew('Orders', 'Quotations & Orders'); await ems.addRow('Order Lines', {'Product': T.name('office chair'), 'Quantity': 1}); const r = await ems.submit(); c.refused('no customer', r, /Customer/); await ems.cancelNew(); });
 T.skip(5, 'would send an e-mail');
 ```
 

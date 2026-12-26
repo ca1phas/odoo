@@ -25,6 +25,85 @@
     "step 2: the download itself cannot be seen in the test browser; the run ended well and the PDF kept on the request was opened and read"
    ],
    "findings": []
+  },
+  {
+   "id": "E2E-PUR-03",
+   "verdict": "satisfied",
+   "why": "One order came in two deliveries and was billed twice for exactly its total; another stayed short for good, took the better price of 98.00 without a second receipt and was billed for the 7 chairs that came. No failed run.",
+   "records": [
+    "Purchase Orders: P00447, P00448",
+    "Invoices: BILL/2026/00086 to 00088",
+    "Transfers: WH/IN/04395"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PUR-04",
+   "verdict": "satisfied",
+   "why": "Three offers, one of them in US dollars, stand side by side in ringgit with the cheapest first; the best one became the order, the others were cancelled, and the last price is offered on the next request. No failed run.",
+   "records": [
+    "Purchase Orders: P00451 (Alpha), P00452 (Beta, ordered), P00453 (Gamma, USD), the next request for Beta"
+   ],
+   "not_tested": [
+    "step 3: the message of Duplicate cannot be seen in the test browser; the workflow ran and holds the text"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-PUR-05",
+   "verdict": "satisfied",
+   "why": "Price, discount, terms, tax and expected day follow the vendor, the quantity and the date; what the buyer types himself stays. Both wrong requests were refused and the two requests were cancelled at the end. Settled: with a typed price the 5 % discount stays too when the quantity falls to 40 (untaxed 3,344.00), as in Odoo 19. No failed run.",
+   "records": [
+    "Purchase Orders: P00456 and the order of 15/11/2026, both Cancelled",
+    "Contacts: TEST 26DEC PURCHASE Cosy Seats",
+    "Products: TEST 26DEC PURCHASE bookshelf"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PUR-06",
+   "verdict": "satisfied",
+   "why": "A bill typed before the goods came was put on the right order, taken off and put back; the wrong order was refused without any change; a charge that was never ordered became a line of the order. A bill already posted was matched later without touching its total, its amount due or its journal items.",
+   "records": [
+    "Purchase Orders: P00460 (X), P00462 (W), P00463 (V)",
+    "Invoices: BILL/2026/00093, BILL/2026/00094"
+   ],
+   "not_tested": [
+    "steps 3, 4 and 7: the messages cannot be seen in the test browser; the workflows ran and hold these texts"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-PUR-07",
+   "verdict": "satisfied",
+   "why": "Broken goods went back twice after the bill and once before it; the vendor's credit note came from Create Bill or was typed and matched, it lowered the bill, the rest was paid, and a wrong bill was reversed and replaced. Quantities, amounts and billing status were right at every step, with no failed workflow run.",
+   "records": [
+    "Purchase Orders: vendor references TEST 26DEC PURCHASE r3 Q-07a and r3 Q-07b"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PUR-08",
+   "verdict": "satisfied",
+   "why": "Quantity, price, a new line, a line set to 0, day and priority of a confirmed order reached the same receipt each time; after the receipt a lower quantity moved no goods and told the buyer, a higher one made a second receipt; the two bills add up to the order. No failed workflow run on these records.",
+   "records": [
+    "Purchase Orders: P00462 (TEST 26DEC PURCHASE r2 Q-08)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PUR-09",
+   "verdict": "satisfied",
+   "why": "A request and an order were cancelled, brought back and cancelled again at every stage; receipts, stock and billing status followed each time. A confirmed bill stopped the cancelling with the right message, and after the bill was cancelled and the goods went back the order could be cancelled. No failed workflow run.",
+   "records": [
+    "Purchase Orders: vendor references TEST 26DEC PURCHASE r2 Q-09a and r2 Q-09b (P00471)"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],

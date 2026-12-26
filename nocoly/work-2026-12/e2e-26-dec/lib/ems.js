@@ -35,8 +35,7 @@ function fieldOf(meta, key) {
   if (!hits.length) hits = cs.filter(c => norm(c.controlName).toLowerCase() === norm(k).toLowerCase());
   if (!hits.length) throw new Error(`"${meta.name}" has no field "${key}". Near: ` + cs.filter(c => c.controlName.toLowerCase().includes(k.toLowerCase().slice(0, 4))).map(c => c.controlName).slice(0, 12).join(', '));
   const real = hits.filter(c => ![22, 52, 10010].includes(c.type)); if (real.length) hits = real;   // a tab or divider may carry the same name
-  const vis = hits.filter(c => (c.fieldPermission || '111')[0] !== '0');     // a visible one first
-  const pool = nth === 1 && vis.length ? vis : hits;
+  const vis = hits.filter(c => (c.fieldPermission || '111')[0] !== '0'), pool = [...vis, ...hits.filter(c => !vis.includes(c))];     // the visible ones count first
   if (!pool[nth - 1]) throw new Error(`"${meta.name}" has only ${hits.length} field(s) called "${k}"`);
   return pool[nth - 1];
 }
@@ -65,6 +64,7 @@ class Ems {
     this.page = await this.ctx.newPage();
     this.page.setDefaultTimeout(10000);
     this.page.on('dialog', d => { this.lastDialog = d.message(); d.accept().catch(() => {}); });
+    this.page.on('request', r => { if (/\/(AddWorksheetRow|UpdateWorksheetRow|DeleteWorksheetRows|UpdateWorksheetRows|startProcess|AddWSRowsBatch|EditSwitch)(\?|$)/.test(r.url())) this.sent = (this.sent || 0) + 1; });
     this.page.on('response', async r => {
       const u = r.url(); const m = u.match(/\/(AddWorksheetRow|UpdateWorksheetRow|DeleteWorksheetRows|UpdateWorksheetRows|startProcess|AddWSRowsBatch|EditSwitch)(\?|$)/);
       if (!m) return;
@@ -117,7 +117,7 @@ class Ems {
     if (!v) throw new Error(`"${m.name}" has no view "${view}"`);
     this.at = `/app/${APP}/${m.id}/${v}/row/${rowId}`; const how = await this.go(this.at);
     if (!(await this.page.waitForSelector('.customFormItem, .recordInfoCon', { timeout: 25000 }).catch(() => null))) { if (how === 'fresh') throw new Error('the record did not open'); await this.go(this.at, true); await this.page.waitForSelector('.customFormItem, .recordInfoCon', { timeout: 45000 }); }
-    await this.idle();
+    await this.idle(); await this.drawn('.recordInfoCon', 1);
     // a draft edit left by an earlier visit comes back by itself: throw it away
     await this.dropRestored();
     return await this.title();
@@ -126,10 +126,10 @@ class Ems {
   async reload(full = false) {
     const path = this.page.url().replace(BASE, ''), how = full ? '' : await this.go(path);
     if (full || !(await this.page.waitForSelector('.customFormItem', { timeout: 25000 }).catch(() => null))) { await this.page.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 60000 }); await this.page.waitForSelector('.customFormItem', { timeout: 45000 }); }
-    await this.idle(); await this.dropRestored(); return this.title();
+    await this.idle(); await this.drawn('.recordInfoCon', 1); await this.dropRestored(); return this.title();
   }
   // is there an unsaved change on the page?
-  async editing() { const bar = this.page.locator('.editingBar').last(); return (await bar.count()) > 0 && this.inside(bar); }
+  async editing() { const bar = this.page.locator('.editingBar').filter({ hasText: /Modifying|正在修改|修改表单|修改表單/ }).last(); return (await bar.count()) > 0 && this.inside(bar); }
   async dropRestored() {
     const bar = this.page.locator('.editingBar', { hasText: /Restored to|已恢[复復]/ }).first();
     if (await bar.count() && await this.onScreen(bar)) { await bar.getByText(/^(Cancel|取消)$/).click().catch(() => {}); await sleep(500); }
@@ -145,6 +145,15 @@ class Ems {
     const dlg = this.page.locator('.workSheetNewRecord:visible, .childTableRowDetailDialog:visible, .fillRecordControls:visible, .hap-modal:visible:has(.customFormItem), .mdModal:visible:has(.customFormItem), .hap-drawer:visible:has(.customFormItem)');
     const n = await dlg.count();
     return n ? dlg.nth(n - 1) : this.page.locator('body');
+  }
+  // a window is grey for a moment, and a record is drawn a second time when its tables and cards have come (text typed before that is lost):
+  // wait until the last one of these shows a field and no grey bars any more (8 s at most for the bars).  → true, or false when no field comes in time
+  async drawn(sel, secs = 25) {
+    const w = this.page.locator(sel).last(); let at = 0;
+    for (const t0 = Date.now(); ; await sleep(150)) {
+      const [field, grey] = await w.evaluate(e => ['.customFormItem', '.hap-skeleton'].map(s => [...e.querySelectorAll(s)].some(i => i.offsetWidth > 0)), null, { timeout: 1000 }).catch(() => [false, true]);
+      if (field) { at = at || Date.now(); if (!grey || Date.now() - at > 8000) return true; } else if (Date.now() - t0 > secs * 1000) return false;
+    }
   }
   async item(field, opts = {}) {
     const m = opts.ws ? wsMeta(opts.ws) : this.cur; const c = fieldOf(m, field);
@@ -169,21 +178,31 @@ class Ems {
   async value(field, opts) {
     const { loc, c } = await this.item(field, opts);
     if (!(await loc.count())) return undefined;                                  // not on the form (hidden)
-    return loc.evaluate((el, type) => {
+    return loc.evaluate((el, [type, hint]) => {
       const t = s => (s || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
       const box = el.querySelector('.customFormItemControl') || el;
+      const help = [...box.querySelectorAll('.descBox')].map(e => t(e.innerText)).filter(Boolean), text = e => help.reduce((s, h) => t(s.replace(h, ' ')), t(e.innerText));     // the help text under a field is not its value
+      if ([9, 10, 11].includes(type)) {
+        const all = [...box.querySelectorAll('.hap-radio-wrapper, .hap-checkbox-wrapper, .ming.Radio, .ming.Checkbox')];                // round or square buttons: those that are chosen
+        if (all.length) return all.filter(e => /(^|[\s-])checked(\s|$)/.test(e.className)).map(e => t(e.getAttribute('title') || e.innerText)).join(', ');
+        const bar = [...box.querySelectorAll('.scaleText')];                                                                       // a bar of steps: the last dark one is the step now
+        if (bar.length) return bar.filter(e => { const m = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); return (m[0] + m[1] + m[2]) / 3 < 120; }).map(e => t(e.innerText)).pop() || '';
+        const one = type !== 10 && box.querySelector('.hap-select');                                                                  // a drop-down with one choice: its label (an open list can stand in the same box)
+        if (one) { const l = one.querySelector('.customAntDropdownTitle, .hap-select-copyable-single-label, .hap-select-selection-item'); return l ? t(l.getAttribute('title') || l.innerText) : ''; }
+      }
       if (type === 36) { const s = box.querySelector('[role=switch],[role=checkbox],input[type=checkbox],.ming.Checkbox,.Checkbox'); if (s) return (s.getAttribute('aria-checked') === 'true' || s.checked || /checked/.test(s.className)) ? 'on' : 'off'; }
       if (type === 28) return String(box.querySelectorAll('.icon-star.active,.StarScore-item.active,.StarScore-item [class*=active]').length);
-      if (type === 29 && !box.querySelector('.recordCoverCard')) { const l = [...box.querySelectorAll('.hap-select-copyable-single-label,.hap-select-selection-item,.hap-select-content-item [title],.hap-select-content-item')].map(e => t(e.getAttribute('title') || e.innerText)).filter(Boolean); if (l.length) return [...new Set(l)].join(' ; '); }
+      if (type === 29 && (box.querySelector('.hap-select') || !box.querySelector('.recordCoverCard'))) { const l = [...box.querySelectorAll('.hap-select-copyable-single-label,.hap-select-selection-item,.hap-select-content-item [title],.hap-select-content-item')].map(e => t(e.getAttribute('title') || e.innerText)).filter(Boolean); if (l.length) return [...new Set(l)].join(' ; '); if (box.querySelector('.hap-select') && !box.querySelector('.sheetViewTable')) return ''; }
       const inp = [...box.querySelectorAll('input:not([type=hidden]):not([role=combobox]),textarea')].filter(i => i.value);
       const ro = box.querySelector('.customFormReadonly');
       if (inp.length && !box.querySelector('.mdsubList') && !box.querySelector('.recordCoverCard')) return inp.map(i => t(i.value)).join(' ');
-      if (ro) return t(ro.innerText);
+      if (ro) return text(ro);
       const cards = [...box.querySelectorAll('.recordCoverCard')];
       if (cards.length) return cards.map(k => t((k.querySelector('.titleText, .recordCoverTitle, [class*=itle]') || k).innerText)).join(' ; ');
-      const ph = box.querySelector('.hap-select-placeholder'); const txt = t(box.innerText);
-      return ph && t(ph.innerText) === txt ? '' : txt;
-    }, c.type);
+      const ph = box.querySelector('.hap-select-placeholder'); let txt = text(box);
+      if (type === 29 && !box.querySelector('.sheetViewTable')) for (const b of box.querySelectorAll('button, .relateRecordBtn')) if (t(b.innerText)) txt = t(txt.replace(t(b.innerText), ' '));      // "New …" of an empty relation
+      return ph && t(ph.innerText) === txt || hint && t(hint) === txt && box.querySelector('.customFormControlBox.textDisabled') ? '' : txt;      // the hint in an empty box is no value
+    }, [c.type, c.hint || '']);
   }
   async values(fields, opts) { const o = {}; for (const f of fields) o[f] = await this.value(f, opts); return o; }
   // every field a person sees on the open form: name → text
@@ -206,8 +225,9 @@ class Ems {
 
   /* ───────────── typing ───────────── */
   async set(field, val, opts = {}) {
-    const { loc, c } = await this.item(field, opts);
-    if (!(await loc.count())) throw new Error(`"${c.controlName}" is not on this form now (hidden or on a closed tab)`);
+    let it = await this.item(field, opts);                                       // a field that hangs on another one comes a moment later
+    for (const t0 = Date.now(); !(await it.loc.count()) && Date.now() - t0 < (opts.patience ?? 3000);) { await sleep(300); it = await this.item(field, opts); }
+    const { loc, c } = it; if (!(await loc.count())) throw new Error(`"${c.controlName}" is not on this form now (hidden or on a closed tab)`);
     await loc.scrollIntoViewIfNeeded().catch(() => {});
     const box = loc.locator('.customFormItemControl').first();
     await this.closePop();
@@ -220,6 +240,8 @@ class Ems {
       case 2: case 1: case 32: case 5: case 7: {
         const ta = box.locator('textarea, input:not([type=hidden])').first();
         await ta.waitFor({ state: 'attached', timeout: 4000 });
+        // on a saved record the box shows plain text; it takes typing only after a click on it
+        if (!(await ta.isVisible())) { await box.locator('.customFormControlBox').first().click({ timeout: 4000 }).catch(() => {}); await ta.waitFor({ state: 'visible', timeout: 2500 }).catch(() => {}); }
         try { await ta.focus(); await ta.fill(String(val), { timeout: 2500 }); } catch (e) { await box.locator('.customFormControlBox, textarea, input').first().click({ force: true }); await ta.fill(String(val), { force: true }); }
         await ta.blur().catch(() => {}); await sleep(200); return;
       }
@@ -266,9 +288,12 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
       await this.closePop();
       return;
     }
+    const ON = '.hap-radio-wrapper-checked, .hap-checkbox-wrapper-checked, .ming.Radio.checked, .ming.Checkbox.checked';
+    if (val === '' || val === null) { const on = box.locator(ON); for (let i = await on.count(); i > 0; i--) { await on.first().click(); await sleep(250); } return; }
     for (const w of want) {                                                    // radio buttons, tags or a step bar
       const o = box.locator('label, .ming.Radio, .hap-radio-wrapper, .Radio, .hap-checkbox-wrapper, .Checkbox, .pointItem, .optionItem, [class*=ption]').filter({ hasText: new RegExp('^\\s*' + esc(w) + '\\s*$') }).first();
       if (!(await o.count())) throw new Error(`"${c.controlName}" shows no choice "${w}": ${norm(await box.innerText())}`);
+      if (await o.evaluate((e, on) => e.matches(on) || !!e.querySelector(on), ON)) continue;           // chosen already: a second click would take it off
       await o.click(); await sleep(250);
     }
   }
@@ -300,8 +325,11 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
     const sel = box.locator('.hap-select').first();
     if (await sel.count()) {
       if (val === '' || val === null) { await sel.hover(); await sel.locator('.hap-select-clear').click(); await sleep(400); return; }
+      const chosen = () => sel.locator('.RelateRecordDropdown-recordLabel, .hap-select-copyable-single-label, .hap-select-selection-item, .hap-select-content-item').evaluateAll(es => [...new Set(es.map(e => ((e.querySelector('[title]') || e).getAttribute('title') || e.innerText || '').replace(/\s+/g, ' ').trim()).filter(Boolean))]);
       for (const w of want) {
-        await sel.click(); await sleep(200);
+        const now = await chosen(); if (now.includes(norm(w))) continue;                                  // chosen already: a second click would take it off
+        if (now.length) { await this.closePop(); await sel.click({ position: { x: 4, y: 4 } }); } else await sel.click();      // at its corner: a click on a chosen name opens that record
+        await sleep(200);
         const inp = sel.locator('input').first(), pop = this.menuPop(), opts = pop.locator('.RelateRecordListItem, .hap-select-item-option'), t0 = Date.now(); let k = -1, texts = [];
         for (let turn = 0; ; turn++) {
           if (turn) { await inp.fill(''); await sleep(700); }
@@ -340,27 +368,57 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
     const { loc, c } = await this.item(table); if (!(await loc.count())) throw new Error(`The table "${table}" is not on this form now`);
     await loc.scrollIntoViewIfNeeded().catch(() => {}); const child = wsMeta(c.dataSource);
     if (c.type === 34) {
-      const add = loc.locator('.addRowByLine').first(); if (!(await add.count()) || !(await add.isVisible())) throw new Error(`"${c.controlName}" has no "Add a row" now (read-only)`);
-      await add.click(); await sleep(500); await this.openRow(table, 'last');
+      const add = loc.locator('.addRowByLine').first(); await add.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});      // a table is drawn a moment after its form
+      if (!(await add.count()) || !(await add.isVisible())) throw new Error(`"${c.controlName}" has no "Add a row" now (read-only)`);
+      const lines = async () => (await this.rowHeads(table)).filter({ has: this.page.locator('.open') }).count(), n0 = await lines(); await add.click(); await sleep(500);
+      for (const t0 = Date.now(); Date.now() - t0 < 6000 && (await lines()) <= n0;) await sleep(200);
+      await this.openRow(table, 'last');
       const back = await this.fill(values, { ws: child.id }); const all = await this.values(Object.keys(values), { ws: child.id }); await this.closeRow(); return { ...back, ...all };
     }
+    await loc.locator('.icon-plus, .icon-add').first().waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
     const add = loc.locator('button, .Button, span').filter({ hasText: /^\s*(New|Add|新建|添加|Create)?\s*.*$/ }).filter({ has: this.page.locator('.icon-plus, .icon-add') }).first();
     if (!(await add.count()) || !(await add.isVisible())) throw new Error(`"${c.controlName}" offers no new row now`);
     await add.click(); await sleep(600);
     const nw = this.page.locator('.hap-dropdown:visible li[role=menuitem], .ming.Menu:visible .MenuItem').filter({ hasText: /New|Create|新建/ }).first(); if (await nw.count()) { await nw.click(); await sleep(400); }
-    await this.page.waitForSelector('.workSheetNewRecord', { timeout: 8000 }); await this.idle(600, 6000);
+    await this.page.waitForSelector('.workSheetNewRecord', { timeout: 12000 }); if (!(await this.drawn('.workSheetNewRecord:visible'))) throw new Error(`The new line of "${c.controlName}" did not draw its fields in 25 s`); await this.idle(600, 6000);
     const keep = this.cur; this.cur = child; try { const back = await this.fill(values); const r = await this.submit(); return { ...r, shown: back }; } finally { this.cur = keep; }
   }
   async rowHeads(table) { const { loc } = await this.item(table); await loc.scrollIntoViewIfNeeded().catch(() => {}); return loc.locator('.control-rowHead[class*="row-id-"]:not(.row-head):not(.row-id-undefined)'); }
   async openRow(table, n = 1) {                                                // n = 1, 2, … or 'last'
-    const hs = (await this.rowHeads(table)).filter({ has: this.page.locator('.open') }); const k = await hs.count(); if (!k) throw new Error(`"${table}" shows no line to open`);
-    const h = n === 'last' ? hs.nth(k - 1) : hs.nth(n - 1); await h.hover(); await h.locator('.open').click({ force: true });
-    await this.page.waitForSelector('.childTableRowDetailDialog, .recordInfoModal, .hap-modal .recordInfoCon', { timeout: 8000 }); await this.idle(500, 5000);
+    const { loc, c } = await this.item(table), all = await this.rowHeads(table), own = all.filter({ has: this.page.locator('.open') }); let hs = own, k = 0;
+    for (const t0 = Date.now(); ; await sleep(300)) { hs = own; k = await own.count(); if (!k && c.type !== 34) { hs = all; k = await all.count(); } if ((n === 'last' ? k > 0 : k >= n) || Date.now() - t0 > 12000) break; }
+    if (!k) throw new Error(`"${table}" shows no line to open`); if (n !== 'last' && k < n) throw new Error(`"${table}" shows only ${k} line(s), not ${n}`);
+    const h = n === 'last' ? hs.nth(k - 1) : hs.nth(n - 1);
+    let click = async () => { await h.hover(); await h.locator('.open').click({ force: true }); };
+    if (hs !== own) {
+      // a related record opens with a click on a word, a number or a date of its line; a name can lead to another record, a tick box would change
+      const cells = loc.locator(`.row-id-${((await h.getAttribute('class')) || '').match(/row-id-([\w-]+)/)[1]}[class*="control-val-"]`);
+      const at = await cells.evaluateAll(es => { const rank = { 2: 0, 33: 1, 31: 2, 6: 2, 8: 2, 37: 2, 15: 3, 16: 3, 11: 4, 9: 4, 30: 5 }; let best = -1, b = 99; es.forEach((e, i) => { const t = (String(e.className).match(/(?:^|\s)control-(\d+)(?=\s|$)/) || [])[1], r = t in rank ? rank[t] + ((e.innerText || '').trim() ? 0 : 10) : 99; if (e.offsetWidth && r < b) { b = r; best = i; } }); return best; });
+      if (at < 0) throw new Error(`"${table}": line ${n} shows nothing that opens it`); click = () => cells.nth(at).click();
+    }
+    for (let turn = 0; ; turn++) { await click(); if (await this.page.waitForSelector('.childTableRowDetailDialog, .recordInfoModal, .hap-modal .recordInfoCon', { timeout: turn < 2 ? 5000 : 10000 }).catch(e => { if (turn > 1) throw e; })) break; }      // a click on a table that is still settling can be lost
+    if (!(await this.drawn('.childTableRowDetailDialog:visible, .recordInfoModal:visible, .hap-modal:visible:has(.recordInfoCon)'))) throw new Error(`The line of "${table}" did not draw its fields in 25 s`); await this.idle(500, 5000);
   }
-  async closeRow() { const d = this.page.locator('.childTableRowDetailDialog:visible, .recordInfoModal:visible').last(); await d.locator('.hap-modal-close, .icon-close').first().click(); await sleep(450); await this.idle(300, 2500); }
-  // change a line already in a sub-table (then ems.save())
-  async editRow(table, n, values) { const { c } = await this.item(table); await this.openRow(table, n); const r = await this.fill(values, { ws: c.dataSource }); await this.closeRow(); return r; }
-  async deleteRow(table, n) { await this.openRow(table, n); const d = this.page.locator('.childTableRowDetailDialog:visible').last(); await d.locator('.icon-trash, .icon-delete, .icon-delete1, .icon-hr_delete, .icon-task-new-delete, .icon-delete2').first().click(); await sleep(600); const ok = this.page.locator('.hap-modal:visible button, .hap-popover:visible button').filter({ hasText: /^(Delete|OK|Confirm|删除|刪除|确定|確定)$/ }).last(); if (await ok.count()) await ok.click(); await sleep(500); }
+  async closeRow() {
+    const d = this.page.locator('.childTableRowDetailDialog:visible, .recordInfoModal:visible, .hap-modal.workSheetRecordInfo:visible').last(), x = d.locator('.recordHeader .icon-close:visible').last();
+    await ((await x.count()) ? x : d.locator('.hap-modal-close, .icon-close').first()).click(); await sleep(450); await this.idle(300, 2500);
+  }
+  // change a line: in a sub-table it is only typed (then ems.save()); a related record is saved at once → the answer of save()
+  async editRow(table, n, values) {
+    const { c } = await this.item(table); await this.openRow(table, n); const r = await this.fill(values, { ws: c.dataSource }); if (c.type === 34) { await this.closeRow(); return r; }
+    const s = await this.save(); if (s.ok) await this.closeRow(); return { ...s, shown: r };                  // refused: its window stays open; ems.discard(), ems.closeRow()
+  }
+  // take a line out: of a sub-table (then ems.save()); a related record is deleted at once, when the table offers it; { unlink: true } only takes it off this record (then ems.save())
+  async deleteRow(table, n, { unlink = false } = {}) {
+    const { loc, c } = await this.item(table);
+    if (c.type === 34) { await this.openRow(table, n); const d = this.page.locator('.childTableRowDetailDialog:visible').last(); await d.locator('.icon-trash, .icon-delete, .icon-delete1, .icon-hr_delete, .icon-task-new-delete, .icon-delete2').first().click(); await sleep(600); }
+    else {
+      await loc.scrollIntoViewIfNeeded().catch(() => {}); const h = (await this.rowHeads(table)).nth(n === 'last' ? -1 : n - 1); await h.waitFor({ timeout: 12000 }); await h.hover(); await h.locator('.moreOperate').click(); await sleep(500);
+      const li = this.page.locator('.hap-dropdown:visible li[role=menuitem], .hap-dropdown:visible .MenuItem, .ming.Menu:visible .MenuItem'), names = (await li.allInnerTexts()).map(norm), at = names.findIndex(x => (unlink ? /^(Unlink|取消关联|取消關聯)/ : /^(Delete|删除|刪除)/).test(x));
+      if (at < 0) { await this.page.mouse.click(700, 12); throw new Error(`"${table}" offers no ${unlink ? 'Unlink' : 'Delete'} for its lines. It offers: ${names.filter(Boolean).join(', ') || 'nothing'}`); } await li.nth(at).click(); await sleep(600);
+    }
+    const ok = this.page.locator('.hap-modal:visible button, .hap-popover:visible button').filter({ hasText: /^(Delete|Unlink|OK|Confirm|删除|刪除|确定|確定)$/ }).last(); if (c.type !== 34) await ok.waitFor({ timeout: 6000 }).catch(() => {}); if (await ok.count()) await ok.click(); await sleep(500); if (c.type !== 34) await this.idle(700, 6000);
+  }
   // the lines a person sees: [{ColumnName: text}], as drawn (columns off to the right are read after scrolling: use api.related for all)
   async rows(table) {
     const { loc } = await this.item(table); await loc.scrollIntoViewIfNeeded().catch(() => {}); await sleep(300);
@@ -373,11 +431,16 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
   /* ───────────── lists ───────────── */
   // the rows a list (table view) shows now; type a word to search first
   async listRows(word) {
-    if (word !== undefined) {
+    const own = this.page.locator('.sheetHeader .searchInputComp, .workSheetHeader .searchInputComp, .worksheetHeader .searchInputComp').first();      // the magnifier of the list itself; the first one on the page searches the whole app
+    if (word !== undefined && await own.waitFor({ state: 'visible', timeout: 25000 }).then(() => true, () => false)) {
+      const i = own.locator('input:visible').first(); if (!(await i.count())) { await own.locator('.icon-search').first().click(); await i.waitFor({ timeout: 5000 }); }
+      const came = this.page.waitForResponse(r => /\/GetFilterRows(\?|$)/.test(r.url()), { timeout: 6000 }).catch(() => null); await i.fill(word); await this.page.keyboard.press('Enter'); await came; await this.idle(900, 8000);
+    } else if (word !== undefined) {
       const box = this.page.locator('.workSheetHeader input:visible, .sheetHeader input:visible, .worksheetHeader input:visible').first();
       if (!(await box.count())) { await this.page.locator('.icon-search:visible').nth(1).click().catch(() => {}); await sleep(400); }
       const i = this.page.locator('.workSheetHeader input:visible, .sheetHeader input:visible, .worksheetHeader input:visible, .searchInputComp input:visible, [class*=earchInput] input:visible').first(); await i.fill(word); await this.page.keyboard.press('Enter'); await this.idle(900, 8000);
     }
+    const v = this.cur && this.cur.views.find(x => this.page.url().includes(x.viewId)); if (v && v.viewType === 0) await this.page.locator('.sheetViewTable .columnHead').first().waitFor({ timeout: 12000 }).catch(() => {});      // a table that is not drawn yet
     return this.page.evaluate(() => { const el = document.querySelector('.sheetViewTable'); if (!el) return { notATable: (document.querySelector('#worksheetRightContentBox, .viewContainer, .worksheetSheet') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 1500) };
       const t = e => (e.innerText || '').replace(/\s+/g, ' ').trim(); const cols = {}; el.querySelectorAll('.columnHead').forEach(h => { const id = (h.className.match(/control-head-([0-9a-z]+)/) || [])[1]; if (id) cols[id] = (h.querySelector('.text') || h).getAttribute('title') || t(h); });
       const out = {}; el.querySelectorAll('[class*="control-val-"]').forEach(cell => { const id = (cell.className.match(/control-val-([0-9a-z]+)/) || [])[1]; const r = (cell.className.match(/\brow-(\d+)\b/) || [])[1]; if (!id || !cols[id] || r === undefined) return; (out[r] = out[r] || {})[cols[id]] = t(cell); }); return Object.values(out).filter(o => Object.values(o).some(Boolean)); });
@@ -387,6 +450,9 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
   /* ───────────── new record, save, buttons ───────────── */
   // press the worksheet's own "+ …" button and wait for the empty form
   async startNew(ws, view) {
+    for (let turn = 0; ; turn++) { try { return await this.newForm(ws, view); } catch (e) { if (turn || !ws || !/Timeout|no New button|did not draw/i.test(String(e.message))) throw e; await sleep(2500); } }      // a slow page gets a second try
+  }
+  async newForm(ws, view) {
     if (ws) await this.list(ws, view);
     const b = this.page.locator('.addRecord, .addRecordBtn, .addNewRecord, [class*=addRecord]').first(), head = this.page.locator('.workSheetHeader, .worksheetHeader, .sheetHeader').first();
     for (let t0 = Date.now(), stood = 0; Date.now() - t0 < 45000; await sleep(150)) { if (await b.isVisible().catch(() => false)) break; if (await head.isVisible().catch(() => false)) { stood = stood || Date.now(); if (Date.now() - stood > 12000) break; } }
@@ -397,7 +463,7 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
       if (!(await alt.count())) throw new Error(`"${this.cur.name}" shows no New button in this view${lab}`);
       await alt.click();
     }
-    await this.page.waitForSelector('.workSheetNewRecord', { timeout: 12000 }); await this.idle(600, 7000);
+    await this.page.waitForSelector('.workSheetNewRecord', { timeout: 12000 }); if (!(await this.drawn('.workSheetNewRecord:visible'))) throw new Error(`The new form of "${this.cur.name}" did not draw its fields in 25 s`); await this.idle(600, 7000);
     // an unsent form of an earlier visit is offered again: start empty
 const rest = this.page.locator('.workSheetNewRecord .editingBar').filter({ hasText: /Clear|清空/ }).last();
     if (await rest.count() && await this.inside(rest)) { await rest.getByText(/^(Clear|清空)$/).click(); await sleep(500); }
@@ -421,18 +487,20 @@ const rest = this.page.locator('.workSheetNewRecord .editingBar').filter({ hasTe
   // press Submit on the new form.  → { ok, rowId, messages, errors }
   async submit() {
     const n0 = this.net.length ? this.net[this.net.length - 1] : null;
-    const dlg = this.page.locator('.workSheetNewRecord:visible').last();
-    await dlg.locator('button, .Button').filter({ hasText: /^\s*(Submit|Save|提交|Confirm|OK|确定|確定)\s*$/ }).last().click();
+    let dlg = this.page.locator('.workSheetNewRecord:visible').last(), CALL = /^AddWorksheetRow$/;
+    if (!(await dlg.count())) { dlg = this.page.locator('.fillRecordControls:visible, .hap-modal:visible:has(.customFormItem), .hap-drawer-content:visible:has(.customFormItem)').last(); CALL = /^(AddWorksheetRow|UpdateWorksheetRow|startProcess)$/; }      // the window of a button
+    const sent0 = this.sent || 0, b = dlg.locator('button, .Button').filter({ hasText: /^\s*(Submit|Save|提交|Confirm|OK|确定|確定)\s*$/ }).last(); await ((await b.count()) ? b : this.okOf(dlg)).click();      // a form can have its own label ("Create Repair")
     const seen = new Set(); let rec = null; const t0 = Date.now();
-    while (Date.now() - t0 < 12000) {
+    while (Date.now() - t0 < ((this.sent || 0) > sent0 ? 40000 : 12000)) {                   // the write is under way: wait for its answer
       for (const m of await this.msgs().catch(() => [])) seen.add(m);
-      const idx = n0 ? this.net.indexOf(n0) + 1 : 0; rec = this.net.slice(idx).find(x => x.call === 'AddWorksheetRow');
+      const idx = n0 ? this.net.indexOf(n0) + 1 : 0; rec = this.net.slice(idx).find(x => CALL.test(x.call));
       if (rec) break; if (Date.now() - t0 > 700 && await this.page.getByText('Please correct form errors').first().isVisible().catch(() => false)) break; if (Date.now() - t0 > 2500 && (await this.formErrors()).length) break; await sleep(150);
     }
     const win = rec ? '' : await this.errorWindow(); const errors = await this.formErrors().catch(() => []); if (win) errors.push(win); const d = rec && rec.json && rec.json.data;
     for (const m of await this.watch(900)) seen.add(m);
     const rowId = d && d.data && d.data.rowid; if (rowId) { this.rowId = rowId; await this.idle(500, 4000); }
-    return { ok: !!rowId, rowId, messages: [...seen], errors, code: d && d.resultCode, bad: d && d.badData };
+    const ok = !!rowId || !!rec && rec.call !== 'AddWorksheetRow' && !this.serverSaysNo(rec);
+    return { ok, rowId, messages: [...seen], errors, code: d && d.resultCode, bad: d && d.badData, ...(rec || errors.length || seen.size ? {} : { silent: true }) };      // silent: no answer and no error, so nothing is proven
   }
   // open the new form, fill it, submit.  → same as submit()
   async create(ws, values, view) { await this.startNew(ws, view); const back = await this.fill(values); const r = await this.submit(); return { ...r, shown: back }; }
@@ -441,11 +509,11 @@ const rest = this.page.locator('.workSheetNewRecord .editingBar').filter({ hasTe
   async save() {
     const n0 = this.net.length ? this.net[this.net.length - 1] : null; const seen = new Set();
     const bar = this.page.locator('.editingBar').filter({ hasText: /Modifying|正在修改|修改表单|修改表單/ }).last();
-    if (!(await this.onScreen(bar))) return { ok: false, messages: ['Nothing to save: the edit bar is not open'], errors: await this.formErrors() };
-    await bar.getByText(/^(Save|保存|儲存)$/).click(); let rec = null; const t0 = Date.now();
-    while (Date.now() - t0 < 12000) { for (const m of await this.msgs().catch(() => [])) seen.add(m); const idx = n0 ? this.net.indexOf(n0) + 1 : 0; rec = this.net.slice(idx).find(x => x.call === 'UpdateWorksheetRow'); if (rec) break; if (Date.now() - t0 > 700 && await this.page.getByText('Please correct form errors').first().isVisible().catch(() => false)) break; if (Date.now() - t0 > 2500 && (await this.formErrors()).length) break; await sleep(150); }
+    if (!(await this.onScreen(bar))) return { ok: false, silent: true, messages: ['Nothing to save: the edit bar is not open'], errors: await this.formErrors() };
+    const sent0 = this.sent || 0; await bar.getByText(/^(Save|保存|儲存)$/).click(); let rec = null; const t0 = Date.now();
+    while (Date.now() - t0 < ((this.sent || 0) > sent0 ? 40000 : 12000)) { for (const m of await this.msgs().catch(() => [])) seen.add(m); const idx = n0 ? this.net.indexOf(n0) + 1 : 0; rec = this.net.slice(idx).find(x => x.call === 'UpdateWorksheetRow'); if (rec) break; if (Date.now() - t0 > 700 && await this.page.getByText('Please correct form errors').first().isVisible().catch(() => false)) break; if (Date.now() - t0 > 2500 && (await this.formErrors()).length) break; await sleep(150); }
     const win = rec ? '' : await this.errorWindow(); for (const m of await this.watch(900)) seen.add(m); await this.idle(500, 4000);
-    const d = rec && rec.json && rec.json.data; return { ok: !!(d && (d.resultCode === 1 || d.data)), code: d && d.resultCode, messages: [...seen], errors: [...await this.formErrors().catch(() => []), ...(win ? [win] : [])] };
+    const d = rec && rec.json && rec.json.data, errors = [...await this.formErrors().catch(() => []), ...(win ? [win] : [])]; return { ok: !!(d && (d.resultCode === 1 || d.data)), code: d && d.resultCode, messages: [...seen], errors, ...(rec || errors.length || seen.size ? {} : { silent: true }) };
   }
   async edit(ws, rowId, values, view) { if (ws) await this.open(ws, rowId, view); const back = await this.fill(values); const r = await this.save(); return { ...r, shown: back }; }
   async discard() { await this.errorWindow(); const bar = this.page.locator('.editingBar').filter({ hasText: /Modifying|正在修改|修改/ }).last(); if (await this.onScreen(bar)) { await bar.getByText(/^(Cancel|取消)$/).click(); await sleep(400); return true; } return false; }
@@ -462,47 +530,66 @@ const rest = this.page.locator('.workSheetNewRecord .editingBar').filter({ hasTe
     const groups = new Set(rest.map(r => r.under));
     return [...top.filter(t => !groups.has(t.name)), ...rest.filter(r => r.name)];
   }
-  // press a custom button; fill = values for its window; confirm=false stops at the window.
+  // did the server refuse this call?
+  serverSaysNo(x) { const j = x.json || {}, d = j.data; return x.status >= 400 || j.state === 0 || d === false || !!(d && d.resultCode !== undefined && d.resultCode !== 1); }
+  // the button of a window that goes on: what the button itself is set to say, else the last one that is not a way out
+  okOf(w, meta = {}) {
+    if (meta.enableConfirm && meta.sureName) return w.locator('button, .Button').filter({ hasText: new RegExp('^\\s*' + esc(meta.sureName) + '\\s*$') }).or(w.locator('button.hap-btn-color-primary, button.hap-btn-color-dangerous')).last();
+    return w.locator('button, .Button').filter({ hasNotText: /^\s*(Cancel|取消|Close|关闭|關閉|Save as Draft|Save & New|Discard|No)\s*$/ }).filter({ hasText: /\S/ }).last();
+  }
+  // the place of a name in a row of buttons or menu lines: by title or by the words a person reads (an icon can carry hidden text)
+  placeOf(loc, name) { return loc.evaluateAll((es, n) => es.findIndex(e => e.offsetWidth > 0 && [e.getAttribute('title'), (e.querySelector('.buttonText, .hap-dropdown-menu-item-label') || e).innerText].some(x => (x || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim() === n)), norm(name)); }
+  // press a custom button; fill = values for its window (a field that does not come in 15 s: an error, and OK is not pressed); confirm=false stops at the window.
+  // → { pressed, ok, window, form, shown, okText, messages, errors, calls };  ok is false when the form or the server refused;  silent: nothing happened, or the window never closed
   async press(name, { fill, confirm = true, wait = 1500 } = {}) {
-    const rx = new RegExp('^\\s*' + esc(name) + '\\s*$'); const seen = new Set(); const mark = this.net.length ? this.net[this.net.length - 1] : null;
-    let b = this.page.locator('.recordHeader .recordCustomButton').filter({ hasText: rx }).first();
-    if (!(await b.count()) || !(await b.isVisible())) {
-      let hit = null; const trg = this.page.locator('.recordHeader .customButtonsCon .hap-dropdown-trigger, .recordHeader .customButtonsCon .moreBtn');
-      for (let i = 0; i < await trg.count() && !hit; i++) {
-        const g = trg.nth(i); if (!(await g.isVisible())) continue; await g.click(); await sleep(450);
-        const li = this.page.locator('.hap-dropdown:visible li[role=menuitem]').filter({ hasText: rx }).first();
-        if (await li.count()) hit = li; else { await this.page.mouse.click(700, 12); await sleep(250); }
-      }
-      if (!hit) throw new Error(`No button "${name}" on this record. Buttons: ` + (await this.buttons()).map(x => x.name).join(', '));
-      if (await hit.getAttribute('aria-disabled') === 'true') throw new Error(`Button "${name}" is greyed out`);
-      b = hit;
+    const p = this.page, seen = new Set(), mark = this.net.length ? this.net[this.net.length - 1] : null, calls = () => this.net.slice(mark ? this.net.indexOf(mark) + 1 : 0), look = async () => { for (const m of await this.msgs().catch(() => [])) seen.add(m); };
+    const meta = ((this.cur && this.cur.btns) || []).find(x => x.name === name) || {}, TOP = '.hap-modal:visible, .mdModal:visible, .hap-drawer-content:visible';
+    const heads = p.locator('.recordHeader .recordCustomButton'); let at = await this.placeOf(heads, name), b = at >= 0 ? heads.nth(at) : null;
+    if (!b) {
+      const trg = p.locator('.recordHeader .customButtonsCon .hap-dropdown-trigger, .recordHeader .customButtonsCon .moreBtn'), li = p.locator('.hap-dropdown:visible li[role=menuitem]');
+      for (let i = 0; i < await trg.count() && !b; i++) { const g = trg.nth(i); if (!(await g.isVisible())) continue; await g.click(); await sleep(450); at = await this.placeOf(li, name); if (at >= 0) b = li.nth(at); else { await p.mouse.click(700, 12); await sleep(250); } }
+      if (!b) throw new Error(`No button "${name}" on this record. Buttons: ` + (await this.buttons()).map(x => x.name).join(', '));
+      if (await b.getAttribute('aria-disabled') === 'true') throw new Error(`Button "${name}" is greyed out`);
     }
     if (await b.isDisabled().catch(() => false)) throw new Error(`Button "${name}" is greyed out`);
-    await b.click();
-    const out = { pressed: name };
+    const sent0 = this.sent || 0; await b.click();
+    const out = { pressed: name, ok: true }, fields = !!fill || meta.clickType === 3;                       // 3: this button opens a window with fields
     // a window (confirm or form) may need a few seconds to come; a button without one calls the server at once
-    for (const t0 = Date.now(); Date.now() - t0 < 6000;) {
-      if (await this.page.locator('.hap-modal:visible, .mdModal:visible, .hap-drawer-content:visible').count()) { await sleep(500); break; }
-      const i = mark ? this.net.indexOf(mark) + 1 : 0; if (this.net.slice(i).some(x => /startProcess|UpdateWorksheetRow|AddWorksheetRow/.test(x.call))) break;
-      for (const m of await this.msgs().catch(() => [])) seen.add(m); await sleep(150);
+    for (const t0 = Date.now(); Date.now() - t0 < ((this.sent || 0) > sent0 ? 25000 : fields ? 15000 : 6000);) {
+      if (await p.locator(TOP).count()) { await sleep(500); break; }
+      if (calls().some(x => /startProcess|UpdateWorksheetRow|AddWorksheetRow/.test(x.call))) break;
+      await look(); await sleep(150);
     }
+    if (fill && !(await p.locator(TOP).count())) throw new Error(`"${name}" opened no window to fill in 15 s`);
+    if (fields && await p.locator(TOP).count() && !(await this.drawn(TOP, fill ? 15 : 8)) && fill) throw new Error(`The window of "${name}" drew no fields in 15 s; OK was not pressed. It says: ${norm(await p.locator(TOP).last().innerText().catch(() => '')).slice(0, 200)}`);
+    if (fields && await p.locator(TOP).count()) await this.idle(600, 6000);                                  // a form writes its own defaults a moment after it is drawn, over what was typed too early
     for (let round = 0; round < 3; round++) {
-      const w = this.page.locator('.hap-modal:visible, .mdModal:visible, .hap-drawer-content:visible').last();
-      if (!(await w.count())) break;
-      out.window = norm(await w.innerText()).slice(0, 900);
-      if (fill && (await w.locator('.customFormItem').count())) { out.shown = await this.fill(fill); fill = null; }
+      const w = p.locator(TOP).last(), h = (await w.count()) ? await w.elementHandle().catch(() => null) : null; if (!h) break;
+      out.window = norm(await w.innerText().catch(() => '')).slice(0, 900); out.form = (await w.locator('.customFormItem').count()) > 0;      // form: its text is made of field names
+      if (fill) {
+        const id = ((await w.locator('.customFormItem').first().getAttribute('id').catch(() => '')) || '').split('-')[1], ws = id && this.cur && id !== this.cur.id && menu.some(m => m.id === id) ? { ws: id } : {};      // the window can be the form of another worksheet
+        out.shown = {};
+        for (const [f, v] of Object.entries(fill)) out.shown[f] = await this.set(f, v, { patience: 15000, ...ws }).catch(e => { throw /is not on this form now/.test(e.message) ? new Error(`The window of "${name}" shows no "${f}" after 15 s; OK was not pressed. It says: ${out.window.slice(0, 200)}`) : e; });
+        fill = null;
+      }
       if (!confirm) { out.stopped = 'window left open'; return out; }
-      const ok = w.locator('button, .Button').filter({ hasNotText: /^\s*(Cancel|取消|Close|关闭|關閉|Save as Draft|Save & New|Discard|No)\s*$/ }).filter({ hasText: /\S/ }).last();
-      out.okText = norm(await ok.innerText().catch(() => '')); await ok.click();
-      for (const m of await this.watch(1300)) seen.add(m);
-      const still = await w.isVisible().catch(() => false); const errs = await this.formErrors().catch(() => []);
-      if (still && errs.length) { out.errors = errs; out.messages = [...seen]; return out; }
-      if (!still) { if (round === 0 && await this.page.locator('.hap-modal:visible').count()) continue; break; }
-      if (round > 0) break;
+      let ok = this.okOf(w, round ? {} : meta); if (!(await ok.count())) ok = this.okOf(w); const n0 = this.sent || 0; out.okText = norm(await ok.innerText().catch(() => '')); await ok.click();
+      let errs = [], still = true, next = false, again = true;                                               // the window closes, or says what is wrong, or a question comes on top of it
+      for (const t1 = Date.now(); ;) {
+        await look(); await sleep(200); const ms = Date.now() - t1, busy = (this.sent || 0) > n0; still = await h.isVisible().catch(() => false);
+        if (!still) { if (ms >= 1300) break; continue; }
+        if (ms > (busy ? 1300 : 700) && (errs = await this.formErrors().catch(() => [])).length) break;
+        if (ms > 1300 && await w.evaluate((e, o) => e !== o, h).catch(() => false)) { next = true; break; }
+        if (ms > 2500 && !busy && again) { again = false; await ok.click({ timeout: 3000 }).catch(() => {}); }       // no call was sent: the first click was lost
+        if (ms > (busy ? 25000 : 8000)) { out.silent = true; break; }                                          // it only turns: neither closed nor refused
+      }
+      if (still && errs.length) { const win = await this.errorWindow(); out.errors = win ? [...errs, win] : errs; out.ok = false; out.messages = [...seen]; return out; }
+      if (next || !still && round === 0 && await p.locator('.hap-modal:visible').count()) continue;
+      break;
     }
     for (const m of await this.watch(wait)) seen.add(m); await this.idle(600, 5000);
-    const idx = mark ? this.net.indexOf(mark) + 1 : 0; out.calls = this.net.slice(idx).map(x => `${x.at} ${x.call} ${x.status}` + (x.json && x.json.data && x.json.data.resultCode && x.json.data.resultCode !== 1 ? ' code ' + x.json.data.resultCode : ''));
-    out.messages = [...seen]; return out;
+    const made = calls(); out.calls = made.map(x => `${x.at} ${x.call} ${x.status}` + (x.json && x.json.data && x.json.data.resultCode && x.json.data.resultCode !== 1 ? ' code ' + x.json.data.resultCode : ''));
+    out.messages = [...seen]; if (out.silent || made.some(x => this.serverSaysNo(x))) out.ok = false; else if (!made.length && (this.sent || 0) > sent0) { out.ok = false; out.silent = true; } else if (!made.length && !out.window && !seen.size) out.silent = true; return out;
   }
   async shot(name) { const f = path.join(this.dir, name.replace(/[^\w.-]+/g, '-') + '.jpg'); await this.page.screenshot({ path: f, type: 'jpeg', quality: 60 }); return f; }
   // write one checked step of a flow to the result file, with a screenshot

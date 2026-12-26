@@ -10,7 +10,7 @@ import os,shutil,sys
 U,D=sys.argv[1:3]
 import re
 OK=re.compile(r'@(([\w-]+\.)*example\.(com|org|net|test)|test\.|nocoly-test)',re.I)
-def firm(t): return re.sub(r'\b20\d{10}\b','<registration no.>',re.sub(r'\b(?:C|IG)\d{9,13}\b','<tax no.>',t))      # company numbers read from prints
+def firm(t): return re.sub(r'\b\d{6}-\d{2}-\d{4}\b','<identity no.>',re.sub(r'\bIG\d{9,13}\b','<tax no.>',t))      # numbers of people; those of the company may be public (Travis, 26 Dec)
 def mask(t):
     t=re.sub(r'[A-Za-z0-9._%+-]{2,}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}',lambda m:m[0] if OK.search(m[0]) else '<e-mail>',t)
     t=re.sub(r'(?<![\d.])\+?60[ -]?\d{1,2}[ -]?\d{3,4}[ -]?\d{4}(?!\d)',lambda m:m[0] if '123456789' in re.sub(r'\D','',m[0]) or '2287654' in re.sub(r'\D','',m[0]) else '<phone>',t)

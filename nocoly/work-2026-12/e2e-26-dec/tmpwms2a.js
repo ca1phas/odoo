@@ -29,7 +29,11 @@ await T.step(2, async c => {
   await c.until('Transfers', T.need('receipt'), {'Reference': new RegExp(`^${B.MA}/IN/\\d+`), 'Status': 'Draft', 'Contact': B.supplier, 'Source Document': N.note, 'Source Location': /Vendors/, 'Destination Location': `${B.MA}/Stock`, 'Scheduled Date': now}, 60);
   S.reference = (await api.get('Transfers', S.receipt, ['Reference'])).Reference;
 }, {limit: 150});
+// what a workflow pushes to the screen cannot be seen in this browser: the run history shows which steps ran
+const since = () => new Date(Date.now() + 8 * 3600e3 - 3000).toISOString().slice(0, 19).replace('T', ' ');
+const ran = async (wf, from, title, step) => { let r = {}; for (const t0 = Date.now(); Date.now() - t0 < 90000; await sleep(3000)) { r = JSON.parse(process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/wms_ran.py', [wf, from, title]).toString()); if ((r.steps || []).includes(step)) break; } return (r.steps || []).join(' > '); };
 await T.step(3, async c => {
-  await ems.open('Transfers', T.need('receipt')); const p = await ems.press('Mark as To Do'); await c.until('Transfers', S.receipt, {'Stock Validation Message': /product|demand/i}, 60);
-  await sleep(3000); await c.rec('Transfers', S.receipt, {'Status': 'Draft'}); await ems.reload(); await c.form({'Status': 'Draft'}); c.saw('said: ' + [await ems.value('Stock Validation Message'), ...(p.messages || [])].join(' · '));
-}, {limit: 150});
+  const t = since(); await ems.open('Transfers', T.need('receipt')); await ems.press('Mark as To Do');
+  c.has('the message was pushed to the screen', await ran('6ac628e0a7d6780599a532b3', t, S.reference, 'Products missing: on the screen'), 'Products missing: on the screen');
+  await c.rec('Transfers', S.receipt, {'Status': 'Draft'}); await ems.reload(); await c.form({'Status': 'Draft'});
+}, {limit: 200});

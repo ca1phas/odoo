@@ -219,7 +219,7 @@ _ok = _re.compile(r'@(([\w-]+\.)*example\.(com|org|net|test)|test\.)', _re.I)
 data = _re.sub(r'[A-Za-z0-9._%+-]{2,}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}', lambda m: m[0] if _ok.search(m[0]) else '(e-mail)', data)
 data = _re.sub(r'(?<![\d.])\+?60[ -]?\d{1,2}[ -]?\d{3,4}[ -]?\d{4}(?!\d)', lambda m: m[0] if '123456789' in _re.sub(r'\D', '', m[0]) or '2287654' in _re.sub(r'\D', '', m[0]) else '(phone)', data)
 data = _re.sub(r'https://[\w./-]*/(public|form|r|share)/[\w/-]{12,}', '(link)', data)
-data = _re.sub(r'\b20\d{10}\b', '(registration no.)', _re.sub(r'\b(?:C|IG)\d{9,13}\b', '(tax no.)', data))
+data = _re.sub(r'\b\d{6}-\d{2}-\d{4}\b', '(identity no.)', _re.sub(r'\bIG\d{9,13}\b', '(tax no.)', data))      # numbers of people; those of the company may be public
 for file, text in (('data.json', data + '\n'), ('standalone.html', page.replace(slot, slot.replace('></', '>' + data.replace('<', '\\u003c') + '</')))):
     new = OUT / (file + '.new'); new.write_text(text, 'utf-8', 'replace'); os.replace(new, OUT / file)   # never half a file for the one who publishes it
 print(f"{meta['at']}: {tested} of {len(F)} flows tested ({', '.join(f'{v} {k}' for k, v in count.items())}), {len(FIND)} findings, {len(ROUND)} rounds with {len(DIFFER)} causes of a difference, {len(S)} screens. {(OUT / 'data.json').stat().st_size / 1e6:.1f} MB in {time.time() - t0:.1f} s")

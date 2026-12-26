@@ -11,8 +11,71 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-CRM-02",
+   "verdict": "bug",
+   "why": "The new contact is made once and complete (company, person, address, state and country), a colleague lands under the same company, a known e-mail is recognised. But when the salesperson empties the proposed contact, the e-mail is lost and a nameless contact with a quotation is made instead of nothing.",
+   "records": [
+    "Leads: TEST 26DEC CRM r3 counter for Kopi Kita / stools / sign board / one lamp",
+    "Orders: S01009 (wrong)"
+   ],
+   "not_tested": [
+    "step 8: the message to the person who pressed (it is only sent in the branch that is never reached here)"
+   ],
+   "findings": [
+    "E2E-CRM-B1"
+   ]
+  },
+  {
+   "id": "E2E-CRM-03",
+   "verdict": "satisfied",
+   "why": "Activities plan themselves from their type, move, end with their outcome and call up the next one two days after the deadline of the visit; the card shows the earliest open one; one reminder comes 15 minutes before; empty and negative values are refused.",
+   "records": [
+    "Leads: TEST 26DEC CRM follow-up deal",
+    "Activities: call about the counter, visit the customer, send the offer, bring the catalogue, ring back, tidy the showroom"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-CRM-04",
+   "verdict": "satisfied",
+   "why": "A meeting asks for start, end and place, refuses an end before its start and a negative reminder, stands once in the calendar at its hours, moves with its due date, and leaves the calendar when it is cancelled. The reminder came once, 20 minutes before, with subject, day, hour and deal; the moved meeting gave none.",
+   "records": [
+    "Leads: TEST 26DEC CRM meeting deal",
+    "Activities: visit the showroom, call with the architect, site check, showroom day"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
- "findings": [],
- "noticed": []
+ "findings": [
+  {
+   "step": 8,
+   "kind": "bug",
+   "title": "Emptying the Contact in New Quotation… wipes the e-mail and phone and makes a contact named like the deal",
+   "happens": "Opportunity with the e-mail of a known contact and no Contact: New Quotation… proposes that contact. As soon as the Contact is emptied, Email (and Phone) in the window are emptied too. After OK the opportunity has no e-mail any more, a new contact named like the opportunity (no e-mail, no company) is made, becomes its Contact and gets a quotation. The check 'Another contact has this email' is never reached.",
+   "should": "The typed e-mail and phone stay. With an empty Contact and a known e-mail nothing is made and the person is told that another contact has this e-mail already. Odoo keeps the e-mail when the partner is emptied (addons/crm/models/crm_lead.py _compute_email_from: only an e-mail of a partner is taken over).",
+   "repeat": "Leads › New Opportunity with only a name and the Email of an existing contact; wait until Contact With This Email shows; New Quotation…; empty Contact with its x: Email becomes empty; OK. The same loss on the form itself: open an opportunity with a Contact, empty Contact: Email and Phone are gone before saving.",
+   "cause": "The fields Email 6aad111d7d58b0f449314224 and Phone 6aad111d7d58b0f449314225 of Leads take their default value from the Contact (advancedSetting.defsource, rcid 6aad117a805aef703286ac4d), so an empty Contact empties them; the button saves the empty values and the workflow then goes 'Has it an email?' No › 'Has it a company name?' › Neither › Make a contact with the name of the opportunity.",
+   "where": "Leads fields Email and Phone; button New Quotation… and workflow 6b2ac0e6ffa867db91903b4f (Has it an email?, Neither)",
+   "owner": "Casimir",
+   "effect": "The salesperson loses the customer's address and phone from the deal, and Contacts gets a nameless double with a quotation in its name.",
+   "evidence": [
+    "Orders S00980 (run 1), S00982 (second fresh record), S01009 (run 3)",
+    "run 6b2f5d77becccd95cff3ad86",
+    "shots/crm/sign2-emptied.jpg",
+    "shots/crm/E2E-CRM-02-r3-8.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-CRM-02",
+   "id": "E2E-CRM-B1"
+  }
+ ],
+ "noticed": [
+  "Platform: OK pressed in a button's window before its fields are drawn can turn for ever, nothing is saved and no message comes (seen about 10 times under load in Leads › New Quotation…, never when the fields were drawn first).",
+  "An all-day meeting still asks for hours and stands in the week view from 09:00 to 18:00, not as a whole day (accepted in the flow)."
+ ]
 }

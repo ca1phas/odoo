@@ -18,7 +18,7 @@ const validate = async (c, id) => { if ((await api.get(TR, id, ['Status']))['Sta
 const receive = async (c, po, key) => { if (!S[key]) S[key] = await ready(po); c.ok('the order has a Ready receipt', !!S[key]); await validate(c, T.need(key)); };
 // Create Bill on an order → the id of the new document
 const bill = async (c, po, key) => {
-  if (S[key]) return S[key]; const old = (await api.related(PO, po, 'Bills', ['Status'])).map(r => r._rowid); await press(c, PO, po, 'Create Bill');
+  if (S[key]) return S[key]; const old = (await api.related(PO, po, 'Bills', ['Status'])).map(r => r._rowid); await c.until(PO, po, {'Billing Status': 'Waiting Bills'}, 90); await press(c, PO, po, 'Create Bill');
   for (const t0 = Date.now(); Date.now() - t0 < 90000 && !S[key]; await sleep(1500)) { const b = (await api.related(PO, po, 'Bills', ['Status'])).find(r => !old.includes(r._rowid)); if (b) S[key] = b._rowid; }
   c.ok('a new document came', !!S[key]); return T.need(key);
 };
@@ -32,7 +32,7 @@ const stock = async product => { const v = (await api.related('Products', produc
 const moved = async (c, label, product, before, delta, mine) => { let a, want; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(2000)) { a = await stock(product); want = before.hand + delta + a.moves.filter(x => !before.moves.some(y => y.id === x.id) && !mine.includes(x.t)).reduce((s, x) => s + x.q, 0); if (Math.abs(a.hand - want) < 0.005) break; } c.eq(label, a.hand, want); return a; };
 // open a line of a table of related records with a click on one of its numbers
 const openLine = async (table, child, field, n = 1) => { const { loc } = await ems.item(table); await loc.scrollIntoViewIfNeeded().catch(() => {}); const id = (await ems.item(field, {ws: child})).c.controlId, cell = loc.locator(`[class*="control-val-${id}"]`).filter({hasText: /\d/}).nth(n - 1);
-  await cell.waitFor({timeout: 20000}); await cell.click(); await ems.page.waitForSelector('.hap-modal .recordInfoCon, .recordInfoModal', {timeout: 10000}); await ems.idle(700, 8000); };
+  await cell.waitFor({timeout: 20000}); await cell.click(); await ems.page.locator(`.hap-modal:visible [id$="-${id}"].customFormItem`).last().waitFor({timeout: 25000}); await ems.idle(700, 8000); };
 // Create Return on a done receipt, type the Demand, Mark as To Do, Validate
 const giveBack = async (c, rc, key, qty) => {
   if (!S[key]) { const old = (await api.related(TR, rc, 'Returns', ['Status'])).map(r => r._rowid); await press(c, TR, rc, 'Create Return');
@@ -74,14 +74,14 @@ await T.step(1, async c => {
 }, {limit: 400});
 await T.step(2, async c => {
   const id = T.need('order'), rc = T.need('receipt'); T.need('before');
-  await giveBack(c, rc, 'ret', 2);
+  await giveBack(c, rc, 'ret', 2); S.gone = (await api.get(TR, S.ret, ['Status']))['Status'] === 'Done' ? 1 : '';
   const g = await c.rec(TR, S.ret, {'Source Location': 'WH/Stock', 'Destination Location': /Vendors/, 'Reference': /./}); await c.lines(TR, S.ret, 'Operations', [{'Product': N.chair, 'Quantity': 2, 'Status': 'Done'}], {secs: 60});
   S.after2 = await moved(c, 'On Hand is 2 lower', B.chair, S.before, -2, [g['Reference']]);
   await c.lines(PO, id, 'Order Lines', [{'Received Qty': 8, 'Billed Qty': 10, 'To Bill': -2}], {secs: 90}); await c.until(PO, id, {'Billing Status': 'Waiting Bills', 'Receipt Status': 'Fully Received'}, 90);
   await c.lines(PO, id, 'Receipts', [{'Status': 'Done', 'Operation Type': /Receipts/}, {'Status': 'Done', 'Operation Type': /Deliveries/}], {secs: 30});
 }, {limit: 330});
 await T.step(3, async c => {
-  const id = T.need('order'); await bill(c, id, 'credit');
+  const id = T.need('order'); T.need('gone'); await bill(c, id, 'credit');
   await c.until(INV, S.credit, {'Type': 'Vendor Credit Note', 'Status': 'Draft', 'Customer / Vendor': N.alpha, 'Untaxed Amount': 200, 'Tax': 20, 'Total': 220}, 90); await c.lines(INV, S.credit, 'Lines', [{'Product': N.chair, 'Quantity': 2, 'Unit Price': 100}], {secs: 30});
   await c.lines(PO, id, 'Order Lines', [{'Received Qty': 8, 'Billed Qty': 8, 'To Bill': 0}], {secs: 90}); await c.until(PO, id, {'Billing Status': 'Fully Billed', 'Bill Count': 2}, 90);
 }, {limit: 240});
@@ -90,9 +90,9 @@ await T.step(4, async c => {
   await c.until(INV, T.need('bill'), {'Amount Due': 1100, 'Outstanding Debits': x => Number(x) > 0}, 90);
   await open(INV, S.bill); await menuPress('Match', 'Add'); c.saw('chosen: ' + await pickLine('Item to Add', S.creditNo)); clean(c, 'Add', await windowOk());
   await c.until(INV, S.bill, {'Amount Due': 880, 'Payment Status': 'Partially Paid'}, 90); await c.until(INV, S.credit, {'Status': 'Posted', 'Payment Status': 'Paid', 'Amount Due': 0}, 60);
-  await ems.reload(); await c.form({'Amount Due': 880, 'Payment Status': 'Partially Paid'});
+  await ems.reload(); await c.form({'Amount Due': 880, 'Payment Status': 'Partially Paid'}); S.added = 1;
 }, {limit: 330});
-await T.step(5, async c => { await pay(c, T.need('bill'), 880); await ems.reload(); await c.form({'Amount Due': 0, 'Payment Status': 'Paid'}); }, {limit: 200});
+await T.step(5, async c => { T.need('added'); await pay(c, T.need('bill'), 880); await ems.reload(); await c.form({'Amount Due': 0, 'Payment Status': 'Paid'}); }, {limit: 200});
 
 // ═══ part 2
 const PO = 'Purchase Orders', TR = 'Transfers', INV = 'Invoices', B = T.from('E2E-PUR-01'), N = B.names, today = T.day(0);
@@ -114,7 +114,7 @@ const validate = async (c, id) => { if ((await api.get(TR, id, ['Status']))['Sta
 const receive = async (c, po, key) => { if (!S[key]) S[key] = await ready(po); c.ok('the order has a Ready receipt', !!S[key]); await validate(c, T.need(key)); };
 // Create Bill on an order → the id of the new document
 const bill = async (c, po, key) => {
-  if (S[key]) return S[key]; const old = (await api.related(PO, po, 'Bills', ['Status'])).map(r => r._rowid); await press(c, PO, po, 'Create Bill');
+  if (S[key]) return S[key]; const old = (await api.related(PO, po, 'Bills', ['Status'])).map(r => r._rowid); await c.until(PO, po, {'Billing Status': 'Waiting Bills'}, 90); await press(c, PO, po, 'Create Bill');
   for (const t0 = Date.now(); Date.now() - t0 < 90000 && !S[key]; await sleep(1500)) { const b = (await api.related(PO, po, 'Bills', ['Status'])).find(r => !old.includes(r._rowid)); if (b) S[key] = b._rowid; }
   c.ok('a new document came', !!S[key]); return T.need(key);
 };
@@ -128,7 +128,7 @@ const stock = async product => { const v = (await api.related('Products', produc
 const moved = async (c, label, product, before, delta, mine) => { let a, want; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(2000)) { a = await stock(product); want = before.hand + delta + a.moves.filter(x => !before.moves.some(y => y.id === x.id) && !mine.includes(x.t)).reduce((s, x) => s + x.q, 0); if (Math.abs(a.hand - want) < 0.005) break; } c.eq(label, a.hand, want); return a; };
 // open a line of a table of related records with a click on one of its numbers
 const openLine = async (table, child, field, n = 1) => { const { loc } = await ems.item(table); await loc.scrollIntoViewIfNeeded().catch(() => {}); const id = (await ems.item(field, {ws: child})).c.controlId, cell = loc.locator(`[class*="control-val-${id}"]`).filter({hasText: /\d/}).nth(n - 1);
-  await cell.waitFor({timeout: 20000}); await cell.click(); await ems.page.waitForSelector('.hap-modal .recordInfoCon, .recordInfoModal', {timeout: 10000}); await ems.idle(700, 8000); };
+  await cell.waitFor({timeout: 20000}); await cell.click(); await ems.page.locator(`.hap-modal:visible [id$="-${id}"].customFormItem`).last().waitFor({timeout: 25000}); await ems.idle(700, 8000); };
 // Create Return on a done receipt, type the Demand, Mark as To Do, Validate
 const giveBack = async (c, rc, key, qty) => {
   if (!S[key]) { const old = (await api.related(TR, rc, 'Returns', ['Status'])).map(r => r._rowid); await press(c, TR, rc, 'Create Return');

@@ -7,7 +7,7 @@ await T.step(1, async c => {
     const r = await ems.submit(); c.saved('invoice', r); S.inv = r.rowId;
   }
   await c.until(INV, T.need('inv'), {'Type': 'Customer Invoice', 'Status': 'Draft', 'Number': 'Draft', 'Payment Status': 'Not Paid', 'Customer / Vendor': N.kedai, 'Journal': N.sales_journal, 'Payment Terms': '30 Days', 'Due Date': T.day(30), 'Accounting Date': today, 'Delivery Address': N.kedai, 'Fiscal Position': 'MY Domestic', 'Preferred Payment Method': `Manual Payment (${N.bank_journal})`}, 90);
-  await ems.open(INV, S.inv); await c.form({'Status': 'Draft', 'Number': 'Draft', 'Payment Terms': '30 Days', 'Due Date': T.day(30), 'Payment Status': 'Not Paid'});
+  await ems.open(INV, S.inv); await c.form({'Number': 'Draft', 'Payment Terms': '30 Days', 'Payment Status': 'Not Paid'});      // Status is a bar of steps, and Due Date is not on the form while there are Payment Terms: both are read from the record above
 }, {limit: 200});
 await T.step(2, async c => {
   await ems.open(INV, T.need('inv')); await ems.tab('Invoice Lines');

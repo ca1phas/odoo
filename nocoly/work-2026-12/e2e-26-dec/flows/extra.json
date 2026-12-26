@@ -3319,6 +3319,1023 @@
     "Invoices › Pay"
    ],
    "basis": "workflows run on the server and do not depend on the page; 2 x 50.00 = 100.00 + 10.00"
+  },
+  {
+   "id": "E2E-NEW-31",
+   "name": "A quotation goes out by e-mail and the customer signs it",
+   "who": "Salesperson, then the customer",
+   "goal": "The customer gets the offer as a mail, accepts it in a browser without the app, and the order confirms itself once and only once.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "master"
+   ],
+   "old": [
+    "SALES-14"
+   ],
+   "start": [
+    "Existing tax 8% S; the owner allowed this sending on 26 December, 14:10",
+    "Sends 2 mails, both to [own address] (steps 4 and 6): in the first test and at most once more. In a later replay leave Email of the customer empty: then nothing is sent and every other result stays the same",
+    "A second browser window that is not logged in to the app (private window)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the product [garden survey]: Product Type Service, Sales ticked, Sales Price 500.00, Sales Taxes 8% S, Invoicing Policy Ordered quantities. Attach under Documents a small PDF named [survey leaflet] and set Send Documents With to Quotations and Orders. Make the customer [Signing Garden]: Company, Country Malaysia, State Selangor, Email [own address].",
+     "where": "Products › Products › New; Contacts › New",
+     "expect": "Both are saved. Email of the customer is exactly [own address] and no other contact stands under this company. Within a minute the product has one variant.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make a quotation: Customer [Signing Garden], Customer Reference [signed quotation], Expiration today + 7 days, Online Signature ticked, Prepayment Percentage 0, Salesperson Boon Hong Chai (Travis), one line 2 x [garden survey]. Save.",
+     "where": "Sales › Orders › New",
+     "expect": "Status Quotation. Untaxed 1,000.00, tax 80.00, total 1,080.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Share for Signature and answer yes. Read the field Signing Link.",
+     "where": "the quotation › Share for Signature",
+     "expect": "Signing Link holds a web address. The Status is still Quotation and nothing was mailed.",
+     "type": "normal",
+     "covers": [
+      "NEW-G30"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Look once more that Email of the customer is [own address]. Press Send and read the window before you go on: Copy To must be empty. If any other address stands there, close the window and stop the flow. Then send it.",
+     "where": "the quotation › Send",
+     "expect": "The window asks to email the quotation with the PDF attached; the message speaks of this quotation and of RM 1,080.00. Within a minute the Status is Quotation Sent. The run of Send Quotation has one mail to [own address]: subject \"NOCOLY SDN. BHD. Quotation S… ([signed quotation])\", attached \"Quotation - S….pdf\" and [survey leaflet].",
+     "type": "normal",
+     "covers": [
+      "NEW-G30"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Be the customer: open the Signing Link in the private window. Read the page, then press Accept & Sign without filling in anything.",
+     "where": "private browser window › Signing Link",
+     "expect": "The page opens without a login and shows the number, 2 x 500.00, 1,000.00, 80.00 and 1,080.00, but no cost and no margin. Only Signature and Signed By can be filled in. Without them it is refused and the quotation stays Quotation Sent.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G30"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Draw a signature, type [Nurul Huda] into Signed By and press Accept & Sign. Wait a minute, then open the order in the app.",
+     "where": "private browser window; Sales › Orders › the order",
+     "expect": "The order confirmed itself: Status Sales Order, the signature, Signed By [Nurul Huda], Signed On now. Travis is told \"S… was signed by [Nurul Huda].\" One more mail went to [own address] by itself: \"NOCOLY SDN. BHD. Order S… ([signed quotation])\" with \"Order - S….pdf\" and the leaflet.",
+     "type": "automation",
+     "covers": [
+      "NEW-G30"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Open the same link again in the private window and try to sign as [Somebody Else].",
+     "where": "private browser window › Signing Link; the order",
+     "expect": "The page does not take a second signature. In the app Signed By is still [Nurul Huda], Signed On has not moved, Share for Signature is no longer offered, and no third mail went out.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G30"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Make a second quotation for [Signing Garden]: Customer Reference [deposit first], Expiration today, Online Signature ticked, Prepayment Percentage 50, 1 x [garden survey]. Press Share for Signature, do not press Send. Open its link in the private window and sign as [Nurul Huda].",
+     "where": "Sales › Orders › New; private browser window",
+     "expect": "Total 540.00, Prepayment Amount 270.00. The link still works on the last day of the offer. After signing, Signed By and Signed On are filled in but the Status stays Quotation; Travis is told that it \"stays a quotation because it asks for a prepayment\". No mail.",
+     "type": "automation",
+     "covers": [
+      "NEW-G30"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "The deposit has come in. Press Confirm on the second quotation.",
+     "where": "the second quotation › Confirm",
+     "expect": "Status Sales Order, total 540.00, the signature is still there. No mail went out.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make a third quotation: Customer Reference [withdrawn offer], Expiration today + 7 days, Online Signature ticked, 1 x [garden survey]. Press Share for Signature, then Cancel. Open its link in the private window and try to sign.",
+     "where": "Sales › Orders › New; private browser window",
+     "expect": "A cancelled offer cannot become an order: whatever the page says, the Status stays Cancelled, Travis gets no message and no mail goes out.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G30"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Make a fourth quotation like the third, Customer Reference [shortened offer]. Press Share for Signature, then set Expiration to yesterday and save. Look for the button Share for Signature. Then open the link made before and try to sign.",
+     "where": "Sales › Orders › New; private browser window",
+     "expect": "The button is gone. The offer has expired, so it cannot be signed any more and the Status stays Quotation, as in Odoo. If the app takes the signature and confirms the order, that is a fault; a third mail to [own address] would then go out too.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G30"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Cancel the fourth quotation. Read the run history of Send Quotation and of Signed: confirm the order since step 1 and write down every mail: subject, minute, attachments, address.",
+     "where": "run history of the two workflows",
+     "expect": "Exactly two mails, both to [own address] with nothing in Cc: the quotation of step 4 and the order confirmation of step 6. No run failed or stopped.",
+     "type": "automation",
+     "covers": [
+      "NEW-G30"
+     ]
+    }
+   ],
+   "covers": [
+    "Orders › Send",
+    "Orders › Share for Signature",
+    "Orders › Confirm",
+    "Orders › Cancel",
+    "Signed: confirm the order (automation)",
+    "Sales Sub - A product's documents go with the email (automation)"
+   ],
+   "basis": "wf 6ab0aac1789584ded3230fe1 (to: customer's Email; Cc: only Copy To; subject: company + number + Customer Reference), 6ab27f10789584ded342675d (link needs Signature and Signed By, ends 23:59 on the Expiration date), 6ab28144e606b26d2601895f (starts on Signature while Quotation or Quotation Sent and Online Signature; it does not look at Expiration, and the link keeps the end it was made with, so the tester settles step 11); addons/sale/models/sale_order.py _has_to_be_signed"
+  },
+  {
+   "id": "E2E-NEW-32",
+   "name": "Request, order and reminder go to a vendor by e-mail",
+   "who": "Buyer",
+   "goal": "The vendor gets the request, then the order, then one reminder, each with its PDF, and the order shows what went out and when.",
+   "kind": "main",
+   "modules": [
+    "purchase",
+    "wms",
+    "master"
+   ],
+   "old": [
+    "PUR-02",
+    "PUR-08"
+   ],
+   "start": [
+    "Existing tax 10% G and the company's own warehouse; the owner allowed this sending on 26 December, 14:10",
+    "Sends 3 mails, all to [own address] (steps 3, 5 and 6): in the first test and at most once more. A later replay leaves these three steps out; the others still hold",
+    "The subject of these mails has only the P number, so TEST 26DEC stands in the first line (\"Dear …\"): write the P number down"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the vendor [Reminder Timber]: Company, Country Malaysia, Email [own address], Buyer Boon Hong Chai (Travis). Make the product [oak board]: Goods, Purchase ticked, Cost 40.00, Purchase Taxes 10% G.",
+     "where": "Contacts › New; Products › Products › New",
+     "expect": "Both are saved. Email of the vendor is exactly [own address] and no other contact stands under it.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make a request: Vendor [Reminder Timber], Vendor Reference [oak boards], one line 10 x [oak board] at 40.00, Expected Arrival today + 3 days. Save.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Untaxed 400.00, tax 40.00, total 440.00. Status RFQ; Emailed to Vendor is not shown yet.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open the vendor from the request and read its Email. Press Send RFQ, read the question and answer yes. Wait a minute.",
+     "where": "the request › Send RFQ",
+     "expect": "It asks \"Email this request for quotation to the vendor, with the PDF attached?\" Then the Status is RFQ Sent and Emailed to Vendor is now. Travis reads \"Emailed to [Reminder Timber]: P…\". One mail to [own address]: \"NOCOLY SDN. BHD. Request for Quotation (Ref P…)\" with \"Request for Quotation - P….pdf\".",
+     "type": "normal",
+     "covers": [
+      "NEW-G31"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "The vendor offers 38.00: change Unit Price to 38.00, save and press Confirm Order.",
+     "where": "the request › Order Lines; Confirm Order",
+     "expect": "Untaxed 380.00, tax 38.00, total 418.00. Status Purchase Order. The order stands in Not Acknowledged, a receipt for 10 waits, and no mail went out by itself.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Send PO, read the question and answer yes. Wait a minute.",
+     "where": "the order › Send PO",
+     "expect": "It asks \"Email this purchase order to the vendor, with the PDF attached?\" Emailed to Vendor moves to now, the Status stays Purchase Order. One mail to [own address]: \"NOCOLY SDN. BHD. Order (Ref P…)\" with \"Purchase Order - P….pdf\"; it names RM 418.00 and the expected day.",
+     "type": "normal",
+     "covers": [
+      "NEW-G31"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Nothing is heard. Press Send Reminder once, read the question and answer yes. Wait a minute.",
+     "where": "the order › Send Reminder",
+     "expect": "It asks \"Email the vendor a reminder of this order?\" Reminder Sent is now. One mail to [own address] with the same subject as in step 5 and the PDF; it says that the delivery is expected for today + 3 days (as DD/MM/YYYY) and asks to confirm it.",
+     "type": "normal",
+     "covers": [
+      "NEW-G31"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "The vendor confirms by phone: press Acknowledge.",
+     "where": "the order › Acknowledge; Purchase Orders › Not Acknowledged",
+     "expect": "Acknowledged is ticked, the order has left Not Acknowledged, and Send Reminder is gone, so nobody reminds this vendor again by mistake.",
+     "type": "normal",
+     "covers": [
+      "NEW-G31"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "The boards arrive: open the receipt of the order and press Validate for all 10.",
+     "where": "the order › Receipts › the receipt",
+     "expect": "The order shows Received 10 and Fully Received, Waiting Bills. No mail went out.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Make the vendor [Timber By Phone] without an Email and a request for 1 x [oak board] at 40.00, Vendor Reference [no address]. Press Send RFQ and answer yes. Then press Cancel on the request.",
+     "where": "Contacts › New; Purchase › Purchase Orders › the request",
+     "expect": "Travis is told \"P… was not sent: the vendor has no email address. Add one to the vendor's contact, then send it again.\" The Status stays RFQ and Emailed to Vendor stays empty until the request is cancelled.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G31"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Read the run history of Purchase - Send RFQ, Purchase - Send PO and Purchase - Send Reminder since step 1 and write down every mail: subject, minute, attachment, address.",
+     "where": "run history of the three workflows",
+     "expect": "Exactly three mails, all to [own address] with no copy to anybody: request, order, reminder. No run failed or stopped.",
+     "type": "automation",
+     "covers": [
+      "NEW-G31"
+     ]
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Send RFQ",
+    "Purchase Orders › Send PO",
+    "Purchase Orders › Send Reminder",
+    "Purchase Orders › Acknowledge",
+    "Purchase Orders › Confirm Order",
+    "Purchase Orders › Cancel"
+   ],
+   "basis": "wf 6b2a8ad7ffa867db9166ae7f, 6b2a8b0fe4b29d3f7d891d94, 6b2bae4ff628c04aa386a5fe: to the vendor's Email only, no copy; the answer goes to the buyer; marks Emailed to Vendor and Reminder Sent; old flows PUR-02, PUR-08"
+  },
+  {
+   "id": "E2E-NEW-33",
+   "name": "Invoice, receipt, payment reminder and statement go to a customer by e-mail",
+   "who": "Invoicing clerk",
+   "goal": "The customer gets each paper once with the right figures, the app shows what was sent, and nobody is reminded twice on one day.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "FIN-15"
+   ],
+   "start": [
+    "Existing payment terms 30 Days, tax 8% S, the company's own sales and bank journal; the three Reminder Levels of 15, 30 and 45 days (change nothing there)",
+    "The owner allowed this sending on 26 December, 14:10. Sends 4 mails, all to [own address] (steps 3, 4, 6 and 8): in the first test and at most once more. A later replay leaves Email of the customer empty: then the app says each time that nothing was sent, and the figures stay the same"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the product [advice hour]: Product Type Service, Sales ticked, Sales Price 1,000.00, Sales Taxes 8% S. Make the customer [Late Payer]: Company, Country Malaysia, Email [own address], Customer Payment Terms 30 Days.",
+     "where": "Products › Products › New; Contacts › New",
+     "expect": "Both are saved. Email of the customer is exactly [own address] and no other contact stands under it.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Draft invoice A: Type Customer Invoice, Customer [Late Payer], Invoice Date today, 1 x [advice hour] at 1,000.00. Press Confirm.",
+     "where": "Invoicing › Invoices › + New › Confirm",
+     "expect": "Untaxed 1,000.00, tax 80.00, total 1,080.00, Due Date today + 30 days. Sent is off: confirming mails nothing by itself.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open the customer from the invoice and read the Email once more. Press Send, read the question, and answer yes with a quick double click, as a hurried clerk does. Wait a minute.",
+     "where": "invoice A › Send",
+     "expect": "It asks \"Email this document to the customer, with the PDF attached?\" Sent is ticked. The double click made one mail, not two: \"NOCOLY SDN. BHD. Invoice (Ref INV/…)\" to [own address], attached the invoice as a PDF named after its number (INV_…); it speaks of RM 1,080.00.",
+     "type": "normal",
+     "covers": [
+      "NEW-G32"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "The customer pays a part: press Pay, Amount 500.00, date today, confirm. Open the payment, press Send Receipt, read the question and answer yes.",
+     "where": "invoice A › Pay; the payment › Send Receipt",
+     "expect": "Invoice A: Partially Paid, Amount Due 580.00. It asks \"Email the receipt of this payment to the customer or vendor, with the PDF attached?\" Then Receipt Sent is ticked. One mail to [own address]: \"NOCOLY SDN. BHD. Payment Receipt (Ref …)\" with \"Payment Receipt - ….pdf\" over RM 500.00.",
+     "type": "normal",
+     "covers": [
+      "NEW-G32"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Add two older invoices for [Late Payer] and confirm them: B with Invoice Date today - 65 days, 1 x [advice hour] at 300.00; C with Invoice Date today - 50 days, 1 x [advice hour] at 100.00.",
+     "where": "Invoicing › Invoices › + New › Confirm; view Overdue",
+     "expect": "B: total 324.00, due today - 35 days. C: total 108.00, due today - 20 days. Both stand in Overdue; A does not.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Tick B and C in the list, press Send Reminder, read the question and answer yes. Wait a minute and open the newest record of this customer in Statements of Account.",
+     "where": "Invoicing › Invoices › Overdue; Statements of Account",
+     "expect": "The question says that each customer gets one, with everything they have open. Travis is told \"1 customer was sent a payment reminder.\" One Payment Reminder: level Second Reminder (35 days late), Total Due RM 1,012.00, Overdue RM 432.00, Sent ticked. One mail: \"NOCOLY SDN. BHD. Payment Reminder\" with \"Payment Reminder - [Late Payer] - ….pdf\".",
+     "type": "normal",
+     "covers": [
+      "NEW-G32"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Wait another minute, tick B and C again, press Send Reminder and answer yes.",
+     "where": "Invoicing › Invoices › Overdue",
+     "expect": "Travis is told \"No reminder was made: nothing chosen is overdue, it is disputed, or the customer had a reminder today.\" No new record in Statements of Account and no second mail.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G32"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Press Statement of Account on the customer and open the new statement. Read Send To, then press Send Statement, read the question and answer yes.",
+     "where": "Contacts › [Late Payer] › Statement of Account; Statements of Account › Send Statement",
+     "expect": "Three open documents: 580.00, 324.00 and 108.00. Total Due RM 1,012.00, Overdue RM 432.00; Not Due 580.00, 1 to 30 Days 108.00, 31 to 60 Days 324.00. Send To is [Late Payer]. After yes Sent is ticked and Travis reads that the statement was sent. One mail: \"NOCOLY SDN. BHD. Statement of Account\" with \"Statement of Account - [Late Payer] - ….pdf\".",
+     "type": "normal",
+     "covers": [
+      "NEW-G32"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Make the customer [Paper Customer] without an Email and confirm an invoice for it: today, 1 x [advice hour] at 100.00. Press Send and answer yes. Then press Pay for the full amount and Send Receipt on that payment.",
+     "where": "Contacts › New; Invoicing › Invoices › + New; the payment",
+     "expect": "\"INV/… was not sent: the customer has no email address. Add one to the customer's contact, then send it again.\" and \"The receipt of … was not sent: the customer or vendor has no email address …\". Sent and Receipt Sent stay off, no mail goes out. The invoice is paid: 108.00.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G32"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "The customer pays the rest: press Pay on A (580.00), B (324.00) and C (108.00) and take what is proposed.",
+     "where": "invoices A, B and C › Pay",
+     "expect": "All three are Paid with Amount Due 0.00 and have left Overdue. Send Reminder is no longer offered on them. No mail went out by itself.",
+     "type": "normal",
+     "covers": [
+      "NEW-G32"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Read the run history of Send one invoice, Invoicing - Send Receipt, Invoicing - Send Reminder, Invoicing - Send Statement and Invoicing Sub - Email a statement of account since step 1. Write down every mail: subject, minute, attachment, address.",
+     "where": "run history of the five workflows",
+     "expect": "Exactly four mails, all to [own address], no copy to anybody: invoice, receipt, reminder, statement. No run failed.",
+     "type": "automation",
+     "covers": [
+      "NEW-G32"
+     ]
+    }
+   ],
+   "covers": [
+    "Invoices › Send",
+    "Invoices › Pay",
+    "Invoices › Send Reminder",
+    "Payments › Send Receipt",
+    "Contacts › Statement of Account",
+    "Statements of Account › Send Statement"
+   ],
+   "basis": "wf 6ab5c2d894093ab76b051810 with 6aed2c1e9ba1780c7247436d (second press within 5 seconds is stopped; marks Sent), 6b2abf4abecccd95cfb2c1fa, 6b2ac722fde3866cd8720cc1 with 6b2ac729ffa867db919a88fd, 6b2ac604ffa867db91992f03 with 6b2ac606becccd95cfb9e29b: each mails only the Email of the customer or of Send To, no copy. Level = the highest whose days the oldest overdue document has reached (15, 30, 45). The subjects have no TEST 26DEC for invoice and receipt: write the numbers down"
+  },
+  {
+   "id": "E2E-NEW-34",
+   "name": "An e-invoice from the first refusal to Valid, with a credit note and a cancellation",
+   "who": "Invoicing clerk",
+   "goal": "An invoice reaches LHDN's trial system only when it is complete, a wrong tax number can be put right, and what LHDN holds can be reduced or cancelled but not changed.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "FIN-22"
+   ],
+   "start": [
+    "The owner allowed this sending on 26 December, 14:10: only to LHDN's trial system (Pre-Production). Step 1 decides whether the flow may go on",
+    "Existing tax 0% NA and the company's own sales journal",
+    "Sends 4 documents to the trial system (steps 4, 5, 8 and 9) and no e-mail: the customer has no Email"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the page MyInvois Setup and read on which system the company NOCOLY SDN. BHD. stands. Change nothing and do not press Test Connection. If it is not Pre-Production, stop the whole flow here.",
+     "where": "Invoicing › MyInvois Setup",
+     "expect": "The company stands on Pre-Production, LHDN's trial system.",
+     "type": "normal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Make the product [export advice]: Service, Sales ticked, Sales Price 500.00, Sales Taxes 0% NA, no Malaysian classification code. Make the customer [Merlion Cafe] with only Company, the name and Country Singapore. Draft a customer invoice for it, Invoice Date today, 1 x [export advice], and press Confirm.",
+     "where": "Products › New; Contacts › New; Invoicing › Invoices › + New",
+     "expect": "Posted: untaxed 500.00, tax 0.00, total 500.00. MyInvois State is empty; nothing was sent by itself.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Send To MyInvois.",
+     "where": "the invoice › Send To MyInvois; MyInvois Documents",
+     "expect": "The app refuses before anything leaves: \"Error when processing E-Invoice\", and MyInvois Messages names all that is missing: phone, identification, state, city, street and TIN of [Merlion Cafe] and the classification code of the line. MyInvois State stays empty and MyInvois Documents has no record of this invoice.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Press Reset to Draft. On the customer enter Street 1 Orchard Road, City Singapore, ZIP 238801, State Central Singapore, Phone +6560000001, ID Type Business Registration Number, ID Number 201999999999, Malaysian TIN C00000000990 (a number LHDN does not know). Set Malaysian classification code (022) Others on the product and on the line. Confirm and press Send To MyInvois.",
+     "where": "the invoice; Contacts › [Merlion Cafe]",
+     "expect": "The invoice keeps its number. This time it goes out and LHDN refuses it: MyInvois State Invalid, and MyInvois Messages gives LHDN's own reason (tax number or identification). With that the app cancels the unpaid invoice by itself, as Odoo does: Status Cancelled. Write LHDN's words down.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Correct the customer to what LHDN wants for a foreign buyer: Malaysian TIN EI00000000020, ID Number NA. On the cancelled invoice press Reset to Draft, then Confirm, then Send To MyInvois. Wait up to two minutes; if it reads Validation In Progress, press Update MyInvois Status.",
+     "where": "Contacts › [Merlion Cafe]; the invoice",
+     "expect": "Posted again under the same number. MyInvois State Valid, and MyInvois Messages has no error any more. In MyInvois Documents the new e-invoice has the invoice's number, Type Customer Invoice, Total 500.00, a MyInvois ID and a Validation Time of now.",
+     "type": "normal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Press Update MyInvois Status once more. Read which buttons the invoice offers, and look at its documents under MyInvois Documents.",
+     "where": "the invoice; MyInvois Documents › All",
+     "expect": "It stays Valid. Reset to Draft and Send To MyInvois are gone, Request Cancel is there. The invoice has two documents, the refused one Invalid and the new one Valid; only the valid one counts.",
+     "type": "normal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Look at the print of the invoice (preview only).",
+     "where": "the invoice › Print › Invoice",
+     "expect": "The print carries a QR code and the MyInvois details, and the figures 500.00, 0.00 and 500.00 can be read.",
+     "type": "normal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "The customer gets 100.00 back: press Credit Note on the invoice, Reason [one hour less], date today. On the draft set the line to 1 x 100.00, confirm it and press Send To MyInvois. Open its record in MyInvois Documents and search MyInvois File for the number of the invoice.",
+     "where": "the invoice › Credit Note; the credit note; MyInvois Documents",
+     "expect": "Valid, Type Customer Credit Note, Total 100.00. MyInvois File names the invoice of step 2 with its number and its MyInvois ID, so LHDN knows what is reduced. Amount Due of the invoice is 400.00.",
+     "type": "normal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "The same job was billed twice: make and confirm a second invoice for [Merlion Cafe], today, 1 x [export advice], and send it to MyInvois until it is Valid. Then press Request Cancel, first without a reason, then with the reason [billed twice].",
+     "where": "Invoicing › Invoices › + New; Request Cancel",
+     "expect": "Without a reason it is not accepted. With it LHDN cancels at once, because it is less than 72 hours old: MyInvois State Cancelled on the invoice and on its document, and the invoice itself becomes Cancelled.",
+     "type": "normal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "The customer pays the rest: press Pay on the first invoice, 400.00.",
+     "where": "the first invoice › Pay",
+     "expect": "Paid, Amount Due 0.00. MyInvois State is still Valid.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "List every document of [Merlion Cafe] in MyInvois Documents: name, type, total, state, MyInvois ID, minute. Read the run history of Send To MyInvois and Send to LHDN (one e-invoice) since step 1.",
+     "where": "MyInvois Documents › All; run history",
+     "expect": "Four documents: Invalid 500.00, Valid 500.00, credit note Valid 100.00, Cancelled 500.00. The run history shows five presses that were answered, none failed or stopped by an error.",
+     "type": "automation",
+     "covers": [
+      "NEW-G33"
+     ]
+    }
+   ],
+   "covers": [
+    "MyInvois Setup",
+    "Invoices › Send To MyInvois",
+    "Invoices › Update MyInvois Status",
+    "Invoices › Request Cancel",
+    "Invoices › Credit Note",
+    "Invoices › Reset to Draft",
+    "Invoices › Pay",
+    "MyInvois Documents: the invoice follows (automation)"
+   ],
+   "basis": "wf 6adad07bc097d7e1213817dc (its own checks and words, taken from Odoo's l10n_my_edi), 6aec59f81dea6a7784fce3a9, 6adaecd54c214f5981c6f420 (72 hours), 6aec5e2f1dea6a7784fd0a42; TEST-RUN-2026-12.md F14: TIN EI00000000020 with BRN NA, State Central Singapore, code 022 and 0% NA became Valid on Pre-Production, an invented identity was refused by LHDN (ERR202). An Invalid or Cancelled e-invoice cancels an unpaid invoice (wf 6adaeb55c097d7e1213ace3d; addons/l10n_my_edi/models/account_move.py:221), Reset to Draft is offered on it again. The tester settles: LHDN's exact words in step 4"
+  },
+  {
+   "id": "E2E-NEW-35",
+   "name": "LHDN checks a tax number, and a foreign vendor's bill becomes a self-billed e-invoice",
+   "who": "Purchase clerk",
+   "goal": "A wrong tax number is found before the first invoice, and the bill of a vendor abroad, who sends no Malaysian e-invoice, is reported by the company itself.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "purchase",
+    "master"
+   ],
+   "old": [
+    "FIN-22",
+    "MASTER-04"
+   ],
+   "start": [
+    "The owner allowed this sending on 26 December, 14:10: only to LHDN's trial system (Pre-Production). Step 1 decides whether the flow may go on",
+    "Existing tax 0% NA and the company's own purchase journal",
+    "Asks LHDN about a tax number twice (steps 2 and 3), sends 1 document to the trial system (step 5) and no e-mail"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Read on MyInvois Setup on which system the company stands. Change nothing. If it is not Pre-Production, stop the whole flow here.",
+     "where": "Invoicing › MyInvois Setup",
+     "expect": "Pre-Production, LHDN's trial system.",
+     "type": "normal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Make the customer [Local Office]: Company, Country Malaysia, State Selangor, ID Type Business Registration Number, ID Number 201999999999, Malaysian TIN C00000000990. Save and press Validate.",
+     "where": "Contacts › New; Validate",
+     "expect": "Tin Validation State is Invalid and Travis is told that MyInvois \"was not able to match the TIN with the provided identification number\", which will not prevent invoicing. Validate is no longer offered.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Correct the numbers: type into Malaysian TIN and ID Number (not into Tax ID or Company ID) the TIN and the registration number of NOCOLY SDN. BHD., read from the company; do not write them into the result. Save, look at Tin Validation State, press Validate. Afterwards empty the two fields again and save.",
+     "where": "Contacts › Companies (read only); Contacts › [Local Office]",
+     "expect": "After saving, Tin Validation State is empty by itself and Validate is back. After Validate it reads Valid. After emptying the fields it is empty again.",
+     "type": "automation",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Make the product [cloud hosting]: Service, Purchase ticked, Cost 500.00, Purchase Taxes 0% NA, Malaysian classification code (035) Self-billed - Importation of services. Make the vendor [Cloud Merlion] with only Company, the name and Country Singapore. Enter a vendor bill: Bill Reference [hosting december], Bill Date and Accounting Date today, 1 x [cloud hosting]. Confirm it and press Send To MyInvois.",
+     "where": "Products › New; Contacts › New; Invoicing › Vendor Bills › + New",
+     "expect": "The bill is posted with 500.00, tax 0.00. The app refuses to send it: MyInvois Messages names the phone, identification, state, city, street and TIN of [Cloud Merlion]. MyInvois State stays empty and nothing was sent.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Complete the vendor as LHDN wants a foreign supplier: Street 2 Marina Boulevard, City Singapore, ZIP 018987, State Central Singapore, Phone +6560000002, ID Type Business Registration Number, ID Number NA, Malaysian TIN EI00000000030, Ind. Classification 00000. Press Send To MyInvois on the same bill; if it reads Validation In Progress, press Update MyInvois Status.",
+     "where": "Contacts › [Cloud Merlion]; the bill",
+     "expect": "MyInvois State Valid. The document in MyInvois Documents has Type Vendor Bill, e-Invoice Type 11 Self-billed Invoice, Total 500.00 and a MyInvois ID. The bill offers Request Cancel and no longer Reset to Draft.",
+     "type": "normal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "The vendor billed the wrong month: press Request Cancel on the bill with the reason [wrong month].",
+     "where": "the bill › Request Cancel",
+     "expect": "MyInvois State Cancelled on the bill and on its document, the bill itself is Cancelled, and the vendor is owed 0.00.",
+     "type": "normal",
+     "covers": [
+      "NEW-G33"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "List the documents of [Cloud Merlion] in MyInvois Documents and read the run history of Validate, Send To MyInvois and Send to LHDN (one e-invoice) since step 1.",
+     "where": "MyInvois Documents › All; run history",
+     "expect": "One document, Cancelled, 500.00. Two questions about a tax number, two presses of Send To MyInvois, one sending to LHDN. No run failed.",
+     "type": "automation",
+     "covers": [
+      "NEW-G33"
+     ]
+    }
+   ],
+   "covers": [
+    "Contacts › Validate",
+    "Contacts: a changed TIN is validated again (automation)",
+    "Invoices › Send To MyInvois",
+    "Invoices › Request Cancel"
+   ],
+   "basis": "wf 6aec5eb78f86b2865687bfa7 and 6aec5f0b4c214f598188aa5e (a change of TIN, ID Type or ID Number empties the state); TEST-RUN-2026-12.md F15: vendor with TIN EI00000000030, BRN NA, Central Singapore, Ind. Classification 00000, line code 035 and 0% NA became Valid as type 11. The company's own numbers should match, because LHDN accepts them as the sender of valid e-invoices (the tester settles); typed only into the MyInvois fields they start no duplicate notice"
+  },
+  {
+   "id": "E2E-NEW-36",
+   "name": "Receipt by e-mail, e-invoices of single till orders and the consolidated e-invoice of a shop",
+   "who": "Cashier, then the invoicing clerk",
+   "goal": "Every till sale reaches LHDN once: on its own invoice when the customer wants one, otherwise in the shop's consolidated e-invoice, never in both.",
+   "kind": "main",
+   "modules": [
+    "pos",
+    "finance",
+    "wms",
+    "master"
+   ],
+   "old": [
+    "POS-17"
+   ],
+   "start": [
+    "The owner allowed this sending on 26 December, 14:10: e-invoices only to LHDN's trial system (Pre-Production), mails only to [own address]. Step 1 decides whether the flow may go on",
+    "Existing: tax 10% G, journals Sales and Point of Sale Closing, operation type Shah Alam: Deliveries; own shop and till are made in step 2",
+    "Sends 3 mails to [own address] (steps 3, 7 and 12) and 3 documents to the trial system (steps 6, 7 and 10): in the first test and at most once more. A later replay sells the same four orders but does not press Send in step 3 and leaves out steps 4, 6, 7 and 9 to 13; step 8 then books sales 110.00 and tax 11.00 for all four orders"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Read on MyInvois Setup on which system the company stands. Change nothing. If it is not Pre-Production, stop the whole flow here.",
+     "where": "Invoicing › MyInvois Setup",
+     "expect": "Pre-Production, LHDN's trial system.",
+     "type": "normal",
+     "covers": [
+      "NEW-G34"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Make an own till: the cash journal [mail till cash] (Type Cash, a prefix of its own, accounts as the journal Cash has them); the cash payment method [mail cash] on it; the contact [Mail Walk-in] without an Email; the product [till candy] (Goods, Track Inventory off, Sales Price 10.00, Sales Taxes 10% G, Available in POS on, Malaysian classification code (022) Others); the shop [mail shop] (Sales Journal Sales, Closing Journal Point of Sale Closing, Payment Methods [mail cash], Default Customer [Mail Walk-in], Operation Type Shah Alam: Deliveries) and a terminal for it. Make the customer [Till Tourist], a company without an Email: Street 1 Orchard Road, City Singapore, ZIP 238801, State Central Singapore, Country Singapore, Phone +6560000001, ID Type Business Registration Number, ID Number NA, Malaysian TIN EI00000000020.",
+     "where": "Invoicing › Configuration › Journals; Point of Sale › POS Payment Methods, POS Configs; Products; Contacts; POS System",
+     "expect": "All are saved. The terminal stands as a card, Closed, 0 orders. On the shop Consolidate From and Consolidate To are the first and the last day of this month.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open a session with 100.00 opening cash. Order 1: 2 x [till candy], no other customer, cash, exact amount. On the receipt type [own address] into Email address, read it once more and press Send once.",
+     "where": "POS System › Register › receipt",
+     "expect": "Order 1: untaxed 20.00, tax 2.00, total 22.00. One mail to [own address]: \"Receipt POS/…\" with the receipt as a PDF. On the order in the back office Email is [own address] and Receipt Sent is ticked.",
+     "type": "normal",
+     "covers": [
+      "NEW-G34"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Open Send Receipt on order 1 in the back office, read the window and close it with Cancel.",
+     "where": "POS Orders › order 1 › Send Receipt",
+     "expect": "The window asks for an email address and shows the one used before. Closing it sends nothing: there is still one mail.",
+     "type": "normal",
+     "covers": [
+      "NEW-G34"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Sell three more orders for cash, exact amount: order 2 with 3 x [till candy]; order 3 for the customer [Till Tourist] with 5 x; order 4 with 1 x. Leave Invoice unticked. Write down number and Ticket Code of orders 2 and 4.",
+     "where": "POS System › Register; POS Orders",
+     "expect": "33.00 (30.00 + 3.00), 55.00 (50.00 + 5.00) and 11.00 (10.00 + 1.00). All are Paid and read To Invoice.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The tourist needs an invoice: press Invoice on order 3. Wait up to two minutes; if it reads Validation In Progress, press Update MyInvois Status on the invoice.",
+     "where": "POS Orders › order 3 › Invoice; the invoice",
+     "expect": "The invoice is posted at once with 50.00 + 5.00 = 55.00, for [Till Tourist], and it is Paid by the till's cash. It went to the trial system by itself: MyInvois State Valid with a MyInvois ID, and the order shows the same state.",
+     "type": "cross-module",
+     "covers": [
+      "NEW-G34"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "The buyer of order 4 asks for an e-invoice with the code on the receipt: make a new request with Receipt Number and Receipt Code of order 4, Name [Code Customer], ID Type Business Registration Number, ID Number NA, Malaysian TIN EI00000000020, Email [own address], Phone +6560000003, Street 3 Orchard Road, City Singapore, ZIP 238801, Country Singapore, State Central Singapore. Save and wait up to three minutes.",
+     "where": "Point of Sale › POS Operations › E-Invoice Requests › New; Invoices",
+     "expect": "By itself: a posted invoice of 11.00 for [Code Customer] (or the contact of an earlier round with the same ID Number and Email), Valid at LHDN, and the request reads as answered. One mail to [own address]: \"NOCOLY SDN. BHD. Invoice (Ref INV/…)\" with its PDF.",
+     "type": "automation",
+     "covers": [
+      "NEW-G34"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Close the session with 221.00 counted cash.",
+     "where": "POS System or Sessions › Close & Reconcile",
+     "expect": "Closed & Posted, difference 0.00 (100.00 + 22.00 + 33.00 + 55.00 + 11.00). The closing entry books sales 50.00 and tax 5.00 for orders 1 and 2 only; orders 3 and 4 are booked by their invoices.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Consolidate Orders on the shop, leave the proposed dates and confirm. Open the new record in MyInvois Documents.",
+     "where": "POS Configs › [mail shop] › Consolidate Orders; MyInvois Documents",
+     "expect": "The answer names one document CINV/… that goes to LHDN with Submit To MyInvois. It is ticked as consolidated, has Linked Order Count 2 and Total 55.00: orders 1 and 2, not 3 and 4. The dates of the shop have moved to next month.",
+     "type": "normal",
+     "covers": [
+      "NEW-G34"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Press Submit To MyInvois on this document. Wait a minute and press Update Submission Status.",
+     "where": "MyInvois Documents › the consolidated document",
+     "expect": "Valid, with a MyInvois ID. Orders 1 and 2 show MyInvois State Valid too.",
+     "type": "cross-module",
+     "covers": [
+      "NEW-G34"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Press Consolidate Orders again, type the first and the last day of this month and confirm.",
+     "where": "POS Configs › [mail shop] › Consolidate Orders",
+     "expect": "The app says that there is nothing to consolidate. No second document is made: each order is taken only once.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G34"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "The buyer of order 2 comes too late: make a request like in step 7 with number and code of order 2. Wait two minutes. Then press Invoice on order 2.",
+     "where": "E-Invoice Requests › New; POS Orders › order 2 › Invoice",
+     "expect": "The request is refused and no invoice is made. One mail to [own address], \"NOCOLY SDN. BHD.: your e-invoice for receipt …\", says why: \"This receipt is already part of a consolidated e-invoice, so it can no longer have an e-invoice of its own.\" The button must refuse as well (Odoo: \"cannot be invoiced separately\"). If it makes an invoice, that is a fault: the sale would be reported to LHDN twice.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G34"
+     ]
+    },
+    {
+     "no": 13,
+     "do": "The shop finds a mistake in the consolidated document: press Cancel Submission with the reason [wrong day].",
+     "where": "MyInvois Documents › the consolidated document › Cancel Submission",
+     "expect": "Cancelled, because it is less than 72 hours old. Orders 1 and 2 are free again: they no longer read Valid. The invoices of orders 3 and 4 stay Valid.",
+     "type": "normal",
+     "covers": [
+      "NEW-G34"
+     ]
+    },
+    {
+     "no": 14,
+     "do": "Write down every mail (subject, minute, attachment, address) and every document of this shop in MyInvois Documents (number, total, state, MyInvois ID). Read the run history of the workflows named in the basis.",
+     "where": "run history; MyInvois Documents › All",
+     "expect": "Three mails, all to [own address], no copy to anybody: receipt, invoice, the answer why not. Three documents: 55.00 Valid (order 3), 11.00 Valid (order 4), 55.00 Cancelled (consolidated). No run failed.",
+     "type": "automation",
+     "covers": [
+      "NEW-G34"
+     ]
+    }
+   ],
+   "covers": [
+    "POS Orders › Send Receipt",
+    "POS Orders › Invoice",
+    "POS Configs › Consolidate Orders",
+    "MyInvois Documents › Submit To MyInvois",
+    "MyInvois Documents › Update Submission Status",
+    "MyInvois Documents › Cancel Submission",
+    "E-Invoice Requests",
+    "Point of Sale - A customer asks for an e-invoice (automation)",
+    "Point of Sale - The e-invoice a customer asked for is ready (automation)",
+    "POS - The orders follow their e-invoice (automation)"
+   ],
+   "basis": "wf 6b2b5f4ae4b29d3f7d432251 (receipt, to the Email on the order), 6b14c4a237de72479df3dff9 (Invoice), 6b2b5abae4b29d3f7d3f3c38 and 6b2b5bb9fde3866cd8efca16 (request by code), 6b1803d5406cffbe8a360e42 (consolidate), 6aec59f18f86b286568795b3, 6aec59028f86b28656878cbd, 6aec5ae21dea6a7784fcf005; addons/l10n_my_edi_pos/models/pos_order.py:77. The tester settles: whether the till's receipt screen marks the order like the button does, and how the closing entry shows the cash of orders 3 and 4"
+  },
+  {
+   "id": "E2E-NEW-37",
+   "name": "An applicant gets a confirmation, an invitation and, in another case, a refusal by e-mail",
+   "who": "Recruiter",
+   "goal": "Applicants hear from the company at the right moment, once, and nothing is mailed when there is no address or when the date is wrong.",
+   "kind": "main",
+   "modules": [
+    "hr",
+    "crm"
+   ],
+   "old": [
+    "HR-02",
+    "HR-03"
+   ],
+   "start": [
+    "Existing recruitment stages New (it mails a confirmation), Qualification, First Interview and Contract Signed, and the refuse reason Job already fulfilled; change nothing on them",
+    "The owner allowed this sending on 26 December, 14:10. Sends 3 mails, all to [own address] (steps 2, 5 and 8): in the first test and at most once more. A later replay leaves Email of both applicants empty",
+    "Earlier rounds have applicants with the same address: leave Refuse the Other Applications off"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the department [Mail Room] and the job position [Mail Clerk]: Department [Mail Room], Target 1, Scheduled Pay Month, Interviewers Boon Hong Chai (Travis), Recruiter Boon Hong Chai (Travis).",
+     "where": "Employees › Departments › New; Employees › Job Positions › New",
+     "expect": "Both are saved. Application Count 0.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Read the address twice, then enter the applicant [Aina]: Email [own address], Phone 012-555 0909, Job Position [Mail Clerk], Source LinkedIn. Save and wait two minutes.",
+     "where": "Recruitment › Applicants › New",
+     "expect": "Stage New, In Progress, Recruiter Travis. By itself one mail to [own address]: \"Your Job Application: [Mail Clerk]\", which confirms that the application was received and names the job.",
+     "type": "automation",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Move [Aina] to Qualification, back to New, and then to First Interview. Wait a minute after each move.",
+     "where": "Recruitment › Applicants › Applications (board)",
+     "expect": "No further mail: a stage writes to an applicant only once, and Qualification and First Interview do not write at all.",
+     "type": "automation",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Press Meeting: start tomorrow 10:00, end tomorrow 09:00, Interviewers Boon Hong Chai (Travis), Invite the Applicant on.",
+     "where": "[Aina] › Meeting",
+     "expect": "\"No interview with [Aina] was planned: it has to end after it starts.\" No activity, no mail.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Press Meeting again: tomorrow 10:00 to 11:00, place [meeting room], Interviewers Boon Hong Chai (Travis), Invite the Applicant on. Read the invitation in the window, change nothing and confirm.",
+     "where": "[Aina] › Meeting",
+     "expect": "The interview stands under Activities and as Next Interview. One mail to [own address]: \"Your interview: [Mail Clerk]\" with tomorrow's date (DD/MM/YYYY), 10:00 to 11:00 and the place.",
+     "type": "normal",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "The interview went well: mark it done, move [Aina] to Contract Signed and press Create Employee.",
+     "where": "[Aina] › Activities; the board; Create Employee",
+     "expect": "The employee [Aina] exists in [Mail Room] with the Private Email [own address]. No mail went out.",
+     "type": "cross-module",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Enter [Badrul], who applied by phone: no Email, Phone 012-555 0808, Job Position [Mail Clerk]. Refuse him with the reason Job already fulfilled and Send Email on. Then press Restore on him.",
+     "where": "Recruitment › Applicants › New; Refuse; Refused › Restore",
+     "expect": "No confirmation goes out. Travis is told \"[Badrul] was refused. No email was sent: there is no email address.\" After Restore he is ongoing again.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "He has given his address meanwhile: fill in Email [own address], save and wait a minute. Then press Refuse: Job already fulfilled, Send Email on, Refuse the Other Applications off. Read the text in the window before you confirm.",
+     "where": "[Badrul] › Email; Refuse",
+     "expect": "Filling in the address mails nothing. After Refuse he reads Refused and has left the board. One mail to [own address]: \"Your Job Application: [Mail Clerk]\", which says kindly that the job is filled.",
+     "type": "normal",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Read the run history of Recruitment - Email of a stage, Recruitment - Plan an interview and Refuse since step 1 and write down every mail: subject, minute, address.",
+     "where": "run history of the three workflows",
+     "expect": "Exactly three mails, all to [own address], no copy to anybody: confirmation and invitation for [Aina], refusal for [Badrul]. No run failed.",
+     "type": "automation",
+     "covers": [
+      "NEW-G35"
+     ]
+    }
+   ],
+   "covers": [
+    "Applicants › Meeting",
+    "Applicants › Refuse",
+    "Applicants › Restore",
+    "Applicants › Create Employee",
+    "Recruitment - Email of a stage (automation)"
+   ],
+   "basis": "wf 6b2abd98e4b29d3f7db4e98d (starts when the Stage is set; each stage once; only New has Send Email on), 6b2ac35dfde3866cd8701c52 (subject \"Your interview: …\"), 6b2037eea7d279fdd1bfd68a: each to the applicant's Email only, no copy, the answer goes to the recruiter. The tester settles: whether Restore puts him back into New, where the confirmation is not sent because he has no address yet"
+  },
+  {
+   "id": "E2E-NEW-38",
+   "name": "The fleet manager writes to the drivers",
+   "who": "Fleet manager",
+   "goal": "One mail reaches the driver of the chosen vehicle, and nothing goes out when a driver cannot be reached.",
+   "kind": "main",
+   "modules": [
+    "service",
+    "hr"
+   ],
+   "old": [
+    "SVC-14"
+   ],
+   "start": [
+    "The owner allowed this sending on 26 December, 14:10",
+    "Sends 1 mail to [own address] (step 5): in the first test and at most once more. A later replay leaves step 5 out"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the employees [Driver Zul] with Work Email [own address] and [Driver Mei] without any address. Make the manufacturer [Mail Motors] and the model [Mail Van] of it (Vehicle Type Car). Make three vehicles of this model with the License Plates [MAIL 1], [MAIL 2] and [MAIL 3].",
+     "where": "Employees › Employees › New; Fleet › Configuration › Manufacturers, Models; Fleet › Vehicles › New",
+     "expect": "All are saved. Each employee has a Work Contact of the same name; the one of [Driver Zul] has exactly [own address] as its Email, the other one has none.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Set Driver of [MAIL 1] to [Driver Zul] and Driver of [MAIL 2] to [Driver Mei]. Leave [MAIL 3] without a driver.",
+     "where": "Fleet › Vehicles › the vehicles",
+     "expect": "Driver (Employee) shows the two employees. Setting a driver sends no mail.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Tick only [MAIL 3] in the list and press Email the Drivers: Email Subject [service week], Email Text \"Please bring the vehicle in on Monday.\" Send it.",
+     "where": "Fleet › Vehicles › All Vehicles › tick the row › Email the Drivers",
+     "expect": "Travis is told \"Nothing was sent: no vehicle selected has a driver.\"",
+     "type": "refusal",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Tick [MAIL 1] and [MAIL 2] together and send the same mail.",
+     "where": "Fleet › Vehicles › All Vehicles › tick the rows › Email the Drivers",
+     "expect": "\"Nothing was sent. These drivers have no email address: [Driver Mei].\" So [Driver Zul] gets nothing either: either all chosen drivers are written to or none.",
+     "type": "refusal",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Open the contact of [Driver Zul] and read its Email once more. Tick [MAIL 1] and [MAIL 3], press Email the Drivers, enter the subject [service week] and the text again, attach one small PDF [workshop map] and send it.",
+     "where": "Contacts; Fleet › Vehicles › All Vehicles › tick the rows › Email the Drivers",
+     "expect": "Travis is told that one email is on its way and that [MAIL 3] has no driver. One mail to [own address] with the subject [service week], the text as typed and the PDF.",
+     "type": "normal",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Tick [MAIL 1] again, open Email the Drivers, read the window and close it without sending. Take the driver off [MAIL 1] and [MAIL 2].",
+     "where": "Fleet › Vehicles › All Vehicles; the vehicles",
+     "expect": "Subject, text and attachment of the last mail are gone from the window, so nobody sends them a second time by mistake. Driver History has an end date for both drivers.",
+     "type": "normal",
+     "covers": [
+      "NEW-G35"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Read the run history of Fleet - Email the drivers and Fleet Sub - Email the driver of a vehicle since step 1 and write down the mail: subject, minute, attachment, address.",
+     "where": "run history of the two workflows",
+     "expect": "Three presses, exactly one mail, to [own address], no copy to anybody. No run failed.",
+     "type": "automation",
+     "covers": [
+      "NEW-G35"
+     ]
+    }
+   ],
+   "covers": [
+    "Vehicles › Email the Drivers"
+   ],
+   "basis": "wf 6b2b5b5dffa867db9103d49e (checks every chosen vehicle first; its words) and 6b2b5b6be4b29d3f7d3fd846 (one mail for each vehicle with a driver, to the Email of the driver's contact, no copy); the window is emptied after each sending"
   }
  ],
  "not_covered": [
@@ -3341,6 +4358,46 @@
   {
    "item": "Invoicing - Close the stock valuation each night: the closing entry itself",
    "why": "The company's Inventory Period is Manual, so the job closes nothing. A Daily closing would book the stock of the whole company; E2E-NEW-03 step 8 proves that nothing is booked while it is Manual."
+  },
+  {
+   "item": "Orders › Send Pro-Forma Invoice",
+   "why": "The button is offered only while Pro-Forma Invoices is on for the company; it is off, and company settings are not changed."
+  },
+  {
+   "item": "Inventory - A delivery that is done is emailed to the customer (automation)",
+   "why": "It needs Email Confirmation on the company, which is off, and company settings are not changed."
+  },
+  {
+   "item": "Invoices: Send To MyInvois on Confirm (automation)",
+   "why": "It needs Send on Confirm on the company, which is off. The sending itself is proved by hand in E2E-NEW-34, and by itself for a till order in E2E-NEW-36."
+  },
+  {
+   "item": "Purchase - Vendors are reminded before the goods are due; Invoicing - Nightly payment reminders (schedules)",
+   "why": "Both are switched off; switched on they would write to the vendors and customers of everybody. The same mails are proved by the buttons in E2E-NEW-32 and E2E-NEW-33."
+  },
+  {
+   "item": "Invoices › Generate a Payment Link",
+   "why": "The owner did not allow the Stripe payment link."
+  },
+  {
+   "item": "Companies › Test Connection",
+   "why": "It belongs to the company's connection to LHDN, which testers do not touch. That the connection works is proved by every e-invoice of E2E-NEW-34 to 36."
+  },
+  {
+   "item": "Journals › Consolidate Invoices",
+   "why": "On the shared journals it would take the counter sales of everybody. Building, sending and cancelling a consolidated e-invoice are proved with the own shop in E2E-NEW-36."
+  },
+  {
+   "item": "Request Cancel or Cancel Submission more than 72 hours after validation; MyInvois State Rejected",
+   "why": "An own e-invoice is not 72 hours old on the day of the test, older ones belong to other people, and only the buyer can reject one, in LHDN's own portal."
+  },
+  {
+   "item": "Copy To in the window Send of an order",
+   "why": "A copy would be a second recipient, and only one address is allowed. The flow checks that the field is empty."
+  },
+  {
+   "item": "E-invoice request page for customers, outside the app",
+   "why": "Only the signature link may be opened outside the app. The same request is entered in the app in E2E-NEW-36."
   }
  ]
 }

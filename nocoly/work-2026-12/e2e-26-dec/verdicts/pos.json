@@ -12,8 +12,101 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-POS-02",
+   "verdict": "satisfied",
+   "why": "Categories, eleven till products with sizes, serial numbers and lots, barcodes, opening stock, gift set, notes, presets, coins, printer, price list and customers were made; every wrong entry was refused with its own words; the till shows exactly the shop's ten tiles with the right prices, tabs and marks.",
+   "records": [
+    "Products: TEST 26DEC POS mug, glass, tea, coffee, postcard, gift wrapping, radio, honey, t-shirt, gift set, tip, discount, service charge",
+    "Pricelists: TEST 26DEC POS members"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-03",
+   "verdict": "satisfied",
+   "why": "A session opened by mistake is taken back without a trace, the first float of 200.00 books nothing, the open shop and its cash method are fixed, and an empty day closes without a question and without an entry.",
+   "records": [
+    "Sessions: POS/2026/00129 (first session of the shop), POS/2026/00136",
+    "POS Configs: TEST 26DEC POS shop"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-04",
+   "verdict": "satisfied",
+   "why": "Four sales in cash, by card and with both give the right totals, rounding and change; the goods leave the stock; the closed session stands in the books as one paid invoice of 123.85 with 76.35 on the drawer and 47.50 on the card bank.",
+   "records": [
+    "Sessions: POS/2026/00137",
+    "POS Orders: POS/2026/12/00509 and the three after it",
+    "Invoices: POSC/2026/00056"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-05",
+   "verdict": "bug",
+   "why": "Serial numbers, lots, sizes, a pack, a service and an article without stock are all sold and booked with the right sums, but a scan that follows a tap changes the quantities on the order, and each sale of only a service leaves a failed workflow run.",
+   "records": [
+    "Sessions: POS/2026/00138, POS/2026/00139",
+    "POS Orders: POS/2026/12/00513 to 00522"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B1",
+    "E2E-POS-B2"
+   ]
   }
  ],
- "findings": [],
- "noticed": []
+ "findings": [
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "A scan after a tap adds the tapped article once more, or gives the scanned one a wrong quantity",
+   "happens": "The cashier taps 1 tea and then scans 1 mug: the order holds 2 teas and 1 mug. With the tea set to 3 on the keypad and then 1 mug scanned, the order holds 3 teas and 3 mugs. An unknown code after a tap says that the product does not exist and still adds one more of the tapped article. There is no message about it.",
+   "should": "A scan adds one piece of what was scanned and changes nothing else, as in Odoo 19.0 (addons/barcodes/static/src/barcode_service.js, checkBarcode: ev.preventDefault() when a code was read).",
+   "repeat": "POS Terminals › Register › any till, no session needed: tap an article without lot or size, then scan the barcode of another one with a scanner that ends with Enter (or type the code fast, less than 80 ms between the keys, and press Enter). Look at the quantities.",
+   "cause": "Proved in the code of the till: the listener onKey (useEffect \"barcode scanner: fast keystrokes ending in Enter\") reads the code at Enter but does not call preventDefault. The button that was tapped last still has the focus, so the browser presses it again with the same Enter: the tile adds one more, the key 3 sets the new line to 3. With the focus taken off the button first the same scan is right.",
+   "where": "POS Terminals › Terminal Cashier Screen, field 6ae057d2cf693fce891b8b59 (copy: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, lines 724-745). The register page of the Operation Deck has the same handler (nocoly/deck/src/modules/register/index.js, lines 578-597); not tried there.",
+   "owner": "Travis",
+   "effect": "The customer pays for goods they did not take, or gets goods that were not charged, whenever a cashier mixes tapping and scanning. Stock and takings are wrong with it.",
+   "evidence": [
+    "shots/pos/scan-after-tap.jpg",
+    "shots/pos/E2E-POS-05-r1-7.jpg",
+    "results: E2E-POS-05 step 7, runs 1 and 2"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-POS-05",
+   "id": "E2E-POS-B1"
+  },
+  {
+   "step": 8,
+   "kind": "bug",
+   "title": "Every till sale of only services makes a workflow fail and uses up a delivery number",
+   "happens": "Gift wrapping sold alone: the order is right (Not Applicable, no delivery), but behind it a delivery is made and deleted again in the same moment. Five seconds later the workflow Inventory - Initialize Transfer Draft runs for the deleted delivery and fails with \"data does not exist\". The numbers WH/OUT/04450 and WH/OUT/04462 are missing.",
+   "should": "No delivery is made for an order without goods, or the workflow first looks whether the transfer is still there, as its two neighbours do since 23 December.",
+   "repeat": "Open a till, sell one service alone for cash, wait half a minute, look at the run history of Inventory - Initialize Transfer Draft (failed).",
+   "cause": "Proved from the runs and the steps: POS: Deliver Stock (6adb01a466b2b75000f6e8bc) runs Create Draft Delivery Transfer, finds no goods and runs Remove Empty Delivery. Inventory - Initialize Transfer Draft (6ac5ac57c95312eaa1687e27) starts on every new transfer; since its change of 25 December 16:04 its step \"As soon as possible, as in the form\" writes to the transfer without looking first. The same cause was repaired on 23 December in 6b222636a418ccd6c0c04bd9 and 6b2226dac8c231551068c961 (WORKFLOW-ERRORS-2026-12.md); the change at the source was left as optional.",
+   "where": "Workflow 6ac5ac57c95312eaa1687e27 (Transfers); source: workflow 6adb01a466b2b75000f6e8bc (POS Orders)",
+   "owner": "Teh Li Wei",
+   "effect": "Whoever watches the run history gets a failure for every such sale, and real failures drown in them; the delivery numbers have gaps. The customer and the stock are not touched.",
+   "evidence": [
+    "run 6b2f6395ffa867db91a45423 (14:49:57, WH/OUT/04450)",
+    "run 6b2f64e8f628c04aa3354bf1 (14:55:36, WH/OUT/04462)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-POS-05",
+   "id": "E2E-POS-B2"
+  }
+ ],
+ "noticed": [
+  "The shop keeps its Last Validation Error (at least one payment method) after the payment methods were added, and its card on Operation Deck › Point of Sale shows it, until the next Open Session (seen 26 Dec, 14:13).",
+  "A till that has just been loaded does not take the first scan: the keys reach the till only after somebody has clicked in it once (it is a frame of the page). No message says so."
+ ]
 }

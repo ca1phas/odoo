@@ -5,17 +5,14 @@ const cancelWindow = async () => { const w = ems.page.locator('.hap-modal:visibl
 const contacts = name => api.find('Contacts', '', ['Name', 'Company', 'Email', 'Job Position'], { where: { 'Name': name } });
 const digits = v => String(v || '').replace(/\D/g, '');
 const names = () => (S.names = S.names || { company: T.name('Kopi Kita Sdn. Bhd.'), person: T.name('Aisyah Rahman'), daniel: T.name('Daniel Raj'), mei: T.name('Mei Ling'), counter: T.name('counter for Kopi Kita'), stools: T.name('stools for Kopi Kita'), sign: T.name('sign board'), lamp: T.name('one lamp'), bad: T.name('bad data') });
-// Press a button that has a window, once, and wait until its window has saved and closed. A window that still turns after 25 s is noted with what it
-// waits for (S.hung), the page is loaded anew and, when nothing was saved (done() is false), the button is pressed again as a user would.
-const pressForm = async (name, fill, done) => { for (let turn = 1; ; turn++) {
-  const p = ems.page, live = new Map(), on = r => { if (/nocoly/.test(r.url()) && r.method() === 'POST') live.set(r, Date.now()); }, off = r => live.delete(r); p.on('request', on); p.on('requestfinished', off); p.on('requestfailed', off);
-  const q = await ems.press(name, { fill, confirm: false }); const w = p.locator('.hap-modal:visible, .mdModal:visible').last(), seen = new Set(q.messages || []), shown = () => w.isVisible().catch(() => false); let errors = [];
-  const b = w.locator('button, .Button').filter({ hasNotText: /^\s*(Cancel|Close|Save as Draft|Save & New|Discard|No)\s*$/ }).filter({ hasText: /\S/ }).last(); const t1 = Date.now(); await b.click();
-  while (Date.now() - t1 < 25000) { for (const m of await ems.msgs().catch(() => [])) seen.add(m); if (!(await shown())) break; errors = await ems.formErrors().catch(() => []); if (errors.length && Date.now() - t1 > 1500) break; await sleep(200); }
-  const secs = Math.round((Date.now() - t1) / 100) / 10, hangs = !errors.length && await shown(), waits = [...live].map(([r, t]) => Math.round((Date.now() - t) / 1000) + 's ' + r.url().split('/').slice(-2).join('/').slice(0, 50)); p.off('request', on); p.off('requestfinished', off); p.off('requestfailed', off);
-  if (hangs) { S.hung = [...(S.hung || []), `${name} ${new Date(Date.now() + 288e5).toISOString().slice(11, 19)} waits for: ${waits.join(', ') || 'nothing on the wire'}`]; log(`${name}: the window hangs, waits for ${waits.join(', ') || 'nothing'}`); await ems.reload(true); if (turn < 3 && done && !(await done())) continue; }
-  await ems.idle(600, 5000); const win = await ems.errorWindow().catch(() => ''); if (win) errors.push(win);
-  return { ok: !hangs && !errors.length, secs, turn, errors: hangs ? [`the window did not close in ${secs} s`] : errors, messages: [...seen], window: q.window, shown: q.shown }; } };
+// Open the window of a button and wait until its fields are drawn (OK pressed on a window without fields yet turns for ever).
+const openForm = async name => { const q = await ems.press(name, { confirm: false }); const w = ems.page.locator('.hap-modal:visible, .mdModal:visible').last(); await w.locator('.customFormItem').first().waitFor({ timeout: 25000 }); await ems.idle(500, 6000); return { q, w }; };
+// Press a button that has a window, fill it, confirm it and wait until it has saved and closed.
+const pressForm = async (name, fill) => { const { q, w } = await openForm(name); const shown = fill ? await ems.fill(fill) : undefined; const seen = new Set(q.messages || []), up = () => w.isVisible().catch(() => false); let errors = []; const t1 = Date.now();
+  await w.locator('button, .Button').filter({ hasNotText: /^\s*(Cancel|Close|Save as Draft|Save & New|Discard|No)\s*$/ }).filter({ hasText: /\S/ }).last().click();
+  while (Date.now() - t1 < 40000) { for (const m of await ems.msgs().catch(() => [])) seen.add(m); if (!(await up())) break; errors = await ems.formErrors().catch(() => []); if (errors.length && Date.now() - t1 > 1500) break; await sleep(200); }
+  const secs = Math.round((Date.now() - t1) / 100) / 10, win = await ems.errorWindow().catch(() => ''); if (win) errors.push(win); const open = await up(); if (open && !errors.length) errors.push(`the window did not close in ${secs} s`); await ems.idle(600, 5000);
+  return { ok: !open && !errors.length, secs, errors, messages: [...seen], window: q.window, shown }; };
 await T.step(1, async c => {
   const code = T.code('c', 6, '0123456789'), N = names(); S.mail = `aisyah@kopikita${code}.example.com`;
   if (!S.counter) { await ems.startNew('Leads', 'My Pipeline'); await ems.fill({ 'Opportunity': N.counter, 'Company Name': N.company, 'Contact Name': N.person, 'Email': S.mail, 'Phone': `+60125${code}`, 'Expected Revenue': 3000 }); await ems.tab('Notes').catch(() => {}); await ems.fill({ 'Notes': 'Wants a counter and shelves by March' }); const r = await ems.submit(); c.saved('opportunity', r); S.counter = r.rowId; }
@@ -31,14 +28,14 @@ await T.step(2, async c => {
   await ems.reload(); await ems.tab('Extra Info'); await c.form(want); await c.rec('Leads', S.counter, want);
 }, { limit: 180 });
 await T.step(3, async c => {
-  const N = S.names, code = S.code_c; await ems.open('Leads', T.need('counter')); const p = await ems.press('New Quotation…', { confirm: false }); c.eq('window opens', p.stopped, 'window left open');
+  const N = S.names, code = S.code_c; await ems.open('Leads', T.need('counter')); await openForm('New Quotation…');
   c.eq('window: Contact', await ems.value('Contact'), ''); c.eq('window: Company Name', await typed('Company Name'), N.company); c.eq('window: Contact Name', await typed('Contact Name'), N.person); c.eq('window: Email', await typed('Email'), S.mail); c.eq('window: Phone', digits(await typed('Phone')).replace(/^0/, '60'), `60125${code}`);
   await cancelWindow(); await sleep(15000);
   c.eq('quotations after Cancel', (await api.related('Leads', S.counter, 'Orders', ['Number'])).length, 0); c.eq('contacts with the company name after Cancel', (await contacts(N.company)).length, 0); c.eq('contacts with the person name after Cancel', (await contacts(N.person)).length, 0);
 }, { limit: 150 });
 await T.step(4, async c => {
   const N = S.names;
-  if (!(await contacts(N.person)).length) { await ems.open('Leads', T.need('counter')); const p = await pressForm('New Quotation…', undefined, async () => (await contacts(N.person)).length > 0); c.saved(`window (closed after ${p.secs} s)`, p); }
+  if (!(await contacts(N.person)).length) { await ems.open('Leads', T.need('counter')); const p = await pressForm('New Quotation…'); c.saved(`window (closed after ${p.secs} s)`, p); }
   let o = []; for (let t = 0; t < 45 && !o.length; t++) { o = await api.related('Leads', S.counter, 'Orders', ['Number']); if (!o.length) await sleep(2000); }
   const co = await contacts(N.company), pe = await contacts(N.person); c.eq('companies made', co.length, 1); c.eq('persons made', pe.length, 1); S.company = co[0] && co[0]._rowid; S.person = pe[0] && pe[0]._rowid;
   if (pe[0]) c.eq('company of the person', pe[0].Company, N.company);
@@ -59,23 +56,20 @@ const cancelWindow = async () => { const w = ems.page.locator('.hap-modal:visibl
 const contacts = name => api.find('Contacts', '', ['Name', 'Company', 'Email', 'Job Position'], { where: { 'Name': name } });
 const digits = v => String(v || '').replace(/\D/g, '');
 const names = () => (S.names = S.names || { company: T.name('Kopi Kita Sdn. Bhd.'), person: T.name('Aisyah Rahman'), daniel: T.name('Daniel Raj'), mei: T.name('Mei Ling'), counter: T.name('counter for Kopi Kita'), stools: T.name('stools for Kopi Kita'), sign: T.name('sign board'), lamp: T.name('one lamp'), bad: T.name('bad data') });
-// Press a button that has a window, once, and wait until its window has saved and closed. A window that still turns after 25 s is noted with what it
-// waits for (S.hung), the page is loaded anew and, when nothing was saved (done() is false), the button is pressed again as a user would.
-const pressForm = async (name, fill, done) => { for (let turn = 1; ; turn++) {
-  const p = ems.page, live = new Map(), on = r => { if (/nocoly/.test(r.url()) && r.method() === 'POST') live.set(r, Date.now()); }, off = r => live.delete(r); p.on('request', on); p.on('requestfinished', off); p.on('requestfailed', off);
-  const q = await ems.press(name, { fill, confirm: false }); const w = p.locator('.hap-modal:visible, .mdModal:visible').last(), seen = new Set(q.messages || []), shown = () => w.isVisible().catch(() => false); let errors = [];
-  const b = w.locator('button, .Button').filter({ hasNotText: /^\s*(Cancel|Close|Save as Draft|Save & New|Discard|No)\s*$/ }).filter({ hasText: /\S/ }).last(); const t1 = Date.now(); await b.click();
-  while (Date.now() - t1 < 25000) { for (const m of await ems.msgs().catch(() => [])) seen.add(m); if (!(await shown())) break; errors = await ems.formErrors().catch(() => []); if (errors.length && Date.now() - t1 > 1500) break; await sleep(200); }
-  const secs = Math.round((Date.now() - t1) / 100) / 10, hangs = !errors.length && await shown(), waits = [...live].map(([r, t]) => Math.round((Date.now() - t) / 1000) + 's ' + r.url().split('/').slice(-2).join('/').slice(0, 50)); p.off('request', on); p.off('requestfinished', off); p.off('requestfailed', off);
-  if (hangs) { S.hung = [...(S.hung || []), `${name} ${new Date(Date.now() + 288e5).toISOString().slice(11, 19)} waits for: ${waits.join(', ') || 'nothing on the wire'}`]; log(`${name}: the window hangs, waits for ${waits.join(', ') || 'nothing'}`); await ems.reload(true); if (turn < 3 && done && !(await done())) continue; }
-  await ems.idle(600, 5000); const win = await ems.errorWindow().catch(() => ''); if (win) errors.push(win);
-  return { ok: !hangs && !errors.length, secs, turn, errors: hangs ? [`the window did not close in ${secs} s`] : errors, messages: [...seen], window: q.window, shown: q.shown }; } };
+// Open the window of a button and wait until its fields are drawn (OK pressed on a window without fields yet turns for ever).
+const openForm = async name => { const q = await ems.press(name, { confirm: false }); const w = ems.page.locator('.hap-modal:visible, .mdModal:visible').last(); await w.locator('.customFormItem').first().waitFor({ timeout: 25000 }); await ems.idle(500, 6000); return { q, w }; };
+// Press a button that has a window, fill it, confirm it and wait until it has saved and closed.
+const pressForm = async (name, fill) => { const { q, w } = await openForm(name); const shown = fill ? await ems.fill(fill) : undefined; const seen = new Set(q.messages || []), up = () => w.isVisible().catch(() => false); let errors = []; const t1 = Date.now();
+  await w.locator('button, .Button').filter({ hasNotText: /^\s*(Cancel|Close|Save as Draft|Save & New|Discard|No)\s*$/ }).filter({ hasText: /\S/ }).last().click();
+  while (Date.now() - t1 < 40000) { for (const m of await ems.msgs().catch(() => [])) seen.add(m); if (!(await up())) break; errors = await ems.formErrors().catch(() => []); if (errors.length && Date.now() - t1 > 1500) break; await sleep(200); }
+  const secs = Math.round((Date.now() - t1) / 100) / 10, win = await ems.errorWindow().catch(() => ''); if (win) errors.push(win); const open = await up(); if (open && !errors.length) errors.push(`the window did not close in ${secs} s`); await ems.idle(600, 5000);
+  return { ok: !open && !errors.length, secs, errors, messages: [...seen], window: q.window, shown }; };
 const orders = id => api.related('Leads', id, 'Orders', ['Number', 'Customer', 'Status']);
 const waitOrders = async (id, n, secs = 90) => { let o = []; for (const t0 = Date.now(); Date.now() - t0 < secs * 1000;) { o = await orders(id); if (o.length >= n) break; await sleep(2000); } return o; };
 await T.step(6, async c => {
   const N = S.names, code = S.code_c; S.mail2 = `daniel@kopikita${code}.example.com`;
   if (!S.stools) { await ems.startNew('Leads', 'My Pipeline'); await ems.fill({ 'Opportunity': N.stools, 'Company Name': N.company, 'Contact Name': N.daniel, 'Email': S.mail2, 'Expected Revenue': 800 }); const r = await ems.submit(); c.saved('opportunity', r); S.stools = r.rowId; }
-  if (!(await orders(T.need('stools'))).length) { await ems.open('Leads', S.stools); const p = await pressForm('New Quotation…', undefined, async () => (await orders(S.stools)).length > 0); c.saved(`window (closed after ${p.secs} s)`, p); }
+  if (!(await orders(T.need('stools'))).length) { await ems.open('Leads', S.stools); const p = await pressForm('New Quotation…'); c.saved(`window (closed after ${p.secs} s)`, p); }
   const o = await waitOrders(S.stools, 1); c.eq('quotations made', o.length, 1); const co = await contacts(N.company), pe = await contacts(N.daniel);
   c.eq('companies with this name', co.length, 1); c.eq('persons made', pe.length, 1); c.eq('company of Daniel', (pe[0] || {}).Company, N.company);
   await c.until('Leads', S.stools, { 'Contact': new RegExp(N.daniel), 'Quotations': 1 }, 60); c.has('customer of the quotation', (o[0] || {}).Customer, N.daniel);
@@ -88,10 +82,10 @@ await T.step(7, async c => {
 }, { limit: 150 });
 await T.step(8, async c => {
   const N = S.names, same = () => api.find('Contacts', '', ['Name'], { where: { 'Email': S.mail } }); c.eq('contacts with this e-mail before', (await same()).length, 1); const since = new Date(Date.now() + 288e5 - 60e3).toISOString().slice(0, 16).replace('T', ' ');
-  await ems.open('Leads', T.need('sign')); await ems.press('New Quotation…', { confirm: false }); c.eq('Contact proposed', await ems.value('Contact'), new RegExp(N.person)); await ems.fill({ 'Contact': '' }); await sleep(1000);
+  await ems.open('Leads', T.need('sign')); await openForm('New Quotation…'); c.eq('Contact proposed', await ems.value('Contact'), new RegExp(N.person)); await ems.fill({ 'Contact': '' }); await sleep(1000);
   c.eq('Contact emptied', await ems.value('Contact'), ''); c.saw(`the e-mail in the window after that: "${await typed('Email')}"`); await cancelWindow();
   const runsOf = () => process.mainModule.require('child_process').execFileSync(L.ROOT + '/hist.py', ['--since', since, '--wf', '6b2ac0e6ffa867db91903b4f', '--status', 'all', '--grep', N.sign], { encoding: 'utf8', timeout: 100000 }).split('\n').filter(l => / › /.test(l));
-  const p = await pressForm('New Quotation…', { 'Contact': '' }, async () => runsOf().length > 0); c.saved(`window (closed after ${p.secs} s)`, p); let r = []; for (let t = 0; t < 12 && !r.length; t++) { await sleep(5000); r = runsOf(); }
+  const p = await pressForm('New Quotation…', { 'Contact': '' }); c.saved(`window (closed after ${p.secs} s)`, p); let r = []; for (let t = 0; t < 12 && !r.length; t++) { await sleep(5000); r = runsOf(); }
   c.ok('the button ran', r.length > 0 && / done /.test(r[0]), r[0] || 'no run'); await sleep(15000);
   c.eq('contacts with this e-mail', (await same()).length, 1); c.eq('contacts named after the opportunity', (await contacts(N.sign)).length, 0); c.eq('quotations made', (await orders(S.sign)).length, 0); await c.rec('Leads', S.sign, { 'Contact': '', 'Email': S.mail });
 }, { limit: 200 });
@@ -99,14 +93,14 @@ await T.step(9, async c => {
   const N = S.names; let id = T.need('sign');
   if ((await orders(id)).length) { if (!S.sign9) { const r = await ems.create('Leads', { 'Opportunity': N.sign + ' again', 'Email': S.mail }, 'My Pipeline'); S.sign9 = r.rowId; } id = S.sign9; c.saw('a fresh opportunity with the same e-mail, because step 8 made a quotation'); await api.wait('Leads', id, 'Contact With This Email', v => !!v, 60); }
   const all = async () => (await api.find('Contacts', 'Aisyah Rahman', ['Name'], { where: { 'Name': N.person } })).length;
-  await ems.open('Leads', id); const p = await pressForm('New Quotation…', undefined, async () => (await orders(id)).length > 0); c.saved(`window (closed after ${p.secs} s)`, p);
+  await ems.open('Leads', id); const p = await pressForm('New Quotation…'); c.saved(`window (closed after ${p.secs} s)`, p);
   const o = await waitOrders(id, 1); await sleep(5000); c.eq('quotations made', (await orders(id)).length, 1); c.has('customer of the quotation', (o[0] || {}).Customer, N.person);
   await c.until('Leads', id, { 'Contact': new RegExp(N.person), 'Quotations': 1 }, 60); c.eq('contacts with this e-mail', (await api.find('Contacts', '', ['Name'], { where: { 'Email': S.mail } })).length, 1); c.eq('contacts with her name', await all(), 1);
 }, { limit: 200 });
 await T.step(10, async c => {
   const N = S.names;
   if (!S.lamp) { await ems.startNew('Leads', 'My Pipeline'); await ems.fill({ 'Opportunity': N.lamp, 'Contact Name': N.mei }); const r = await ems.submit(); c.saved('opportunity', r); S.lamp = r.rowId; }
-  if (!(await orders(T.need('lamp'))).length) { await ems.open('Leads', S.lamp); const p = await pressForm('New Quotation…', undefined, async () => (await orders(S.lamp)).length > 0); c.saved(`window (closed after ${p.secs} s)`, p); }
+  if (!(await orders(T.need('lamp'))).length) { await ems.open('Leads', S.lamp); const p = await pressForm('New Quotation…'); c.saved(`window (closed after ${p.secs} s)`, p); }
   const o = await waitOrders(S.lamp, 1); await sleep(5000); c.eq('quotations made', (await orders(S.lamp)).length, 1); const m = await contacts(N.mei); c.eq('persons made', m.length, 1); c.eq('company of the person', (m[0] || { Company: '?' }).Company, '');
   await c.until('Leads', S.lamp, { 'Contact': N.mei, 'Quotations': 1 }, 60); c.eq('customer of the quotation', (o[0] || {}).Customer, N.mei);
 }, { limit: 180 });

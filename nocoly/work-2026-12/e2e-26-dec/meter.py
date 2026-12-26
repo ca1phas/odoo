@@ -5,7 +5,7 @@ import json, os, subprocess, sys, time
 R=os.path.dirname(os.path.abspath(__file__)); F=f'{R}/usage.jsonl'
 def plan():
     d=f'{R}/meter'; os.makedirs(d,exist_ok=True)
-    p=subprocess.run(['claude','-p','Reply with: ok','--model','haiku','--output-format','stream-json','--verbose','--tools','','--system-prompt','Reply with ok.','--setting-sources','','--strict-mcp-config','--no-session-persistence'],cwd=d,capture_output=True,text=True,timeout=120)
+    p=subprocess.run(['claude','-p','Reply with: ok','--model','haiku','--output-format','stream-json','--verbose','--tools','','--system-prompt','Reply with ok.','--setting-sources','','--strict-mcp-config','--no-session-persistence'],cwd=d,stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=120)
     for l in p.stdout.splitlines():
         try: x=json.loads(l)
         except Exception: continue

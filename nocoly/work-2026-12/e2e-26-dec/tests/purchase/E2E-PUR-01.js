@@ -97,4 +97,6 @@ await T.step(7, async c => {
   await ems.open('Purchase Orders', id); await c.form({'Untaxed Amount': 400, 'Taxes': 20, 'Total': 420, 'Purchase Warning': /Ask for a delivery slot$/});
   const it = await ems.item('Products with a Purchase Warning'); await it.loc.scrollIntoViewIfNeeded().catch(() => {}); let txt = ''; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !/standing desk/.test(txt); await sleep(800)) txt = (await it.loc.innerText().catch(() => '')).replace(/\s+/g, ' ');
   c.has('Products with a Purchase Warning', txt, N.desk);
-}, {limit: 200});
+  // it was only a trial: Cancel
+  const p = await ems.press('Cancel'); c.ok('Cancel: no error', !(p.errors || []).length, [...(p.errors || []), ...(p.messages || [])].join(' ')); await c.until('Purchase Orders', id, {'Status': 'Cancelled'}, 90);
+}, {limit: 300});

@@ -11,26 +11,23 @@
 //   await Till.box(); await Till.closeSession({cash: 276.35, counts: {'card name': 47.5}}); await Till.shut(shopId) closes what a failed test left open
 module.exports = (ems, api, L) => {
   const sleep = L.sleep, norm = L.norm, esc = L.esc, num = s => { const m = String(s ?? '').replace(/,/g, '').match(/-?\s*(?:RM\s*)?-?\s*\d+(?:\.\d+)?/); return m ? parseFloat(m[0].replace(/RM|\s/g, '')) : NaN; };
-  // ems.fill with a list of records clicks on the middle of the box: on a chip that is chosen already, which opens that record. Here the list is opened at its corner
-  const pick0 = Object.getPrototypeOf(ems).pickRelation;
-  ems.pickRelation = async function (box, c, val) {
-    const sel = box.locator('.hap-select').first(); if (!Array.isArray(val) || !(await sel.count())) return pick0.call(this, box, c, val);
-    for (const w of val) for (let i = 0; ; i++) {
-      await this.closePop(); await sel.click({ position: { x: 4, y: 4 } }); await sleep(300); await sel.locator('input').first().fill(String(w)); await this.idle(700, 7000); await sleep(300 + i * 700);
-      const o = this.menuPop().locator('.RelateRecordListItem, .hap-select-item-option'), t = await o.evaluateAll(es => es.map(e => ((e.querySelector('.title') || e).getAttribute('title') || (e.querySelector('.title') || e).innerText || '').replace(/\s+/g, ' ').trim())).catch(() => []), k = t.findIndex(x => x === norm(w));
-      if (k >= 0) { await o.nth(k).click(); await sleep(450); break; } if (i >= 4) { await this.closePop(); throw new Error(`"${c.controlName}" does not offer "${w}". It offers: ${t.slice(0, 10).join(' | ') || 'nothing'}`); }
-    }
-    await this.closePop(); await this.idle(500, 4000);
-  };
+  if (Object.prototype.hasOwnProperty.call(ems, 'pickRelation')) delete ems.pickRelation;      // an earlier version of this file set its own picker for lists; lib/ems.js does it right now
   const Till = {
-    id: '', num,
+    id: '', num, ems, api,
     /* ───── set-up helpers (worksheets) ───── */
-    // the empty form, with its fields drawn
+    // the empty form, with its fields drawn. When the list of this worksheet is on the screen already, New is pressed there: that saves the time of opening it
     async fresh(ws, view) {
+      const m = L.wsMeta(ws), here = ems.page.url().includes(`/worksheet/${m.id}/view/`) && !(await ems.page.locator('.workSheetNewRecord:visible, .hap-modal:visible').count());
       for (let i = 0; ; i++) {
-        try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({ timeout: 25000 }); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); }
+        try { if (here && !i) { ems.cur = m; await ems.startNew(); } else await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({ timeout: 25000 }); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); }
       }
     },
+    // a second window of the same user with its own Till, to make many records in less time:  const two = await Till.side(); … await two.close();   (t.ems is its screen, t.api its reads)
+    async side() { const e = await ems.twin(), t = module.exports(e, require('./api.js')(() => e, L), L); t.close = () => e.page.close().catch(() => {}); return t; },
+    // do a list of things in several windows at once:  await Till.share(list, async (t, x) => { await t.make(…); }, 2)
+    async share(list, fn, windows = 2) { const todo = [...list], all = [Till]; for (let i = 1; i < Math.min(windows, todo.length); i++) all.push(await Till.side()); try { await Promise.all(all.map(async t => { while (todo.length) await fn(t, todo.shift()); })); } finally { for (const t of all.slice(1)) await t.close(); } },
+    // the same in windows of their own while the script goes on with something else:  const work = Till.behind(list, fn, 2); … const bad = await work;   '' = all done, else what went wrong
+    behind(list, fn, windows = 2) { const todo = [...list], all = []; return (async () => { try { const n = Math.min(windows, todo.length); for (let i = 0; i < n; i++) all.push(await Till.side()); await Promise.all(all.map(async t => { while (todo.length) await fn(t, todo.shift()); })); return ''; } catch (e) { return String(e && e.message || e).split('\n')[0] || 'failed'; } finally { for (const t of all) await t.close(); } })(); },
     // new record in one go → {ok, rowId, …}
     async make(ws, values, view) { await Till.fresh(ws, view); const shown = await ems.fill(values); const r = await ems.submit(); return { ...r, shown }; },
     // what the drop-down of a relation offers for a word (chooses nothing)
@@ -45,6 +42,8 @@ module.exports = (ems, api, L) => {
     async chosen(field, opts) { const { loc } = await ems.item(field, opts); if (!(await loc.count())) return undefined; return [...new Set(await loc.locator('.recordCoverCard, .hap-select-copyable-single-label, .hap-select-selection-item, .hap-select-content-item').evaluateAll(es => es.filter(e => e.offsetWidth > 0).map(e => { const k = e.querySelector('.titleText, .recordCoverTitle, [class*=itle]'); return ((k || e).getAttribute('title') || (k || e).innerText || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean)))].join(' ; '); },
     // choose several records in a drop-down, one after the other → what is chosen then
     async choose(field, names, opts) { const { loc, c } = await ems.item(field, opts); if (!(await loc.count())) throw new Error(`"${c.controlName}" is not on this form now`); await loc.scrollIntoViewIfNeeded().catch(() => {}); await ems.closePop(); await ems.pickRelation(loc.locator('.customFormItemControl').first(), c, [].concat(names)); return Till.chosen(field, opts); },
+    // may a person not change this field now? waits a moment, because a rule on a total speaks after the form is drawn (ems.state says readonly:false for a fixed text that has a value)
+    async fixed(field, secs = 9) { for (const t0 = Date.now(); ; await sleep(500)) { const s = await ems.state(field); if (s.shown) { const { loc } = await ems.item(field); if (s.readonly || (await loc.locator('.customFormItemControl .controlDisabled').count())) return true; } if (Date.now() - t0 > secs * 1000) return s.shown ? false : 'not shown'; } },
     // a table of related records draws itself a moment after its tab is opened: wait for its "+", then add the row → as ems.addRow
     async addRow(table, values) { const { loc } = await ems.item(table); await loc.scrollIntoViewIfNeeded().catch(() => {}); await loc.locator('.icon-plus, .icon-add').first().waitFor({ state: 'visible', timeout: 25000 }).catch(() => {}); await ems.idle(500, 5000); return ems.addRow(table, values); },
     // count a stock line and apply the count, as Inventory does it: Count, the number, Apply → '' or what was refused
@@ -60,6 +59,13 @@ module.exports = (ems, api, L) => {
     },
     // the record whose title is exactly this
     async byName(ws, name, show = []) { const m = L.wsMeta(ws), t = (m.controls.find(c => c.attribute === 1) || {}).controlName; return (await api.find(ws, name, [...new Set([t, ...show])])).find(r => norm(r[t]) === norm(name)) || null; },
+
+    // the card of a shop on Dashboards › Operation Deck › Point of Sale, as a person reads it (looks only)
+    async card(shop, secs = 45) {
+      const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === 'Point of Sale'); await ems.page.goto(`${L.BASE}/worksheet/${m.id}/view/${v.viewId}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
+      const f = await Till.wait(async () => { const x = ems.page.frames().find(y => /widgetview/.test(y.url())); return x && await x.evaluate(() => !!window.__deck) ? x : null; }, secs, 'the page Point of Sale'); await f.evaluate(() => { window.__deck.openModule('pos'); }); await sleep(800); await f.evaluate(() => window.__deck.openMenu(window.__deck.modules.pos.home));
+      const c = f.locator('.pos-card', { hasText: shop }).first(); await c.waitFor({ timeout: secs * 1000 }); await sleep(2500); return norm((await c.innerText()).replace(/\s*\n\s*/g, ' · '));
+    },
 
     /* ───── the frame ───── */
     frame() { const f = ems.page.frames().find(x => /\/freefield/.test(x.url())); if (!f) throw new Error('The till is not on the screen'); return f; },
@@ -88,8 +94,12 @@ module.exports = (ems, api, L) => {
     async tiles() { return Till.frame().evaluate(() => [...document.querySelectorAll('button.h-32')].map(b => { const f = b.querySelector('.mt-auto'), s = f ? [...f.children].map(x => x.innerText.replace(/\s+/g, ' ').trim()) : []; return { name: b.title, price: s[0] || '', mark: s[1] || '' }; })); },
     async tap(name, times = 1) { const b = Till.frame().locator(`button.h-32[title="${name}"]`).first(); await b.waitFor({ state: 'visible', timeout: 8000 }).catch(() => { throw new Error(`The till shows no tile "${name}"`); }); for (let i = 0; i < times; i++) { await b.click(); await sleep(300); } return Till.window(); },
     async search(word) { const i = Till.frame().locator('input[placeholder^="Search products"]'); await i.fill(word); await sleep(400); return i; },
-    // a scanner: the characters come fast, with no field in focus, and end with Enter. Answers with the message of the till
-    async scan(code) { await Till.wait(async () => !(await Till.window()), 5); await Till.frame().evaluate(() => { const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) a.blur(); window.focus(); }); await ems.page.keyboard.type(String(code), { delay: 4 }); await ems.page.keyboard.press('Enter'); await sleep(350); return Till.toast(); },
+    // a scanner: it types the code fast, with no field in focus, and ends with Enter. The focus stays where the last tap left it, as for a cashier: today the Enter then presses that button once more (E2E-POS-05, step 7);
+    // {free: true} takes the focus off the button first, for a test that is about something else. Answers with the message of the till
+    async scan(code, { free = false } = {}) {
+      await Till.wait(async () => !(await Till.window()), 5); await Till.frame().evaluate(f => { const a = document.activeElement; if (a && (f || /INPUT|TEXTAREA/.test(a.tagName)) && a !== document.body) a.blur(); window.focus(); }, free);
+      const old = await Till.toast(); if (old) await Till.wait(async () => !(await Till.toast()), 5); await ems.page.keyboard.type(String(code), { delay: 4 }); await ems.page.keyboard.press('Enter'); await Till.wait(async () => !!(await Till.toast()) || !!(await Till.window()), 3); await sleep(250); return Till.toast();
+    },
     // the window over the till (lots, sizes, session …), '' when there is none
     async window() { return norm(await Till.frame().evaluate(() => { const w = document.querySelector('.absolute.inset-0'); return w ? w.innerText.replace(/\s*\n\s*/g, ' · ') : ''; }).catch(() => '')); },
     async closeWindow() { const x = Till.frame().locator('.absolute.inset-0 button', { hasText: /^✕$/ }).first(); if (await x.count()) { await x.click(); await sleep(300); } },

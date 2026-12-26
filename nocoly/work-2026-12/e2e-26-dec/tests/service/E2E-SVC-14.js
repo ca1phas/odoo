@@ -86,7 +86,7 @@ await T.step(9, async c => {
   let r = await ems.edit('Vehicles', T.need('car'), { 'State': N.workshop }); c.saved('sent to the workshop', r);
   await c.until('Vehicles', S.car, { 'State': N.workshop }, 30); await inColumn(c, `${N.citraFull}/${plate}`, N.workshop);
   const wide = await ems.page.locator('.boardDataRecordListWrap').evaluateAll((es, own) => es.map(e => [((e.querySelector('.boardTitle') || {}).innerText || '').trim(), e.offsetWidth]).filter(x => x[0] === own || x[0] === 'Registered').map(x => x.join(' ')).join(' px, '), N.workshop); c.saw('Folded in Kanban is ticked on the own state; width of the columns: ' + wide + ' px');
-  r = await ems.edit('Vehicles', S.car, { 'State': 'Registered' }); c.saved('back from the workshop', r);
+  await ems.open('Vehicles', S.car); await ems.set('State', ''); await ems.set('State', 'Registered'); r = await ems.save(); c.saved('back from the workshop', r);   // emptied first: a click on a long name in the box opens that record
   await c.until('Vehicles', S.car, { 'State': 'Registered' }, 30); await inColumn(c, `${N.citraFull}/${plate}`, 'Registered');
 }, { limit: 280 });
 await T.step(10, async c => {

@@ -17,6 +17,42 @@
     "E2E-FIN-B1",
     "E2E-FIN-B2"
    ]
+  },
+  {
+   "id": "E2E-FIN-03",
+   "verdict": "satisfied",
+   "why": "The bill was entered once, its double was pointed out, reviewed, corrected with a credit note that matched by itself, and paid from the bank; the small receipt without a vendor was paid from the cash box under the cash journal's own number.",
+   "records": [
+    "Invoices: bill PS-1001 and its credit note of TEST 26DEC FIN Kertas Supplies, purchase receipt TEST 26DEC FIN receipt, cancelled bills",
+    "Payments: 176.00 from the bank journal, 45.90 from the cash journal"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-04",
+   "verdict": "satisfied",
+   "why": "Every statement line ended on the right payment, invoice, charge or income; wrong lines were refused with a clear message, and the statement, the suspense account and the tax marks agree with the bank.",
+   "records": [
+    "Bank Statements: TEST 26DEC FIN statement 1",
+    "Invoices: K1 to K4 of TEST 26DEC FIN Langkah Mesra, bill of TEST 26DEC FIN Cuci Bersih",
+    "Payments: TEST 26DEC FIN Advance",
+    "Reconciliation Models: TEST 26DEC FIN commission (archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-05",
+   "verdict": "satisfied",
+   "why": "Three bills were paid with one press and one payment for each vendor, a customer's credit note was netted into one payment, mixed kinds were refused, and the payment numbers ran on without a gap or a double.",
+   "records": [
+    "Contacts: TEST 26DEC FIN Kertas Bunga, Air Minum, Bina Jaya",
+    "Invoices: references TEST 26DEC FIN run KB-1 … AM-7, BJ-1, BJ-2",
+    "Payments: 250.00, 80.00, 60.00, 45.00, 30.00 sent; 250.00 and 25.00 received"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -63,6 +99,8 @@
  ],
  "noticed": [
   "E2E-FIN-01 step 10 asked for the packaging Dozens; this unit is archived by design (worksheets/02-units-and-packagings.md). The flow makes an own unit of twelve instead: names.dozen in state/E2E-FIN-01.json. E2E-FIN-13 step 10 must use it.",
-  "The notice of Archive on an account shows its name with brackets and quotes in the run history: [\"944083 TEST …\"] is still in use (workflow 6aaa942487707da9d612e86a, step Cannot archive this account)."
+  "The notice of Archive on an account shows its name with brackets and quotes in the run history: [\"944083 TEST …\"] is still in use (workflow 6aaa942487707da9d612e86a, step Cannot archive this account).",
+  "Bank Transactions: the message of a refused Validate (\"The lines take 100.00, more than the 77.00 left …\") stays on the transaction after the wrong line is taken off with Remove Line and after Propose Again, and keeps it in the view Needs Attention (E2E-FIN-04 step 8). It goes only with the next Validate.",
+  "E2E-FIN-05 step 8: a bill that only a vendor credit note settles reads Reversed, not Paid as the flow said. Odoo 19.0 does the same (account_move.py:1328-1335), so the script checks for Reversed."
  ]
 }

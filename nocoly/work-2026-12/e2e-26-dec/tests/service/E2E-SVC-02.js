@@ -66,7 +66,7 @@ await T.step(4, async c => {
   const RO = 'Repair Orders'; if ((await api.get(RO, T.need('repair'), ['Status']))['Status'] === 'Confirmed') await press(c, RO, S.repair, 'Start Repair');
   await c.until(RO, S.repair, {'Status': 'Under Repair'}, 90);
   await ems.list(RO, 'By Status'); await ems.idle(1500, 9000);
-  const col = ems.page.locator('.boardListWrap').filter({has: ems.page.getByText(S.ref, {exact: true})}).first(); await col.waitFor({timeout: 25000}).catch(() => {});
+  const col = ems.page.locator('.boardDataRecordListWrap').filter({has: ems.page.getByText(S.ref, {exact: true})}).first(); await col.waitFor({timeout: 25000}).catch(() => {});
   const head = (await col.innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 40), card = (await ems.page.locator('.boardDataRecordItemWrap').filter({has: ems.page.getByText(S.ref, {exact: true})}).first().innerText().catch(() => '')).replace(/\s+/g, ' ');
   c.has('column of the card', head, 'Under Repair'); c.has('the card', card, S.ref); c.has('the card says that the parts are there', card, 'Available'); await ems.shot('svc02-board');
 }, {limit: 200});
@@ -83,7 +83,15 @@ const B = T.from('E2E-SVC-01'), N = B.names, num = v => Number(String(v ?? '').r
 const errs = p => [...(p.errors || []), ...(p.messages || []).filter(m => /not possible|error|fail|cannot/i.test(m))].join(' · ');
 const press = async (c, ws, id, name, opts) => { await ems.open(ws, id); const p = await ems.press(name, opts); c.eq(`${name}: errors`, errs(p), ''); return p; };
 const stock = async keys => { const o = {}; for (const k of keys) { const r = await api.get('Stock', B[k + 'Q'], ['On Hand', 'Reserved']); o[k] = {h: num(r['On Hand']), r: num(r['Reserved'])}; } return o; };
-const I = 'Invoices', RO = 'Repair Orders';
+const I = 'Invoices', RO = 'Repair Orders', status = async (ws, id) => (await api.get(ws, id, ['Status']))['Status'];
+// Some buttons (Confirm of invoices and of orders, Cancel) ignore a press that follows another press by the same person within 5 seconds, also on another document.
+// The testers share one user, so this can happen here: it is proved with the noted presses (Number Tickets) and only then the button is pressed again. Any other silence is a fault.
+const act = async (c, ws, id, name, kind, want) => {
+  const t0 = Date.now(), there = async secs => { for (const t = Date.now(); Date.now() - t < secs * 1000; await sleep(2000)) if (want.includes(await status(ws, id))) return true; return false; };
+  await press(c, ws, id, name); if (await there(45)) return;
+  const at = (await api.find('6b2b7770bb0a1fd6d9c3d82a', kind, ['Prefix', 'Pressed At'])).filter(x => x['Prefix'] === kind).map(x => Number(x['Pressed At'])).filter(x => x > t0 - 8000 && x < t0 + 60000).sort((a, b) => a - b), gap = at.map((x, i) => i ? x - at[i - 1] : 9e9).sort((a, b) => a - b)[0];
+  c.ok(`${name} did something`, gap <= 5000, `still ${await status(ws, id)} after 45 s`); if (gap <= 5000) { c.saw(`${name} was ignored: the same user had pressed it on another document ${gap / 1000} s before; pressed again`); await press(c, ws, id, name); await there(60); }
+};
 await T.step(6, async c => {
   if (!S.inv) {
     const p = await press(c, RO, T.need('repair'), 'Create Invoice'); c.saw(`window: ${p.window || 'none'}; messages: ${(p.messages || []).join(' · ') || 'none seen (this browser does not show them)'}`);
@@ -94,7 +102,7 @@ await T.step(6, async c => {
   await c.lines(I, S.inv, 'Lines', [{'Product': N.pump, 'Quantity': 1, 'Unit Price': 120, 'Taxes': '10% G', 'Subtotal': 120}, {'Product': N.gasket, 'Quantity': 2, 'Unit Price': 15, 'Taxes': '10% G', 'Subtotal': 30}, {'Product': N.labour, 'Quantity': 1.5, 'Unit Price': 80, 'Taxes': '8% S', 'Subtotal': 120}], {exact: true, secs: 40});
 }, {limit: 240});
 await T.step(7, async c => {
-  if ((await api.get(I, T.need('inv'), ['Status']))['Status'] === 'Draft') { const p = await press(c, I, S.inv, 'Confirm'); c.saw(p.window ? 'window: ' + p.window.slice(0, 160) : 'no window'); }
+  if ((await api.get(I, T.need('inv'), ['Status']))['Status'] === 'Draft') await act(c, I, S.inv, 'Confirm', 'press/confirm', ['Posted']);
   await c.until(I, S.inv, {'Status': 'Posted', 'Number': new RegExp(`^INV/${new Date().getFullYear()}/\\d+`), 'Total': 294.6, 'Amount Due': 294.6}, 90);
   const v = await api.get(I, S.inv, ['Invoice Date', 'Due Date', 'Number']); S.number = v['Number'];
   c.eq('days between Invoice Date and Due Date', Math.round((Date.parse(v['Due Date']) - Date.parse(v['Invoice Date'])) / 864e5), 30); c.eq('Invoice Date', v['Invoice Date'], T.day(0));
@@ -120,6 +128,13 @@ const errs = p => [...(p.errors || []), ...(p.messages || []).filter(m => /not p
 const press = async (c, ws, id, name, opts) => { await ems.open(ws, id); const p = await ems.press(name, opts); c.eq(`${name}: errors`, errs(p), ''); return p; };
 const stock = async keys => { const o = {}; for (const k of keys) { const r = await api.get('Stock', B[k + 'Q'], ['On Hand', 'Reserved']); o[k] = {h: num(r['On Hand']), r: num(r['Reserved'])}; } return o; };
 const I = 'Invoices', RO = 'Repair Orders', TR = 'Transfers';
+// a line of a related table opens with a click on one of its values
+const openLine = async (table, child, field, n = 1) => {
+  const {loc} = await ems.item(table); await loc.scrollIntoViewIfNeeded().catch(() => {}); const id = (await ems.item(field, {ws: child})).c.controlId, cell = loc.locator(`[class*="control-val-${id}"]`).filter({hasText: /\d/}).nth(n - 1);
+  await cell.waitFor({timeout: 25000}); await cell.click(); await ems.page.waitForSelector('.hap-modal .recordInfoCon, .recordInfoModal', {timeout: 12000}); await ems.idle(700, 8000);
+};
+const locked = async (f, o) => (await (await ems.item(f, o)).loc.locator('.customFormItemControl[disabled], .controlDisabled').count()) > 0;
+const tabCount = async name => { const t = ems.page.locator('.sectionTabItem').filter({hasText: new RegExp('^\\s*' + name)}).first(); await t.waitFor({timeout: 20000}).catch(() => {}); return Number((/[（(](\d+)[)）]/.exec(await t.innerText().catch(() => '')) || [0, 0])[1]); };
 await T.step(9, async c => {
   const own = num((await api.get('Stock', B.machineQ, ['On Hand']))['On Hand']);
   if (!S.ret) {
@@ -135,18 +150,24 @@ await T.step(9, async c => {
     if (num((await api.related(TR, S.ret, 'Operations', ['Demand']))[0]['Demand']) !== 1) await press(c, TR, S.ret, 'Return All');
     await c.lines(TR, S.ret, 'Operations', [{'Product': N.machine, 'Demand': 1}], {exact: true, secs: 60}); await press(c, TR, S.ret, 'Mark as To Do');
   }
-  await c.until(TR, S.ret, {'Contact': N.customer, 'Status': /Ready|Done/}, 90);
-  if (await st() !== 'Done') await press(c, TR, S.ret, 'Validate');
+  if (await st() !== 'Done') {
+    await c.until(TR, S.ret, {'Contact': N.customer, 'Status': 'Ready'}, 75);              // Odoo reserves what the receipt brought: the customer's machine
+    if (await st() !== 'Ready') {                                                          // the way round, so that the machine goes back all the same: owner and quantity typed on the detailed line
+      await ems.open(TR, S.ret); await ems.tab('Operations'); await openLine('Detailed Operations', 'Stock Move Lines', 'Quantity');
+      await ems.fill({'Quantity': 1, 'Owner': N.customer}, {ws: 'Stock Move Lines'}); const s = await ems.save(); c.saw(`owner and quantity typed by hand: ${s.ok} ${s.errors || ''}`); await sleep(4000);
+    }
+    await press(c, TR, S.ret, 'Validate');
+  }
   await c.until(TR, S.ret, {'Status': 'Done'}, 90);
   await c.until('Stock', T.need('ownerLine'), {'On Hand': 0, 'Reserved': 0}, 60); await c.rec('Stock', B.machineQ, {'On Hand': own, 'Reserved': 0});
 }, {limit: 400});
 await T.step(10, async c => {
   await api.wait(RO, T.need('repair'), 'Closed', 'on', 420).catch(() => {}); await c.rec(RO, S.repair, {'Closed': 'on', 'Status': 'Repaired'});
   const text = (await api.get(RO, S.repair, ['Repair Description']))['Repair Description'];
-  await ems.open(RO, S.repair); c.eq('Repair Description is read-only', (await ems.state('Repair Description')).readonly, true); c.eq('Customer is read-only', (await ems.state('Customer')).readonly, true);
+  await ems.open(RO, S.repair); c.eq('Repair Description is read-only', await locked('Repair Description'), true); c.eq('Customer is read-only', await locked('Customer'), true);
   await ems.set('Repair Description', 'changed after the end').catch(e => c.saw('typing: ' + e.message.slice(0, 80))); const s = await ems.save(); c.eq('something was saved', s.ok, false); await ems.discard();
   await ems.reload(); c.eq('parts shown', (await ems.rows('Parts')).length, 2); const {loc} = await ems.item('Parts'); c.eq('Add a row under Parts', await loc.locator('.addRowByLine').filter({visible: true}).count(), 0);
-  await ems.openRow('Parts', 1); c.eq('Demand of a part is read-only', (await ems.state('Demand', {ws: 'Repair Parts'})).readonly, true); await ems.closeRow();
-  await c.form({'Transfer': /^WH\/IN\//, 'Status': 'Repaired'}); c.eq('invoices shown', (await ems.rows('Invoices')).length, 1);
+  await ems.openRow('Parts', 1); c.eq('Demand of a part is read-only', await locked('Demand', {ws: 'Repair Parts'}), true); await ems.closeRow();
+  await c.form({'Transfer': /^WH\/IN\//, 'Status': 'Repaired'}); c.eq('invoices shown', await tabCount('Invoices'), 1);
   await c.rec(RO, S.repair, {'Repair Description': text}); await c.lines(RO, S.repair, 'Parts', [{'Product': N.pump, 'Demand': 1}, {'Product': N.gasket, 'Demand': 2}], {exact: true, secs: 20});
 }, {limit: 520});
