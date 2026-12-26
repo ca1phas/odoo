@@ -1,0 +1,19 @@
+{
+ "module": "pos",
+ "flows": [
+  {
+   "id": "E2E-POS-01",
+   "verdict": "satisfied",
+   "why": "The shop, its two journals, three payment methods, walk-in customer and till were made; every wrong entry was refused with a clear reason; the till names the shop and says that no session is open.",
+   "records": [
+    "POS Configs: TEST 26DEC POS shop",
+    "POS Terminals: TEST 26DEC POS till",
+    "Journals: TEST 26DEC POS drawer, TEST 26DEC POS card bank"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [],
+ "noticed": []
+}

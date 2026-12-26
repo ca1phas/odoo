@@ -8,12 +8,18 @@ cp lib/*.js $D/lib/; cp sheets/extra.md $D/extra-topics/how.md; cp old/extra.md 
 python3 - $U $D <<'P'
 import os,shutil,sys
 U,D=sys.argv[1:3]
+import re
+OK=re.compile(r'@(([\w-]+\.)*example\.(com|org|net|test)|test\.|nocoly-test)',re.I)
+def mask(t):
+    t=re.sub(r'[A-Za-z0-9._%+-]{2,}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}',lambda m:m[0] if OK.search(m[0]) else '<e-mail>',t)
+    t=re.sub(r'(?<![\d.])\+?60[ -]?\d{1,2}[ -]?\d{3,4}[ -]?\d{4}(?!\d)',lambda m:m[0] if '123456789' in re.sub(r'\D','',m[0]) or '2287654' in re.sub(r'\D','',m[0]) else '<phone>',t)
+    return re.sub(r'https://[\w./-]*/(public|form|r|share)/[\w/-]{12,}','<link>',t)
 def copy(sub,ends,skip=()):
     for r,ds,fs in os.walk(f'{U}/{sub}'):
         ds[:]=[d for d in ds if d not in('dev','state','shots') and not d.startswith('try')]
         for f in fs:
             if not f.endswith(ends) or f in skip or f.startswith('E2E-DEV') or 'E2E-MASTER-99' in f: continue
-            p=os.path.join(r,f); q=os.path.join(D,os.path.relpath(p,U)); os.makedirs(os.path.dirname(q),exist_ok=True); shutil.copyfile(p,q)
+            p=os.path.join(r,f); q=os.path.join(D,os.path.relpath(p,U)); os.makedirs(os.path.dirname(q),exist_ok=True); open(q,'w',encoding='utf-8').write(mask(open(p,encoding='utf-8',errors='replace').read()))
 copy('flows',('.json',),('dev.json',)); copy('tests',('.js',)); copy('results',('.jsonl',),('dev.jsonl',)); copy('verdicts',('.json',)); copy('rounds',('.jsonl','.json'),('dev.jsonl',)); copy('sweep',('.jsonl',))
 P
 # private data must not leave: e-mail addresses, phone numbers, keys, share links

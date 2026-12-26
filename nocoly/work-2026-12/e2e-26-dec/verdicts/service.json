@@ -1,0 +1,43 @@
+{
+ "module": "service",
+ "flows": [
+  {
+   "id": "E2E-SVC-14",
+   "verdict": "partly",
+   "why": "The whole job works: the lists, the refusals, the three models, a car from order to the road with its details taken from the model, typed values kept, and the bike form. Only the tick box Folded in Kanban of a vehicle state does nothing on the board.",
+   "records": [
+    "Vehicles: TEST 26DEC SVC Motors/TEST 26DEC SVC Citra/TUS 9840",
+    "Vehicles: TEST 26DEC SVC Motors/TEST 26DEC SVC City bike/No Plate (two of them)",
+    "Models: TEST 26DEC SVC Citra, Citra Van, City bike"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B1"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "step": 1,
+   "also": "9",
+   "kind": "gap",
+   "title": "The tick box Folded in Kanban of a vehicle state does nothing",
+   "happens": "A vehicle state with Folded in Kanban ticked is drawn on the board Vehicles as wide as every other column (304 px), with its cards open. The board offers no way to fold a column by hand either.",
+   "should": "The column of a state with this tick is folded (narrow) on the board, as in Odoo, or the form does not offer the tick box.",
+   "repeat": "Fleet > Configuration > Vehicle States: a state with Folded in Kanban ticked. Fleet > Vehicles, view Vehicles: scroll to its column at the right.",
+   "cause": "The board Vehicles (view 6b203a76050e3b2a11d0e296) is grouped by the relation State; no setting of the view and no workflow reads the field Folded in Kanban (6b2039367b41a95eb722cb7d). Not proved: that the platform has no folded columns on boards at all.",
+   "where": "Vehicle States › Folded in Kanban 6b2039367b41a95eb722cb7d; Vehicles, view 6b203a76050e3b2a11d0e296",
+   "owner": "platform",
+   "effect": "Little: the board gets wider with every state that is seldom used, and the user ticks a box without a result.",
+   "evidence": [
+    "three states with the tick, all three columns 304 px wide like Registered: TEST 26DEC SVC In the workshop, TEST UAT SERVICE In the workshop, TEST QA In workshop",
+    "shots/serviceb/look-board-right.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-SVC-14",
+   "id": "E2E-SVC-B1"
+  }
+ ],
+ "noticed": []
+}

@@ -22,7 +22,8 @@ Watch the weekly and 5-hour usage; run without a break until the weekly reset on
 ## Order of the testers (flows in brackets must be done first)
 purchase 01-06 · purchaseb 07-12 [01] · purchasec 13-18 [01] · crm 01-05 · crmb 06,07,09,10,11 · crmc 12-15 then 08 (alone: it changes the sales teams) · pos 01-05 then posb 06-10 then posc 11-14 then posd 15-19 · service 01-05 · serviced 06-09 [01] · serviceb 14,10-13 · servicec 15-19 [14]
 sales 01-05 · salesb 06-10 [01,05] · salesc 11-15 [01,05] · salesd 16-19 [01,09] · master 01-06 · masterb 07-12 · masterc 13-18 · project 01-06 · projectb 07-12 [01,06,04] · projectc 13-18 [01,02] · mrp 01-07 · mrpb 08-14 [01] · mrpc 15-21 [01,18] · hr 01-05 · hrb 06-12 [01-04] (08 only 26-28 Dec, 11 until 29 Dec) · hrc 13-20 [01-04,08,13] (18 only 26-28 Dec)
-finance, wms, extra: when written. **The night flows of extra need their evening half before 23:00 on 26 December.**
+finance 01,02,04,03,05 · financeb 06-11 [01,04] · financec 12-17 · financed 18-22 [15] · wms 01-05 · wmsb 06-11 [01] · wmsc 12-17 [01] · wmsd 18-24 [01]
+extra: 01-07 evening half today 16:00-23:00, morning half tomorrow after 09:00, both again Sunday evening and Monday morning · 08-17, 21-24, 29, 30 any time · 18-20 phone · 25-28 company switches at night, no sales or purchase replay during 27 and 28. **The night flows of extra need their evening half before 23:00 on 26 December.**
 
 ## Log
 - 26 Dec 12:36 start; plan 0 % of 5 hours, 64 % of the week; HAP runs 968,362 of 1,500,000.
@@ -31,3 +32,7 @@ finance, wms, extra: when written. **The night flows of extra need their evening
 - 13:09 first tester (purchase); 13:16 crm, pos, service, serviceb.
 - 13:14-13:24 flows written: crm 15, sales 19, pos 19, purchase 18, mrp 21, service 19, hr 20, project 18, master 18; finance, wms and extra are being written.
 - 13:24 all 26 dashboards draw (15 s at most). The sweep of views, forms and records was paused at 26 of 740 to leave the processor to the testers.
+- 13:32 the helper moves inside the app instead of loading it anew (5 s instead of 13 s a page under load); a screen check that fails is read once more after a full load.
+- 13:36 all flows written: 213 in 11 modules (about 2,200 steps) and 30 of the new set (254 steps). Testers running: purchase, purchaseb, crm, pos, service, serviceb, sales, finance, wms. An agent builds the result page in `page/`.
+- First verdicts: PUR-01 and POS-01 satisfied, SVC-14 partly (*Folded in Kanban* of a vehicle state does nothing).
+- To look at (from the writers, not proved): Public Holidays has no 1 January 2027; *Price to Compare (MYR)* is 0.00 for quantity 0 and so ranks as cheapest; a journal's *Communication Standard* seems to have no effect; *Repair - Create Invoice* seems to ignore only cancelled invoices, not credited ones; about 600 shown texts have no Chinese in the dictionary file.

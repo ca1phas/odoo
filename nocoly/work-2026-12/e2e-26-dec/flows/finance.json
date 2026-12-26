@@ -178,9 +178,9 @@
     },
     {
      "no": 6,
-     "do": "Try to change the customer, the Invoice Date and the quantity of a line, and to add a line.",
+     "do": "Try to change the customer, the Invoice Date and the quantity of a line, to add a line, and to type a journal item.",
      "where": "The posted invoice",
-     "expect": "Everything is closed: the fields cannot be edited and no line can be added.",
+     "expect": "Everything is closed: the fields cannot be edited, no line can be added and no journal item can be typed.",
      "type": "refusal",
      "covers": []
     },
@@ -1221,6 +1221,14 @@
      "covers": [
       "FIN-B4"
      ]
+    },
+    {
+     "no": 11,
+     "do": "Confirm two bills of [Cetak Cepat] in [purchase journal], dated today, each 100.00 on [office costs] without tax, Payment Terms [2 in 10 net 30], Customer Reference [CC-1] and [CC-2]. Tick both and press Register Payments: today, [bank journal], One Payment For each customer or vendor.",
+     "where": "Invoices > view To Pay > Register Payments",
+     "expect": "The payment run takes the discount too: 196.00 is paid, 98.00 in a payment of its own for each bill, and both bills are Paid. Each entry: debit 440100 100.00, credit [bank] 98.00, credit 520600 2.00.",
+     "type": "automation",
+     "covers": []
     }
    ],
    "covers": [
@@ -1228,7 +1236,8 @@
     "Payment Term Lines",
     "Invoicing - The example of payment terms (automation)",
     "An account for the difference when the document is marked as fully paid (rule)",
-    "A payment difference is asked for only when there is one (rule)"
+    "A payment difference is asked for only when there is one (rule)",
+    "Invoices › Register Payments"
    ],
    "basis": "old flows FIN-02, FIN-04 and FIN-05; findings FIN-B4 and FIN-B6; addons/account/models/account_payment_term.py"
   },
@@ -1286,6 +1295,14 @@
     },
     {
      "no": 5,
+     "do": "Press Statement of Account on the card of [Merlion Trading] and open the statement. Send nothing.",
+     "where": "Contacts > [Merlion Trading] > Statement of Account; Statements of Account",
+     "expect": "Total Due USD 1,000.00 and Total Due (MYR) 4,183.50. One line with Amount Due 1,000.00, Currency USD.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
      "do": "Press Pay: 400.00, Payment Date 2026-12-22, from [bank journal]. Press Pay again: 600.00, Payment Date 2026-12-23.",
      "where": "Invoice > Pay",
      "expect": "The payments are RM 1,673.40 and RM 2,504.70. After the first the invoice is Partially Paid with USD 600.00 left; after the second it is Paid, nothing open in dollars or ringgit.",
@@ -1293,7 +1310,7 @@
      "covers": []
     },
     {
-     "no": 6,
+     "no": 7,
      "do": "Open the match of the second payment and its Exchange Entry.",
      "where": "Invoicing > Accounting > Reconciliations; Invoices > view Journal Entries",
      "expect": "An entry in the journal Exchange Difference: debit 680200 5.40, credit 220100 5.40 (600 x 0.009).",
@@ -1301,7 +1318,7 @@
      "covers": []
     },
     {
-     "no": 7,
+     "no": 8,
      "do": "Press Reset to Draft on the exchange entry.",
      "where": "Exchange entry > Reset to Draft",
      "expect": "Refused, it stays Posted: \"You cannot reset to draft an exchange difference journal entry.\"",
@@ -1309,7 +1326,7 @@
      "covers": []
     },
     {
-     "no": 8,
+     "no": 9,
      "do": "Press Unreconcile on the match of the second payment. Look at the invoice and at the exchange entry. Then press Add on the invoice and choose the payment again.",
      "where": "Reconciliations > Unreconcile; Invoice > Add",
      "expect": "Taken off: the exchange entry is reversed by itself and the invoice is Partially Paid with USD 600.00 left. Put back: Paid, with a new exchange entry of 5.40.",
@@ -1317,7 +1334,7 @@
      "covers": []
     },
     {
-     "no": 9,
+     "no": 10,
      "do": "Add the vendor [Jurong Tools], Country Singapore. Confirm a bill in [purchase journal]: Invoice Date 2026-12-22, Currency USD, [machine part] 5 x 100.00 without tax. Pay it from [bank journal] with Payment Date 2026-12-23.",
      "where": "Contacts > + New; Invoices > view Bills > + New; Bill > Pay",
      "expect": "Booked at RM 2,091.75 and paid with RM 2,087.25. The gain of 4.50 stands on 520400 in an entry of the journal Exchange Difference. The bill is Paid.",
@@ -1325,7 +1342,7 @@
      "covers": []
     },
     {
-     "no": 10,
+     "no": 11,
      "do": "The dollars of the customer reach the bank as ringgit. Add a bank transaction: Journal [bank journal], Date 2026-12-23, Label TT INWARD, Partner [Merlion Trading], Amount 4,170.00. Reconciliation lines: Kind Payment, the payment of 1,673.40; Kind Payment, the payment of 2,504.70; Kind Write-off, Account 680200, Amount -8.10. Take off any other line and press Validate.",
      "where": "Bank Transactions > + New > Validate",
      "expect": "Residual Amount 0.00. Both payments read At the Bank Yes. 8.10 is booked as debit on 680200.",
@@ -1333,7 +1350,7 @@
      "covers": []
     },
     {
-     "no": 11,
+     "no": 12,
      "do": "Draft an invoice of [Merlion Trading] in USD, Invoice Date 2026-12-22, one line of 10.00. Type the Currency Rate 4.20 and save. Then change the Invoice Date to 2026-12-23 and save. Press Cancel on the draft.",
      "where": "Invoices > + New > Cancel",
      "expect": "4.20 stays until the date changes; then 4.1745 comes back. The draft ends as Cancelled.",
@@ -1346,7 +1363,8 @@
     "Currency Rates",
     "Incoterms",
     "Invoicing - A document's Currency Rate follows its currency and date (automation)",
-    "Invoicing - An exchange difference goes with its match (automation)"
+    "Invoicing - An exchange difference goes with its match (automation)",
+    "Contacts › Statement of Account"
    ],
    "basis": "old flows FIN-06 and FIN-12; finding FIN-B10; addons/account/models/account_move_line.py (exchange difference)"
   },
@@ -1465,6 +1483,14 @@
     },
     {
      "no": 13,
+     "do": "A replacement is given free of charge. Confirm an invoice for [Kilang Padi] dated today: [machine part], Quantity 1, Discount 100, tax 10% G. Look for it in the view To Collect.",
+     "where": "Invoices > + New > Confirm; view To Collect",
+     "expect": "Total 0.00. It is Posted under the next number, Amount Due 0.00, Payment Status Paid, and it does not stand in To Collect: nobody owes anything for it.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 14,
      "do": "Open the system tables Number Sequences and Number Tickets by their address (an administrator can) and try to change Starts After of a sequence and the Prefix of a ticket.",
      "where": "Number Sequences > view All; Number Tickets > view All",
      "expect": "Both are closed for editing: nobody can shift the next number by hand.",
@@ -1484,7 +1510,7 @@
     "A numbered document keeps its journal and type (rule)",
     "Invoice Lines: the price follows the Unit (automation)"
    ],
-   "basis": "old flows FIN-04 and FIN-10; nocoly/DECISIONS.md (documents are cancelled, not deleted); addons/account/models/account_move.py (_post)"
+   "basis": "old flows FIN-04 and FIN-10; nocoly/DECISIONS.md (documents are cancelled, not deleted); addons/account/models/account_move.py (_post); step 13: Odoo reads a posted invoice of 0.00 as paid (account_move.py:1250 _compute_payment_state), the tester settles"
   },
   {
    "id": "E2E-FIN-14",
@@ -1760,7 +1786,7 @@
     },
     {
      "no": 2,
-     "do": "Add the vendor [Pejabat Kita]. Draft a bill dated today in [purchase journal]: Label Rent, 1 x 1,000.00 on [office costs] with the purchase tax 10% G. Add a share for this line under Analytic Distribution: [Kuala Lumpur] with 120. Then correct it to 60 and add [Penang] with 40.",
+     "do": "Add the vendor [Pejabat Kita]. Draft a bill dated today in [purchase journal]: Label Rent, 1 x 1,000.00 on [office costs] with the purchase tax 10% G. Save it. Under Analytic Distribution add a share: Invoice Line Rent, Analytic Account [Kuala Lumpur], Percentage 120. Then correct it to 60 and add a second share for the same line: [Penang], 40.",
      "where": "Contacts; Invoices > view Bills > + New > Analytic Distribution",
      "expect": "120 is refused: a percentage lies between 0 and 100. The two shares of 60 and 40 are saved. Total of the bill 1,100.00.",
      "type": "refusal",
@@ -1798,7 +1824,7 @@
     },
     {
      "no": 6,
-     "do": "Draft a second bill of [Pejabat Kita], today: Label Cleaning, 1 x 100.00 on [office costs], no tax, with the shares [Kuala Lumpur] 50 and [Penang] 50. Open the share of [Kuala Lumpur], press Remove Share and confirm the question. Set the share of [Penang] to 100. Leave the bill a draft.",
+     "do": "Draft a second bill of [Pejabat Kita], today: Label Cleaning, 1 x 100.00 on [office costs], no tax, with two shares for this line: [Kuala Lumpur] 50 and [Penang] 50. Open the share of [Kuala Lumpur], press Remove Share and confirm the question. Set the share of [Penang] to 100. Leave the bill a draft.",
      "where": "Bill > Analytic Distribution > Remove Share",
      "expect": "On a draft Remove Share is offered. The share of [Kuala Lumpur] is gone, one share of 100 for [Penang] is left.",
      "type": "normal",
@@ -1808,7 +1834,7 @@
     },
     {
      "no": 7,
-     "do": "Add the customer [Dewan Kota]. Confirm an invoice dated today in [sales journal]: [advice hour] 10 x 200.00 with 8% S, share 100 for [Kuala Lumpur].",
+     "do": "Add the customer [Dewan Kota]. Draft an invoice dated today in [sales journal]: [advice hour] 10 x 200.00 with 8% S. Add a share for this line: [Kuala Lumpur], 100. Press Confirm.",
      "where": "Invoices > + New > Analytic Distribution, Confirm",
      "expect": "Total 2,160.00. One analytic line of +2,000.00 on [Kuala Lumpur], Category Customer Invoice: the SST collected is no income.",
      "type": "automation",
@@ -1933,7 +1959,9 @@
      "where": "Contacts; Invoices > view Bills > + New > Confirm; Accounting Reports > SST-02A > Compute",
      "expect": "The bill keeps the tax chosen, 80.00, and the Accounting Date 2026-08-31. Box 10a: + 1,000.00 and tax + 80.00 against step 1. The SST-02 does not change.",
      "type": "normal",
-     "covers": []
+     "covers": [
+      "FINB-B3"
+     ]
     },
     {
      "no": 8,
@@ -2351,7 +2379,8 @@
     "FIN-22"
    ],
    "start": [
-    "accounts and journals made in E2E-FIN-01"
+    "accounts and journals made in E2E-FIN-01",
+    "a posted journal entry made in E2E-FIN-15"
    ],
    "steps": [
     {
@@ -2364,7 +2393,7 @@
     },
     {
      "no": 2,
-     "do": "Complete the customer: ID Type Business Registration Number, ID Number (free, 12 digits), Malaysian TIN C and a free number of 10 digits, Phone +60312345678, Street 1 Jalan Damai, City Shah Alam, ZIP 40000, State Selangor. Do not press Validate, it would ask LHDN.",
+     "do": "Complete the customer: ID Type Business Registration Number, ID Number (free, 12 digits), Malaysian TIN C and a free number of 10 digits, Phone <phone>, Street 1 Jalan Damai, City Shah Alam, ZIP 40000, State Selangor. Do not press Validate, it would ask LHDN.",
      "where": "Contacts > [Invois Lengkap]",
      "expect": "Saved. The customer has left the view MyInvois: details missing and the list on the page.",
      "type": "normal",
@@ -2388,7 +2417,7 @@
     },
     {
      "no": 5,
-     "do": "Look which documents offer the button Send To MyInvois: this posted invoice, a new draft invoice of 10.00, a posted Sales Receipt of 10.00 without a customer and a posted journal entry. Do not press it. Cancel the draft.",
+     "do": "Look which documents offer the button Send To MyInvois: this posted invoice, a new draft invoice of 10.00 for the same customer, a posted Sales Receipt of 10.00 without a customer (both in [sales journal], 0% NA) and a posted journal entry made in E2E-FIN-15. Do not press it. Cancel the draft.",
      "where": "Invoices",
      "expect": "Only the posted invoice offers it. The draft, the receipt and the entry do not.",
      "type": "normal",
@@ -2433,7 +2462,7 @@
     "FIN-04"
    ],
    "start": [
-    "accounts and [Kedai Aman] made in E2E-FIN-01"
+    "accounts, journals and [Kedai Aman] made in E2E-FIN-01"
    ],
    "steps": [
     {
@@ -2508,7 +2537,7 @@
      "no": 9,
      "do": "Add the journal [reference journal]: Type Sales, a free Sequence Prefix, Default Account [sales], Communication Type Based on Invoice, Communication Standard European (RF83INV202400001). Confirm an invoice of [Kedai Aman] of 10.00, 0% NA, today, in this journal and read its Payment Reference.",
      "where": "Journals > + New > tab Advanced Settings; Invoices > + New > Confirm; tab Other Info",
-     "expect": "The Payment Reference is in the European form the journal asks for: RF, two check digits, then the number of the invoice without slashes.",
+     "expect": "The Payment Reference has the European form the journal asks for: RF, two check digits, then the prefix of the journal and a number, like RF83INV202400001. It is not simply the number of the invoice.",
      "type": "automation",
      "covers": []
     },
@@ -2534,8 +2563,105 @@
     "Taxes: the key and the duplicate check (automation)",
     "Payment Terms: does it add up to 100% (automation)"
    ],
-   "basis": "old flows FIN-01, FIN-02 and FIN-04; findings FIN-B2 and FIN-B3; step 9: addons/account/models/account_move.py (_get_invoice_computed_reference); the workflow Confirm one document 6aed2a4a25c83a31540eb6aa does not read the setting, the tester settles"
+   "basis": "old flows FIN-01, FIN-02 and FIN-04; findings FIN-B2 and FIN-B3; step 9: addons/account/models/account_move.py (_get_invoice_reference_euro_invoice); the workflow Confirm one document 6aed2a4a25c83a31540eb6aa does not read the setting, the tester settles"
   }
  ],
- "not_covered": []
+ "not_covered": [
+  {
+   "item": "Invoices › Send To MyInvois",
+   "why": "It talks to LHDN: nothing may leave the app in this test. E2E-FIN-21 checks where the button is offered and what the customer and product need first."
+  },
+  {
+   "item": "Invoices › Request Cancel",
+   "why": "It talks to LHDN: nothing may leave the app in this test. E2E-FIN-21 checks that it is offered on an invoice whose e-invoice is Valid."
+  },
+  {
+   "item": "Invoices › Update MyInvois Status",
+   "why": "It talks to LHDN: nothing may leave the app in this test."
+  },
+  {
+   "item": "MyInvois Documents › Update Submission Status",
+   "why": "It talks to LHDN: nothing may leave the app in this test."
+  },
+  {
+   "item": "MyInvois Documents › Submit To MyInvois",
+   "why": "It talks to LHDN: nothing may leave the app in this test."
+  },
+  {
+   "item": "MyInvois Documents › Cancel Submission",
+   "why": "It talks to LHDN: nothing may leave the app in this test."
+  },
+  {
+   "item": "Journals › Consolidate Invoices",
+   "why": "It makes consolidated e-invoices for LHDN from all sales of the journal and moves its dates on. It talks to LHDN: nothing may leave the app in this test."
+  },
+  {
+   "item": "Invoices › Generate a Payment Link",
+   "why": "It makes a live payment page at Stripe, outside the app. The booking of a Stripe payment and the switching off of the link need that page too."
+  },
+  {
+   "item": "Invoices › Send Reminder",
+   "why": "It emails customers. The levels, the late list and the statement behind it are in E2E-FIN-14."
+  },
+  {
+   "item": "The sending itself of Send, Send Receipt and Send Statement",
+   "why": "It emails a customer. E2E-FIN-02 and E2E-FIN-14 open the question, read it and close it."
+  },
+  {
+   "item": "Bank Transactions › Validate one – do not delete",
+   "why": "A hidden helper that no user sees. Validate runs its workflow: E2E-FIN-04, steps 5 to 8."
+  },
+  {
+   "item": "Invoices › Purchase Matching",
+   "why": "The chain from order to bill belongs to purchase: E2E-PUR-06, E2E-PUR-07, E2E-PUR-11."
+  },
+  {
+   "item": "Invoices › Unmatch",
+   "why": "Belongs to purchase: E2E-PUR-06."
+  },
+  {
+   "item": "Invoices › Add to Purchase Order",
+   "why": "Belongs to purchase: E2E-PUR-06, E2E-PUR-07, E2E-PUR-13."
+  },
+  {
+   "item": "Invoices › Create Landed Costs",
+   "why": "The value of goods belongs to wms: E2E-WMS-22."
+  },
+  {
+   "item": "Valuation Adjustments",
+   "why": "The system writes them when the cost of a product changes; the value of goods belongs to wms: E2E-WMS-21, E2E-WMS-22."
+  },
+  {
+   "item": "Analytic Lines › Delete Hours",
+   "why": "Hours belong to project: E2E-PRJ-03, E2E-PRJ-04."
+  },
+  {
+   "item": "Lock dates (Lock Date Notice, refusal under a lock)",
+   "why": "They stand on Companies, which testers may not change, and a Hard Lock Date can never be taken away again."
+  },
+  {
+   "item": "Nightly schedules: entries dated later are confirmed on their day, amount to pay as of today, exchange rates from Bank Negara Malaysia, payment reminders, stock closing",
+   "why": "A schedule is not started by hand. E2E-FIN-15 leaves an entry that waits for the first day of next month, E2E-FIN-12 reads the rates that came in, E2E-FIN-18 makes the stock closing entry by button."
+  },
+  {
+   "item": "Opening balances of accounts",
+   "why": "They rewrite the company's one opening entry, which is not ours."
+  },
+  {
+   "item": "Recurring invoices and entries (Auto-post monthly and so on)",
+   "why": "Hidden on purpose: DECISIONS.md, close-out decision 16."
+  },
+  {
+   "item": "Taxes that are fixed, a group or a formula, and cash basis taxes",
+   "why": "By decision only a percentage is counted (13-taxes.md); E2E-FIN-22 proves that another one is refused."
+  },
+  {
+   "item": "Credit limit notice on an invoice",
+   "why": "The company's Sales Credit Limit is off and Companies may not be changed."
+  },
+  {
+   "item": "Import of documents from Excel, documents with more than 100 lines",
+   "why": "It would fill the live app and use many workflow runs."
+  }
+ ]
 }

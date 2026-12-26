@@ -30,6 +30,18 @@ module.exports = (ems, api, L) => {
       const t = await ems.menuPop().locator('.RelateRecordListItem, .hap-select-item-option').evaluateAll(es => es.map(e => ((e.querySelector('.title') || e).getAttribute('title') || (e.querySelector('.title') || e).innerText || '').replace(/\s+/g, ' ').trim()).filter(Boolean)).catch(() => []);
       await sel.locator('input').first().fill('').catch(() => {}); await ems.closePop(); return t;
     },
+    // what is chosen in a relation, '' when nothing is (ems.value gives the help text of the field when it is empty)
+    async chosen(field, opts) { const { loc } = await ems.item(field, opts); if (!(await loc.count())) return undefined; return [...new Set(await loc.locator('.recordCoverCard, .hap-select-copyable-single-label, .hap-select-selection-item, .hap-select-content-item').evaluateAll(es => es.filter(e => e.offsetWidth > 0).map(e => { const k = e.querySelector('.titleText, .recordCoverTitle, [class*=itle]'); return ((k || e).getAttribute('title') || (k || e).innerText || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean)))].join(' ; '); },
+    // choose several records in a drop-down, one after the other (ems.fill with a list clicks on a chip that is chosen already and opens that record)
+    async choose(field, names, opts) {
+      const { loc, c } = await ems.item(field, opts); if (!(await loc.count())) throw new Error(`"${c.controlName}" is not on this form now`); await loc.scrollIntoViewIfNeeded().catch(() => {}); const sel = loc.locator('.hap-select').first(); if (!(await sel.count())) return ems.fill({ [field]: names }, opts);
+      for (const w of [].concat(names)) for (let i = 0; ; i++) {
+        await ems.closePop(); await sel.click({ position: { x: 4, y: 4 } }); await sleep(300); await sel.locator('input').first().fill(String(w)); await ems.idle(700, 7000); await sleep(300 + i * 700);
+        const o = ems.menuPop().locator('.RelateRecordListItem, .hap-select-item-option'), t = await o.evaluateAll(es => es.map(e => ((e.querySelector('.title') || e).getAttribute('title') || (e.querySelector('.title') || e).innerText || '').replace(/\s+/g, ' ').trim())).catch(() => []), k = t.findIndex(x => x === norm(w));
+        if (k >= 0) { await o.nth(k).click(); await sleep(450); break; } if (i >= 4) { await ems.closePop(); throw new Error(`"${c.controlName}" does not offer "${w}". It offers: ${t.slice(0, 10).join(' | ') || 'nothing'}`); }
+      }
+      await ems.closePop(); await ems.idle(500, 4000); return Till.chosen(field, opts);
+    },
     // the record whose title is exactly this
     async byName(ws, name, show = []) { const m = L.wsMeta(ws), t = (m.controls.find(c => c.attribute === 1) || {}).controlName; return (await api.find(ws, name, [...new Set([t, ...show])])).find(r => norm(r[t]) === norm(name)) || null; },
 

@@ -31,7 +31,12 @@ module.exports = (L, getApi) => {
     saved(label, r) { return this.put(label, r && r.ok !== false && !(r.errors || []).length, [r && r.ok, ...(r && r.errors || []), ...(r && r.messages || [])].join(' · '), 'saved'); }
     refused(label, r, rx) { const t = [...(r.errors || []), ...(r.messages || []), r.window || ''].join(' · '); return this.put(label, !r.ok && (!rx || rx.test(t)), (r.ok ? 'SAVED ' : 'refused: ') + t, 'refused' + (rx ? ' ' + rx : '')); }
     // what the open form shows:            await c.form({'Status':'Purchase Order','Total':830})
-    async form(want, opts) { for (const [f, w] of Object.entries(want)) this.eq(f, await this.ems.value(f, opts), w); }
+    async form(want, opts) {
+      const read = async () => { const g = {}; for (const f of Object.keys(want)) g[f] = await this.ems.value(f, opts); return g; }; let g = await read();
+      // before the screen is called wrong, the app is loaded fresh once (only on a record page: a form that is being filled stays as it is)
+      if (!Object.entries(want).every(([f, w]) => same(g[f], w)) && /\/row\//.test(this.ems.page.url()) && !(await this.ems.page.locator('.workSheetNewRecord:visible, .hap-modal:visible, .mdModal:visible').count()) && !(await this.ems.editing())) { await this.ems.reload(true); g = await read(); }
+      for (const [f, w] of Object.entries(want)) this.eq(f, g[f], w);
+    }
     // what is stored:                       await c.rec('Orders', id, {'Status':'Sales Order'})
     async rec(ws, id, want) { const g = await getApi().get(ws, id, Object.keys(want)); for (const [f, w] of Object.entries(want)) this.eq(f, g[f], w); return g; }
     // the same, but wait for it:            await c.until('Orders', id, {'Status':'Sales Order'}, 60)

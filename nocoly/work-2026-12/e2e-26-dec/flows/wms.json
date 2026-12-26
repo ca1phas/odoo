@@ -56,9 +56,9 @@
     },
     {
      "no": 5,
-     "do": "Add four places with Parent Location MA/Stock and Location Type Internal: [Shelf A] with a new Barcode Value, [Shelf B], [Bin 1], [Bin 2].",
+     "do": "Add four places with Parent Location MA/Stock and Location Type Internal: [Shelf A] with a new Barcode Value, [Shelf B] with Inventory Frequency 2 (it is counted every 2 days), [Bin 1], [Bin 2].",
      "where": "Locations > New Location",
-     "expect": "Each is saved and its Full Location Path is filled, for example MA/Stock/[Shelf A]. [Shelf A] shows a Barcode Preview.",
+     "expect": "Each is saved and its Full Location Path is filled, for example MA/Stock/[Shelf A]. [Shelf A] shows a Barcode Preview. [Shelf B] shows Next Inventory today + 2 days.",
      "type": "normal",
      "covers": []
     },
@@ -282,7 +282,7 @@
      "no": 4,
      "do": "Delivery C: [panel] 10, Shipping Policy When all products are ready. Press Mark as To Do.",
      "where": "Transfers > New Transfer > tab Additional Info",
-     "expect": "Waiting, nothing reserved. Product Availability reads Not Available. The view Waiting Transfers lists it.",
+     "expect": "Waiting, nothing reserved. Product Availability reads Not available. The view Waiting Transfers lists it.",
      "type": "normal",
      "covers": []
     },
@@ -338,7 +338,7 @@
      "no": 11,
      "do": "Make a receipt of 60 [panel] from [Supplier] with Scheduled Date tomorrow, Mark as To Do. Open A2 and read Product Availability. Then the goods come today: Validate the receipt and touch nothing else.",
      "where": "Transfers",
-     "expect": "Before: A2 reads Expected with tomorrow's date. After Validate, within a minute and by themselves: A2 is Ready with 40 and C is Ready with 10. Free To Use is 10.",
+     "expect": "Before: A2 reads Expected with tomorrow's date and the words after the scheduled date. After Validate, within a minute and by themselves: A2 is Ready with 40 and C is Ready with 10. Free To Use is 10.",
      "type": "automation",
      "covers": []
     },
@@ -472,9 +472,9 @@
     },
     {
      "no": 10,
-     "do": "New receipt of 4 [valve] with [Main]: Receipts, Mark as To Do. Set its Scheduled Date to the day before yesterday. Open the view Late Transfers. Then empty the Scheduled Date and save. Then set it to today + 3 days.",
+     "do": "New receipt of 4 [valve] with [Main]: Receipts, Mark as To Do. Set its Scheduled Date to the day before yesterday. Open the view Late Transfers. Then empty the Scheduled Date and save. Then set it to today + 3 days and Deadline (tab Additional Info) to today + 5 days.",
      "where": "Transfers > the receipt; view Late Transfers",
-     "expect": "Late Transfers lists it while the date is past. An empty Scheduled Date is refused. With the new date it leaves Late Transfers and its operation takes the same Scheduled Date.",
+     "expect": "Late Transfers lists it while the date is past. An empty Scheduled Date is refused. With the new date it leaves Late Transfers and its operation takes the same Scheduled Date and Deadline.",
      "type": "refusal",
      "covers": []
     },
@@ -766,7 +766,7 @@
     "WMS-11"
    ],
    "start": [
-    "[Main] (code MA) with [Shelf A], [Shelf B], [Bin 1], [Customer] and the category [Hardware]: made in E2E-WMS-01"
+    "[Main] (code MA) with [Shelf A], [Shelf B] (counted every 2 days), [Bin 1], [Customer] and the category [Hardware]: made in E2E-WMS-01"
    ],
    "steps": [
     {
@@ -815,7 +815,7 @@
      "no": 6,
      "do": "Press Apply All on [Shelf B] with Keep Counted Quantity. Press Apply All on [Bin 1] with Keep Difference.",
      "where": "Stock > the ticked line > Apply All",
-     "expect": "[Shelf B] 37, exactly what was counted. [Bin 1] 23, that is 25 less the difference of 2. The product has On Hand 108 (48 + 37 + 23).",
+     "expect": "[Shelf B] 37, exactly what was counted. [Bin 1] 23, that is 25 less the difference of 2. The product has On Hand 108 (48 + 37 + 23). Scheduled Count Date of the line on [Shelf B] is now today + 2 days, of the line on [Bin 1] the yearly count day of the company, 31 December 2026.",
      "type": "normal",
      "covers": []
     },
@@ -880,7 +880,8 @@
     "Stock › Request a Count",
     "Stock Move Lines › Revert Inventory Adjustment",
     "Stock: a line added for a product and place that already has one joins it (automation)",
-    "Inventory - a count found more: waiting transfers reserve (automation)"
+    "Inventory - a count found more: waiting transfers reserve (automation)",
+    "Inventory - next count date of a location (automation)"
    ],
    "basis": "old flow WMS-11; findings WMSB-B1, WMSB-G1; INVENTORY-2026-12-16.md › 26 Dec (Physical Inventory and Counts Due list only lines with something on them), Later on 25 Dec (Apply asks for a lot); addons/stock/models/stock_quant.py"
   },
@@ -1011,7 +1012,17 @@
      "covers": []
     },
     {
-     "no": 14,
+     "do": "Make a rule for [gauge] at MA/Stock with Min 1 and Max 2. Then change its Location to [Shelf B], where the other rule for [gauge] stands. Wait a few seconds.",
+     "where": "Reordering Rules > New; view Archived",
+     "expect": "Two rules for two places are accepted. After the change the moved rule is archived by itself, with a notice that names the rule of [Shelf B]; that one stays active.",
+     "type": "refusal",
+     "covers": [
+      "WMSB-B5"
+     ],
+     "no": 14
+    },
+    {
+     "no": 15,
      "do": "Clean up: press Archive on the rule of [gauge], then Unarchive, then archive all own rules ([filter], [gauge], [nozzle], [orphan part]).",
      "where": "Reordering Rules > Archive, Unarchive; view Archived",
      "expect": "Unarchive brings the rule of [gauge] back, because no other rule stands at its place. At the end all four are in the view Archived and none in Reordering Rules or To Replenish.",
@@ -1033,7 +1044,8 @@
     "Product Variants › Replenish",
     "Reordering Rules: a rule with no route takes its product's route (automation)",
     "Reordering Rules: a rule with no vendor takes its product's first vendor (automation)",
-    "Inventory - A second reordering rule for the same product and place is archived (automation)"
+    "Inventory - A second reordering rule for the same product and place is archived (automation)",
+    "Inventory - A reordering rule moved to a place that has one already is archived (automation)"
    ],
    "basis": "old flow WMS-13 (figures seen there); findings WMSB-B2, WMSB-B3, WMSB-B5; INVENTORY-2026-12-16.md › New since 22 Dec (Replenishment); one RFQ line per rule"
   },
@@ -1568,7 +1580,7 @@
      "no": 9,
      "do": "[L-A] has expired: set its Expiration Date to yesterday. Make a delivery of 47 [glue], Mark as To Do. Read Product Availability and the lots. Cancel it.",
      "where": "Lots & Serial Numbers; Transfers",
-     "expect": "Only 41 are reserved: the 6 of [L-A] are left out and the operation is Partially Available. No line names [L-A].",
+     "expect": "Only 41 are reserved: the 6 of [L-A] are left out and the operation is Partially Available. No line names [L-A]. Product Availability reads Not available, because expired goods do not count.",
      "type": "automation",
      "covers": [
       "WMS-B10"
@@ -1774,9 +1786,9 @@
     },
     {
      "no": 6,
-     "do": "Make [paint] (Goods, Cost 1.00, Tracking By Lots) with 5 pieces of the lot [P-1] on [Shelf B] (stock line with that lot, Count 5, Apply). New scrap of 1 [paint] from [Shelf B] without a lot, Confirm. Then choose [P-1] and Confirm.",
+     "do": "Make [resin] (Goods, Cost 1.00, Tracking By Lots) with 5 pieces of the lot [RS-1] on [Shelf B] (stock line with that lot, Count 5, Apply). New scrap of 1 [resin] from [Shelf B] without a lot, Confirm. Then choose [RS-1] and Confirm.",
      "where": "Products; Stock; Scrap > New",
-     "expect": "Without a lot it is refused with a reason. With [P-1] it is Done and the lot shows On Hand Quantity 4.",
+     "expect": "Without a lot it is refused with a reason. With [RS-1] it is Done and the lot shows On Hand Quantity 4.",
      "type": "refusal",
      "covers": []
     },
@@ -2643,7 +2655,7 @@
    "steps": [
     {
      "no": 1,
-     "do": "Make the contact [Bolt vendor], the categories [Average] (Costing Method Average Cost (AVCO)) and [First in] (First In First Out (FIFO)), both Periodic (at closing), and the product [average bolt] (Goods, no cost, Category [Average]). Buy from [Bolt vendor] 10 at 10.00, Confirm Order, Validate the receipt; then buy 10 at 14.00 and receive them.",
+     "do": "Make the contact [Bolt vendor], the categories [Average cost] (Costing Method Average Cost (AVCO)) and [First in] (First In First Out (FIFO)), both Periodic (at closing), and the product [average bolt] (Goods, no cost, Category [Average cost]). Buy from [Bolt vendor] 10 at 10.00, Confirm Order, Validate the receipt; then buy 10 at 14.00 and receive them.",
      "where": "Product Categories; Products; Purchase Orders; Transfers; Stock Moves > Valuation",
      "expect": "The receipts are worth 100.00 and 140.00. Cost is 10.00 after the first and 12.00 after the second. 20 in stock are worth 240.00.",
      "type": "cross-module",
@@ -2693,7 +2705,7 @@
     },
     {
      "no": 7,
-     "do": "Make [average nut] (Goods, no cost, Category [Average]). Buy and receive 10 at 15.00. Then one order with two lines of it, 3 at 10.00 and 3 at 11.00, received in one receipt.",
+     "do": "Make [average nut] (Goods, no cost, Category [Average cost]). Buy and receive 10 at 15.00. Then one order with two lines of it, 3 at 10.00 and 3 at 11.00, received in one receipt.",
      "where": "Purchase Orders; Transfers; Product Variants",
      "expect": "16 pieces are worth 213.00 (150.00 + 30.00 + 33.00) on the product and on its stock line. Cost 13.31.",
      "type": "automation",
@@ -2756,7 +2768,7 @@
    "steps": [
     {
      "no": 1,
-     "do": "Make five services with Is a Landed Cost ticked, Expense Account 610800 and Default Split Method: [Freight] By Quantity, [Duty] By Current Cost, [Handling] Equal, [Storage] By Weight, [Insurance] By Volume. Make the categories [Average goods] (AVCO, Periodic (at closing)) and [Perpetual goods] (AVCO, Perpetual (at invoicing), Stock Valuation Account 260400, Expense Account 610800). Make the goods [desk lamp] (Weight 2, Volume 0.02) and [cable] (Weight 0.5, Volume 0.01), Category [Average goods], and [ledger bolt] (Weight 2, Volume 0.05), Category [Perpetual goods].",
+     "do": "Make five services with Is a Landed Cost ticked, Expense Account 610800 and Default Split Method: [Freight] By Quantity, [Duty] By Current Cost, [Handling] Equal, [Storage] By Weight, [Insurance] By Volume. Make the categories [Average goods] (AVCO, Periodic (at closing)) and [Perpetual goods] (AVCO, Perpetual (at invoicing), Stock Valuation Account 260400, Expense Account 610800). Make the goods [desk lamp] (Weight 2, Volume 0.02) and [lamp cable] (Weight 0.5, Volume 0.01), Category [Average goods], and [ledger bolt] (Weight 2, Volume 0.05), Category [Perpetual goods].",
      "where": "Products > New; Product Categories > New",
      "expect": "All ten are saved.",
      "type": "normal",
@@ -2764,7 +2776,7 @@
     },
     {
      "no": 2,
-     "do": "Make the contact [Import vendor] and buy in one order: 10 [desk lamp] at 14.00, 30 [cable] at 2.00, 10 [ledger bolt] at 12.00. Confirm Order and Validate the one receipt.",
+     "do": "Make the contact [Import vendor] and buy in one order: 10 [desk lamp] at 14.00, 30 [lamp cable] at 2.00, 10 [ledger bolt] at 12.00. Confirm Order and Validate the one receipt.",
      "where": "Purchase Orders; Transfers; Stock Moves > Valuation",
      "expect": "Untaxed Amount 320.00. The movements are worth 140.00, 60.00 and 120.00.",
      "type": "cross-module",
@@ -2790,7 +2802,7 @@
      "no": 5,
      "do": "Press Validate.",
      "where": "Landed Costs; Stock Moves > Valuation; Product Variants",
-     "expect": "Posted; the record is closed and offers no Cancel. The receipt is worth 175.33 for [desk lamp] (Cost 17.53), 108.33 for [cable] (Cost 3.61) and 159.34 for [ledger bolt] (Cost 15.93), together 443.00. The movements name the landed cost under Landed Costs.",
+     "expect": "Posted; the record is closed and offers no Cancel. The receipt is worth 175.33 for [desk lamp] (Cost 17.53), 108.33 for [lamp cable] (Cost 3.61) and 159.34 for [ledger bolt] (Cost 15.93), together 443.00. The movements name the landed cost under Landed Costs.",
      "type": "automation",
      "covers": []
     },
@@ -2814,7 +2826,7 @@
      "no": 8,
      "do": "The first freight was charged by mistake: third landed cost on the same receipt with [Freight] -50.00. Compute, Validate.",
      "where": "Landed Costs > New; Stock Moves > Valuation",
-     "expect": "The receipt is worth 185.33 for [desk lamp], 78.33 for [cable], 149.34 for [ledger bolt]. A second entry takes 10.00 back: credit 260400, debit 610800.",
+     "expect": "The receipt is worth 185.33 for [desk lamp], 78.33 for [lamp cable], 149.34 for [ledger bolt]. A second entry takes 10.00 back: credit 260400, debit 610800.",
      "type": "normal",
      "covers": []
     },

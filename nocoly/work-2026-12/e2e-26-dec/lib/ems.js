@@ -78,12 +78,28 @@ class Ems {
   }
 
   /* ───────────── moving around ───────────── */
+  // Go to an address the way a click does: inside the app, without loading the whole app again (a quarter of the time and of the processor work).
+  // Loaded fresh: the first time, every 25th time, when a window or an unsaved change is open, or when asked. Returns 'inside' or 'fresh'.
+  async go(path, fresh = false) {
+    this.hops = (this.hops || 0) + 1; const p = this.page;
+    if (!fresh && p.url().startsWith(BASE) && this.hops % 25) {
+      const how = await p.evaluate(async u => {
+        const h = window.reactRouterHistory; if (!h || typeof h.push !== 'function') return '';
+        const seen = e => e && e.offsetParent !== null; if ([...document.querySelectorAll('.workSheetNewRecord, .hap-modal, .mdModal, .hap-drawer-content, .selectUserBox, .editingBar')].some(e => e.classList.contains('editingBar') ? parseFloat(getComputedStyle(e).top) > -20 && e.offsetHeight > 0 : seen(e))) return '';
+        const w = ms => new Promise(r => setTimeout(r, ms));
+        if (/\/row\//.test(location.pathname) || location.pathname === u) { h.push('/app/lib'); await w(120); }      // leave the page first, so that it is built and read anew
+        h.push(u); return 'inside';
+      }, path).catch(() => '');
+      if (how) return how;
+    }
+    await p.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 60000 }); return 'fresh';
+  }
   async list(ws, view) {
     const m = wsMeta(ws); this.cur = m;
     let v = m.views[0];
     if (view) { v = m.views.find(x => x.name === view || x.viewId === view); if (!v) throw new Error(`"${m.name}" has no view "${view}". Views: ` + m.views.map(x => x.name).join(', ')); }
-    await this.page.goto(`${BASE}/worksheet/${m.id}/view/${v.viewId}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
-    await this.idle(900, 15000);
+    await this.go(`/app/${APP}/${m.id}/${v.viewId}`.replace(`/app/${APP}/${m.id}/`, `/worksheet/${m.id}/view/`));
+    await this.idle(700, 20000);
     return `${m.name} › ${v.name}`;
   }
   // wait until the page stops talking to the server, never longer than max
@@ -99,14 +115,21 @@ class Ems {
     const m = wsMeta(ws); this.cur = m; this.rowId = rowId;
     const v = view ? (m.views.find(x => x.name === view || x.viewId === view) || {}).viewId : m.views[0].viewId;
     if (!v) throw new Error(`"${m.name}" has no view "${view}"`);
-    await this.page.goto(`${BASE}/app/${APP}/${m.id}/${v}/row/${rowId}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
-    await this.page.waitForSelector('.customFormItem, .recordInfoCon', { timeout: 25000 });
+    this.at = `/app/${APP}/${m.id}/${v}/row/${rowId}`; const how = await this.go(this.at);
+    if (!(await this.page.waitForSelector('.customFormItem, .recordInfoCon', { timeout: 25000 }).catch(() => null))) { if (how === 'fresh') throw new Error('the record did not open'); await this.go(this.at, true); await this.page.waitForSelector('.customFormItem, .recordInfoCon', { timeout: 45000 }); }
     await this.idle();
     // a draft edit left by an earlier visit comes back by itself: throw it away
     await this.dropRestored();
     return await this.title();
   }
-  async reload() { await this.page.reload({ waitUntil: 'domcontentloaded' }); await this.page.waitForSelector('.customFormItem', { timeout: 25000 }); await this.idle(); await this.dropRestored(); return this.title(); }
+  // read the open page anew.  reload(true): load the whole app fresh
+  async reload(full = false) {
+    const path = this.page.url().replace(BASE, ''), how = full ? '' : await this.go(path);
+    if (full || !(await this.page.waitForSelector('.customFormItem', { timeout: 25000 }).catch(() => null))) { await this.page.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 60000 }); await this.page.waitForSelector('.customFormItem', { timeout: 45000 }); }
+    await this.idle(); await this.dropRestored(); return this.title();
+  }
+  // is there an unsaved change on the page?
+  async editing() { const bar = this.page.locator('.editingBar').last(); return (await bar.count()) > 0 && this.inside(bar); }
   async dropRestored() {
     const bar = this.page.locator('.editingBar', { hasText: /Restored to|已恢[复復]/ }).first();
     if (await bar.count() && await this.onScreen(bar)) { await bar.getByText(/^(Cancel|取消)$/).click().catch(() => {}); await sleep(500); }
@@ -285,7 +308,7 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
           await inp.fill(String(w)); await this.idle(600, 6000); await sleep(200);
           texts = (await opts.evaluateAll(es => es.map(e => ((e.querySelector('.title') || e).getAttribute('title') || (e.querySelector('.title') || e).innerText || '').replace(/\s+/g, ' ').trim())));
           k = texts.findIndex(t => t === norm(w)); if (k < 0) k = texts.findIndex(t => t.startsWith(norm(w) + ' ')); if (k < 0 && texts.length === 1 && texts[0].includes(norm(w))) k = 0;
-          if (k >= 0 || Date.now() - t0 > (this.pickWait ?? 12000)) break;
+          if (k >= 0 || Date.now() - t0 > (this.pickWait ?? 25000)) break;
         }
         if (k >= 0 && Date.now() - t0 > 4500) (this.slow = this.slow || []).push({ what: 'picker', field: c.controlName, want: String(w), secs: Math.round((Date.now() - t0) / 1000) });
         if (k < 0) { const seen = texts.slice(0, 12).join(' | ') || norm(await pop.innerText().catch(() => '')) || 'nothing'; await this.closePop(); throw new Error(`"${c.controlName}" does not offer "${w}". It offers: ${seen}`); }
