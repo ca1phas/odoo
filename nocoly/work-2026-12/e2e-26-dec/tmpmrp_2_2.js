@@ -33,5 +33,5 @@ await T.step(9, async c => {
 }, {limit: 200});
 await T.step(10, async c => {
   if (!S.labels) { await ems.open(MO, T.need('mo')); await press(c, 'Print Labels'); S.labels = await born(MO, S.mo, 'Labels'); }
-  const l = await poll(() => api.related(MO, S.mo, 'Labels', []), v => v && v.length, 60); c.eq('label prints', l.length, 1); await c.until('Label Prints', T.need('labels'), {'Label File': /\w/}, 90); const f = await api.get('Label Prints', S.labels, ['Labels Of', 'Quantity to Print', 'Format', 'Copies', 'Products', 'Manufacturing Order', 'Label File', 'Message']); c.saw(JSON.stringify(f).slice(0, 700)); c.eq('product of the labels', f.Products, G.table); c.eq('number of labels', f.Copies, 5);
+  const l = await poll(() => api.related(MO, S.mo, 'Labels', []), v => v && v.length, 60); c.eq('label prints', l.length, 1); await c.until('Label Prints', T.need('labels'), {'Label File': /\w/}, 90); const f = await api.get('Label Prints', S.labels, ['Labels Of', 'Quantity to Print', 'Format', 'Copies', 'Products', 'Manufacturing Order', 'Label File', 'Message']); c.saw(`${f.Name}, ${f.Format}, file ${(String(f['Label File']).match(/originalFilename\\*":\\*"([^"\\]*)/) || [])[1]}`); c.eq('product of the labels', f.Products, G.table); c.eq('number of labels', f.Copies, 5);
 }, {limit: 200});

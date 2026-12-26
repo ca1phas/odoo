@@ -154,3 +154,14 @@ Scripts written before carry ways round the old faults (`fresh`, `lit`, `menuPre
 - `api.related` returns Activities › Document empty; `api.get` has it.
 - A person is taken out of a field by a click on `.tagDel` of its item. Board columns off the screen: scroll to them before reading.
 - A new equipment category starts with the current user as Responsible, as in Odoo.
+
+## News of 26 December, 17:20 (from the testers before you)
+- **Second document within 5 seconds:** a *Confirm*, *Cancel*, *Create Bill*, *Pay*, *Validate* or *Open Session* by the same user less than 5 s after the same press on **another** document was ignored (E2E-SVC-B4, being repaired). Press, wait for the new status with `c.until`, then go on; if a press was lost, press again after 6 s and note it with `c.saw`. Do not report it again.
+- **Prints and e-mails have a new look since 17:14:** titles read "Quotation S01028", "Invoice INV/2026/00070", "Work Order …" (no "#", no ":"), dates DD/MM/YYYY, the total stands on blue. The print preview in the app often keeps loading: `print/gen/print.js` (function `one`) prints a record's template and saves the Word file; read its text, and judge the layout only once with a picture.
+- `ems.rows` cannot read a table that is itself a tab: `tabRows` in `tests/service/E2E-SVC-15.js` can. `figures` (reads a dashboard) stands in `tests/service/E2E-SVC-18.js`, `removeOpen` (deletes the open record) in `E2E-SVC-16.js`.
+- `api.related` leaves *Originator Tax* and *Matching #* of journal items empty: `api.get` on the item has them.
+- `ems.submit()` answers `ok: false` after a button above ticked rows although the app says "Changed successfully": check the records.
+- `ems.press('Add', …)` on a posted bill finds no button (its icon carries hidden text): use `page` for that one. A menu inside *More* is missed too: widen the page first (`page.setViewportSize`), see `tests/mrp/E2E-MRP-04.js`.
+- A closed person field is called open by `ems.state`: look at the picture. `c.has` takes text only; for a pattern use `c.eq(label, got, /…/)`.
+- Known already, do not report again: `./vd <module> </dev/null` lists the findings of a module.
+- The till: `lib/till.js` drives it. One session per till: open your own, close it at the end.
