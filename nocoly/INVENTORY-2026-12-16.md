@@ -187,6 +187,9 @@ except what is handed over in `CLAIMS.md`.
 - **Expired lots** (17:14): the daily run marked one lot a day; it marks all of them now, so the view *Expired* is complete (11 lots on 26 Dec).
 - **A second reordering rule for the same product and place** (17:44) is refused by the form with the reason. Before, it was saved, archived a few seconds
   later and only the message inbox said so. The workflow that archives it stays, for rules that do not come from the form.
+- **Unpack** (18:01): the step that empties the package's own numbers ran every time, because a *Has data / No data* branch stood after a *Get Multiple
+  Data* step. The branch looks at a counted number now. Seen with a package that was emptied; no way was found on the screen to make one that keeps
+  something.
 
 Tried in the same hours and right: *Real cost* and *Estimated cost* of a delivery method, free shipping, tracking link, *Bill of Materials* on a
 reordering rule, storage capacities by product, package type and weight, *Last Used* and *Closest Location*, returns in a warehouse with three steps,
@@ -359,15 +362,6 @@ From the click to the finished result, in seconds.
 - *Product Routes Report* and the picture of a product's routes; Lock/Unlock of a done transfer.
 - Quality checks, and the Barcode app's shared barcode database.
 - Valuation of dropship moves (Invoicing).
-
-### Open fault, not repaired yet
-
-- **Unpack: *Clear Empty Package* runs every time** (found 26 Dec by reading the workflow, not reproduced in EMS). After the
-  step *Empty Check* (*Get Multiple Data*: stock of the package with On Hand above 0) the branch *Empty Package Result* is
-  a *Has data / No data* branch. Such a branch takes *No data* also when records were found (tested in the trial app), so
-  the package is cleared even if something is still in it. After a normal unpacking the package is empty, so it does not
-  show. Repair: count the records of *Empty Check* with a rollup step and branch on the count; then test one package that
-  is emptied and one that keeps something. All 1,358 workflows were looked through: this is the only such branch.
 
 ### Not tested
 
