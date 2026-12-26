@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2026-12-27 03:50 | 2026-12-27 06:00 | Module Owner, Inventory (Li Wei) | Inventory | Packages | *Refresh Contents* | One repair: an empty box inside another box leaves the outer box at its old place when the button is pressed on the inner one |
 
 ## Requests to other modules' owners
 
