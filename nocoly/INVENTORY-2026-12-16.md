@@ -199,7 +199,7 @@ operation type or a warehouse that is still in use.
 
 ### Night of 26 to 27 Dec: scan settings, camera, phone, role *Inventory User*
 
-The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:40. Everything repaired here is in Inventory's own workflows, views and scan screen.
+The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 03:36. Everything repaired here is in Inventory's own workflows, views and scan screen.
 
 **Found and repaired**
 
@@ -214,6 +214,10 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:40. Everythin
   - Eleven situations seen. On 27 Dec, 01:45, none of the 45 packages with goods stood in two places.
 - **A *Container* chosen for a package that has no goods of its own** (23:45) stopped the workflow. Both packages show the right place now.
 - **A pallet with a full and an empty box** (23:51) lost its place, and *Refresh Contents* did not bring it back. It does now.
+- **Packages after a count** (27 Dec, 03:01 to 03:35). *Apply All* left a package with its old contents and place: a package counted to 0 still said "6 units at …".
+  *Apply* put it right only after five minutes. Both put it right at once now. Seen: a line in a package and a loose line in the same *Apply All*, a package
+  counted to 0 (empty, without a place), and both buttons on a line without a package. Packages counted or changed before kept their old words:
+  *Refresh Contents* was pressed on 49 of them. PACK/00122 belongs to another module's test and still says 6 for 3 units; the button puts it right.
 - **Scan screen** (26 Dec, 21:52 to 23:02, and 27 Dec, 02:08 to 02:37; source: `screens/barcode.scan-screen.jsx`):
   - *Put in Pack* failed on operation types with *Set Package Type*. This was our own mistake: on 26 Dec at 10:29 the button was split in two, and the
     scan screen still pressed the old one. It presses the right one now and asks "Which package type?" when none was scanned.
@@ -248,11 +252,27 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:40. Everythin
   station, a count, a scrap order, *Replenish*. It sees warehouses, locations, operation types and reordering rules without *New* and without *Archive*. No
   role was changed.
 - ***Apply All*** with a counted line of a product with lots that has no lot: the other lines are applied, this one stays with its count, and a card says why.
+- ***Archive* of a warehouse with everything in it** (27 Dec, 03:24): three steps in, three steps out, resupply from another warehouse, six places below *Stock*. Its 8
+  operation types, 12 locations and 3 routes with their rules went off. *Buy*, *Manufacture* and *Replenish on Order (MTO)* stay on for the other warehouses. The
+  rule that takes the goods out of the supplying warehouse stays on, as in Odoo; its route is off, so nothing uses it.
+
+### Test data put back (27 Dec, 02:45 to 03:36)
+
+- **Cancelled with the app's own buttons:** 8 sales orders, 3 RFQs, 5 manufacturing orders, 32 transfers with their batches, and one vendor bill. Six to-dos that
+  cancelled test orders had made are done.
+- **Stock:** 69 lines of our test products are counted back to what they were before the test.
+- **Archived:** *TEST Warehouse 1223 B* with everything in it, two operation types, two routes, two locations in Kuantan, nine putaway rules, six reordering rules, three
+  bills of materials, two products, a contact and a courier. Settings and texts changed for the test are back.
+- **Nothing was deleted.** What stays: the cancelled and the finished documents, lots, packages, the landed costs LC/2026/0036 to 0042 with their journal entries, and seven
+  products named TEST for the next test (stock 0, one of them 3 in Shah Alam as before).
+- **Checked afterwards:** no failed or stopped run from 26 Dec 18:02 to 27 Dec 03:35; the forecast is right for all 400 products checked; the on-hand number of a
+  product agrees with its stock lines (kits are calculated from their parts, one number is rounded); the stock report agrees with the stock for all products of this
+  test. Three products that are not tracked in stock (TEST SH Goods, UAT Meeting Chair, TEST IL Glue) still have old rows in the report, written before 24 Dec.
 
 ### What another builder needs to know
 
 1. **Workflow runs are limited.** On 25 Dec the organisation had used 866,190 of its 1,000,000 runs of
-   December at 07:46, and 908,250 at 16:49; the allowance is 1,500,000 since then (1,076,488 used on 27 Dec at 01:37). Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
+   December at 07:46, and 908,250 at 16:49; the allowance is 1,500,000 since then (1,107,312 used on 27 Dec at 03:26). Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
    starts in any app and nothing says so. Please hold automated tests, or ask the App Owner first.
 2. **What a person typed stays.** A quantity typed lower than the demand is no longer raised when another operation of
    the transfer is added or changed; the operation then says *Partially Available*. Sales, Purchase, Manufacturing and
