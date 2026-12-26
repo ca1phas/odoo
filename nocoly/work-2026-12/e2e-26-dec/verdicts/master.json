@@ -141,6 +141,19 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-14",
+   "verdict": "partly",
+   "why": "The whole sale on the Operation Deck works and its figures agree with the app. Only the view All shows an empty table instead of the sixteen tiles; the tiles are behind the Home Menu button.",
+   "records": [
+    "Leads: TEST 26DEC MASTER deck enquiry",
+    "Orders: S01238"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MASTER-B4"
+   ]
   }
  ],
  "findings": [
@@ -201,6 +214,24 @@
    "times_seen": 2,
    "flow": "E2E-MASTER-12",
    "id": "E2E-MASTER-B3"
+  },
+  {
+   "step": 1,
+   "kind": "gap",
+   "title": "The Operation Deck's view All is an empty table, not the start page with the tiles",
+   "happens": "Dashboards > Operation Deck > view All shows the plain list 'Page / What it shows' with 0 rows and a + Record button. The sixteen tiles appear only after the Home Menu button at the top left of another view.",
+   "should": "The view All shows the sixteen tiles, or it is hidden so that nobody lands on an empty list.",
+   "repeat": "Open Dashboards > Operation Deck, then the last view tab All.",
+   "cause": "Worksheet Operation Deck 6b2dfc3abb0a1fd6d9c6c27b: the sixteen module views are plug-in views (viewType 21); All is an ordinary table view (viewType 0) with no plug-in on it.",
+   "where": "worksheet Operation Deck, view All",
+   "owner": "not known",
+   "effect": "A user who opens All sees an empty page and may add a record there.",
+   "evidence": [
+    "run 1 step 1, shots/masterc/E2E-MASTER-14-r1-1.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-14",
+   "id": "E2E-MASTER-B4"
   }
  ],
  "noticed": [
@@ -213,6 +244,8 @@
   "POS Configs new form fills only Company; Operation Type, Closing Journal and Default Customer must be chosen by hand (flow 12 step 4 expected them filled).",
   "Archive refusal shows 'Open till sessions: N' with other people's sessions even for a product not sold at the till; the text explains it.",
   "Import Excel on Contacts: the column Company is matched by Company ID by default; the user must change Map to Name, else the contact comes in without a company and nothing says why (flow 13 step 4).",
-  "Imported tags, units and attributes get their defaults from workflows, so they appear a short while after the import."
+  "Imported tags, units and attributes get their defaults from workflows, so they appear a short while after the import.",
+  "Operation Deck views took 13 to 28 seconds each to draw in this browser at night (machine short of memory; not judged).",
+  "Sales > Reporting > Sales has no search suggestion for Customer; 'Search everything for' finds the customer."
  ]
 }

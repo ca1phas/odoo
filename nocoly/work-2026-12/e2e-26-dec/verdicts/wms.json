@@ -142,6 +142,17 @@
    "findings": [
     "E2E-WMS-B5"
    ]
+  },
+  {
+   "id": "E2E-WMS-13",
+   "verdict": "satisfied",
+   "why": "Every machine keeps its one number from the vendor to the customer, back and out again. A number on two pieces, on two lines, one that is in stock and one that is with a customer are all refused with a clear reason, and a return to the vendor takes only numbers of its own receipt.",
+   "records": [
+    "Transfers: XVQ/OUT/05026",
+    "Lots & Serial Numbers: TEST 26DEC WMS S-0001 to S-0005, S-1001 to S-1010"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

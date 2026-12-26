@@ -3,24 +3,25 @@ const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.f
   for (let t = 0; t < 3; t++) { if (t) await ems.page.goto('about:blank'); await ems.page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000}).catch(() => {});
     for (let i = 0; i < 40; i++) { await sleep(600); const f = ems.page.frames().find(x => /widgetview/.test(x.url())); if (f && await f.locator('button.dk-nav-b').count().catch(() => 0)) { await sleep(1200); await Deck.quiet().catch(() => {}); return Deck.frame(); } } }
   throw new Error('The page ' + name + ' of the Operation Deck did not come'); };
-S.names = S.names || {enq: T.name('deck enquiry')}; const N = S.names, kedai = T.from('E2E-MASTER-01').names.co, ME = 'Boon Hong Chai (Travis)';
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
-const PAGES = ['CRM','Sales','Point of Sale','Purchase','Inventory','Manufacturing','Repairs','Maintenance','Fleet','Invoicing','Expenses','Employees','Time Off','Recruitment','Project','Contacts'];
-const columns = f => f.evaluate(() => [...document.querySelectorAll('.dk-col')].map(c => ({name: (c.querySelector('h3') || {}).innerText || '', bar: ((c.querySelector('.dk-bar') || {}).innerText || '').replace(/\s+/g, ' '), cards: [...c.querySelectorAll('.dk-card:not(.ghost)')].map(a => a.innerText.replace(/\s+/g, ' ')), more: !!c.querySelector('button.dk-btn.block')})));
-const column = async (f, name) => { for (let i = 0; i < 10; i++) { const b = f.locator('.dk-col', {has: f.locator('h3', {hasText: new RegExp('^' + name + '$')})}).locator('button.dk-btn.block'); if (!(await b.count())) break; await b.first().click(); await sleep(600); } return (await columns(f)).find(c => c.name === name); };
-const shownSum = t => { const m = t.match(/RM\s*([\d,.]+)\s*([kM]?)/); return m ? Number(m[1].replace(/,/g, '')) * (m[2] === 'k' ? 1000 : m[2] === 'M' ? 1e6 : 1) : NaN; };
-const cardSum = col => col.cards.reduce((a, t) => a + num((t.match(/RM\s*[\d,]+\.\d\d/) || ['0'])[0]), 0);
-await T.step(9, async c => {
-  let f = await view('Point of Sale'); await Deck.go('Dashboard'); await sleep(3000);
-  const read = async () => ({cards: (await f.locator('.pos-card').allInnerTexts()).map(x => x.trim()), shops: (await api.find('POS Configs', '', ['Point of Sale Name', 'Active'], {pageSize: 500})).filter(x => x.Active !== 'off').map(x => x['Point of Sale Name']), open: (await api.find('Sessions', '', ['Status', 'POS Configuration', 'Opened By'], {pageSize: 2000})).filter(x => x.Status !== 'Closed & Posted')});
-  const a = await read(), names = a.cards.map(t => t.split('\n')[0].trim());
-  c.eq('one card for every active shop', names.slice().sort().join(' | '), a.shops.slice().sort().join(' | '));
-  const wrong = []; for (const t of a.cards) { const n = t.split('\n')[0].trim(), x = a.open.find(o => o['POS Configuration'] === n); if (x ? !(/Continue Selling|\bClose\b/.test(t.replace('Closed', '')) && t.includes(x['Opened By'])) : !/Open Register/.test(t)) wrong.push(n + ': ' + t.replace(/\s+/g, ' ').slice(0, 100)); }
-  c.ok('open shops offer Continue Selling or Close and name who opened, the others Open Register', !wrong.length, wrong.join(' ; ') || `${a.open.length} open of ${a.cards.length}`);
-  const shop = 'TEST 26DEC POS shop', ses = (await api.find('Sessions', '', ['Session ID', 'POS Configuration'], {pageSize: 2000})).filter(x => x['POS Configuration'] === shop).map(x => x['Session ID']);
-  const card = f.locator('.pos-card').filter({hasText: shop}).first(); await card.locator('button[title*="ore"], button[title*="enu"], [class*=dots], button:has(svg):not(:has-text("Open Register"))').first().click(); await sleep(800); await f.locator('button:visible, [role=menuitem]:visible, a:visible').filter({hasText: /^\s*Orders\s*$/}).last().click(); await sleep(5000);
-  const rows = await Deck.rows(), pager = async () => Number((((await f.locator('.dk').first().innerText()).replace(/\s+/g, ' ').match(/\d+-\d+ \/ (\d+)/)) || [])[1]);
-  const total = await pager() || rows.length, stored = (await api.find('POS Orders', '', ['Session'], {pageSize: 2000})).filter(x => ses.includes(x.Session)).length;
-  c.ok('only that shop\'s orders', rows.length && rows.every(r => r['Point of Sale'] === shop), rows.filter(r => r['Point of Sale'] !== shop).length + ' of another shop'); c.eq('as many orders as the shop has', total, stored);
-  await Deck.go('Orders', 'Sessions'); await sleep(3000); const n = await pager() || (await Deck.rows()).length; c.eq('number of sessions as in the app', n, (await api.find('Sessions', '', ['Status'], {pageSize: 2000})).length);
+const B = T.from('E2E-MASTER-02').names, G = T.from('E2E-MASTER-08').names, H = T.from('E2E-MASTER-01').names.co;
+const btn = (f, re) => f.locator('button:visible', {hasText: re}).first();
+const newOn = async (f, ws, fields, table, line, label = /^\s*New\s*$/) => { await btn(f, label).click(); await ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta(ws); await ems.fill(fields, {ws}); if (table) await ems.addRow(table, line); await sleep(1500); const r = await ems.submit(); await sleep(3000); return r; };
+const listCount = async f => { await Deck.quiet(); const rows = await Deck.rows(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const m = t.match(/\d+-\d+ \/ (\d+)/); return {n: m ? Number(m[1]) : rows.length, rows}; };
+const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show], {where: {[col]: value}});
+await T.step(3, async c => {
+  const t = await api.get('Transfers', T.need('receipt'), ['Reference', 'Operation Type', 'Status']); S.ref = t.Reference; const [house] = t['Operation Type'].split(':');
+  let f = await view('Inventory'); await Deck.go('Overview'); await sleep(2000);
+  if (t.Status !== 'Done') {
+    const card = f.locator('article.dk-bcard').filter({has: f.locator('button.title', {hasText: /^Receipts$/})}).filter({has: f.locator('.dk-bsub', {hasText: house})}).first(); await card.waitFor({timeout: 30000});
+    const main = card.locator('.dk-bmain button.primary'); for (let i = 0; i < 40 && !/\d/.test(await main.innerText()); i++) await sleep(700); const said = num((await main.innerText()).match(/\d[\d,]*/)?.[0]); c.saw('button: ' + await main.innerText());
+    await main.click(); await sleep(3000); const l = await listCount(f); c.eq('number on the button = the list', l.n, said);
+    await Deck.search(S.ref); const r = await Deck.rows(); c.ok('own receipt in the list', r.some(x => Object.values(x).includes(S.ref)), r.length + ' rows');
+    await Deck.openRow(S.ref); await Deck.press('Validate'); await sleep(2000); const d = await Deck.dialog(); if (d) c.saw('window: ' + d.slice(0, 120)); }
+  await c.until('Transfers', S.receipt, {'Status': 'Done'}, 90);
+  f = await view('Inventory'); await Deck.go('Overview'); const card = f.locator('article.dk-bcard').filter({has: f.locator('button.title', {hasText: /^Receipts$/})}).filter({has: f.locator('.dk-bsub', {hasText: house})}).first(); await card.locator('.dk-bmain button.primary').click(); await sleep(3000); await Deck.search(S.ref); const r = await Deck.rows(); c.ok('has left the list', !r.some(x => Object.values(x).includes(S.ref)), r.length + ' rows');
+}, {limit: 235});
+await T.step(4, async c => {
+  const p = await api.find('Products', '', ['Name', 'On Hand'], {where: {'Name': B.glass}}); let f = await view('Inventory'); await Deck.go('Reporting', 'Stock'); await Deck.search(B.glass); await sleep(1500);
+  const r = await Deck.rows(); c.saw('row: ' + JSON.stringify(r[0]).slice(0, 200)); const row = r.find(x => Object.values(x).some(v => v.endsWith(B.glass))) || {}; c.eq('On Hand on the page', row['On Hand'], 10); await c.rec('Products', p[0]._rowid, {'On Hand': 10});
 }, {limit: 235});

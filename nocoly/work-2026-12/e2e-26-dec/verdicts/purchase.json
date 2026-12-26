@@ -166,10 +166,21 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PUR-16",
+   "verdict": "satisfied",
+   "why": "Three requests were merged into the oldest one with the lower price, the request for another warehouse and the one of another vendor were left alone with the right messages, and a quote entered twice was named on both requests. With one row ticked the app simply does not offer Merge (the flow expected a message); nothing can happen, so no fault.",
+   "records": [
+    "Purchase Orders, TEST 26DEC PURCHASE r7 Q-16a to Q-16d"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],
  "noticed": [
-  "Workflow 'Inventory - a Container chosen on a package: both packages follow' failed at 23:01 on 26 Dec on PACK/00172 (empty Location filter in step 'Still at its place without stock of their own'); not a record of the purchase tests."
+  "Workflow 'Inventory - a Container chosen on a package: both packages follow' failed at 23:01 on 26 Dec on PACK/00172 (empty Location filter in step 'Still at its place without stock of their own'); not a record of the purchase tests.",
+  "Around 00:00-00:40 on 27 Dec (app time) the test machine had load average about 27: vendor pickers on a new purchase order took 40-70 s or showed the unsearched list. Judged as slowness of the machine, not the app."
  ]
 }
