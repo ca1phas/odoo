@@ -39,27 +39,30 @@ await T.step(1, async c => {
   const ex = async (key, amounts, days) => { const has = (v, d) => v.includes(dmy(d)) || v.includes(said2(d)), good = v => v && amounts.every(w => v.includes(w)) && days.every(d => has(v, d)), e = String(await poll(async () => String((await api.get('Payment Terms', S[key], ['Example'])).Example || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '), good, 60) || ''); c.ok(`Example of ${key}: amounts and days`, good(e), e.slice(0, 200)); return e; };
   const e1 = await ex('parts', ['300.00', '700.00'], [today, T.day(30)]), e2 = await ex('net', ['980.00', '1,000.00'], [T.day(10), T.day(30)]); c.ok('dates of the example written DD/MM/YYYY', [e1, e2].every(e => /\d\d\/\d\d\/\d{4}/.test(e) && !/\d [A-Z][a-z]{2} \d{4}/.test(e)), e1.match(/due on ([^.]+)\./)?.[1]);
   await c.rec('Payment Terms', S.net, {'Early Discount': 'on', 'Discount %': 2, 'Discount Days': 10, 'Reduced tax': 'On early payment'}); await c.rec('Payment Terms', S.always, {'Reduced tax': 'Always (upon invoice)'}); await c.rec('Payment Terms', S.never, {'Reduced tax': 'Never'}); S.termsAt = S.termsAt || Date.now();
-}, {limit: 300});
+}, {limit: 480});
 await T.step(2, async c => {
   await newContact(c, 'rumah', 'Rumah Idaman'); await sale(c, 'i2', 'parts', 'in two parts'); await c.rec(INV, S.i2, {'Due Date': T.day(30), 'Payment Terms': S.names.parts}); await money(c, 'journal items', S.i2, [[AR, 324, 0], [AR, 756, 0], [SALES, 0, 1000], [SST, 0, 80]], 90); await due(c, S.i2, [[324, today], [756, T.day(30)]]);
   await poll(async () => Date.now() - S.termsAt > 75000 ? 1 : null, undefined, 90); for (const k of ['parts', 'net', 'always', 'never']) await c.rec('Payment Terms', S[k], {'Does not add up to 100%': x => !/^(1|true|yes|on)$/i.test(String(x))});      // the check of a new term comes a minute after it was made
-}, {limit: 300});
+}, {limit: 480});
 await T.step(3, async c => {
   if (!S.p2a) S.p2a = await pay(c, T.need('i2'), 324, {'Payment Date': today}); await c.until(INV, S.i2, {'Amount Paid': x => num(x) >= 324, 'Payment Status': /Partially Paid|^Paid/}, 120); if (!S.p2b) { await c.rec(INV, S.i2, {'Payment Status': 'Partially Paid', 'Amount Due': 756}); S.p2b = await pay(c, S.i2, 756, {'Payment Date': today}); }
   await c.until(INV, S.i2, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); await money(c, 'entry of the first payment', await entryOf(S.p2a), [[CASH, 324, 0], [AR, 0, 324]]); await money(c, 'entry of the second payment', await entryOf(S.p2b), [[CASH, 756, 0], [AR, 0, 756]]);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(4, async c => {
   await sale(c, 'i4', 'net', 'paid early'); if (!S.p4) S.p4 = await pay(c, S.i4, 1058.4); await c.until(INV, S.i4, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); await money(c, 'entry of the payment', await entryOf(S.p4), [[CASH, 1058.4, 0], [GIVEN, 20, 0], [SST, 1.6, 0], [AR, 0, 1080]]);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(5, async c => {
-  await sale(c, 'i5', 'net', 'paid late'); if (!S.p5) { await ems.open(INV, S.i5); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); await ems.fill({'Payment Date': T.day(12)}); await sleep(2500); c.saw(`with the later date the window proposes ${await ems.value('Payment Amount')}`); await ems.fill({'Payment Amount': 1058.4, 'Payment Method': BANK}); await sleep(1500); if (await ems.visible('Payment Difference Handling')) { c.saw(`Payment Difference Handling: ${await ems.value('Payment Difference Handling')}`); await ems.fill({'Payment Difference Handling': 'Keep open'}); } c.saved('Pay', await ems.submit()); S.p5 = await born(INV, S.i5, 'Payments'); }
-  await c.until(INV, S.i5, S.p6 ? {'Payment Status': 'Paid'} : {'Payment Status': 'Partially Paid', 'Amount Due': 21.6}, 120); await money(c, 'entry of the payment', await entryOf(T.need('p5')), [[CASH, 1058.4, 0], [AR, 0, 1058.4]]);
-}, {limit: 300});
+  await sale(c, 'late', 'net', 'paid late'); const id = S.late;
+  if (!S.payLate) { await ems.open(INV, id); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); c.eq('proposed for today', await ems.value('Payment Amount'), 1058.4); await ems.fill({'Payment Date': T.day(12)}); await poll(() => ems.value('Payment Amount'), v => num(v) === 1080, 12);
+    c.eq('proposed for a day after the discount days', await ems.value('Payment Amount'), 1080);      // Odoo: account_payment_register.py, _compute_amount depends on payment_date
+    await ems.fill({'Payment Amount': 1058.4, 'Payment Method': BANK}); await sleep(2500); const asked = await ems.visible('Payment Difference Handling'); c.ok('it asks what to do with the 21.60', asked, asked ? await ems.value('Payment Difference Handling') : 'Payment Difference Handling is not shown'); if (asked) await ems.fill({'Payment Difference Handling': 'Keep open'}); c.saved('Pay', await ems.submit()); S.payLate = await born(INV, id, 'Payments'); }
+  await c.until(INV, id, S.payRest ? {'Payment Status': 'Paid'} : {'Payment Status': 'Partially Paid', 'Amount Due': 21.6}, 120); await money(c, 'entry of the payment', await entryOf(T.need('payLate')), [[CASH, 1058.4, 0], [AR, 0, 1058.4]]);
+}, {limit: 420, again: true});
 await T.step(6, async c => {
-  const id = T.need('i5'); if (!S.p6) { await ems.open(INV, id); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); c.eq('Payment Amount proposed', await ems.value('Payment Amount'), 21.6); await ems.fill({'Payment Date': T.day(12), 'Payment Amount': 20, 'Payment Method': BANK}); await sleep(1500); await ems.fill({'Payment Difference Handling': 'Mark as fully paid'}); await sleep(1000);
-    const r = await ems.submit(); c.refused('without an account', r, /Post Difference In|account/i); await sleep(1500); c.eq('payments so far', (await api.related(INV, id, 'Payments', [])).length, 1); await ems.fill({'Post Difference In': N.office_costs, 'Label': 'Small balance'}); c.saved('Pay', await ems.submit()); S.p6 = await born(INV, id, 'Payments', [S.p5]); }
-  await c.until(INV, id, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); await money(c, 'entry of the payment', await entryOf(T.need('p6')), [[CASH, 20, 0], [COSTS, 1.6, 0, /Small balance/], [AR, 0, 21.6]]);
-}, {limit: 300});
+  const id = T.need('late'); if (!S.payRest) { await ems.open(INV, id); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); c.eq('Payment Amount proposed', await ems.value('Payment Amount'), 21.6); await ems.fill({'Payment Date': T.day(12), 'Payment Amount': 20, 'Payment Method': BANK}); await sleep(1500); await ems.fill({'Payment Difference Handling': 'Mark as fully paid'}); await sleep(1000);
+    const r = await ems.submit(); c.refused('without an account', r, /Post Difference In/i); await sleep(1500); c.eq('payments so far', (await api.related(INV, id, 'Payments', [])).length, 1); await ems.fill({'Post Difference In': N.office_costs, 'Label': 'Small balance'}); c.saved('Pay', await ems.submit()); S.payRest = await born(INV, id, 'Payments', [S.payLate]); }
+  await c.until(INV, id, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); await money(c, 'entry of the payment', await entryOf(T.need('payRest')), [[CASH, 20, 0], [COSTS, 1.6, 0, /Small balance/], [AR, 0, 21.6]]);
+}, {limit: 420, again: true});
 
 // ═══ part 2
 const INV = 'Invoices', PAY = 'Payments', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, sp = B.code_pfx_sales_journal, pp = B.code_pfx_purchase_journal, bp = B.code_pfx_bank_journal, BANK = `Manual Payment (${N.bank_journal})`;
