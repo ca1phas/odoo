@@ -120,7 +120,7 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
 
 ### 26 Dec: routes, packages, reports
 
-Found by the test on the screen between 01:40 and 09:30, repaired and seen on the screen. Everything is in Inventory's own workflows and worksheets,
+Found by the test on the screen between 01:40 and 10:00, repaired and seen on the screen. Everything is in Inventory's own workflows and worksheets,
 except what is handed over in `CLAIMS.md`.
 
 - **A delivery method that does not fit the order** (01:54): *Add Shipping* refused it without a word on the screen. A card now gives the reason:
@@ -129,6 +129,10 @@ except what is handed over in `CLAIMS.md`.
   goods leave from where its last rule says, with the lead time of that rule, and what the rule needs is moved, bought or made for this order. Later
   changes of the line reach it. *Propagate Carrier* and *Cancel Next Move* of such a rule work: with the tick, the transfer before takes the order's
   delivery method, and the waiting operation is cancelled when that transfer is cancelled; without it, the operation is served from the stock.
+- **A route set on a product or on its category** (10:06) could be chosen on the form, but a sales order did not follow it. It does now: among the
+  routes of the product and its category the rule with the lowest sequence is taken before the normal delivery of the warehouse; a route on the order
+  line goes first. Tried with a new order, a raised quantity and a cancelled order. A reordering rule without a route no longer takes a route of the
+  product whose rule into that place is archived or only pushes.
 - **A cancelled sales order** (03:46) left open what its rules had ordered. The transfers made for it are cancelled now, and each RFQ, purchase order
   and manufacturing order made for it gets a to-do that asks whether it is still needed.
 - **A route made of several pull rules** (04:23), for example Reserve to Stock to Customers: only the last rule was used. Every step is made now, with
@@ -287,6 +291,8 @@ From the click to the finished result, in seconds.
 - An RFQ that a rule makes for a delivery is dated from today, not from the day of the delivery (request to Purchase in `CLAIMS.md`).
 - *Automatic No Step Added*: a second rule of this kind behind the first makes a normal transfer; putaway rules and storage capacities are not followed at the
   place it leads to; the operation shows the new place already while *Validate* asks about a backorder.
+- An order line with *Dropship* ticked follows no other route, also when that one has a lower sequence. The routes of a package type count for received
+  goods, not for a sales order.
 - *Push Applicability* is typed, not chosen in a condition builder.
 - *Put In Pack* on a batch does not ask for the package type. Without a chosen type a new package has none; Odoo takes the type of the packaging when there is
   exactly one. Packages on shelves below the destination are offered too.
