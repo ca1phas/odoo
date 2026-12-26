@@ -12,7 +12,7 @@ const make = async (c, key, ref, vendor, extra, lines, total) => {
 const merge = async (c, ids) => {
   const p = ems.page; await ems.list(PO, V); await ems.listRows(T.name('Q-16')); await sleep(1500);
   for (const id of ids) { const h = p.locator(`.sheetViewTable .control-rowHead.row-id-${id}`).first(); await h.waitFor({timeout: 25000}); await h.scrollIntoViewIfNeeded().catch(() => {}); await h.hover(); await h.locator('.checkbox label, .checkbox input').first().click({force: true}); await sleep(300); }
-  const n = Number((await p.locator('body').innerText()).match(/Selected (\d+) items/)?.[1] || 0); c.eq('rows ticked', n, ids.length); if (n !== ids.length) return;
+  const n = Number((await p.locator('body').innerText()).match(/Selected (\d+) items?/)?.[1] || 0); c.eq('rows ticked', n, ids.length); if (n !== ids.length) return;
   await p.locator('.customButtonsCon:visible').last().getByText('Merge', {exact: true}).first().click(); await sleep(1200);
   const w = p.locator('.hap-modal:visible, .mdModal:visible').last(); if (await w.count()) { c.saw('asks: ' + (await w.innerText()).replace(/\s+/g, ' ').slice(0, 120)); await w.locator('button, .Button').filter({hasNotText: /^\s*(Cancel|Close|No)\s*$/}).filter({hasText: /\S/}).last().click(); }
   const m = await ems.watch(3000); if (m.length) c.saw('seen: ' + m.join(' ').slice(0, 200)); await sleep(20000);

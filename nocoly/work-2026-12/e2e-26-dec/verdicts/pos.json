@@ -220,6 +220,21 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-POS-19",
+   "verdict": "partly",
+   "why": "With a tax that is inside the price the customer pays exactly the label: 55.00, 59.70 for three, 44.00 for a member, and 19.90 comes back for one umbrella. Orders, stock, the session of 192.92 and the closing invoice of 212.80 with its two taxes and the credit note of 19.90 are right to the cent, and nothing is added on top. Only a receipt with both kinds of prices cannot be added up by the customer.",
+   "records": [
+    "Taxes: TEST 26DEC POS 10% inside (inactive again)",
+    "Products: TEST 26DEC POS scarf, TEST 26DEC POS umbrella (off the till again)",
+    "POS Orders: POS/2026/12/00627 to 00631",
+    "Sessions: POS/2026/00174"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B10"
+   ]
   }
  ],
  "findings": [
@@ -389,20 +404,41 @@
    "title": "Operation Deck: a search for a product by a long name also counts other products",
    "happens": "Orders Analysis, 'Search Product for: TEST 26DEC POS r3 gift wrapping' (6 words) also brings the 6 lines of 'TEST 26DEC POS r3 gift set': the total row says 11 lines, 12 pieces instead of 5 lines, 5 pieces. The other way round it is the same. The row of the product itself is right.",
    "should": "Only the products whose name (or code) contains what was typed, as in Odoo: 5 lines, 5 pieces, RM 43.20.",
-   "repeat": "Dashboards > Operation Deck > Point of Sale > Reporting > Orders, view Pivot. Type the name of a product with six or more words when another product begins with the same five words, choose 'Search Product for: ...', group by Product and read the row Total.",
+   "repeat": "Dashboards > Operation Deck > Point of Sale > Reporting > Orders, view Pivot. Type the name of a product with six or more words when another product begins with the same five words, choose 'Search Product for: ...', group by Product and read the row Total. The same on another page: Operation Deck > Sales > Orders > Quotations, 'Search Customer for: TEST 26DEC MASTER r2 Kedai Kira Sdn. Bhd.' also lists the quotations of TEST 26DEC MASTER r2 Kedai Harmoni Sdn. Bhd.",
    "cause": "proved: the word search of HAP looks at the first five words only ('TEST 26DEC POS r3 gift Blahblah' finds both products, 'TEST 26DEC CRM r2 Forecast Blahblah' finds the contact ... Forecast Customer), and the deck takes everything it finds for a linked field without looking at the name: nocoly/deck/src/hap/rows.js, function found (line 111), used by filter.js line 59 ('contains' on a linked field). To repair: keep only the found records whose name or code contains the typed text.",
-   "where": "Operation Deck, plug-in version 6b2fc92ed6740cf1110e0b34 (engine, so all 16 pages), nocoly/deck/src/hap/rows.js 'found' and filter.js 'contains'",
+   "where": "Operation Deck, plug-in version 6b2fc92ed6740cf1110e0b34; the engine, so every page (seen on Point of Sale and Sales): nocoly/deck/src/hap/rows.js 'found' and filter.js 'contains'",
    "owner": "Travis",
-   "effect": "Anybody who looks up a customer, vendor or product by its full name on a page of the Operation Deck: with names of more than five words the totals and lists hold records of others, for example two chairs that differ in the last word (colour).",
+   "effect": "Anybody who looks up a customer, vendor or product by its full name on a page of the Operation Deck: when the name has more than five words and another one begins with the same five, lists and totals hold the records of both, for example two chairs that differ only in the last word (colour).",
    "evidence": [
     "run 1, step 10, shots/posd/E2E-POS-16-r1-10.jpg",
     "shots/posd/posd-search-name.jpg (search for the gift set)",
-    "request of the page: Product Variants keyWords 'TEST 26DEC POS r3 gift wrapping' gives 2 ids"
+    "shots/posd/posd-sales-search2.jpg (Sales page: 5 quotations, 2 of them of the other customer)",
+    "request of the page: Product Variants keyWords 'TEST 26DEC POS r3 gift wrapping' gives 2 ids, which then filter the lines"
    ],
    "times_seen": 3,
    "old": "",
-   "flow": "E2E-POS-16",
-   "id": "E2E-POS-B9"
+   "id": "E2E-POS-B9",
+   "flow": "E2E-POS-16"
+  },
+  {
+   "step": 5,
+   "kind": "gap",
+   "title": "A receipt with label prices and prices without tax does not add up",
+   "happens": "One order with a scarf (tax inside the price, 10 % off) and a tea (tax on top): the receipt shows 49.50 for the scarf, with tax, and 4.20 for the tea, without tax. Together 53.70, but the Subtotal below says 49.20 and the total before rounding is 54.12.",
+   "should": "All lines the same way: without tax (45.00 + 4.20 = Subtotal 49.20) or with tax (49.50 + 4.62 = 54.12). In Odoo the shop chooses one of the two for all lines (pos.config, Tax Display; the standard is with tax).",
+   "repeat": "Make a sales tax with Included in Price = Tax Included and a product with only this tax. At a till sell it together with a product that has the tax 10% G and read the receipt (or Orders › Receipt again on POS/2026/12/00629).",
+   "cause": "proved: the receipt and the order list on the till show the 'gross' of each line, that is price times quantity less discount in the way the price was typed, so with tax for one product and without for the other: pos-terminals.terminal-cashier-screen.jsx line 929 (shown: R(asSold(l).sums.gross + ...)) and line 1453. The shop has no setting for it.",
+   "where": "The till's screen, POS Terminals › Terminal Cashier Screen (field 6ae057d2cf693fce891b8b59), nocoly/screens/pos-terminals.terminal-cashier-screen.jsx; the till of the Operation Deck has the same lines (nocoly/deck/src/modules/register/index.js 752 and 985; read, not tried)",
+   "owner": "Travis",
+   "effect": "A shop that sells both kinds of articles: the customer who adds up the receipt gets neither the subtotal nor the total and asks the cashier. The sum to pay and the books are right.",
+   "evidence": [
+    "run 1, step 5, POS/2026/12/00629",
+    "shots/posd/receipt-both-prices.png"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "id": "E2E-POS-B10",
+   "flow": "E2E-POS-19"
   }
  ],
  "noticed": [

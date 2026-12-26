@@ -36,7 +36,9 @@ await T.step(4, async c => {
 }, {limit: 200});
 await T.step(5, async c => {
   if (!S.s3) { await ready(); await Till.tap(M.scarf); await Till.disc(M.scarf, 10); await Till.tap(N.tea); const l = await Till.lines(); c.eq('scarf: with the tax in it', (l.find(x => x.name === M.scarf) || {}).amount, 49.5); c.saw('lines: ' + await show()); c.eq('untaxed, taxes, total', await sums(), `49.20 | ${['10% G 0.42', `${M.inside} 4.50`].sort().join(' | ')} | 54.12`); const r = await paid(c, 's3', N.cash, '', 54.1); c.eq('Rounding', r.due.rounding, -0.02); }
-  c.has('receipt: total', S.slips3, 'RM 54.10'); for (const w of [`${M.inside} · 4.50`, '10% G · 0.42', 'Rounding · -0.02']) c.has('receipt', S.slips3, w); c.saw(S.slips3.slice(0, 500));
+  c.has('receipt: total', S.slips3, 'RM 54.10'); for (const w of [`${M.inside} · 4.50`, '10% G · 0.42', 'Rounding · -0.02']) c.has('receipt', S.slips3, w);
+  // whoever reads the receipt adds its lines up: all without tax they come to the subtotal, all with tax to the total before rounding (in Odoo the shop chooses one of the two: Tax Display)
+  const at = n => num((S.slips3.match(new RegExp(L.esc(n) + ' · (-?[\\d,.]+)')) || [])[1]), add = r2(at(M.scarf) + at(N.tea)); c.ok('receipt: the lines add up to the subtotal 49.20 or to the total 54.12', [49.2, 54.12].includes(add), `${two(at(M.scarf))} + ${two(at(N.tea))} = ${two(add)}`);
 }, {limit: 200});
 await T.step(6, async c => {
   S.s3Id = S.s3Id || await Till.order(T.need('s3')); await c.until('POS Orders', S.s3Id, {'Status': 'Paid', 'Untaxed Amount': 49.2, 'Taxes': 4.92, 'Total': 54.12, 'Rounding': -0.02, 'Amount Paid': 54.1, 'Balance Due': 0}, 60);

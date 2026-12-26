@@ -132,6 +132,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PRJ-14",
+   "verdict": "satisfied",
+   "why": "All ten steps work: tasks and hours move to the other project with customer, stage, analytic account and costs, the refusal holds, and the stage log is written and closed. No failed workflow run.",
+   "records": [
+    "Projects: Old site and New site of this run"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -254,6 +264,7 @@
  "noticed": [
   "E2E-PRJ-08 step 7: the New Update text has the heading Milestones with no milestone listed under it, although the project had one reached and one open milestone.",
   "E2E-PRJ-09 step 14: one Launch Plan leaves three rows in Activity Plan Launches (System Tables, view All): the real one and one extra Completed row per plan step with empty Created Activities.",
-  "E2E-PRJ-10 step 11: after Cancel, Set to Quotation and Confirm the project keeps an empty Sales Order Item (its task has the order line again). Not checked against a running Odoo."
+  "E2E-PRJ-10 step 11: after Cancel, Set to Quotation and Confirm the project keeps an empty Sales Order Item (its task has the order line again). Not checked against a running Odoo.",
+  "./t: ems.state() calls the closed text field Task Name of Task Stage Changes open (hidden textarea); it is disabled on the screen."
  ]
 }

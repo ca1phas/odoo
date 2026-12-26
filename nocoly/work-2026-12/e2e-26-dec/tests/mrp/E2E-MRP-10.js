@@ -191,7 +191,7 @@ await T.step(7, async c => {
 }, {limit: 330});
 const listed = async (field, n) => { const r = await poll(() => ems.rows(field), v => v && v.length >= n, 30) || []; return [...new Set(r.map(x => (JSON.stringify(x).match(/WH\/MO\/\d+/) || [''])[0]))].filter(Boolean).sort().join(', '); };
 await T.step(8, async c => {
-  S.d3Id = S.d3Id || await lotId(N.d3, S.drillV); await ems.open(LOT, T.need('d3Id')); c.eq(`${N.d3} was made in`, await listed('Made In', 1), S.mo2No); await c.until(MO, S.mo2, {'Lots Used': v => Mn.filter(x => String(v).includes(x)).length === 1}, 60); await ems.open(MO, S.mo2); const u = await ems.value('Lots Used'), m = Mn.filter(x => String(u).includes(x)); c.eq('motors in this drill', m.length, 1); S.motorIn = m[0]; await c.form({'Lots Made': N.d3});
+  await names(c, MO, T.need('mo2'), 'Lots Made', [N.d3]); S.d3Id = S.d3Id || await lotId(N.d3, S.drillV); await ems.open(LOT, T.need('d3Id')); c.eq(`${N.d3} was made in`, await listed('Made In', 1), S.mo2No); await c.until(MO, S.mo2, {'Lots Used': v => Mn.filter(x => String(v).includes(x)).length === 1}, 60); await ems.open(MO, S.mo2); const u = await ems.value('Lots Used'), m = Mn.filter(x => String(u).includes(x)); c.eq('motors in this drill', m.length, 1); S.motorIn = m[0]; await c.form({'Lots Made': N.d3});
   S.mId = S.mId || await lotId(T.need('motorIn'), S.motorV); await ems.open(LOT, T.need('mId')); c.eq(`${S.motorIn} was used in`, await listed('Used In', 1), S.mo2No);
 }, {limit: 200});
 await T.step(9, async c => {

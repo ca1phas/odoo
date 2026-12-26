@@ -30,7 +30,7 @@ await T.step(3, async c => {
 
 // ═══ part 2
 const rq = process.mainModule.require, Till = rq(path.join(L.ROOT, 'lib/till.js'))(ems, api, L); rq(path.join(L.ROOT, 'lib/tillmore.js'))(Till, L);
-const B = T.from('E2E-POS-01'), P = T.from('E2E-POS-02'), K = S.names, N = {...P.names, ...B.names}, two = v => Number(v).toFixed(2), num = v => Number(String(v || 0).replace(/[^\d.-]/g, '')), ready = () => Till.empty(T.need('session')); Till.id = T.need('till');
+const B = T.from('E2E-POS-01'), P = T.from('E2E-POS-02'), K = S.names, N = {...P.names, ...B.names}, two = v => Number(v).toFixed(2), num = v => Number(String(v || 0).replace(/[^\d.-]/g, '')), ready = () => Till.empty(T.need('session')); Till.id = S.till || '';
 const tiles = async () => (await Till.tiles()).map(x => `${x.name} ${x.price}`).sort().join(' | '), as = coffee => `${N.coffee} RM ${coffee} | ${N.honey} RM 18.00 | ${N.tea} RM 4.20`;
 // the two products as they were: also when a step before ended early
 const back = async () => { const c0 = await api.get('Products', P.coffee, ['Sales Price']), h0 = await api.get('Products', P.honey, ['Available in POS']); if (num(c0['Sales Price']) !== 6) { const r = await ems.edit('Products', P.coffee, {'Sales Price': 6}); if (!r.ok) throw new Error('The price of the coffee was not put back: ' + JSON.stringify(r).slice(0, 200)); } if (h0['Available in POS'] !== 'on') { const r = await ems.edit('Products', P.honey, {'Available in POS': 'on'}); if (!r.ok) throw new Error('The honey was not put back: ' + JSON.stringify(r).slice(0, 200)); } };
@@ -54,7 +54,7 @@ await T.step(6, async c => {
 
 // ═══ part 3
 const rq = process.mainModule.require, Till = rq(path.join(L.ROOT, 'lib/till.js'))(ems, api, L); rq(path.join(L.ROOT, 'lib/tillmore.js'))(Till, L);
-const B = T.from('E2E-POS-01'), P = T.from('E2E-POS-02'), K = S.names, N = {...P.names, ...B.names}, two = v => Number(v).toFixed(2), num = v => Number(String(v || 0).replace(/[^\d.-]/g, '')), zero = v => num(v) === 0, r2 = v => Math.round(v * 100) / 100; Till.id = T.need('till');
+const B = T.from('E2E-POS-01'), P = T.from('E2E-POS-02'), K = S.names, N = {...P.names, ...B.names}, two = v => Number(v).toFixed(2), num = v => Number(String(v || 0).replace(/[^\d.-]/g, '')), zero = v => num(v) === 0, r2 = v => Math.round(v * 100) / 100; Till.id = S.till || '';
 // what settled an entry of the walk-in customer: the amounts of the items with the same Matching #
 const settled = async (id, side) => { const all = await api.find('Journal Items', '', ['Journal Entry', 'Account', 'Debit', 'Credit', 'Matching #'], {where: {'Partner': B.walkin}, pageSize: 300}), own = (await api.related('Invoices', id, 'Items', ['Account'])).find(x => /Receivable/.test(x.Account)), nr = own && (await api.get('Journal Items', own._rowid, ['Matching #']))['Matching #']; return all.filter(x => nr && x['Matching #'] === nr && num(x[side]) && x._rowid !== own._rowid).map(x => two(num(x[side]))).sort().join(' and '); };
 await T.step(7, async c => {

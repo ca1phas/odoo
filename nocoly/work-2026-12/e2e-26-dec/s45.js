@@ -9,7 +9,7 @@ await T.step(5, async c => {
   for (const [name, price, code, key] of [[N.cup, 6, S.cupCode, 'cup'], [N.plate, 8, S.plateCode, 'plate']]) {
     const r = await wait(name, 'Products'); c.eq('one product ' + key, r.length, 1); S[key] = r[0]._rowid;
     await c.until('Products', S[key], {'Product Type': 'Goods', 'Unit': 'Units', 'Active': 'on', 'Sales': 'on', 'Track Inventory': 'on', 'Invoicing Policy': 'Ordered quantities', 'Sales Price': price, 'Internal Reference': code}, 60);
-    await c.lines('Products', S[key], 'Variants', [{'Internal Reference': code}], {secs: 60});
-    const v = await api.related('Products', S[key], 'Variants', ['Product', 'Internal Reference', 'Sales Price']); c.eq('variant price ' + key, v.length === 1 ? v[0]['Sales Price'] : 'variants: ' + v.length, price);
+    let v = []; for (let i = 0; i < 30 && !v.length; i++) { v = await api.related('Products', S[key], 'Variants', ['Product']); if (!v.length) await sleep(2000); }
+    c.eq('variants ' + key, v.length, 1); if (v.length) await c.until('Product Variants', v[0]._rowid, {'Internal Reference': code, 'Sales Price': price, 'Active': 'on'}, 60);
   }
 }, {limit: 240});

@@ -1,0 +1,23 @@
+// ═══ part 1
+const B=T.from('E2E-PRJ-01'), N=B.names;
+S.names=S.names||{ref:T.name('Profit check'),work:T.name('profit work'),own:T.name('own mistake'),reason:T.name('one visit less'),skip:T.name('skip hire')}; const M=S.names;
+const poll=async(read,ok,n=30)=>{ let v; for(let i=0;i<n;i++){ v=await read(); if(ok(v)) break; await sleep(3000); } return v; };
+const lineId=async d=>(await api.find('Analytic Lines',d,['Description'])).find(x=>x.Description===d)?._rowid;
+const rel=async(t)=>(await api.related('Orders',S.o,t,[])).map(x=>x._rowid);
+await T.step(1, async c=>{ if(!S.o){ await ems.startNew('Orders','Quotations & Orders'); await ems.fill({'Customer':N.customer}).catch(async()=>{ await sleep(8000); await ems.fill({'Customer':N.customer}); }); await ems.fill({'Customer Reference':M.ref}); await ems.addRow('Order Lines',{'Product':N.consulting,'Quantity':10}); const r=await ems.submit(); c.saved('quotation',r); S.o=r.rowId; }
+ await c.until('Orders',S.o,{'Untaxed Amount':1500,'Total':1620},90); if((await api.get('Orders',S.o,['Status'])).Status==='Quotation'){ await ems.open('Orders',S.o); c.saved('Confirm',await ems.press('Confirm')); } await c.until('Orders',S.o,{'Status':'Sales Order'},90);
+ S.p=S.p||(await poll(()=>rel('Projects'),v=>v.length))[0]; S.task=S.task||(await poll(()=>rel('Tasks'),v=>v.length))[0]; S.pname=(await api.get('Projects',T.need('p'),['Name'])).Name; c.saw('project '+S.pname);
+ await c.until('Tasks',T.need('task'),{'Sales Order Item':v=>String(v).length>0},60); await c.until('Projects',S.p,{'Analytic Account':v=>String(v).length>0},60);
+ for(const [k,d,q,desc] of [['e1',-1,4,M.work],['e2',0,1,M.own]]) if(!S[k]){ await ems.open('Tasks',S.task,'All'); c.saved(k,await ems.addRow('Timesheets',{'Date':T.day(d),'Employee':N.engineer,'Description':desc,'Quantity':q})); S[k]=await poll(()=>lineId(desc),v=>v,20); }
+ await c.until('Analytic Lines',T.need('e2'),{'Sales Order Item':v=>String(v).length>0,'Amount':-40},90); await sleep(8000);
+ if((await api.get('Analytic Lines',S.e2,['Sales Order Item']))['Sales Order Item']){ await ems.open('Analytic Lines',S.e2,'All'); c.saved('order line emptied',await ems.edit('Analytic Lines',S.e2,{'Sales Order Item':''},'All')); }
+ await c.until('Analytic Lines',S.e2,{'Sales Order Item':''},60); await c.lines('Orders',S.o,'Order Lines',[{'Quantity Delivered':4}],{secs:90});
+ if(!S.inv){ await ems.open('Orders',S.o); c.saved('Create Invoice',await ems.press('Create Invoice')); S.inv=(await poll(()=>rel('Invoices'),v=>v.length))[0]; }
+ await c.until('Invoices',T.need('inv'),{'Untaxed Amount':600,'Tax':48,'Total':648},90); if((await api.get('Invoices',S.inv,['Status'])).Status==='Draft'){ await sleep(6000); await ems.open('Invoices',S.inv); c.saved('Confirm invoice',await ems.press('Confirm')); } await c.until('Invoices',S.inv,{'Status':'Posted'},120);
+ await c.until('Projects',S.p,{'Revenue':600,'Costs':200,'Margin':400},150); },{limit:700});
+await T.step(2, async c=>{ T.need('p'); if(!S.po){ await ems.startNew('Purchase Orders','Requests for Quotation'); await ems.fill({'Vendor':N.sub,'Project':S.pname}); await ems.addRow('Order Lines',{'Product':N.subwork,'Quantity':3}); const r=await ems.submit(); c.saved('purchase order',r); S.po=r.rowId; }
+ await c.until('Purchase Orders',S.po,{'Total':900,'Taxes':0},90); if(/^RFQ/.test((await api.get('Purchase Orders',S.po,['Status'])).Status)){ await ems.open('Purchase Orders',S.po); c.saved('Confirm Order',await ems.press('Confirm Order')); }
+ await c.until('Purchase Orders',S.po,{'Status':'Purchase Order','Project':S.pname},90); const l=await poll(async()=>(await api.related('Projects',S.p,'Purchase Orders',[])).map(x=>x._rowid),v=>v.includes(S.po),20); c.ok('listed on the project',l.includes(S.po),l.length); await sleep(30000); await c.rec('Projects',S.p,{'Costs':200}); },{limit:400});
+await T.step(3, async c=>{ T.need('po'); if(!S.bill){ await ems.open('Purchase Orders',S.po); c.saved('Create Bill',await ems.press('Create Bill')); S.bill=(await poll(async()=>(await api.related('Purchase Orders',S.po,'Bills',[])).map(x=>x._rowid),v=>v.length))[0]; }
+ await c.until('Invoices',T.need('bill'),{'Type':'Vendor Bill','Total':900},90); if((await api.get('Invoices',S.bill,['Status'])).Status==='Draft'){ await sleep(8000); c.saved('date',await ems.edit('Invoices',S.bill,{'Invoice Date':T.day(0)},'Bills')); await ems.reload(); c.saved('Confirm bill',await ems.press('Confirm')); }
+ await c.until('Invoices',S.bill,{'Status':'Posted'},120); await c.until('Purchase Orders',S.po,{'Billing Status':'Fully Billed'},120); await c.until('Projects',S.p,{'Costs':1100,'Margin':-500},150); },{limit:500});

@@ -114,6 +114,18 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MRP-10",
+   "verdict": "satisfied",
+   "why": "Four motors came in under four numbers, two drills were made with a number each, one line for two pieces and a number that is in stock already were both refused with the right words and nothing moved. The card of a drill leads to its order and its motor and back, and taking the drill apart brought the same motor back into stock.",
+   "records": [
+    "Manufacturing Orders: WH/MO/00343, WH/MO/00345",
+    "Unbuild Orders: UB/00060",
+    "Lots: TEST 26DEC MRP M-01 to M-04, D-01 to D-03"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

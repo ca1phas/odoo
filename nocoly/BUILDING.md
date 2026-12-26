@@ -1863,3 +1863,12 @@ MCP's `get_record_list`) has no such way: with the worksheet as view it returns 
 - **A save of all fields can bring back leftovers.** Saving *Locations* made two relation fields *Scrap* without a partner appear; they
   are hidden and renamed `ZZ obsolete – Scrap 1/2`. Compare the number of fields before and after each save.
 - **What a role gets from HAP differs from what an administrator gets**: `worksheets/44-role-plan.md` › *HAP answers a role differently*.
+
+### Found 26 Dec 2026, evening (end-to-end test)
+
+- **HAP's word search looks only at the first five words** (`keyWords` of `GetFilterRows`, the search box of a list, `api.find` of the test helper): a name of more than five words finds other records with the same first five. Compare the exact name afterwards.
+- **A step reads a field when it runs.** A value typed into a window is gone for every step after the one that empties the window's fields; read it from the record it was written to.
+- **A file name in an e-mail is cut at the last "/"**: a print step whose name holds a number such as WH/OUT/1 or a date arrives as "1.pdf". Make the name in a code step, slashes replaced.
+- **A bulk step (412, 413) did not keep its filter and hit every record** of the worksheet: relation "is" (33) with a value from a code step, together with roll-ups and two "or" groups. Build such a change per record, in a sub-process.
+- **A field added over the API can stay invisible to every reading until the next change of that worksheet.** Look again after another small change before adding it a second time.
+- **A workflow starts others only when they stand on its list** (`triggerType` 1, `processIds` in `getProcessConfig`): a deletion or an update in a step starts nothing else. Look there first when "the other workflow does not run".
