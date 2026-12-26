@@ -118,6 +118,47 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
   delivery method were kept as whole numbers, so a rule for a volume above 0.05 was saved as above 0. They keep decimals now; seen in the
   browser with 0.05 and 0.01, and the shipping price was right in five cases, one for each of five rules (weight, volume, both, price, quantity).
 
+### 26 Dec: routes, packages, reports
+
+Found by the test on the screen between 01:40 and 09:30, repaired and seen on the screen. Everything is in Inventory's own workflows and worksheets,
+except what is handed over in `CLAIMS.md`.
+
+- **A delivery method that does not fit the order** (01:54): *Add Shipping* refused it without a word on the screen. A card now gives the reason:
+  weight, volume, country, state or ZIP code, tags, or no price rule.
+- **A route chosen on a sales order line** (02:13 to 02:23) worked only for *Replenish on Order (MTO)* and *Dropship*. Every route is followed now: the
+  goods leave from where its last rule says, with the lead time of that rule, and what the rule needs is moved, bought or made for this order. Later
+  changes of the line reach it. *Propagate Carrier* and *Cancel Next Move* of such a rule work: with the tick, the transfer before takes the order's
+  delivery method, and the waiting operation is cancelled when that transfer is cancelled; without it, the operation is served from the stock.
+- **A cancelled sales order** (03:46) left open what its rules had ordered. The transfers made for it are cancelled now, and each RFQ, purchase order
+  and manufacturing order made for it gets a to-do that asks whether it is still needed.
+- **A route made of several pull rules** (04:23), for example Reserve to Stock to Customers: only the last rule was used. Every step is made now, with
+  its own date.
+- **The next transfer of a route** (04:29) had no *Priority*. It is Normal now, or Urgent when the transfer before it was urgent.
+- **A manufacturing order that a rule makes for a delivery** (05:19) started today. It is planned for the day the goods are needed.
+- **Archive and Unarchive of a route** (05:25) stopped on a route with more than 100 rules. Any number works.
+- **Automatic Move of a push rule** (06:04, 06:11): *Automatic No Step Added* made a second transfer like *Manual Operation*. Now the operation itself goes
+  on to the place of the rule. Rules with the action *Pull & Push* push too.
+- **Push Applicability** (06:33) understood technical names only, and a text it could not read switched the rule off without a word. It takes the names
+  on the screen now (Product, Internal Reference, Category, Quantity, Source Location, Destination Location, Operation Type, Source Document) and
+  brackets, and a card says when a text cannot be read.
+- **Put In Pack asks for the package type** (07:30 to 07:39) when *Set Package Type* is ticked on the operation type. Before, the tick only showed two
+  fields on the transfer. A second button with the same name opens the window and then runs the same workflow as the first one.
+- **Places and packages offered on a transfer** (07:58): *From* and *To* of a detailed line list only places below the transfer's own source and
+  destination, *Package* only packages at or below the destination, or without a place. Goods put into a package that stands on a shelf go to that shelf.
+- **Put In Pack when everything is packed already** (08:22) puts the packages into one outer package, of the type that was chosen, and the outer
+  package decides the shelf.
+- **Description of a delivery method** (08:48) is printed on quotations and orders ("Shipping Description: ..."), as in Odoo. Before it was only stored.
+- **Package History** (09:06) listed a technical key and two places. It shows date, operation, both places and containers, goods, lot, quantity, unit,
+  owner and package type now, and a record's title is the name of the package.
+- **Inventory at Date and Forecast** (09:10) can be narrowed to products and warehouses.
+- **Physical Inventory and Counts Due** (09:24) listed every place where a product had ever been: 1,969 lines, 640 of them with something to count. A line
+  is listed now while it has stock, a reservation, a counted quantity or a person. Odoo deletes the empty ones when the list is opened. The number
+  *Stock Balance Lines* on the dashboard leaves them out too.
+
+Tried in the same hours and right: *Real cost* and *Estimated cost* of a delivery method, free shipping, tracking link, *Bill of Materials* on a
+reordering rule, storage capacities by product, package type and weight, *Last Used* and *Closest Location*, returns in a warehouse with three steps,
+receipts with *Assign Owner*.
+
 ### What another builder needs to know
 
 1. **Workflow runs are limited.** On 25 Dec the organisation had used 866,190 of its 1,000,000 runs of
@@ -137,10 +178,13 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
    and Validate stops. In general, a record made by a workflow gets none of the form's defaults.
 7. **New route *Replenish on Order (MTO)*** with one rule per warehouse. A delivery of such a product gets its own line
    on a vendor's RFQ, or its own production order, and waits for exactly these goods.
-8. **A detailed line cannot be deleted any more** (*Delete* is switched off on 58 worksheets since 24 Dec). Set its
-   quantity to 0 instead.
+8. **The standard *Delete* is switched off** on 58 worksheets since 24 Dec. A detailed line has its own button *Delete Line*; the
+   quantity of the operation follows.
 9. 44 workflows and 14 fields are in the recycle bin since 25 Dec, see *Removed on 25 Dec*.
 10. What each module should look at is in `CLAIMS.md` (25 Dec).
+11. **The view *Stock* of the worksheet Stock must stay without a filter on the quantity** (26 Dec). The scan screen looks there for the line of a product
+    that has nothing on hand; with a filter it would make a second line. The views to work with are *On Hand* and *Physical Inventory*.
+12. Transfers has **two buttons named *Put In Pack***, each for its own records. The scan screen starts the older one.
 
 ### New since 22 Dec
 
@@ -236,6 +280,17 @@ From the click to the finished result, in seconds.
 ### Kept different on purpose
 
 - A refusal is a card on the screen, not a dialog.
+- Routes: one route per sales order line (Odoo 19 allows several). The next transfer of a hand-made chain of pull rules appears when the goods of the one
+  before have arrived; Odoo makes all of them at once. *Take From Stock, if unavailable, Trigger Another Rule* ends such a chain. A kit line with a route of its
+  own is delivered the normal way. *Archive* on a route takes all its rules along; Odoo leaves out those whose destination is archived.
+- When only part of what was ordered for a delivery has arrived, the rest of that delivery is served from the free stock.
+- An RFQ that a rule makes for a delivery is dated from today, not from the day of the delivery (request to Purchase in `CLAIMS.md`).
+- *Automatic No Step Added*: a second rule of this kind behind the first makes a normal transfer; putaway rules and storage capacities are not followed at the
+  place it leads to; the operation shows the new place already while *Validate* asks about a backorder.
+- *Push Applicability* is typed, not chosen in a condition builder.
+- *Put In Pack* on a batch does not ask for the package type. Without a chosen type a new package has none; Odoo takes the type of the packaging when there is
+  exactly one. Packages on shelves below the destination are offered too.
+- *Add Shipping* offers every delivery method and refuses the ones that do not fit; Odoo leaves them out of the list.
 - Put In Pack does not ask for the destination when goods go to different places; it takes the first line's and says so.
 - Labels and slips are Word files; PDF output is charged by the platform.
 - After a changed demand a delivery is reserved again at once. A quantity typed above the demand is posted as typed.
@@ -243,7 +298,7 @@ From the click to the finished result, in seconds.
 - A batch has one answer for all its partly done transfers, and posts the others when one is refused.
 - A return starts with the whole quantity, and *Return All* leaves it as a draft.
 - *Replenish on Order*: each delivery has its own RFQ line; when nothing can be ordered, the order says so and the goods
-  come from stock; an RFQ stays when its order is cancelled (notice only); components of production orders do not use it.
+  come from stock; an RFQ stays when its order is cancelled (a to-do asks about it); components of production orders do not use it.
 - Goods in transit between two warehouses keep their number and package. If the receipt was unreserved in between, it
   takes the oldest free ones.
 - The Replenish dialog leaves the warehouse empty: the product's usual one is taken.

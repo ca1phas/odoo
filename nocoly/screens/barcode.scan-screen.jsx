@@ -84,6 +84,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
   // Move Lines' first view only shows done lines, so line reads go through this hidden, unfiltered view
   const LINE_VIEW = '6b226bf3a62994a5e39ba032';
   const COUNT_VIEW = '6ac3cdac0e590eb436fe4105';       // Stock > Physical Inventory
+  const STOCK_VIEW = '6ac323b20e590eb436fe2e20';       // Stock > Stock: also the lines with nothing on hand
   const OPEN = [K.tDraft, K.tWaitOther, K.tWaiting, K.tReady];
   const undo = useRef([]);
   const hold = useRef('');
@@ -1382,7 +1383,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
   }
   async function countLineFor(p, want, locId) {
     // stock that is 0 here is not in the list: look for its line before a new one is made
-    const rs = await rows(WS.quant, [relEq(F.qProduct, p.id), relEq(F.qLocation, locId)], { view: COUNT_VIEW, size: 100 });
+    const rs = await rows(WS.quant, [relEq(F.qProduct, p.id), relEq(F.qLocation, locId)], { view: STOCK_VIEW, size: 100 });
     let l = rs.map(parseQuant).find((x) => (x.lotId || '') === (want.lotId || '') && !x.pkgId && !x.ownerId);
     if (!l) {
       const one = (id) => JSON.stringify([{ sid: id }]);
