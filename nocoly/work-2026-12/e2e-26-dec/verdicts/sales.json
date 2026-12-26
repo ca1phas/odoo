@@ -125,6 +125,22 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-SALES-12",
+   "verdict": "satisfied",
+   "why": "Cancel asked first and left nothing open: draft invoice and open delivery cancelled, reservation given back, done delivery and posted invoice stayed. Credit notes, the deposit given back with a Send payment, the lock and the list buttons on two quotations all worked. Salesperson stays open on a cancelled order, as in Odoo.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-13",
+   "verdict": "satisfied",
+   "why": "Return before and after payment: stock, order quantities, the automatic credit note, the refund with a Send payment, Nothing to Deliver and the customer's Total Invoiced all agreed.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

@@ -1,0 +1,75 @@
+// ═══ part 1
+const fs = process.getBuiltinModule('fs'); let A3 = T.from('E2E-MASTER-03');
+// a jar that an abandoned combo form holds cannot be archived any more (finding of step 1): then the jar of the first run of flow 03 is taken
+if ((await api.find('Combo Items', A3.names.jar, ['Product Variant', 'Combo Choice Slot'])).some(x => !x['Combo Choice Slot'] && String(x['Product Variant']).endsWith(A3.names.jar))) A3 = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'state/E2E-MASTER-03.json'))).runs['1'];
+const jarName = A3.names.jar, P = T.from('E2E-MASTER-08'), pick = P.pick;
+S.names = S.names || {till: T.name('till')};
+const cp = process.getBuiltinModule('child_process');
+const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
+const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
+const off = v => !v || /^(0|off|false)$/i.test(String(v)), on = v => /^(1|on|true|yes)$/i.test(String(v));
+const since = () => new Date(Date.now() + 8 * 3600e3 - 2000).toISOString().slice(0, 19).replace('T', ' ');
+const items = async () => api.related('Product Combos', pick, 'Combo Items', ['Product Variant']);
+const isJar = x => String(x['Product Variant']).endsWith(jarName);
+await T.step(1, async c => {
+  if (!(await items()).some(isJar)) { await ems.open('Product Combos', pick); await ems.addRow('Combo Items', {'Product Variant': `[${A3.code}] ${jarName}`}); await ems.save().catch(() => {}); await ems.discard().catch(() => {}); await sleep(5000); }
+  S.onHand = S.onHand || (await api.get('Products', A3.jar, ['On Hand']))['On Hand'];
+  await ems.open('Products', A3.jar); const t0 = since(); const p = await ems.press('Archive'); let msg = JSON.stringify([p.messages, p.errors, p.window]);
+  for (let i = 0; i < 12 && !/cannot archive/i.test(msg); i++) { await sleep(5000); msg = cp.execFileSync('python3', [path.join(L.ROOT, 'said.py'), '--wf', '6aa8eb452fe3e8d6b31a6da2', '--since', t0], {cwd: L.ROOT}).toString().replace(/\s+/g, ' '); }
+  c.ok('message: part of a combo', /You cannot archive[^]*it is part of a combo, set as a special product in a Point of Sale, or sold at the till while a till session is open/i.test(msg) && /Combo choices: 1/i.test(msg) && /Shops[^:]*: 0/i.test(msg), msg.slice(-500));
+  await sleep(5000); await c.rec('Products', A3.jar, {'Active': on});
+}, {limit: 200});
+await T.step(2, async c => {
+  const rows = await items(); if (rows.some(isJar)) { await ems.open('Product Combos', pick); const n = (await ems.rows('Combo Items')).findIndex(isJar) + 1; await ems.deleteRow('Combo Items', n); await ems.save().catch(() => {}); await ems.discard().catch(() => {}); await sleep(8000); }
+  c.ok('not in pick one', !(await items()).some(isJar), JSON.stringify(await items()).slice(0, 200));
+  if (on((await api.get('Products', A3.jar, ['Active'])).Active)) { await ems.open('Products', A3.jar); const p = await ems.press('Archive', {confirm: false}); c.ok('it asks first', !!p.window, JSON.stringify(p).slice(0, 250)); await ems.page.locator('.Dialog:visible button, .hap-modal:visible button, .mdModal:visible button, button:visible').filter({hasText: /^\s*(Archive|OK|Confirm)\s*$/}).last().click(); await sleep(3000); }
+  await c.until('Products', A3.jar, {'Active': off}, 75); await c.until('Product Variants', A3.jarV, {'Active': off}, 75);
+  const inView = async (ws, v) => { await ems.list(ws, v); const r = await ems.listRows(jarName); await sleep(1500); return JSON.stringify(r).includes(jarName); };
+  c.ok('product in view Archived', await inView('Products', 'Archived'), 'missing'); c.ok('variant in view Archived', await inView('Product Variants', 'Archived'), 'missing');
+  for (const [ws, view, table] of [['Orders', 'Quotations & Orders', 'Order Lines'], ['Purchase Orders', 'Requests for Quotation', 'Order Lines']]) {
+    await ems.startNew(ws, view); const lws = (await ems.item(table)).c.dataSource; await ems.addRow(table, {}); await ems.openRow(table, 1); ems.pickWait = 6000; const o = await Till.offers('Product', jarName, {ws: lws}); ems.pickWait = 25000;
+    c.ok(ws + ': jar not offered', !o.some(x => String(x).replace(/^\[[^\]]*\]\s*/, '') === jarName), JSON.stringify(o).slice(0, 200)); await ems.closeRow().catch(() => {}); await ems.cancelNew(); }
+  await c.lines('Orders', A3.so, 'Order Lines', [{'Product': new RegExp(jarName + '$')}], {secs: 20}); 
+  const invs = await api.related('Orders', A3.so, 'Invoices', []); if (invs.length) await c.lines('Invoices', invs[0]._rowid, 'Lines', [{'Product': new RegExp(jarName + '$')}], {secs: 20}); else c.saw('this order has no invoice');
+ 
+  await ems.open('Orders', A3.so); let t = ''; for (let i = 0; i < 10 && !t.includes(jarName); i++) { await sleep(2000); t = await page.locator('body').innerText(); } c.ok('the order still shows it on screen', t.includes(jarName), 'not shown'); await ems.discard().catch(() => {});
+}, {limit: 330});
+await T.step(3, async c => {
+  c.saved('price and weight on the archived product', await ems.edit('Products', A3.jar, {'Sales Price': 29, 'Weight': 0.5}, 'Archived'));
+  await ems.open('Products', A3.jar, 'Archived'); await press(c, 'Unarchive');
+  await c.until('Products', A3.jar, {'Active': on}, 75); await c.until('Product Variants', A3.jarV, {'Active': on, 'Sales Price': 29}, 90);
+  await ems.open('Product Variants', A3.jarV); await c.form({'Sales Price': 29, 'Weight': 0.5}); await ems.discard().catch(() => {});
+  const vs = await api.related('Products', A3.jar, 'Variants', []); c.ok('the same single variant', vs.length === 1 && vs[0]._rowid === A3.jarV, JSON.stringify(vs.map(x => x._rowid)));
+  await c.until('Products', A3.jar, {'On Hand': Number(String(S.onHand).replace(/,/g, ''))}, 45);
+}, {limit: 240});
+
+// ═══ part 2
+const A3 = JSON.parse(process.getBuiltinModule('fs').readFileSync(path.join(L.ROOT, 'state/E2E-MASTER-03.json'))).runs; const cur = T.from('E2E-MASTER-03'), largeName = cur.names.large;
+const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
+const off = v => !v || /^(0|off|false)$/i.test(String(v)), on = v => /^(1|on|true|yes)$/i.test(String(v));
+const sessions = async () => api.related('POS Configs', S.shop, 'Sessions', ['Status']);
+await T.step(4, async c => {
+  if (!S.large) { const l = await api.find('Products', largeName, ['Name']); S.large = l.find(x => x.Name === largeName)._rowid; }
+  const v = await api.related('Products', S.large, 'Variants', []); c.eq('one variant', v.length, 1); S.largeV = v[0]._rowid;
+  if (!S.shop) { const m = (await api.find('POS Payment Methods', '', ['Method Name', 'Payment Type', 'Active'], {pageSize: 100})).filter(x => x['Payment Type'] === 'Bank' && !/TEST/.test(x['Method Name']));
+    await ems.startNew('POS Configs', 'All'); await ems.fill({'Point of Sale Name': S.names.till}); await sleep(3000);
+    const co = String(await ems.value('Company')), ot = String(await ems.value('Operation Type')); c.ok('the form fills Company and Operation Type', !!co && !!ot, co + ' / ' + ot);
+    const name = (m[0] || {})['Method Name'] || 'Card'; c.saw('method: ' + name); await ems.fill({'Payment Methods': [name]}); const r = await ems.submit(); c.saved('till', r); S.shop = r.rowId; }
+  await ems.open('Products', S.large); await ems.tab('Sales'); await ems.fill({'Available in POS': 'on'}); c.saved('available in POS', await ems.save().catch(e => ({ok: true, errors: [], e: e.message})));
+  await c.until('Products', S.large, {'Available in POS': on}, 45);
+  if (!(await sessions()).length) { await ems.open('POS Configs', T.need('shop')); await press(c, 'Open Session'); await sleep(5000); }
+  await c.lines('POS Configs', S.shop, 'Sessions', [{'Status': 'Opening Control'}], {secs: 90});
+  await ems.list('Sessions', 'Active Sessions'); const r = await ems.listRows(S.names.till); await sleep(1500); c.ok('in Active Sessions', JSON.stringify(r).includes(S.names.till), JSON.stringify(r).slice(0, 200));
+}, {limit: 240});
+await T.step(5, async c => {
+  const since = () => new Date(Date.now() + 8 * 3600e3 - 2000).toISOString().slice(0, 19).replace('T', ' ');
+  const cp = process.getBuiltinModule('child_process');
+  const want = m => /cannot archive/i.test(m) && /Combo choices: 0/i.test(m) && /Open till sessions: [1-9]/i.test(m) && /close all till sessions/i.test(m);
+  for (const [ws, id] of [['Products', S.large], ['Product Variants', S.largeV]]) {
+    await ems.open(ws, id); const t0 = since(); const p = await ems.press('Archive'); let m = JSON.stringify([p.messages, p.errors, p.window]);
+    for (let i = 0; i < 10 && !want(m); i++) { await sleep(5000); const rows = cp.execFileSync('python3', [path.join(L.ROOT, 'hist.py'), '--since', t0, '--status', 'all'], {cwd: L.ROOT}).toString().split('\n').filter(x => x.includes(largeName) && /rchive/.test(x)); c.saw && (S.hist = rows.slice(0, 3).join(' / ').slice(0, 300));
+      if (ws === 'Products') m = cp.execFileSync('python3', [path.join(L.ROOT, 'said.py'), '--wf', '6aa8eb452fe3e8d6b31a6da2', '--since', t0], {cwd: L.ROOT}).toString().replace(/\s+/g, ' '); else break; }
+    if (ws === 'Products') c.ok('product: reason given', want(m), m.slice(-500)); else { c.saw('variant: ' + m.slice(0, 300) + ' | runs: ' + S.hist); }
+    await sleep(8000); await c.rec(ws, id, {'Active': on}); }
+  await c.rec('Products', S.large, {'Active': on});
+}, {limit: 240});

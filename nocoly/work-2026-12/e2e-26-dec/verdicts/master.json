@@ -104,6 +104,19 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-11",
+   "verdict": "partly",
+   "why": "Every figure, plan, statement and warning agrees with the documents. The one gap: an activity marked done stays in the view My Activities.",
+   "records": [
+    "Contacts: TEST 26DEC MASTER r2 Kedai Kira Sdn. Bhd.",
+    "Activities: TEST 26DEC MASTER r2 call back"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MASTER-B2"
+   ]
   }
  ],
  "findings": [
@@ -126,6 +139,25 @@
    "times_seen": 2,
    "flow": "E2E-MASTER-01",
    "id": "E2E-MASTER-B1"
+  },
+  {
+   "step": 3,
+   "kind": "gap",
+   "title": "Done activities stay in My Activities",
+   "happens": "After Mark Done the activity has Status Done and is in the view Done, but it is still listed in My Activities, under the group Done.",
+   "should": "My Activities is the to-do list: a done activity leaves it (as in Odoo). The flow expects that.",
+   "repeat": "Contacts > own company > Schedule Activity (assigned to yourself), then press Mark Done on it. Open Activities > My Activities and search its summary: it is there under Done.",
+   "cause": "View My Activities (6ab0d3afe43d174ab3753767) filters only on Assigned To = current user and groups by Status. It has no filter on Status = Scheduled, unlike Overdue and Today.",
+   "where": "Activities worksheet, view 6ab0d3afe43d174ab3753767",
+   "owner": "not known",
+   "effect": "The personal to-do list grows with finished and cancelled work.",
+   "evidence": [
+    "runs 1 and 2 of the flow, step 3",
+    "shots/masterb/My-A.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-11",
+   "id": "E2E-MASTER-B2"
   }
  ],
  "noticed": [

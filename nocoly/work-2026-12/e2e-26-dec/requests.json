@@ -131,10 +131,10 @@
   "asked": "Check this situation might happen in another module or task. Please check detailed.",
   "title": "Check every module for lost values and missing facts",
   "state": "done",
-  "result": "All 1,348 workflows with 19,730 steps, 338 buttons with 156 window fields, 25 printed files and 474 messages were checked. Three more places lost a value or read it too early: two in transfer batches (Responsible not taken over; a transfer left out was never offered again) and the notice about a new meeting (wrong time). 11 messages lacked facts, such as the order number, the lot, the project or the place. All 14 are repaired. Cut-off names of mailed PDFs are repaired and proven with real emails.",
+  "result": "All 1,348 workflows with 19,730 steps, 338 buttons with 156 window fields, 25 printed files and 474 messages were checked. Three more places lost a value or read it too early: two in transfer batches (Responsible not taken over; a transfer left out was never offered again) and the notice about a new meeting (wrong time). 11 messages lacked facts, such as the order number, the lot, the project or the place. All 14 are repaired. Moved meetings: the assigned people are told now, and an invited applicant gets an email with the new time (seen in the inbox, 20:54). After a change of manager the approvers follow now; this was proven and repaired. Cut-off names of mailed PDFs are repaired and proven with real emails.",
   "where": [
    "work-2026-12/e2e-26-dec/health/LOST-VALUES.md"
   ],
-  "left": "Nobody is told when a meeting or interview is moved: this is being added the way Odoo does it. One risk, not proven: after a change of manager the approvers could stay with the former one."
+  "left": ""
  }
 ]

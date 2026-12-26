@@ -81,6 +81,19 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-CRM-09",
+   "verdict": "satisfied",
+   "why": "A stage of one team shows only to that team, cannot be archived while a deal is in it, and a deal leaves it when it changes team. Dragging, Won, order, cancelled order, back to open and New all give the right figures; wrong values are refused at the field.",
+   "records": [
+    "Leads: TEST 26DEC CRM r3 reception desk (lost)",
+    "Stages: TEST 26DEC CRM Negotiation, r2, r3 (archived)",
+    "Sales Teams: TEST 26DEC CRM South and North, r2, r3 (archived)",
+    "Leads: TEST 26DEC CRM r2 reception desk again, again1 to again3 (extra, open, from a timing check)"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -110,6 +123,7 @@
  "noticed": [
   "Platform: OK pressed in a button's window before its fields are drawn can turn for ever, nothing is saved and no message comes (seen about 10 times under load in Leads › New Quotation…, never when the fields were drawn first).",
   "An all-day meeting still asks for hours and stands in the week view from 09:00 to 18:00, not as a whole day (accepted in the flow).",
-  "CRM - Merge opportunities (6b2e0d97e4b29d3f7dda70d1): when a won deal and an open deal are ticked (two rows), the notice says 'Nothing was merged. Tick at least two opportunities.' It does not say that a won deal cannot be merged."
+  "CRM - Merge opportunities (6b2e0d97e4b29d3f7dda70d1): when a won deal and an open deal are ticked (two rows), the notice says 'Nothing was merged. Tick at least two opportunities.' It does not say that a won deal cannot be merged.",
+  "New Quotation on an opportunity: for about 3 seconds after the quotation appears it has no Status, Quotation/Order Date or Tax Mode. A form opened in that window refuses a line with 'Please fill in Quotation/Order Date' and 'Please fill in Tax Mode' (seen twice, S01185 and S01187). Opening it again a moment later works."
  ]
 }

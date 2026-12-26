@@ -206,8 +206,9 @@
   "where": "Activities / button Reschedule",
   "owner": "Teh Li Wei, Casimir",
   "effect": "The interviewers and the applicant come at the old time.",
-  "state": "open",
-  "test": "Read from the workflows; needs a decision who is told and by what."
+  "state": "repaired",
+  "test": "Moved by somebody else: the notice came at 20:49. An interview with an invitation was moved: one email at 20:54. Whole-day, past and cancelled meetings: nobody was told. E2E-CRM-04 passed all 11 steps again.",
+  "repair": "When a planned meeting gets another time, place or link, the people in it get a notice (not the one who changed it), and an applicant who was invited by email gets one email with the new time, place and join button."
  },
  {
   "id": "LOST-15",
@@ -220,7 +221,8 @@
   "where": "Employees / the coach follows the manager 6b202cd4a7d279fdd1bf4f79 (writes), the time off approver … 6b20340f9f49f7a967ff3fac and the expense approver … 6b20b5679f49f7a967061658 (read)",
   "owner": "Travis",
   "effect": "Requests go to the wrong person, and nobody sees why.",
-  "state": "open",
-  "test": "Not proven: in the one real case (24 Dec 22:42) both followed. Remedy: a pause of ten seconds in front of the first step of the first workflow."
+  "state": "repaired",
+  "test": "Before: 7 of 9 changes went wrong. After: 9 of 9 right, with and without a coach; an approver chosen by hand stays.",
+  "repair": "When an employee gets another manager, the time off and expense approvers now follow every time. Before, one of them often stayed with the former manager."
  }
 ]

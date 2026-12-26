@@ -100,6 +100,14 @@
    "records": [],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PRJ-11",
+   "verdict": "satisfied",
+   "why": "All eight steps work: the service in days, the task template and Create Task, hours turned into days, the invoices, the template picker limited to the project, and a task made from the template by a sale. The income reaches the project. No failed workflow run.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

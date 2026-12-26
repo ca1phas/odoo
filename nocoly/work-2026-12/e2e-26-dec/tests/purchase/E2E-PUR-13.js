@@ -1,0 +1,40 @@
+// ═══ part 1
+const B = T.from('E2E-PUR-01'), N = B.names;
+const fresh = async (ws, view) => { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table, had = []) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)))) || [])[0]?._rowid;
+const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
+await T.step(1, async c => {
+  if (!S.po) { await fresh('Purchase Orders', 'Requests for Quotation'); await ems.fill({'Vendor': N.alpha, 'Vendor Reference': T.name('Q-13')}); await ems.addRow('Order Lines', {'Product': N.chair, 'Quantity': 10}); const r = await ems.submit(); c.saved('request', r); S.po = r.rowId; }
+  await c.until('Purchase Orders', T.need('po'), {'Untaxed Amount': 1000, 'Taxes': 100, 'Total': 1100}, 90);
+  S.poNo = (await api.get('Purchase Orders', S.po, ['Order Reference']))['Order Reference'];
+  if (/^RFQ/.test((await api.get('Purchase Orders', S.po, ['Status'])).Status)) { await ems.open('Purchase Orders', S.po); await press(c, 'Confirm Order'); }
+  await c.until('Purchase Orders', S.po, {'Status': 'Purchase Order', 'Billing Status': 'Nothing to Bill'}, 90);
+  S.receipt = S.receipt || await born('Purchase Orders', S.po, 'Receipts'); await c.until('Transfers', T.need('receipt'), {'Status': 'Ready'}, 90);
+  await c.lines('Transfers', S.receipt, 'Detailed Operations', [{'Product': N.chair, 'Quantity': 10}], {secs: 60});
+  c.eq('receipts of the order', (await api.related('Purchase Orders', S.po, 'Receipts', [])).length, 1);
+}, {limit: 240});
+await T.step(2, async c => {
+  if (!S.dep) { await fresh('Invoices', 'Bills'); await ems.fill({'Type': 'Vendor Bill'}); await ems.idle(500, 4000); await ems.fill({'Customer / Vendor': N.alpha, 'Invoice Date': T.day(0), 'Customer Reference': T.name('DEP-13')}); await ems.addRow('Lines', {'Label': '30 % deposit', 'Quantity': 1, 'Unit Price': 300}); const r = await ems.submit(); c.saved('deposit bill', r); S.dep = r.rowId; }
+  await c.until('Invoices', T.need('dep'), {'Type': 'Vendor Bill', 'Status': 'Draft', 'Untaxed Amount': 300, 'Tax': 0, 'Total': 300, 'Purchase Orders': ''}, 90);
+});
+await T.step(3, async c => {
+  if (!(await api.get('Invoices', T.need('dep'), ['Purchase Orders']))['Purchase Orders']) {
+    await ems.open('Invoices', S.dep, 'Bills'); await ems.press('Add to Purchase Order', {confirm: false}); const w = ems.page.locator('.hap-modal:visible, .mdModal:visible, .hap-drawer-content:visible').last(); await w.locator('.customFormItem').first().waitFor({timeout: 30000}); await ems.idle(500, 5000);
+    const names = await w.locator('.customFormItem').allInnerTexts(); c.saw('window: ' + names.join(' | ').replace(/\s+/g, ' ').slice(0, 200));
+    const field = /Order to match/.test(names.join(' ')) ? 'Order to match' : names[0].split('\n')[0].replace('*', '').trim();
+    const got = await ems.fill({[field]: S.poNo}); c.has('the order chosen', got[field], S.poNo);
+    const r = await ems.submit(); const m = await ems.watch(2000); c.saw(`message: ${m.join(' ').slice(0, 200) || 'none seen'}; answer ok ${r && r.ok}`);
+  }
+  await c.until('Invoices', S.dep, {'Purchase Orders': S.poNo}, 60);
+  await c.until('Purchase Orders', S.po, {'Total': 1100, 'Bill Count': 1, 'Billing Status': 'Waiting Bills'}, 90);
+  await c.lines('Purchase Orders', S.po, 'Order Lines', [{'Product': N.chair, 'Quantity': 10, 'Billed Qty': 0}, {'Display Type': 'Section', 'Description': /Down Payments/}, {'Quantity': 0, 'Unit Price': 300, 'Billed Qty': 1, 'To Bill': -1}], {secs: 60});
+  c.eq('receipts unchanged', (await api.related('Purchase Orders', S.po, 'Receipts', [])).length, 1);
+  await c.lines('Transfers', S.receipt, 'Detailed Operations', [{'Product': N.chair, 'Quantity': 10}], {secs: 30});
+}, {limit: 240});
+await T.step(4, async c => {
+  if ((await api.get('Invoices', T.need('dep'), ['Status'])).Status === 'Draft') { await ems.open('Invoices', S.dep, 'Bills'); await press(c, 'Confirm'); }
+  await c.until('Invoices', S.dep, {'Status': 'Posted'}, 120);
+  if ((await api.get('Invoices', S.dep, ['Payment Status']))['Payment Status'] !== 'Paid') { await ems.open('Invoices', S.dep, 'Bills'); await ems.press('Pay', {confirm: false}); c.eq('amount offered', await ems.value('Payment Amount'), 300); await ems.fill({'Payment Method': 'Manual Payment (Bank)', 'Payment Date': T.day(0)}); c.saved('payment', await ems.submit()); }
+  await c.until('Invoices', S.dep, {'Payment Status': 'Paid', 'Amount Due': 0}, 120);
+}, {limit: 300});

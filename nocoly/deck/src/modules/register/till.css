@@ -39,6 +39,10 @@
 .pos-till.pos-till .col-span-4 {
     grid-column: span 4 / span 4
 }
+.pos-till.pos-till .mx-auto {
+    margin-left: auto;
+    margin-right: auto
+}
 .pos-till.pos-till .my-2 {
     margin-top: 8px;
     margin-bottom: 8px
@@ -64,8 +68,8 @@
 .pos-till.pos-till .mt-1 {
     margin-top: 4px
 }
-.pos-till.pos-till .mt-3 {
-    margin-top: 12px
+.pos-till.pos-till .mt-2 {
+    margin-top: 8px
 }
 .pos-till.pos-till .line-clamp-2 {
     overflow: hidden;
@@ -91,8 +95,8 @@
 .pos-till.pos-till .h-2 {
     height: 8px
 }
-.pos-till.pos-till .h-24 {
-    height: 96px
+.pos-till.pos-till .h-32 {
+    height: 128px
 }
 .pos-till.pos-till .h-7 {
     height: 28px
@@ -105,6 +109,9 @@
 }
 .pos-till.pos-till .h-full {
     height: 100%
+}
+.pos-till.pos-till .max-h-16 {
+    max-height: 64px
 }
 .pos-till.pos-till .max-h-\[90\%\] {
     max-height: 90%
@@ -243,8 +250,14 @@
 .pos-till.pos-till .whitespace-nowrap {
     white-space: nowrap
 }
+.pos-till.pos-till .whitespace-pre-line {
+    white-space: pre-line
+}
 .pos-till.pos-till .break-words {
     overflow-wrap: break-word
+}
+.pos-till.pos-till .break-all {
+    word-break: break-all
 }
 .pos-till.pos-till .rounded {
     border-radius: 4px
@@ -287,6 +300,10 @@
 .pos-till.pos-till .border-slate-300 {
     --tw-border-opacity: 1;
     border-color: rgb(203 213 225 / var(--tw-border-opacity, 1))
+}
+.pos-till.pos-till .border-slate-500 {
+    --tw-border-opacity: 1;
+    border-color: rgb(100 116 139 / var(--tw-border-opacity, 1))
 }
 .pos-till.pos-till .border-l-\[\#714B67\] {
     --tw-border-opacity: 1;
@@ -491,6 +508,9 @@
 .pos-till.pos-till .italic {
     font-style: italic
 }
+.pos-till.pos-till .leading-snug {
+    line-height: 1.375
+}
 .pos-till.pos-till .leading-tight {
     line-height: 1.25
 }
@@ -505,6 +525,10 @@
 .pos-till.pos-till .text-amber-800 {
     --tw-text-opacity: 1;
     color: rgb(146 64 14 / var(--tw-text-opacity, 1))
+}
+.pos-till.pos-till .text-black {
+    --tw-text-opacity: 1;
+    color: rgb(0 0 0 / var(--tw-text-opacity, 1))
 }
 .pos-till.pos-till .text-emerald-600 {
     --tw-text-opacity: 1;

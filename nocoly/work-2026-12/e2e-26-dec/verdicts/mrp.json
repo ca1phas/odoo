@@ -64,6 +64,30 @@
    "findings": [
     "E2E-MRP-B2"
    ]
+  },
+  {
+   "id": "E2E-MRP-06",
+   "verdict": "bug",
+   "why": "Production follows the sales order: 2 cabinets, then 3 more, a message when only 4 are wanted, Change Quantity, and after the cancellation nothing is reserved or forecast any more. But the message about the cancelled order counts 5 cabinets although only 4 were still on order.",
+   "records": [
+    "Orders: S01154, S01161",
+    "Manufacturing Orders: the four cabinet orders and four drawer orders of these two sales orders (all Cancelled)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MRP-B3"
+   ]
+  },
+  {
+   "id": "E2E-MRP-07",
+   "verdict": "satisfied",
+   "why": "The set is counted in whole sets from its parts (10, 6, then 7), cannot be counted or manufactured itself, leaves the store as tables and stools, and the sales order counts whole sets only (2, 4, then 3 after the return). A changed quantity on the confirmed order reaches the open delivery, and a part added to or taken off the bill changes the number of sets.",
+   "records": [
+    "Products: TEST 26DEC MRP r2 Camping Set",
+    "Orders: the order of TEST 26DEC MRP r2 Outdoor Shop"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -109,6 +133,28 @@
    "old": "MRP-B11",
    "id": "E2E-MRP-B2",
    "flow": "E2E-MRP-05"
+  },
+  {
+   "step": 5,
+   "kind": "bug",
+   "title": "After a cancelled sales order the message counts the pieces ordered at first, not the pieces still on order",
+   "happens": "A sales order for 5 cabinets is lowered to 4 and the planner lowers the second manufacturing order from 3 to 2, so that 4 cabinets are on order. When the sales order is then cancelled, the message says: 5 Units of the cabinet are no longer needed, the delivery was cancelled. Both manufacturing orders are named right.",
+   "should": "The message names the quantity that is still on order: 4 Units. In Odoo the note on the manufacturing order gives the quantity the order had just before it was cancelled (sale_mrp / sale_stock: _log_decrease_ordered_quantity).",
+   "repeat": "Product with a bill and the route Replenish on Order (MTO). Orders > New: 2 of it, Confirm. Change Quantity to 5, wait for the second manufacturing order (3), change Quantity to 4. On the second manufacturing order press Change Quantity, type 2. Press Cancel on the sales order and read the message.",
+   "cause": "Proved as far as the message goes: workflow 'Inventory - Less is needed of what was ordered' (6b2cc694ffa867db9105f652), code step 'How much is too much?', takes 'had' from the field Quantity Ordered for It (Service) of the delivery's operation (6b2caf05ee32e0febcf48983). That number holds everything ever ordered for the operation (2 + 3). Neither this workflow nor Change Quantity (6b2b2861f628c04aa3251142) lowers it.",
+   "where": "Stock Moves 6ac3228d6f62fbbb4fe6e613 / workflow 6b2cc694ffa867db9105f652, step How much is too much?",
+   "owner": "Teh Li Wei",
+   "effect": "The planner looks for a fifth cabinet that nobody makes. Nothing is booked wrong.",
+   "evidence": [
+    "S01154: message of 21:23:20 says 5 Units, delivery had 4",
+    "S01161: message of 21:34:44 says 5 Units, delivery had 4",
+    "shots/mrpb/E2E-MRP-06-r1-5.jpg",
+    "shots/mrpb/E2E-MRP-06-r2-5.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-MRP-06",
+   "id": "E2E-MRP-B3"
   }
  ],
  "noticed": []

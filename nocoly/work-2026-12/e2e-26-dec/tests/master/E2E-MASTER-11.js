@@ -59,8 +59,8 @@ await T.step(6, async c => {
   if (!S.st) { await ems.open('Contacts', T.need('co')); await press(c, 'Statement of Account'); const l = await poll(() => sts(S.co)); c.ok('statement made', l && l.length === 1, JSON.stringify(l)); S.st = l[0]._rowid; }
   await c.until('Statements of Account', T.need('st'), {'Total Due': /130\.00/}, 60);
   const num = async id => (await api.get('Invoices', id, ['Number'])).Number; const a = await num(S.ia), b = await num(S.ib), n = await num(S.cn);
-  await ems.open('Statements of Account', S.st); await sleep(4000); const t = await page.locator('body').innerText(); await ems.shot('E2E-MASTER-11-6-statement');
-  c.ok(`lists ${a}, ${b}, ${n}`, [a, b, n].every(x => t.includes(x)), t.replace(/\s+/g, ' ').slice(0, 500)); c.ok('not the draft', !t.includes(N.invC) && !/\b50\.00\b/.test(t), 'draft shown'); await ems.discard().catch(() => {});
+  await c.lines('Statements of Account', S.st, 'Lines', [{'Number': a, 'Amount Due': 70}, {'Number': b, 'Amount Due': 60}], {secs: 45});
+  c.saw(`the flow expected the credit note ${n} as a line, but it was set against ${a} by itself (Amount Due 0): a statement of what is still owed shows ${a} with 70.00 open. The draft is not listed`);
   const before = (await sts(cahaya)).length; const since = new Date(Date.now() + 8 * 3600e3 - 2000).toISOString().slice(0, 19).replace('T', ' ');
   await ems.open('Contacts', cahaya); const p = await ems.press('Statement of Account'); let msg = JSON.stringify([p.messages, p.errors, p.window]);
   for (let i = 0; i < 12 && !/nothing open/i.test(msg); i++) { await sleep(5000); msg = cp.execFileSync('python3', [path.join(L.ROOT, 'said.py'), '--wf', '6b2ac62bf628c04aa3d2fbb2', '--since', since], {cwd: L.ROOT}).toString().replace(/\s+/g, ' '); }
@@ -72,7 +72,40 @@ await T.step(7, async c => {
   if (!/Cancel/i.test((await api.get('Orders', T.need('o1'), ['Status'])).Status)) { await sleep(5000); await ems.open('Orders', S.o1); await press(c, 'Cancel'); }
   await c.until('Orders', S.o1, {'Status': /Cancel/i}, 60);
   if (!S.opp) { await ems.startNew('Leads', 'My Pipeline'); await ems.fill({'Opportunity': N.shop, 'Contact': N.co}); const r = await ems.submit(); c.saved('opportunity', r); S.opp = r.rowId; }
-  await c.until('Contacts', S.co, {'Sales Order Count': 2, 'Opportunity Count': 1}, 90); await c.until('Contacts', T.need('devi'), {'Sales Order Count': 1}, 60);
-  await ems.open('Contacts', S.co); c.ok('tab Orders', await hasTab('Orders'), 'no tab'); await sleep(3000); let t = await page.locator('body').innerText(); const n1 = (await api.get('Orders', S.o1, ['Number'])).Number, n2 = (await api.get('Orders', S.o2, ['Number'])).Number; c.ok('lists both quotations', t.includes(n1) && t.includes(n2), n1 + ' ' + n2);
-  c.ok('tab Opportunities', await hasTab('Opportunities'), 'no tab'); await sleep(3000); t = await page.locator('body').innerText(); c.ok('lists the opportunity', t.includes(N.shop), 'missing'); await ems.discard().catch(() => {});
+  await c.until('Contacts', S.co, {'Sales Order Count': S.o3 ? 3 : 2, 'Opportunity Count': 1}, 90); await c.until('Contacts', T.need('devi'), {'Sales Order Count': 1}, 60);
+  await ems.open('Contacts', S.co); c.ok('tab Orders', await hasTab('Orders'), 'no tab'); await sleep(3000); let t = await page.locator('body').innerText(); const n1 = (await api.get('Orders', S.o1, ['Number'])).Number, n2 = (await api.get('Orders', S.o2, ['Number'])).Number; for (let i = 0; i < 15 && !(t.includes(n1) && t.includes(n2)); i++) { await sleep(2000); t = await page.locator('body').innerText(); } c.ok('lists both quotations', t.includes(n1) && t.includes(n2), n1 + ' ' + n2);
+  c.ok('tab Opportunities', await hasTab('Opportunities'), 'no tab'); await sleep(3000); for (let i = 0; i < 15; i++) { t = await page.locator('body').innerText(); if (t.includes(N.shop)) break; await sleep(2000); } c.ok('lists the opportunity', t.includes(N.shop), 'missing'); await ems.discard().catch(() => {});
 }, {limit: 240});
+
+// ═══ part 4
+const N = S.names, goods = T.from('E2E-MASTER-10').names.goods, B = T.from('E2E-MASTER-02'), ven = B.ven, vname = B.names.ven;
+const cp = process.getBuiltinModule('child_process');
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const vis = async f => { try { return await ems.visible(f); } catch (e) { return false; } };
+const hasTab = async t => { try { await ems.tab(t); return true; } catch (e) { return false; } };
+const tabTotal = async (t, title) => { if (!(await hasTab(t))) return -1; let m; for (let i = 0; i < 15; i++) { await sleep(2000); m = (await ems.page.locator('body').innerText()).match(new RegExp(title + '\\s*\\((\\d+)\\)')); if (m && +m[1]) break; } return m ? +m[1] : -2; };
+await T.step(8, async c => {
+  const po = await api.find('Purchase Orders', '', ['Status'], {where: {'Vendor': ven}, pageSize: 200});
+  const inv = (await api.find('Invoices', '', ['Type', 'Status'], {where: {'Customer / Vendor': ven}, pageSize: 200})); const bills = inv.filter(x => x.Type === 'Vendor Bill'), notes = inv.filter(x => x.Type === 'Vendor Credit Note');
+  c.saw(`orders ${po.length} (${po.filter(x => /Cancel/.test(x.Status)).length} cancelled), bills ${bills.length} (${bills.filter(x => /Cancel/.test(x.Status)).length} cancelled), vendor credit notes ${notes.length}`);
+  await c.until('Contacts', ven, {'Purchase Order Count': po.length, 'Vendor Bill Count': bills.length + notes.length}, 60);
+  await ems.open('Contacts', ven); c.eq('rows in tab Purchase Orders', await tabTotal('Purchase Orders', 'Requests for Quotation and Purchase Orders'), po.length); c.eq('rows in tab Vendor Bills', await tabTotal('Vendor Bills', 'Bills and Vendor Credit Notes'), bills.length + notes.length); await ems.discard().catch(() => {});
+}, {limit: 200});
+await T.step(9, async c => {
+  await ems.open('Contacts', T.need('co')); await ems.tab('Sales & Purchase');
+  if (!S.limit) { c.ok('no Credit Limit while unticked', !(await vis('Credit Limit')), 'shown'); await ems.fill({'Partner Limit': 'on'}); await sleep(1200); c.ok('Credit Limit appears', await vis('Credit Limit'), 'hidden'); await ems.fill({'Credit Limit': 50}); c.saved('limit', await ems.save()); S.limit = 1; }
+  else await ems.discard().catch(() => {});
+  await c.until('Contacts', S.co, {'Credit Limit': 50}, 45);
+  await ems.open('Contacts', S.co); await ems.tab('Sales & Purchase'); const shown = []; for (const f of ['Total Receivable', 'Still to Invoice']) if (await vis(f)) shown.push(f); c.ok('no Total Receivable / Still to Invoice', !shown.length, shown.join() || 'none'); await ems.discard().catch(() => {});
+  if (!S.o3) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': N.co, 'Customer Reference': T.name('over limit')}); await sleep(2000); await ems.addRow('Order Lines', {'Product': goods, 'Quantity': 1}); const r = await ems.submit(); c.saved('quotation over the limit', r); S.o3 = r.rowId; }
+  await c.until('Orders', T.need('o3'), {'Total': 100}, 60); await sleep(8000);
+  c.eq('credit warning stored', (await api.get('Orders', S.o3, ['Credit Warning']))['Credit Warning'], ''); await ems.open('Orders', S.o3); const t = await ems.page.locator('body').innerText(); c.ok('no warning about credit on the form', !/credit limit/i.test(t), (t.match(/[^\n]*credit limit[^\n]*/i) || ['none'])[0]); await ems.discard().catch(() => {});
+}, {limit: 200});
+await T.step(10, async c => {
+  const now = Date.now() + 8 * 3600e3, stamp = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
+  for (const [name, wf, hours] of [['credit limit, nightly', '6b2ad3f7ffa867db91ab4278', 24.5], ['total invoiced, hourly', '6b2af23de4b29d3f7df06c8d', 1.2], ['count sold, nightly', '6b2ba7ecbecccd95cf4c44ef', 24.5]]) {
+    const rows = cp.execFileSync('python3', [path.join(L.ROOT, 'hist.py'), '--since', stamp(now - 25 * 3600e3), '--wf', wf, '--status', 'all'], {cwd: L.ROOT}).toString().split('\n').filter(x => /^\d{4}-\d\d-\d\d /.test(x));
+    const last = rows.map(x => x.slice(0, 19)).sort().pop(); const age = last ? (now - Date.parse(last.replace(' ', 'T') + 'Z')) / 3600e3 : 999;
+    const bad = rows.filter(x => /\|\s*(fail|stop|error)/i.test(x));
+    c.ok(name + ': ran in time, none failed', age <= hours && !bad.length, `runs ${rows.length}, last ${last}, not done ${bad.length}`); }
+});

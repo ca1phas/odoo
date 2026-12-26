@@ -105,6 +105,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-WMS-10",
+   "verdict": "satisfied",
+   "why": "Received goods find their shelf by themselves: by weight and by number, on the shelf used last, on the fixed shelf, and on to the cold room by a push rule with a condition, with and without a transfer of its own. Wrong capacities, wrong rules and an unreadable condition are refused or explained.",
+   "records": [
+    "Storage category, places, putaway rules, route, stock rule and receipts of TEST 26DEC WMS dowel, plate, lead brick, rope and vaccine"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -158,6 +168,7 @@
   "Step 5: the new delivery of an exchange does not name the return; only the return names the delivery (field Exchange). Odoo does the same for deliveries.",
   "After a refused count of 2 on a serial number the 2 stays typed in Counted until it is corrected; Apply does not post it.",
   "A second reordering rule for the same product and place is refused on the form now, with the place to look; the flow expected it to be saved and archived. The same for a rule moved to a place that has one.",
-  "Automatic Move is not on the form of a Pull From rule, as in Odoo; the flow asks for it."
+  "Automatic Move is not on the form of a Pull From rule, as in Odoo; the flow asks for it.",
+  "When the destination of a receipt is changed to a place below and back again, the lines stay at the lower place, as in Odoo; the flow expected them to follow the putaway rule again."
  ]
 }

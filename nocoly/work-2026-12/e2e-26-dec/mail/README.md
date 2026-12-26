@@ -56,8 +56,12 @@ that is no longer recognised goes out as it is, in the same design.
 | stage | Recruitment - Email of a stage | 6b2abd98e4b29d3f7db4e98d | The look of the email 6b2f7c54f628c04aa3383ca3 | 6b2ac31cbecccd95cfb7de7b | applicant.js |
 | refusal | Refuse | 6b2037eea7d279fdd1bfd68a | The look of the email 6b2f7c6bffa867db91a68cc6 | 6b2b98c8ffa867db91205c0c | applicant.js |
 | interview | Recruitment - Plan an interview | 6b2ac35dfde3866cd8701c52 | The look of the email 6b2f7c8af628c04aa33853e0 | 6b2b98c7becccd95cf3601c0 | applicant.js |
+| moved | Activities - People are told when a meeting is moved | 6b2fb511becccd95cf01d1e8 | The look of the email 6b2fb5b3e4b29d3f7d28d8df | (new, 26 Dec 20:41) | applicant.js |
 | quotation | Send Quotation | 6ab0aac1789584ded3230fe1 | The look of the quotation email 6b2f7528fde3866cd8080996 | 6b2bc749fde3866cd88adc80 | quotation.js |
 | order | Send Quotation | 6ab0aac1789584ded3230fe1 | The look of the order email 6b2f752ffde3866cd8080d2a | 6b2bc749fde3866cd88adc80 | quotation.js |
+
+`moved` goes to an applicant who was invited by email when the interview gets another time, place or link ("New time for your interview: …"). Its words step writes {ask}
+where the shared question of rule 5 goes; mails.py puts it in.
 
 **Take one back** (in the folder uft), with the id and the version before from the table:
 

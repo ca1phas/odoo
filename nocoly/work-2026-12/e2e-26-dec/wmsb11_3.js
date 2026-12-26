@@ -1,4 +1,4 @@
-const inside = async ref => { await ems.open(PK, await boxId(ref)); const v = await poll(() => ems.rows('Packages Inside'), x => x && x.length, 25); return (v || []).map(x => x['Package Reference']).sort(); };
+const inside = async (ref, n = 2) => { const id = await boxId(ref); let v = []; for (const t0 = Date.now(); Date.now() - t0 < 60000 && v.length < n;) { await ems.open(PK, id); const { loc } = await ems.item('Packages Inside'); await loc.scrollIntoViewIfNeeded().catch(() => {}); v = (await poll(() => ems.rows('Packages Inside'), x => x && x.length >= n, 10)) || []; } return v.map(x => x['Package Reference']).sort(); };
 await T.step(8, async c => {
   const N = S.names, a = shelf('shelfA'), b = shelf('shelfB'), box = T.need('b1');
   if (!S.moved) { const ids = [(await lineAt(N.mug, b, box)).id, (await lineAt(N.saucer, b, box)).id]; await ems.list(SQ, 'On Hand'); await search(box); c.eq('rows ticked', await tick(ids), 2); await above('Relocate'); await ems.fill({'Relocate To': a}); const r = await ems.submit(); c.saw(`answer: ${JSON.stringify(r).slice(0, 120)}`); await boxIs(c, box, {'Location': a, 'Quantity in Package': 27}); await holds(c, box, {[N.mug]: 15, [N.saucer]: 12}); S.moved = true; }
@@ -13,7 +13,7 @@ await T.step(9, async c => {
 await T.step(10, async c => {
   const N = S.names, a = shelf('shelfA'), box = T.need('b1'), id = await boxId(box); if (!S.outer) { const r = await ems.create(PK, {'Package Type': N.pallet}, PK); c.saved('empty package', r); S.outer = r.rowId; } const o = S.outerNo = S.outerNo || (await poll(async () => (await api.get(PK, T.need('outer'), ['Package Reference']))['Package Reference'], undefined, 30));
   if (!S.unpacked) {
-    await c.rec(PK, S.outer, {'Location': ''}); c.saved('Container of the box', await ems.edit(PK, id, {'Container': o})); await c.until(PK, S.outer, {'Location': a}, 90); await c.until(PK, id, {'Container': o, 'Location': a}, 30); c.eq('Packages Inside of the outer one', (await inside(o)).join(', '), box);
+    await c.rec(PK, S.outer, {'Location': ''}); c.saved('Container of the box', await ems.edit(PK, id, {'Container': o})); await c.until(PK, S.outer, {'Location': a}, 90); await c.until(PK, id, {'Container': o, 'Location': a}, 30); c.eq('Packages Inside of the outer one', (await inside(o, 1)).join(', '), box);
     await ems.open(PK, S.outer); const mine = await offered('Container', box); if (mine.includes(box)) { const r = await ems.edit(PK, S.outer, {'Container': box}); await sleep(8000); const v = (await api.get(PK, S.outer, ['Container'])).Container; c.ok('the box as container of its own container is refused', !r.ok || v !== box, `${JSON.stringify(r).slice(0, 200)} · Container now ${v || 'empty'}`); await ems.discard(); } else c.eq('the box is offered as container of its own container', mine.includes(box), false);
   }
 }, {limit: 300});

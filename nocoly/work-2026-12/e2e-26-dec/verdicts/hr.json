@@ -185,7 +185,8 @@
    ],
    "times_seen": 2,
    "flow": "E2E-HR-06",
-   "id": "E2E-HR-B1"
+   "id": "E2E-HR-B1",
+   "closed": "A limit of HAP: with a search word the chart shows only the person found and the level below. With the search empty it shows all three levels."
   }
  ],
  "noticed": [

@@ -1,6 +1,7 @@
-const inside = async ref => { await ems.open(PK, await boxId(ref)); const v = await poll(() => ems.rows('Packages Inside'), x => x && x.length, 25); return (v || []).map(x => x['Package Reference']).sort(); };
+const inside = async (ref, n = 2) => { const id = await boxId(ref); let v = []; for (const t0 = Date.now(); Date.now() - t0 < 60000 && v.length < n;) { await ems.open(PK, id); const { loc } = await ems.item('Packages Inside'); await loc.scrollIntoViewIfNeeded().catch(() => {}); v = (await poll(() => ems.rows('Packages Inside'), x => x && x.length >= n, 10)) || []; } return v.map(x => x['Package Reference']).sort(); };
 const pickedOn = async (c, id, name) => { await ems.open(TR, id); await editLine(c, OPS, MOVE, name, {'Picked': 'on'}); await sleep(3000); };
-const outerOf = async box => (await api.get(PK, await boxId(box), ['Container'])).Container || '';
+// until the goods have moved the outer package stands in the hidden field Destination Container, afterwards in Container
+const outerOf = async box => { const x = await api.get(PK, await boxId(box), ['Container', 'Destination Container']); return x.Container || x['Destination Container'] || ''; };
 await T.step(12, async c => {
   const N = S.names, k = shelf('bin1'); if (!S.putP) { const r = await ems.create(PW, {'When Product Arrives In': st(), 'Package Types': N.pallet, 'Store to': k, 'Sublocation Strategy': 'No'}, PW); c.saved('putaway rule of the pallet box', r); S.putP = r.rowId; await sleep(3000); }
   const id = await receipt(c, 'in3', [[N.mug, 2], [N.saucer, 2]]);
