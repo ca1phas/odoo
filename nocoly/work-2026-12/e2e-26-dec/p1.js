@@ -1,30 +1,38 @@
-const C = T.from('E2E-MASTER-01').names, V = T.from('E2E-MASTER-02').names;
-S.names = S.names || {jar: T.name('glass jar'), large: T.name('glass jar large'), eco: T.name('eco'), ref: T.name('jars'), first: T.name('first jars'), bad1: T.name('bad cost'), bad2: T.name('bad price')}; const N = S.names;
-S.code = S.code || T.code('jarcode', 8, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'); S.bar = S.bar || T.code('jarbar', 13, '0123456789');
+S.names = S.names || {box: T.name('box of 12'), carton: T.name('carton'), candle: T.name('candle'), ref: T.name('candles'), empty: T.name('empty pack'), loose: T.name('loose dozen')}; const N = S.names;
+S.code = S.code || T.code('candcode', 8, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'); S.bar = S.bar || T.code('candbar', 13, '0123456789'); S.boxbar = S.boxbar || T.code('boxbar', 14, '0123456789');
+const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L); const UV = 'Units & Packagings', V = 'MyInvois: sent as C62 (no UN/ECE code)';
+const locked = async f => { const it = await ems.item(f); return (await it.loc.locator('.controlDisabled, .hap-select-disabled, input:disabled').count()) > 0 || (await ems.state(f)).readonly; };
 await T.step(1, async c => {
-  for (const [label, v, re] of [['no name', {'Sales Price': 1}, /name/i], ['cost -1', {'Name': N.bad1, 'Cost': -1}, /cost of a product can.t be negative/i], ['price -1', {'Name': N.bad2, 'Sales Price': -1}, /greater than or equal to 0|at least 0/i]]) {
-    await ems.startNew('Products', 'Products'); await ems.fill(v); const r = await ems.submit(); c.refused(label, r, re); await ems.cancelNew(); }
-  c.eq('bad products stored', (await api.find('Products', N.bad1, ['Name'])).length + (await api.find('Products', N.bad2, ['Name'])).length, 0);
+  for (const [label, v, re] of [['contains 0', {'Unit Name': N.empty, 'Contains': 0, 'Reference Unit': 'Units'}, /conversion ratio for a unit of measure cannot be 0/i], ['no reference', {'Unit Name': N.loose, 'Contains': 12}, /Reference unit of measure is missing/i], ['name Units', {'Unit Name': 'Units', 'Contains': 1}, /already|unique|duplicate|exists|repeat/i]]) {
+    await ems.startNew(UV, UV); await ems.fill(v); const r = await ems.submit(); c.refused(label, r, re); await ems.cancelNew(); }
+  c.eq('bad units stored', (await api.find(UV, N.empty, ['Unit Name'])).length + (await api.find(UV, N.loose, ['Unit Name'])).length, 0);
 });
 await T.step(2, async c => {
-  if (!S.eco) { const r = await ems.create('Product Tags', {'Name': N.eco}, 'Product Tags'); c.saved('tag', r); S.eco = r.rowId; }
-  await c.until('Product Tags', T.need('eco'), {'Color': /No color/i, 'Sequence': 10, 'Active': /1|on|true|yes/i}, 45);
-  await ems.startNew('Product Tags', 'Product Tags'); await ems.fill({'Name': N.eco}); const r = await ems.submit(); c.refused('same name', r, /already|unique|duplicate|exists|repeat/i); await ems.cancelNew();
+  if (!S.box) { const r = await ems.create(UV, {'Unit Name': N.box, 'Contains': 12, 'Reference Unit': 'Units'}, UV); c.saved('box', r); S.box = r.rowId; }
+  if (!S.carton) { const r = await ems.create(UV, {'Unit Name': N.carton, 'Contains': 10, 'Reference Unit': N.box}, UV); c.saved('carton', r); S.carton = r.rowId; }
+  await ems.list(UV, UV); const l = JSON.stringify(await ems.listRows(N.box)); c.ok('box listed', l.includes(N.box), l.slice(0, 100)); await ems.list(UV, UV); const l2 = JSON.stringify(await ems.listRows(N.carton)); c.ok('carton listed', l2.includes(N.carton), l2.slice(0, 100));
+  await ems.open(UV, S.box); for (const f of ['Contains', 'Reference Unit']) c.ok(f + ' grey on the saved box', await locked(f), 'open');
 });
 await T.step(3, async c => {
-  if (!S.jar) { const r = await ems.create('Products', {'Name': N.jar, 'Sales': 'on', 'Purchase': 'on', 'Favorite': 'on', 'Unit': 'Units', 'Sales Price': 25, 'Cost': 10, 'Sales Taxes': '10% G', 'Purchase Taxes': '10% G', 'Category': 'Goods', 'Internal Reference': S.code, 'Tags': [N.eco], 'Malaysian classification code': '(022) Others', 'Sales Description': 'Hand-blown, 500 ml', 'Purchase Description': 'Pack in straw', 'Weight': 0.4}, 'Products'); c.saved('jar', r); S.jar = r.rowId; }
-  const l = await c.lines('Products', T.need('jar'), 'Variants', [{'Product': N.jar}], {secs: 90}); S.jarV = l[0]._rowid;
-  await c.until('Product Variants', S.jarV, {'Display Name': `[${S.code}] ${N.jar}`, 'Favorite': /1|on|true|yes/i}, 60);
-  await ems.open('Product Variants', S.jarV); await c.form({'Sales Price': 25, 'Cost': 10, 'Weight': 0.4});
-  for (const view of ['Products', 'List']) { await ems.list('Products', view); await ems.listRows(N.jar); await sleep(1500); const t = await page.locator('body').innerText(); c.ok('in view ' + view, t.includes(N.jar) && !/No result on|No records/i.test(t), 'not there'); }
-  await ems.list('Products', 'MyInvois: classification missing'); const r = await ems.listRows(N.jar); c.ok('not in classification missing', !JSON.stringify(r).includes(N.jar), JSON.stringify(r).slice(0, 150));
+  const inView = async () => { const out = []; for (const n of [N.box, N.carton]) { await ems.list(UV, V); out.push(JSON.stringify(await ems.listRows(n)).includes(n)); } return out.join(); };
+  if (!S.coded) { c.eq('box, carton listed at first', await inView(), 'true,true'); c.saved('code', await ems.edit(UV, T.need('box'), {'UN/ECE Code': 'XBX'})); S.coded = true; }
+  c.eq('box, carton listed with the code', await inView(), 'false,true');
 });
 await T.step(4, async c => {
-  await ems.startNew('Products', 'Products'); await ems.fill({'Name': N.jar}); const r = await ems.submit(); c.refused('same product name', r, /already|unique|duplicate|exists|repeat/i); await ems.cancelNew();
+  if (!S.candle) { await ems.startNew('Products', 'Products'); await ems.fill({'Name': N.candle, 'Sales': 'on', 'Purchase': 'on', 'Unit': 'Units', 'Sales Price': 4, 'Cost': 1.5, 'Category': 'Goods', 'Internal Reference': S.code});
+    await sleep(2500); for (const f of ['Sales Taxes', 'Purchase Taxes']) if (await (await ems.item(f)).loc.locator('.hap-select-clear').count()) await ems.fill({[f]: ''}); await ems.tab('Sales'); const o = await Till.offers('Packagings', ''); const u = await Till.offers('Packagings', 'Units'); c.ok('Packagings does not offer Units', !u.concat(o).some(x => String(x).trim() === 'Units'), JSON.stringify(u).slice(0, 200));
+    await ems.fill({'Packagings': [N.box, N.carton], 'Sales Order Line Warning': 'keep away from heat', 'Purchase Order Line Warning': 'whole boxes only'}); const r = await ems.submit(); c.saved('candle', r); S.candle = r.rowId; }
+  const l = await c.lines('Products', T.need('candle'), 'Variants', [{'Product': N.candle}], {secs: 90}); S.candleV = l[0]._rowid;
+  await c.until('Product Variants', S.candleV, {'Display Name': `[${S.code}] ${N.candle}`}, 60);
+  await ems.open('Product Variants', S.candleV); await c.form({'Sales Price': 4, 'Cost': 1.5, 'Unit': 'Units'});
+  await c.rec('Products', S.candle, {'Sales Taxes': '', 'Purchase Taxes': ''});
 });
 await T.step(5, async c => {
-  const G = T.from('E2E-MASTER-02').glass; const gv = (await api.related('Products', G, 'Variants', ['Product']))[0]._rowid; S.glassV = gv;
-  c.saved('barcode on jar', await ems.edit('Product Variants', T.need('jarV'), {'Barcode': S.bar})); await c.until('Product Variants', S.jarV, {'Barcode': S.bar}, 30);
-  const r = await ems.edit('Product Variants', gv, {'Barcode': S.bar}); c.refused('same barcode on glass sheet', r, /already|unique|duplicate|exists|repeat/i); c.saw(JSON.stringify([r.errors, r.messages]).slice(0, 200)); await ems.discard();
-  await sleep(5000); await c.rec('Product Variants', gv, {'Barcode': ''});
+  c.saved('barcode', await ems.edit('Product Variants', T.need('candleV'), {'Barcode': S.bar})); await c.until('Product Variants', S.candleV, {'Barcode': S.bar}, 30);
+  if (!S.pb) { await ems.startNew('Packaging Barcodes', 'Packaging Barcodes'); await ems.fill({'Barcode': S.boxbar, 'Product': `[${S.code}] ${N.candle}`}); await sleep(2500); const o = await Till.offers('Unit', ''); c.ok('offers only Units, box, carton', o.length === 3 && ['Units', N.box, N.carton].every(x => o.some(y => String(y).includes(x))), JSON.stringify(o).slice(0, 250));
+    await ems.fill({'Unit': N.box}); const r = await ems.submit(); c.saved('packaging barcode', r); S.pb = r.rowId; }
+});
+await T.step(6, async c => {
+  const r = await ems.edit('Product Variants', T.need('candleV'), {'Barcode': S.boxbar}); c.refused('box barcode on the variant', r, /A packaging already uses the barcode/i); await ems.discard(); await c.rec('Product Variants', S.candleV, {'Barcode': S.bar});
+  await ems.startNew('Packaging Barcodes', 'Packaging Barcodes'); await ems.fill({'Barcode': S.bar, 'Product': `[${S.code}] ${N.candle}`}); await sleep(2000); await ems.fill({'Unit': N.carton}); const r2 = await ems.submit(); c.refused('candle barcode on the carton', r2, /A product already uses the barcode/i); await ems.cancelNew();
 });

@@ -62,6 +62,19 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-WMS-06",
+   "verdict": "partly",
+   "why": "Returns work from start to end: a part comes back with its value, 0 and nothing left are refused with a reason, an exchange sends the replacement, goods go back to the vendor. But a repair made from a return of the second warehouse opens with the repair type and the stock place of the first warehouse, because a new warehouse gets no Repairs operation type.",
+   "records": [
+    "Transfers: receipt R, delivery B and C and six returns of TEST 26DEC WMS stool",
+    "Repair Orders: one cancelled repair of the stool"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B2"
+   ]
   }
  ],
  "findings": [
@@ -85,10 +98,32 @@
    "old": "",
    "flow": "E2E-WMS-01",
    "id": "E2E-WMS-B1"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "A repair started in the second warehouse opens with the repair type and stock place of the first one",
+   "happens": "Create Repair on a done return (and on a done receipt) of our own warehouse Main opens the repair order with Operation Type Shah Alam: Repairs and Location WH/Stock. The picker offers no Repairs type of Main: a new warehouse gets none.",
+   "should": "Odoo gives every warehouse its own operation type Repairs (prefix .../RO/, from its own stock) and opens the repair with the type of the transfer's warehouse, so its parts leave the right stock.",
+   "repeat": "Make a second warehouse. Receive a product there and validate. On the done receipt press Create Repair and read Operation Type and Location. Search Operation Types for Repairs: only Shah Alam: Repairs is there.",
+   "cause": "Proved: only one operation type of the kind Repair exists (Shah Alam: Repairs, warehouse Shah Alam); the default of Repair Orders > Operation Type (6b20174da62994a5e39a449e) is a search on Operation Types (query 6b2bbb9e3c113f177061f252) that does not know the transfer's warehouse, and Location (6b20174da62994a5e39a44a0) follows that type. Odoo: addons/repair/models/stock_warehouse.py (_get_picking_type_create_values, repair_type_id) and stock_picking.py (action_repair_return, warehouse of the picking).",
+   "where": "Warehouses: what a new warehouse gets; Repair Orders > Operation Type 6b20174da62994a5e39a449e and Location 6b20174da62994a5e39a44a0; button Transfers > Create Repair",
+   "owner": "Casimir",
+   "effect": "A repairer in the branch who does not notice it takes the parts from the main warehouse: the stock of both is wrong. He can choose the Location by hand, but has no repair type of his own warehouse.",
+   "evidence": [
+    "step 7, picture shots/wmsb/E2E-WMS-06-r1-7.jpg",
+    "seen again on the receipt R of the same warehouse",
+    "Operation Types searched for Repairs: only Shah Alam: Repairs"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-WMS-06",
+   "id": "E2E-WMS-B2"
   }
  ],
  "noticed": [
   "Not from these flows: Inventory - Initialize Transfer Draft (6ac5ac57c95312eaa1687e27) failed twice on 26 Dec, 14:49 on WH/OUT/04450 and 14:55 on WH/OUT/04462, at the step 'As soon as possible, as in the form': the record does not exist. Both transfers are gone now; who made and removed them was not looked into.",
-  "A delivery that got only a part of its goods shows a second detailed line with quantity 0 at the transfer's own place (seen on XVQ/OUT/04419: 50 from Shelf A and 0 from XVQ/Stock). It does no harm at Validate."
+  "A delivery that got only a part of its goods shows a second detailed line with quantity 0 at the transfer's own place (seen on XVQ/OUT/04419: 50 from Shelf A and 0 from XVQ/Stock). It does no harm at Validate.",
+  "Step 5: the new delivery of an exchange does not name the return; only the return names the delivery (field Exchange). Odoo does the same for deliveries."
  ]
 }

@@ -12,9 +12,9 @@ await T.step(1, async c => {
   if ((await api.related('Attributes', S.finish, 'Attribute Values', ['Value'])).length < 2) { await ems.open('Attributes', S.finish); c.saved('White', await ems.addRow('Attribute Values', {'Value': 'White'})); c.saved('Brass', await ems.addRow('Attribute Values', {'Value': 'Brass', 'Default Extra Price': 15})); const sv = await ems.save().catch(e => ({e: e.message})); }
   if (!S.lamp) { const r = await ems.create('Products', {'Name': P.lamp, 'Sales Price': 60, 'Cost': 30, 'Sales Taxes': '10% G', 'Unit': 'Units', 'Invoicing Policy': 'Ordered quantities', 'Weight': 1, 'Track Inventory': 'on', 'Category': P.cat}, 'Products'); c.saved('lamp', r); S.lamp = r.rowId; }
   if (!(await api.related('Products', S.lamp, 'Attributes', ['Attribute'])).length) { await ems.open('Products', S.lamp); await ems.tab('Attributes & Variants'); c.saved('finish on the lamp', await ems.addRow('Attributes', {'Attribute': P.finish, 'Values': ['White', 'Brass']})); await ems.save().catch(() => {}); }
-  let v = []; for (let i = 0; i < 60; i++) { v = await api.related('Products', S.lamp, 'Variants', ['Product', 'Sales Price']); if (v.length === 2) break; await sleep(1500); }
-  c.saw(v.map(x => x.Product + ' ' + x['Sales Price']).join(' | ')); c.eq('variants', v.length, 2);
-  const w = v.find(x => /White/.test(x.Product)), b = v.find(x => /Brass/.test(x.Product)); S.white = w.Product; S.brass = b.Product; S.whiteV = w._rowid; S.brassV = b._rowid;
+  let v = []; for (let i = 0; i < 60; i++) { v = []; for (const r of await api.related('Products', S.lamp, 'Variants', [])) { const g = await api.get('Product Variants', r._rowid, ['Variant Values', 'Display Name', 'Sales Price', 'Active']); if (g['Variant Values'] && g.Active !== 'off') v.push({...g, _rowid: r._rowid}); } if (v.length === 2) break; await sleep(1500); }
+  c.saw('the lamp without finish stands archived beside them, as in Odoo'); c.eq('variants in use', v.length, 2);
+  const w = v.find(x => x['Variant Values'] === 'White'), b = v.find(x => x['Variant Values'] === 'Brass'); S.white = w['Display Name']; S.brass = b['Display Name']; S.whiteV = w._rowid; S.brassV = b._rowid;
   await c.until('Product Variants', S.whiteV, {'Sales Price': 60}, 60); await c.until('Product Variants', S.brassV, {'Sales Price': 75}, 60);
   for (const k of ['white', 'brass']) { if (!S[k + 'Q']) { const r = await ems.create('Stock', {'Product': S[k], 'Location': 'WH/Stock', 'Counted': 20}, 'Stock'); c.saved('stock ' + k, r); S[k + 'Q'] = r.rowId; }
     if (!num((await api.get('Stock', S[k + 'Q'], ['On Hand']))['On Hand'])) { await ems.open('Stock', S[k + 'Q']); c.saved('Apply ' + k, await ems.press('Apply')); } await c.until('Stock', S[k + 'Q'], {'On Hand': 20}, 90); }
@@ -25,6 +25,6 @@ await T.step(2, async c => {
     const have = (await api.related('Product Combos', S[k], 'Combo Items', ['Product Variant'])).map(x => x['Product Variant']);
     if (have.length < items.length) { await ems.open('Product Combos', S[k]); for (const [p, more] of items) if (!have.includes(p)) c.saved('item ' + k, await ems.addRow('Combo Items', {'Product Variant': p, ...(more ? {'Extra Price Surcharge': more} : {})})); await ems.save().catch(() => {}); }
     await c.until('Product Combos', S[k], {'Combo Price': price}, 75); }
-  if (!S.set) { const r = await ems.create('Products', {'Name': P.set, 'Product Type': 'Combo', 'Sales Price': 560, 'Sales Taxes': '10% G', 'Combo Choices': [P.cdesk, P.cextra]}, 'Products'); c.saved('set', r); S.set = r.rowId; }
+  if (!S.set) { const r = await ems.create('Products', {'Name': P.set, 'Product Type': 'Combo', 'Sales Price': 560, 'Combo Choices': [P.cdesk, P.cextra]}, 'Products'); c.saved('set', r); S.set = r.rowId; } c.saw('the flow gives the set Sales Taxes 10% G, but a combo has no tax field, as in Odoo (addons/account/views/product_view.xml: invisible for type combo): the taxes come from its products');
   await c.lines('Products', S.set, 'Combo Choices', [{'Combo Choice Name': P.cdesk}, {'Combo Choice Name': P.cextra}], {secs: 30}); await c.lines('Products', S.set, 'Variants', [{'Product': P.set}], {secs: 60});
 }, {limit: 280});

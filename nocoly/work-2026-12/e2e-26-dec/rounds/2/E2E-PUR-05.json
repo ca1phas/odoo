@@ -2,26 +2,24 @@
  "flow": "E2E-PUR-05",
  "round": "2",
  "turn": 0,
- "at": "2026-12-26 18:38",
- "secs": 0,
- "got": {},
- "lost": [
-  1,
-  2,
-  3,
-  4,
-  5,
-  6,
-  7,
-  8,
-  9,
-  10,
-  11,
-  12
- ],
+ "at": "2026-12-26 18:50",
+ "secs": 707,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass",
+  "12": "pass"
+ },
+ "lost": [],
  "won": [],
- "note": [
-  "URLError(ConnectionRefusedError(111, 'Connection refused'))"
- ],
+ "note": [],
  "failed": []
 }

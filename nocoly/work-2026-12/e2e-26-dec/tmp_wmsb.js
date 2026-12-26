@@ -79,39 +79,45 @@ const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draf
 const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 120); };
 const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 90); };
 const errOf = async id => (await api.get(TR, id, ['Stock Validation Message']))['Stock Validation Message'] || '';
-const giveBack = async (c, from, key) => { if (!S[key]) { const had = (await api.related(TR, from, 'Returns', [])).map(r => r._rowid); await ems.open(TR, from); await press(c, 'Create Return'); const id = await born(TR, from, 'Returns', had); if (id) S[key] = id; } return T.need(key); };
-const demand = async (id, name) => num((await api.get(MOVE, (await opOf(id, name))._rowid, ['Demand'])).Demand);
-const worth = async (c, hand, value) => { await c.until('Product Variants', T.need('stoolV'), {'On Hand': hand}, 90); await c.until('Products', S.stool, value === undefined ? {'On Hand': hand} : {'On Hand': hand, 'Total Value': value}, 90); };
-const RO = 'Repair Orders';
-await T.step(7, async c => {
-  const N = S.names, r = T.need('back1'), rno = await ref(r);
-  if (!S.repair) {
-    await ems.open(TR, r); await ems.press('Create Repair', {confirm: false}); await ems.idle(800, 8000); const keep = ems.cur; ems.cur = L.wsMeta(RO);
-    try {
-      const box = async f => ((await (await ems.item(f)).loc.innerText()) || '').replace(/\s+/g, ' ').trim();
-      c.has('Customer comes along', await box('Customer'), B.customer); c.has('Transfer is this return', await box('Transfer'), rno); c.has('Operation Type is that of this warehouse', await box('Operation Type'), `${B.main}: Repairs`); c.has('Location is that of this warehouse', await box('Location'), st());
-      await ems.fill({'Product to Repair': N.stool, 'Product Quantity': 1, 'Repair Description': T.name('a leg is broken')}); await ems.shot('wms06-repair');
-      await page1.locator('.hap-modal:visible, .hap-drawer-content:visible').filter({has: page1.locator('.customFormItem')}).last().locator('button').filter({hasText: /^\s*(Create Repair|Submit|Save)\s*$/}).last().click(); await sleep(1500); await ems.idle(800, 8000);
-    } finally { ems.cur = keep; }
-    const made = await poll(async () => api.find(RO, '', ['Repair Reference'], {where: {'Transfer': r}}), undefined, 60); c.eq('repairs made from the return', (made || []).length, 1); if (made && made[0]) S.repair = made[0]._rowid;
+const SQ = 'Stock', APPLY = '6ac5b679acc2cad9b03625ab', RECORD = '6ac5b655acc2cad9b0361e64', JOIN = '6b2834a3e4b29d3f7dc224b8', today = T.day(0), WIN = '.hap-modal:visible, .mdModal:visible', ME = 'Boon Hong Chai (Travis)';
+const bal = async id => (await api.get(SQ, id, ['Balance Reference']))['Balance Reference'], qty = async id => num((await api.get(SQ, id, ['On Hand']))['On Hand']);
+const stockLine = async (c, key, v) => { if (!S[key]) { const r = await ems.create(SQ, v, 'Stock'); c.saved(`stock line ${key}`, r); S[key] = r.rowId; } return T.need(key); };
+// the button Count, its number, and what stands on the line then
+const typed = async (c, id, q) => { await ems.open(SQ, id); const p = await ems.press('Count', {fill: {'Counted': q}}); c.saved(`Count ${q}`, p); await c.until(SQ, id, {'Counted': q}, 60); return p; };
+const applied = async (c, id, q) => { await sleep(3000); await ems.open(SQ, id); const p = await press(c, 'Apply'); await c.until(SQ, id, {'On Hand': q, 'Counted': ''}, 90); return p; };
+const inAll = async (c, key, hand, value) => { await c.until('Product Variants', T.need(key + 'V'), {'On Hand': hand}, 90); await c.until('Products', S[key], value === undefined ? {'On Hand': hand} : {'On Hand': hand, 'Total Value': value}, 90); };
+// the lines of a view of Stock that carry the product
+const seen = async (view, name) => { await ems.list(SQ, view); const r = await search(name); return (Array.isArray(r) ? r : []).filter(x => x.Product === name); };
+const tick = async ids => { for (const id of ids) { const h = page1.locator(`.sheetViewTable .control-rowHead.row-id-${id}`).first(); await h.waitFor({timeout: 25000}); await h.hover(); await h.locator('.checkbox label, .checkbox input').first().click({force: true}); await sleep(400); } let n = 0; for (let k = 0; k < 10 && n !== ids.length; k++) { await sleep(500); n = Number((await page1.locator('body').innerText()).match(/Selected\s*(\d+)\s*items/)?.[1] || 0); } return n; };
+// a button above ticked rows, in the bar itself or in one of its menus: opens its window (or runs at once) and gives the text
+const above = async name => { const bar = page1.locator('.customButtonsCon:visible').last(); await bar.waitFor({timeout: 15000}); let b = bar.getByText(name, {exact: true}).first();
+  if (!(await b.count()) || !(await b.isVisible())) { const g = bar.locator('.hap-dropdown-trigger, .moreBtn'); for (let i = 0; i < await g.count(); i++) { if (!(await g.nth(i).isVisible())) continue; await g.nth(i).click(); await sleep(900); const x = page1.locator('.hap-dropdown:visible').getByText(name, {exact: true}).first(); if (await x.count()) { b = x; break; } await page1.keyboard.press('Escape'); await sleep(400); } }
+  await b.click(); await page1.locator(WIN).last().waitFor({timeout: 8000}).catch(() => {}); await sleep(900); const w = page1.locator(WIN).last(); return (await w.count()) ? (await w.innerText()).replace(/\s+/g, ' ').trim() : ''; };
+const agree = async () => { const w = page1.locator(WIN).last(); if (await w.count()) { await w.locator('button, .Button').filter({hasNotText: /^\s*(Cancel|Close|No)\s*$/}).filter({hasText: /\S/}).last().click(); await sleep(1500); } await ems.idle(900, 8000); };
+const moves = async (name, good = () => true) => (await api.find(MOVE, name, ['Product', 'Quantity', 'Value', 'Source Location', 'Destination Location', 'Status', 'Demand'], {pageSize: 60})).filter(x => x.Product === name && good(x));
+// the person picker is now and then slow to answer: try again
+const person = async field => { for (let i = 0; ; i++) { try { return await ems.fill({[field]: ME}); } catch (e) { if (i >= 3 || !/nobody found/.test(String(e))) throw e; await sleep(1500); } } };
+// Apply All above one ticked line, with the answer for a stock that changed after the count
+const applyAll = async (c, ids, answer) => { const N = S.names; await seen('On Hand', N.gasket); c.eq('rows ticked', await tick(ids), ids.length); const w = await above('Apply All'); c.has('the window', w, 'If Stock Changed Since Count'); if (answer) await choose({'If Stock Changed Since Count': answer}); const r = await ems.submit(); c.saw(`Apply All, ${answer}: ${JSON.stringify(r).slice(0, 160)}`); };
+await T.step(5, async c => {
+  const N = S.names, b = T.need('qB'), d = T.need('qC'); if ((await qty(b)) === 40) { await typed(c, b, 37); await sleep(3000); await typed(c, d, 28); }
+  if (!S.D1) S.D1 = await transfer(c, 'Delivery Orders', B.customer, [[N.gasket, 15]], {'Source Document': T.name('delivery 07 a')}); await toDo(c, T.need('D1'));
+  if ((await status(S.D1)) !== 'Done') {
+    await reservedIs(c, S.D1, N.gasket, 15); const ls = (await reserved(S.D1, N.gasket)).filter(x => num(x.Quantity)); c.eq('lines reserved at first', ls.length, 1); await ems.open(TR, S.D1);
+    await editLine(c, DET, LINE, x => x.Product === N.gasket && num(x.Quantity) > 0, {'Quantity': 10, 'From': shelf('shelfB')}); await newLine(DET, LINE, async () => { await ems.fill({'Product': N.gasket, 'Quantity': 5, 'From': shelf('bin1')}); const r = await ems.submit(); c.saved('line of Bin 1', r); return r; });
+    await linesAre(c, S.D1, N.gasket, {[shelf('shelfB')]: 10, [shelf('bin1')]: 5}); await ems.reload(); await done(c, S.D1);
   }
-  const no = (await api.get(RO, T.need('repair'), ['Repair Reference']))['Repair Reference']; await c.until(RO, S.repair, {'Status': /New|Cancelled/, 'Customer': B.customer, 'Transfer': rno, 'Product to Repair': N.stool, 'Product Quantity': 1}, 60);
-  if ((await api.get(RO, S.repair, ['Status'])).Status === 'New') {
-    await ems.open(TR, r); await ems.tab('Traceability'); const rows = await poll(async () => ems.rows('Repairs'), v => v && v.length, 30); c.eq('repairs listed on the return', (rows || []).length, 1); c.has('the repair on the return', JSON.stringify((rows || [])[0] || {}), no); c.has('its status there', JSON.stringify((rows || [])[0] || {}), 'New');
-    await ems.open(RO, S.repair); await press(c, 'Cancel Repair');
-  }
-  await c.until(RO, S.repair, {'Status': 'Cancelled'}, 90); await worth(c, 50, 400);
+  await c.until(SQ, b, {'On Hand': 30}, 90); await c.until(SQ, d, {'On Hand': 25}, 60); await sleep(6000); const t = since(); await ems.open(SQ, b); await press(c, 'Apply'); const says = await said(APPLY, t, await bal(b), /changed|\b30\b/i); c.eq('Apply is refused with a reason', says, /40[\s\S]*30/); await c.rec(SQ, b, {'On Hand': 30, 'Counted': 37});
+}, {limit: 480});
+await T.step(6, async c => {
+  const N = S.names, b = T.need('qB'), d = T.need('qC'); if ((await qty(b)) === 30) await applyAll(c, [b], 'Keep Counted Quantity'); await c.until(SQ, b, {'On Hand': 37, 'Counted': '', 'Scheduled Count Date': T.day(2)}, 90); if ((await qty(d)) === 25) await applyAll(c, [d], 'Keep Difference');
+  await c.until(SQ, d, {'On Hand': 23, 'Counted': '', 'Scheduled Count Date': `${today.slice(0, 4)}-12-31`}, 90); await inAll(c, 'gasket', 108, 216);
 }, {limit: 360});
-await T.step(8, async c => {
-  const N = S.names, r = await giveBack(c, T.need('R'), 'vendor'); await c.until(TR, r, {'Operation Type': `${B.main}: Delivery Orders`, 'Source Location': st(), 'Destination Location': /Vendors$/, 'Contact': B.supplier, 'Return Of': S.Rno}, 60);
-  if ((await status(r)) === 'Draft') { await c.lines(TR, r, OPS, [{'Product': N.stool, 'Demand': 100}], {secs: 60}); await ems.open(TR, r); await press(c, 'Clear'); await poll(() => demand(r, N.stool), q => q === 0, 60); await ems.reload(); await editLine(c, OPS, MOVE, N.stool, {'Demand': 5}); await toDo(c, r); await reservedIs(c, r, N.stool, 5); await stockIs(c, N.stool, {[st()]: [50, 5, 45]}); }
-  await done(c, r); await worth(c, 45, 360); await c.until(MOVE, (await opOf(r, N.stool))._rowid, {'Status': 'Done', 'Quantity': 5, 'Value': -40}, 90); await stockIs(c, N.stool, {[st()]: [45, 0, 45]});
-}, {limit: 420});
-await T.step(9, async c => {
-  const N = S.names; await ems.list(TR, 'Returns'); const all = [];
-  for (const [who, no, ids] of [['B', S.Bno, [[T.need('back1'), 10, 'Done'], [T.need('none'), 0, 'Cancelled'], [T.need('exchange'), 2, 'Done']]], ['C', S.Cno, [[T.need('all'), 4, 'Done']]], ['R', S.Rno, [[T.need('vendor'), 5, 'Done']]]]) {
-    const rows = await search(no), text = JSON.stringify(rows); if (who === 'B') c.saw(`a line of the view: ${JSON.stringify(rows[0]).slice(0, 400)}`);
-    for (const [id, q, s] of ids) { const n = await ref(id), row = rows.find(x => x.Reference === n); c.ok(`${n} is listed for ${who}`, !!row, text.slice(0, 200)); if (row) { c.eq(`its status`, row.Status, s); c.has('its original', JSON.stringify(row), no); } const o = (await api.related(TR, id, OPS, ['Product', 'Quantity', 'Status']))[0]; if (s === 'Done') { c.eq('its quantity', num(o.Quantity), q); all.push([who, q]); } }
+await T.step(7, async c => {
+  const N = S.names; if (!S.D2) S.D2 = await transfer(c, 'Delivery Orders', B.customer, [[N.gasket, 110]], {'Source Document': T.name('delivery 07 b')});
+  if ((await status(T.need('D2'))) !== 'Cancelled') {
+    if ((await status(S.D2)) === 'Draft') { await ems.open(TR, S.D2); await press(c, 'Mark as To Do'); await reservedIs(c, S.D2, N.gasket, 108); }
+    if ((await qty(T.need('qA'))) === 48) { await typed(c, S.qA, 50); await applied(c, S.qA, 50); } await c.until('Product Variants', S.gasketV, {'On Hand': 110}, 60); await reservedIs(c, S.D2, N.gasket, 110, 120); await c.until(TR, S.D2, {'Status': 'Ready'}, 60); await c.until(MOVE, (await opOf(S.D2, N.gasket))._rowid, {'Demand': 110, 'Quantity': 110}, 60);
   }
-  c.eq("came back of B's 60", all.filter(x => x[0] === 'B').reduce((a, x) => a + x[1], 0), 12);
-}, {limit: 240});
+  await cancel(c, S.D2); await stockIs(c, N.gasket, {[shelf('shelfA')]: [50, 0, 50], [shelf('shelfB')]: [37, 0, 37], [shelf('bin1')]: [23, 0, 23]});
+}, {limit: 480});

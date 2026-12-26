@@ -43,6 +43,18 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PRJ-05",
+   "verdict": "partly",
+   "why": "Fixed price and prepaid hours bill, record hours, upsell and re-bill correctly. No to-do is made for the salesperson when the order becomes an Upselling Opportunity.",
+   "records": [
+    "Orders: S01090, S01091"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B2"
+   ]
   }
  ],
  "findings": [
@@ -63,6 +75,24 @@
    "times_seen": 2,
    "flow": "E2E-PRJ-02",
    "id": "E2E-PRJ-B1"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "No to-do for the salesperson when an order becomes an Upselling Opportunity",
+   "happens": "12 hours delivered on 10 ordered: Invoice Status turns to Upselling Opportunity, but the order has no activity (waited about 60 s; Activities of the order is empty).",
+   "should": "As in Odoo (sale_order.py _create_upsell_activity), the salesperson gets a to-do on the order.",
+   "repeat": "Order with a service on Ordered quantities with timesheets, confirm, invoice, log more hours than ordered on its task, open the order's Activities.",
+   "cause": "Workflows 'Orders: Invoice Status follows its lines' 6ab2d2df94093ab76bdda713 and 'follows the order's own Status' 6ab2d2c0a2c872a5c14057fc have no step that makes an activity; nocoly/worksheets/21-order-to-invoice.md row 13 lists it as not built.",
+   "where": "workflow 6ab2d2df94093ab76bdda713",
+   "owner": "not known",
+   "effect": "The salesperson is not told to sell the extra hours unless they look at the list.",
+   "evidence": [
+    "order S01091, step 7; api.find Activities by Order returned none"
+   ],
+   "times_seen": 1,
+   "flow": "E2E-PRJ-05",
+   "id": "E2E-PRJ-B2"
   }
  ],
  "noticed": []

@@ -5,9 +5,9 @@ A step of HAP reads a field at the moment it runs. So a value that somebody type
   A  read after the same run emptied it          B  handed to a sub-process after it was emptied, or a sub-process that is not waited for while the parent empties it
   C  another workflow of the same record reads it by itself while this one empties it          D  a field of a window that no step reads and that no form shows"""
 import json,glob,os,re,sys,collections
-R='/tmp/claude-0/s/540252497051/scratchpad/uft'; REF=re.compile(r'\$([0-9a-f]{24})-(\w+)\$|#\{([0-9a-f]{24})\.(\w+)\}')
+R='/tmp/claude-0/s/540252497051/scratchpad/uft'; WSD=f'{R}/health/ws/*.json' if os.path.isdir(f'{R}/health/ws') else f'{R}/snap/ws/*.json'; REF=re.compile(r'\$([0-9a-f]{24})-(\w+)\$|#\{([0-9a-f]{24})\.(\w+)\}')
 FN={}; WS={}; BT=[]
-for p in glob.glob(f'{R}/snap/ws/*.json'):
+for p in glob.glob(WSD):
     d=json.load(open(p)); i=d['info']; WS[i['worksheetId']]=i['name']
     for c in i['template']['controls']: FN[c['controlId']]=(i['name'],c['controlName'],c.get('fieldPermission') or '111',c['type'],i['worksheetId'])
     b=d.get('btns') or []; b=b.get('data',b) if isinstance(b,dict) else b
@@ -28,6 +28,7 @@ def reads(d,own):
             if o.get('filedId') and o.get('nodeId') and o['nodeId']!=own: r.add((o['nodeId'],o['filedId']))
             if o.get('controlId') and o.get('nodeId') and o['nodeId']!=own: r.add((o['nodeId'],o['controlId']))
             if o.get('fieldValueId') and o.get('nodeId'): r.add((o['nodeId'],o['fieldValueId']))
+            if o.get('type')==6 and o.get('entityId') and o.get('roleId') and len(str(o['entityId']))==24: r.add((o['entityId'],o['roleId']))      # who a message goes to
             for v in o.values(): go(v)
         elif isinstance(o,list):
             for v in o: go(v)

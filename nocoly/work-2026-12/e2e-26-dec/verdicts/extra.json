@@ -81,6 +81,25 @@
    "findings": []
   },
   {
+   "id": "E2E-NEW-36",
+   "verdict": "partly",
+   "why": "Every till sale reached LHDN's trial system once: order 3 and order 4 on invoices of their own (Valid), orders 1 and 2 in one consolidated e-invoice (Valid, then cancelled within the time allowed). A late request and the button Invoice on a consolidated order are both refused in plain words. The receipt, the invoice and the refusal went out once each. Only the back office window Send Receipt does not remember the address used before.",
+   "records": [
+    "POS Configs: TEST 26DEC NEW mail shop, terminal TEST 26DEC NEW mail till, session POS/2026/00144 (Closed & Posted)",
+    "POS Orders: POS/2026/12/00536, 00537, 00540, 00541",
+    "Invoices: INV/2026/00117, INV/2026/00119, closing entry POSC/2026/00065",
+    "MyInvois Documents: INV/2026/00117 and INV/2026/00119 (Valid), CINV/2026/00006 (Cancelled)",
+    "E-Invoice Requests: two, for POS/2026/12/00541 (Sent) and POS/2026/12/00537 (Refused)"
+   ],
+   "not_tested": [
+    "how the three mails look in the mailbox: checked by the main session",
+    "the public page on which a customer would ask for an e-invoice: the request was made in the app, as the flow says"
+   ],
+   "findings": [
+    "E2E-NEW-B5"
+   ]
+  },
+  {
    "id": "E2E-NEW-37",
    "verdict": "satisfied",
    "why": "The applicant got one confirmation by itself, no second one when moved between stages, one invitation with day, time and place, and after hiring the employee carries the private address. Without an address nothing is mailed and the app says so; the other applicant got one refusal. A meeting that ends before it starts is refused. No run failed.",
@@ -188,6 +207,26 @@
    "old": "",
    "flow": "E2E-NEW-33",
    "id": "E2E-NEW-B4"
+  },
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "Send Receipt in the back office opens with an empty address, although the order keeps the one used at the till",
+   "happens": "The receipt of a walk-in sale was mailed from the till. The order shows that address in Email and Receipt Sent is ticked. Send Receipt on the same order opens a window whose Email is empty.",
+   "should": "The window proposes the address that stands on the order, and the customer's address only when the order has none.",
+   "repeat": "Till: sell something without a customer, type an address on the receipt, press Send. POS Orders: open the order, press Send Receipt, look at Email in the window, press Cancel.",
+   "cause": "proved: the button Send Receipt 6b2b5f4abb0a1fd6d9c3639d fills Email 6b2b5f38bb0a1fd6d9c36391 with the Email of the Customer (45-buttons.md: 'the address is filled in from the customer'); a sale without a customer gives an empty value, and that hides the address stored on the order.",
+   "where": "POS Orders / button Send Receipt 6b2b5f4abb0a1fd6d9c3639d",
+   "owner": "Travis",
+   "effect": "Whoever sends the receipt again types the address by hand; with a slip it goes to a stranger.",
+   "evidence": [
+    "POS/2026/12/00536",
+    "shots/extram/receipt-window.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-36",
+   "id": "E2E-NEW-B5"
   }
  ],
  "noticed": [

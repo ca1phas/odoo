@@ -23,6 +23,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-03",
+   "verdict": "satisfied",
+   "why": "All 14 steps pass on a full fresh run. Two expectations of the flow were wrong: a Singapore vendor gets Foreign Trade, so the request has no tax (180.00, as in Odoo); and the delivery address added without a country had to get Country Malaysia first, as a real address would.",
+   "records": [
+    "Products: TEST 26DEC MASTER r2 glass jar, r2 glass jar large"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -48,6 +58,7 @@
   }
  ],
  "noticed": [
-  "An address added from the Contacts list with a Company set also has no Country (Odoo does the same there); its orders also take Foreign Trade and lose the sales tax."
+  "An address added from the Contacts list with a Company set also has no Country (Odoo does the same there); its orders also take Foreign Trade and lose the sales tax.",
+  "The record page of a product has no Copy in its menu; Copy is in the row menu of the list view."
  ]
 }
