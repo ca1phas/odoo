@@ -123,15 +123,17 @@ const onBis = async (c, key, want, secs = 90) => { let v; for (const t0 = Date.n
 const moreMenu = async () => { await page1.locator('.recordHeader .icon-more_horiz:visible, .recordHeader .icon-moreop:visible').last().click(); await sleep(900); const t = await page1.locator('.hap-dropdown:visible, .hap-popover:visible, .Menu:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible').allInnerTexts(); await page1.mouse.click(700, 12); await sleep(300); return t.join(' | ').replace(/\s+/g, ' '); };
 // the stock move of a scrap, read on its own record (the related list leaves Value empty)
 const moveOf = async (c, id, want) => { const r = await poll(() => api.related(SC, id, 'Stock Move', ['Product'])), m = r && r[0] && r[0]._rowid; if (!m) { c.ok('the scrap has a stock move', false, 'none'); return {}; } await c.until(MOVE, m, want, 60); return m; };
+// the button Stock Operation of a scrap: its window lists the move. A short message (Record is locked) is gone after 3 seconds: collect it
+const operation = async (c, id, label) => { await ems.open(SC, id); await page1.locator('.recordHeader .recordCustomButton').filter({hasText: 'Stock Operation'}).first().click(); const told = new Set(); let w = ''; for (const t0 = Date.now(); Date.now() - t0 < 15000 && !/Destination Location/.test(w); await sleep(200)) { for (const m of await ems.msgs().catch(() => [])) told.add(m); w = (await page1.locator('.hap-modal:visible').last().innerText({timeout: 500}).catch(() => '')).replace(/\s+/g, ' '); } c.ok(label, /Destination Location/.test(w), w.slice(0, 260) || `no window; the app says: ${[...told].join(' / ') || 'nothing'}`); await page1.locator('.hap-modal:visible .hap-modal-close').last().click({timeout: 3000}).catch(() => {}); await sleep(500); return w; };
 await T.step(1, async c => {
   S.names = S.names || {vendor: T.name('Washer vendor'), washer: T.name('washer'), resin: T.name('resin'), nail: T.name('nail'), RS1: T.name('RS-1'), note: T.name('scrap note 1')}; const N = S.names;
   if (!S.vendor) { const r = await create('Contacts', {'Name': N.vendor, 'Country': 'Malaysia'}, 'Vendors'); c.saved('vendor', r); S.vendor = r.rowId; }
   await product(c, 'washer', {'Purchase': 'on', 'Cost': 2}); if (!S.price) { await ems.open('Products', S.washer); await ems.tab('Inventory'); const r = await ems.addRow('Vendors', {'Vendor': N.vendor, 'Unit Price': 1.5}); c.saved('vendor price', r); S.price = r.rowId || true; }
   await counted(c, 'qW', {'Product': N.washer, 'Location': shelf('shelfB')}, 40);
   if (!S.s1) { await fresh(SC, 'Scrap Orders'); await ems.fill({'Product': N.washer}); let u = ''; for (const t0 = Date.now(); Date.now() - t0 < 15000 && !u; await sleep(700)) u = await ems.value('Unit'); c.eq('Unit fills in', u, 'Units'); await ems.fill({'Quantity': 3, 'Source Location': shelf('shelfB'), 'Scrap Reason': B.forklift, 'Source Document': N.note}); const r = await ems.submit(); c.saved('scrap', r); S.s1 = r.rowId; }
-  await confirm(c, T.need('s1')); S.s1at = S.s1at || Date.now(); await onBis(c, 'washer', [37, 0, 37]); await c.rec(SC, S.s1, {'Scrap Reason': B.forklift, 'Source Document': N.note, 'Quantity': 3});
+  await confirm(c, T.need('s1')); S.s1at = S.s1at || Date.now(); const young = () => Date.now() - S.s1at < 200000; if (young()) await onBis(c, 'washer', [37, 0, 37]); await c.rec(SC, S.s1, {'Scrap Reason': B.forklift, 'Source Document': N.note, 'Quantity': 3});
   await moveOf(c, S.s1, {'Product': N.washer, 'Quantity': 3, 'Value': -6, 'Source Location': shelf('shelfB'), 'Destination Location': /Scrap/, 'Status': 'Done'});
-  await ems.open(SC, S.s1); const p = await ems.press('Stock Operation', {confirm: false}); let w = p.window || ''; for (const t0 = Date.now(); Date.now() - t0 < 15000 && !/Scrap/.test(w); await sleep(1000)) w = (await page1.locator('.hap-modal:visible').last().innerText().catch(() => '')).replace(/\s+/g, ' '); c.has('the window Stock Operation', w, 'Scrap'); c.saw(`window: ${w.slice(0, 250)}`); await page1.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(500);
+  if (young()) { const w = await operation(c, S.s1, 'the window Stock Operation shows the move'); c.has('from the shelf', w, shelf('shelfB')); }      // five minutes after it was done the scrap is closed: step 9 looks at that
 }, {limit: 540});
 await T.step(2, async c => {
   const N = S.names; T.need('washerV'); for (const q of [0, -1]) { await fresh(SC, 'Scrap Orders'); await ems.fill({'Product': N.washer, 'Source Location': shelf('shelfB'), 'Quantity': q}); const r = await ems.submit(); c.refused(`Quantity ${q}`, r, /positive|greater|more than|above/i); await ems.cancelNew(); }
@@ -280,6 +282,8 @@ const onBis = async (c, key, want, secs = 90) => { let v; for (const t0 = Date.n
 const moreMenu = async () => { await page1.locator('.recordHeader .icon-more_horiz:visible, .recordHeader .icon-moreop:visible').last().click(); await sleep(900); const t = await page1.locator('.hap-dropdown:visible, .hap-popover:visible, .Menu:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible').allInnerTexts(); await page1.mouse.click(700, 12); await sleep(300); return t.join(' | ').replace(/\s+/g, ' '); };
 // the stock move of a scrap, read on its own record (the related list leaves Value empty)
 const moveOf = async (c, id, want) => { const r = await poll(() => api.related(SC, id, 'Stock Move', ['Product'])), m = r && r[0] && r[0]._rowid; if (!m) { c.ok('the scrap has a stock move', false, 'none'); return {}; } await c.until(MOVE, m, want, 60); return m; };
+// the button Stock Operation of a scrap: its window lists the move. A short message (Record is locked) is gone after 3 seconds: collect it
+const operation = async (c, id, label) => { await ems.open(SC, id); await page1.locator('.recordHeader .recordCustomButton').filter({hasText: 'Stock Operation'}).first().click(); const told = new Set(); let w = ''; for (const t0 = Date.now(); Date.now() - t0 < 15000 && !/Destination Location/.test(w); await sleep(200)) { for (const m of await ems.msgs().catch(() => [])) told.add(m); w = (await page1.locator('.hap-modal:visible').last().innerText({timeout: 500}).catch(() => '')).replace(/\s+/g, ' '); } c.ok(label, /Destination Location/.test(w), w.slice(0, 260) || `no window; the app says: ${[...told].join(' / ') || 'nothing'}`); await page1.locator('.hap-modal:visible .hap-modal-close').last().click({timeout: 3000}).catch(() => {}); await sleep(500); return w; };
 // the button Scrap on a transfer: its window, what it proposes, then its own button
 const scrapFrom = async (c, id, key, q) => {
   const had = (await api.related(TR, id, 'Scraps', [])).map(r => r._rowid), N = S.names; await ems.open(TR, id); await push('Scrap', {confirm: false}); const keep = ems.cur; ems.cur = L.wsMeta(SC);
@@ -295,9 +299,13 @@ await T.step(5, async c => {
 }, {limit: 480});
 await T.step(6, async c => {
   const N = S.names; await product(c, 'resin', {'Cost': 1, 'Tracking': 'By Lots'}); if (!S.lotR) { const r = await create(LOT, {'Lot/Serial Number': N.RS1, 'Product': N.resin}, 'Lots & Serial Numbers'); c.saved('lot', r); S.lotR = r.rowId; } await counted(c, 'qR', {'Product': N.resin, 'Location': shelf('shelfB'), 'Lot/Serial Number': N.RS1}, 5);
-  if (!S.s6) S.s6 = await scrap(c, 'scrap of resin', {'Product': N.resin, 'Quantity': 1, 'Source Location': shelf('shelfB')});
-  if ((await scStatus(T.need('s6'))) !== 'Done') { await ems.open(SC, S.s6); await press(c, 'Confirm'); const w = await poll(() => why(S.s6), v => /lot|serial/i.test(v || ''), 60); c.eq('without a lot it is refused', w, /lot|serial/i); c.eq('status', await scStatus(S.s6), 'Draft'); await onBis(c, 'resin', [5, 0, 5], 5); await ems.open(SC, S.s6); await fill({'Lot/Serial Number': N.RS1}); c.saved('lot chosen', await ems.save()); }
-  await confirm(c, S.s6); await c.until(LOT, S.lotR, {'On Hand Quantity': 4}, 60); await onBis(c, 'resin', [4, 0, 4]);
+  if (!S.s6) { S.had6 = (await onB('resin'))[0]; S.s6 = await scrap(c, 'scrap of resin', {'Product': N.resin, 'Quantity': 1, 'Source Location': shelf('shelfB')}); }
+  if ((await scStatus(T.need('s6'))) !== 'Done') {
+    await ems.open(SC, S.s6); await press(c, 'Confirm'); const w = await poll(() => why(S.s6), v => /lot|serial/i.test(v || ''), 60); c.eq('without a lot it is refused', w, /lot|serial/i); c.eq('status', await scStatus(S.s6), 'Draft'); await onBis(c, 'resin', [S.had6, 0, S.had6], 5);
+    // the place that was typed must stay when the lot is chosen; when it does not, type it again and go on
+    await ems.open(SC, S.s6); await fill({'Lot/Serial Number': N.RS1}); await sleep(4000); const at = await ems.value('Source Location'); c.eq('Source Location after the lot was chosen', at, shelf('shelfB')); if (at !== shelf('shelfB')) await fill({'Source Location': shelf('shelfB')}); await sleep(1500); c.saved('lot chosen', await ems.save());
+  }
+  await confirm(c, S.s6); await c.until(LOT, S.lotR, {'On Hand Quantity': S.had6 - 1}, 60); await onBis(c, 'resin', [S.had6 - 1, 0, S.had6 - 1]);
 }, {limit: 480});
 await T.step(7, async c => {
   const N = S.names; await product(c, 'nail', {'Cost': 2.5, 'Packagings': B.carton}); await counted(c, 'qN', {'Product': N.nail, 'Location': shelf('shelfB')}, 24);
@@ -313,7 +321,7 @@ await T.step(8, async c => {
   if ((await api.get(PO, S.po, ['Status'])).Status !== 'Cancelled') { await ems.open(PO, S.po); await press(c, 'Cancel'); } await c.until(PO, S.po, {'Status': 'Cancelled'}, 90);
 }, {limit: 540});
 await T.step(9, async c => {
-  await ems.open(SC, T.need('s1')); const q = await ems.state('Quantity'), d = await ems.state('Source Document'); c.ok('Quantity is read-only', q.shown && q.readonly, JSON.stringify(q)); c.ok('Source Document is read-only', d.shown && d.readonly, JSON.stringify(d));
-  const wait = 390000 - (Date.now() - T.need('s1at')); if (wait > 0) await sleep(wait); await ems.reload(true); const m = await moreMenu(), q2 = await ems.state('Quantity'); c.ok('the menu was read', /Copy|Share|Print|Refresh|Log/i.test(m), m.slice(0, 200)); c.ok('no Delete', !/\bDelete\b/.test(m), m.slice(0, 200)); c.ok('no editing', q2.readonly, JSON.stringify(q2)); await c.rec(SC, S.s1, {'Quantity': 3, 'Status': 'Done'});
-}, {limit: 480});
-
+  await ems.open(SC, T.need('s1')); for (const f of ['Product', 'Quantity', 'Unit', 'Source Location']) { const x = await ems.state(f); c.ok(`${f} is read-only`, x.shown && x.readonly, JSON.stringify(x)); }
+  const wait = 400000 - (Date.now() - T.need('s1at')); if (wait > 0) await sleep(wait); await ems.reload(true); const m = await moreMenu(), q = await ems.state('Quantity'); c.ok('the menu was read', /Copy|Share|Print|Refresh|Log/i.test(m), m.slice(0, 200)); c.ok('no Delete', !/\bDelete\b/.test(m), m.slice(0, 200)); c.ok('no editing', q.readonly && (await page1.locator('.recordHeader .icon-lock, .recordInfoForm .icon-lock, [class*="icon-lock"]').count()) > 0, `lock signs: ${await page1.locator('[class*="icon-lock"]').count()}`); await c.rec(SC, S.s1, {'Quantity': 3, 'Status': 'Done'});
+  await operation(c, S.s1, 'its move can still be looked up with Stock Operation');
+}, {limit: 540});

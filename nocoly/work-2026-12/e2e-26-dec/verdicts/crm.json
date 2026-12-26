@@ -158,6 +158,20 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-CRM-15",
+   "verdict": "bug",
+   "why": "Copy of a won deal makes a second won deal (100 %, closing day set, counted as Won) instead of a new open one. The old deal stays unchanged, and contact, e-mail, phone and Similar Leads follow correctly.",
+   "records": [
+    "Leads: yearly check 2026 (Won, with order)",
+    "Leads: two copies per run (Lost after the way round)",
+    "Orders: two confirmed per run"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-CRM-B5"
+   ]
   }
  ],
  "findings": [
@@ -240,6 +254,28 @@
    "old": "",
    "flow": "E2E-CRM-12",
    "id": "E2E-CRM-B4"
+  },
+  {
+   "step": 2,
+   "also": "6",
+   "kind": "bug",
+   "title": "A copied won deal is born won",
+   "happens": "Copy of a won deal gives a new record with Stage Won, Status Won, Probability 100 and the old closing day (date and time). Won and Lost are not offered. Sum of Orders and order counts are 0.",
+   "should": "A new open deal: stage New, probability below 100, no closing day; Won and Lost offered.",
+   "repeat": "Leads > All Opportunities: a won deal, row menu (...) > Copy > OK. Open the '...-Copy'. To get rid of it: press New, then Lost.",
+   "cause": "proved by reading the records before and after: the platform Copy takes Stage, Status, Probability and Closed On as they are, and nothing on Leads resets them (read 45 s after the copy).",
+   "where": "Leads 6aad111de43d174ab374fb5f, Copy (row menu)",
+   "owner": "not known",
+   "effect": "The copy is stored as Status Won at 100 %, so a repeat offer reads as a second sale until someone presses New by hand (its effect on the Won tile and charts was not measured).",
+   "evidence": [
+    "run 1 step 2",
+    "run 2 step 2",
+    "shots/crmc/E2E-CRM-15-r2-2.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-CRM-15",
+   "id": "E2E-CRM-B5"
   }
  ],
  "noticed": [

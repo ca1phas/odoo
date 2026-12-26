@@ -71,6 +71,28 @@
    "findings": []
   },
   {
+   "id": "E2E-SVC-06",
+   "verdict": "satisfied",
+   "why": "The missing part is named with its number and expected day, the repair cannot be ended without it, follows the two receipts by itself and ends with the right stock and serial number. An inspection without parts makes no transfer.",
+   "records": [
+    "Repair Orders: WH/RO/00101"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SVC-07",
+   "verdict": "satisfied",
+   "why": "Sale, return, warranty repair with add, remove and recycle, quotation at 0 and back to price, stock and scrap, giving the machine back and the free draft invoice all gave the right result. No failed run.",
+   "records": [
+    "Repair Orders: WH/RO/00103"
+   ],
+   "not_tested": [
+    "step 13: the print preview window stayed blank; the paper was read from the downloaded Word file"
+   ],
+   "findings": []
+  },
+  {
    "id": "E2E-SVC-10",
    "verdict": "satisfied",
    "why": "Team, own stage, categories, employee and department are saved; the technician follows the category at once, the owner follows who uses the machine, a used serial number is refused, and an archived machine is no longer offered until it is brought back.",

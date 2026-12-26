@@ -176,6 +176,26 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PUR-17",
+   "verdict": "satisfied",
+   "why": "Plan, activities, acknowledgement, reminder setting, lock and unlock, the late order in all three lists and on the dashboard all behaved; the send windows were only read and closed. Full second run passed 12 of 12, no failed run.",
+   "records": [
+    "Purchase Orders, TEST 26DEC PURCHASE r2 Q-17a, Q-17b"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PUR-18",
+   "verdict": "satisfied",
+   "why": "Dashboard, lists, the contact, a new request and the calendar showed the same 5,050.00 spent, 50 ordered, 15 on time and 30 % as the three orders, and the filters and the late count behaved. Full second run passed 11 of 11, no failed run.",
+   "records": [
+    "Purchase Orders, TEST 26DEC PURCHASE r2 Q-18a to Q-18d, vendor TEST 26DEC PURCHASE r2 Delta Office"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],

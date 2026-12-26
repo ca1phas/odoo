@@ -196,6 +196,17 @@
    "findings": [
     "E2E-FIN-B8"
    ]
+  },
+  {
+   "id": "E2E-FIN-16",
+   "verdict": "satisfied",
+   "why": "A bill with SST, an invoice, its credit note and a correction by hand were shared between two offices to the sen, and the balances 880.00 and -480.00 agree with their lines. Shares over 100, shares of a posted bill, lines without a figure and an archived office are refused with the reason.",
+   "records": [
+    "Invoices: UUASC/2026/00002, TFWWL/2026/00005, RTFWWL/2026/00001",
+    "Analytic Accounts: TEST 26DEC FIN Kuala Lumpur, TEST 26DEC FIN Penang"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

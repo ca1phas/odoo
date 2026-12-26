@@ -153,6 +153,20 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-WMS-14",
+   "verdict": "bug",
+   "why": "Scrap takes the goods out with reason and value, asks before it goes below zero, frees the reservation of an open delivery and orders again when asked. But choosing the lot on a scrap throws away the shelf that was typed and puts WH/Stock there, and the stock move of a scrap can be looked up only in the first five minutes.",
+   "records": [
+    "Scrap: SCRAP/00118, 00122, 00126, 00127, 00128",
+    "Products: TEST 26DEC WMS washer, resin, nail"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B6",
+    "E2E-WMS-B7"
+   ]
   }
  ],
  "findings": [
@@ -259,6 +273,49 @@
    "old": "",
    "flow": "E2E-WMS-12",
    "id": "E2E-WMS-B5"
+  },
+  {
+   "step": 6,
+   "kind": "bug",
+   "title": "Choosing the lot on a scrap changes the Source Location that was typed to WH/Stock",
+   "happens": "A scrap of a product with lots is saved with Source Location Shelf B. The user then chooses the Lot/Serial Number, and the form puts WH/Stock into Source Location, without a word. On the new form it is the same when the place is chosen before the lot. Confirm then says that there is no stock at this location; when the same lot also lies in WH/Stock, that stock would be scrapped.",
+   "should": "A place that a person has chosen stays when the lot is chosen, as in Odoo: there Source Location follows only the company and the transfer. A proposal may fill an empty field only.",
+   "repeat": "Scrap › New Scrap: a product with lots that lies on a shelf of another warehouse than WH, Source Location that shelf, then Lot/Serial Number. Look at Source Location. The same on a saved draft.",
+   "cause": "Source Location has a search as its default value (search 6b2bb228bb0a1fd6d9c46ef9 on Locations), fed by the hidden field Place to Take It From (Service). When the lot is chosen the hidden field Put On by the Transfer (Service) is searched again and changes, and the default of Source Location is written once more over the typed place. The log of SCRAP/00122 at 01:01:31 shows one save with the three fields Lot/Serial Number, Source Location (Shelf B to WH/Stock) and Put On by the Transfer (Service). Not proved: the exact conditions of these searches, they could not be read.",
+   "where": "Scrap, fields Source Location 6ac3253c… default search, Place to Take It From (Service), Put On by the Transfer (Service)",
+   "owner": "Teh Li Wei",
+   "effect": "Whoever scraps a lot from a shelf, or in any warehouse but the first, has to type the place twice. Who does not look again gets a refusal, or scraps the lot at the wrong place.",
+   "evidence": [
+    "log of SCRAP/00122, 27/12/2026 01:01:31",
+    "SCRAP/00126, picture shots/wmsc/14-lot-changes-place.jpg",
+    "SCRAP/00128, step 6 at 01:17",
+    "run 6b2ff2f3fde3866cd81d2cbf: There is no stock of this product at this location"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-WMS-14",
+   "id": "E2E-WMS-B6"
+  },
+  {
+   "step": 9,
+   "kind": "bug",
+   "title": "Stock Operation on a scrap works only for five minutes, then it says Record is locked",
+   "happens": "The button Stock Operation stands on every done scrap. Five minutes after the scrap was done a press opens no window; for a moment the app says: Record is locked.",
+   "should": "The stock move of a scrap, with its value, can be looked up at any time, as the smart button Product Moves does in Odoo.",
+   "repeat": "Scrap: open a scrap that was done more than five minutes ago and press Stock Operation.",
+   "cause": "The rule A done scrap cannot be changed or deleted locks the record when Closed is ticked (24 Dec), and the workflow Inventory - A done scrap is closed (6b2c8562e4b29d3f7d14a325) ticks it five minutes after. Stock Operation (button 6ac540ef5e337edf2bf1f025) opens a form with the fields of the scrap itself, and the platform opens no such form on a locked record. A list of related moves on the record, or a button that does not fill in fields of the scrap, would go on working.",
+   "where": "Scrap › Stock Operation, rule A done scrap cannot be changed or deleted",
+   "owner": "Casimir",
+   "effect": "Nobody can see from an older scrap which move it made and what it was worth.",
+   "evidence": [
+    "SCRAP/00118 at 00:56 and 01:18 (twice)",
+    "SCRAP/00127 at 01:23, picture shots/wmsc/E2E-WMS-14-r1-9.jpg",
+    "SCRAP/00126, one minute old: the window opened"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-WMS-14",
+   "id": "E2E-WMS-B7"
   }
  ],
  "noticed": [
