@@ -38,12 +38,12 @@ const accrual = async (c, key, emp, type, plan, start) => { if (!S[key]) { await
 await T.step(3, async c => {
   await person(c, 'lina');
   await accrual(c, 'aLina', N.lina, N.stat, N.byYears, '2021-01-01');
-  await c.until('Allocations', T.need('aLina'), {'Status': 'Approved', 'Number of Days': 16, 'Carry-Over': /1 Apr 2026: 5 days carried over and not taken in time, lost\.\s*1 Jan 2026: 5 days carried over, 7 days lost\./, 'Date of the last accrual allocation': '2026-04-01', 'Date of the next accrual allocation': '2027-01-01'}, 150);
+  await c.until('Allocations', T.need('aLina'), {'Status': 'Approved', 'Number of Days': 16, 'Carry-Over': /01\/04\/2026: 5 days carried over and not taken in time, lost\.\s*01\/01\/2026: 5 days carried over, 7 days lost\./, 'Date of the last accrual allocation': '2026-04-01', 'Date of the next accrual allocation': '2027-01-01'}, 150);
 }, {limit: 290});
 await T.step(4, async c => {
   await person(c, 'marcus');
   await accrual(c, 'aMarcus', N.marcus, N.stat, N.byYears, '2024-01-01');
-  await c.until('Allocations', T.need('aMarcus'), {'Status': 'Approved', 'Number of Days': 12, 'Carry-Over': /1 Jan 2026: 5 days carried over, 3 days lost\./}, 150);
+  await c.until('Allocations', T.need('aMarcus'), {'Status': 'Approved', 'Number of Days': 12, 'Carry-Over': /01\/01\/2026: 5 days carried over, 3 days lost\./}, 150);
   await balance(c, T.need('lina'), N.stat, '16 of 16 days left'); await balance(c, T.need('marcus'), N.stat, '12 of 12 days left');
 }, {limit: 290});
 

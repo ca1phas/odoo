@@ -3,7 +3,7 @@ const B = T.from('E2E-HR-04').names;
 S.names = S.names || {daniel: T.name('Daniel Lim'), erin: T.name('Erin Wong')}; const N = S.names;
 const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
-const long = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
+const long = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC'});
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 await T.step(1, async c => {
   S.badge = S.badge || T.code('badge', 8, '0123456789');

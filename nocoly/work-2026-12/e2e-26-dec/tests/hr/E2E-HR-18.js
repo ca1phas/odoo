@@ -21,7 +21,7 @@ await T.step(2, async c => {
     await c.until('Time Off', T.need(k), {'Status': v => /To Approve|Approved|Second/.test(v), 'Duration (Days)': days}, 90);
     if (k !== 'wait') { for (const b of ['Approve', 'Validate']) { const st = (await api.get('Time Off', S[k], ['Status'])).Status; if (st === 'Approved') break; await sleep(6000); await ems.open('Time Off', S[k], 'All'); await press(c, b); await c.until('Time Off', S[k], {'Status': v => v !== st}, 60); } await c.until('Time Off', S[k], {'Status': 'Approved'}, 60); }
   }
-  const bal = async () => (await api.find('Time Off Balances', '', ['Balance'], {where: {'Employee': S.rashid}})).map(x => x.Balance).join(';'), want = '3 of 14 days left, 1 waiting for approval, to be taken by 31 Dec 2027';
+  const bal = async () => (await api.find('Time Off Balances', '', ['Balance'], {where: {'Employee': S.rashid}})).map(x => x.Balance).join(';'), want = '3 of 14 days left, 1 waiting for approval, to be taken by 31/12/2027';
   for (let i = 0; i < 40 && (await bal()) !== want; i++) await sleep(2000); c.eq('balance', await bal(), want);
 }, {limit: 295});
 

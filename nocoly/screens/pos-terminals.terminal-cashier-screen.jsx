@@ -369,7 +369,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
 
       const allowed = ids(cfg[F.cfgMethods]), offered = ids(cfg[F.cfgLists]);
       const lists = listRows.filter((l) => l[F.liActive] === '1' && keys(l[F.liStatus])[0] !== K.liLoop && (!l[F.liCurrency] || l[F.liCurrency] === 'MYR'))
-        .sort((a, b) => num(a[F.liSeq]) - num(b[F.liSeq])).map((l) => ({ id: l.rowid, name: l[F.liName] || '' }));
+        .sort(inOrder(F.liSeq)).map((l) => ({ id: l.rowid, name: l[F.liName] || '' }));
       const moment = (v, end) => (!v ? '' : v.length > 16 ? v.slice(0, 19) : v.length > 10 ? v + (end ? ':59' : ':00') : v + (end ? ' 23:59:59' : ' 00:00:00'));
       const rules = rls.map((r) => {
         const how = keys(r[F.rCompute])[0], from = keys(r[F.rBase])[0], other = one(r[F.rBasePl]), up = how === K.rSurcharge;
@@ -384,8 +384,8 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
         id: configId, name: cfg[F.cfgName], manager, companyId: one(cfg[F.cfgCompany]), header: cfg[F.cfgHeader] || '', footer: cfg[F.cfgFooter] || '',
         company: { name: company[F.coName] || '', address: company[F.coAddress] || '', phone: company[F.coPhone] || '', email: company[F.coEmail] || '', website: company[F.coWebsite] || '',
           vat: company[F.coVat] || '', sst: company[F.coSst] || '', registration: company[F.coRegistration] || '', logo: picture(company[F.coLogo]), page: company[F.coSelf] === '1' ? company[F.coPage] || '' : '' },
-        methods: pms.filter((m) => allowed.includes(m.rowid) && m[F.pmActive] === '1')
-          .map((m) => ({ id: m.rowid, name: m[F.pmName], isCash: keys(m[F.pmType])[0] === K.pmCash, onAccount: keys(m[F.pmType])[0] === K.pmAccount, seq: num(m[F.pmSeq]) })).sort((a, b) => a.seq - b.seq),
+        methods: pms.filter((m) => allowed.includes(m.rowid) && m[F.pmActive] === '1').sort(inOrder(F.pmSeq))
+          .map((m) => ({ id: m.rowid, name: m[F.pmName], isCash: keys(m[F.pmType])[0] === K.pmCash, onAccount: keys(m[F.pmType])[0] === K.pmAccount, seq: num(m[F.pmSeq]) })),
         products, catalog, packs, combos, taxes, rules, tabs: Object.values(tabs).sort((a, b) => a.seq - b.seq || a.name.localeCompare(b.name)), tabUp,
         lists: offered.length ? lists.filter((l) => offered.includes(l.id) || l.id === one(cfg[F.cfgList])) : lists, list: one(cfg[F.cfgList]), position: one(cfg[F.cfgPosition]),
         rounding: rounding ? { step: num(rounding[F.rmStep]), how: how === K.rmUp ? 'UP' : how === K.rmDown ? 'DOWN' : 'HALF-UP', cashOnly: on(F.cfgRoundCash), name: rounding[F.rmName] } : null,
@@ -394,7 +394,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
         tipProduct: on(F.cfgTipOn) ? products[one(cfg[F.cfgTip])] || null : null,
         // of this shop, or of every shop when none is named
         coins: coinRows.filter((c) => !ids(c[F.billConfigs]).length || ids(c[F.billConfigs]).includes(configId)).map((c) => ({ id: c.rowid, name: c[F.billName] || '', value: num(c[F.billValue]) })).filter((c) => c.value > 0).sort((a, b) => b.value - a.value),
-        notes: noteRows.filter((n) => n[F.ntText] && (!ids(n[F.ntConfigs]).length || ids(n[F.ntConfigs]).includes(configId))).sort((a, b) => num(a[F.ntSeq]) - num(b[F.ntSeq])).map((n) => n[F.ntText]),
+        notes: noteRows.filter((n) => n[F.ntText] && (!ids(n[F.ntConfigs]).length || ids(n[F.ntConfigs]).includes(configId))).sort(inOrder(F.ntSeq)).map((n) => n[F.ntText]),
         presets: prs.filter((p) => ids(p[F.prConfigs]).includes(configId)).sort(inOrder()).map((p) => ({ id: p.rowid, name: p[F.prName], isReturn: p[F.prReturn] === '1', ident: keys(p[F.prIdent])[0] || '',
           fee: p[F.prFee] === '1', feePct: keys(p[F.prFeeType])[0] === K.prFeePct, feeAmt: num(p[F.prFeeAmt]), list: one(p[F.prPricelist]), position: one(p[F.prPosition]),
           timed: p[F.prTimed] === '1' && p[F.prReturn] !== '1', slots: num(p[F.prSlots]), every: num(p[F.prEvery]), days: keys(p[F.prDays]).map((k) => K.days.indexOf(k)), from: minutes(p[F.prFrom], 0), to: minutes(p[F.prTo], 1439) })),

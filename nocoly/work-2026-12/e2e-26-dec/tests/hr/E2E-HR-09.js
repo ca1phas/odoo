@@ -17,13 +17,13 @@ await T.step(1, async c => {
   if (!S.alloc) { await ems.startNew('Allocations', 'Allocations'); await ems.fill({'Employee': N.chong, 'Time Off Type': B2.type, 'Allocation Type': 'Regular Allocation', 'Start Date': '2026-12-01', 'End Date': '2027-12-31', 'Number of Days': 14}); const r = await ems.submit(); c.saved('allocation', r); S.alloc = r.rowId; }
   await c.until('Allocations', T.need('alloc'), {'Status': 'To Approve'}, 90); await sleep(6000);
   await ems.open('Allocations', S.alloc, 'All'); await press(c, 'Validate'); await c.until('Allocations', S.alloc, {'Status': 'Approved'}, 90);
-  await balance(c, '14 of 14 days left, to be taken by 31 Dec 2027');
+  await balance(c, '14 of 14 days left, to be taken by 31/12/2027');
 }, {limit: 290});
 await T.step(2, async c => {
   if (!S.apr) { const r = await newOff(N.chong, B2.type, '2027-04-12', '2027-04-17'); c.saved('request', r); S.apr = r.rowId; }
   await c.until('Time Off', T.need('apr'), {'Status': 'To Approve', 'Duration (Days)': 6, 'Duration (Hours)': 44}, 90); await sleep(6000);
   await ems.open('Time Off', S.apr, 'All'); await press(c, 'Approve'); await c.until('Time Off', S.apr, {'Status': 'Approved'}, 90);
-  await balance(c, '8 of 14 days left, to be taken by 31 Dec 2027');
+  await balance(c, '8 of 14 days left, to be taken by 31/12/2027');
   await sheetIs(c, '6 lines 44 h, 14 April yes');
 }, {limit: 290});
 await T.step(3, async c => {
@@ -46,7 +46,7 @@ const removeOpen = async c => { const p = ems.page; await p.locator('.recordHead
 await T.step(4, async c => {
   if (!S.ph) { const r = await ems.create('Public Holidays', {'Name': N.shut, 'Start Date': '2027-04-14', 'End Date': '2027-04-14', 'Company': 'NOCOLY SDN. BHD.', 'Working Hours': B4.sched}, 'Public Holidays'); c.saved('holiday', r); S.ph = r.rowId; }
   await c.until('Time Off', T.need('apr'), {'Duration (Days)': 5, 'Duration (Hours)': 36}, 90);
-  await balance(c, '9 of 14 days left, to be taken by 31 Dec 2027'); await sheetIs(c, '5 lines 36 h, 14 April no');
+  await balance(c, '9 of 14 days left, to be taken by 31/12/2027'); await sheetIs(c, '5 lines 36 h, 14 April no');
   await awayIs(c, N.shut, '2027-04-14 Public holiday');
 }, {limit: 290});
 await T.step(5, async c => {
@@ -55,7 +55,7 @@ await T.step(5, async c => {
 await T.step(6, async c => {
   if ((await api.find('Public Holidays', N.shut, ['Name'])).length) { await ems.open('Public Holidays', T.need('ph'), 'Public Holidays'); await removeOpen(c); }
   await c.until('Time Off', T.need('apr'), {'Duration (Days)': 6, 'Duration (Hours)': 44}, 90);
-  await balance(c, '8 of 14 days left, to be taken by 31 Dec 2027'); await sheetIs(c, '6 lines 44 h, 14 April yes');
+  await balance(c, '8 of 14 days left, to be taken by 31/12/2027'); await sheetIs(c, '6 lines 44 h, 14 April yes');
   await awayIs(c, N.shut, '');
 }, {limit: 290});
 await T.step(7, async c => {
@@ -92,7 +92,7 @@ await T.step(10, async c => {
   if (!S.v2) { await ems.startNew('Employee Versions', 'All'); await ems.fill({'Employee': N.chong, 'Effective Date': '2027-04-01', 'Working Hours': '40 hours/week'}); const r = await ems.submit(); c.saved('version', r); S.v2 = r.rowId; }
   await c.until('Time Off', T.need('apr'), {'Duration (Days)': 5, 'Duration (Hours)': 40}, 90);
   await c.until('Time Off', T.need('may'), {'Duration (Days)': 5}, 90);
-  await balance(c, '9 of 14 days left, to be taken by 31 Dec 2027');
+  await balance(c, '9 of 14 days left, to be taken by 31/12/2027');
   await c.rec('Employees', T.need('chong'), {'Working Hours': B4.sched});
 }, {limit: 290});
 await T.step(11, async c => {

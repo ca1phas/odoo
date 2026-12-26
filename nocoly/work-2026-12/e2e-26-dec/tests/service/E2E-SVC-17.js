@@ -29,7 +29,7 @@ await T.step(5, async c => {
   if (!S.ins) { S.since = clock(); const r = await ems.create(CT, {'Type': 'Insurance', 'Vehicle': N.car, 'Vendor': N.insurer, 'Policy Number': 'POL-5', 'Contract Start Date': '2026-01-14', 'Contract Expiration Date': '2027-01-13', 'Recurring Cost': 1200, 'Recurring Cost Frequency': 'Yearly', 'Responsible': me}, 'Contracts'); c.saved('insurance', r); S.ins = r.rowId; }
   await c.until(CT, T.need('ins'), {'Status': 'Running', 'Cost per Month': 100, 'Expiring Soon': 'on', 'Vendor': N.insurer, 'Policy Number': 'POL-5', 'Responsible': /Boon Hong Chai/}, 120); await flags(c, 'on', 'off');
   await ems.list(CT, 'Expiring Soon'); const rows = await poll(() => ems.listRows(S.plate), v => Array.isArray(v) && v.length === 1, 30); c.eq('rows of the car in the view Expiring Soon', (rows || []).length, 1); c.has('it is the insurance', JSON.stringify((rows || [])[0] || {}), 'Insurance');
-  await said(S.since, /ends on/); await sleep(8000); const o = await said(S.since, /ends on/), told = o.split('\n').filter(l => /ends on 13 January 2027/.test(l)); c.eq('notices to the responsible', told.length, 1); c.saw(told[0] || o.slice(0, 300));
+  await said(S.since, /ends on/); await sleep(8000); const o = await said(S.since, /ends on/), told = o.split('\n').filter(l => /ends on 13\/01\/2027/.test(l)); c.eq('notices to the responsible', told.length, 1); c.saw(told[0] || o.slice(0, 300));
 }, {limit: 330});
 await T.step(6, async c => {
   for (const [days, on] of [[30, 'off'], [29, 'on']]) { c.saved(`end in ${days} days`, await ems.edit(CT, T.need('ins'), {'Contract Expiration Date': T.day(days)})); await c.until(CT, S.ins, {'Contract Expiration Date': T.day(days), 'Expiring Soon': on, 'Status': 'Running'}, 90); await flags(c, on, 'off'); }

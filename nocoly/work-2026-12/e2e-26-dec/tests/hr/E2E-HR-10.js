@@ -52,7 +52,7 @@ await T.step(4, async c => {
     await ems.fill({'Accrual Plan': N.plan, 'Start Date': '2025-07-01'}); const r = await ems.submit(); c.saved('accrual allocation', r); S.acc = r.rowId;
   }
   await c.until('Allocations', T.need('acc'), {'Status': 'Approved'}, 90);
-  await c.until('Allocations', S.acc, {'Number of Days': 16, 'Carry-Over': '1 Jan 2026: 2 days carried over, 3 days lost.', 'Date of the last accrual allocation': '2026-12-01', 'Date of the next accrual allocation': '2027-01-01'}, 150);
+  await c.until('Allocations', S.acc, {'Number of Days': 16, 'Carry-Over': '01/01/2026: 2 days carried over, 3 days lost.', 'Date of the last accrual allocation': '2026-12-01', 'Date of the next accrual allocation': '2027-01-01'}, 150);
 }, {limit: 290});
 await T.step(5, async c => {
   await ems.open('Allocations', T.need('acc'), 'All');
@@ -71,7 +71,7 @@ await T.step(7, async c => {
     if ((await api.get('Allocations', S[k], ['Status'])).Status === 'To Approve') { await sleep(6000); await ems.open('Allocations', S[k], 'All'); await press(c, 'Validate'); }
     await c.until('Allocations', S[k], {'Status': 'Approved'}, 90);
   }
-  await balance(c, B2.type, '16 of 16 days left, 2 of them to be taken by 31 Mar 2027');
+  await balance(c, B2.type, '16 of 16 days left, 2 of them to be taken by 31/03/2027');
 }, {limit: 290});
 
 // ═══ part 4
@@ -97,10 +97,10 @@ await T.step(9, async c => {
   c.eq('first', `${String(a['Request Start Date']).slice(0, 10)} ${String(a['Request End Date']).slice(0, 10)} ${num(a['Duration (Days)'])} ${a.Status}`, '2027-03-22 2027-03-23 2 To Approve'); c.eq('first from the short allocation', String(a.Allocation), /\(2 days\)/);
   c.eq('second', `${String(b['Request Start Date']).slice(0, 10)} ${String(b['Request End Date']).slice(0, 10)} ${num(b['Duration (Days)'])} ${b.Status}`, '2027-03-24 2027-04-09 13 To Approve'); c.eq('second from the long one', String(b.Allocation), /\(14 days\)/);
   c.ok('Taken in Parts on both', !!String(a['Taken in Parts'] || '') && !!String(b['Taken in Parts'] || ''), `${a['Taken in Parts']} / ${b['Taken in Parts']}`);
-  await balance(c, '1 of 16 days left, 15 waiting for approval, to be taken by 31 Dec 2027');
+  await balance(c, '1 of 16 days left, 15 waiting for approval, to be taken by 31/12/2027');
 }, {limit: 290});
 await T.step(10, async c => {
   if (!S.over) { const r = await newOff('2027-04-12', '2027-04-13'); log(JSON.stringify([r.ok, r.errors, r.messages]).slice(0, 300)); c.saved('request', r); S.over = r.rowId; }
   await c.until('Time Off', T.need('over'), {'Status': 'Refused', 'Refused because': /\S/}, 90); log((await api.get('Time Off', S.over, ['Refused because']))['Refused because']);
-  await sleep(8000); await balance(c, '1 of 16 days left, 15 waiting for approval, to be taken by 31 Dec 2027');
+  await sleep(8000); await balance(c, '1 of 16 days left, 15 waiting for approval, to be taken by 31/12/2027');
 }, {limit: 240});

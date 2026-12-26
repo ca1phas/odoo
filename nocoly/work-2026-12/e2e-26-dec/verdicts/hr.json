@@ -212,6 +212,18 @@
    "findings": [
     "E2E-HR-B2"
    ]
+  },
+  {
+   "id": "E2E-HR-20",
+   "verdict": "satisfied",
+   "why": "Both analysis pages gave the expected figures: today's applications and their changes, the figures for 05/10/2026 by status, category and employee, payment taking To reimburse back, and the working lists. No failed workflow run.",
+   "records": [
+    "Job Positions: TEST 26DEC HR Analyst",
+    "Employees: TEST 26DEC HR Yusof",
+    "Expenses: TEST 26DEC HR report draft/submitted/approved/posted/refused (05/10/2026)"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -265,6 +277,7 @@
   "Invoicing > Invoices, view Bills > New starts as Type 'Customer Invoice'; the user has to change it to Vendor Bill (finance).",
   "Failed run on another tester's record: Projects, 'Project Sub - What a project has still to invoice' (wf 6b2b7e6cfde3866cd8093728, run 6b2fdd5bcc1a9786e847ef35), 'too much source data for a batch step', record TEST 26DEC PRJ r4 Emergency repair, 23:29:31.",
   "Calendar views of Time Off show the month title as 09/01/2027 - 09/30/2027 (month first), against the app's DD/MM/YYYY rule (platform title).",
-  "The chart 'Time off by employee' shows only the ten employees with most days (said in its description), so a new employee with 3 days is not on it."
+  "The chart 'Time off by employee' shows only the ten employees with most days (said in its description), so a new employee with 3 days is not on it.",
+  "The flow expected Application Count 3; the app shows 2 because the refused application is archived, as Odoo 19.0 counts active applications only (flow text to correct)."
  ]
 }

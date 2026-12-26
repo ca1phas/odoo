@@ -15,7 +15,7 @@ await T.step(1, async c => {
   for (const [k, unit] of [['leave', 'Day'], ['hours', 'Hours']]) { if (S[k]) continue; await ems.startNew('Time Off Types', 'Time Off Types'); await ems.fill({'Time Off Type': N[k], 'Time Off Validation': "By Employee's Approver", 'Requires allocation': 'on', 'Approval': 'None needed', 'Duration Type': unit}); const r = await ems.submit(); c.saved('type ' + k, r); S[k] = r.rowId; }
   for (const [k, field, n] of [['leave', 'Number of Days', 10], ['hours', 'Number of Hours', 16]]) { if (S['a' + k]) continue; await ems.startNew('Allocations', 'Allocations'); await ems.fill({'Employee': N.tan, 'Time Off Type': N[k], 'Allocation Type': 'Regular Allocation', 'Start Date': '2026-12-01', 'End Date': '2027-12-31'}); const f = await ems.visible(field) ? field : 'Number of Days'; c.saw(`the amount field of ${k}: ${f}`); await ems.fill({[f]: n}); const r = await ems.submit(); c.saved('allocation ' + k, r); S['a' + k] = r.rowId; }
   for (const k of ['aleave', 'ahours']) await c.until('Allocations', T.need(k), {'Status': 'Approved'}, 90);
-  await balance(c, N.leave, '10 of 10 days left, to be taken by 31 Dec 2027'); await balance(c, N.hours, '16 of 16 hours left, to be taken by 31 Dec 2027');
+  await balance(c, N.leave, '10 of 10 days left, to be taken by 31/12/2027'); await balance(c, N.hours, '16 of 16 hours left, to be taken by 31/12/2027');
 }, {limit: 290});
 
 // ═══ part 2
@@ -45,7 +45,7 @@ await T.step(3, async c => {
   await c.until('Time Off', S.q1, {'Status': 'Approved'}, 90);
   if (await st(S.q3) === 'To Approve') { await sleep(6000); await ems.open('Time Off', S.q3, 'To Approve'); await press(c, 'Refuse'); }
   await c.until('Time Off', S.q3, {'Status': 'Refused'}, 90); await c.rec('Time Off', S.q2, {'Status': 'To Approve'});
-  await balance(c, N.leave, '5 of 10 days left, 2 waiting for approval, to be taken by 31 Dec 2027');
+  await balance(c, N.leave, '5 of 10 days left, 2 waiting for approval, to be taken by 31/12/2027');
 }, {limit: 290});
 await T.step(4, async c => {
   const o = await agree(c, 'after'); c.eq('by type', (o.charts['Time off by type'] || {})[N.leave], 3); const top = o.charts['Time off by employee'] || {}, vals = Object.values(top); if (N.tan in top) c.eq('by employee', top[N.tan], 3); else { c.ok('by employee: the chart shows the ten with the most days, all of them have at least as many as Tan', vals.length === 10 && Math.min(...vals) >= 3, JSON.stringify(top).slice(0, 300)); c.saw('[Tan] is not on Time off by employee: it shows the ten employees with the most approved time off (its description says so)'); } c.eq('September 2027 higher by', sep(o) - S.sep0, 3);
@@ -67,7 +67,7 @@ await T.step(5, async c => {
   if (!S.h) { await ems.startNew('Time Off', 'Time Off'); await sleep(2500); await ems.fill({'Employee': N.tan}); await ems.fill({'Time Off Type': N.hours, 'Request Start Date': '2027-09-09', 'Request End Date': '2027-09-09'}); await ems.fill({'Hour from': '10:00', 'Hour to': '12:30'}); const r = await ems.submit(); c.saved('hours request', r); S.h = r.rowId; }
   await c.until('Time Off', T.need('h'), {'Duration (Hours)': 2.5}, 90);
   if (await st(S.h) === 'To Approve') { await sleep(6000); await ems.open('Time Off', S.h, 'To Approve'); await press(c, 'Approve'); }
-  await c.until('Time Off', S.h, {'Status': 'Approved'}, 90); await balance(c, N.hours, '13.5 of 16 hours left, to be taken by 31 Dec 2027').catch(() => {});
+  await c.until('Time Off', S.h, {'Status': 'Approved'}, 90); await balance(c, N.hours, '13.5 of 16 hours left, to be taken by 31/12/2027').catch(() => {});
   const o = await overview('ovw-hours'); c.eq('Hours left by type', (o.charts['Hours left by type'] || {})[N.hours], 13.5); c.eq('Days left by type', (o.charts['Days left by type'] || {})[N.leave], 5); c.ok('no bar of the hours type in Days left', !(N.hours in (o.charts['Days left by type'] || {})), JSON.stringify(Object.keys(o.charts['Days left by type'] || {}).filter(k => k.includes('Survey'))));
 }, {limit: 290});
 

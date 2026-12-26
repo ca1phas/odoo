@@ -2,6 +2,33 @@
  "module": "extra",
  "flows": [
   {
+   "id": "E2E-NEW-08",
+   "verdict": "satisfied",
+   "why": "The reminder of the first meeting came once, in the minute 15 minutes before it, with subject, time, opportunity, place and link. The moved meeting reminded once, 15 minutes before its new start, and the cancelled one never. Nobody was told about the move he made himself.",
+   "records": [
+    "Leads: TEST 26DEC NEW showroom"
+   ],
+   "not_tested": [
+    "The notice was read in the run history: messages of the app cannot be seen in this browser"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-09",
+   "verdict": "bug",
+   "why": "The last piece always went to one order only, although both were confirmed in the same millisecond, and no stock fell below zero. But when a delivery is validated and its order cancelled at the same moment, both go through: the goods are gone, while the operation and the order say nothing was delivered.",
+   "records": [
+    "Orders: S01230",
+    "Transfers: WH/OUT/05010"
+   ],
+   "not_tested": [
+    "Step 4: a Ready delivery does not offer Check Availability; both windows pressed it on the one that waits"
+   ],
+   "findings": [
+    "E2E-NEW-B9"
+   ]
+  },
+  {
    "id": "E2E-NEW-31",
    "verdict": "bug",
    "why": "Making, sharing and mailing the quotation works: one mail left at 15:20, to the own address, Copy To empty. The customer reads the offer without a login and cannot accept it with empty fields. But the signing page stays open for an offer that has expired, has been cancelled or is confirmed already. The signing itself (steps 6 and 7) is not tested here: the owner signs on his phone.",
@@ -297,6 +324,28 @@
    "repaired": "2026-12-26 18:59",
    "repair": "When nothing is due the email says \"It is already paid. Thank you!\"",
    "retest": "Tried on four examples (paid, open, partly paid, credit note). Not yet seen in a real email."
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Validate on a delivery and Cancel on its order at the same moment both go through and leave a mixture",
+   "happens": "The delivery ends as Done and the piece is out of stock (On Hand 0, value -60). But its operation reads 0 pieces, its line reads Cancelled, the order is Cancelled with Quantity Delivered 0 and Nothing to Deliver. Nobody sees from the order that the customer has the goods, and nothing can be returned or invoiced from it.",
+   "should": "One of the two wins. Either the delivery is Done, its operation and line say Done, and the order line says delivered 1. Or the delivery is Cancelled and the goods are still in stock. In Odoo the second of the two is refused.",
+   "repeat": "Orders: an order of 1 piece that is in stock, Confirm. Open its delivery (Transfers) in one window and the order in another. Press Validate and Cancel at the same moment. Then read the delivery's Operations and Detailed Operations and the order line. Pressing Cancel 3 seconds after Validate, or after Done, gives a clean end.",
+   "cause": "Proved with the records' logs. Validate works about 6 seconds (00:11:27 to 00:11:33) and looks at the status only at its start. Cancel starts 'Inventory - A cancelled sales order cancels its open deliveries', which finds the delivery still Ready, and its sub-process writes Cancelled on operations, lines and transfer without looking whether a validation has begun, although the transfer carries 'Validation Started (Service)'. At 00:11:33 both wrote: operation Cancelled, Done, quantity 0; transfer Cancelled, then Done. 'Delivered quantity to Sales' then counted 0.",
+   "where": "Workflows Transfers > Validate 6ac5a9a7a7d67805999c1b2e; Orders > Inventory - A cancelled sales order cancels its open deliveries 6b10ae657550ca82e6bcedd7 with Inventory Sub - Cancel one transfer of a cancelled sales order 6b10ae707550ca82e6bcfe8b",
+   "owner": "Teh Li Wei",
+   "effect": "Goods leave the house without a trace on the order: not invoiced, not returned; stock moves and order disagree. Rare: only within about a second.",
+   "evidence": [
+    "runs 6b2fe72ffde3866cd81bccdd and 6b2fe73531bdf1e3a60df41c",
+    "S01230 with WH/OUT/05010",
+    "S01236 with WH/OUT/05037",
+    "shots/extrab/E2E-NEW-09-r1-7.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-09",
+   "id": "E2E-NEW-B9"
   }
  ],
  "noticed": [

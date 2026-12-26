@@ -52,12 +52,12 @@ await T.step(5, async c => {
 await T.step(6, async c => {
   if ((await api.get('Allocations', T.need('alloc'), ['Status'])).Status === 'To Approve') { await sleep(6000); await ems.open('Allocations', S.alloc, 'All'); await press(c, 'Validate'); }
   await c.until('Allocations', S.alloc, {'Status': 'Approved'}, 90);
-  await balance(c, {'Balance': '14 of 14 days left, to be taken by 31 Dec 2027', 'Allocated': 14, 'Taken': 0, 'Waiting for approval': 0, 'Left': 14});
+  await balance(c, {'Balance': '14 of 14 days left, to be taken by 31/12/2027', 'Allocated': 14, 'Taken': 0, 'Waiting for approval': 0, 'Left': 14});
 }, {limit: 240});
 await T.step(7, async c => {
   if (!S.off) { await ems.startNew('Time Off', 'Time Off'); await sleep(2500); await ems.fill({'Employee': N.ben}); await ems.fill({'Time Off Type': N.type, 'Request Start Date': '2027-03-08', 'Request End Date': '2027-03-15', 'Description': N.why}); const r = await ems.submit(); c.saved('request', r); S.off = r.rowId; }
   await c.until('Time Off', T.need('off'), {'Employee': new RegExp(N.ben), 'Status': 'To Approve', 'Duration (Days)': 4, 'Allocation': new RegExp(N.type), 'Approver': /Boon Hong Chai/}, 90);
-  if ((await api.get('Time Off', S.off, ['Status'])).Status === 'To Approve') await balance(c, {'Balance': '10 of 14 days left, 4 waiting for approval, to be taken by 31 Dec 2027'});
+  if ((await api.get('Time Off', S.off, ['Status'])).Status === 'To Approve') await balance(c, {'Balance': '10 of 14 days left, 4 waiting for approval, to be taken by 31/12/2027'});
 }, {limit: 240});
 await T.step(8, async c => {
   const away = () => api.find('Who Is Away', '', ['What', 'Start Date', 'End Date', 'Kind'], {where: {'Employee': T.need('ben')}, pageSize: 10});
@@ -69,7 +69,7 @@ await T.step(9, async c => {
   if ((await api.get('Time Off', T.need('off'), ['Status'])).Status === 'To Approve') { await ems.open('Time Off', S.off, 'My Team'); await press(c, 'Approve'); }
   await c.until('Time Off', S.off, {'Status': 'Approved', 'First Approval': /Mona/}, 90);
   await c.until('Allocations', S.alloc, {'Time off Taken': 4, 'Remaining Time Off': 10}, 90);
-  await balance(c, {'Balance': '10 of 14 days left, to be taken by 31 Dec 2027'});
+  await balance(c, {'Balance': '10 of 14 days left, to be taken by 31/12/2027'});
   await c.until('Who Is Away', T.need('away'), {'Kind': 'Away'}, 90);
 }, {limit: 240});
 await T.step(10, async c => {
@@ -93,15 +93,15 @@ const ask = async (c, from, to) => { await ems.startNew('Time Off', 'Time Off');
 await T.step(11, async c => {
   if (!S.off2) S.off2 = await ask(c, '2027-03-12', '2027-03-12');
   await c.until('Time Off', T.need('off2'), {'Status': 'Refused', 'Refused because': new RegExp('already booked time off which overlaps with this period:? ' + N.ben + ' from 08/03/2027 to 15/03/2027 - Approved')}, 90);
-  await sleep(8000); if (!S.off3) await balance(c, {'Balance': '10 of 14 days left, to be taken by 31 Dec 2027'}); c.saw('the flow writes the dates as 2027-03-08; the app shows DD/MM/YYYY, the owner rule of 25 Dec (DATE-FORMATS-2026-12.md)');
+  await sleep(8000); if (!S.off3) await balance(c, {'Balance': '10 of 14 days left, to be taken by 31/12/2027'}); c.saw('the flow writes the dates as 2027-03-08; the app shows DD/MM/YYYY, the owner rule of 25 Dec (DATE-FORMATS-2026-12.md)');
 }, {limit: 240});
 await T.step(12, async c => {
   if (!S.off3) S.off3 = await ask(c, '2027-04-05', '2027-04-20');
   await c.until('Time Off', T.need('off3'), {'Status': 'Refused', 'Refused because': new RegExp(N.ben + ' does not have a valid allocation for the leave type ' + N.type + ' to cover that request')}, 90);
-  await sleep(8000); await balance(c, {'Balance': '10 of 14 days left, to be taken by 31 Dec 2027', 'Waiting for approval': 0});
+  await sleep(8000); await balance(c, {'Balance': '10 of 14 days left, to be taken by 31/12/2027', 'Waiting for approval': 0});
 }, {limit: 240});
 await T.step(13, async c => {
   if ((await api.get('Time Off', T.need('off3'), ['Status'])).Status === 'Refused') { c.saved('correction', await ems.edit('Time Off', S.off3, {'Request End Date': '2027-04-08'}, 'All')); }
   await c.until('Time Off', S.off3, {'Status': 'To Approve', 'Duration (Days)': 4, 'Refused because': ''}, 90);
-  await balance(c, {'Balance': '6 of 14 days left, 4 waiting for approval, to be taken by 31 Dec 2027'});
+  await balance(c, {'Balance': '6 of 14 days left, 4 waiting for approval, to be taken by 31/12/2027'});
 }, {limit: 240});
