@@ -43,6 +43,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-05",
+   "verdict": "satisfied",
+   "why": "All 10 steps work: six variants with the right prices, extra price and exclusion, purchase and delivery by variant with On Hand and Sold per variant, and the refusals hold.",
+   "records": [
+    "Products: TEST 26DEC MASTER t-shirt"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -69,6 +79,7 @@
  ],
  "noticed": [
   "An address added from the Contacts list with a Company set also has no Country (Odoo does the same there); its orders also take Foreign Trade and lose the sales tax.",
-  "The record page of a product has no Copy in its menu; Copy is in the row menu of the list view."
+  "The record page of a product has no Copy in its menu; Copy is in the row menu of the list view.",
+  "The Variants table on the product page also lists archived variants (7 rows for 6 active) and does not mark them."
  ]
 }

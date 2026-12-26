@@ -1,0 +1,24 @@
+{
+ "flow": "E2E-PUR-09",
+ "round": "2",
+ "turn": 0,
+ "at": "2026-12-26 19:34",
+ "secs": 0,
+ "got": {},
+ "lost": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "won": [],
+ "note": [
+  "URLError(ConnectionRefusedError(111, 'Connection refused'))"
+ ],
+ "failed": []
+}

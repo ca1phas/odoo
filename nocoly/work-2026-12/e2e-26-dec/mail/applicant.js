@@ -26,7 +26,7 @@ if (meeting) {
   if (link) { place = place.replace(link, '').replace(/^[\s,:(-]+|[\s,:(-]+$/g, '') || 'Online'; }
   if (/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(from)) facts = [['Date', day(from) + ' (' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][date.getUTCDay()] + ')'], ['Time', clock(from) + ' to ' + (one ? '' : day(to) + ', ') + clock(to)], ['Place', place]];
   else facts = [['Date', input.when], ['Place', place]];
-  preview = text(input.when) + (place ? ', ' + place : '');
+  preview = (/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(from) ? day(from) + ' ' + clock(from) : text(input.when)) + (place ? ', ' + place : '');      // the same date and hour as in the box
 }
 output = { html: design({
   company: company, email: own ? flat(input.company_email) : '', phone: own ? flat(input.phone) : '', address: own ? flat(input.address) : '', words: words + (meeting && link && words.indexOf(link) < 0 ? '\n\nJoin the interview: ' + link : ''),

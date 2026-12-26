@@ -101,6 +101,18 @@
    "findings": []
   },
   {
+   "id": "E2E-FIN-09",
+   "verdict": "satisfied",
+   "why": "Cash drawn and a cheque stood as waiting for the bank until the bank's file showed them. The file was loaded once and only once: a second press added nothing, a longer file added only its two new lines, a wrong file added nothing and said why. All five proposals were right, wrong balances were shown with a clear message, and a transaction typed by mistake left no trace in the bank account.",
+   "records": [
+    "Bank Statements: TEST 26DEC FIN statement 2, statement 3",
+    "Payments: PHJWFW/2026/00028, PHJWFW/2026/00029",
+    "Invoices: KZWSQ/2026/00022, YPLYU/2026/00015"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-FIN-11",
    "verdict": "partly",
    "why": "Instalments, the early discount with all three ways of treating the tax, the small rest, the rounding to 5 sen and the payment run with discount are all booked to the sen. The Pay window goes on proposing the discounted amount for a day after the discount is over, and does not ask about the difference then.",

@@ -82,10 +82,11 @@ def waits(k, flow, done, last):
     if not done and 18 <= x <= 20: return 'Waits for the phone test'
     return f'{done} of {all_} steps done' if done else 'Not yet'
 
+REP, LOST = js('fixes/repaired.json') or {}, js('health/lost-findings.json') or []
 FLOW, MODULE, FIND, UNTESTED, proof = {}, [], [], [], collections.defaultdict(list)
 for k, m in M.items():
     plan, V = js(f'flows/{k}.json') or {}, js(f'verdicts/{k}.json') or {}; verdict = {v['id']: v for v in V.get('flows') or []}
-    for x in V.get('findings') or []:
+    for x in [{**y, **{a: b for a, b in (REP.get(y['id']) or {}).items() if not y.get(a)}} for y in V.get('findings') or []] + [dict(y, flow='', step='', repaired=NOW[:10] + ' 19:40' if y['state'] == 'repaired' else '', repair=y.get('repair') or '', retest=y.get('test') or '') for y in LOST if y.get('module') == k and y['id'].startswith('LOST')]:
         FIND.append(dict(t='finding', m=k, **{y: x.get(y) or '' for y in ('id', 'flow', 'step', 'kind', 'title', 'effect', 'happens', 'should', 'repeat', 'cause', 'where', 'owner', 'evidence', 'old', 'repair', 'retest')}, times=x.get('times_seen') or 0, repaired=when(x.get('repaired'))))
     for f in plan.get('flows') or []:
         v, steps, done = verdict.get(f['id']) or {}, [], []

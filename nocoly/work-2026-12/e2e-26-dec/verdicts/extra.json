@@ -38,7 +38,7 @@
   },
   {
    "id": "E2E-NEW-33",
-   "verdict": "partly",
+   "verdict": "bug",
    "why": "Invoice, payment receipt, payment reminder and statement of account each went out once, to the one address on the customer's card, with the right figures; a double click on Send made one mail; the second reminder on the same day and a customer without an address are refused in plain words. But the very first reminder a customer gets already speaks of earlier reminders when the invoice is 30 or more days late.",
    "records": [
     "Contacts: TEST 26DEC NEW Late Payer, TEST 26DEC NEW Paper Customer",
@@ -50,7 +50,8 @@
     "how the four mails look in the mailbox: checked by the main session"
    ],
    "findings": [
-    "E2E-NEW-B4"
+    "E2E-NEW-B4",
+    "E2E-NEW-B7"
    ]
   },
   {
@@ -82,7 +83,7 @@
   },
   {
    "id": "E2E-NEW-36",
-   "verdict": "partly",
+   "verdict": "bug",
    "why": "Every till sale reached LHDN's trial system once: order 3 and order 4 on invoices of their own (Valid), orders 1 and 2 in one consolidated e-invoice (Valid, then cancelled within the time allowed). A late request and the button Invoice on a consolidated order are both refused in plain words. The receipt, the invoice and the refusal went out once each. Only the back office window Send Receipt does not remember the address used before.",
    "records": [
     "POS Configs: TEST 26DEC NEW mail shop, terminal TEST 26DEC NEW mail till, session POS/2026/00144 (Closed & Posted)",
@@ -96,13 +97,14 @@
     "the public page on which a customer would ask for an e-invoice: the request was made in the app, as the flow says"
    ],
    "findings": [
-    "E2E-NEW-B5"
+    "E2E-NEW-B5",
+    "E2E-NEW-B8"
    ]
   },
   {
    "id": "E2E-NEW-37",
-   "verdict": "satisfied",
-   "why": "The applicant got one confirmation by itself, no second one when moved between stages, one invitation with day, time and place, and after hiring the employee carries the private address. Without an address nothing is mailed and the app says so; the other applicant got one refusal. A meeting that ends before it starts is refused. No run failed.",
+   "verdict": "bug",
+   "why": "The applicant got one confirmation by itself and one invitation, and no second mail when moved between stages. But the invitation came without the place that was typed: seen only in the mailbox, repaired at 18:32 and right in the second invitation of 18:36.",
    "records": [
     "Applicants: TEST 26DEC NEW Aina (Hired), TEST 26DEC NEW Badrul (Refused)",
     "Employees: TEST 26DEC NEW Aina",
@@ -111,7 +113,9 @@
    "not_tested": [
     "how the three mails look in the mailbox: checked by the main session"
    ],
-   "findings": []
+   "findings": [
+    "E2E-NEW-B6"
+   ]
   },
   {
    "id": "E2E-NEW-38",
@@ -227,6 +231,72 @@
    "old": "",
    "flow": "E2E-NEW-36",
    "id": "E2E-NEW-B5"
+  },
+  {
+   "id": "E2E-NEW-B6",
+   "flow": "E2E-NEW-37",
+   "step": 5,
+   "kind": "bug",
+   "title": "The interview email leaves out the place that was typed, and the window does not ask for a meeting link",
+   "happens": "The place typed in the Meeting window stood in the interview, but not in the email. A link had no field of its own.",
+   "should": "The email says where the interview is, or gives the link to join.",
+   "cause": "The step that writes the email read the place after the step Empty the form had cleared it (new email design of 26 December, 16:36).",
+   "where": "Applicants › Meeting, workflow Recruitment - Plan an interview 6b2ac35dfde3866cd8701c52",
+   "owner": "Travis",
+   "effect": "The applicant does not know where to go.",
+   "evidence": [
+    "email of 18:20 without a place"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "repeat": "Plan an interview with a place and invite the applicant.",
+   "repaired": "2026-12-26 18:32",
+   "repair": "The email reads place and link from the interview itself. The window has the field Interview Link, the email a button to join, and an invitation needs a place or a link.",
+   "retest": "Real email of 18:36: date, time, place and button are there. Without place and link the invitation is refused."
+  },
+  {
+   "id": "E2E-NEW-B7",
+   "flow": "E2E-NEW-33",
+   "step": 8,
+   "kind": "bug",
+   "title": "PDFs in emails arrive with a cut-off name such as \"2026.pdf\"",
+   "happens": "The statement arrived as \"2026.pdf\", the payment receipt as \"00099.pdf\".",
+   "should": "The name says which document it is.",
+   "cause": "Everything before the last slash of a file name is cut off in an email; numbers and dates hold slashes.",
+   "where": "payment receipt, statement of account, till receipt, delivery slip",
+   "owner": "Travis",
+   "effect": "The customer cannot tell the files apart.",
+   "evidence": [
+    "emails of 17:47 and 17:53"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "repeat": "Send a payment receipt.",
+   "repaired": "2026-12-26 18:59",
+   "repair": "Slashes become underscores, dates are written 26-12-2026.",
+   "retest": "Real emails of 19:31: \"Payment Receipt - PBNK1_2026_00099.pdf\" and \"Statement of Account - … - 26-12-2026.pdf\"."
+  },
+  {
+   "id": "E2E-NEW-B8",
+   "flow": "E2E-NEW-36",
+   "step": 6,
+   "kind": "bug",
+   "title": "The email of an invoice that is already paid at the till asks for payment",
+   "happens": "\"Please pay it by 26/12/2026\" although RM 0.00 is due.",
+   "should": "A paid invoice is not asked for again.",
+   "cause": "The email looked at a text of the workflow, not at the amount due.",
+   "where": "Send one invoice 6aed2c1e9ba1780c7247436d, mail/invoice.js",
+   "owner": "Travis",
+   "effect": "A customer who has paid is asked to pay again.",
+   "evidence": [
+    "email of 18:51, INV/2026/00119"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "repeat": "Send the invoice of a paid till sale.",
+   "repaired": "2026-12-26 18:59",
+   "repair": "When nothing is due the email says \"It is already paid. Thank you!\"",
+   "retest": "Tried on four examples (paid, open, partly paid, credit note). Not yet seen in a real email."
   }
  ],
  "noticed": [

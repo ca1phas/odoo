@@ -202,7 +202,7 @@ select{max-width:320px}
       finding(id) {
         const f = B[id], now = f.repaired ? `Repaired ${E(f.repaired)}. ${E(f.repair)}${f.retest ? `<br>Seen after the repair: ${E(f.retest)}` : ''}` : `Open${f.times ? `, seen ${f.times} times` : ''}.`;
         return facts([['What happens', E(f.happens)], ['What should happen', E(f.should)], ['How to see it again', E(f.repeat)], ['Cause', E(f.cause)], ['Where it sits', E(f.where)], ['Whose part', E(f.owner)], ['Evidence', lines([].concat(f.evidence))],
-          ['State', now + (f.old ? ` It was found before as ${E(f.old)}.` : '')], ['Flow', `${toFlow(f.flow)}, step ${E(f.step)}`]]);
+          ['State', now + (f.old ? ` It was found before as ${E(f.old)}.` : '')], ['Flow', f.flow ? `${toFlow(f.flow)}, step ${E(f.step)}` : 'Found by the check of all modules, 26 December']]);
       },
       module: id => hits.filter(f => f.m === id).map(f => row('flow', f.id, `<span class="by">${tag(state(f), f.v ? '' : f.wait)}${f.fixed ? tag('repaired') : ''}<span>${f.id}</span></span><b>${E(f.name)}</b>${f.why ? `<span class="why">${E(f.why)}</span>` : ''}`)).join(''),
       flow(id) {

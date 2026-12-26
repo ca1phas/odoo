@@ -2,24 +2,22 @@
  "flow": "E2E-PUR-06",
  "round": "2",
  "turn": 0,
- "at": "2026-12-26 18:51",
- "secs": 0,
- "got": {},
- "lost": [
-  1,
-  2,
-  3,
-  4,
-  5,
-  6,
-  7,
-  8,
-  9,
-  10
- ],
+ "at": "2026-12-26 19:07",
+ "secs": 886,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass"
+ },
+ "lost": [],
  "won": [],
- "note": [
-  "RemoteDisconnected('Remote end closed connection without response')"
- ],
+ "note": [],
  "failed": []
 }

@@ -9,9 +9,11 @@ def fid(ws,name):
 def ws(name): return next(k for k,v in lost.WS.items() if v==name)
 V=lambda n,c:f'${n}-{c}$'; I=lambda n,v:dict(name=n,value=v,type=None,nodeId='')
 DMY="function dmy(s) { var m = /(\\d{4})-(\\d\\d?)-(\\d\\d?)(?:[ T](\\d\\d):(\\d\\d))?/.exec(String(s === undefined || s === null ? '' : s)); if (!m) return ''; var h = Number(m[4]); return ('0' + m[3]).slice(-2) + '/' + ('0' + m[2]).slice(-2) + '/' + m[1] + (m[4] && m[4] + m[5] !== '0000' ? ' ' + ('0' + (h % 12 || 12)).slice(-2) + ':' + m[5] + (h < 12 ? ' AM' : ' PM') : ''); }\nfunction text(v) { v = String(v === undefined || v === null ? '' : v).trim(); if (v.charAt(0) === '[') { try { v = JSON.parse(v).join(', '); } catch (e) {} } return v; }\n"
-def cond(own,field,ftype,cid,values): return dict(nodeId=own,filedId=field,filedTypeId=ftype,conditionId=cid,conditionValues=values,spliceType=1)
+def cond(f,own,name,field,ftype,cid,values):
+    vs=[dict(nodeId=v['nodeId'],nodeName=(f.nodes.get(v['nodeId']) or {}).get('name') or 'This process parameter',nodeType=(f.nodes.get(v['nodeId']) or {}).get('type',100),appType=1,actionId='406' if (f.nodes.get(v['nodeId']) or {}).get('type')==SEARCH else '',controlId=v['controlId'],controlName=lost.FN.get(v['controlId'],('','Record ID'))[1],sourceType=0) for v in values]
+    return dict(nodeId=own,nodeName=name,nodeType=7,appType=1,actionId='406',filedId=field,filedValue=lost.FN.get(field,('','Record ID'))[1],sourceType=0,filedTypeId=ftype,enumDefault=0,conditionId=cid,conditionValues=vs)
 def search(f,after,name,wsname,conds,sorts=None):                 # one record, carry on when there is none
-    n=f.add(after,SEARCH,name,action='406',ws=ws(wsname)); f.set(n,dict(filters=[dict(spliceType=1,conditions=[[cond(n,*c) for c in conds]])],executeType=2,**({'sorts':sorts} if sorts else {}))); return n
+    n=f.add(after,SEARCH,name,action='406',ws=ws(wsname)); f.set(n,dict(appId=ws(wsname),appType=1,actionId='406',filters=[dict(spliceType=1,conditions=[[cond(f,n,name,*c) for c in conds]])],executeType=2,**({'sorts':sorts} if sorts else {}))); return n
 def code(f,after,name,src,ins,test):
     n=f.add(after,CODE,name,action='102'); f.set(n,dict(code=DMY+src,inputDatas=[I(k,v) for k,v in ins.items()])); r=f.results(n,test); say('  test:',json.dumps(r,ensure_ascii=False)[:330]); return n
 def go(wid,finding,fn,what):

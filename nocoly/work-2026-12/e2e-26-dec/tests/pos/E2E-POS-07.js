@@ -23,9 +23,10 @@ await T.step(2, async c => {
 });
 await T.step(3, async c => {
   await ready(); await set(N.mug, N.tea); await Till.comboDone(); await Till.qty(N.giftSet, 2); c.eq('lines', await show(), has(`2 ${N.giftSet} 80.00`, `+ 2 ${N.mug}`, `+ 2 ${N.tea}`)); c.eq('Total of 2 sets', (await Till.sums()).Total, 88);
-  const p = await Till.price(N.giftSet, '30'); c.has('Price', p.said, 'A combo has one price, shared by what is chosen in it. Give a discount instead.'); c.eq('Total after it', (await Till.sums()).Total, 88);
+  // Price is refused; what the cashier types after it must change nothing (in Odoo the digits belong to the key pressed last, product_screen.js onNumpadClick)
+  const p = await Till.price(N.giftSet, '30'); c.has('Price', p.said, 'A combo has one price, shared by what is chosen in it. Give a discount instead.'); await Till.keys('30'); c.eq('lines after Price and 30', await show(), has(`2 ${N.giftSet} 80.00`, `+ 2 ${N.mug}`, `+ 2 ${N.tea}`)); c.eq('Total after it', (await Till.sums()).Total, 88); await Till.qty(N.giftSet, 2);
   await Till.disc(N.giftSet, 10); c.eq('Total with 10 % off', (await Till.sums()).Total, 79.21); await Till.disc(N.giftSet, 0); c.eq('Total without', (await Till.sums()).Total, 88);
-});
+}, {again: true});
 await T.step(4, async c => {
   if (!S.order1) {
     if ((await Till.sums().catch(() => ({}))).Total !== 88) { await ready(); await set(N.mug, N.tea); await Till.comboDone(); await Till.qty(N.giftSet, 2); }

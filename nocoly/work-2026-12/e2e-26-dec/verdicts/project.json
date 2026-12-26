@@ -55,6 +55,27 @@
    "findings": [
     "E2E-PRJ-B2"
    ]
+  },
+  {
+   "id": "E2E-PRJ-06",
+   "verdict": "bug",
+   "why": "Making projects from a template, moving dates, roles, milestones and Copy work. A task in a template cannot be blocked by another task of the template, and a template task shows on the assignee's own board. HAP names a copy '-Copy', not '(copy)'.",
+   "records": [
+    "Projects: TEST 26DEC PRJ r2 Fit-out template, r2 Shop fit-out, r2 Kiosk fit-out, r2 Shop fit-out-Copy"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B3",
+    "E2E-PRJ-B4"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-07",
+   "verdict": "satisfied",
+   "why": "All twelve steps work: the refusal, the project from the template with two 50 % milestones, billing per reached milestone, hours as cost only, an extra milestone and its deletion, and the one-milestone service. No failed workflow run.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -93,6 +114,43 @@
    "times_seen": 1,
    "flow": "E2E-PRJ-05",
    "id": "E2E-PRJ-B2"
+  },
+  {
+   "step": 2,
+   "also": "7",
+   "kind": "bug",
+   "title": "In a project template, Blocked By cannot choose another task of the same template",
+   "happens": "Template with Task Dependencies ticked: new task Design > Blocked By > Relate existing Task, search for Survey of the same template: 'No matching records found'. So the project made from the template has Design 'In Progress', not Waiting for Survey.",
+   "should": "Tasks of a template can depend on each other, and the dependency is copied to projects made from it.",
+   "repeat": "Projects > Templates > a template with Task Dependencies > + Task (save Survey), + Task again > Blocked By > Relate existing Task > search Survey.",
+   "cause": "The picker of Tasks field Blocked By (6b2ac0f53c113f17705f9fcf) uses view All Tasks 6b201d086833155b66a63f27, whose filter leaves out tasks of template projects ('Project is a template (Service)').",
+   "where": "worksheet Tasks 6b201cbb7b41a95eb722c2a8, field Blocked By, view All Tasks",
+   "owner": "not known",
+   "effect": "A standard project cannot be planned with its order of work; every new project must be linked by hand.",
+   "evidence": [
+    "run 1 and run 2 step 2; shots/project/E2E-PRJ-06-r2-2.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-PRJ-06",
+   "id": "E2E-PRJ-B3"
+  },
+  {
+   "step": 3,
+   "kind": "bug",
+   "title": "A task of a project template shows on the assignee's own board",
+   "happens": "Task Survey in a template, assigned to Travis, appears in the Inbox of Project > My Tasks (Personal Stages).",
+   "should": "Template tasks are on nobody's work board (they are rightly absent from Tasks, My Tasks and All Tasks).",
+   "repeat": "Add a task assigned to yourself in a project template; open Personal Stages > My Tasks.",
+   "cause": "The board view My Tasks of Personal Stages filters only User, State, Task archived and Task not empty; nothing about a template task or a template project.",
+   "where": "worksheet Personal Stages 6b2a0754bb0a1fd6d9c160d5, view My Tasks",
+   "owner": "Casimir",
+   "effect": "People see made-up work with old deadlines on their own board.",
+   "evidence": [
+    "run 1 and run 2 step 3; shots/project/pboard.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-PRJ-06",
+   "id": "E2E-PRJ-B4"
   }
  ],
  "noticed": []

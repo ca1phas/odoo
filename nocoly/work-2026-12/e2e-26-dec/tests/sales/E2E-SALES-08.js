@@ -29,7 +29,6 @@ await T.step(2, async c => {
   if (!S.set) { const r = await ems.create('Products', {'Name': P.set, 'Product Type': 'Combo', 'Sales Price': 560, 'Combo Choices': [P.cdesk, P.cextra]}, 'Products'); c.saved('set', r); S.set = r.rowId; } c.saw('the flow gives the set Sales Taxes 10% G, but a combo has no tax field, as in Odoo (addons/account/views/product_view.xml: invisible for type combo): the taxes come from its products');
   await c.lines('Products', S.set, 'Combo Choices', [{'Combo Choice Name': P.cdesk}, {'Combo Choice Name': P.cextra}], {secs: 30}); await c.lines('Products', S.set, 'Variants', [{'Product': P.set}], {secs: 60});
 }, {limit: 280});
-
 // ═══ part 2
 S.names = S.names || {cat: T.name('Lighting'), lamp: T.name('lamp'), finish: T.name('Finish'), cdesk: T.name('Choose a desk'), cextra: T.name('Choose an extra'), set: T.name('Desk set')}; const P = S.names, B = T.from('E2E-SALES-01'), N = B.names, D = T.from('E2E-SALES-05'), num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
 const calm = async (ws, id) => { let last = '', since = Date.now(); for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { const u = (await api.get(ws, id, ['Last Modified Time']))['Last Modified Time']; if (u !== last) { last = u; since = Date.now(); } else if (Date.now() - since >= 6000) return; } };
@@ -48,7 +47,6 @@ await T.step(3, async c => {
   if (!S.q2) S.q2 = await quote(c, 'lamps dealer', N.dealer, rows());
   await totals(c, S.q2, 200, 20, 220); await calm('Orders', S.q2); await totals(c, S.q2, 200, 20, 220); await c.lines('Orders', S.q2, 'Order Lines', [{'Product': S.brass, 'Subtotal': 140}, {'Product': S.white, 'Subtotal': 60}], {secs: 30});
 }, {limit: 280});
-
 // ═══ part 3
 S.names = S.names || {cat: T.name('Lighting'), lamp: T.name('lamp'), finish: T.name('Finish'), cdesk: T.name('Choose a desk'), cextra: T.name('Choose an extra'), set: T.name('Desk set')}; const P = S.names, B = T.from('E2E-SALES-01'), N = B.names, D = T.from('E2E-SALES-05'), num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
 const calm = async (ws, id) => { let last = '', since = Date.now(); for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { const u = (await api.get(ws, id, ['Last Modified Time']))['Last Modified Time']; if (u !== last) { last = u; since = Date.now(); } else if (Date.now() - since >= 6000) return; } };
@@ -76,7 +74,6 @@ await T.step(6, async c => {
   T.need('o'); await set({'Quantity': 3}); await totals(c, S.o, 1695, 169.5, 1864.5); await calm('Orders', S.o); await totals(c, S.o, 1695, 169.5, 1864.5);
   await set({'Discount': 10}); await totals(c, S.o, 1525.5, 152.55, 1678.05); await calm('Orders', S.o); await totals(c, S.o, 1525.5, 152.55, 1678.05); c.saw(brief(await lines(S.o)));
 }, {limit: 280});
-
 // ═══ part 4
 S.names = S.names || {cat: T.name('Lighting'), lamp: T.name('lamp'), finish: T.name('Finish'), cdesk: T.name('Choose a desk'), cextra: T.name('Choose an extra'), set: T.name('Desk set')}; const P = S.names, B = T.from('E2E-SALES-01'), N = B.names, D = T.from('E2E-SALES-05'), num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
 const calm = async (ws, id) => { let last = '', since = Date.now(); for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { const u = (await api.get(ws, id, ['Last Modified Time']))['Last Modified Time']; if (u !== last) { last = u; since = Date.now(); } else if (Date.now() - since >= 6000) return; } };
@@ -88,18 +85,44 @@ const totals = (c, id, u, t, g) => c.until('Orders', id, {'Untaxed Amount': u, '
 const quote = async (c, ref, buyer, rows) => { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': buyer, 'Customer Reference': T.name(ref)}); for (const r of rows) await ems.addRow('Order Lines', r); const r = await ems.submit(); c.saved(ref, r); return r.rowId; };
 const setRow = () => rowAt(r => r.Product === P.set), lamp = r => /lamp/.test(r.Product) , chair = r => r.Product === N.chair;
 const wait = async (label, c, ok) => { let l = []; for (let i = 0; i < 40; i++) { l = await lines(S.o); if (ok(l)) break; await sleep(1500); } c.ok(label, ok(l), brief(l)); await calm('Orders', S.o); };
-const choose = async (c, list) => { await calm('Orders', S.o); await ems.open('Orders', S.o); const n0 = await setRow(); await ems.editRow('Order Lines', n0, {'Combo Choices': ''}); c.saved('choice', await ems.editRow('Order Lines', n0, {'Combo Choices': list})); c.saved('save', await ems.save()); await sleep(8000); };
+// a user changes the choice in the open line: a click in the list takes the old one off and puts the new one on
+const choose = async (c, off, on) => { await calm('Orders', S.o); await ems.open('Orders', S.o); await ems.openRow('Order Lines', await setRow()); const it = await ems.item('Combo Choices', {ws: 'Order Lines'}); const box = it.loc.locator('.hap-select').first(), w0 = (await box.boundingBox()).width; await box.click({position: {x: w0 - 14, y: 10}});   // the arrow: a click on a name opens that record await sleep(1500);
+  const drop = ems.page.locator('.hap-select-dropdown:visible').last(); for (const w of [off, on]) { const o = drop.getByText('Choose an extra: ' + w, {exact: false}).first(); await o.waitFor({timeout: 15000}); await o.click(); await sleep(800); }
+  await ems.page.locator('.hap-modal:visible').getByText('Sequence', {exact: true}).last().click().catch(() => {}); await sleep(600); await ems.closeRow(); c.saved('save', await ems.save()); await sleep(8000); };
 await T.step(7, async c => {
-  T.need('o'); await calm('Orders', S.o); if (!(await lines(S.o)).some(lamp)) { await choose(c, [N.desk, S.brass]); await wait('start: the set holds desk and lamp', c, l => l.length === 3 && l.some(lamp)); } await ems.open('Orders', S.o); const n = await rowAt(lamp); await ems.deleteRow('Order Lines', n); c.saved('delete the lamp line', await ems.save()); await sleep(8000);
+  T.need('o'); await calm('Orders', S.o); if (!(await lines(S.o)).some(lamp)) { await choose(c, N.chair, S.brass); await wait('start: the set holds desk and lamp', c, l => l.length === 3 && l.some(lamp)); } await ems.open('Orders', S.o); const n = await rowAt(lamp); await ems.deleteRow('Order Lines', n); c.saved('delete the lamp line', await ems.save()); await sleep(8000);
   await wait('the deleted line comes back', c, l => l.length === 3 && l.some(lamp));
-  await choose(c, [N.desk, N.chair]); await wait('chair instead of lamp at 73.04', c, l => l.length === 3 && l.some(r => chair(r) && num(r['Unit Price']) === 73.04) && !l.some(lamp));
-  await choose(c, [N.desk, S.brass]); await wait('lamp again at 78.04', c, l => l.length === 3 && l.some(r => lamp(r) && num(r['Unit Price']) === 78.04) && !l.some(chair));
+  await choose(c, S.brass, N.chair); await wait('chair instead of lamp at 73.04', c, l => l.length === 3 && l.some(r => chair(r) && num(r['Unit Price']) === 73.04) && !l.some(lamp));
+  await choose(c, N.chair, S.brass); await wait('lamp again at 78.04', c, l => l.length === 3 && l.some(r => lamp(r) && num(r['Unit Price']) === 78.04) && !l.some(chair));
 }, {limit: 290});
 await T.step(8, async c => {
   await calm('Orders', T.need('o'));
   if ((await api.get('Orders', S.o, ['Status'])).Status !== 'Sales Order') { await ems.open('Orders', S.o); c.saved('line', await ems.editRow('Order Lines', await setRow(), {'Quantity': 2, 'Discount': 0})); c.saved('save', await ems.save()); await sleep(15000); await totals(c, S.o, 1130, 113, 1243); await calm('Orders', S.o); await ems.open('Orders', S.o); c.saved('Confirm', await ems.press('Confirm')); }
   await c.until('Orders', S.o, {'Status': 'Sales Order', 'Total': 1243}, 90); S.delivery = S.delivery || await born(S.o, 'Deliveries'); await c.until('Transfers', T.need('delivery'), {'Status': /Ready|Waiting/}, 90); await calm('Transfers', S.delivery);
-  const ops = await api.related('Transfers', S.delivery, 'Operations', ['Product', 'Demand']); c.eq('to deliver', ops.map(o => `${String(o.Product).replace('TEST 26DEC SALES ', '')} ${num(o.Demand)}`).sort().join(' / '), /^lamp.* 2 \/ oak desk 2$/);
+  const ops = await api.related('Transfers', S.delivery, 'Operations', ['Product', 'Demand']); c.eq('to deliver', ops.map(o => `${String(o.Product).replace('TEST 26DEC SALES ', '')} ${num(o.Demand)}`).sort().join(' / '), /^oak desk 2 \/ .*lamp \(Brass\) 2$/);
   await ems.open('Orders', S.o); let how = ''; try { const r = await ems.editRow('Order Lines', await setRow(), {'Combo Choices': [N.desk, N.chair]}); how = JSON.stringify(r); const s = await ems.save(); how += JSON.stringify(s); } catch (e) { how = String(e.message).slice(0, 200); } c.saw('trying to change the choices: ' + how.slice(0, 250)); await ems.discard().catch(() => {});
   await sleep(5000); const l = await lines(S.o); c.ok('what the set holds is unchanged', l.length === 3 && l.some(lamp) && !l.some(chair), brief(l));
+}, {limit: 290});
+// ═══ part 5
+S.names = S.names || {cat: T.name('Lighting'), lamp: T.name('lamp'), finish: T.name('Finish'), cdesk: T.name('Choose a desk'), cextra: T.name('Choose an extra'), set: T.name('Desk set')}; const P = S.names, B = T.from('E2E-SALES-01'), N = B.names, D = T.from('E2E-SALES-05'), num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const calm = async (ws, id) => { let last = '', since = Date.now(); for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { const u = (await api.get(ws, id, ['Last Modified Time']))['Last Modified Time']; if (u !== last) { last = u; since = Date.now(); } else if (Date.now() - since >= 6000) return; } };
+const born = async (id, table, had = []) => { for (let i = 0; i < 60; i++) { const r = (await api.related('Orders', id, table, [])).filter(x => !had.includes(x._rowid)); if (r.length) return r[0]._rowid; await sleep(1500); } };
+const lines = async id => (await api.related('Orders', id, 'Order Lines', ['Sequence', 'Display Type', 'Product', 'Description', 'Quantity', 'Unit Price', 'Discount', 'Subtotal'])).sort((a, b) => num(a.Sequence) - num(b.Sequence));
+const brief = l => l.map(r => [r.Product || r.Description, r.Quantity, r['Unit Price'], r.Discount, r.Subtotal].map(x => String(x ?? '').replace('TEST 26DEC SALES ', '')).join(',')).join(' ; ');
+const rowAt = async (pred) => { for (let i = 0; i < 25; i++) { const n = (await ems.rows('Order Lines')).findIndex(pred) + 1; if (n) return n; await sleep(700); } return 0; };
+const totals = (c, id, u, t, g) => c.until('Orders', id, {'Untaxed Amount': u, 'Tax': t, 'Total': g}, 90);
+const quote = async (c, ref, buyer, rows) => { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': buyer, 'Customer Reference': T.name(ref)}); for (const r of rows) await ems.addRow('Order Lines', r); const r = await ems.submit(); c.saved(ref, r); return r.rowId; };
+await T.step(9, async c => {
+  await calm('Transfers', T.need('delivery')); if ((await api.get('Transfers', S.delivery, ['Status'])).Status !== 'Done') { await ems.open('Transfers', S.delivery); c.saved('Validate', await ems.press('Validate')); }
+  await c.until('Transfers', S.delivery, {'Status': 'Done'}, 90); await c.until('Orders', S.o, {'Delivery Status': 'Fully Delivered'}, 90);
+  if (!S.invoice) { await calm('Orders', S.o); await ems.open('Orders', S.o); c.saved('Create Invoice', await ems.press('Create Invoice', {fill: {'One Invoice For': 'Each order'}})); S.invoice = await born(S.o, 'Invoices'); }
+  await c.until('Invoices', T.need('invoice'), {'Status': 'Draft', 'Untaxed Amount': 1130, 'Tax': 113, 'Total': 1243}, 90); await calm('Invoices', S.invoice);
+  const il = (await api.related('Invoices', S.invoice, 'Lines', ['Sequence', 'Display Type', 'Product', 'Label', 'Quantity'])).sort((a, b) => num(a.Sequence) - num(b.Sequence)); c.saw(il.map(r => `${r['Display Type']} ${r.Product || r.Label} ${r.Quantity}`.replace(/TEST 26DEC SALES /g, '')).join(' / '));
+  c.ok('heading of the set x 2, then the two products', il.length === 3 && /Desk set.*x 2/.test(il[0].Label) && il.slice(1).every(r => /desk|lamp/.test(r.Product)), il.map(r => r.Label).join(' | ')); await c.until('Orders', S.o, {'Invoice Status': 'Fully Invoiced'}, 90);
+}, {limit: 290});
+await T.step(10, async c => {
+  if (!S.o2) S.o2 = await quote(c, 'chair and set', N.buyer, [{'Product': N.chair, 'Quantity': 1}, {'Product': P.set, 'Quantity': 1, 'Combo Choices': [N.desk, N.chair]}]);
+  let l = []; for (let i = 0; i < 60; i++) { l = await lines(S.o2); if (l.length === 4) break; await sleep(1500); } c.eq('the products are there', l.length, 4); await calm('Orders', S.o2); c.saw(brief(l));
+  await ems.open('Orders', S.o2); const n = await rowAt(r => r.Product === P.set); await ems.deleteRow('Order Lines', n); c.saved('delete the set', await ems.save()); await sleep(20000); await calm('Orders', S.o2);
+  await totals(c, S.o2, 120, 12, 132); const left = await lines(S.o2); c.eq('only the single chair', left.length, 1);
 }, {limit: 290});

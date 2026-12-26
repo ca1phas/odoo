@@ -75,6 +75,16 @@
    "findings": [
     "E2E-WMS-B2"
    ]
+  },
+  {
+   "id": "E2E-WMS-07",
+   "verdict": "satisfied",
+   "why": "The opening stock, planned counts, corrections, a stock that changed during the count, a count of reserved goods, set to 0, a taken-back correction, an over-pick, a serial number and goods with lots all end with the right quantity and value; every wrong count is refused with a reason.",
+   "records": [
+    "Stock lines, deliveries and counts of TEST 26DEC WMS r2 gasket, scanner and paint"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -124,6 +134,7 @@
  "noticed": [
   "Not from these flows: Inventory - Initialize Transfer Draft (6ac5ac57c95312eaa1687e27) failed twice on 26 Dec, 14:49 on WH/OUT/04450 and 14:55 on WH/OUT/04462, at the step 'As soon as possible, as in the form': the record does not exist. Both transfers are gone now; who made and removed them was not looked into.",
   "A delivery that got only a part of its goods shows a second detailed line with quantity 0 at the transfer's own place (seen on XVQ/OUT/04419: 50 from Shelf A and 0 from XVQ/Stock). It does no harm at Validate.",
-  "Step 5: the new delivery of an exchange does not name the return; only the return names the delivery (field Exchange). Odoo does the same for deliveries."
+  "Step 5: the new delivery of an exchange does not name the return; only the return names the delivery (field Exchange). Odoo does the same for deliveries.",
+  "After a refused count of 2 on a serial number the 2 stays typed in Counted until it is corrected; Apply does not post it."
  ]
 }

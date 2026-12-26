@@ -77,15 +77,16 @@
   },
   {
    "id": "E2E-POS-07",
-   "verdict": "partly",
-   "why": "A set is sold at one price, extras cost what they should, a price is refused and a discount taken, the order, the receipt and the delivery hold what is really in the box, and the session of 150.77 closes without a difference. Only the choices stand in the window in the reverse of the order in which they were made.",
+   "verdict": "bug",
+   "why": "A set is sold at one price, extras cost what they should, a discount is taken, the order, the receipt and the delivery hold what is really in the box, and the session of 150.77 closes without a difference. But when a price typed on the set is refused, the digits go to the quantity: 2 sets become 30 or 230. The choices also stand in the window in the reverse of the order in which they were made.",
    "records": [
     "Sessions: POS/2026/00142",
     "POS Orders: the two orders of this session (88.00 and 62.77)"
    ],
    "not_tested": [],
    "findings": [
-    "E2E-POS-B4"
+    "E2E-POS-B4",
+    "E2E-POS-B5"
    ]
   },
   {
@@ -111,6 +112,30 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-POS-10",
+   "verdict": "satisfied",
+   "why": "Refunds in part, in full, of a serial number, of one set of two, with the discounts of the sale and of a sale from a closed session give back exactly what was paid; nothing can be refunded twice, prices and other goods are refused on a refund, the goods stand in the stock again, and the session closes with an invoice of 334.25 and a credit note of 317.76, both paid in full.",
+   "records": [
+    "Sessions: POS/2026/00146",
+    "POS Orders: POS/2026/12/00542 to 00551 (four sales, six refunds; one of them of POS/2026/12/00510)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-11",
+   "verdict": "partly",
+   "why": "Goods come back without a receipt with the preset returns or the key +/-, a serial number that was sold is offered and is on hand again, exchanges up and down are paid with the difference and have one transfer out and one in, and the session closes without a difference as invoice 176.00 and credit note 199.70. Only the lot has to be chosen twice when +/- turns a line round.",
+   "records": [
+    "Sessions: POS/2026/00148",
+    "Invoices: closing invoice 176.00 and credit note 199.70 of that session"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B6"
+   ]
   }
  ],
  "findings": [
@@ -176,6 +201,7 @@
    "id": "E2E-POS-B3"
   },
   {
+   "id": "E2E-POS-B4",
    "step": 1,
    "kind": "gap",
    "title": "The choices of a gift set stand in the till newest first, so the extra comes before the cup",
@@ -190,10 +216,49 @@
     "shots/posb/E2E-POS-07-r1-1.jpg",
     "Product Combos: Sequence 10, 10, 10, made 15:36:37, 15:37:19, 15:38:02"
    ],
-   "times_seen": 2,
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-POS-07"
+  },
+  {
+   "step": 3,
+   "kind": "bug",
+   "title": "After a refused Price the digits go to the quantity: 2 gift sets become 230",
+   "happens": "2 gift sets stand on the order (RM 88.00). The cashier presses Price: \"A combo has one price … Give a discount instead.\" He types 30, the price he wanted: the order now holds 230 sets for RM 10,120.00, or 30 sets for RM 1,320.00 when the line was tapped again before. Nothing says that the quantity was changed.",
+   "should": "The digits after a refused key change nothing, or the till stays in the mode Price. In Odoo 19.0 the digits belong to the key pressed last and never to the quantity (product_screen.js, onNumpadClick: numberBuffer.reset(), numpadMode = buttonValue).",
+   "repeat": "POS Terminals › Register › a till, no session needed: tap a gift set, choose, Add to order; press Qty, 2, then Price, 3, 0. Look at the quantity.",
+   "cause": "Proved in the code of the till: pressPad returns after the message, before setMode(k) and setBuf(''), so the mode stays Qty with the digits typed before (\"2\" + \"30\"). The same lines refuse Price and % Disc on a line of a refund (there the quantity cannot pass what was sold) and for a cashier who may not change prices: by the code his \"% Disc, 1, 0\" becomes 10 pieces; not tried, this user is a manager.",
+   "where": "POS Terminals › Terminal Cashier Screen, field 6ae057d2cf693fce891b8b59 (copy: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, function pressPad); same in nocoly/deck/src/modules/register/index.js, lines 410-412",
+   "owner": "Travis",
+   "effect": "A quick cashier charges many times the goods, or has to find out why the total jumped. It hits every cashier without the right to give discounts too.",
+   "evidence": [
+    "shots/posb/posb-price30.jpg",
+    "shots/posb/E2E-POS-07-r1-3.jpg"
+   ],
+   "times_seen": 3,
    "old": "",
    "flow": "E2E-POS-07",
-   "id": "E2E-POS-B4"
+   "id": "E2E-POS-B5"
+  },
+  {
+   "id": "E2E-POS-B6",
+   "step": 6,
+   "kind": "gap",
+   "title": "The key +/- forgets the lot that was just chosen, so it has to be chosen a second time",
+   "happens": "Tap an article with lots, choose the lot, press +/-: the quantity turns to -1, but the line says \"lot needed\" and Refund answers \"Pick the lot of …\". The cashier must press Serials and choose the same lot again. Pressing +/- once more does not bring it back either.",
+   "should": "The lot stays on the line, as in Odoo (pos_order_line.js, setQuantity does not touch the lots of the line). Only a serial number must be asked for again, because a number that is on hand cannot come back.",
+   "repeat": "POS Terminals › Register › the till, No preset: tap honey, choose LOT-A, press +/-. Look at the line, then press Refund.",
+   "cause": "Proved in the code of the till: turned = (l) => ({ ...l, qty: -l.qty, lots: [] }) empties the lots of every line, whether it is kept by serial number or by lot. pressPad (key +/-) uses it; by the code choosePreset (a preset with Return Mode) does the same, not tried on the screen.",
+   "where": "POS Terminals › Terminal Cashier Screen, field 6ae057d2cf693fce891b8b59 (copy: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, function turned, line 593)",
+   "owner": "Travis",
+   "effect": "One window more for each article with lots that comes back by +/-; the till does say what is missing, so nothing wrong is booked.",
+   "evidence": [
+    "shots/posc/honey2.jpg: -1 x 18.00, lot needed, Pick the lot of TEST 26DEC POS r3 honey.",
+    "order with the lot chosen again: session POS/2026/00148, RM -18.00"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-POS-11"
   }
  ],
  "noticed": [

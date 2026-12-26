@@ -1,12 +1,18 @@
-const N = S.names;
-const copyRow = async () => { await ems.list('Products', 'List'); await ems.listRows(N.jar); await sleep(2000); await page.mouse.move(400, 227); await sleep(500); await page.mouse.click(260, 227); await sleep(1500);
-  await page.locator('.hap-dropdown:visible, .hap-popover:visible, .rc-trigger-popup:visible').getByText('Copy', {exact: true}).last().click(); await sleep(1500); await page.locator('.hap-modal:visible').getByRole('button', {name: 'OK'}).last().click(); await sleep(6000); };
-await T.step(14, async c => {
-  const all = async () => (await api.find('Products', N.jar, ['Name', 'Creation Time'])).filter(x => x._rowid !== S.jar);
-  if (!S.copy) { const had = (await all()).map(x => x._rowid); await copyRow(); let n; for (let i = 0; i < 30 && !n; i++) { const l = await api.find('Products', '', ['Name', 'Creation Time', 'Internal Reference'], {where: {'Internal Reference': S.code}}); n = l.find(x => x._rowid !== S.jar && !had.includes(x._rowid)); if (!n) await sleep(1500); }
-    c.ok('a copy was made', !!n, 'no second product with this reference'); c.saw('the copy is named "' + (n && n.Name) + '"'); S.copy = n && n._rowid; }
-  if ((await api.get('Products', T.need('copy'), ['Name'])).Name !== N.large) c.saved('name of the copy', await ems.edit('Products', S.copy, {'Name': N.large}));
-  await c.lines('Products', S.copy, 'Variants', [{'Product': N.large}], {secs: 75});
-  await c.until('Products', S.copy, {'Product Type': 'Goods', 'Sales Price': 27.5, 'Cost': 11, 'Sales Taxes': /10% G/, 'Purchase Taxes': /10% G/, 'Category': /Goods/, 'Unit': 'Units', 'On Hand': x => !Number(x), 'Sold': x => !Number(x)}, 60);
-  const v = (await api.related('Products', S.copy, 'Variants', ['Product']))[0]; await c.rec('Product Variants', v._rowid, {'Barcode': ''});
-});
+const N = S.names, full = `[${S.code}] ${N.shirt} (L, Blue)`;
+const active = async () => (await api.find('Product Variants', '', ['Variant Values', 'Active'], {where: {'Product': S.shirt}})).filter(x => x['Variant Values'] && /1|true|on|yes/i.test(x.Active));
+const locked = async f => { const it = await ems.item(f); return (await it.loc.locator('.controlDisabled, .hap-select-disabled, input:disabled').count()) > 0 || (await ems.state(f)).readonly; };
+const names = async () => (await ems.buttons()).filter(b => b.enabled).map(b => b.name);
+await T.step(9, async c => {
+  if (!S.fabric) { const r = await ems.create('Attributes', {'Attribute': N.fabric, 'Display Type': 'Radio'}, 'Attributes'); c.saved('fabric', r); S.fabric = r.rowId; await ems.open('Attributes', S.fabric); await ems.tab('Attribute Values'); c.saved('Cotton', await ems.addRow('Attribute Values', {'Value': 'Cotton'})); }
+  const before = (await active()).map(x => x._rowid).sort().join();
+  if (!S.third) { await ems.open('Products', S.shirt); await ems.tab('Attributes & Variants'); c.saved('third line', await ems.addRow('Attributes', {'Attribute': N.fabric, 'Values': ['Cotton']})); S.third = true; }
+  await sleep(60000); const a = await active(); c.eq('still the same six', a.map(x => x._rowid).sort().join(), before); c.ok('no Cotton in the names', a.length === 6 && !/Cotton/.test(JSON.stringify(a)), a.map(x => x['Variant Values']).join(' / '));
+  await c.until('Product Variants', S.lb, {'Display Name': full, 'Barcode': S.bar, 'On Hand': 2}, 30);
+}, {limit: 240});
+await T.step(10, async c => {
+  await ems.open('Products', S.shirt); await ems.tab('Attributes & Variants'); const r = await ems.addRow('Attributes', {'Attribute': N.fabric}); c.refused('line without Values', r, /Values/i); await ems.discard().catch(() => {}); await ems.closeRow().catch(() => {});
+  const lines = await api.related('Products', S.shirt, 'Attributes', ['Attribute']); c.eq('lines stored', lines.length, 3);
+  await ems.open('Product Attribute Lines', lines.find(x => x.Attribute === N.size)._rowid); c.ok('attribute of the saved line grey', await locked('Attribute'), 'can be changed');
+  await ems.open('Attributes', S.size); const b = await names(); c.ok('no Archive while in use', !b.includes('Archive'), b.join()); c.ok('Variant Creation grey', await locked('Variant Creation'), 'open');
+  const s = (await api.related('Attributes', S.size, 'Attribute Values', ['Value'])).find(x => x.Value === 'S'); await ems.open('Attribute Values', s._rowid); c.ok('attribute of the value S grey', await locked('Attribute'), 'open');
+}, {limit: 200});

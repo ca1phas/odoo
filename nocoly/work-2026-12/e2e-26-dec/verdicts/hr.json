@@ -70,6 +70,16 @@
    "findings": [
     "E2E-HR-B1"
    ]
+  },
+  {
+   "id": "E2E-HR-07",
+   "verdict": "satisfied",
+   "why": "Refuse, back to approval, date change, approve twice, lock, cancel, a second allocation refused, the guards on the allocation and the type all kept balance, Who Is Away and timesheet right (run 3: 12 of 12).",
+   "records": [
+    "Employees: TEST 26DEC HR r3 Iris Ng"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

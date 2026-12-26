@@ -1,5 +1,5 @@
 // Apply All above one ticked line, with the answer for a stock that changed after the count
-const applyAll = async (c, ids, answer) => { const N = S.names; await seen('On Hand', N.gasket); c.eq('rows ticked', await tick(ids), ids.length); const w = await above('Apply All'); c.has('the window', w, 'If Stock Changed Since Count'); if (answer) await choose({'If Stock Changed Since Count': answer}); const r = await ems.submit(); c.saw(`Apply All, ${answer}: ${JSON.stringify(r).slice(0, 160)}`); };
+const applyAll = async (c, ids, answer) => { const N = S.names; await seen('On Hand', N.gasket); c.eq('rows ticked', await tick(ids), ids.length); const w = await above('Apply All'); c.has('the window', w, 'If Stock Changed Since Count'); if (answer) await ems.fill({'If Stock Changed Since Count': answer}); await sayYes(c); };
 await T.step(5, async c => {
   const N = S.names, b = T.need('qB'), d = T.need('qC'); if ((await qty(b)) === 40) { await typed(c, b, 37); await sleep(3000); await typed(c, d, 28); }
   if (!S.D1) S.D1 = await transfer(c, 'Delivery Orders', B.customer, [[N.gasket, 15]], {'Source Document': T.name('delivery 07 a')}); await toDo(c, T.need('D1'));
