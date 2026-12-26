@@ -94,6 +94,18 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-CRM-10",
+   "verdict": "satisfied",
+   "why": "The forecast shows the months in order with each deal in its own, the cards and the dashboard table give the weighted amounts, and dragging, typing a date, adding with +, emptying, winning, losing and quoting from a card all behave.",
+   "records": [
+    "Leads: TEST 26DEC CRM r2 forecast december ... typed (all lost except r2 forecast january, won)",
+    "Orders: one quotation on r2 forecast december (and one on forecast december of run 1)",
+    "Contacts: TEST 26DEC CRM r2 Forecast Customer"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

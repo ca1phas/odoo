@@ -1,0 +1,69 @@
+// ═══ part 1
+const MO = 'Manufacturing Orders', WO = 'Work Orders', TR = 'Transfers', SO = 'Orders', ME = 'Boon Hong Chai (Travis)', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0;
+const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table, had = []) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)))) || [])[0]?._rowid;
+const state = async (ws, id, f = 'Status') => (await api.get(ws, id, [f]))[f];
+const now = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
+// what a workflow told the user since a moment: the lines that carry every word of `words`, waited for
+const told = async (wf, since, words, secs = 90) => { let l = []; for (const t0 = Date.now(); ; await sleep(3000)) { const o = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', since], {maxBuffer: 2e7}).toString().trim(); l = o.split('\n').filter(x => words.every(w => x.includes(w)) && !/\| running \|/.test(x)); if (l.length || Date.now() - t0 > secs * 1000) return l.join('\n') || 'no message: ' + o.slice(-200); } };
+S.names = S.names || {base: T.name('Paint Base'), can: T.name('Tin Can'), tin: T.name('Paint Tin'), bom: T.name('BOM-PAINT'), b1: T.name('BASE-01'), b2: T.name('BASE-02'), p1: T.name('PAINT-01'), p2: T.name('PAINT-02'), p3: T.name('PAINT-03'), parts1: T.name('paint parts 1'), parts2: T.name('paint parts 2'), order1: T.name('paint 1'), order2: T.name('paint 2')}; const N = S.names, goods = {base: S.baseV, can: S.canV, tin: S.tinV}, LOT = 'Lots & Serial Numbers', UB = 'Unbuild Orders', ALL = '6b200e7b7550ca82e61f3b4e';
+const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
+const G = T.from('E2E-MRP-01').names, BM = 'Bills of Materials';
+// what stands in WH/Stock of the goods {key: id of the variant} → {key: {on, held, free}}
+const stock = async (at = /WH\/Stock/) => { const o = {}; await Promise.all(Object.entries(goods).filter(([, id]) => id).map(async ([k, id]) => { const l = (await api.find('Stock', '', ['Location', 'On Hand', 'Reserved', 'Free To Use'], {where: {'Product': id}, pageSize: 100})).filter(r => at.test(r.Location)), sum = f => Math.round(l.reduce((a, r) => a + num(r[f]), 0) * 1e4) / 1e4; o[k] = {on: sum('On Hand'), held: sum('Reserved'), free: sum('Free To Use')}; })); return o; };
+// On Hand (or another figure) of the goods in WH/Stock, waited for
+const onHand = async (c, want, secs = 90, f = 'on') => { const s = await poll(stock, v => v && Object.keys(want).every(k => v[k] && Math.abs(v[k][f] - want[k]) < 0.0051), secs); for (const k of Object.keys(want)) c.eq(`${f === 'on' ? 'On Hand' : f} of ${k}`, s[k]?.[f], want[k]); };
+// Inventory › Transfers › New, Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate; lines = [[name, quantity], …]
+const receive = async (c, key, source, lines) => {
+  if (!S[key]) { await ems.startNew(TR, 'Receipts'); await ems.fill({'Operation Type': 'Shah Alam: Receipts', 'Source Document': source}); await ems.idle(500, 4000); for (const [p, q] of lines) await ems.addRow('Operations', {'Product': p, 'Demand': q}); const r = await ems.submit(); c.saved('receipt', r); S[key] = r.rowId; }
+  await c.rec(TR, T.need(key), {'Operation Type': 'Shah Alam: Receipts', 'Destination Location': 'WH/Stock', 'Source Document': source}); await c.lines(TR, S[key], 'Operations', lines.map(([p, q]) => ({'Product': p, 'Demand': q})), {exact: true, secs: 30});
+  if (await state(TR, S[key]) === 'Draft') { await ems.open(TR, S[key]); await press(c, 'Mark as To Do'); } await c.until(TR, S[key], {'Status': /Ready|Done/}, 90); if (await state(TR, S[key]) !== 'Done') { await sleep(5000); await ems.open(TR, S[key]); await press(c, 'Validate'); } await c.until(TR, S[key], {'Status': 'Done'}, 120);
+};
+// a product of this flow in the category Workshop; its variant is waited for
+const product = async (c, key, v) => { if (!S[key]) { const r = await ems.create('Products', {'Name': S.names[key], 'Category': G.category, 'Track Inventory': 'on', ...v}, 'Products'); c.saved(S.names[key], r); S[key] = r.rowId; } const l = await c.lines('Products', T.need(key), 'Variants', [{'Product': S.names[key]}], {secs: 90}); if (l[0]) goods[key] = S[key + 'V'] = l[0]._rowid; };
+// a bill of materials: head, components [[name, quantity, unit], …] and operations [{…}, …] typed in the new form and saved together, as a person does it
+const bill = async (c, key, name, ref, components, operations = [], more = {}) => {
+  if (!S[key]) { await ems.startNew(BM, BM); await ems.fill({'Product': name, 'Reference': ref, ...more}); await poll(() => ems.value('Unit'), v => /Units/.test(v || ''), 25); for (const [p, q] of components) c.saved(`component ${p}`, await ems.addRow('Components', {'Component': p, 'Quantity': q})); for (const o of operations) c.saved(`operation ${o.Operation}`, await ems.addRow('Operations', o)); const r = await ems.submit(); c.saved(`bill ${ref}`, r); S[key] = r.rowId; }
+  await c.until(BM, T.need(key), {'Product': name, 'Reference': ref, 'Quantity': 1, 'Unit': 'Units', 'Active': 'on', 'BoM Type': 'Manufacture this product', ...more}, 30); await c.lines(BM, S[key], 'Components', components.map(([p, q, u]) => ({'Component': p, 'Quantity': q, 'Unit': u || 'Units'})), {exact: true, secs: 40}); if (operations.length) await c.lines(BM, S[key], 'Operations', operations, {exact: true, secs: 40});
+};
+// a line under Detailed Operations of a transfer: the lot typed on the line that is there, or a new line {quantity, lot}
+const giveLot = async (c, id, p, lot) => { await ems.open(TR, id); const rows = await poll(() => ems.rows('Detailed Operations'), undefined, 40) || [], n = rows.findIndex(r => r.Product === p) + 1; c.saved(`lot ${lot}`, await ems.editRow('Detailed Operations', n, {'Lot/Serial Number Name': lot})); };
+const addLot = async (c, id, p, q, lot) => { await ems.open(TR, id); c.saved(`line ${q} × ${lot}`, await ems.addRow('Detailed Operations', {'Product': p, 'Quantity': q, 'Lot/Serial Number Name': lot})); };
+const detail = async id => (await api.related(TR, id, 'Detailed Operations', ['Product', 'Quantity', 'Lot/Serial Number'])).filter(r => num(r.Quantity)).map(r => `${r['Lot/Serial Number'] || r.Product} ${num(r.Quantity)}`).sort();
+// Inventory › Transfers › New, Shah Alam: Receipts; lines = [[name, quantity, lot], …]: Mark as To Do, the lots, Validate
+const receiveLots = async (c, key, source, lines) => {
+  if (!S[key]) { await ems.startNew(TR, 'Receipts'); await ems.fill({'Operation Type': 'Shah Alam: Receipts', 'Source Document': source}); await ems.idle(500, 4000); for (const [p, q] of lines) await ems.addRow('Operations', {'Product': p, 'Demand': q}); const r = await ems.submit(); c.saved('receipt', r); S[key] = r.rowId; }
+  if (await state(TR, T.need(key)) === 'Draft') { await ems.open(TR, S[key]); await press(c, 'Mark as To Do'); } await c.until(TR, S[key], {'Status': /Ready|Done/, 'Source Document': source, 'Destination Location': 'WH/Stock'}, 90);
+  if (await state(TR, S[key]) !== 'Done') { for (const [p, , lot] of lines) if (lot) await giveLot(c, S[key], p, lot); await sleep(6000); await ems.open(TR, S[key]); await press(c, 'Validate'); } await c.until(TR, S[key], {'Status': 'Done'}, 120);
+};
+// On Hand in WH/Stock lot by lot; every other lot must hold nothing
+const byLot = async v => { const o = {}; for (const r of await api.find('Stock', '', ['Location', 'Lot/Serial Number', 'On Hand'], {where: {'Product': v}, pageSize: 100})) if (/WH\/Stock/.test(r.Location)) { const k = r['Lot/Serial Number'] || 'no lot'; o[k] = Math.round(((o[k] || 0) + num(r['On Hand'])) * 1e4) / 1e4; } return o; };
+const lotsAre = async (c, v, want, secs = 90) => { const all = o => [...new Set([...Object.keys(want), ...Object.keys(o || {})])], good = o => o && all(o).every(k => Math.abs((o[k] || 0) - (want[k] || 0)) < 0.0051), o = await poll(() => byLot(v), good, secs) || {}; for (const k of all(o)) if (k in want || o[k]) c.eq(`On Hand of ${k}`, o[k] || 0, want[k] || 0); };
+const lotId = async (name, v) => (await api.find('Lots & Serial Numbers', name, ['Lot/Serial Number', 'Product'], {where: {'Product': v}})).find(r => r['Lot/Serial Number'] === name)?._rowid;
+// a new manufacturing order, confirmed; parts = [[name, quantity, unit], …]
+const order = async (c, key, name, q, source, parts) => {
+  if (!S[key]) { await ems.startNew(MO, MO); await ems.fill({'Product': name, 'Quantity To Produce': q, 'Source': source}); const r = await ems.submit(); c.saved(`order ${source}`, r); S[key] = r.rowId; }
+  await c.lines(MO, T.need(key), 'Components', parts.map(([p, n, u]) => ({'Product': p, 'To Consume': n, 'Unit': u || 'Units'})), {exact: true, secs: 90}); if (await state(MO, S[key], 'State') === 'Draft') { await sleep(3000); await ems.open(MO, S[key]); await press(c, 'Confirm'); } await c.until(MO, S[key], {'State': /Confirmed|Done/}, 120); S[key + 'No'] = await state(MO, S[key], 'Reference');
+};
+// the lots an order or an unbuild order names, stored and on its form
+const names = async (c, ws, id, field, want) => { const text = want.slice().sort(); await c.until(ws, id, {[field]: v => text.every(x => String(v).includes(x)) && (String(v).match(/TEST 26DEC/g) || []).length === text.length}, 90); };
+await T.step(1, async c => {
+  await product(c, 'base', {'Unit': 'L', 'Tracking': 'By Lots', 'Cost': 6, 'Purchase': 'on'}); await product(c, 'can', {'Cost': 2, 'Purchase': 'on'}); await product(c, 'tin', {'Tracking': 'By Lots', 'Sales Price': 45}); await c.rec('Products', S.base, {'Unit': 'L', 'Tracking': 'By Lots'}); await c.rec('Products', S.tin, {'Tracking': 'By Lots'});
+  await bill(c, 'bom', N.tin, N.bom, [[N.base, 2, 'L'], [N.can, 1]]);
+}, {limit: 330});
+await T.step(2, async c => {
+  await receiveLots(c, 'receipt1', N.parts1, [[N.base, 10, N.b1], [N.can, 12]]); await receiveLots(c, 'receipt2', N.parts2, [[N.base, 10, N.b2]]); if (!S.mo1) { await lotsAre(c, S.baseV, {[N.b1]: 10, [N.b2]: 10}); await onHand(c, {can: 12, base: 20}); }
+}, {limit: 330});
+await T.step(3, async c => {
+  await order(c, 'mo1', N.tin, 6, N.order1, [[N.base, 12, 'L'], [N.can, 6]]); if (await state(MO, S.mo1, 'State') !== 'Done') await c.until(MO, S.mo1, {'State': 'Confirmed', 'MO Readiness': 'Ready'}, 120);
+  const t = await born(MO, S.mo1, 'Components Transfer'), want = [`${N.b1} 10`, `${N.b2} 2`, `${N.can} 6`].sort().join(', '); c.eq('the components transfer holds', (await poll(() => detail(t), v => v && v.join(', ') === want, 60) || []).join(', '), want);
+}, {limit: 300});
+await T.step(4, async c => {
+  await c.rec(MO, T.need('mo1'), {'State': 'Confirmed'}); S.at4 = now(); await sleep(4000); await ems.open(MO, S.mo1); await ems.press('Produce All'); const m = await told(ALL, S.at4, [S.mo1No]); c.has('the message', m, `${S.mo1No} was not produced: its product goes by lot, and its Finished Products Transfer names one for 0 of 6. Nothing was taken from stock.`);
+  await sleep(6000); await c.rec(MO, S.mo1, {'State': 'Confirmed', 'MO Readiness': 'Ready'}); await onHand(c, {base: 20, can: 12, tin: 0}, 10);
+}, {limit: 200});
+await T.step(5, async c => {
+  if (await state(MO, T.need('mo1'), 'State') !== 'Done') { const f = await born(MO, S.mo1, 'Finished Products Transfer'); if (!(await detail(f)).length) await addLot(c, f, N.tin, 6, N.p1); await sleep(6000); await ems.open(MO, S.mo1); await press(c, 'Produce All'); }
+  await c.until(MO, S.mo1, {'State': 'Done', 'Quantity Producing': 6}, 150); await lotsAre(c, S.tinV, {[N.p1]: 6}); await lotsAre(c, S.baseV, {[N.b1]: 0, [N.b2]: 8}); await onHand(c, {can: 6}); await names(c, MO, S.mo1, 'Lots Made', [N.p1]); await names(c, MO, S.mo1, 'Lots Used', [N.b1, N.b2]); await ems.open(MO, S.mo1); await c.form({'Lots Made': [N.p1], 'Lots Used': [N.b1, N.b2]});
+}, {limit: 330});

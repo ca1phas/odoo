@@ -64,13 +64,13 @@ const forecast = async (find = word()) => { const p = ems.page; await ems.list('
 const where = (b, title) => b.filter(x => x.cards.some(q => q.title === title)).map(x => x.col).join(',');
 const stands = async (c, k, col, label, secs = 45) => { let w = ''; for (const t0 = Date.now(); ; await sleep(3000)) { w = where(await forecast(), S.names[k]); if (w === col || Date.now() - t0 > secs * 1000) break; } c.eq(label || `${k} on the board`, w, col); };
 // drag the card of a deal into a column, on the board as it is searched
-const drag = async (title, toCol, find = word()) => { await ems.page.setViewportSize({ width: 2600, height: 1100 }); try { await forecast(find); const p = ems.page, cols = p.locator('.boardDataRecordListWrap'); const col = n => cols.filter({ has: p.locator('.boardTitleWrap', { hasText: new RegExp('^\\s*' + n + '(\\s*\\d+)?\\s*$') }) }).first();
-  const card = p.locator('.boardDataRecordItemWrap').filter({ has: p.locator(`.titleText[title="${title}"]`) }).first(); await card.scrollIntoViewIfNeeded(); await col(toCol).scrollIntoViewIfNeeded(); await sleep(700); const a = await card.boundingBox(), b = await col(toCol).boundingBox(); if (!a || !b) throw new Error('card or column not on the screen'); const x = b.x + b.width / 2, y = b.y + 120;
+const drag = async (title, fromCol, toCol, find = word()) => { await ems.page.setViewportSize({ width: 2600, height: 1100 }); try { await forecast(find); const p = ems.page, cols = p.locator('.boardDataRecordListWrap'); const col = n => cols.filter({ has: p.locator('.boardTitleWrap', { hasText: new RegExp('^\\s*' + n + '(\\s*\\d+)?\\s*$') }) }).first();
+  await col(fromCol).scrollIntoViewIfNeeded(); await sleep(900); const card = p.locator('.boardDataRecordItemWrap').filter({ has: p.locator(`.titleText[title="${title}"]`) }).first(); await card.scrollIntoViewIfNeeded(); await col(toCol).scrollIntoViewIfNeeded(); await sleep(700); const a = await card.boundingBox(), b = await col(toCol).boundingBox(); if (!a || !b) throw new Error('card or column not on the screen'); const x = b.x + b.width / 2, y = b.y + 120;
   await p.mouse.move(a.x + 40, a.y + 15); await p.mouse.down(); for (let i = 1; i <= 20; i++) { await p.mouse.move(a.x + 40 + (x - a.x - 40) * i / 20, a.y + 15 + (y - a.y - 15) * i / 20); await sleep(60); } await sleep(700); await p.mouse.up(); await ems.idle(900, 9000); await sleep(1500); } finally { await ems.page.setViewportSize({ width: 1600, height: 1100 }); } };
 S.names = S.names || { cust: T.name('Forecast Customer'), dec: T.name('forecast december'), jan: T.name('forecast january'), feb: T.name('forecast february'), nodate: T.name('forecast no date'), nov: T.name('forecast november'), added: T.name('forecast added'), typed: T.name('forecast typed') }; const N = S.names;
 const P = { dec: [2000, '2026-12-31', 'Proposition', 1400], jan: [4000, '2027-01-15', 'Qualified', 1600], feb: [8000, '2027-02-10', '', 800], nodate: [1000, '', '', 100], nov: [500, '2026-11-20', '', 50] };
 await T.step(5, async c => {
-  if ((await g('jan', ['Expected Closing']))['Expected Closing'] === '2027-01-15') await drag(N.jan, 'February 2027');
+  if ((await g('jan', ['Expected Closing']))['Expected Closing'] === '2027-01-15') await drag(N.jan, 'January 2027', 'February 2027');
   await c.until('Leads', S.jan, { 'Expected Closing': '2027-02-28' }, 60); await stands(c, 'jan', 'February 2027');
 }, { limit: 200 });
 await T.step(6, async c => {
@@ -78,10 +78,10 @@ await T.step(6, async c => {
   await stands(c, 'feb', 'March 2027');
 }, { limit: 180 });
 await T.step(7, async c => {
-  if (!(await g('nodate', ['Expected Closing']))['Expected Closing']) await drag(N.nodate, 'December 2026');
+  if (!(await g('nodate', ['Expected Closing']))['Expected Closing']) await drag(N.nodate, 'Not specified', 'December 2026');
   await c.until('Leads', S.nodate, { 'Expected Closing': '2026-12-31' }, 60);
   // back: without a search, because the column Not specified of this flow's own deals is gone now
-  await drag(N.nodate, 'Not specified', ''); await c.until('Leads', S.nodate, { 'Expected Closing': '' }, 60); await stands(c, 'nodate', 'Not specified');
+  await drag(N.nodate, 'December 2026', 'Not specified', ''); await c.until('Leads', S.nodate, { 'Expected Closing': '' }, 60); await stands(c, 'nodate', 'Not specified');
 }, { limit: 240 });
 await T.step(8, async c => {
   const plus = async (k, rev, date) => { if (S[k]) return; await forecast(); const p = ems.page, col = p.locator('.boardDataRecordListWrap').filter({ has: p.locator('.boardTitleWrap', { hasText: /March 2027/ }) }).first(); await col.scrollIntoViewIfNeeded(); await col.locator('.icon-plus:visible, .icon-add:visible').last().click(); await p.locator('.workSheetNewRecord .customFormItem').first().waitFor({ timeout: 25000 }); await ems.idle(600, 7000); ems.cur = L.wsMeta('Leads');

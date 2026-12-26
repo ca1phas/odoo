@@ -117,6 +117,20 @@
    "findings": [
     "E2E-MASTER-B2"
    ]
+  },
+  {
+   "id": "E2E-MASTER-12",
+   "verdict": "bug",
+   "why": "All 9 steps pass with a clean product. But an option added in a Combo Choice form that is then closed unsaved stays in the database without a choice, and its product can never be archived again.",
+   "records": [
+    "Products: TEST 26DEC MASTER orphan probe (stays blocked)",
+    "Products: TEST 26DEC MASTER r2 glass jar (two leftover options)",
+    "POS Configs: TEST 26DEC MASTER r2 till (archived)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MASTER-B3"
+   ]
   }
  ],
  "findings": [
@@ -158,6 +172,25 @@
    "times_seen": 2,
    "flow": "E2E-MASTER-11",
    "id": "E2E-MASTER-B2"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "An abandoned Combo Choice form leaves hidden options that block archiving the product",
+   "happens": "A product is added under Combo Items in a new Combo Choice and the form is closed without saving. The option is stored at once, with no Combo Choice. Archive on the product then says it is part of a combo (Combo choices: 1), although no choice offers it. With such leftovers the count is also too high.",
+   "should": "Closing the unsaved choice keeps nothing, or Archive counts only options that belong to a choice. The user must be able to archive the product.",
+   "repeat": "Products > new product X. Point of Sale > POS Configuration > Product Combos > new: name it, Combo Items > add X > Submit the line, then close the choice without saving. On product X press Archive: refused, Combo choices: 1. No choice lists X, and Combo Items is not in the menu.",
+   "cause": "Combo Items on Product Combos is a related-record list: a row added on an unsaved choice is saved at once, and the required Combo Choice Slot stays empty. The count step 'Combo choices that offer it' in workflow Archive (6aa8eb452fe3e8d6b31a6da2) counts Combo Items (6adaf8aa021d1ae0606cf66c) by Product Variant only, with no condition that the item has a choice.",
+   "where": "Product Combos > Combo Items; workflow Products Archive 6aa8eb452fe3e8d6b31a6da2 (the variant's Archive 6aa90fc08475f61d4ccd0f8b likely the same)",
+   "owner": "not known",
+   "effect": "Product managers cannot archive the product and have no screen to remove the cause.",
+   "evidence": [
+    "fresh product TEST 26DEC MASTER orphan probe: run of 26/12 22:27:10 refused with Combo choices: 1 and no combo",
+    "glass jar r2: two Combo Items without a choice from unsaved forms of flow 08, counted 4 instead of 2"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-12",
+   "id": "E2E-MASTER-B3"
   }
  ],
  "noticed": [
@@ -166,6 +199,8 @@
   "The Variants table on the product page also lists archived variants (7 rows for 6 active) and does not mark them.",
   "Contacts > Company: once the picker did not offer a company made a minute before (offered later); not reproduced.",
   "Contacts: with one row ticked the bar has no Merge Contacts; a user must tick the double and the contact to keep.",
-  "Contacts - Merge Contacts: the Tax ID refusal ends with two full stops after 'Sdn. Bhd.'."
+  "Contacts - Merge Contacts: the Tax ID refusal ends with two full stops after 'Sdn. Bhd.'.",
+  "POS Configs new form fills only Company; Operation Type, Closing Journal and Default Customer must be chosen by hand (flow 12 step 4 expected them filled).",
+  "Archive refusal shows 'Open till sessions: N' with other people's sessions even for a product not sold at the till; the text explains it."
  ]
 }

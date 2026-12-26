@@ -136,6 +136,26 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PUR-13",
+   "verdict": "satisfied",
+   "why": "The deposit was billed, put on the confirmed order under Down Payments, paid, and taken off the last bill after the goods came; the order of 1,100.00 was paid exactly once and no workflow run failed.",
+   "records": [
+    "Purchase Orders: P00547"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PUR-14",
+   "verdict": "satisfied",
+   "why": "Over-delivery, a bill above and below what arrived, an emptied and cancelled draft and the new bill: the order showed the right received, billed and still-to-bill figures at every step, the billed line's price and discount were closed, and no workflow run failed.",
+   "records": [
+    "Vendor references TEST Q-14a, Q-14b, Q-14c"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],

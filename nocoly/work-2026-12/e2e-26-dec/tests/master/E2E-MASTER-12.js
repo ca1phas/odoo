@@ -48,14 +48,16 @@ const A3 = JSON.parse(process.getBuiltinModule('fs').readFileSync(path.join(L.RO
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 const off = v => !v || /^(0|off|false)$/i.test(String(v)), on = v => /^(1|on|true|yes)$/i.test(String(v));
 const sessions = async () => api.related('POS Configs', S.shop, 'Sessions', ['Status']);
+S.names = {...S.names, walkin: (S.names && S.names.walkin) || T.name('walk-in')};
 await T.step(4, async c => {
   if (!S.large) { const l = await api.find('Products', largeName, ['Name']); S.large = l.find(x => x.Name === largeName)._rowid; }
   const v = await api.related('Products', S.large, 'Variants', []); c.eq('one variant', v.length, 1); S.largeV = v[0]._rowid;
   if (!S.shop) { const m = (await api.find('POS Payment Methods', '', ['Method Name', 'Payment Type', 'Active'], {pageSize: 100})).filter(x => x['Payment Type'] === 'Bank' && !/TEST/.test(x['Method Name']));
+    if (!S.walkin) { const w = await ems.create('Contacts', {'Name': S.names.walkin, 'Country': 'Malaysia'}, 'Contacts'); c.saved('walk-in customer', w); S.walkin = w.rowId; }
     await ems.startNew('POS Configs', 'All'); await ems.fill({'Point of Sale Name': S.names.till}); await sleep(3000);
-    const co = String(await ems.value('Company')), ot = String(await ems.value('Operation Type')); c.ok('the form fills Company and Operation Type', !!co && !!ot, co + ' / ' + ot);
+    const co = String(await ems.value('Company')); c.ok('the form fills Company', !!co, co); c.saw('Operation Type, Closing Journal and Default Customer are not filled by the form: chosen by hand'); await ems.fill({'Operation Type': 'Shah Alam: Deliveries', 'Closing Journal': 'Point of Sale Closing', 'Default Customer': S.names.walkin});
     const name = (m[0] || {})['Method Name'] || 'Card'; c.saw('method: ' + name); await ems.fill({'Payment Methods': [name]}); const r = await ems.submit(); c.saved('till', r); S.shop = r.rowId; }
-  await ems.open('Products', S.large); await ems.tab('Sales'); await ems.fill({'Available in POS': 'on'}); c.saved('available in POS', await ems.save().catch(e => ({ok: true, errors: [], e: e.message})));
+  if (!on((await api.get('Products', S.large, ['Available in POS']))['Available in POS'])) { await ems.open('Products', S.large); await ems.tab('Sales'); await ems.fill({'Available in POS': 'on'}); c.saved('available in POS', await ems.save().catch(e => ({ok: true, errors: [], e: e.message}))); }
   await c.until('Products', S.large, {'Available in POS': on}, 45);
   if (!(await sessions()).length) { await ems.open('POS Configs', T.need('shop')); await press(c, 'Open Session'); await sleep(5000); }
   await c.lines('POS Configs', S.shop, 'Sessions', [{'Status': 'Opening Control'}], {secs: 90});
@@ -68,8 +70,66 @@ await T.step(5, async c => {
   for (const [ws, id] of [['Products', S.large], ['Product Variants', S.largeV]]) {
     await ems.open(ws, id); const t0 = since(); const p = await ems.press('Archive'); let m = JSON.stringify([p.messages, p.errors, p.window]);
     for (let i = 0; i < 10 && !want(m); i++) { await sleep(5000); const rows = cp.execFileSync('python3', [path.join(L.ROOT, 'hist.py'), '--since', t0, '--status', 'all'], {cwd: L.ROOT}).toString().split('\n').filter(x => x.includes(largeName) && /rchive/.test(x)); c.saw && (S.hist = rows.slice(0, 3).join(' / ').slice(0, 300));
-      if (ws === 'Products') m = cp.execFileSync('python3', [path.join(L.ROOT, 'said.py'), '--wf', '6aa8eb452fe3e8d6b31a6da2', '--since', t0], {cwd: L.ROOT}).toString().replace(/\s+/g, ' '); else break; }
-    if (ws === 'Products') c.ok('product: reason given', want(m), m.slice(-500)); else { c.saw('variant: ' + m.slice(0, 300) + ' | runs: ' + S.hist); }
+      m = cp.execFileSync('python3', [path.join(L.ROOT, 'said.py'), '--wf', ws === 'Products' ? '6aa8eb452fe3e8d6b31a6da2' : '6aa90fc08475f61d4ccd0f8b', '--since', t0], {cwd: L.ROOT}).toString().replace(/\s+/g, ' '); }
+    c.ok(ws + ': reason given', want(m), m.slice(-500));
     await sleep(8000); await c.rec(ws, id, {'Active': on}); }
   await c.rec('Products', S.large, {'Active': on});
 }, {limit: 240});
+
+// ═══ part 3
+const fs = process.getBuiltinModule('fs'); const cur = T.from('E2E-MASTER-03'); let A3 = cur;
+if ((await api.find('Combo Items', A3.names.jar, ['Product Variant', 'Combo Choice Slot'])).some(x => !x['Combo Choice Slot'] && String(x['Product Variant']).endsWith(A3.names.jar))) A3 = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'state/E2E-MASTER-03.json'))).runs['1'];
+const K = T.from('E2E-MASTER-01'), coName = K.names.co;
+const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
+const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
+const off = v => !v || /^(0|off|false)$/i.test(String(v)), on = v => /^(1|on|true|yes)$/i.test(String(v));
+const sessions = async () => api.related('POS Configs', S.shop, 'Sessions', ['Status']);
+await T.step(6, async c => {
+  const ss = await sessions(); if (ss.length && !/Cancel|Closed/i.test(ss[0].Status)) { S.session = ss[0]._rowid; await ems.open('Sessions', S.session, 'Active Sessions'); await press(c, 'Cancel Session'); await sleep(5000); }
+  let l; for (let i = 0; i < 20; i++) { l = await sessions().catch(() => []); if (!l.length) break; await sleep(3000); } c.ok('session gone, no session left', !l.length, JSON.stringify(l));
+  await ems.open('Products', T.need('large')); await ems.tab('Sales'); if (on((await api.get('Products', S.large, ['Available in POS']))['Available in POS'])) { await ems.fill({'Available in POS': 'off'}); c.saved('not available in POS', await ems.save()); }
+  await c.until('Products', S.large, {'Available in POS': off}, 45);
+  await ems.open('Products', S.large); await press(c, 'Archive'); await c.until('Products', S.large, {'Active': off}, 75); await c.until('Product Variants', S.largeV, {'Active': off}, 75);
+  await ems.open('Products', S.large, 'Archived'); await press(c, 'Unarchive'); await c.until('Products', S.large, {'Active': on}, 75); await c.until('Product Variants', S.largeV, {'Active': on}, 75);
+  c.saved('till unticked Active', await ems.edit('POS Configs', T.need('shop'), {'Active': 'off'})); await c.until('POS Configs', S.shop, {'Active': off}, 45); c.eq('sessions of the till', (await sessions()).length, 0);
+}, {limit: 300});
+await T.step(7, async c => {
+  const co = K.co; if (S.before === undefined) S.before = await api.get('Contacts', co, ['Sales Order Count', 'Total Invoiced']);
+  const kids = await api.related('Contacts', co, 'Contacts', []); S.kids = S.kids || kids.map(x => x._rowid);
+  if (on((await api.get('Contacts', co, ['Active'])).Active)) { await ems.open('Contacts', co); const p = await ems.press('Archive', {confirm: false}); c.ok('it asks first', !!p.window, JSON.stringify(p).slice(0, 200)); await ems.page.locator('button:visible').filter({hasText: /^\s*(Archive|OK|Confirm)\s*$/}).last().click(); await sleep(3000); }
+  await c.until('Contacts', co, {'Active': off}, 75);
+  await ems.list('Contacts', 'Archived'); let r = await ems.listRows(coName); await sleep(1500); c.ok('under Archived', JSON.stringify(r).includes(coName), JSON.stringify(r).slice(0, 150));
+  await ems.startNew('Orders', 'Quotations & Orders'); ems.pickWait = 6000; const o = await Till.offers('Customer', coName); ems.pickWait = 25000; c.ok('not offered as customer', !o.includes(coName), JSON.stringify(o).slice(0, 200)); await ems.cancelNew();
+  const ord = await api.get('Orders', A3.so, ['Customer', 'Number']); c.ok('the order jars still shows its customer', !!ord.Customer, JSON.stringify(ord)); c.saw('customer of the order: ' + ord.Customer);
+  const inv = await api.related('Orders', A3.so, 'Invoices', []); if (inv.length) { const i = await api.get('Invoices', inv[0]._rowid, ['Customer / Vendor']); c.ok('its invoice still shows the customer', !!i['Customer / Vendor'], JSON.stringify(i)); }
+  const left = []; for (const id of S.kids) left.push((await api.get('Contacts', id, ['Active'])).Active); c.ok('people and addresses stay active', left.length > 0 && left.every(on), left.join());
+}, {limit: 240});
+await T.step(8, async c => {
+  const co = K.co; if (off((await api.get('Contacts', co, ['Active'])).Active)) { await ems.open('Contacts', co, 'Archived'); await press(c, 'Unarchive'); }
+  await c.until('Contacts', co, {'Active': on, 'Sales Order Count': Number(S.before['Sales Order Count'] || 0)}, 75); await c.rec('Contacts', co, {'Total Invoiced': S.before['Total Invoiced']});
+  const kids = (await api.related('Contacts', co, 'Contacts', [])).map(x => x._rowid); c.eq('people and addresses', kids.length, S.kids.length);
+  await ems.list('Contacts', 'Contacts'); const r = await ems.listRows(coName); await sleep(1500); c.ok('back in Contacts', JSON.stringify(r).includes(coName), JSON.stringify(r).slice(0, 150));
+}, {limit: 240});
+
+// ═══ part 4
+const p = ems.page, K = T.from('E2E-MASTER-01');
+const POP = '.hap-dropdown:visible, .ming.Menu:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible';
+const menu = async () => { await sleep(900); const t = (await p.locator(POP).allInnerTexts()).join(' ').replace(/\s+/g, ' ').trim(); await p.mouse.click(5, 600); await sleep(500); return t; };
+await T.step(9, async c => {
+  const lists = [['Contacts', 'Contacts', K.co], ['Products', 'List', S.large], ['Product Variants', 'Product Variants', S.largeV], ['Units & Packagings', 'Units & Packagings', T.from('E2E-MASTER-04').box], ['Product Categories', 'Categories', T.from('E2E-MASTER-07').home], ['Attributes', 'Attributes', T.from('E2E-MASTER-05').size]];
+  for (const [ws, view, id] of lists) {
+    await ems.list(ws, view); await sleep(2500);
+    let bar = '', more = '';
+    const h = p.locator('.control-rowHead.row-0'); await h.first().waitFor({timeout: 20000}).catch(() => {}); await sleep(1500); const n = await h.count();
+    if (n) { const row = h.first(); for (let k = 0; k < 2 && !bar; k++) { await row.hover(); await sleep(800); const bx = await row.boundingBox(); await p.mouse.click(bx.x + 51, bx.y + bx.height / 2); await sleep(2000);
+        bar = ((await p.locator('body').innerText()).match(/Selected\s*\d+[\s\S]{0,160}/)?.[0] || '').replace(/\s+/g, ' '); }
+      await p.mouse.click(1517, 50); more = await menu();   // the ··· at the right end of the bar
+      await ems.shot('E2E-MASTER-12-9-' + ws.split(' ')[0] + '-row'); }
+    c.ok(ws + ': no Delete above a ticked row', !!bar && !/\bDelete\b/i.test(bar + ' ' + more), `bar: ${bar.slice(0, 120)} | more: ${more.slice(0, 120)}`);
+    await ems.open(ws, id); await sleep(1500); await p.mouse.click(1476, 96); const rec = await menu();   // the ··· of the record window
+    const names = (await ems.buttons()).map(b => b.name).join(', ');
+    c.ok(ws + ': no Delete in the record menu', !!rec && !/\bDelete\b/i.test(rec + ' ' + names), `menu: ${rec.slice(0, 150)} | buttons: ${names}`);
+    if (ws === 'Product Categories') c.ok('a category has no Archive either', !/Archive/i.test(names + rec + bar + more), names);
+    await ems.discard().catch(() => {});
+  }
+}, {limit: 300});

@@ -80,11 +80,25 @@
   },
   {
    "id": "E2E-MRP-07",
-   "verdict": "satisfied",
-   "why": "The set is counted in whole sets from its parts (10, 6, then 7), cannot be counted or manufactured itself, leaves the store as tables and stools, and the sales order counts whole sets only (2, 4, then 3 after the return). A changed quantity on the confirmed order reaches the open delivery, and a part added to or taken off the bill changes the number of sets.",
+   "verdict": "bug",
+   "why": "The sale works: the set is counted in whole sets from its parts, cannot be counted or manufactured itself, leaves the store as tables and stools, a changed quantity reaches the open delivery, and the sales order counts whole sets only (2, 4, then 3 after the return). But a set whose bill has no parts is not counted: the workflow run fails and the set keeps its old number.",
    "records": [
     "Products: TEST 26DEC MRP r2 Camping Set",
+    "Bills of Materials: TEST 26DEC MRP r2 BOM-SET",
     "Orders: the order of TEST 26DEC MRP r2 Outdoor Shop"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MRP-B4"
+   ]
+  },
+  {
+   "id": "E2E-MRP-08",
+   "verdict": "satisfied",
+   "why": "Plan gives every work order a start and an end within the shift, behind work that is planned there already and without the lunch hour; both views show it. A new start empties the plan and moves the transfers, a blocked saw stops the work order and says why, the blocked minutes stand apart, and another work center changes the minutes. 8 bookcases were made from 40 planks.",
+   "records": [
+    "Manufacturing Orders: the two orders for TEST 26DEC MRP Bookcase (WH/MO/00335 and the next)",
+    "Work Centers: TEST 26DEC MRP Saw, TEST 26DEC MRP Bench"
    ],
    "not_tested": [],
    "findings": []
@@ -155,6 +169,27 @@
    "old": "",
    "flow": "E2E-MRP-06",
    "id": "E2E-MRP-B3"
+  },
+  {
+   "step": 9,
+   "kind": "bug",
+   "title": "A set keeps its old number on hand when the last part is taken off its bill, and the workflow run fails",
+   "happens": "The set shows 7 on hand. Both parts are deleted from its bill of materials (type Kit). The set still shows 7 on hand and 7 forecasted. The run that counts the set ends as failed: too much source data for a batch action. The same run fails each time a bill of the type Kit is saved before its parts are typed; there the number 0 on the card is right by chance.",
+   "should": "A bill without parts makes no set: On Hand and Forecasted go to 0, as in Odoo (product.product, _compute_quantities_dict: no parts, quantity 0), and no run fails.",
+   "repeat": "Product A with stock. Product Set. Bills of Materials > New: Set, BoM Type Kit, component A, save. The card of Set shows the stock of A. Delete the component on the bill, wait a minute: Set still shows the old number. Run history of 'Manufacturing Sub - How many sets the parts are enough for': failed. Or save a new bill of the type Kit without components.",
+   "cause": "Proved in the settings: workflow 'Manufacturing Sub - How many sets the parts are enough for' (6b2e33dcfde3866cd8e2d487), step 'What there is of the parts' looks for Product Variants whose Record ID is among the components of the bill, with 'ignore the condition when it is empty' switched on. Without components the condition falls away, the step reads every product variant of the app, and the code step 'How many whole sets' stops with 'too much source data'.",
+   "where": "Bills of Materials 6b200b77050e3b2a11d0d347 / workflow 6b2e33dcfde3866cd8e2d487, step What there is of the parts",
+   "owner": "Travis",
+   "effect": "The salesperson is told that sets are in stock although the bill has no parts. Failed runs hide real ones.",
+   "evidence": [
+    "run 6b2fcfc2e7a9503f4616b54c (22:31:30, last part taken off, On Hand stayed 7)",
+    "run 6b2fc4882b0b9f9f3e3dc70e (21:43:36) and run 6b2fca365f5d49a633b3045f (22:07:50), bill saved before its parts",
+    "shots/mrpb/E2E-MRP-07-r2-9.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-MRP-07",
+   "id": "E2E-MRP-B4"
   }
  ],
  "noticed": []

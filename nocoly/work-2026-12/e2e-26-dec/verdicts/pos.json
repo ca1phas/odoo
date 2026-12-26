@@ -183,6 +183,18 @@
     "E2E-POS-B7",
     "E2E-POS-B8"
    ]
+  },
+  {
+   "id": "E2E-POS-16",
+   "verdict": "bug",
+   "why": "The Z report of a session, Sales Details of a day, its print on A4, POS Analysis and the views of sessions and orders all show the same money as the orders, line by line. On Orders Analysis of the Operation Deck a product looked up by a name of more than five words also brings other products with the same first five words, so its total is too high.",
+   "records": [
+    "Sessions: POS/2026/00153 (read), POS/2026/00171 (opened and cancelled)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B9"
+   ]
   }
  ],
  "findings": [
@@ -345,6 +357,27 @@
    "old": "",
    "flow": "E2E-POS-15",
    "id": "E2E-POS-B8"
+  },
+  {
+   "step": 10,
+   "kind": "bug",
+   "title": "Operation Deck: a search for a product by a long name also counts other products",
+   "happens": "Orders Analysis, 'Search Product for: TEST 26DEC POS r3 gift wrapping' (6 words) also brings the 6 lines of 'TEST 26DEC POS r3 gift set': the total row says 11 lines, 12 pieces instead of 5 lines, 5 pieces. The other way round it is the same. The row of the product itself is right.",
+   "should": "Only the products whose name (or code) contains what was typed, as in Odoo: 5 lines, 5 pieces, RM 43.20.",
+   "repeat": "Dashboards > Operation Deck > Point of Sale > Reporting > Orders, view Pivot. Type the name of a product with six or more words when another product begins with the same five words, choose 'Search Product for: ...', group by Product and read the row Total.",
+   "cause": "proved: the word search of HAP looks at the first five words only ('TEST 26DEC POS r3 gift Blahblah' finds both products, 'TEST 26DEC CRM r2 Forecast Blahblah' finds the contact ... Forecast Customer), and the deck takes everything it finds for a linked field without looking at the name: nocoly/deck/src/hap/rows.js, function found (line 111), used by filter.js line 59 ('contains' on a linked field). To repair: keep only the found records whose name or code contains the typed text.",
+   "where": "Operation Deck, plug-in version 6b2fc92ed6740cf1110e0b34 (engine, so all 16 pages), nocoly/deck/src/hap/rows.js 'found' and filter.js 'contains'",
+   "owner": "Travis",
+   "effect": "Anybody who looks up a customer, vendor or product by its full name on a page of the Operation Deck: with names of more than five words the totals and lists hold records of others, for example two chairs that differ in the last word (colour).",
+   "evidence": [
+    "run 1, step 10, shots/posd/E2E-POS-16-r1-10.jpg",
+    "shots/posd/posd-search-name.jpg (search for the gift set)",
+    "request of the page: Product Variants keyWords 'TEST 26DEC POS r3 gift wrapping' gives 2 ids"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-POS-16",
+   "id": "E2E-POS-B9"
   }
  ],
  "noticed": [
@@ -353,6 +386,8 @@
   "The table Variants on a product also lists the archived plain variant of before the sizes, without a mark: the T-shirt with S, M and L reads Variants(4). The till, the pickers and the hidden count of active variants are right (3).",
   "The sizes of a T-shirt stand L, M, S on both tills: the same cause as E2E-POS-B4 (sorted by Sequence only, equal numbers stay newest first).",
   "On a paid till order the table POS Payments still offers + Payment; its window opens with the amount fixed at 0.00, so nothing can be added there. The button only misleads.",
-  "The faults of the till E2E-POS-B1, B5 and B6 stand in the copy of the till on the Operation Deck too (nocoly/deck/src/modules/register/index.js): repair both."
+  "The faults of the till E2E-POS-B1, B5 and B6 stand in the copy of the till on the Operation Deck too (nocoly/deck/src/modules/register/index.js): repair both.",
+  "POS Order Lines: POL/000737 (TEST UAT POS Tea, 4.62, made 25 Dec 14:50 by a test) has no order; it is counted in Orders Analysis of the deck (RM 30,354.51) and not on POS Analysis (RM 30,349.89).",
+  "POS Analysis, By payment method: the amount is what was handed over, before change was given back; the description of the chart says so. Sales Details shows it after change."
  ]
 }
