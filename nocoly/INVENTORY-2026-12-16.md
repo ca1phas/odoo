@@ -365,9 +365,114 @@ From the click to the finished result, in seconds.
 
 ### Not tested
 
-- The delivery e-mail with the company switch on: *Email Confirmation* is off. One e-mail was sent in a test on 23 Dec, and
-  one with the same words and slip on 25 Dec.
+- The delivery e-mail with the company switch on: it is an open task, see *Open task: switch on the delivery e-mail* below. One e-mail was sent in a test
+  on 23 Dec, and one with the same words and slip on 25 Dec.
 - The live camera scan on a real phone.
+
+### Old ways still in use, left as they are (decided by Li Wei, 26 Dec 2026)
+
+Two setups of ours work today, but the help pages rule them out. **They are not changed now, and nobody needs to ask again.** The rule:
+
+- Everything new uses only what the help pages allow.
+- An old one is replaced when it breaks, or when its workflow has to be changed for another reason.
+
+**1. Messages on the screen that come after a sub-process or a delay: 41 steps in 25 workflows.** (Counted live on 26 Dec, 21:42. The number 32 in 19
+workflows, given before, left out those that have such a step inside a branch before them.)
+
+- *Why it is ruled out:* between the start of the workflow and an *Interface Push* step there must be no Approval, Fill in, Delay, Subprocess / PBP or
+  Loop step, because they may make the workflow wait ([help page](https://help.nocoly.com/workflow/node-interface-push/), version of 19 Apr 2026).
+- *State:* in the browser tests of 24 to 26 Dec every message that was called up came on the screen. Not each of the 41 was called up.
+- *If HAP stops it one day:* the button still does its work; only the message, or the window that opens, is missing. For 37 of the 41 the same words
+  are in the message inbox. The four without an inbox message are marked with (*).
+- *The allowed way:* the workflow adds a record to the hidden worksheet *Screen Messages*; the workflow of that worksheet shows the message
+  (point 13 under *What another builder needs to know*). In use since 26 Dec for three sub-processes. For a step that opens a record we know no other way yet.
+
+| Worksheet | Workflow | Messages | Missing if it stops |
+|---|---|---|---|
+| Transfers | *Validate* `6ac5a9a7a7d67805999c1b2e` | 4 | Why a transfer is not validated; the question *Create Backorder / No Backorder* still stands on the record |
+| Transfers | *Check Availability* `6ac5afa8f43c1c6efbf32dea` | 4 | What could not be reserved |
+| Transfers | *Create Return* `6ac62016c95312eaa177115e` | 2 | The new return does not open by itself; "nothing to return" |
+| Transfers | *Put In Pack* `6ac62743c95312eaa177af95` | 1 | Why it was not packed |
+| Transfers | *Mark as To Do* `6ac628e0a7d6780599a532b3` | 1 | That stock was not reserved |
+| Transfers | *Allocation* `6b253955f628c04aa3d0c573` | 1 (*) | What was found; the table itself is still filled |
+| Transfers | *Print Labels* `6b29369bbecccd95cfed8909` | 1 (*) | The labels do not open by themselves; they stand in *Label Prints* |
+| Transfers | *Split Transfer* `6b2bc838ffa867db914fdcc3` | 2 | Number of the new transfer |
+| Transfers | *Add to Batch* `6b2bc94fbecccd95cf8288fe` | 1 | Which batch it is in |
+| Transfers | *Return for Exchange* `6b2bcbafbecccd95cf86692c` | 1 | Number of the exchange |
+| Batch Transfers | *Validate* `6ac5be39c95312eaa172305b` | 4, one of them (*) | Why a batch is not finished; (*) which transfers left the batch |
+| Batch Transfers | *Confirm* `6ac61dd2f43c1c6efbfbc366` | 1 | Why it was not confirmed |
+| Batch Transfers | *Put a Batch in one Package* `6b2beddff628c04aa3c4581e` | 1 | The answer |
+| Batch Transfers | *Print Labels of a Batch* `6b2c0899e4b29d3f7dc7e1eb` | 1 (*) | As *Print Labels* |
+| Batch Transfers | *Allocation of a Batch* `6b2c091cf628c04aa3cd1fd0` | 1 | The answer |
+| Scrap | *Validate Scrap (Native)* `6ac5b702acc2cad9b03635ca`, *Continue Scrap* `6ac632e15fa8a0f29682e66f` | 1 each | Why it was not scrapped |
+| Stock | *Apply* `6ac5b679acc2cad9b03625ab` | 3 | Why a count was not applied |
+| Stock | *Apply All* `6ac5b6cec95312eaa1719439` | 2 | The same for many counts |
+| Stock | *Relocate* `6b2bc3cffde3866cd887d9d1` | 1 | Why it was not moved |
+| Moves History | *Revert Inventory Adjustment* `6b2bc0fffde3866cd880816b` | 1 | Why it was not reverted |
+| Reordering Rules | *Automate* `6ac63376f43c1c6efbfca078` | 1 | What was ordered |
+| Reordering Rules | *Order To Max* `6b2a26eaffa867db912e50f5` | 2 | The same |
+| Reordering Rules | *Order the rules chosen* `6b2ae464ffa867db91c78d4e` | 2 | The same |
+| Product Variants | *Replenish a product* `6b2bcd97f628c04aa3ab1f55` | 1 | The same |
+
+**2. Four sub-process steps of ours that call the workflow of a button.**
+
+- *Why it is ruled out:* a *Subprocess* step may only call workflows of the type Subprocess, not those started by a button, a worksheet, a date, a
+  schedule or a webhook ([help page](https://help.nocoly.com/workflow/node-subflow/), version of 15 Sep 2026).
+- *State:* their last runs (26 Dec, until 21:43) all ended without an error. The called workflows have no start condition. **Do not give
+  them one:** then the caller would wait for ever, without an error.
+- *The allowed way:* put the shared steps into a sub-process and let the button's workflow and the other one both call it.
+
+| Our workflow | Step | Calls | If HAP stops it |
+|---|---|---|---|
+| *Put In Pack, the package type is asked first* `6b2efc8bfde3866cd8fdb9c0` | `6b2efc8ef628c04aa32e6fed` | *Put In Pack* `6ac62743c95312eaa177af95` | On operation types with *Set Package Type*, nothing is packed. Until it is repaired: take the tick off, then *Put In Pack* packs at once |
+| *A reordering rule with no route takes its product's route* `6b283752becccd95cfd2b1ac` | `6b2e4ca2ffa867db9186f801` | *Refresh Replenishment* `6ac5bab8f43c1c6efbf466d8` | The rule gets its route, but *To Order* stays old until *Refresh Replenishment* is pressed on the rule |
+| *A cancelled operation works out its suggested line again* `6b2f49f1ffa867db91a0fdb5` | `6b2f49f5ffa867db91a11c18` | the same | A suggested line keeps its old quantity |
+| *Suggest what is missing at a replenishment location* `6b2f470ffde3866cd8014545` | `6b2f475ff628c04aa33255bb` | the same | A suggested line is made without a quantity |
+
+The daily run of the reordering rules at 05:30 (`6afc01e0189060084722438b`) calls *Order* and *Refresh Replenishment* in the same way, so it would stop
+too. Older steps of this kind, in the workflows of all three of us, are listed in the row for *Everyone* in `CLAIMS.md` (26 Dec).
+
+### Open task: switch on the delivery e-mail (*Email Confirmation*)
+
+**Built and tried, and switched off on purpose for now. It has to be switched on later** (Li Wei, 26 Dec 2026). There is no date yet. Until then: do not tick it, and
+send no test e-mail.
+
+| | |
+|---|---|
+| Where | *Contacts › Companies ›* the company *›* section *Inventory › Email Confirmation*, then *Save*. One tick for the whole company. The workflow *Inventory - A delivery that is done is emailed to the customer* `6b2b7bacf628c04aa3531394` is on already; this tick is its only switch |
+| Who decides | Li Wei (Module Owner, Inventory). The App Owner (cas) is told first: *Companies* and the workflow are cas's |
+| When an e-mail goes out | Each time a transfer becomes *Done*, if its operation type is a *Delivery*, it has a *Contact*, and the company of its operation type has the tick. The workflow waits 15 seconds, then sends. One e-mail for each transfer: an order delivered in two parts gets two. A delivery made by the till counts too when it has a contact (the 40 newest of 26 Dec had none). Goods sent back to a vendor count when they go out with a *Delivery* type, so the vendor gets the e-mail then |
+| When none goes out | Receipts (also what a customer sends back), internal transfers (also pick and pack before a delivery), dropship, manufacturing, repair; a delivery without a contact; no address found |
+| To whom | The *Email* of the transfer's *Contact*. If it is empty: the *Email* of the company this contact belongs to. If both are empty nobody gets one, and nobody is told |
+| From whom | Shown as the company's name. HAP's own sender address, which cannot be changed. An answer goes to the *Responsible* of the transfer, or else to the company's *Email* |
+| Attached | The *Delivery Slip* of this transfer, as PDF. In the text: the tracking reference and link, when there are any |
+| Cost | USD 0.002 for the e-mail + USD 0.03 for the PDF = **about USD 0.032 for each delivery**, about USD 3.20 for 100. Taken from the organisation's credit ([price page](https://help.nocoly.com/purchase/billing-items/), version of 25 Aug 2026) |
+| To switch it off again | Take the tick off. What was sent cannot be taken back |
+
+**Check before it is switched on**
+
+1. Nobody tests deliveries in EMS any more. On 25 and 26 Dec about 315 deliveries were done in 38 hours of testing; each one with a contact would have sent an
+   e-mail.
+2. The addresses in *Contacts*. On 26 Dec 144 of 570 contacts had one, 59 of them not an example address, so they may reach real people. Empty or
+   correct every address that must not get mail.
+3. Read the price page again, and look whether the organisation has enough credit and enough workflow runs for the month.
+4. The company record: name, *Email* (answers go there) and the slip's address and logo. Print one *Delivery Slip* and read it.
+5. The workflow is still on, and nobody has changed its text since. The history shows no failed run.
+6. HAP allows 10 e-mails an hour to one address. A customer with more deliveries in an hour may miss some.
+7. The people who work with deliveries know that customers get an e-mail from now on.
+
+**Test after it is switched on**, with a contact of our own whose address is ours, before real deliveries are done:
+
+1. One delivery, *Validate*: one e-mail within a minute or two. Number, text, sender and PDF are right; an answer goes to the *Responsible*. Look in the
+   spam folder too, with one Gmail and one Outlook address.
+2. A contact without an address whose company has one: the e-mail goes to the company.
+3. A contact without any address: no e-mail, and the run ends without an error.
+4. A receipt, an internal transfer and goods sent back by a customer: no e-mail.
+5. A delivery in two parts: two e-mails, each slip with its own quantities.
+6. A delivery with a tracking reference: reference and link stand in the text.
+7. The history of the workflow has no failed or stopped run, and *Billing* shows one e-mail and one PDF for each delivery.
+
+If one of these is wrong, take the tick off first and look for the cause afterwards.
 
 ### Removed on 25 Dec
 
@@ -482,8 +587,8 @@ Seconds on test transfers in Kuantan and Shah Alam, measured from the click to t
 
 - Companies › Inventory: annual count day and month, replenishment horizon, *Email Confirmation* (off).
 - Every balance has a next count date, from the location's frequency or the company's annual day.
-- *Email Confirmation* sends the customer the delivery slip when a delivery is done. It is built but switched off;
-  it was tried on 23 Dec.
+- *Email Confirmation* sends the customer the delivery slip when a delivery is done. It is built, tried on 23 Dec, and switched off on purpose for now. **To be
+  switched on later:** what to check before and how to test is under *Open task: switch on the delivery e-mail* above.
 - Inventory at Date and Forecast are brought up to date once an hour, and only for what changed (the pages still say every
   15 minutes). Both pages have a
   *Refresh* button.
