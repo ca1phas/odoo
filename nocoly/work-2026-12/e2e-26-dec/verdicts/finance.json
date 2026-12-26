@@ -76,6 +76,29 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-FIN-07",
+   "verdict": "satisfied",
+   "why": "Two debit notes on the invoice, one on its credit note and one on a vendor bill were made as drafts linked to their document, took numbers of their own D series and were booked right. The customer then paid the invoice and its three debit notes with one payment of 448.20.",
+   "records": [
+    "Invoices of TEST 26DEC FIN Pasar Rakyat: KZWSQ/2026/00010, debit notes DKZWSQ/2026/00001 to 00003, credit note RKZWSQ/2026/00008",
+    "Invoices of TEST 26DEC FIN Lori Cepat: YPLYU/2026/00011 and its debit note of 20.00",
+    "Payments: PHJWFW/2026/00015 of 448.20"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-08",
+   "verdict": "satisfied",
+   "why": "A deposit was booked, its double was pointed out and cancelled, and it paid two invoices in part; 6.00 paid too much stayed as a credit and was used later. A rejected payment left the invoice paid as in Odoo, and a cancelled or corrected one opened it again with the right rest.",
+   "records": [
+    "Payments of TEST 26DEC FIN Taman Hijau: PHJWFW/2026/00016 to 00019",
+    "Invoices KZWSQ/2026/00011 to 00013"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

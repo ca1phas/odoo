@@ -14,6 +14,31 @@
    "findings": [
     "E2E-MRP-B1"
    ]
+  },
+  {
+   "id": "E2E-MRP-02",
+   "verdict": "satisfied",
+   "why": "Parts were bought and received, five tables made with two work orders, and stock, minutes, costs, labels, the print and the final lock are right. Planned cost RM 753.00, real cost RM 463.50, of which the tables carry 90 % (RM 417.15).",
+   "records": [
+    "Purchase Orders: TEST 26DEC MRP parts for five tables",
+    "Manufacturing Orders: WH/MO/00311"
+   ],
+   "not_tested": [
+    "Paper: the print was opened, downloaded and looked at, not printed"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-03",
+   "verdict": "satisfied",
+   "why": "Six of ten tables, then one, then the last three cancelled, and a new order cut from four to three: stock, parts, by-products, minutes and backorders are booked for the number really made. After all orders exactly the parts of three tables are left and nothing is reserved.",
+   "records": [
+    "Transfers: TEST 26DEC MRP parts for order C",
+    "Manufacturing Orders: WH/MO/00312 and its two backorders",
+    "Manufacturing Orders: TEST 26DEC MRP order D"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

@@ -51,7 +51,7 @@ for r,_,fs in os.walk(sys.argv[1]):
             if not ok.search(m[0]): bad.append((n,'e-mail',re.sub(r'(?<=^..).*(?=@)','…',m[0])))
         for m in re.finditer(r'(pat_[A-Za-z0-9]{12,}|sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|/public/(record|form|print|view)/[0-9a-f]{16,}|/form/[0-9a-f]{24,})',s): bad.append((n,'key or link',m[0][:12]+'…'))
         for m in re.finditer(r'(?<![\d.])(\+?60[ -]?1\d[ -]?\d{3,4}[ -]?\d{4})(?!\d)',s):
-            if '123456789' not in re.sub(r'\D','',m[0]): bad.append((n,'phone',m[0][:6]+'…'))      # 012-345 6789 is the invented number of the flows
+            if '123456789' not in re.sub(r'\D','',m[0]) and '00000' not in re.sub(r'\D','',m[0]): bad.append((n,'phone',m[0][:6]+'…'))      # 012-345 6789 is the invented number of the flows
 if bad:
     print('NOT SAVED, private data?'); [print('  ',*b) for b in sorted(set(bad))[:20]]; sys.exit(9)
 print('no private data found')

@@ -4,13 +4,15 @@
   {
    "id": "E2E-NEW-31",
    "verdict": "bug",
-   "why": "Making, sharing and mailing the quotation works, and so does signing: the owner signed on his phone and the order confirmed itself within seconds, with signature, name, time and a confirmation mail; the used link takes no second signature. But the signing page stays open for an offer that has expired, has been cancelled or is confirmed already.",
+   "why": "Making, sharing and mailing the quotation works: one mail left at 15:20, to the own address, Copy To empty. The customer reads the offer without a login and cannot accept it with empty fields. But the signing page stays open for an offer that has expired, has been cancelled or is confirmed already. The signing itself (steps 6 and 7) is not tested here: the owner signs on his phone.",
    "records": [
-    "Orders: S01028 (Quotation Sent, still open for a signature until 02/01/2027), S01030 (deposit, Sales Order), S01031 and S01034 (Cancelled)",
+    "Orders: S01028 (Sales Order, signed on the phone at 16:08), S01030 (deposit, Sales Order), S01031 and S01034 (Cancelled)",
     "Products: TEST 26DEC NEW garden survey",
     "Contacts: TEST 26DEC NEW Signing Garden"
    ],
    "not_tested": [
+    "step 6: not tested here: the owner signs on his phone. In this browser the drawn signature cannot be stored: POST www.nocoly.com/file/mingdao/upload/putb64/... answers 400 'token parse error', the page says 'Save failed!' (the test connection replaces the header, BUILDING.md). Read afterwards in the app: S01028 was signed on the phone at 16:08:58, is a Sales Order, signature and Signed By are filled; the run of Signed: confirm the order is done and its mail step ran",
+    "step 7: not tested here: the owner signs on his phone. Read afterwards: the same link now says 'Submitted successfully' and offers no Accept & Sign; Share for Signature is no longer offered",
     "step 8: signing an offer with a deposit; seen only that the page opens on the last day and offers Accept & Sign",
     "step 9: that the signature stays after Confirm",
     "steps 10 and 11: what is stored when somebody signs a cancelled or expired offer"
@@ -34,6 +36,18 @@
    "findings": [
     "E2E-NEW-B3"
    ]
+  },
+  {
+   "id": "E2E-NEW-35",
+   "verdict": "satisfied",
+   "why": "LHDN's answer about a tax number is shown and is cleared when a number changes. The bill of a foreign vendor is refused while data are missing, then goes to the trial system as a self-billed e-invoice (type 11), becomes Valid, and is cancelled there and in the app with a reason. No failed run.",
+   "records": [
+    "Invoices: BILL/2026/00108 (Cancelled, e-invoice cancelled at LHDN)",
+    "Contacts: TEST 26DEC NEW Local Office (its tax fields are empty again), TEST 26DEC NEW Cloud Merlion",
+    "Products: TEST 26DEC NEW cloud hosting"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -54,8 +68,8 @@
    ],
    "times_seen": 2,
    "old": "",
-   "flow": "E2E-NEW-31",
-   "id": "E2E-NEW-B1"
+   "id": "E2E-NEW-B1",
+   "flow": "E2E-NEW-31"
   },
   {
    "step": 10,
@@ -74,8 +88,8 @@
    ],
    "times_seen": 3,
    "old": "",
-   "flow": "E2E-NEW-31",
-   "id": "E2E-NEW-B2"
+   "id": "E2E-NEW-B2",
+   "flow": "E2E-NEW-31"
   },
   {
    "step": 2,
@@ -102,6 +116,7 @@
   "The Send window of an order shows Message and Copy To only; it does not name the address the mail goes to (it stands on the customer card behind the window). Odoo names the recipient in the window.",
   "E2E-NEW-31: the signing page lists every detail of the customer, empty ones too, as a label with a grey dash; Odoo leaves empty lines out (only how it looks).",
   "Fiscal position Foreign Trade takes 0% NA off a line 6 to 20 seconds after saving (as the tenant's Odoo, TEST-RUN-2026-12.md: saas-19.4 map_tax). LHDN wants a tax on every line, so for each export invoice of a service the clerk must choose 0% NA again by hand before Send To MyInvois; the refusal says so clearly.",
-  "A refused (Invalid) e-invoice is sent again on the same MyInvois Document, as in Odoo (l10n_my_edi/models/account_move.py:174): the flow text expected two documents."
+  "A refused (Invalid) e-invoice is sent again on the same MyInvois Document, as in Odoo (l10n_my_edi/models/account_move.py:174): the flow text expected two documents.",
+  "Also on a bill the fiscal position Foreign Trade takes 0% NA off the line after saving; the clerk has to choose it again before LHDN takes the document."
  ]
 }
