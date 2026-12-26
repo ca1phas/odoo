@@ -61,3 +61,4 @@ extra: 01-07 evening half today 16:00-23:00, morning half tomorrow after 09:00, 
 - To tidy: *ZZ obsolete – Fleet Sub - Email the driver of a vehicle* is still switched on; standard texts of the Send windows (Orders *Standard Message*, *Standard Pro-Forma Message*; Refuse Reasons; Recruitment Stages; Reminder Levels) still have the old wording.
 - purchaseb 07-12 done: all satisfied.
 - 16:45 Travis: "my asked for new email design, new pdf should log into github and log into artifact". One source for both: `requests.json` (add every new request and its state there); `requests.py` writes `nocoly/REQUESTS-2026-12-26.md`, `page/report.py` puts it on the result page (section "What you asked for", an agent builds it; pictures `page/emails.jpg`, `page/documents.jpg` are published beside the page). save.sh runs it.
+- 16:53 the result page has the section "What you asked for" and both pictures; publish index.html, data.json, emails.jpg, documents.jpg together.

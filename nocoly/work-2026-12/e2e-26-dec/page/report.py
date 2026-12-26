@@ -196,6 +196,9 @@ KIND = [dict(t='screens', name=a, n=b, of=c) for a, b, c in (('views', sum(r['ki
 SLOW = [dict(t='slow', name=b, kind=c, secs=round(a / 1000, 1)) for a, b, c in sorted(times, reverse=True)[:10]]
 ERROR = [dict(t='error', name=name(r), kind=r['kind'], what=cut('; '.join(clean(x) for x in [r.get('note'), *(r.get('api') or []), *(r.get('errs') or [])] if x), 400)) for r in S if r.get('bad')]
 
+# ---------- what the user asked for
+REQUEST = [dict(x, t='request') for x in js('requests.json') or []]
+
 # ---------- one sentence for every part, then the files
 F = list(FLOW.values()); count = {s: sum(f['v'] == s for f in F) for s in STATES}; tested = sum(count.values()); ready = [x['v'] for x in TOPIC if x['v']]
 bugs, gaps, fixed = (sum(bool(y) for y in x) for x in zip(*[(x['kind'] == 'bug' and not x['repaired'], x['kind'] == 'gap' and not x['repaired'], x['repaired']) for x in FIND] or [(0, 0, 0)]))
@@ -209,7 +212,7 @@ lead = {
 meta = dict(t='meta', at=when(NOW), until='Monday 28 December, 10:00', ended=NOW >= END, all=len(F), tested=tested, begun=sum(bool(f['done']) and not f['v'] for f in F), fixed=sum(f['fixed'] for f in F), **count,
             lead=lead, before=when(before['at']) if before else '', now=when(now['at']) if now else '', unread=sorted(set(unread)))
 if sum(m[s] for m in MODULE for s in (*STATES, 'wait')) != len(F): sys.exit('The bars do not add up to the number of flows: is a flow id used in two modules? Nothing was written')
-data = '[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in [meta, *MODULE, *FIND, *ROUND, *DIFFER, *FAILED.values(), *HEALTH, *TOPIC, *KIND, *SLOW, *ERROR, *UNTESTED, *F]) + '\n]'
+data = '[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in [meta, *REQUEST, *MODULE, *FIND, *ROUND, *DIFFER, *FAILED.values(), *HEALTH, *TOPIC, *KIND, *SLOW, *ERROR, *UNTESTED, *F]) + '\n]'
 page, slot = (HERE / 'index.html').read_text('utf-8'), '<script type="application/json" id="data"></script>'
 if page.count(slot) != 1: sys.exit('index.html must hold exactly one empty place for the data: ' + slot)
 OUT.mkdir(parents=True, exist_ok=True)

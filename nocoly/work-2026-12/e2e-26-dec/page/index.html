@@ -118,6 +118,18 @@ th:first-child,td:first-child{padding-left:0}
 .pair:first-child{border-top:0;padding-top:0}
 .pair b{font-weight:600}
 
+.req{border-top:1px solid var(--line)}
+.req:last-child{border-bottom:1px solid var(--line)}
+.req>details,.req>details:last-of-type{border:0}
+figure{margin:0;padding:0 0 18px}
+figure button{display:block;width:100%;padding:0;border:1px solid var(--line);cursor:zoom-in}
+figure img{display:block;width:100%;height:auto;border-radius:5px}
+figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
+dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink)}
+dialog>div{position:sticky;top:0;left:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);font-size:14px}
+dialog button{flex:none;white-space:nowrap}
+dialog img{display:block;width:max(100%,1400px);max-width:none;height:auto}
+
 @media(min-width:900px){
 .wrap{padding:0 40px}
 .top{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 72px;padding-top:52px;padding-bottom:60px}
@@ -153,14 +165,16 @@ select{max-width:320px}
 <nav id="parts" aria-label="The parts of this page"></nav>
 </div></header>
 <main class="wrap"></main>
+<dialog id="large" aria-label="Picture, larger"><div><span></span><button type="button">Close</button></div><img alt=""></dialog>
 <script type="application/json" id="data"></script>
 <script>
 {
   const $ = s => document.querySelector(s), E = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), N = x => x.toLocaleString('en'), sum = (l, f) => l.reduce((a, x) => a + f(x), 0);
-  const PARTS = [['attention', 'What needs attention'], ['flows', 'Every flow'], ['stable', 'Is it stable?'], ['new', 'Never tested before'], ['screens', 'Every screen opened'], ['not-tested', 'Not tested, and why']];
+  const PARTS = [['requests', 'What you asked for'], ['attention', 'What needs attention'], ['flows', 'Every flow'], ['stable', 'Is it stable?'], ['new', 'Never tested before'], ['screens', 'Every screen opened'], ['not-tested', 'Not tested, and why']];
   // word and colour of every state
   const WORD = { satisfied: ['Satisfied', 'ok'], partly: ['Partly', 'part'], bug: ['Bug', 'bug'], wait: ['Not yet', 'rest'], gap: ['Missing', 'part'], repaired: ['Repaired', 'ok'], pass: ['Right', 'ok'], fail: ['Wrong', 'bug'], error: ['Stopped', 'rest'], blocked: ['Blocked', 'rest'], skip: ['Not tested', 'rest'],
-    broken: ['Does not work now', 'bug'], unstable: ['Not every time', 'part'], works: ['Works now', 'ok'] };
+    broken: ['Does not work now', 'bug'], unstable: ['Not every time', 'part'], works: ['Works now', 'ok'],
+    done: ['Done', 'ok'], running: ['Running', 'part'], open: ['Open', 'rest'] };
   const STATES = ['satisfied', 'partly', 'bug', 'wait'], tag = (k, text) => `<span class="tag ${WORD[k][1]}">${E(text || WORD[k][0])}</span>`;
   const facts = l => `<dl>${l.map(([k, v]) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '').join('')}</dl>`, lines = l => l.map(E).join('<br>');
   const S = { kind: '', mod: '', v: 'all', q: '' };
@@ -175,6 +189,8 @@ select{max-width:320px}
     if (!KINDS.some(k => k[0] === S.kind)) S.kind = finds.some(KINDS[0][2]) ? 'open' : 'all';
     if (!finds.some(f => f.m === S.mod)) S.mod = '';
     if (!STATES.includes(S.v)) S.v = 'all';
+    const asked = by('request').sort((a, b) => b.no - a.no), R = Object.fromEntries(asked.map(r => [r.no, r]));
+    meta.lead.requests = asked.length ? [asked.length === 1 ? '1 request' : `${N(asked.length)} requests`, ...['done', 'running', 'open'].map(s => [asked.filter(r => r.state === s).length, s]).filter(x => x[0]).map(x => `${x[0]} ${x[1]}`)].join(', ') + '.' : 'No request is written down yet.';
     let hits = flows;                                                                          // the flows that fit the search and the filter
 
     // a row that opens: its inside is drawn when it is opened, so that 240 flows do not make a phone slow
@@ -182,6 +198,7 @@ select{max-width:320px}
     const fill = d => { const b = d.lastElementChild; if (d.open && !b.innerHTML) { const [kind, id] = d.dataset.row.split(' '); b.innerHTML = inside[kind](id); } };
     const step = s => `<li><p class="by">${tag(s.r || 'wait')}Step ${s.no}</p><p>${E(s.do)}</p><p class="sub">${E(s.where)}</p>` + facts([['Expected', E(s.expect)], ['Seen', [...(s.wrong || []).map(w => `<strong>${E(w)}</strong>`), E(s.seen), E(s.note)].filter(Boolean).join('<br>')]]) + '</li>';
     const inside = {
+      request(no) { const r = R[no]; return facts([['Your words', `“${E(r.asked)}”`], ['Where it stands', lines([].concat(r.where || []))], ['What is left', E(r.left)]]); },
       finding(id) {
         const f = B[id], now = f.repaired ? `Repaired ${E(f.repaired)}. ${E(f.repair)}${f.retest ? `<br>Seen after the repair: ${E(f.retest)}` : ''}` : `Open${f.times ? `, seen ${f.times} times` : ''}.`;
         return facts([['What happens', E(f.happens)], ['What should happen', E(f.should)], ['How to see it again', E(f.repeat)], ['Cause', E(f.cause)], ['Where it sits', E(f.where)], ['Whose part', E(f.owner)], ['Evidence', lines([].concat(f.evidence))],
@@ -203,7 +220,10 @@ select{max-width:320px}
     const some = (id, l) => full.has(id) || l.length < 16 ? l.join('') : l.slice(0, 12).join('') + `<button type="button" class="more" data-all="${id}">Show all ${N(l.length)}</button>`;
     const chips = (name, label, l) => `<div class="chips" role="group" aria-label="${label}">${l.map(([k, text, n]) => `<button type="button" data-set="${name} ${k}" aria-pressed="${S[name] === k}">${text} <span>${N(n)}</span></button>`).join('')}</div>`;
     const tally = m => { const all = sum(STATES, s => m[s]), done = all - m.wait; return !all ? 'The flows are being written' : `${N(all)} flows, ` + (done ? [m.satisfied && `${m.satisfied}&nbsp;satisfied`, m.partly && `${m.partly}&nbsp;partly`, m.bug && `${m.bug}&nbsp;bug`, m.wait && `${m.wait}&nbsp;not&nbsp;yet`].filter(Boolean).join(', ') : 'none tested yet'); };
+    // a picture lies beside the page; it stands under its result, outside the row that opens, so that a tap on it only enlarges it
+    const figure = r => /^[\w-][\w.-]*$/.test(r.picture || '') ? `<figure><button type="button" data-large="${E(r.picture)}" aria-label="Show larger: ${E(r.caption || r.title)}"><img src="${E(r.picture)}" alt="${E(r.caption || r.title)}" loading="lazy"></button><figcaption>${E(r.caption)}</figcaption></figure>` : '';
     const draw = {
+      requests() { part('requests', asked.map(r => `<div class="req">${row('request', r.no, `<span class="by">${tag(WORD[r.state] ? r.state : 'open')}<span>${E(r.at)}</span></span><b>${E(r.title)}</b><span class="why">${E(r.result)}</span>`)}${figure(r)}</div>`).join('') || '<p>Nothing is here yet.</p>'); },
       attention() {
         const mine = finds.filter(f => !S.mod || f.m === S.mod), l = mine.filter(KINDS.find(k => k[0] === S.kind)[2]);
         part('attention', !finds.length ? '<p>Nothing wrong has been found yet.</p>' : `<div class="tools">${chips('kind', 'Which findings', KINDS.map(([k, text, fits]) => [k, text, mine.filter(fits).length]))}<select id="mod" aria-label="Module"><option value="">All modules</option>${mods.filter(m => finds.some(f => f.m === m.id)).map(m => `<option value="${m.id}"${S.mod === m.id ? ' selected' : ''}>${E(m.name)}</option>`).join('')}</select></div>`
@@ -234,6 +254,11 @@ select{max-width:320px}
       'not-tested'() { part('not-tested', mods.map(m => [m, untested.filter(x => x.m === m.id).length]).filter(x => x[1]).map(([m, n]) => row('untested', m.id, `<b class="big">${E(m.name)}</b><span class="why">${n === 1 ? '1 thing' : `${n} things`}</span>`)).join('') || '<p>Nothing was left out.</p>'); }
     };
 
+    // a picture that cannot be loaded takes its figure with it (listening before the pictures are drawn)
+    document.addEventListener('error', e => { const x = e.target.closest?.('figure'); if (x) x.hidden = true; }, true);
+    const large = $('#large');
+    large.querySelector('button').addEventListener('click', () => large.close());
+
     // first screen
     $('#head').innerHTML = !meta.tested ? `No flow is tested yet, ${N(meta.all)} are planned` : `${meta.tested < meta.all ? `${N(meta.tested)} of ${N(meta.all)}` : `All ${N(meta.all)}`} flows tested: ${N(meta.satisfied)}&nbsp;satisfied, ${N(meta.partly)}&nbsp;partly, ${meta.bug ? `<em>${N(meta.bug)}&nbsp;with a bug</em>` : 'none with a bug'}`;
     $('#update').textContent = [`Last update ${meta.at}.`, `The test ${meta.ended ? 'ended on' : 'runs until'} ${meta.until}.`, meta.begun ? `${meta.begun === 1 ? '1 more flow is' : `${N(meta.begun)} more flows are`} ${meta.ended ? 'not finished' : 'being tested'}.` : '', meta.fixed ? `${N(meta.fixed)} of the ${N(meta.bug)} flows with a bug ${meta.fixed === 1 ? 'has' : 'have'} been repaired since.` : ''].filter(Boolean).join(' ');
@@ -246,6 +271,8 @@ select{max-width:320px}
     document.addEventListener('toggle', e => { if (e.target.dataset.row) fill(e.target); }, true);
     document.addEventListener('change', e => { if (e.target.id === 'mod') { S.mod = e.target.value; keep(); draw.attention(); $('#mod').focus({ preventScroll: true }); } });
     document.addEventListener('click', e => {
+      const p = e.target.closest('[data-large]');
+      if (p) { large.querySelector('img').src = p.dataset.large; large.querySelector('span').textContent = p.parentElement.lastElementChild.textContent; large.showModal(); large.scrollTo(0, 0); }
       const a = e.target.closest('[data-go],[data-set],[data-all]'), { go, set, all } = a ? a.dataset : {};
       if (all) { full.add(all); draw[all](); }
       if (set) { const [k, v] = set.split(' '); S[k] = v; keep(); draw[k === 'kind' ? 'attention' : 'flows'](); $(`[data-set="${set}"]`).focus({ preventScroll: true }); }
