@@ -182,6 +182,20 @@
    "findings": [
     "E2E-FIN-B7"
    ]
+  },
+  {
+   "id": "E2E-FIN-15",
+   "verdict": "bug",
+   "why": "Entries, reversals, an accrual that turns round next month, a cost moved to next month and the correction of a posted entry are all booked right, and wrong ones are refused with their reason. Open items are matched to the sen. But pressing Unreconcile on one match takes the Matching # off every journal item of the app, so the view Unreconciled lists settled items as open.",
+   "records": [
+    "Journal entries: ZNUYG/2026/00002 to 00005, waiting reversals of 1 January 2027",
+    "Invoices: YPLYU/2026/00020, YPLYU/2026/00021",
+    "Payments: PHJWFW/2026/00039, PHJWFW/2026/00040"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-FIN-B8"
+   ]
   }
  ],
  "findings": [
@@ -327,6 +341,28 @@
    "old": "",
    "flow": "E2E-FIN-14",
    "id": "E2E-FIN-B7"
+  },
+  {
+   "step": 11,
+   "kind": "bug",
+   "title": "Unreconcile takes the Matching # off every journal item of the app",
+   "happens": "Pressing Unreconcile on one match empties Matching # on all journal items, also of other customers, journals and modules. After the press of 26 Dec 21:35:56 only the two items matched again afterwards carried a number; 594 items with a matched credit and 525 with a matched debit had none. The amounts left stay right. The third item of the group tested (the payment of 100.00, still matched) stays without a number when the other two are matched again (888). The view Unreconciled lists items without a number, so settled items stand in it as if they were open.",
+   "should": "Only the two items of the match taken off lose or change their number. The payment that stays matched keeps P886 and shares one number with the other two once all are settled, as in Odoo. Marks of other matches never change.",
+   "repeat": "Reconciliations: open a match of your own, press Unreconcile and confirm. Then open the journal item of any other settled invoice: Matching # is empty, and its log says Unreconcile, old number to nothing. Careful: every press does this to the whole app.",
+   "cause": "Proved by the logs of seven items: the workflow Unreconcile 6b1631c0406cffbe8ae09f6a emptied them at 25 Dec 15:29:00 (28, 21, 280, P413), 26 Dec 19:59:04 (828) and 26 Dec 21:35:56 (872, 886). The step is An item without a match has no number (update by filter, action 412). Its stored filter is right (journal entry is one of the two documents, Matched as Debit 0, Matched as Credit 0, number not empty), but the run writes items that do not meet it. The step came with the versions of 25 Dec 15:24:51 and 15:28:29 (6b2e1b1df628c04aa3f39d6c); the version before, 6b2c766ff628c04aa3157128 of 24 Dec, has no such step. Not proved: why the engine passes over the filter. Of 46 workflows read, no other one has such a clearing step.",
+   "where": "workflow Reconciliations > Unreconcile 6b1631c0406cffbe8ae09f6a, step An item without a match has no number; field Journal Items > Matching #",
+   "owner": "Travis",
+   "effect": "The accountant sees all settled items as open in Unreconciled and cannot tell from an item which payment settled which invoice. The marks of the whole app have to be written again from Reconciliations: each match still has its number and its two items.",
+   "evidence": [
+    "log of the item of PHJWFW/2026/00031: 26 Dec 19:59:04 Unreconcile 828 to empty, although the match taken off was KZWSQ/2026/00025 - PHJWFW/2026/00033",
+    "log of the item of ZNUYG/2026/00002: 26 Dec 21:35:56 Unreconcile 872 to empty",
+    "run history: Unreconcile ran on 26 Dec at 16:04:07, 17:32:04, 19:59:04 and 21:35:56",
+    "shots/financec/E2E-FIN-15-r1-11.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-FIN-15",
+   "id": "E2E-FIN-B8"
   }
  ],
  "noticed": [
@@ -336,6 +372,9 @@
   "E2E-FIN-05 step 8: a bill that only a vendor credit note settles reads Reversed, not Paid as the flow said. Odoo 19.0 does the same (account_move.py:1328-1335), so the script checks for Reversed.",
   "E2E-FIN-02 step 11: the preview of a print (online Word viewer) goes on turning in the test browser, so the prints were judged from the downloaded Word files.",
   "E2E-FIN-11 step 10 makes its own rounding method TEST … 5 sen, because E2E-FIN-10 had not run yet.",
-  "Invoicing: + New starts every document as Customer Invoice, also in the views Bills, Journal Entries, Credit Notes and Purchase Receipts (seen 26 Dec 19:50). The user has to choose the Type first."
+  "Invoicing: + New starts every document as Customer Invoice, also in the views Bills, Journal Entries, Credit Notes and Purchase Receipts (seen 26 Dec 19:50). The user has to choose the Type first.",
+  "The tests themselves press Unreconcile (E2E-FIN-06, -12, -15): until the workflow is repaired, every run and replay empties the Matching # of all journal items of the app, others' records included. My two presses were at 19:59:04 and 21:35:56 on 26 December.",
+  "An exchange entry that was reversed does not name its reversal in Reversed by (EXCH/2026/00023; the reversal EXCH/2026/00024 names it in Reversal of), so Reverse Entry is still offered on it.",
+  "A bank statement started with a wrong Starting Balance keeps the Ending Balance that was filled in from it (1,456.30) when the Starting Balance is put right (1,455.30); no Problem is shown, because it has no transactions yet."
  ]
 }

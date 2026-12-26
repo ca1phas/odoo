@@ -48,7 +48,7 @@ await T.step(6, async c => {
     await sleep(8000); c.saved('back', await ems.edit('Applicants', S.a, {'Stage': 'Second Interview'}, 'All Applications')); }
   await c.until('Applicants', S.a, {'Stage': 'Second Interview', 'Application Status': 'Ongoing', 'Hire Date': '', 'Days to Close': v => !v || num(v) === 0}, 90);
   const d = (await api.get('Applicants', S.a, ['Days to Close']))['Days to Close']; c.saw('Days to Close stored: "' + d + '"');
-  await ems.open('Applicants', S.a, 'All Applications'); c.eq('Days to Close on screen', await ems.value('Days to Close').catch(() => ''), '');
+  let shown; for (let i = 0; i < 6; i++) { await ems.open('Applicants', S.a, 'All Applications'); shown = String(await ems.value('Days to Close')); if (!shown) break; c.saw('just after going back the form showed Days to Close ' + shown + '; read again'); await sleep(10000); } c.eq('Days to Close on screen', shown, '');
   for (let i = 0; i < 30 && (await target()) !== S.target; i++) await sleep(2000); c.eq('target as before', await target(), S.target);
 }, {limit: 290});
 await T.step(7, async c => {

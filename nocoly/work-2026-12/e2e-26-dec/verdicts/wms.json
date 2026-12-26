@@ -95,6 +95,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-WMS-09",
+   "verdict": "satisfied",
+   "why": "Goods change their shelf by transfer and by Relocate without changing their value, a promised line moves together with its reservation, an own rule refills the picking shelf from the bulk place, and the branch is supplied over the road: 45, then 18 of 30, with one piece lost on the way and written off.",
+   "records": [
+    "Internal transfers, two reordering rules, route and stock rule of TEST 26DEC WMS block, clip and screw"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -147,6 +157,7 @@
   "A delivery that got only a part of its goods shows a second detailed line with quantity 0 at the transfer's own place (seen on XVQ/OUT/04419: 50 from Shelf A and 0 from XVQ/Stock). It does no harm at Validate.",
   "Step 5: the new delivery of an exchange does not name the return; only the return names the delivery (field Exchange). Odoo does the same for deliveries.",
   "After a refused count of 2 on a serial number the 2 stays typed in Counted until it is corrected; Apply does not post it.",
-  "A second reordering rule for the same product and place is refused on the form now, with the place to look; the flow expected it to be saved and archived. The same for a rule moved to a place that has one."
+  "A second reordering rule for the same product and place is refused on the form now, with the place to look; the flow expected it to be saved and archived. The same for a rule moved to a place that has one.",
+  "Automatic Move is not on the form of a Pull From rule, as in Odoo; the flow asks for it."
  ]
 }

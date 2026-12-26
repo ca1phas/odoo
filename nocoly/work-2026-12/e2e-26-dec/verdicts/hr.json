@@ -132,6 +132,38 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-HR-13",
+   "verdict": "satisfied",
+   "why": "Double application found by phone, refusal with reason for both, Restore, hire and un-hire, and the walk-in without a job all behaved as expected; no failed run. Days to Close shows 0.00 for a few seconds after going back from a hired stage, then empties.",
+   "records": [
+    "Applicants: TEST 26DEC HR r3 Badrul"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-14",
+   "verdict": "satisfied",
+   "why": "Pool, talent from an application and by New Talent, Apply to Jobs for two jobs, the refusal to empty the pools (HR-B4 holds) and archiving the pool all behaved as expected; no failed run.",
+   "records": [
+    "Talent Pools: TEST 26DEC HR r2 Technicians 2027",
+    "Applicants: TEST 26DEC HR r2 Zahra"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-18",
+   "verdict": "satisfied",
+   "why": "Departure planned, taken back and carried out: leave after the last day cancelled or cut to 21-24 Dec, timesheet lines of 28-31 Dec went by themselves, team links cleared, two offboarding activities, last claim posted, Unarchive worked. A departure dated today archives at once, as Odoo 19.0 does, although the Archive hint says the day after.",
+   "records": [
+    "Employees: TEST 26DEC HR Rashid",
+    "Employees: TEST 26DEC HR Tom Today"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

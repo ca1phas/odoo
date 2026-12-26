@@ -58,6 +58,29 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-CRM-06",
+   "verdict": "satisfied",
+   "why": "A lost deal leaves the pipeline with its reason and note, cannot be worked on or quoted, is counted under its reason, comes back with Restore and can be won. An archived reason is not offered until it is unarchived.",
+   "records": [
+    "Leads: TEST 26DEC CRM r2 meeting room tables, small shelf",
+    "Lost Reasons: TEST 26DEC CRM r2 Chose a competitor (left archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-CRM-07",
+   "verdict": "satisfied",
+   "why": "Doubles are shown while typing and on the older deal; merging three leaves one deal with quotations, activities, tags, notes and figures; won deals are left out; deleting a mistake cancels its open activity. With one row ticked the button Merge is not offered, so the flow's message for that case cannot come up (nothing can be merged).",
+   "records": [
+    "Leads: TEST 26DEC CRM r3 first to fourth enquiry",
+    "Contacts: TEST 26DEC CRM r3 Dupli Trading",
+    "CRM Tags: TEST 26DEC CRM r3 Repeat buyer, Urgent"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -86,6 +109,7 @@
  ],
  "noticed": [
   "Platform: OK pressed in a button's window before its fields are drawn can turn for ever, nothing is saved and no message comes (seen about 10 times under load in Leads › New Quotation…, never when the fields were drawn first).",
-  "An all-day meeting still asks for hours and stands in the week view from 09:00 to 18:00, not as a whole day (accepted in the flow)."
+  "An all-day meeting still asks for hours and stands in the week view from 09:00 to 18:00, not as a whole day (accepted in the flow).",
+  "CRM - Merge opportunities (6b2e0d97e4b29d3f7dda70d1): when a won deal and an open deal are ticked (two rows), the notice says 'Nothing was merged. Tick at least two opportunities.' It does not say that a won deal cannot be merged."
  ]
 }

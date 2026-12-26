@@ -115,6 +115,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-SALES-11",
+   "verdict": "satisfied",
+   "why": "Quantities up, down, to 0 and back, a new line, new address and date: the open delivery followed each change, no second delivery before the back order. Closed fields, the refusal below the delivered quantity, lock and unlock and both invoices were right. No failed run.",
+   "records": [
+    "Orders: S01153"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

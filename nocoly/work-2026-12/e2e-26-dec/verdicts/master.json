@@ -93,6 +93,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-10",
+   "verdict": "satisfied",
+   "why": "All 8 steps pass on a full fresh run: doubles are found, the three refusals say why, and merging moves people, tags, quotation, invoice and journal items. Merge Contacts is only above two or more ticked rows (recorded button decision), so steps 4, 5 and 8 tick the contact and the destination.",
+   "records": [
+    "Contacts: TEST 26DEC MASTER r3 Harmoni Retail",
+    "Contacts: TEST 26DEC MASTER r3 Harmoni Trading"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -121,6 +132,8 @@
   "An address added from the Contacts list with a Company set also has no Country (Odoo does the same there); its orders also take Foreign Trade and lose the sales tax.",
   "The record page of a product has no Copy in its menu; Copy is in the row menu of the list view.",
   "The Variants table on the product page also lists archived variants (7 rows for 6 active) and does not mark them.",
-  "Contacts > Company: once the picker did not offer a company made a minute before (offered later); not reproduced."
+  "Contacts > Company: once the picker did not offer a company made a minute before (offered later); not reproduced.",
+  "Contacts: with one row ticked the bar has no Merge Contacts; a user must tick the double and the contact to keep.",
+  "Contacts - Merge Contacts: the Tax ID refusal ends with two full stops after 'Sdn. Bhd.'."
  ]
 }
