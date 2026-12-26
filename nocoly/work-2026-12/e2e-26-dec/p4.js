@@ -1,18 +1,16 @@
-const N = S.names, full = `[${S.code}] ${N.shirt} (L, Blue)`;
-const active = async () => (await api.find('Product Variants', '', ['Variant Values', 'Active'], {where: {'Product': S.shirt}})).filter(x => x['Variant Values'] && /1|true|on|yes/i.test(x.Active));
-const locked = async f => { const it = await ems.item(f); return (await it.loc.locator('.controlDisabled, .hap-select-disabled, input:disabled').count()) > 0 || (await ems.state(f)).readonly; };
-const names = async () => (await ems.buttons()).filter(b => b.enabled).map(b => b.name);
-await T.step(9, async c => {
-  if (!S.fabric) { const r = await ems.create('Attributes', {'Attribute': N.fabric, 'Display Type': 'Radio'}, 'Attributes'); c.saved('fabric', r); S.fabric = r.rowId; await ems.open('Attributes', S.fabric); await ems.tab('Attribute Values'); c.saved('Cotton', await ems.addRow('Attribute Values', {'Value': 'Cotton'})); }
-  const before = (await active()).map(x => x._rowid).sort().join();
-  if (!S.third) { await ems.open('Products', S.shirt); await ems.tab('Attributes & Variants'); c.saved('third line', await ems.addRow('Attributes', {'Attribute': N.fabric, 'Values': ['Cotton']})); S.third = true; }
-  await sleep(60000); const a = await active(); c.eq('still the same six', a.map(x => x._rowid).sort().join(), before); c.ok('no Cotton in the names', a.length === 6 && !/Cotton/.test(JSON.stringify(a)), a.map(x => x['Variant Values']).join(' / '));
-  await c.until('Product Variants', S.lb, {'Display Name': full, 'Barcode': S.bar, 'On Hand': 2}, 30);
-}, {limit: 240});
-await T.step(10, async c => {
-  await ems.open('Products', S.shirt); await ems.tab('Attributes & Variants'); const r = await ems.addRow('Attributes', {'Attribute': N.fabric}); c.refused('line without Values', r, /Values/i); await ems.discard().catch(() => {}); await ems.closeRow().catch(() => {});
-  const lines = await api.related('Products', S.shirt, 'Attributes', ['Attribute']); c.eq('lines stored', lines.length, 3);
-  await ems.open('Product Attribute Lines', lines.find(x => x.Attribute === N.size)._rowid); c.ok('attribute of the saved line grey', await locked('Attribute'), 'can be changed');
-  await ems.open('Attributes', S.size); const b = await names(); c.ok('no Archive while in use', !b.includes('Archive'), b.join()); c.ok('Variant Creation grey', await locked('Variant Creation'), 'open');
-  const s = (await api.related('Attributes', S.size, 'Attribute Values', ['Value'])).find(x => x.Value === 'S'); await ems.open('Attribute Values', s._rowid); c.ok('attribute of the value S grey', await locked('Attribute'), 'open');
-}, {limit: 200});
+const fs = process.getBuiltinModule('fs'), N = S.names, p = ems.page;
+const csv = (name, rows) => { const f = ems.dir + '/' + name; fs.writeFileSync(f, rows.map(r => r.map(x => /[,"]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x).join(',')).join('\n') + '\n'); return f; };
+const imp = async (ws, view, file, tag, dry, match) => {
+  await ems.list(ws, view); await p.reload({waitUntil: 'domcontentloaded', timeout: 45000}); await sleep(5000);
+  for (let i = 0; ; i++) { try { await p.locator('.moreOperate.hap-dropdown-trigger').filter({visible: true}).first().click({timeout: 8000}); await p.getByText('Import', {exact: true}).last().waitFor({timeout: 5000}); break; } catch (e) { if (i > 4) throw e; await sleep(2000); } }
+  await sleep(500); await p.getByText('Import', {exact: true}).last().hover(); await sleep(700); await p.getByText('Import Excel').last().click(); await sleep(1200);
+  await p.locator('input[type=file]').last().setInputFiles(file); await p.getByText('Completed').last().waitFor({timeout: 30000}); await p.getByText('Next Step').last().click(); await p.getByText('Choose Header').waitFor({timeout: 30000}); await sleep(800); await p.getByText('Next Step').last().click(); await p.getByText('Identify duplicates').waitFor({timeout: 30000}); await sleep(1500);
+  const dlg = p.locator('.mui-dialog:visible, .mui-dialog-container:visible, .hap-modal:visible, .ming.Dialog:visible, .mdModal:visible').filter({hasText: 'Identify duplicates'}).last();
+  await ems.shot(tag); const map = (await dlg.innerText()).replace(/\s+/g, ' ');
+  if (match) await match(dlg); if (dry) return {map}; await p.getByText('Start Import').last().click(); await p.getByText('Import Confirm').last().waitFor({timeout: 15000}); await p.getByRole('button', {name: 'OK', exact: true}).or(p.getByText('OK', {exact: true})).last().click(); await sleep(8000); await ems.shot(tag + '-done'); const said = (await p.locator('body').innerText()).replace(/\s+/g, ' ').match(/[^.]{0,60}(import(ed| complete| success| finish)|skipped)[^.]{0,80}/i); return {map, said: said ? said[0] : ''}; };
+const one = async (name, ws = 'Contacts', key = 'Name') => api.find(ws, '', [key], {where: {[key]: name}});
+const wait = async (name, ws, key, secs = 90) => { let r = []; for (const t0 = Date.now(); Date.now() - t0 < secs * 1000; await sleep(2500)) { r = await one(name, ws, key); if (r.length) break; } return r; };
+await imp('Contacts','Contacts', csv('contact-hafiz.csv', [['Name','Phone','Company'],[N.haf,'0123456789',N.co]]), 'imp-h2', true);
+const dlg = p.locator('.mui-dialog-container:visible, .hap-modal:visible, .ming.Dialog:visible, .mdModal:visible, .mui-dialog:visible').filter({hasText:'Identify duplicates'}).last();
+const rows = await p.evaluate(() => { const out=[]; const all=[...document.querySelectorAll('div')].filter(d => d.offsetWidth && /^(Company|Phone)\s*\*?$/.test(d.innerText.trim()) && d.children.length<3); for (const d of all) { let r=d; for (let i=0;i<4 && r && !/Please select|\n.*\n/.test(r.innerText); i++) r=r.parentElement; out.push([d.innerText.trim(), r?r.innerText.replace(/\n/g,' | ').slice(0,200):'', r? r.className.slice(0,40):'', Math.round(d.getBoundingClientRect().y)]); } return out; });
+log(JSON.stringify(rows));

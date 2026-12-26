@@ -102,6 +102,18 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MRP-09",
+   "verdict": "satisfied",
+   "why": "The older lot goes first, tins without a lot are refused with the right words, and every order, backorder and lot names what went in and what came out, both ways. One tin was taken apart: exactly its lot left the stock, and 2 L came back into the lot the base came from. Both wrong unbuild orders were refused and moved nothing.",
+   "records": [
+    "Manufacturing Orders: WH/MO/00337, WH/MO/00338, WH/MO/00339",
+    "Unbuild Orders: UB/00057 (Done), UB/00058 and the next one (Draft on purpose)",
+    "Lots: TEST 26DEC MRP BASE-01, BASE-02, PAINT-01 to 03"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

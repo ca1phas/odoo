@@ -208,6 +208,18 @@
     "step 2, in part: the code and the address 'Need an e-invoice?' on the receipt; Companies has Self-service invoicing off and no request page, and a tester may not change that. The script checks them as soon as it is on."
    ],
    "findings": []
+  },
+  {
+   "id": "E2E-POS-18",
+   "verdict": "satisfied",
+   "why": "A second small shop with its own drawer was made; the cash method of the first shop is not offered to it. Its till shows only the food, without presets, discount or tip, and does not round. A new price and an article taken off the till are there after the reload, and the order sold before keeps its price. It closes 10.00 short after one question, with the invoice of 11.77 paid by 4.62 cash and 7.15 card and 10.00 on Cash Difference Loss. Switched off, the shop offers no session, the till says why, and the journal of its cash method is free again.",
+   "records": [
+    "POS Configs: TEST 26DEC POS kiosk (switched off)",
+    "Sessions: POS/2026/00173",
+    "Invoices: POSC/2026/00089, K2303/2026/00001"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -401,6 +413,7 @@
   "On a paid till order the table POS Payments still offers + Payment; its window opens with the amount fixed at 0.00, so nothing can be added there. The button only misleads.",
   "The faults of the till E2E-POS-B1, B5 and B6 stand in the copy of the till on the Operation Deck too (nocoly/deck/src/modules/register/index.js): repair both.",
   "POS Order Lines: POL/000737 (TEST UAT POS Tea, 4.62, made 25 Dec 14:50 by a test) has no order; it is counted in Orders Analysis of the deck (RM 30,354.51) and not on POS Analysis (RM 30,349.89).",
-  "POS Analysis, By payment method: the amount is what was handed over, before change was given back; the description of the chart says so. Sales Details shows it after change."
+  "POS Analysis, By payment method: the amount is what was handed over, before change was given back; the description of the chart says so. Sales Details shows it after change.",
+  "Workflow Packages › 'Inventory - a Container chosen on a package: both packages follow' (6b2e77b0e4b29d3f7dfd39ac) failed at 23:01 and 23:05 on packages of the wms testers (PACK/00172, PACK/00184): a filter value is empty (Location) at the step 'Still at its place without stock of their own'."
  ]
 }

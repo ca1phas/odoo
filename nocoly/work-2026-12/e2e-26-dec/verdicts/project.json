@@ -122,6 +122,16 @@
     "E2E-PRJ-B5",
     "E2E-PRJ-B6"
    ]
+  },
+  {
+   "id": "E2E-PRJ-13",
+   "verdict": "satisfied",
+   "why": "All nine steps work: the three refusals and the parent refusal, the next weekly check with its sub-task a week later, no copy after the end date or after a second cancel, the end-of-February date, and no repeat once the project stops repeating. No failed workflow run.",
+   "records": [
+    "Projects: Cleaning contract of this run"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

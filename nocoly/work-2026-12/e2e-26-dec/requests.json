@@ -136,5 +136,17 @@
    "work-2026-12/e2e-26-dec/health/LOST-VALUES.md"
   ],
   "left": ""
+ },
+ {
+  "no": 12,
+  "at": "26 Dec, 23:09",
+  "asked": "Rate of the same day.",
+  "title": "Exchange rate of the document's own day",
+  "state": "done",
+  "result": "All 13 workflows that look up an exchange rate take the rate of the date itself, or the last one before it. Proven with a USD invoice and its payment of 23 December: both RM 836.74 at 4.1745. No real document was booked with the earlier rule.",
+  "where": [
+   "work-2026-12/e2e-26-dec/fixes/me/rate_day.py"
+  ],
+  "left": ""
  }
 ]

@@ -156,8 +156,20 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PUR-15",
+   "verdict": "satisfied",
+   "why": "The dropship address is asked for only with Dropship, one DS transfer went from the vendor to the customer without touching stock, and the vendor's bill of 825.00 was posted. Passed in a second full run with fresh records; no failed run.",
+   "records": [
+    "Transfers: DS/04917, DS/04941"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],
- "noticed": []
+ "noticed": [
+  "Workflow 'Inventory - a Container chosen on a package: both packages follow' failed at 23:01 on 26 Dec on PACK/00172 (empty Location filter in step 'Still at its place without stock of their own'); not a record of the purchase tests."
+ ]
 }

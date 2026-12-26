@@ -141,6 +141,19 @@
    "records": [],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-SALES-14",
+   "verdict": "bug",
+   "why": "Grouping, splitting, one payment for three invoices, upselling and Invoicing Closed work. After cancelling a grouped draft one order stays Fully Invoiced and cannot be invoiced, and a delivery address chosen by hand as the customer itself is overwritten.",
+   "records": [
+    "Orders: S01196-S01198 (run 1), S01205, S01206 (run 3, S01206 was stuck)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SALES-B2",
+    "E2E-SALES-B3"
+   ]
   }
  ],
  "findings": [
@@ -163,6 +176,47 @@
    "old": "",
    "flow": "E2E-SALES-07",
    "id": "E2E-SALES-B1"
+  },
+  {
+   "step": 3,
+   "also": "4",
+   "kind": "bug",
+   "title": "Cancelling a grouped invoice leaves all but one order Fully Invoiced",
+   "happens": "A and B stand on one draft. After Cancel on it, one order reads To Invoice again, the other stays Fully Invoiced although its line has Quantity Invoiced 0 and To Invoice 2. Create Invoice is not offered on it.",
+   "should": "Every order on the cancelled invoice reads To Invoice again.",
+   "repeat": "Two confirmed orders of one customer, tick both, Create Invoice, Each customer. Cancel the draft. Wait two minutes and read both orders.",
+   "cause": "Workflow 'Orders: Invoice Status when an invoice's Status changes' 6ab9fa1e94093ab76b2bc09e looks up one single order from the invoice's Sales Orders relation and sets only that one. The line workflow 6ab2d2df94093ab76bdda713 is not triggered, as no trigger field of the line changes.",
+   "where": "Workflow 6ab9fa1e94093ab76b2bc09e (Invoices)",
+   "owner": "Casimir",
+   "effect": "The order can never be invoiced unless someone retypes a line: goods are delivered and not billed.",
+   "evidence": [
+    "S01206: Lines to invoice 1, Invoice Status Fully Invoiced; run 6b2fd521e4b29d3f7d2b1c90 changed only S01205",
+    "seen in runs 1, 2 and 3 of the flow"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-SALES-14",
+   "id": "E2E-SALES-B2"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "A delivery address chosen by hand as the customer itself is replaced by the store",
+   "happens": "On a new quotation the Delivery Address is set by hand to the customer. About 20 s after saving it is changed to the customer's delivery address (the store).",
+   "should": "What was chosen by hand stays, as the workflow's own description and Odoo say.",
+   "repeat": "Customer with an address of type Delivery. New Quotation, Customer, set Delivery Address to the customer itself, submit, wait 30 s.",
+   "cause": "Workflow 'Sales - A new order takes the addresses and the salesperson of its customer' 6b2ab55abecccd95cf9c6a8c: its path Yes treats Delivery Address = customer as not chosen (the new form pre-fills the customer, so both look the same).",
+   "where": "Orders / workflow 6b2ab55abecccd95cf9c6a8c",
+   "owner": "Casimir",
+   "effect": "Goods go to the wrong place without any notice. Way round: choose the address again on the saved order.",
+   "evidence": [
+    "S01198: chosen on the new form, stored as Maju store",
+    "seen again in runs 2 and 3 and in a hand test"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-SALES-14",
+   "id": "E2E-SALES-B3"
   }
  ],
  "noticed": [
