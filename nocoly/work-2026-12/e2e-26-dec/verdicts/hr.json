@@ -47,8 +47,20 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-HR-05",
+   "verdict": "satisfied",
+   "why": "Employee by hand, weekday presence, badge, user and manager refusals, contract, Ending Soon, work contact, to-do, public view, chart and departments all gave the expected results (run 3: 11 of 11, no failed run).",
+   "records": [
+    "Employees: TEST 26DEC HR r3 Daniel Lim, r3 Erin Wong"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],
- "noticed": []
+ "noticed": [
+  "Employees > Organisation Chart: searching the name of a person who has a manager shows 'No search results'; searching the manager shows the team (platform behaviour, seen once)."
+ ]
 }

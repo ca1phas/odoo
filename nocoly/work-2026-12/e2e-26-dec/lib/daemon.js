@@ -13,6 +13,7 @@ async function run(o, j) {
   const log = (...a) => { let t = text(a); if (t.length > 2600) t = t.slice(0, 2600) + ` … (${t.length} characters; print less)`; j.out.push(t); };
   let T = null;
   try {
+    if (o.flow && !o.look) { const mb = await ems.page.evaluate(() => performance.memory ? performance.memory.totalJSHeapSize / 1e6 : 0).catch(() => 999); if (mb > 300) { await ems.newPage(); ems.hops = 0; } }      // a page used for long holds a gigabyte: a new one gives it back
     if (o.flow) { T = new kit.Flow(tag, o.flow, o.run, ems, log, o.round || 0); T.upto = o.upto || 0; if (o.look) T.step = async () => { throw new Error('--look does not log steps'); }; }
     ems.onWrite = (rec, body) => {
       const d = rec.json && rec.json.data; if (rec.call !== 'AddWorksheetRow' || !d || !d.data || !d.data.rowid) return; let ws = ''; try { ws = JSON.parse(body).worksheetId; } catch (e) {}

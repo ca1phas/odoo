@@ -1,0 +1,48 @@
+{
+ "module": "project",
+ "flows": [
+  {
+   "id": "E2E-PRJ-01",
+   "verdict": "satisfied",
+   "why": "All ten set-up steps work. Task Template appears only after a Project is chosen for a Task service, as in Odoo.",
+   "records": [
+    "names marked TEST 26DEC PRJ r2"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-02",
+   "verdict": "partly",
+   "why": "Planning a project, its stages, boards, favourites and visibility all work. Only the new-task form does not show the project's customer before saving; it is stored a few seconds later.",
+   "records": [
+    "Projects: TEST 26DEC PRJ Office refit 2027"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B1"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "New task form does not fill the Customer when the Project is chosen",
+   "happens": "After choosing Project on a new task, State, Priority and Assignees are filled, Customer stays empty (waited 15 to 20 s). After saving, a workflow writes the project's customer.",
+   "should": "As in Odoo, the form shows the project's customer as soon as the project is chosen.",
+   "repeat": "Project > Tasks > New: type a Title, choose a project that has a Customer, look at Customer.",
+   "cause": "Tasks control Customer 6b201cbbe65be97d24838930 has no default from the Project; only workflow 6b201ce0a7d279fdd1be7078 (form defaults for tasks made without the form) fills it after the save.",
+   "where": "worksheet Tasks 6b201cbb7b41a95eb722c2a8, field Customer",
+   "owner": "not known",
+   "effect": "The person making a task cannot see or check the customer before saving.",
+   "evidence": [
+    "run 1 step 4 and a second new-task form; shots/project/look-task.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-PRJ-02",
+   "id": "E2E-PRJ-B1"
+  }
+ ],
+ "noticed": []
+}

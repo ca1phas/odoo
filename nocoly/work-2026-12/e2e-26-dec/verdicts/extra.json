@@ -23,6 +23,37 @@
    ]
   },
   {
+   "id": "E2E-NEW-32",
+   "verdict": "satisfied",
+   "why": "Request, order and delivery reminder of P00496 each went out once, to the vendor's one address, each with its PDF; the order shows when it was mailed and when the reminder went. After Acknowledge no reminder can be sent any more, a vendor without an address is refused in plain words, and no run failed.",
+   "records": [
+    "Purchase Orders: P00496 (Purchase Order, fully received, not billed), P00498 (Cancelled)",
+    "Contacts: TEST 26DEC NEW Reminder Timber, TEST 26DEC NEW Timber By Phone",
+    "Products: TEST 26DEC NEW oak board (10 on hand)"
+   ],
+   "not_tested": [
+    "how the three mails look in the mailbox: checked by the main session"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-33",
+   "verdict": "partly",
+   "why": "Invoice, payment receipt, payment reminder and statement of account each went out once, to the one address on the customer's card, with the right figures; a double click on Send made one mail; the second reminder on the same day and a customer without an address are refused in plain words. But the very first reminder a customer gets already speaks of earlier reminders when the invoice is 30 or more days late.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Late Payer, TEST 26DEC NEW Paper Customer",
+    "Invoices: INV/2026/00088, 00091, 00092, 00093 (Paid), 00096 (Paper Customer, 54.00, posted and unpaid)",
+    "Payments: PBNK1/2026/00099",
+    "Statements of Account: a Payment Reminder and a Statement of Account of TEST 26DEC NEW Late Payer - 26/12/2026"
+   ],
+   "not_tested": [
+    "how the four mails look in the mailbox: checked by the main session"
+   ],
+   "findings": [
+    "E2E-NEW-B4"
+   ]
+  },
+  {
    "id": "E2E-NEW-34",
    "verdict": "bug",
    "why": "Every e-invoice step works on LHDN's trial system: the app refuses what is incomplete, LHDN's refusal of a wrong tax number can be put right, credit note, cancellation with a reason and payment are right. The bug lies before that: an invoice for a customer abroad that is confirmed within some 10 seconds of saving is posted with the Malaysian 8% tax.",
@@ -110,6 +141,26 @@
    "old": "",
    "flow": "E2E-NEW-34",
    "id": "E2E-NEW-B3"
+  },
+  {
+   "step": 6,
+   "kind": "gap",
+   "title": "The first payment reminder a customer ever gets says that it was reminded before",
+   "happens": "Send Reminder on a customer who never had a reminder: with the oldest invoice 35 days late the letter and the mail say \"We have not yet received your payment for the amounts below, although we reminded you before.\" With 50 days late: \"Despite our earlier reminders the amounts below are still unpaid.\"",
+   "should": "The first letter to a customer is the First Reminder, the next one the second, and so on; or the words of the higher levels do not speak of earlier reminders unless one was sent.",
+   "repeat": "Contacts: new customer without Email. Invoices: customer invoice with Invoice Date 80 days ago, Confirm. View Overdue: tick it, More Actions > Send Reminder, answer yes. Open the new Payment Reminder in Statements of Account: Reminder Level Final Reminder, Message \"Despite our earlier reminders …\".",
+   "cause": "proved: Invoicing Sub - Make a statement of account 6b2ac635ffa867db919931ed, step What the statement says, takes the highest level whose Days the oldest overdue document has reached; the earlier reminders it reads are only used to refuse a second one on the same day.",
+   "where": "Contacts / Invoicing Sub - Make a statement of account 6b2ac635ffa867db919931ed; worksheet Reminder Levels (Message)",
+   "owner": "Casimir",
+   "effect": "A good customer who simply forgot gets a sharp letter about reminders that were never sent.",
+   "evidence": [
+    "Statements of Account: TEST 26DEC NEW Late Payer - 26/12/2026 (Second Reminder, sent 17:49)",
+    "Statements of Account: TEST 26DEC NEW Paper Customer - 26/12/2026 (Final Reminder, not sent)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-33",
+   "id": "E2E-NEW-B4"
   }
  ],
  "noticed": [

@@ -1,0 +1,28 @@
+{
+ "module": "master",
+ "flows": [
+  {
+   "id": "E2E-MASTER-01",
+   "verdict": "satisfied",
+   "why": "All 11 steps gave the expected result: contact, buyer and addresses take over the company data, quotations take addresses, terms and warning. No failed or stopped workflow run.",
+   "records": [
+    "Contacts: TEST 26DEC MASTER Kedai Harmoni Sdn. Bhd.",
+    "Orders: S01057, S01059"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-02",
+   "verdict": "satisfied",
+   "why": "All 11 steps work: vendor terms, incoterm, warning and currency reach the request, the agreed price follows the currency, bank account duplicates are refused. An empty Currency on a new request means ringgit, as the field says.",
+   "records": [
+    "Contacts: TEST 26DEC MASTER Kilang Kaca Pte. Ltd."
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [],
+ "noticed": []
+}

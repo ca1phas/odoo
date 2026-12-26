@@ -90,3 +90,49 @@ await T.step(5, async c => {
   for (const [k, exp, alert] of [['A', D.expA, D.alertA], ['B', D.expB, D.alertB], ['C', D.expC, D.alertC]]) await c.rec(LOT, S['lot' + k], {'Expiration Date': at(exp), 'Alert Date': at(alert), 'On Hand Quantity': 5, 'Expiration Alert (Service)': 'off', 'Expiry Reminder Sent (Service)': 'off', 'Active': 'on', 'Owner': /Boon Hong Chai/});
   for (const k of ['A', 'B', 'C']) { c.eq(`${k} in Expired Lots`, await found(LOT, 'Expired Lots', N[k]), 0); c.eq(`${k} in Expired`, await found(LOT, 'Expired', N[k]), 0); }
 }, {limit: 480});
+
+// ═══ part 2
+// Morning half: steps 6 to 9, on the day after the evening half, after 09:00. All it needs stands in S (names, days, ids).
+const N = S.names, D = S.days, ST = 'WH/Stock', TR = 'Transfers', LOT = 'Lots & Serial Numbers', PO = 'Purchase Orders', RULE = 'Reordering Rules', night = `${D.morning} 00:00`;
+const num = x => Number(String(x ?? 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
+const press = async (c, name, opts) => { for (let i = 0; ; i++) { try { const p = await ems.press(name, opts); c.saved(name, p); return p; } catch (e) { if (i >= 2 || !/No button/.test(String(e))) throw e; await sleep(1500); } } };
+const status = async id => (await api.get(TR, id, ['Status'])).Status;
+const given = async id => (await api.related(TR, id, 'Detailed Operations', ['Product', 'Quantity'])).reduce((a, x) => a + num(x.Quantity), 0);                 // how much a transfer has reserved
+const found = async (ws, view, word) => { await ems.list(ws, view); const r = await ems.listRows(word); return (Array.isArray(r) ? r : []).filter(x => Object.values(x).includes(word)).length; };
+// the run history (read only): the runs of a job since midnight, and what a workflow told about one record
+const sh = (file, ...args) => process.getBuiltinModule('child_process').execFileSync('python3', [`${L.ROOT}/${file}`, ...args], {maxBuffer: 2e7}).toString().split('\n').filter(l => /^\d{4}-\d\d-\d\d \d\d:/.test(l));
+const once = (c, what, wf, hour) => { const r = sh('hist.py', '--since', night, '--wf', wf, '--status', 'all'); c.eq(`${what}: runs since midnight`, r.length, 1); c.ok(`${what}: at ${hour} and done`, (r[0] || '').startsWith(`${D.morning} ${hour}`) && / \| done \| /.test(r[0] || ''), r.map(l => l.slice(0, 26)).join(' ; ')); };
+if (!T.upto && T.day(0) < D.morning) throw new Error(`this half is for ${D.morning}, after 09:00`);
+
+await T.step(6, async c => {
+  const po = await api.find(PO, '', ['Order Reference', 'Status'], {where: {'Vendor': T.need('vendor')}}); c.eq('orders of the vendor', po.length, 1); if (po[0]) { S.po = po[0]._rowid; S.poNo = po[0]['Order Reference']; }
+  c.ok('made by the run of 05:30', (po[0]?._created || '').startsWith(`${D.morning} 05:3`), po[0]?._created);
+  await c.rec(PO, T.need('po'), {'Status': /^RFQ$|Request/, 'Vendor': N.vendor, 'Deliver To': 'Shah Alam: Receipts', 'Untaxed Amount': 36}); await c.lines(PO, S.po, 'Order Lines', [{'Product': N.gloves, 'Quantity': 18, 'Unit': 'Units', 'Unit Price': 2, 'Subtotal': 36}], {secs: 20});
+  const g = await c.rec(RULE, T.need('rule'), {'On Hand': 2, 'To Order': zero, 'Suggested To Order': zero, 'Last Purchase Order': x => !!x && String(x).includes(S.poNo)}); c.saw(`${S.poNo}; the rule says: ${(await api.get(RULE, S.rule, ['Replenishment Result']))['Replenishment Result']}, Forecast ${(await api.get(RULE, S.rule, ['Forecast'])).Forecast}`);
+  await ems.open(RULE, S.rule); await c.form({'To Order': zero, 'Last Purchase Order': x => String(x).includes(S.poNo)}); await ems.open(PO, S.po, 'Requests for Quotation'); await c.form({'Status': /RFQ|Request/, 'Untaxed Amount': 36});
+}, {limit: 240});
+
+await T.step(7, async c => {
+  for (const [k, st, q] of [['first', 'Ready', 4], ['second', 'Ready', 2], ['third', 'Waiting', 0]]) { await c.rec(TR, T.need(k), {'Status': st}); c.eq(`reserved on the ${k} one`, await given(S[k]), q); await ems.open(TR, S[k]); await c.form({'Status': st}); }
+  await c.rec('Stock', T.need('bootsQ'), {'On Hand': 10, 'Reserved': 6, 'Free To Use': 4});
+}, {limit: 240});
+
+await T.step(8, async c => {
+  const V = ['Expiration Alerts', 'Expired Lots', 'Expired'], seen = {}; for (const k of ['A', 'B', 'C']) { seen[k] = []; for (const v of V) if (await found(LOT, v, N[k])) seen[k].push(v); }
+  c.eq('A stands in', seen.A.join(', '), 'Expiration Alerts'); c.ok('B stands in Expired', seen.B.includes('Expired'), seen.B.join(', ')); c.eq('C stands in', seen.C.join(', '), '');
+  c.saw(`the flow expected B in the view Expired Lots too, on the morning it expired. That view lists what expired before today, by whole days (Expiration Date earlier than today), as Odoo's filter Expired Lots does (addons/product_expiry/views/stock_quant_views.xml: expiration_date < today). B expired today at 02:00, so it comes into it tomorrow; what the job of 06:15 does is the tick behind the view Expired`);
+  if (T.day(0) === D.morning) c.ok('B is not in Expired Lots on the day it expired', !seen.B.includes('Expired Lots'), seen.B.join(', ')); else c.ok('B is in Expired Lots from the next day', seen.B.includes('Expired Lots'), seen.B.join(', '));
+  await c.rec(LOT, T.need('lotA'), {'Expiry Reminder Sent (Service)': 'on', 'Expiration Alert (Service)': 'off', 'Alert Date': new RegExp('^' + D.alertA)}); await c.rec(LOT, T.need('lotB'), {'Expiration Alert (Service)': 'on'}); await c.rec(LOT, T.need('lotC'), {'Expiry Reminder Sent (Service)': 'off', 'Expiration Alert (Service)': 'off'});
+  const told = k => sh('said.py', '--wf', '6afc4cbd714186313dd54d79', '--since', night, '--title', N[k], '--steps'); const a = told('A'); c.eq('runs about A since midnight', a.length, 1); c.ok('its owner was told, at 06:15', a[0]?.startsWith(`${D.morning} 06:15`) && /done/.test(a[0]) && /Lot about to expire/.test(a[0]), (a[0] || '').slice(0, 260)); c.eq('runs about C since midnight', told('C').length, 0);
+}, {limit: 300});
+
+await T.step(9, async c => {
+  once(c, 'daily replenishment run', '6afc01e0189060084722438b', '05:30'); once(c, 'daily reservation run', '6afbd2a418773a258146e446', '06:00'); once(c, 'lot expiry alerts', '6afc4c78714186313dd53d82', '06:15');
+  const words = [...Object.values(N), S.poNo]; for (const k of ['big', 'first', 'second', 'third']) words.push((await api.get(TR, S[k], ['Reference'])).Reference);
+  const bad = [...sh('hist.py', '--since', night, '--module', 'wms'), ...sh('hist.py', '--since', night, '--module', 'purchase')].filter(l => words.some(w => w && l.includes(w))); c.eq('failed or stopped runs about these records', bad.map(l => l.slice(0, 160)).join(' ; '), '');
+  for (const [ws, k] of [[RULE, 'rule'], ['Operation Types', 'slow']]) if ((await api.get(ws, T.need(k), ['Active'])).Active === 'on') { await ems.open(ws, S[k]); await press(c, 'Archive'); await c.until(ws, S[k], {'Active': 'off'}, 60); }
+  for (const k of ['first', 'second', 'third']) if ((await status(T.need(k))) !== 'Cancelled') { await sleep(5500); await ems.open(TR, S[k]); await press(c, 'Cancel Transfer'); await c.until(TR, S[k], {'Status': 'Cancelled'}, 90); }
+  if (!/Cancel/.test((await api.get(PO, T.need('po'), ['Status'])).Status)) { await ems.open(PO, S.po, 'Requests for Quotation'); await press(c, 'Cancel'); await c.until(PO, S.po, {'Status': 'Cancelled'}, 90); }
+  await c.until('Stock', S.bootsQ, {'On Hand': 10, 'Reserved': zero, 'Free To Use': 10}, 120); await sleep(10000); const po = await api.find(PO, '', ['Status'], {where: {'Vendor': S.vendor}}); c.eq('orders of the vendor', po.map(x => x.Status).join(', '), 'Cancelled');
+  c.eq('the rule in the list', await found(RULE, 'Reordering Rules', N.gloves), 0); c.eq('the operation type in the list', await found('Operation Types', 'Operation Types', N.slow), 0);
+}, {limit: 560});
