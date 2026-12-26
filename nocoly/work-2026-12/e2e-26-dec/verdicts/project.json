@@ -176,6 +176,16 @@
    "findings": [
     "E2E-PRJ-B8"
    ]
+  },
+  {
+   "id": "E2E-PRJ-18",
+   "verdict": "satisfied",
+   "why": "All nine steps work: finishing, the status update, reopening, three levels of sub-tasks archived and one brought back, no Delete offered, the archived project offered nowhere, and all five tasks back with Active. No failed workflow run.",
+   "records": [
+    "Projects: TEST 26DEC PRJ r2 Office refit 2027"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -344,6 +354,7 @@
   "Timesheet Analysis, Against working hours: an employee with several Employee sheets for one month gets the working hours added once per sheet (TEST UAT PROJECT Engineer shows 528.00 = 3 x 176 for December; record of others, not tested).",
   "Task Analysis: Tasks of each project shows open tasks only (its own description), so the flow text 'three tasks' in step 6 is wrong after step 4; the script expects 2.",
   "E2E-PRJ-17 run 1 left a project and a task named 'undefined' by a script slip; renamed to 'TEST 26DEC PRJC leftover project' / '... undefined-name leftover'; project archived.",
-  "A template project is read-only when opened through the view Projects; open it through Templates."
+  "A template project is read-only when opened through the view Projects; open it through Templates.",
+  "Tasks > Tasks is a board, so step 6 ticked the task in All Tasks."
  ]
 }

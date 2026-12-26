@@ -146,3 +146,62 @@ await T.step(9, async c => {
   await draft(c, 'candleMo', N.candle, 25); await confirm(c, 'candleMo'); await comps(c, 'candleMo', [[N.wax, 5], [N.wick, 25]]);
   await c.lines(MO, S.candleMo, 'Work Orders', [{'Work Order': N.pour, 'Expected Duration': 70}], {exact: true, secs: 90}); await cancel(c, 'candleMo');
 }, {limit: 600});
+
+// ═══ part 4
+const MO = 'Manufacturing Orders', TR = 'Transfers', BM = 'Bills of Materials', PV = 'Product Variants', UB = 'Unbuild Orders', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0;
+const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table) => ((await poll(async () => await api.related(ws, id, table, []))) || [])[0]?._rowid;
+const state = async (ws, id, f = 'Status') => (await api.get(ws, id, [f]))[f];
+const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
+const G = T ? T.from("E2E-MRP-01").names : {};
+// stock of one variant in WH/Stock
+const stockOf = async id => (await api.find('Stock', '', ['Location', 'On Hand', 'Reserved'], {where: {'Product': id}, pageSize: 100})).filter(r => /WH\/Stock/.test(r.Location)).reduce((a, r) => ({on: a.on + num(r['On Hand']), held: a.held + num(r.Reserved)}), {on: 0, held: 0});
+const has = async (c, label, id, on, secs = 90) => { const s = await poll(() => stockOf(id), v => v && Math.abs(v.on - on) < 0.0051, secs); c.eq(`On Hand of ${label}`, Math.round(s.on * 1e4) / 1e4, on); };
+const receive = async (c, key, source, lines) => {
+  if (!S[key]) { await ems.startNew(TR, 'Receipts'); await ems.fill({'Operation Type': 'Shah Alam: Receipts', 'Source Document': source}); await ems.idle(500, 4000); for (const [p, q] of lines) await ems.addRow('Operations', {'Product': p, 'Demand': q}); const r = await ems.submit(); c.saved('receipt', r); S[key] = r.rowId; }
+  await c.lines(TR, T.need(key), 'Operations', lines.map(([p, q]) => ({'Product': p, 'Demand': q})), {exact: true, secs: 30});
+  if (await state(TR, S[key]) === 'Draft') { await ems.open(TR, S[key]); await press(c, 'Mark as To Do'); } await c.until(TR, S[key], {'Status': /Ready|Done/}, 90); if (await state(TR, S[key]) !== 'Done') { await sleep(5000); await ems.open(TR, S[key]); await press(c, 'Validate'); } await c.until(TR, S[key], {'Status': 'Done'}, 120);
+};
+const product = async (c, key, v) => { if (!S[key]) { const r = await ems.create('Products', {'Name': S.names[key], 'Track Inventory': 'on', ...v}, 'Products'); c.saved(S.names[key], r); S[key] = r.rowId; } const l = await c.lines('Products', T.need(key), 'Variants', [{'Product': S.names[key]}], {secs: 90}); if (l[0]) S[key + 'V'] = l[0]._rowid; };
+const bill = async (c, key, head, components, operations = []) => {
+  if (!S[key]) { await ems.startNew(BM, BM); await ems.fill(head); await poll(() => ems.value('Unit'), v => !!v, 25); for (const [p, q] of components) c.saved(`component ${p}`, await ems.addRow('Components', {'Component': p, 'Quantity': q})); for (const o of operations) c.saved(`operation ${o.Operation}`, await ems.addRow('Operations', o)); const r = await ems.submit(); c.saved(`bill ${head.Reference}`, r); S[key] = r.rowId; }
+  await c.lines(BM, T.need(key), 'Components', components.map(([p, q]) => ({'Component': p, 'Quantity': q})), {exact: true, secs: 40});
+};
+const order = async (c, key, fill) => { if (!S[key]) { await ems.startNew(MO, MO); await ems.fill(fill); await poll(() => ems.value('Unit'), v => !!v, 20); await ems.idle(500, 4000); const r = await ems.submit(); c.saved(`order ${key}`, r); S[key] = r.rowId; } return T.need(key); };
+const comps = async (c, key, w, secs = 90) => c.lines(MO, T.need(key), 'Components', w.map(([p, q]) => ({'Product': p, 'To Consume': q})), {exact: true, secs});
+const confirm = async (c, key) => { if (await state(MO, T.need(key), 'State') === 'Draft') { await sleep(3000); await ems.open(MO, S[key]); await press(c, 'Confirm'); } await c.until(MO, S[key], {'State': /Confirmed|Progress|Done|Close/}, 120); };
+const produce = async (c, key) => { if (await state(MO, T.need(key), 'State') !== 'Done') { await c.until(MO, S[key], {'MO Readiness': 'Ready'}, 120); await sleep(6000); await ems.open(MO, S[key]); await press(c, 'Produce All'); } await c.until(MO, S[key], {'State': 'Done'}, 150); };
+const cancel = async (c, key) => { if (await state(MO, T.need(key), 'State') !== 'Cancelled') { await sleep(6000); await ems.open(MO, S[key]); await press(c, 'Cancel'); } await c.until(MO, S[key], {'State': 'Cancelled'}, 120); };
+S.names = S.names || {wood: T.name('Wood'), shelf: T.name('Wall Shelf'), oak: T.name('Oak Board'), walnut: T.name('Walnut Board'), bracket: T.name('Shelf Bracket'), bs: T.name('BOM-SHELF'), bw: T.name('BOM-WALNUT'), cork: T.name('Cork Sheet'), coaster: T.name('Coaster'), bc: T.name('BOM-COASTER'), wax: T.name('Wax'), wick: T.name('Wick'), candle: T.name('Candle'), bca: T.name('BOM-CANDLE'), pour: T.name('Pour'), crate: T.name('Crate'), ccrate: T.name('Camping Crate'), bcr: T.name('BOM-CRATE'), fpack: T.name('Family Pack'), bfp: T.name('BOM-PACK'), fcrate: T.name('Family Crate'), bf: T.name('BOM-FAMILY'), wshelf: T.name('walnut shelf'), oshelf: T.name('oak shelf'), parts: T.name('shelf parts')}; const N = S.names;
+const K = T.from('E2E-MRP-07'), KN = K.names;
+const draft = async (c, key, product, qty) => { if (!S[key]) { await ems.startNew(MO, MO); await ems.fill({'Product': product, 'Quantity To Produce': qty}); await poll(() => ems.value('Unit'), v => !!v, 20); await ems.idle(500, 4000); const r = await ems.submit(); c.saved(`order ${key}`, r); S[key] = r.rowId; } return T.need(key); };
+const totals = async id => { const o = {}; for (const r of await api.related(MO, id, 'Components', ['Product', 'To Consume'])) o[r.Product] = (o[r.Product] || 0) + num(r['To Consume']); return o; };
+const needs = async (c, key, want) => { const good = v => v && Object.keys(v).length === want.length && want.every(([p, q]) => v[p] === q); const v = await poll(() => totals(T.need(key)), good, 90) || {}; c.ok(`components are ${want.map(w => w[1] + ' ' + w[0]).join(', ')}`, good(v), JSON.stringify(v)); };
+const left = async () => ({table: (await stockOf(K.tableV)).on, stool: (await stockOf(K.stoolV)).on});
+await T.step(10, async c => {
+  await product(c, 'crate', {'Cost': 25}); await product(c, 'ccrate', {});
+  await bill(c, 'bcrId', {'Product': N.ccrate, 'Reference': N.bcr}, [[KN.set, 1], [N.crate, 1]]);
+  await receive(c, 'crateIn', N.parts, [[N.crate, 2]]);
+  if (!S.was) S.was = await left(); c.saw('set parts in stock at the start ' + JSON.stringify(S.was));
+  await draft(c, 'ccMo', N.ccrate, 2); await needs(c, 'ccMo', [[N.crate, 2], [KN.table, 2], [KN.stool, 8]]);
+  await confirm(c, 'ccMo'); await c.until(MO, S.ccMo, {'MO Readiness': 'Ready'}, 90); await produce(c, 'ccMo');
+  await has(c, 'camping crates', S.ccrateV, 2); await has(c, 'crates', S.crateV, 0); await has(c, 'tables', K.tableV, S.was.table - 2); await has(c, 'stools', K.stoolV, S.was.stool - 8);
+  await c.until(MO, S.ccMo, {'Real Cost': 290}, 90);
+}, {limit: 900});
+await T.step(11, async c => {
+  if (!S.ub) { await ems.startNew(UB, UB); await ems.fill({'Product': N.ccrate, 'Bill of Material': N.bcr, 'Quantity': 1}); await ems.idle(800, 6000); const r = await ems.submit(); c.saved('unbuild order', r); S.ub = r.rowId; }
+  if (await state(UB, S.ub) !== 'Done') { await sleep(5000); await ems.open(UB, S.ub); await press(c, 'Unbuild'); } await c.until(UB, S.ub, {'Status': 'Done'}, 150);
+  await has(c, 'camping crates', S.ccrateV, 1); await has(c, 'crates', S.crateV, 1); await has(c, 'tables', K.tableV, S.was.table - 1); await has(c, 'stools', K.stoolV, S.was.stool - 4);
+  const t = await born(UB, S.ub, 'Components Transfer'), ops = await api.related(TR, t, 'Operations', ['Product', 'Demand', 'Status']); c.ok('no Camping Set comes back as a part', ops.length && !ops.some(r => r.Product === KN.set), JSON.stringify(ops.map(r => [r.Product.slice(15), r.Demand, r.Status])));
+}, {limit: 500});
+await T.step(12, async c => {
+  await product(c, 'fpack', {}); await product(c, 'fcrate', {});
+  await bill(c, 'bfpId', {'Product': N.fpack, 'Reference': N.bfp, 'BoM Type': 'Kit'}, [[KN.set, 1], [KN.stool, 2]]);
+  await bill(c, 'bfId', {'Product': N.fcrate, 'Reference': N.bf}, [[N.fpack, 1], [N.crate, 1]]);
+  if (!S.was2) S.was2 = await left();
+  await draft(c, 'fMo', N.fcrate, 1); await needs(c, 'fMo', [[N.crate, 1], [KN.table, 1], [KN.stool, 6]]);
+  await confirm(c, 'fMo'); await c.until(MO, S.fMo, {'MO Readiness': 'Ready'}, 90); await produce(c, 'fMo');
+  await has(c, 'family crates', S.fcrateV, 1); await has(c, 'crates', S.crateV, 0); await has(c, 'tables', K.tableV, S.was2.table - 1); await has(c, 'stools', K.stoolV, S.was2.stool - 6);
+  await c.until(MO, S.fMo, {'Real Cost': 175}, 90);
+}, {limit: 900});

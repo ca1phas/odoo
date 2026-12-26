@@ -148,6 +148,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MRP-13",
+   "verdict": "satisfied",
+   "why": "Orders took the right bill for variant, sequence, pack, batch and set; quantities, work order minutes, stock and set costs were as expected. The shelves have no category, so they are valued at their own cost (Standard Price, 0.00), and the 39.00 and 24.00 stand on the orders, not on the variants, as in Odoo.",
+   "records": [
+    "Manufacturing Orders of 'TEST 26DEC MRP Wall Shelf', 'Coaster', 'Candle', 'Camping Crate', 'Family Crate'"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

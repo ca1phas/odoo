@@ -1,5 +1,7 @@
 // ═══ part 1
-// ═══ part 1
+
+
+// ═══ part 2
 S.names = S.names || {sj: T.name('new year sales'), pj: T.name('new year purchases'), bj: T.name('new year bank'), buyer: T.name('Year Buyer'), vendor: T.name('Year Vendor')}; const N = S.names, INV = 'Invoices';
 const fresh = async (ws, view) => { for (let i = 0; ; i++) try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); } };
 const inv = async (c, key, journal, date, price, tax, total, type = 'Customer Invoice') => {
@@ -22,3 +24,47 @@ await T.step(1, async c => {
 await T.step(2, async c => { T.need('sj'); await inv(c, 'i1', N.sj, '2026-12-31', 1000, '8% S', 1080); c.eq('number', S.i1No, `${T.code('pfx_sj')}/2026/00001`); }, {limit: 240});
 await T.step(3, async c => { T.need('i1'); await inv(c, 'i2', N.sj, '2027-01-01', 500, '8% S', 540); c.eq('number', S.i2No, `${T.code('pfx_sj')}/2027/00001`); }, {limit: 240});
 await T.step(4, async c => { T.need('i2'); await inv(c, 'i3', N.sj, '2026-12-31', 200, '8% S', 216); c.eq('number of 216', S.i3No, `${T.code('pfx_sj')}/2026/00002`); await inv(c, 'i4', N.sj, '2026-12-31', 50, '8% S', 54); c.eq('number of 54', S.i4No, `${T.code('pfx_sj')}/2026/00003`); S.i4first = S.i4first || S.i4No; }, {limit: 300});
+
+// ═══ part 3
+// ═══ part 2
+S.names = S.names || {sj: T.name('new year sales'), pj: T.name('new year purchases'), bj: T.name('new year bank'), buyer: T.name('Year Buyer'), vendor: T.name('Year Vendor')}; const N = S.names, INV = 'Invoices';
+const fresh = async (ws, view) => { for (let i = 0; ; i++) try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); } };
+const inv = async (c, key, journal, date, price, tax, total, type = 'Customer Invoice') => {
+  const sale = /Customer/.test(type), view = sale ? 'Invoices' : 'Bills';
+  if (!S[key]) { await fresh(INV, view); await ems.fill({'Type': type}); await ems.idle(500, 4000); await ems.fill({'Customer / Vendor': sale ? N.buyer : N.vendor, 'Invoice Date': date, 'Journal': journal}); const l = {'Label': key, 'Quantity': 1, 'Unit Price': price}; if (tax) l['Taxes'] = tax; await ems.addRow('Lines', l); const r = await ems.submit(); c.saved(key, r); S[key] = r.rowId; }
+  await c.until(INV, T.need(key), {'Total': total}, 90);
+  if ((await api.get(INV, S[key], ['Status'])).Status === 'Draft') { await ems.open(INV, S[key], view); const p = await ems.press('Confirm'); c.ok(key + ': Confirm without error', !(p.errors || []).length, p.errors); }
+  await c.until(INV, S[key], {'Status': 'Posted', 'Total': total, 'Accounting Date': date, 'Invoice Date': date, 'Number': /\/\d{5}$/}, 90);
+  S[key + 'No'] = (await api.get(INV, S[key], ['Number'])).Number; log(key, S[key + 'No']);
+};
+const pfx = k => T.code('pfx_' + k), R = async (c, id, f) => (await api.get(INV, id, f));
+await T.step(5, async c => {
+  T.need('pj'); await inv(c, 'b1', N.pj, '2026-12-31', 300, null, 300, 'Vendor Bill'); await inv(c, 'b2', N.pj, '2027-01-01', 400, null, 400, 'Vendor Bill'); await inv(c, 'b3', N.pj, '2026-12-30', 100, null, 100, 'Vendor Bill');
+  c.eq('number of 300', S.b1No, `${pfx('pj')}/2026/00001`); c.eq('number of 400', S.b2No, `${pfx('pj')}/2027/00001`); c.eq('number of 100', S.b3No, `${pfx('pj')}/2026/00002`);
+}, {limit: 420});
+await T.step(6, async c => {
+  for (const [k, date, amt, no] of [['i1', '2026-12-31', 1080, `P${pfx('bj')}/2026/00001`], ['i2', '2027-01-02', 540, `P${pfx('bj')}/2027/00001`]]) {
+    if ((await api.get(INV, T.need(k), ['Payment Status']))['Payment Status'] !== 'Paid') { await ems.open(INV, S[k], 'Invoices'); const p = await ems.press('Pay', {fill: {'Payment Method': `Manual Payment (${N.bj})`, 'Payment Date': date}}); c.ok(k + ': Pay without error', !(p.errors || []).length, p.errors); }
+    await c.until(INV, S[k], {'Payment Status': 'Paid', 'Amount Due': 0}, 120);
+    let pays = []; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(2000)) { pays = await api.related(INV, S[k], 'Payments', ['Number', 'Amount', 'Date']); if (pays.length && /\d{5}$/.test(pays[0].Number)) break; }
+    c.eq(k + ': one payment', pays.length, 1); S[k + 'pay'] = pays[0]?._rowid; await c.until('Payments', S[k + 'pay'], {'Amount': amt, 'Date': date, 'Number': no}, 60);
+  }
+}, {limit: 420});
+await T.step(7, async c => {
+  T.need('i3');
+  if (!S.cn) { await ems.open(INV, S.i3, 'Invoices'); const p = await ems.press('Credit Note', {fill: {'Reason displayed on Credit Note': 'Wrong order', 'Reversal date': '2027-01-02', 'Make a new draft to correct': 'off'}}); c.ok('Credit Note without error', !(p.errors || []).length, p.errors);
+    for (const t0 = Date.now(); Date.now() - t0 < 90000 && !S.cn; await sleep(2000)) S.cn = (await api.related(INV, S.i3, 'Credit Notes', []))[0]?._rowid; }
+  await c.until(INV, T.need('cn'), {'Type': 'Customer Credit Note', 'Total': 216}, 90);
+  if ((await api.get(INV, S.cn, ['Status'])).Status === 'Draft') { await ems.open(INV, S.cn, 'Invoices'); const p = await ems.press('Confirm'); c.ok('Confirm credit note without error', !(p.errors || []).length, p.errors); }
+  await c.until(INV, S.cn, {'Status': 'Posted', 'Number': /\/\d{5}$/, 'Accounting Date': '2027-01-02'}, 90); S.cnNo = (await api.get(INV, S.cn, ['Number'])).Number;
+  c.eq('number of the credit note', S.cnNo, `R${pfx('sj')}/2027/00001`); await c.until(INV, S.i3, {'Number': `${pfx('sj')}/2026/00002`, 'Amount Due': 0}, 90);
+  c.saw('invoice payment status: ' + (await api.get(INV, S.i3, ['Payment Status']))['Payment Status']);
+}, {limit: 420});
+await T.step(8, async c => {
+  T.need('i4'); const g = await api.get(INV, S.i4, ['Status', 'Invoice Date']);
+  if (g['Invoice Date'] !== '2027-01-02') { if (g.Status !== 'Draft') { await ems.open(INV, S.i4, 'Invoices'); const p = await ems.press('Reset to Draft'); c.ok('Reset to Draft without error', !(p.errors || []).length, p.errors); await c.until(INV, S.i4, {'Status': 'Draft'}, 90); await sleep(7000); }
+    const r = await ems.edit(INV, S.i4, {'Invoice Date': '2027-01-02'}, 'Invoices'); c.saved('new date', r); await sleep(3000); }
+  log('after the change', JSON.stringify(await api.get(INV, S.i4, ['Number', 'Invoice Date', 'Accounting Date', 'Status'])));
+  if ((await api.get(INV, S.i4, ['Status'])).Status === 'Draft') { await ems.open(INV, S.i4, 'Invoices'); const p = await ems.press('Confirm'); c.ok('Confirm again without error', !(p.errors || []).length, p.errors); }
+  await c.until(INV, S.i4, {'Status': 'Posted', 'Accounting Date': '2027-01-02', 'Number': `${pfx('sj')}/2027/00002`}, 90);
+}, {limit: 420});

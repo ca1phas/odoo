@@ -69,11 +69,9 @@ await T.step(7, async c => {
   if (!S.cn) { await ems.open(I, T.need('inv2')); await press(c, 'Credit Note', {fill: {'Reason displayed on Credit Note': 'wrong price', 'Reversal date': today, 'Make a new draft to correct': 'on'}}); S.cn = (await poll(() => api.related(I, S.inv2, 'Credit Notes', [])))?.[0]?._rowid; }
   await c.until(I, T.need('cn'), {'Type': 'Customer Credit Note', 'Status': 'Posted', 'Total': 102.9}, 90);
   await c.until(I, S.inv2, {'Payment Status': 'Reversed', 'Amount Due': 0}, 90);
-  const d = await poll(async () => (await api.find(I, '', ['Status', 'Total', 'Number', 'Type'], {where: {'Customer / Vendor': B.customer, 'Status': 'Draft'}, pageSize: 100})).filter(x => Math.abs(num(x.Total) - 102.9) < 0.01 && x.Type === 'Customer Invoice'));
-  const mine = []; for (const x of d || []) if (![S.inv1, S.inv2].includes(x._rowid)) mine.push(x);
-  c.ok('a new draft without number', mine.length >= 1 && /^(Draft)?$/.test(mine[mine.length - 1].Number || ''), JSON.stringify(mine.map(x => x.Number))); 
-  const fresh = []; for (const x of mine) { const l = await api.related(I, x._rowid, 'Lines', ['Product']); if (l.length === 2) fresh.push(x); }
-  c.ok('new draft with the two lines', fresh.length >= 1, String(fresh.length)); S.draft = fresh.sort((a, b) => 0)[0]?._rowid; await lines(c, T.need('draft'));
+  const ref = (await api.get(RO, S.repair, ['Repair Reference']))['Repair Reference'];
+  const d = await poll(async () => (await api.find(I, ref, ['Status', 'Number', 'Type', 'Source Document'], {where: {'Source Document': ref}, pageSize: 50})).filter(x => x['Source Document'] === ref && x.Status === 'Draft' && x.Type === 'Customer Invoice' && ![S.inv1, S.inv2].includes(x._rowid)));
+  c.eq('new drafts of this repair', (d || []).length, 1); c.ok('it has no number', /^(Draft)?$/.test(d?.[0]?.Number || ''), d?.[0]?.Number); S.draft = d?.[0]?._rowid; await lines(c, T.need('draft'));
   const linked = await invs(); c.saw(`the new draft ${linked.includes(S.draft) ? 'stands' : 'does not stand'} under Invoices of the repair`);
 }, {limit: 290});
 await T.step(8, async c => {

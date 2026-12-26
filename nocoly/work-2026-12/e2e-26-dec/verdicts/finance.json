@@ -219,6 +219,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-FIN-18",
+   "verdict": "satisfied",
+   "why": "Balance sheet, profit and loss, trial balance, ledgers and aged lists agreed with the documents and with each other to the sen, also with a draft, beside last month and in the January of next year. The stock closing entry came as a balanced draft and was cancelled, and deleted reports left no lines behind.",
+   "records": [
+    "Accounting Reports: Trial Balance, Profit and Loss, Balance Sheet, General Ledger 01/12/2026 - 31/12/2026",
+    "Invoices: TFWWL/2026/00008, UUASC/2026/00005"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
