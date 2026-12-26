@@ -12,6 +12,7 @@ for (const [k, m] of Object.entries(M)) { if (only && k !== only) continue;
     if (vs.length && (K.includes('form') || K.includes('record'))) jobs.push({ kind: 'form', mod: k, ws: x, wsId: id[x], view: vs[0].name, viewId: vs[0].viewId, type: vs[0].viewType, add: d.info.allowAdd !== false }); }
   if (K.includes('page')) for (const p of m.pages) jobs.push({ kind: 'page', mod: k, ws: p, wsId: pid[p] }); }
 const done = new Set(); if (fs.existsSync(OUT)) for (const l of fs.readFileSync(OUT, 'utf8').split('\n')) if (l) { const r = JSON.parse(l); done.add([r.kind, r.wsId, r.viewId].join()); }
+if (process.env.WS) jobs = jobs.filter(j => process.env.WS.split(',').includes(j.ws));
 jobs = jobs.filter((_, i) => i % +n === +w).filter(j => !done.has([j.kind, j.wsId, j.viewId].join()));
 const BAD = /has been deleted|been deleted or|no permission|not have permission|don.t have permission|does not exist|failed to load|loading failed|load failed|network error|request failed|service (error|exception)|abnormal|component error|something went wrong|已被?删除|无权限|加载失败|请求失败|不存在|configuration error|not configured|please set|Invalid Date|\bNaN\b|\bundefined\b|\[object Object\]/i;
 (async () => {
@@ -29,7 +30,9 @@ const BAD = /has been deleted|been deleted or|no permission|not have permission|
     api = []; errs = []; const t0 = Date.now(); let note = '', extra = {};
     try {
       await page.goto(j.kind === 'page' ? `${BASE}/app/${APP}/${SEC[j.wsId]}/${j.wsId}` : `${BASE}/worksheet/${j.wsId}/view/${j.viewId}`, { waitUntil: 'domcontentloaded', timeout: 45000 });
-      await ems.idle(j.kind === 'page' ? 1500 : 600, j.kind === 'page' ? 40000 : 25000); extra.ms = Date.now() - t0 - (j.kind === 'page' ? 1500 : 600); let s = await look();
+      await ems.idle(j.kind === 'page' ? 1500 : 600, j.kind === 'page' ? 40000 : 25000); extra.ms = Date.now() - t0 - (j.kind === 'page' ? 1500 : 600);
+      if (j.kind === 'page') { const cards = () => page.evaluate(() => document.querySelectorAll('.react-grid-item, [class*=widgetContent]').length).catch(() => 0); while (!(await cards()) && Date.now() - t0 < 45000) await L.sleep(400); if (Date.now() - t0 >= 45000) note = 'text: the page stayed empty for 45 s'; else { await ems.idle(1500, 30000); extra.ms = Date.now() - t0 - 1500; } }
+      let s = await look();
       if (j.kind !== 'page' && !s.rows && !/No data|No record|暂无|empty|no eligible/i.test(s.t)) { await L.sleep(2500); s = await look(); }
       extra.rows = s.rows; const m = s.t.match(new RegExp('.{0,50}(' + BAD.source + ').{0,60}', 'i')); if (m) note = 'text: ' + L.norm(m[0]);
       if (j.kind === 'form') {

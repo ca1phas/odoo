@@ -913,7 +913,8 @@
    ],
    "start": [
     "Made in E2E-HR-02: the department [Sales office]",
-    "Existing: the public holiday of 25 December 2026 and two public holidays in the week of 17 May 2027"
+    "Existing: the public holiday of 25 December 2026 and two public holidays in the week of 17 May 2027",
+    "The sick leave of steps 9 and 10 has to contain today: 2026-12-24 to 2026-12-28 does so on 26, 27 and 28 December 2026"
    ],
    "steps": [
     {
@@ -1178,7 +1179,8 @@
     "HR-12"
    ],
    "start": [
-    "Made in E2E-HR-02: the type [Annual Leave] and the department [Sales office]"
+    "Made in E2E-HR-02: the type [Annual Leave] and the department [Sales office]",
+    "The 16.00 earned days hold until 31 December 2026; the next day is earned on 1 January 2027"
    ],
    "steps": [
     {
@@ -1287,7 +1289,8 @@
     "HR-12"
    ],
    "start": [
-    "Made in E2E-HR-02: the department [Sales office]"
+    "Made in E2E-HR-02: the department [Sales office]",
+    "The earned figures hold until 29 December 2026; the next hours are earned on Wednesday 30 December"
    ],
    "steps": [
     {

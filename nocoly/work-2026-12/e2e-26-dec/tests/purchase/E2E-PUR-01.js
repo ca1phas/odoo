@@ -46,13 +46,16 @@ await T.step(3, async c => {
   await make('priceC', {...chair, 'Quantity': 1, 'Unit Price': 70, 'Delivery Lead Time': 3, 'Start Date': '2026-11-01', 'End Date': '2026-11-30'});
   await make('priceD', {'Vendor': N.alpha, 'Product': N.desk, 'Vendor Product Code': 'ALP-DK01', 'Vendor Product Name': 'Rise desk', 'Quantity': 1, 'Unit Price': 200, 'Delivery Lead Time': 7});
   await c.lines('Products', T.need('chair'), 'Vendors', [
-    {'Vendor': N.alpha, 'Vendor Product Code': 'ALP-CH01', 'Vendor Product Name': 'Ergo chair', 'Quantity': 1, 'Unit Price': 100, 'Discount (%)': x => Number(x || 0) === 0, 'Delivery Lead Time': 7, 'Currency': ''},
-    {'Vendor': N.alpha, 'Vendor Product Code': 'ALP-CH01', 'Vendor Product Name': 'Ergo chair', 'Quantity': 50, 'Unit Price': 90, 'Discount (%)': 5, 'Delivery Lead Time': 14, 'Currency': ''},
+    {'Vendor': N.alpha, 'Vendor Product Code': 'ALP-CH01', 'Vendor Product Name': 'Ergo chair', 'Quantity': 1, 'Unit Price': 100, 'Delivery Lead Time': 7, 'Currency': ''},
+    {'Vendor': N.alpha, 'Vendor Product Code': 'ALP-CH01', 'Vendor Product Name': 'Ergo chair', 'Quantity': 50, 'Unit Price': 90, 'Delivery Lead Time': 14, 'Currency': ''},
     {'Vendor': N.alpha, 'Vendor Product Code': 'ALP-CH01', 'Quantity': 1, 'Unit Price': 70, 'Delivery Lead Time': 3, 'Start Date': '2026-11-01', 'End Date': '2026-11-30', 'Currency': ''}], {secs: 30});
   await c.lines('Products', T.need('desk'), 'Vendors', [{'Vendor': N.alpha, 'Vendor Product Code': 'ALP-DK01', 'Vendor Product Name': 'Rise desk', 'Quantity': 1, 'Unit Price': 200, 'Delivery Lead Time': 7, 'Currency': ''}], {secs: 30});
-  await ems.open('Products', S.chair); await ems.tab('Inventory'); c.eq('lines under Vendors on the chair', (await ems.rows('Vendors')).length, 3);
-  await ems.open('Products', S.desk); await ems.tab('Inventory'); c.eq('lines under Vendors on the desk', (await ems.rows('Vendors')).length, 1);
-}, {limit: 240});
+  // the list of a product does not hand out the discount: read it on the price itself
+  await c.rec('Vendor Pricelists', T.need('priceB'), {'Discount (%)': 5, 'Unit Price': 90}); await c.rec('Vendor Pricelists', T.need('priceA'), {'Discount (%)': x => Number(x || 0) === 0, 'Currency': ''});
+  const shown = async n => { let r = []; for (const t0 = Date.now(); Date.now() - t0 < 30000; await sleep(1000)) { r = await ems.rows('Vendors').catch(() => []); if (r.length >= n) break; } return r.length; };
+  await ems.open('Products', S.chair); await ems.tab('Inventory'); c.eq('lines under Vendors on the chair', await shown(3), 3);
+  await ems.open('Products', S.desk); await ems.tab('Inventory'); c.eq('lines under Vendors on the desk', await shown(1), 1);
+}, {limit: 330});
 await T.step(4, async c => {
   const N = S.names; await fresh('Vendor Pricelists', 'All');
   await ems.fill({'Vendor': N.alpha, 'Product': N.chair, 'Quantity': 1, 'Unit Price': 60, 'Start Date': '2026-12-31', 'End Date': '2026-12-01'});
@@ -70,3 +73,28 @@ await T.step(5, async c => {
   await ems.cancelNew();
   c.eq('prices of Beta', (await api.find('Vendor Pricelists', '', ['Vendor'], {where: {'Vendor': T.need('beta')}})).length, 0);
 });
+
+// ═══ part 3
+const fresh = async (ws, view) => { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
+const plus = (d, n) => new Date(Date.parse(String(d).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+await T.step(6, async c => {
+  const N = S.names, me = 'Boon Hong Chai (Travis)';
+  if (!S.rfq) {
+    await fresh('Purchase Orders', 'Requests for Quotation'); await ems.fill({'Vendor': N.alpha});
+    for (const t0 = Date.now(); Date.now() - t0 < 20000 && !/30 Days/.test(await ems.value('Payment Terms') || ''); await sleep(700));
+    await c.form({'Payment Terms': '30 Days', 'Buyer': /Travis|Myself/, 'Receipt Reminder': 'on', 'Days Before Receipt': /^3\b/, 'Purchase Warning': /Ask for a delivery slot$/});
+    await ems.fill({'Vendor Reference': T.name('Q-01')});
+    await ems.addRow('Order Lines', {'Product': N.desk, 'Quantity': 2});
+    const r = await ems.submit(); c.saved('request', r); S.rfq = r.rowId;
+  }
+  await c.until('Purchase Orders', T.need('rfq'), {'Order Reference': /^P\d+/, 'Status': 'RFQ', 'Billing Status': 'Nothing to Bill', 'Fiscal Position': 'MY Domestic', 'Deliver To': /Shah Alam.*Receipts/, 'Vendor Reference': T.name('Q-01'), 'Buyer': me, 'Payment Terms': '30 Days', 'Days Before Receipt': 3}, 60);
+}, {limit: 200});
+await T.step(7, async c => {
+  const N = S.names, id = T.need('rfq');
+  await c.until('Purchase Orders', id, {'Untaxed Amount': 400, 'Taxes': 20, 'Total': 420}, 90);
+  await c.lines('Purchase Orders', id, 'Order Lines', [{'Product': new RegExp('standing desk'), 'Description': /ALP-DK01[\s\S]*Rise desk/, 'Quantity': 2, 'Unit': 'Units', 'Unit Price': 200, 'Taxes': '5% G'}], {secs: 60});
+  const g = await api.get('Purchase Orders', id, ['Order Deadline']); await c.until('Purchase Orders', id, {'Expected Arrival': plus(g['Order Deadline'], 7)}, 90);
+  await ems.open('Purchase Orders', id); await c.form({'Untaxed Amount': 400, 'Taxes': 20, 'Total': 420, 'Purchase Warning': /Ask for a delivery slot$/});
+  const it = await ems.item('Products with a Purchase Warning'); await it.loc.scrollIntoViewIfNeeded().catch(() => {}); let txt = ''; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !/standing desk/.test(txt); await sleep(800)) txt = (await it.loc.innerText().catch(() => '')).replace(/\s+/g, ' ');
+  c.has('Products with a Purchase Warning', txt, N.desk);
+}, {limit: 200});

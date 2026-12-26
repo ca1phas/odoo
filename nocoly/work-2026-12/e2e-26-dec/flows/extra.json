@@ -33,7 +33,7 @@
     },
     {
      "no": 2,
-     "do": "Make a quotation for [Night Buyer] with the Sales Team [night team] and 2 x [night service]. Press Confirm, then Create Invoice (Each order). Confirm the invoice, press Pay and take what is proposed.",
+     "do": "Make a quotation for [Night Buyer] with [night team] in the field Sales Teams and 2 x [night service]. Press Confirm, then Create Invoice (each order). Confirm the invoice, press Pay and take what is proposed.",
      "where": "Sales › Orders › New; the invoice",
      "expect": "Order and invoice: untaxed 500.00, tax 40.00, total 540.00. The invoice names the Sales Team [night team]. After Pay it is Paid with Amount Due 0.00.",
      "type": "cross-module",
@@ -41,7 +41,7 @@
     },
     {
      "no": 3,
-     "do": "Make a second quotation for [Night Buyer] with 1 x [night service] and the same Sales Team. Confirm it, create the invoice and confirm it. Do not pay.",
+     "do": "Make a second quotation for [Night Buyer] with 1 x [night service] and the same sales team. Confirm it, create the invoice and confirm it. Do not pay.",
      "where": "Sales › Orders › New; the invoice",
      "expect": "Untaxed 250.00, tax 20.00, total 270.00. The invoice is Posted, Not Paid, Amount Due 270.00. Sold of the product reads 3.",
      "type": "cross-module",
@@ -164,15 +164,15 @@
     },
     {
      "no": 4,
-     "do": "Make the time off type [yearly rest]: Day, Requires allocation on, no validation for requests and none for allocations. Give [Night Chen] two regular allocations of it: 5 days with Start Date today - 30 days, and 3 days with Start Date tomorrow, both without an end. Then enter time off for Chen from tomorrow to tomorrow + 2 days.",
-     "where": "Time Off › Time Off Types, Allocations, Time Off › New",
-     "expect": "Both allocations and the request are Approved at once. The request counts the working days, Monday to Friday, of these three days: 2 when tomorrow is a Sunday, 3 when tomorrow is a Monday. The balance of Chen for [yearly rest] counts only the 5 days that can be used today. Presence of Chen does not read On Time Off yet.",
+     "do": "Make the time off type [yearly rest]: Duration Type Day, Requires allocation on, Allow Employee Requests on, Time Off Validation None needed, Approval None needed. Give [Night Chen] a regular allocation of 5 days with Start Date today - 30 days and End Date 31 December of this year. Enter time off of this type for Chen from tomorrow to tomorrow + 2 days. Then give Chen a second regular allocation of 3 days with Start Date tomorrow and no End Date.",
+     "where": "Time Off › Time Off Types, Allocations, Time Off › New; Time Off Balances",
+     "expect": "Allocations and request are Approved at once. The request counts the working days (Monday to Friday) among its three days: 2 when tomorrow is a Sunday, 3 when tomorrow is a Monday. The balance of Chen reads Allocated 5, Taken 2 (or 3), Left 3 (or 2) and names 3 more days from tomorrow. Presence does not read On Time Off yet.",
      "type": "automation",
      "covers": []
     },
     {
      "no": 5,
-     "do": "Make the type [earned rest] with the same settings and the accrual plan [a day a day]: time is added at the end of the period, one milestone, at allocation creation, Rate 1 Day(s), Frequency Daily, unused time carried over without a limit. Give [Night Chen] an accrual allocation of [earned rest] with this plan and Start Date today - 5 days.",
+     "do": "Make the type [earned rest] with the same settings and the accrual plan [a day a day]: time accrued At the end of the accrual period, unused time carried over, one milestone: At allocation creation, Rate 1, Unit Day(s), Frequency Daily, Carried over, Unlimited. Give [Night Chen] an Accrual Allocation of [earned rest] with this plan and Start Date today - 5 days.",
      "where": "Time Off › Time Off Types, Accrual Plans, Allocations › New",
      "expect": "Approved at once. Within two minutes Number of Days reads 5.00, Date of the last accrual allocation today, Date of the next accrual allocation tomorrow.",
      "type": "automation",
@@ -202,7 +202,7 @@
      "no": 8,
      "do": "(morning) Open [Night Chen], the page Who Is Away and the balance of Chen.",
      "where": "Employees › [Night Chen]; Time Off › Who Is Away; Time Off Balances",
-     "expect": "Presence reads On Time Off. Who Is Away shows Chen today. The balance of [yearly rest] now counts 5 + 3 = 8 days allocated; Left is 8 less the days of the request (6 or 5).",
+     "expect": "Presence reads On Time Off. Who Is Away shows Chen today. The balance of [yearly rest] reads Allocated 8 (5 + 3), Taken as in the evening (2 or 3), Left 6 (or 5).",
      "type": "automation",
      "covers": [
       "NEW-G2"
@@ -244,7 +244,7 @@
     "Time Off - Balances that change today (automation)",
     "Time Off - Accrual allocations due tonight (automation)"
    ],
-   "basis": "old HR-06, HR-12, HR-17; workflows named in step 10; addons/hr_holidays/models/hr_leave_allocation.py _process_accrual_plans"
+   "basis": "old HR-06, HR-12, HR-17; workflow 6b2aa3f7f628c04aa3b77077 (an allocation counts from its first day, a later one is only named); addons/hr_holidays/models/hr_leave_allocation.py _process_accrual_plans (5 full days since the start, one more each night)"
   },
   {
    "id": "E2E-NEW-03",
@@ -267,16 +267,16 @@
    "steps": [
     {
      "no": 1,
-     "do": "Book the entry [accrued rent] dated today: debit an expense account 300.00, credit an accrued liability account 300.00. Confirm it. Press Reverse Entry with the date tomorrow.",
+     "do": "Book the entry [accrued rent] in the journal Miscellaneous Operations, dated today: account 639900 debit 300.00, account 459900 credit 300.00. Confirm it. Press Reverse Entry with the date tomorrow and a reason.",
      "where": "Invoicing › Accounting › Journal Entries › New; the entry › Reverse Entry",
-     "expect": "The entry is Posted. The reversal is a Draft dated tomorrow with the two amounts exchanged and Auto-post At Date, and a message says that it is confirmed on that day.",
+     "expect": "The entry is Posted. The reversal is a Draft dated tomorrow, debit 459900 and credit 639900 300.00. A message says that it is confirmed on that day.",
      "type": "automation",
      "covers": []
     },
     {
      "no": 2,
-     "do": "Book a second entry [accrued power] of 120.00 in the same way, confirm it and press Reverse Entry with the date today + 2 days.",
-     "where": "the same",
+     "do": "Book a second entry [accrued power] of 120.00 in the same way (639900 and 459900), confirm it and press Reverse Entry with the date today + 2 days.",
+     "where": "Invoicing › Accounting › Journal Entries › New; the entry › Reverse Entry",
      "expect": "Its reversal is a Draft dated today + 2 days.",
      "type": "automation",
      "covers": []
@@ -321,7 +321,7 @@
      "no": 7,
      "do": "(morning) Read the run of Invoicing - Exchange rates come from Bank Negara Malaysia (6b2ae8f8e4b29d3f7de2ddab) of yesterday 18:00 and the newest line of Currency Rates for US dollars. Change nothing.",
      "where": "Run history; Invoicing › Configuration › Currency Rates",
-     "expect": "The run ended well. The newest rate of the US dollar has the date of the last day on which Bank Negara Malaysia published (not a weekend, not a holiday), and there is one rate per currency and day.",
+     "expect": "The run ended well. The newest rate of the US dollar has the date of the last day on which Bank Negara Malaysia published, never a Saturday, Sunday or holiday (this weekend that is before 25 December). There is one rate per currency and day, not two.",
      "type": "automation",
      "covers": [
       "NEW-G3"
@@ -329,9 +329,9 @@
     },
     {
      "no": 8,
-     "do": "(morning) Read the run of Invoicing - Close the stock valuation each night (6b17a5b57550ca82e68ef9a6) of yesterday 23:45, the company's Inventory Period and the newest Inventory Valuation report. Change nothing.",
-     "where": "Run history; Contacts › Companies › NOCOLY SDN. BHD. (read only); Invoicing › Accounting Reports",
-     "expect": "The run ended well. With Inventory Period Daily there is one report and one posted closing entry dated yesterday, debit equal to credit. With Manual, or with Monthly on a day that is not the last of the month, there is no entry of that night.",
+     "do": "(morning) Read the run of Invoicing - Close the stock valuation each night (6b17a5b57550ca82e68ef9a6) of yesterday 23:45, the company's Inventory Period (look only) and the list of Inventory Valuation reports. Change nothing.",
+     "where": "Run history; Contacts › Companies › NOCOLY SDN. BHD.; Invoicing › Accounting Reports, view Inventory Valuation; Journal Entries of the journal Inventory Valuation",
+     "expect": "Inventory Period is Manual, so the run ends well and closes nothing: no Inventory Valuation report and no STJ entry was made at 23:45. (With Daily there would be one report and one posted entry of yesterday, debit equal to credit.)",
      "type": "automation",
      "covers": [
       "NEW-G3"
@@ -350,7 +350,7 @@
     "Invoicing - Exchange rates come from Bank Negara Malaysia (automation)",
     "Invoicing - Close the stock valuation each night (automation)"
    ],
-   "basis": "old FIN-05 steps 2-3 (1,058.40 proposed), FIN-10 step 5 (reversal At Date); addons/account/models/account_payment_term.py; the tester settles: the value of Inventory Period decides which half of step 8 applies"
+   "basis": "old FIN-05 steps 2-3 (1,058.40 proposed), FIN-11 steps 5-6 (reversal later is a draft, confirmed by the night's run); Companies: Inventory Period Manual (read 26 Dec); addons/account/models/account_payment_term.py _get_last_discount_date (the last day counts)"
   },
   {
    "id": "E2E-NEW-04",
@@ -371,9 +371,9 @@
    "steps": [
     {
      "no": 1,
-     "do": "Make the vehicle [night van] with any existing model and a licence plate of your own.",
+     "do": "Make three vehicles with any existing model and licence plates of your own: [night van], [night lorry], [night car].",
      "where": "Fleet › Vehicles › New",
-     "expect": "Saved. Has Contracts to renew and Has Contracts Overdue are both off.",
+     "expect": "All three are saved. Has Contracts to renew and Has Contracts Overdue are off on each.",
      "type": "normal",
      "covers": []
     },
@@ -387,9 +387,9 @@
     },
     {
      "no": 3,
-     "do": "Record two more contracts of [night van], both with Contract Start Date today - 300 days, Recurring Cost 1200 Yearly, Responsible Boon Hong Chai (Travis): Insurance, Reference [insurance], Contract Expiration Date today + 30 days; and Leasing, Reference [lease], Contract Expiration Date today + 31 days.",
+     "do": "Record the insurance of [night lorry]: Type Insurance, Reference [insurance], Contract Start Date today - 300 days, Contract Expiration Date today + 30 days, Recurring Cost 1200, Frequency Yearly, Responsible Boon Hong Chai (Travis). Record the lease of [night car]: Type Leasing, Reference [lease], the same start, cost and responsible, Contract Expiration Date today + 31 days.",
      "where": "Fleet › Contracts › New",
-     "expect": "Both are Running with Cost per Month 100.00. Expiring Soon is off on both: 30 days and more is not soon yet.",
+     "expect": "Both are Running with Cost per Month 100.00. Expiring Soon is off on both and neither vehicle is ticked Has Contracts to renew: 30 days and more is not soon yet.",
      "type": "automation",
      "covers": []
     },
@@ -405,9 +405,9 @@
     },
     {
      "no": 5,
-     "do": "(morning) Open the insurance, which now has 29 days left.",
-     "where": "Fleet › Contracts, view Expiring Soon",
-     "expect": "Still Running, Expiring Soon is on, it stands in the view Expiring Soon, and the van is ticked Has Contracts to renew. Its responsible was told once that it ends.",
+     "do": "(morning) Open the insurance, which now has 29 days left, and [night lorry].",
+     "where": "Fleet › Contracts, view Expiring Soon; Fleet › Vehicles",
+     "expect": "The insurance is Running, Expiring Soon is on and it stands in the view Expiring Soon. [night lorry] is ticked Has Contracts to renew. The responsible was told once that the contract ends.",
      "type": "automation",
      "covers": [
       "NEW-G4"
@@ -415,9 +415,9 @@
     },
     {
      "no": 6,
-     "do": "(morning) Open the lease, which now has 30 days left.",
-     "where": "Fleet › Contracts",
-     "expect": "Running, Expiring Soon still off, nobody was told: nothing changed.",
+     "do": "(morning) Open the lease, which now has 30 days left, and [night car].",
+     "where": "Fleet › Contracts; Fleet › Vehicles",
+     "expect": "Running, Expiring Soon still off, [night car] not ticked, nobody was told: nothing changed.",
      "type": "automation",
      "covers": [
       "NEW-G4"
@@ -450,7 +450,7 @@
     "Contracts: expiring and expired each night (automation)",
     "Fleet - Look for contracts that end each night (automation)"
    ],
-   "basis": "old SVC-16 steps 2-6 (29 days is soon, 30 days is not); addons/fleet/models/fleet_vehicle_log_contract.py scheduler_manage_contract_expiration"
+   "basis": "old SVC-16 steps 2-6 (29 days is soon, 30 days is not); company: End Date Contract Alert 30; addons/fleet/models/fleet_vehicle.py _compute_contract_reminder. The job of 00:50 takes only running contracts that are ticked Expiring Soon already, the one of 00:55 ticks new ones: the tick of the vehicle in step 5 is the point to look at"
   },
   {
    "id": "E2E-NEW-05",
@@ -473,15 +473,15 @@
    "steps": [
     {
      "no": 1,
-     "do": "Make the customer [Night Client] and the service [night consulting] that is billed by the hour: Product Type Service, Unit Hours, Sales Price 150.00, Sales Taxes 8% S, invoiced on timesheets, makes a project and a task on the order. Make a quotation with Customer Reference [night project] and 10 Hours of it, and confirm it.",
-     "where": "Contacts; Products › New; Sales › Orders › New",
+     "do": "Make the customer [Night Client], the employee [Night Consultant] and the service [night consulting]: Product Type Service, Unit Hours, Sales Price 150.00, Sales Taxes 8% S, Invoicing Policy Delivered quantities, Track Service From timesheets, Create on Order Project & Task. Make a quotation for the customer with Customer Reference [night project] and 10 Hours of it, and confirm it.",
+     "where": "Contacts; Employees; Products › New; Sales › Orders › New",
      "expect": "Untaxed 1,500.00, tax 120.00, total 1,620.00. Within two minutes there is one project for the customer with one task of 10.00 hours. Still to Invoice of the project reads 1,620.00.",
      "type": "cross-module",
      "covers": []
     },
     {
      "no": 2,
-     "do": "Log 4 hours of today on the task (any own or existing employee of Boon Hong Chai). Press Create Invoice on the order (Each order) and confirm the invoice.",
+     "do": "Log 4 hours of [Night Consultant] dated today on the task. Press Create Invoice on the order (each order) and confirm the invoice.",
      "where": "Project › the task › Timesheets; the order; the invoice",
      "expect": "Invoice: 4.00 hours, untaxed 600.00, tax 48.00, total 648.00. Within two minutes Still to Invoice reads 972.00.",
      "type": "cross-module",
@@ -553,41 +553,41 @@
    "steps": [
     {
      "no": 1,
-     "do": "Make the vendor [Night Supplies] and three products, Goods, Track Inventory on, no taxes needed: [night gloves] with the vendor at 2.00 and a lead time of 2 days; [night boots]; [night cream] tracked by lots with Expiration Date on. Count in 2 gloves at the stock location of the warehouse.",
-     "where": "Contacts; Products › New; Inventory › Physical Inventory",
-     "expect": "On Hand of the gloves reads 2.",
+     "do": "Make the vendor [Night Supplies] and three products (Goods, Track Inventory on): [night gloves] with the vendor [Night Supplies] at 2.00, lead time 2 days; [night boots]; [night cream] with Tracking By Lots, Use Expiration Date on, Expiration Date 90, Best Before Date 0, Removal Date 0, Alert Date 10. In Shah Alam Warehouse make a stock line at WH/Stock for the gloves: Count 2, Apply; and one for the boots: Count 10, Apply.",
+     "where": "Contacts; Products › New; Inventory › Stock › New Stock Balance, Count, Apply",
+     "expect": "On Hand reads 2 for the gloves and 10 for the boots.",
      "type": "normal",
      "covers": []
     },
     {
      "no": 2,
-     "do": "Make a reordering rule for the gloves at this stock location: Min 5, Max 20, Trigger Auto, Route Buy, Vendor [Night Supplies].",
-     "where": "Inventory › Configuration › Reordering Rules › New",
-     "expect": "Saved with On Hand 2, Forecast 2, To Order 18. Write down whether a request for quotation is made at once or not.",
+     "do": "Make a reordering rule: Product [night gloves], Warehouse Shah Alam Warehouse, Location WH/Stock, Min 5, Max 20, Trigger Auto, Route Buy, Vendor [Night Supplies].",
+     "where": "Inventory › Reordering Rules › New",
+     "expect": "Saved. Within a minute On Hand 2, Forecast 2, To Order 18. Nothing is ordered yet: an automatic rule waits for the run of 05:30.",
      "type": "automation",
      "covers": []
     },
     {
      "no": 3,
-     "do": "Make the delivery [first] of 4 [night boots] to a customer from this warehouse, scheduled today, and confirm it while there are none in stock. Then count in 10 boots.",
-     "where": "Inventory › Transfers › New (Delivery Orders of the warehouse); Physical Inventory",
-     "expect": "Before the count the delivery is Waiting with nothing reserved.",
-     "type": "normal",
+     "do": "Make and confirm a delivery [big delivery] of 10 [night boots] (Operation Type Delivery Orders of Shah Alam Warehouse, a customer, Scheduled Date today). Then make and confirm a second one, [first], of 4 boots, scheduled today. Then cancel [big delivery]: the customer called it off.",
+     "where": "Inventory › Transfers › New, Mark as To Do, Cancel Transfer",
+     "expect": "[big delivery] was Ready with 10 reserved, so [first] was Waiting with 0 reserved. After the cancel the 10 boots are free again. Write down whether [first] takes its 4 at once or is still Waiting.",
+     "type": "automation",
      "covers": []
     },
     {
      "no": 4,
-     "do": "Make the operation type [slow deliveries]: Delivery, prefix of your own, this warehouse, Reservation Method Before scheduled date, Days Before Scheduled Date 1. Make and confirm two deliveries with it: [second] of 2 boots, scheduled today + 2 days, and [third] of 1 boot, scheduled today + 10 days.",
-     "where": "Inventory › Configuration › Operation Types › New; Transfers › New",
-     "expect": "Both are Waiting and reserve nothing, although boots are free: their reservation day is tomorrow and today + 9 days.",
+     "do": "Make the operation type [slow deliveries]: Type of Operation Delivery, a prefix of your own, Warehouse Shah Alam Warehouse, from WH/Stock to Customers, Reservation Method Before scheduled date, Days Before Scheduled Date 1. With it make and confirm two deliveries: [second] of 2 boots, scheduled today + 2 days, and [third] of 1 boot, scheduled today + 10 days.",
+     "where": "Inventory › Configuration › Operation Types › New; Transfers › New, Mark as To Do",
+     "expect": "Both are Waiting with 0 reserved, although boots are free: they may reserve from tomorrow and from today + 9 days.",
      "type": "automation",
      "covers": []
     },
     {
      "no": 5,
-     "do": "Count in 5 pieces each of three lots of [night cream]. Set on lot [A] the Alert Date tomorrow 01:00 and the Expiration Date today + 40 days; on lot [B] the Expiration Date tomorrow 02:00; on lot [C] the Expiration Date today + 60 days with the Alert Date today + 20 days.",
-     "where": "Physical Inventory; Inventory › Lots & Serial Numbers",
-     "expect": "The three lots keep the dates that were typed, each with 5 on hand. None of them stands in the view Expired.",
+     "do": "Make three stock lines of [night cream] at WH/Stock with the new lots [A], [B] and [C]: Count 5, Apply each. On the lots type first the Expiration Date and save, then the Alert Date and save: [A] expires today + 40 days, alert tomorrow 01:00; [B] expires tomorrow 02:00 (leave its other dates as they come); [C] expires today + 60 days, alert today + 20 days.",
+     "where": "Inventory › Stock › New Stock Balance; Inventory › Lots & Serial Numbers",
+     "expect": "Each lot has 5 on hand and keeps the dates that were typed. None of the three stands in the view Expired Lots.",
      "type": "normal",
      "covers": []
     },
@@ -605,7 +605,7 @@
      "no": 7,
      "do": "(morning) Open the three deliveries.",
      "where": "Inventory › Transfers",
-     "expect": "[first] is Ready with 4 reserved and [second] is Ready with 2 reserved. [third] is still Waiting with 0 reserved, although 4 boots are free.",
+     "expect": "[first] is Ready with 4 reserved and [second] is Ready with 2 reserved. [third] is still Waiting with 0 reserved, although 4 boots are free. The stock line of the boots: On Hand 10, Reserved 6.",
      "type": "automation",
      "covers": [
       "NEW-G6"
@@ -613,9 +613,9 @@
     },
     {
      "no": 8,
-     "do": "(morning) Open the lots of [night cream] and the views Expired Lots and Expiration Alerts.",
+     "do": "(morning) Open the lots of [night cream] and the views Expiration Alerts, Expired Lots and Expired.",
      "where": "Inventory › Lots & Serial Numbers",
-     "expect": "Lot [A] stands in Expiration Alerts and its owner was told once. Lot [B] stands in Expired Lots. Lot [C] stands in neither.",
+     "expect": "Lot [A] stands in Expiration Alerts, not in Expired Lots, and its owner was told once by the run of 06:15. Lot [B] stands in Expired Lots and in Expired. Lot [C] stands in none of them.",
      "type": "automation",
      "covers": [
       "NEW-G6"
@@ -623,9 +623,9 @@
     },
     {
      "no": 9,
-     "do": "(morning) Read the run history since midnight of Inventory - daily replenishment run (6afc01e0189060084722438b, 05:30), Inventory - daily reservation run (6afbd2a418773a258146e446, 06:00) and Inventory - lot expiry alerts (6afc4c78714186313dd53d82, 06:15). Then cancel the three deliveries and the request for quotation, and archive the rule and the operation type [slow deliveries].",
+     "do": "(morning) Read the run history since midnight of Inventory - daily replenishment run (6afc01e0189060084722438b, 05:30), Inventory - daily reservation run (6afbd2a418773a258146e446, 06:00) and Inventory - lot expiry alerts (6afc4c78714186313dd53d82, 06:15). Then cancel [first], [second], [third] and the request for quotation, and untick Active on the reordering rule and on the operation type [slow deliveries].",
      "where": "Run history; the records",
-     "expect": "Each job ran once at its hour and ended well, and no run about our records failed. The cancelled deliveries give their boots back: Reserved 0.",
+     "expect": "Each job ran once at its hour and ended well, and no run about these records failed. After the cancels the boots read On Hand 10, Reserved 0, and nothing more is ordered for the gloves.",
      "type": "automation",
      "covers": [
       "NEW-G6"
@@ -642,7 +642,7 @@
     "Inventory - daily reservation run (automation)",
     "Inventory - lot expiry alerts (automation)"
    ],
-   "basis": "workflows named in step 9; addons/stock/models/stock_move.py reservation_date; addons/product_expiry/models/production_lot.py _alert_date_exceeded; the tester settles: whether an Auto rule orders at once when it is saved"
+   "basis": "workflows named in step 9; sheets/wms.md › Reordering Rules (saving a rule only works out its numbers); addons/stock/models/stock_move.py _compute_reservation_date; addons/product_expiry/models/production_lot.py; the tester settles: whether [first] is served at once after the cancel"
   },
   {
    "id": "E2E-NEW-07",
@@ -667,8 +667,8 @@
    "steps": [
     {
      "no": 1,
-     "do": "Make an own till: the cash journal [night till cash] with a prefix of its own, the cash payment method [night cash] on it, the contact [Night Walk-in], the product [night candy] (Goods, Track Inventory off, Sales Price 10.00, Sales Taxes 10% G, available in the Point of Sale), the shop [night shop] (Sales Journal Sales, Closing Journal Point of Sale Closing, the method, Default Customer [Night Walk-in], an existing warehouse) and a terminal for it.",
-     "where": "Invoicing › Configuration › Journals; Point of Sale › Configuration; POS System › Point of Sale tab",
+     "do": "Make an own till: the cash journal [night till cash] with a prefix of its own; the cash payment method [night cash] on it; the contact [Night Walk-in]; the product [night candy] (Goods, Track Inventory off, Sales Price 10.00, Sales Taxes 10% G, Available in POS on); the shop [night shop] (Sales Journal Sales, Closing Journal Point of Sale Closing, Payment Methods [night cash], Default Customer [Night Walk-in], Operation Type Shah Alam: Deliveries); and a terminal for this shop.",
+     "where": "Invoicing › Configuration › Journals; Point of Sale › POS Payment Methods, POS Configs; Products; POS System › Point of Sale tab › New terminal",
      "expect": "All are saved. The terminal stands as a card, Closed, 0 orders.",
      "type": "normal",
      "covers": []
@@ -691,7 +691,7 @@
     },
     {
      "no": 4,
-     "do": "Make the work center [night bench] (Cost per hour 60, OEE Target 90). Press Block with a loss reason of the kind equipment failure, wait three minutes and press Unblock. Press Block again and leave it blocked: the machine stands still over the night.",
+     "do": "Make the work center [night bench] (Cost per hour 60, OEE Target 90). Press Block with the Loss Reason Equipment Failure, wait three minutes and press Unblock. Press Block again with the same reason and leave it blocked: the machine stands still over the night.",
      "where": "Manufacturing › Configuration › Work Centers › New, Block, Unblock",
      "expect": "After Unblock, Lost Time (hours) is the minutes of the first block ÷ 60 and OEE is 0. After the second Block the Status is Blocked and Lost Time has not changed.",
      "type": "automation",

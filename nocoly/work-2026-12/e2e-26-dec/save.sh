@@ -19,7 +19,7 @@ P
 # private data must not leave: e-mail addresses, phone numbers, keys, share links
 python3 - $D <<'P'
 import os,re,sys
-bad=[]; ok=re.compile(r'@(example\.(com|org|net|test)|test\.|nocoly-test|users\.noreply|anthropic\.com)',re.I)
+bad=[]; ok=re.compile(r'@(([\w-]+\.)*example\.(com|org|net|test)|test\.|nocoly-test|users\.noreply|anthropic\.com)',re.I)
 for r,_,fs in os.walk(sys.argv[1]):
     for f in fs:
         p=os.path.join(r,f)

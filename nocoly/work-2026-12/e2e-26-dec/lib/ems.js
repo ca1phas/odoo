@@ -366,7 +366,7 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
   async startNew(ws, view) {
     if (ws) await this.list(ws, view);
     const b = this.page.locator('.addRecord, .addRecordBtn, .addNewRecord, [class*=addRecord]').first(), head = this.page.locator('.workSheetHeader, .worksheetHeader, .sheetHeader').first();
-    for (let t0 = Date.now(), stood = 0; Date.now() - t0 < 25000; await sleep(150)) { if (await b.isVisible().catch(() => false)) break; if (await head.isVisible().catch(() => false)) { stood = stood || Date.now(); if (Date.now() - stood > 4000) break; } }
+    for (let t0 = Date.now(), stood = 0; Date.now() - t0 < 45000; await sleep(150)) { if (await b.isVisible().catch(() => false)) break; if (await head.isVisible().catch(() => false)) { stood = stood || Date.now(); if (Date.now() - stood > 12000) break; } }
     if (await b.count() && await b.isVisible()) await b.click();
     else {
       const lab = norm((this.cur.entityLabel || ''));

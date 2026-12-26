@@ -1,0 +1,19 @@
+{
+ "module": "purchase",
+ "flows": [
+  {
+   "id": "E2E-PUR-01",
+   "verdict": "satisfied",
+   "why": "Two vendors, three products and four agreed prices were set up, both wrong prices were refused, and the first request took terms, buyer, reminder, warning, price, tax and expected day by itself. Settled: a price below 0 is marked (\"Please enter a number greater than or equal to 0\"), it is not put back to 0; a discount above 100 is marked too.",
+   "records": [
+    "Contacts: TEST 26DEC PURCHASE Alpha Furniture, Beta Trading",
+    "Products: TEST 26DEC PURCHASE office chair, standing desk, installation",
+    "Purchase Orders: P00443"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [],
+ "noticed": []
+}

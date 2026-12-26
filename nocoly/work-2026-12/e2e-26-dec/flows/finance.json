@@ -1732,6 +1732,809 @@
     "A journal item has a debit or a credit, not both (rule)"
    ],
    "basis": "old flow FIN-11; POS-B15 (button Reconcile, workflow 6b2e17b9e4b29d3f7ddcb4f2); addons/account/models/account_move.py"
+  },
+  {
+   "id": "E2E-FIN-16",
+   "name": "What does each office cost and earn: analytic accounting",
+   "who": "Management accountant",
+   "goal": "Bills, invoices and hand-made corrections are shared between two offices, and the balance of each office is right.",
+   "kind": "main",
+   "modules": [
+    "master",
+    "project"
+   ],
+   "old": [
+    "FIN-16"
+   ],
+   "start": [
+    "accounts, journals and [advice hour] made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add two analytic accounts, Plan Departments: [Kuala Lumpur] and [Penang].",
+     "where": "Analytic Accounting > Analytic Accounts > + New",
+     "expect": "Both are saved, active, Debit, Credit and Balance 0.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add the vendor [Pejabat Kita]. Draft a bill dated today in [purchase journal]: Label Rent, 1 x 1,000.00 on [office costs] with the purchase tax 10% G. Add a share for this line under Analytic Distribution: [Kuala Lumpur] with 120. Then correct it to 60 and add [Penang] with 40.",
+     "where": "Contacts; Invoices > view Bills > + New > Analytic Distribution",
+     "expect": "120 is refused: a percentage lies between 0 and 100. The two shares of 60 and 40 are saved. Total of the bill 1,100.00.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Confirm on the bill and read the analytic lines of both accounts.",
+     "where": "Bill > Confirm; Analytic Accounting > Analytic Lines > view Analytic Items",
+     "expect": "Two lines dated today, Category Vendor Bill: [Kuala Lumpur] -660.00 and [Penang] -440.00. The SST of 100.00 cannot be claimed back, so it is shared like the rent.",
+     "type": "automation",
+     "covers": [
+      "FIN-B13"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "On the posted bill open a share and try to change its percentage to 50. Try to add a share. Look for Remove Share and Delete.",
+     "where": "Bill > Analytic Distribution",
+     "expect": "The share is closed for editing, no share can be added, and neither Remove Share nor Delete is offered. The analytic lines stay as they are.",
+     "type": "refusal",
+     "covers": [
+      "FIN-B14"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Press Reset to Draft and look at the analytic lines. Change the shares to 70 and 30 and press Confirm.",
+     "where": "Bill > Reset to Draft, Confirm; Analytic Lines",
+     "expect": "After the reset the two lines are gone. After Confirm there are two again, no doubles: [Kuala Lumpur] -770.00 and [Penang] -330.00.",
+     "type": "automation",
+     "covers": [
+      "FIN-B13"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Draft a second bill of [Pejabat Kita], today: Label Cleaning, 1 x 100.00 on [office costs], no tax, with the shares [Kuala Lumpur] 50 and [Penang] 50. Open the share of [Kuala Lumpur], press Remove Share and confirm the question. Set the share of [Penang] to 100. Leave the bill a draft.",
+     "where": "Bill > Analytic Distribution > Remove Share",
+     "expect": "On a draft Remove Share is offered. The share of [Kuala Lumpur] is gone, one share of 100 for [Penang] is left.",
+     "type": "normal",
+     "covers": [
+      "FIN-B14"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Add the customer [Dewan Kota]. Confirm an invoice dated today in [sales journal]: [advice hour] 10 x 200.00 with 8% S, share 100 for [Kuala Lumpur].",
+     "where": "Invoices > + New > Analytic Distribution, Confirm",
+     "expect": "Total 2,160.00. One analytic line of +2,000.00 on [Kuala Lumpur], Category Customer Invoice: the SST collected is no income.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Credit Note on this invoice (reason Two hours too many, today), set the quantity to 2 and confirm.",
+     "where": "Invoice > Credit Note; Credit note > Confirm",
+     "expect": "The credit note of 432.00 took the share along. A line of -400.00 on [Kuala Lumpur].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Move 50.00 of cost by hand. Add an analytic line: Date today, Description Shared car, Analytic Account [Kuala Lumpur], first without Amount and Quantity, then with Amount 50.00. Add a second one for [Penang] with Amount -50.00.",
+     "where": "Analytic Lines > + New",
+     "expect": "Without a figure it is refused: \"Enter an amount or a quantity.\" The two lines are saved with Category Other.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Take the tick Active off [Penang]. Press Confirm on the draft bill of step 6. Then tick Active on [Penang] again (view Archived) and press Confirm once more.",
+     "where": "Analytic Accounts; Bill > Confirm",
+     "expect": "While [Penang] is archived the bill stays a draft: \"An analytic account of its lines is archived. Choose another analytic account first.\" Afterwards it is Posted and writes -100.00 on [Penang].",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Read the Balance of both accounts and compare it with their lines.",
+     "where": "Analytic Accounts",
+     "expect": "[Kuala Lumpur] 880.00 (-770.00 + 2,000.00 - 400.00 + 50.00). [Penang] -480.00 (-330.00 - 50.00 - 100.00).",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Analytic Accounts",
+    "Analytic Lines",
+    "Analytic Distributions",
+    "Analytic Distributions › Remove Share",
+    "Invoicing - A posted invoice writes its analytic lines (automation)",
+    "Invoicing - An invoice set back to draft drops its analytic lines (automation)",
+    "A share of a posted or cancelled document is closed for editing (rule)"
+   ],
+   "basis": "old flow FIN-16; findings FIN-B13 and FIN-B14; nocoly/worksheets/26-analytic.md"
+  },
+  {
+   "id": "E2E-FIN-17",
+   "name": "The SST return for two months and its closing entry",
+   "who": "Tax accountant",
+   "goal": "Every tax booked in the period stands in its box of the return, also what came over the bank, and the closing entry moves it to SST Payable.",
+   "kind": "reporting",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-19"
+   ],
+   "start": [
+    "accounts, journals, [advice hour] and [machine part] made in E2E-FIN-01",
+    "the late return for 1 July to 31 August 2026 is used, because no other test books in these months; what earlier rounds booked there is in the figures of step 1"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add the purchase tax [imported service 8%]: Tax Type Purchases, Percentage 8, Tax Scope Services, Malaysian Tax Type Service Tax, Tax Group SST 8%, Base Tax Grids SST02A_10A_A, Tax Grids SST02A_10A_B, Country Malaysia, Active. Then make two reports for Date From 2026-07-01 to Date To 2026-08-31: SST-02 and SST-02A. Note the boxes.",
+     "where": "Invoicing > Configuration > Taxes > + New; Invoicing > Accounting Reports > view SST-02, view SST-02A > + New",
+     "expect": "The tax is saved and active. Both reports are Ready within a minute. On the SST-02 box 14 is box 12 less box 13, and box 16 equals box 14 while no penalty is typed.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add the customer [Cukai Tepat] (Malaysia, no terms). Confirm an invoice in [sales journal] with Invoice Date 2026-08-31: [advice hour] 10 x 100.00 with 8% S; a line without product Goods A 1 x 500.00 with 10% G; Goods B 1 x 200.00 with 5% G.",
+     "where": "Contacts; Invoices > + New > Confirm",
+     "expect": "Untaxed Amount 1,700.00, Tax 140.00, Total 1,840.00, Accounting Date 2026-08-31. The items on 470200 are 80.00, 50.00 and 10.00, each with Tax Grids filled.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Credit Note on it: reason One hour too many, Reversal date 2026-08-31. On the draft take off the lines Goods A and Goods B, set the quantity of [advice hour] to 1 and confirm.",
+     "where": "Invoice > Credit Note; Credit note > Confirm",
+     "expect": "A credit note of 108.00: debit 470200 8.00 with Tax Grids filled.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Add the customer [Orchid Export], Country Singapore. Confirm an invoice in ringgit with Invoice Date 2026-08-31: [machine part], Quantity 2, price and tax as proposed.",
+     "where": "Contacts; Invoices > + New > Confirm",
+     "expect": "Fiscal Position Foreign Trade, the tax is EX. Untaxed Amount and Total 836.70, Tax 0.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Add the reconciliation model [agency commission]: Money In, Words to Find AGENSI and a free code of five letters, Account [sales], Tax 8% S, Percentage 100. Add a bank transaction: Journal [bank journal], Date 2026-08-31, Label with these words, Amount 540.00. Press Validate on it. Then take the tick Active off the model.",
+     "where": "Reconciliation Models > + New; Bank Transactions > + New > Validate",
+     "expect": "Reconciled. Its entry: credit [sales] 500.00 with Taxes 8% S, credit 470200 40.00 with Originator Tax 8% S; both items have Tax Grids.",
+     "type": "automation",
+     "covers": [
+      "FIN-B11"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Press Compute on the SST-02 and compare the boxes with step 1.",
+     "where": "Accounting Reports > SST-02 > Compute",
+     "expect": "Box 11a: + 200.00 and tax + 10.00. 11b: + 500.00 and + 50.00. 11c: + 1,500.00 and + 120.00, the bank's 500.00 and 40.00 included. 12: + 180.00. 13a: + 8.00. 14 and 16: + 172.00. 18a: + 836.70.",
+     "type": "automation",
+     "covers": [
+      "FINB-B2"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Add the vendor [Perth Consulting], Country Australia. Draft a bill in [purchase journal]: Invoice Date 2026-08-31, Label Consulting, 1 x 1,000.00 on [office costs] with [imported service 8%]. Set the Accounting Date to 2026-08-31 by hand, save and confirm. Press Compute on the SST-02A.",
+     "where": "Contacts; Invoices > view Bills > + New > Confirm; Accounting Reports > SST-02A > Compute",
+     "expect": "The bill keeps the tax chosen, 80.00, and the Accounting Date 2026-08-31. Box 10a: + 1,000.00 and tax + 80.00 against step 1. The SST-02 does not change.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Make Closing Entry on the SST-02 and open the entry it names.",
+     "where": "Accounting Reports > SST-02 > Make Closing Entry; Closing Entry",
+     "expect": "A draft entry in the journal Tax Returns, dated 2026-08-31: debit 470200 and credit 440700, both with the amount of box 14. The tax that came over the bank is in it.",
+     "type": "automation",
+     "covers": [
+      "FINB-G1",
+      "FINB-B2"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Press Make Closing Entry once more. Then try to change Report, Date From and Date To.",
+     "where": "Accounting Reports > SST-02",
+     "expect": "No second entry: \"There is a closing entry for these days already: Draft, still a draft. Cancel or delete it before you make another one.\" Report and dates are closed while it stands.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Type Service Tax Deduction (13c) 10.00, Adjustment under Sales Tax Deduction (13A) 5.00 and Penalty Amount (15) 100.00. Press Compute.",
+     "where": "Accounting Reports > SST-02 > Compute",
+     "expect": "Box 14 falls by 15.00. Box 16 is box 14 plus 100.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Cancel on the draft closing entry; it is never confirmed. Press Archive on the tax [imported service 8%].",
+     "where": "Closing entry > Cancel; Taxes > Archive",
+     "expect": "The entry reads Cancelled and is in no total of 470200 or 440700. The tax has left the list Taxes and stands in Archived.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Accounting Reports",
+    "Report Lines",
+    "Accounting Reports › Compute",
+    "Accounting Reports › Make Closing Entry",
+    "Taxes",
+    "Taxes › Archive",
+    "Invoicing Sub - Empty a tax account into a closing entry (automation)"
+   ],
+   "basis": "old flow FIN-19; findings FINB-G1, FINB-B2 and FIN-B11; workflow 6b2bac23fde3866cd84e16de"
+  },
+  {
+   "id": "E2E-FIN-18",
+   "name": "The reports at the end of the month",
+   "who": "Chief accountant",
+   "goal": "Balance sheet, profit and loss, ledgers and aged lists agree with the documents and with each other.",
+   "kind": "reporting",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-18"
+   ],
+   "start": [
+    "accounts, journals and [advice hour] made in E2E-FIN-01; own journals below means its five journals"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make four reports, each with Journals set to the five own journals: Profit and Loss for this month; Profit and Loss for this whole year; Balance Sheet with Date To the last day of this year; Trial Balance for this month. Note the figures.",
+     "where": "Invoicing > Accounting Reports > view Profit and Loss, Balance Sheet, Trial Balance > + New",
+     "expect": "All four are Ready within a minute. Trial Balance: Total Debit equals Total Credit, Total End Balance 0.00. Balance Sheet: assets equal liabilities plus equity, and Current Year Earnings equals the Net Profit of the year.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add the customer [Laporan Satu] and the vendor [Laporan Dua] (Malaysia, no terms). Confirm an invoice dated today in [sales journal], [advice hour] 10 x 100.00 with 8% S, and pay its 1,080.00 today from [bank journal]. Confirm a bill in [purchase journal] with Invoice Date and Due Date today - 40 days, 400.00 on [office costs] with the purchase tax 10% G.",
+     "where": "Contacts; Invoices > + New > Confirm; Pay",
+     "expect": "The invoice is Paid. The bill is Posted with 440.00 to pay and Accounting Date today.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Compute on the Profit and Loss of this month and on the Balance Sheet, and compare with step 1.",
+     "where": "Accounting Reports > Compute",
+     "expect": "Profit and Loss: [sales] + 1,000.00, [office costs] + 440.00, Net Profit + 560.00. Balance Sheet: [bank] + 1,080.00, 440100 + 440.00, 470200 + 80.00, Current Year Earnings + 560.00; it still balances.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Tick Include Draft Entries on the Profit and Loss of this month and press Compute; note [office costs]. Type an entry in [entries journal], today: debit [office costs] 60.00, credit [accruals] 60.00; save it and do not confirm it. Press Compute again. Afterwards press Cancel on the draft.",
+     "where": "Accounting Reports > Profit and Loss > Compute; Invoices > view Journal Entries > + New",
+     "expect": "With the draft [office costs] is 60.00 higher and the Net Profit 60.00 lower than just before.",
+     "type": "automation",
+     "covers": [
+      "FINB-B1"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Make a Profit and Loss for this month without Journals, Compare With Previous Period, Periods to Compare 1. Make another one for last month alone.",
+     "where": "Accounting Reports > view Profit and Loss > + New",
+     "expect": "The second column of the first report equals the report of last month line by line. Change is this month less last month.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make a General Ledger for this month with the Accounts [bank] and [bank suspense].",
+     "where": "Accounting Reports > view General Ledger > + New",
+     "expect": "Each account shows its opening balance, every item with date, number and running balance, and a closing balance that is the opening plus the items. The payment of step 2 stands under [bank] with 1,080.00 debit.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Make a Partner Ledger for this month and an Aged Payable with Date To today. Read the lines of [Laporan Satu] and [Laporan Dua].",
+     "where": "Accounting Reports > view Partner Ledger, view Aged Payable > + New",
+     "expect": "Partner Ledger: [Laporan Satu] Debit 1,080.00, Credit 1,080.00, End Balance 0.00; [Laporan Dua] Credit 440.00, End Balance -440.00. Aged Payable: [Laporan Dua] 440.00 under 31-60 and nothing in another column.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Make a Trial Balance for January of next year, without Journals.",
+     "where": "Accounting Reports > view Trial Balance > + New",
+     "expect": "No income or cost account has an Initial Balance. The result of this year stands in the Initial Balance of 999999 Undistributed Profits/Losses. Total Debit equals Total Credit.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Try a Trial Balance with Date From today and Date To yesterday.",
+     "where": "Accounting Reports > view Trial Balance > + New",
+     "expect": "Refused: \"The end date cannot be before the start date.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Open the two control lists and look for the documents of step 2.",
+     "where": "Invoices > view Posted, items differ; Journal Items > view Matched beyond its amount",
+     "expect": "Neither the invoice, the bill nor the payment is in there: their items agree with the documents and no match is too large.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Make an Inventory Valuation with Date To today. Press Generate Entries. Open the entry under Closing Entry, then press Cancel on it: it is never confirmed.",
+     "where": "Accounting Reports > view Inventory Valuation > + New > Generate Entries",
+     "expect": "A line for each stock account with what the books hold, what the stock is worth and the difference. The entry is a draft dated today with two items for each account that differs, the stock account and its variation account; debit equals credit. When nothing differs a message says so and no entry is made. It ends as Cancelled.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Look at the print of the Trial Balance of step 1 (preview only).",
+     "where": "Accounting Reports > Print",
+     "expect": "The title, the period and the accounts with their figures can be read and equal the screen.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Delete the two reports of step 5.",
+     "where": "Accounting Reports > Delete",
+     "expect": "The reports are gone and their lines with them: none is left in Report Lines.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Accounting Reports",
+    "Accounting Reports › Compute",
+    "Accounting Reports › Generate Entries",
+    "Report Lines",
+    "Journal Items",
+    "Invoicing - Compute an accounting report (automation)",
+    "Invoicing - Compute a general ledger (automation)",
+    "Invoicing - A deleted report takes its lines (automation)",
+    "A report's period ends after it starts (rule)"
+   ],
+   "basis": "old flow FIN-18; finding FINB-B1; workflows 6b16b18937de72479d0e6576 and 6b17a4979f49f7a9676c2df1"
+  },
+  {
+   "id": "E2E-FIN-19",
+   "name": "The figures of the dashboards follow the documents",
+   "who": "Finance manager",
+   "goal": "Accounting Dashboard, Invoice Analysis and Cash Flow show at once what was invoiced, billed and paid.",
+   "kind": "reporting",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-20"
+   ],
+   "start": [
+    "accounts, journals and [advice hour] made in E2E-FIN-01",
+    "read a page just before and just after your own documents; when another test booked in between, compare the page with the list behind the figure instead"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the page and note its eight figures (To collect, Late from customers, To pay, Late to vendors, Invoices to confirm, Bills to confirm, In bank and cash, Transactions to reconcile), this month and last month in Invoiced by month and Billed by month, and the row of [bank journal] in To reconcile by journal.",
+     "where": "Invoicing > Accounting Dashboard",
+     "expect": "All figures and charts are filled. Transactions to reconcile equals the number of records in Bank Transactions > To Reconcile; Invoices to confirm equals the drafts of customer documents.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add the customer [Papan Angka] (Malaysia, no terms). Confirm in [sales journal]: invoice A with Invoice Date and Due Date today - 40 days, [advice hour] 10 x 100.00 with 8% S; invoice B dated today, 5 x 100.00 with 8% S; a Customer Credit Note typed by hand, today, 1 x 100.00 with 8% S; a Sales Receipt for [Papan Angka], today, 1 x 50.00 with 0% NA. Save a draft invoice of 10.00, 0% NA, dated today.",
+     "where": "Contacts; Invoicing > Invoices > + New > Confirm",
+     "expect": "A 1,080.00, B 540.00, the credit note 108.00 and the receipt 50.00 are Posted and Not Paid. The draft stays a draft.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Add the vendor [Papan Kayu]. Confirm in [purchase journal], dated today, on [office costs] without tax: a Vendor Bill of 200.00, a Vendor Credit Note of 30.00 and a Purchase Receipt of 20.00 for [Papan Kayu]. Add a bank transaction for [bank journal], today, Label SHOP DEPOSIT, Amount +33.00.",
+     "where": "Invoices > view Bills > + New > Confirm; Bank Transactions > + New",
+     "expect": "The three documents are Posted. The transaction stands in To Reconcile.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Open the page again and compare with step 1.",
+     "where": "Invoicing > Accounting Dashboard",
+     "expect": "To collect + 1,562.00 (1,080 + 540 + 50 - 108). Late from customers + 1,080.00. To pay + 190.00 (200 + 20 - 30). Late to vendors unchanged. Invoices to confirm + 1. In bank and cash + 33.00. Transactions to reconcile + 1, also in the row of [bank journal].",
+     "type": "automation",
+     "covers": [
+      "FINB-G2"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Compare the two charts by month with step 1.",
+     "where": "Accounting Dashboard > Invoiced by month, Billed by month",
+     "expect": "Invoiced: this month + 482.00 (540 + 50 - 108), the month of invoice A + 1,080.00. Billed: this month + 190.00. Credit notes are taken off and receipts are counted.",
+     "type": "automation",
+     "covers": [
+      "FINB-G2"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Look for invoice A in Late invoices and for the bill of [Papan Kayu] in Bills to pay.",
+     "where": "Accounting Dashboard > Late invoices, Bills to pay",
+     "expect": "Invoice A stands there with 1,080.00 and its due date, the bill with 200.00. Invoice B is not in Late invoices.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Read the page for this month and then without a date, and look for [Papan Angka] and [Papan Kayu].",
+     "where": "Invoicing > Invoice Analysis",
+     "expect": "Before tax, credit notes taken off: [Papan Angka] 450.00 this month and 1,450.00 without a date; [Papan Kayu] 190.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Open the page for this month and note money in and out of [bank]. Then pay invoice B (540.00) and the bill of [Papan Kayu] (200.00) with Pay, today, from [bank journal], and read the page again.",
+     "where": "Invoicing > Cash Flow; Invoice B > Pay; Bill > Pay",
+     "expect": "[bank]: in + 540.00, out + 200.00, difference + 340.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press the buttons for a new invoice or bill and for a new payment, then the ten report buttons one after the other. Close each form without saving.",
+     "where": "Invoicing > Accounting Dashboard",
+     "expect": "Each opens an empty form of the right kind; every report button opens the report form with its own report chosen.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Cancel on the draft of step 2 and look at Invoices to confirm.",
+     "where": "Invoice > Cancel; Accounting Dashboard",
+     "expect": "The draft reads Cancelled and Invoices to confirm is one lower than in step 4.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Accounting Dashboard",
+    "Invoice Analysis",
+    "Cash Flow"
+   ],
+   "basis": "old flow FIN-20; finding FINB-G2"
+  },
+  {
+   "id": "E2E-FIN-20",
+   "name": "A customer in a free zone: taxes and accounts are swapped",
+   "who": "Accounting administrator, then the invoicing clerk",
+   "goal": "The fiscal position of a customer changes tax and income account by itself, and a wrong choice on a draft can be put right.",
+   "kind": "exception",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-02",
+    "FIN-17"
+   ],
+   "start": [
+    "accounts, journals, [Kedai Aman] and [advice hour] made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add the account [export sales] (Type Income, free code). Add the sales tax [0% export service]: Tax Type Sales, Percentage 0, Tax Group Not Applicable, Replaces 8% S, Country Malaysia, Active.",
+     "where": "Chart of Accounts > + New; Taxes > + New",
+     "expect": "Both are saved and active.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Start the fiscal position [free zone]. First tick Detect Automatically, choose Country Malaysia, type Zip Range From 40000 only and save. Then empty the zip range and the country, take Detect Automatically off, choose the tax [0% export service], add an Account Mapping from [sales] to [export sales] and the note Free zone, no service tax. Save.",
+     "where": "Invoicing > Configuration > Fiscal Positions > + New",
+     "expect": "With one end of the zip range only it is refused: both From and To have to be given. Then it is saved; the mapping reads [sales] to [export sales]. Detect Automatically is off, so nobody else gets it.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Add the customer [Zon Eksport]: Country Malaysia, Fiscal Position [free zone], Customer Payment Terms 30 Days, Message for Sales Order Ask for the K2 form. Draft an invoice for it in [sales journal], today: [advice hour], Quantity 5, tax and price as proposed.",
+     "where": "Contacts > + New; Invoices > + New",
+     "expect": "Fiscal Position [free zone]. The Sales Warning shows Ask for the K2 form. The line has the tax [0% export service] and the account [export sales] by itself. Total 500.00, Tax 0.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Confirm and read the journal items.",
+     "where": "Invoice > Confirm; tab Journal Items",
+     "expect": "Credit [export sales] 500.00, debit 220100 500.00 due today + 30 days, no tax item with an amount.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Look at the print of this invoice (preview only).",
+     "where": "Invoice > Print > Invoice",
+     "expect": "The note Free zone, no service tax can be read on it.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Draft an invoice for [Kedai Aman] in [sales journal], today: [advice hour] 10 x 100.00. Then choose the Fiscal Position [free zone] by hand and save.",
+     "where": "Invoices > + New; tab Other Info",
+     "expect": "Total 1,080.00 with 8% S first. After the change the line keeps 8% S and the button Update Taxes and Accounts appears.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Update Taxes and Accounts.",
+     "where": "Invoice > Update Taxes and Accounts",
+     "expect": "The line has [0% export service] and the account [export sales]. Total 1,000.00. The button is gone.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The clerk was wrong: choose MY Domestic again, save and press Update Taxes and Accounts.",
+     "where": "Invoice > tab Other Info; Update Taxes and Accounts",
+     "expect": "8% S and the account [sales] are back. Total 1,080.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Add the customer [Perth Buyer], Country Australia, no payment terms. On the same draft change the customer to [Perth Buyer] and save. Wait a minute, read it, then press Cancel.",
+     "where": "Contacts > + New; Invoice",
+     "expect": "Fiscal Position Foreign Trade, Delivery Address [Perth Buyer], Payment Terms empty. The tax 8% S has no replacement in that position, so it stays, as in Odoo 19. The draft ends as Cancelled.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Archive on [free zone] and look for it in the field Fiscal Position of a new invoice. Press Unarchive and look again. Then archive it for good, and archive the tax [0% export service] too.",
+     "where": "Fiscal Positions > Archive, Unarchive; Taxes > Archive; Invoices > + New",
+     "expect": "Archived: it has left the list, stands in Archived and is not offered. Unarchived: it is offered again. At the end both are archived.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Fiscal Positions",
+    "Fiscal Position Accounts",
+    "Fiscal Positions › Archive",
+    "Fiscal Positions › Unarchive",
+    "Invoices › Update Taxes and Accounts",
+    "Taxes › Archive",
+    "Invoices: fiscal position from the customer (automation)",
+    "Invoices: swap the taxes of lines saved before the fiscal position (automation)",
+    "Invoicing - A changed customer brings their own delivery address (automation)"
+   ],
+   "basis": "old flows FIN-02 and FIN-17; addons/account/models/partner.py (fiscal position); addons/sale (sale_warn_msg) for the Sales Warning"
+  },
+  {
+   "id": "E2E-FIN-21",
+   "name": "Make customer, product and invoice ready for the e-invoice",
+   "who": "Invoicing clerk",
+   "goal": "What LHDN asks for is found missing before the invoice goes out, is filled in, and nothing is sent without a press.",
+   "kind": "setup",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-22"
+   ],
+   "start": [
+    "accounts and journals made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add the customer [Invois Lengkap] with only Name and Country Malaysia. Add the product [consulting day]: Service, Sales Price 500.00, Sales Taxes 8% S, Income Account [sales], no Malaysian classification code. Open the page and look for both in its lists of what is missing; look in the two views as well. Press nothing on the page.",
+     "where": "Invoicing > MyInvois Setup; Contacts > view MyInvois: details missing; Products > view MyInvois: classification missing",
+     "expect": "[Invois Lengkap] stands among the contacts whose details are missing, [consulting day] among the products without a classification code.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Complete the customer: ID Type Business Registration Number, ID Number (free, 12 digits), Malaysian TIN C and a free number of 10 digits, Phone +60312345678, Street 1 Jalan Damai, City Shah Alam, ZIP 40000, State Selangor. Do not press Validate, it would ask LHDN.",
+     "where": "Contacts > [Invois Lengkap]",
+     "expect": "Saved. The customer has left the view MyInvois: details missing and the list on the page.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Choose the Malaysian classification code (022) Others on [consulting day].",
+     "where": "Products > [consulting day]",
+     "expect": "The product has left the view MyInvois: classification missing and the list on the page.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Draft an invoice for [Invois Lengkap] in [sales journal], today: [consulting day], Quantity 1. Read the line, then press Confirm.",
+     "where": "Invoices > + New > Confirm; Invoice Lines",
+     "expect": "The line took the classification code (022) from the product. Total 540.00, Posted. Nothing is sent by itself: MyInvois State is empty and no record is made in MyInvois Documents.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Look which documents offer the button Send To MyInvois: this posted invoice, a new draft invoice of 10.00, a posted Sales Receipt of 10.00 without a customer and a posted journal entry. Do not press it. Cancel the draft.",
+     "where": "Invoices",
+     "expect": "Only the posted invoice offers it. The draft, the receipt and the entry do not.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Draft an invoice for [Invois Lengkap] with one line of 100.00 and the standing sales tax whose Malaysian Tax Type is Tax exemption (where applicable). Look for Tax Exemption Reason on the tab MyInvois. Then change the tax to 8% S and look again. Cancel the draft.",
+     "where": "Invoices > + New > tab MyInvois",
+     "expect": "With the exempt tax the Tax is 0.00 and the field Tax Exemption Reason is offered. With 8% S the field is gone.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Read only: open an e-invoice in state Valid and the invoice it names. Compare the state and read the buttons of the invoice. Press nothing.",
+     "where": "MyInvois Documents > view All; Invoices",
+     "expect": "Both show the same MyInvois State. The invoice does not offer Reset to Draft while LHDN holds its e-invoice; it offers Request Cancel and Update MyInvois Status.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "MyInvois Setup",
+    "MyInvois Documents",
+    "Invoice Lines",
+    "Tax Exemption Reason only with an exempt tax (rule)",
+    "Invoice Lines: keep the line's tax ids (automation)"
+   ],
+   "basis": "old flow FIN-22; addons/l10n_my_edi; sending itself is left out"
+  },
+  {
+   "id": "E2E-FIN-22",
+   "name": "Wrong set-up is refused, set-up out of use is archived",
+   "who": "Accounting administrator",
+   "goal": "Taxes, payment terms, incoterms and journals take only what makes sense, and what is no longer used disappears from the choices.",
+   "kind": "setup",
+   "modules": [],
+   "old": [
+    "FIN-01",
+    "FIN-02",
+    "FIN-04"
+   ],
+   "start": [
+    "accounts and [Kedai Aman] made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add two sales taxes for Malaysia, Percentage, Tax Account 470200, Active: [levy 2%], Amount 2, Tax Group SST X %, Sequence 0, Affect Base of Subsequent Taxes ticked; [8% in the price], Amount 8, Tax Group SST 8%, Included in Price Tax Included.",
+     "where": "Invoicing > Configuration > Taxes > + New",
+     "expect": "Both are saved and active; Duplicate name is not ticked.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Try to add [levy 2%] a second time with the same type, scope and country. Then try [tourism tax]: Tax Computation Fixed, Amount 10.00, Active ticked. Close both forms without saving.",
+     "where": "Taxes > + New",
+     "expect": "The first is refused as a double. The second is refused: \"Only taxes that are a percentage are counted on orders and invoices, so this one stays archived.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Confirm an invoice of [Kedai Aman] dated today in the journal [sales journal] of E2E-FIN-01: one line without product of 100.00 with the taxes [levy 2%] and 10% G. Read the journal items.",
+     "where": "Invoices > + New > Confirm; tab Journal Items",
+     "expect": "The levy raises the base of the next tax: 2.00 + 10 % of 102.00 = 10.20. Tax 12.20, Total 112.20. Items: credit 470200 2.00 and 10.20, debit 220100 112.20.",
+     "type": "automation",
+     "covers": [
+      "FIN-B2"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Draft an invoice of [Kedai Aman], today, Tax mode Tax Excluded: one line of 108.00 with [8% in the price]. Read it, change the Tax mode to Tax Included and read it again. Press Cancel.",
+     "where": "Invoices > + New",
+     "expect": "The Tax mode of the document decides, not the setting of the tax (recorded decision): first 108.00 + 8.64 = 116.64, then Untaxed Amount 100.00, Tax 8.00, Total 108.00.",
+     "type": "automation",
+     "covers": [
+      "FIN-B3"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Press Archive on both taxes. Look for [levy 2%] in the field Taxes of a new invoice line. Press Unarchive on it and look again. Then archive it for good.",
+     "where": "Taxes > Archive, Unarchive; Invoices > + New",
+     "expect": "Archived: gone from the list Taxes, found in Archived, not offered on the line. Unarchived: offered again.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Try two payment terms and close the forms without saving: [too much] with one line of 120 percent; [no discount] with Early Discount ticked and 0 %.",
+     "where": "Invoicing > Configuration > Payment Terms > + New",
+     "expect": "Both are refused: \"Percentages on the Payment Terms lines must be between 0 and 100.\" and \"The Early Payment Discount must be strictly positive.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Save the payment terms [broken terms] with 30 percent after 0 days and 60 percent after 30 days. Wait a minute and look for them on a new invoice. Press Archive, Unarchive and Archive again.",
+     "where": "Payment Terms > + New, Archive, Unarchive; view Does not add up to 100%",
+     "expect": "They are saved but ticked Does not add up to 100%, stand in the view of that name and are not offered on an invoice (recorded decision; Odoo refuses the save). Archive and Unarchive move them between Archived and Payment Terms.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Add an incoterm named [free at gate]: first with a Code of four letters, then with a free Code of three letters and digits. Press Archive and look for it on a new invoice. Press Unarchive, then Archive again.",
+     "where": "Invoicing > Configuration > Incoterms > + New, Archive, Unarchive",
+     "expect": "Four characters are refused, three are saved. Archived it is not offered on an invoice; unarchived it is back in the list Incoterms.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Add the journal [reference journal]: Type Sales, a free Sequence Prefix, Default Account [sales], Communication Type Based on Invoice, Communication Standard European (RF83INV202400001). Confirm an invoice of [Kedai Aman] of 10.00, 0% NA, today, in this journal and read its Payment Reference.",
+     "where": "Journals > + New > tab Advanced Settings; Invoices > + New > Confirm; tab Other Info",
+     "expect": "The Payment Reference is in the European form the journal asks for: RF, two check digits, then the number of the invoice without slashes.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Save a draft invoice of 5.00, 0% NA, in [reference journal]. Press Archive on the journal. Then press Cancel on the draft and Archive on the journal again. Look for the journal on a new invoice. Press Unarchive, then archive it for good.",
+     "where": "Journals > Archive, Unarchive; Invoices",
+     "expect": "With a draft in it the journal stays active and the message says that it still has drafts. Without drafts it is archived and no longer offered on an invoice. Unarchive brings it back.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Taxes › Archive",
+    "Taxes › Unarchive",
+    "Payment Terms › Archive",
+    "Payment Terms › Unarchive",
+    "Incoterms › Archive",
+    "Incoterms › Unarchive",
+    "Journals › Archive",
+    "Journals › Unarchive",
+    "Only a percentage can be in use (rule)",
+    "Taxes: the key and the duplicate check (automation)",
+    "Payment Terms: does it add up to 100% (automation)"
+   ],
+   "basis": "old flows FIN-01, FIN-02 and FIN-04; findings FIN-B2 and FIN-B3; step 9: addons/account/models/account_move.py (_get_invoice_computed_reference); the workflow Confirm one document 6aed2a4a25c83a31540eb6aa does not read the setting, the tester settles"
   }
  ],
  "not_covered": []
