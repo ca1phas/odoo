@@ -345,6 +345,15 @@ From the click to the finished result, in seconds.
 - Quality checks, and the Barcode app's shared barcode database.
 - Valuation of dropship moves (Invoicing).
 
+### Open fault, not repaired yet
+
+- **Unpack: *Clear Empty Package* runs every time** (found 26 Dec by reading the workflow, not reproduced in EMS). After the
+  step *Empty Check* (*Get Multiple Data*: stock of the package with On Hand above 0) the branch *Empty Package Result* is
+  a *Has data / No data* branch. Such a branch takes *No data* also when records were found (tested in the trial app), so
+  the package is cleared even if something is still in it. After a normal unpacking the package is empty, so it does not
+  show. Repair: count the records of *Empty Check* with a rollup step and branch on the count; then test one package that
+  is emptied and one that keeps something. All 1,358 workflows were looked through: this is the only such branch.
+
 ### Not tested
 
 - The delivery e-mail with the company switch on: *Email Confirmation* is off. One e-mail was sent in a test on 23 Dec, and
