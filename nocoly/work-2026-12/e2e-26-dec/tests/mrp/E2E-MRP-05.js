@@ -35,6 +35,8 @@ const bill = async (c, key, name, ref, components, operations = []) => {
   for (const [p, q] of components) if (!have.includes(p)) c.saved(`component ${p}`, await ems.addRow('Components', {'Component': p, 'Quantity': q})); for (const o of operations) if (!ops.includes(o.Operation)) c.saved(`operation ${o.Operation}`, await ems.addRow('Operations', o));
   await c.rec('Bills of Materials', S[key], {'Product': name, 'Reference': ref, 'Quantity': 1, 'Unit': 'Units', 'Active': 'on', 'BoM Type': 'Manufacture this product'}); await c.lines('Bills of Materials', S[key], 'Components', components.map(([p, q]) => ({'Component': p, 'Quantity': q, 'Unit': 'Units'})), {exact: true, secs: 40});
 };
+// the numbers of manufacturing orders that a field of the open form shows, as a person reads them
+const numbers = async (field, n = 1) => { const read = async () => { const { loc } = await ems.item(field); await loc.scrollIntoViewIfNeeded().catch(() => {}); return [...new Set(((await loc.innerText()).match(/WH\/MO\/\d+/g)) || [])].sort(); }; return ((await poll(read, v => v && v.length >= n, 40)) || []).join(', '); };
 await T.step(1, async c => {
   await product(c, 'body', {'Cost': 120, 'Purchase': 'on'}); await product(c, 'board', {'Cost': 15, 'Purchase': 'on'}); await product(c, 'drawer', {}); await product(c, 'cabinet', {'Sales Price': 480, 'Routes': [MTO]}); Object.assign(goods, {body: S.bodyV, board: S.boardV, drawer: S.drawerV, cabinet: S.cabinetV});
   await c.rec('Products', S.cabinet, {'Routes': MTO, 'Sales Price': 480, 'Sales Taxes': ''}); await bill(c, 'bomDrawer', N.drawer, N.bomDrawer, [[N.board, 1]]); await bill(c, 'bomCabinet', N.cabinet, N.bomCabinet, [[N.body, 1], [N.drawer, 2]]);
@@ -52,7 +54,7 @@ await T.step(4, async c => {
   const mine = () => api.find(MO, '', ['Reference', 'Source', 'State', 'Quantity To Produce'], {where: {'Product': S.cabinetV}}); const l = await poll(mine, undefined, 120); S.mo = S.mo || l?.[0]?._rowid; await c.until(MO, T.need('mo'), {'State': 'Confirmed', 'Quantity To Produce': 3, 'Source': new RegExp(S.number), 'Bill of Material': new RegExp(N.bomCabinet)}, 120); S.moNo = await state(MO, S.mo, 'Reference'); await sleep(15000); c.eq('manufacturing orders for cabinets', (await mine()).length, 1);
 }, {limit: 420});
 await T.step(5, async c => {
-  await ems.open(SO, T.need('order')); await ems.tab('Other Info'); const r = await poll(() => ems.rows('Manufacturing Orders'), undefined, 40); c.eq('the sales order lists', (r || []).map(x => x.Reference).join(', '), S.moNo); await c.until(MO, S.mo, {'Sales Order': S.number}, 60); await ems.open(MO, S.mo); await c.form({'Sales Order': S.number});
+  await ems.open(SO, T.need('order')); await ems.tab('Other Info'); c.eq('the sales order lists', await numbers('Manufacturing Orders'), S.moNo); await c.until(MO, S.mo, {'Sales Order': S.number}, 60); await ems.open(MO, S.mo); await c.form({'Sales Order': S.number});
 }, {limit: 150});
 
 // ═══ part 2

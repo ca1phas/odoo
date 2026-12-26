@@ -8,5 +8,5 @@ output = { html: design({
   company: input.company, email: input.company_email, phone: input.phone, address: input.address, words: words + '\n\n' + text(input.signature),
   title: (order ? 'Order ' : 'Quotation ') + text(input.number) + (order ? ' is confirmed' : ''), button: signing ? 'Review and sign' : '',
   preview: (order ? 'Your order over ' : 'Your quotation over ') + text(input.amount) + (signing ? '. Review and sign it online.' : ''),
-  facts: [[order ? 'Order total' : 'Total', input.amount, 1], ['Your reference', input.reference], [order ? 'Delivery date' : 'Valid until', day(order ? input.delivery : input.expiration)]],
+  facts: [[order ? 'Order total' : 'Total', input.amount, 1], [order ? 'Delivery date' : 'Valid until', day(order ? input.delivery : input.expiration)], ['Your reference', input.reference]],
   files: 'The ' + (order ? 'order confirmation' : 'quotation') + ' is attached as a PDF.' }) };

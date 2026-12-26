@@ -30,6 +30,9 @@ sender, reply address, attachments and conditions were not touched.
    Single ones by name: python3 mail/apply.py invoice till --publish. What is up to date is not saved again.
 4. python3 mail/runs.py "2026-12-26 16:30": runs of these workflows since then, and which failed.
 
+Do not run apply_quotation.py again: it would add a second step. apply.py keeps the quotation and the order confirmation up to date too.
+python3 mail/verify.py: the live workflows against the copy from before the change (mail/live).
+
 mails.py says what each look step reads. When a colleague changes the words in a workflow: python3 mail/live.py, then step 2. A sentence
 that is no longer recognised goes out as it is, in the same design.
 
