@@ -42,7 +42,7 @@ await T.step(4, async c => {
   c.eq('one activity', (a || []).length, 1); if (a && a[0]) { S.act = a[0]._rowid; await c.rec('Activities', S.act, {'Status': 'Scheduled', 'Activity Types': 'Call', 'Purchase Order': new RegExp(S.no), 'Assigned To': /Travis/}); const d = String((await api.get('Activities', S.act, ['Due Date']))['Due Date']); c.ok('due tomorrow 10:00 as typed', d.startsWith(T.day(1) + ' 10:00'), d); }
 }, {limit: 500});
 await T.step(5, async c => {
-  if ((await acts()).length < 3) { await ems.open(PO, T.need('po')); await press(c, 'Launch Plan', {fill: {'Plan': N.plan, 'Plan Date': T.day(0)}}); }
+  if ((await acts()).length < 3) { await ems.open(PO, T.need('po')); await press(c, 'Launch Plan', {fill: {'Activity Plan': N.plan, 'Plan Date': T.day(0)}}); }
   const a = await poll(acts, v => v && v.length >= 3, 120) || [];
   c.eq('activities in all', a.length, 3);
   for (const [s, ty, n] of [['Confirm the date', 'Call', 1], ['Check the delivery note', 'To-Do', 3]]) { const x = a.find(y => y.Summary === s); c.ok(`${s}: ${ty}, due in ${n} day(s)`, !!x && x['Activity Types'] === ty && String(x['Due Date']).startsWith(T.day(n)), JSON.stringify(x && [x['Activity Types'], x['Due Date']])); if (x) await c.rec('Activities', x._rowid, {'Assigned To': /Travis/}); }

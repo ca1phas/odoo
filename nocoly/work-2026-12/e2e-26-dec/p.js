@@ -9,19 +9,15 @@ const btn = (f, re) => f.locator('button:visible', {hasText: re}).first();
 const newOn = async (f, ws, fields, table, line, label = /^\s*New\s*$/) => { await btn(f, label).click(); await ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta(ws); await ems.fill(fields, {ws}); if (table) await ems.addRow(table, line); await sleep(1500); const r = await ems.submit(); await sleep(3000); return r; };
 const listCount = async f => { await Deck.quiet(); const rows = await Deck.rows(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const m = t.match(/\d+-\d+ \/ (\d+)/); return {n: m ? Number(m[1]) : rows.length, rows}; };
 const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show], {where: {[col]: value}});
-await T.step(3, async c => {
-  const t = await api.get('Transfers', T.need('receipt'), ['Reference', 'Operation Type', 'Status']); S.ref = t.Reference; const [house] = t['Operation Type'].split(':');
-  let f = await view('Inventory'); await Deck.go('Overview'); await sleep(2000);
-  if (t.Status !== 'Done') {
-    const card = f.locator('article.dk-bcard').filter({has: f.locator('button.title', {hasText: /^Receipts$/})}).filter({has: f.locator('.dk-bsub', {hasText: house})}).first(); await card.waitFor({timeout: 30000});
-    const main = card.locator('.dk-bmain button.primary'); for (let i = 0; i < 40 && !/\d/.test(await main.innerText()); i++) await sleep(700); const said = num((await main.innerText()).match(/\d[\d,]*/)?.[0]); c.saw('button: ' + await main.innerText());
-    await main.click(); await sleep(3000); const l = await listCount(f); c.eq('number on the button = the list', l.n, said);
-    await Deck.search(S.ref); const r = await Deck.rows(); c.ok('own receipt in the list', r.some(x => Object.values(x).includes(S.ref)), r.length + ' rows');
-    await Deck.openRow(S.ref); await Deck.press('Validate'); await sleep(2000); const d = await Deck.dialog(); if (d) c.saw('window: ' + d.slice(0, 120)); }
-  await c.until('Transfers', S.receipt, {'Status': 'Done'}, 90);
-  f = await view('Inventory'); await Deck.go('Overview'); const card = f.locator('article.dk-bcard').filter({has: f.locator('button.title', {hasText: /^Receipts$/})}).filter({has: f.locator('.dk-bsub', {hasText: house})}).first(); await card.locator('.dk-bmain button.primary').click(); await sleep(3000); await Deck.search(S.ref); const r = await Deck.rows(); c.ok('has left the list', !r.some(x => Object.values(x).includes(S.ref)), r.length + ' rows');
-}, {limit: 235});
-await T.step(4, async c => {
-  const p = await api.find('Products', '', ['Name', 'On Hand'], {where: {'Name': B.glass}}); let f = await view('Inventory'); await Deck.go('Reporting', 'Stock'); await Deck.search(B.glass); await sleep(1500);
-  const r = await Deck.rows(); c.saw('row: ' + JSON.stringify(r[0]).slice(0, 200)); const row = r.find(x => Object.values(x).some(v => v.endsWith(B.glass))) || {}; c.eq('On Hand on the page', row['On Hand'], 10); await c.rec('Products', p[0]._rowid, {'On Hand': 10});
+await T.step(5, async c => {
+  const mos = async () => api.find('Manufacturing Orders', G.box, ['Reference', 'State', 'Product', 'Creation Time'], {pageSize: 20}).then(r => r.filter(x => String(x.Product).endsWith(G.box)));
+  let f = await view('Manufacturing'); await Deck.go('Overview'); await sleep(2000);
+  if (!S.mo) { const had = (await mos()).map(x => x._rowid); await f.locator('button[title="Actions"]').first().click(); await sleep(800); c.saved('order', await newOn(f, 'Manufacturing Orders', {'Product': G.box, 'Quantity To Produce': 1}, null, null, /New Manufacturing Order/)); let m = []; for (let i = 0; i < 20 && !m.length; i++) { m = (await mos()).filter(x => !had.includes(x._rowid)); if (!m.length) await sleep(2000); } c.eq('one new order', m.length, 1); S.mo = m[0]._rowid; }
+  await c.lines('Manufacturing Orders', T.need('mo'), 'Components', [{'Product': /jar/, 'To Consume': 1}, {'Product': /candle/, 'To Consume': 2}], {secs: 60});
+  const o = await api.get('Manufacturing Orders', S.mo, ['Reference', 'State']); S.moNo = o.Reference; c.eq('State', o.State, 'Draft');
+  f = await view('Manufacturing'); await Deck.go('Overview'); const tile = f.locator('.dk-motiles button').filter({hasText: 'Draft'}).first(); await tile.waitFor({timeout: 30000}); await sleep(2500); const said = num((await tile.innerText()).match(/\d[\d,]*/)?.[0]); await tile.click(); await sleep(2500); const l = await listCount(f); c.eq('tile Draft = its list', l.n, said);
+  await Deck.search(S.moNo); c.ok('the order is in it', (await Deck.rows()).some(r => Object.values(r).includes(S.moNo)), S.moNo);
+  await Deck.openRow(S.moNo); await Deck.press('Cancel'); await sleep(1500); const d = await Deck.dialog(); if (d) { c.saw('window: ' + d.slice(0, 120)); await f.locator('.dk-dialog button:visible').filter({hasNotText: /^\s*(Discard|Close|Back|No)\s*$/}).filter({hasText: /Cancel Order|Confirm|OK|Yes|Cancel/}).first().click(); }
+  await c.until('Manufacturing Orders', S.mo, {'State': 'Cancelled'}, 90);
+  f = await view('Manufacturing'); await Deck.go('Overview'); await f.locator('.dk-motiles button').filter({hasText: 'Draft'}).first().click(); await sleep(2500); await Deck.search(S.moNo); const r = await Deck.rows(); c.ok('no longer behind Draft', !r.some(x => Object.values(x).includes(S.moNo)), r.length + ' rows');
 }, {limit: 235});

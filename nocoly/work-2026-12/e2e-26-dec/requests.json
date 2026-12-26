@@ -148,5 +148,17 @@
    "work-2026-12/e2e-26-dec/fixes/me/rate_day.py"
   ],
   "left": ""
+ },
+ {
+  "no": 13,
+  "at": "27 Dec, 00:55",
+  "asked": "I found some of the status is partly, why?",
+  "title": "Show how each flow works now, not only what the first test found",
+  "state": "done",
+  "result": "\"Partly\" means the job can be finished, but something small is missing or could not be tested. The page kept that word even after a repair. It now has its own state \"Repaired\": of 176 tested flows 127 worked at once, 37 are repaired since, 6 are partly and 6 have a bug.",
+  "where": [
+   "result page, first screen and Every flow"
+  ],
+  "left": ""
  }
 ]

@@ -41,6 +41,7 @@ header :focus-visible{outline-color:var(--lime)}
 .bar{display:flex;gap:2px}
 .bar i{flex:1 1 0;min-width:14px;height:22px;text-align:center;font-size:14px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums}
 header .ok{background:var(--lime);color:var(--deep)}
+header .mend{background:#8fdcb4;color:var(--deep)}
 header .part{background:var(--amber);color:var(--deep)}
 header .bug{background:var(--coral);color:var(--deep)}
 header .rest{background:var(--rest);color:var(--lime)}
@@ -76,6 +77,7 @@ summary .big{font-size:20px}
 .by{font-size:14px;line-height:24px;color:var(--sub)}
 .tag{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:4px;font-size:14px;line-height:20px;font-weight:600}
 .tag.ok{background:light-dark(#e0f2bd,#24502f);color:light-dark(#003b32,#e6f5c8)}
+.tag.mend{background:light-dark(#c9ecd9,#1d4a3a);color:light-dark(#00382a,#c6f0db)}
 .tag.part{background:light-dark(#ffdfa6,#57400f);color:light-dark(#452b00,#ffdc9f)}
 .tag.bug{background:var(--coral);color:#2a0500}
 .tag.rest{background:light-dark(#e3ebe7,#1c3a30);color:light-dark(#3c514a,#bccfc6)}
@@ -172,10 +174,10 @@ select{max-width:320px}
   const $ = s => document.querySelector(s), E = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), N = x => x.toLocaleString('en'), sum = (l, f) => l.reduce((a, x) => a + f(x), 0);
   const PARTS = [['requests', 'What you asked for'], ['attention', 'What needs attention'], ['flows', 'Every flow'], ['stable', 'Is it stable?'], ['new', 'Never tested before'], ['screens', 'Every screen opened'], ['not-tested', 'Not tested, and why']];
   // word and colour of every state
-  const WORD = { satisfied: ['Satisfied', 'ok'], partly: ['Partly', 'part'], bug: ['Bug', 'bug'], wait: ['Not yet', 'rest'], gap: ['Missing', 'part'], repaired: ['Repaired', 'ok'], pass: ['Right', 'ok'], fail: ['Wrong', 'bug'], error: ['Stopped', 'rest'], blocked: ['Blocked', 'rest'], skip: ['Not tested', 'rest'],
+  const WORD = { satisfied: ['Satisfied', 'ok'], partly: ['Partly', 'part'], bug: ['Bug', 'bug'], wait: ['Not yet', 'rest'], gap: ['Missing', 'part'], repaired: ['Repaired', 'mend'], pass: ['Right', 'ok'], fail: ['Wrong', 'bug'], error: ['Stopped', 'rest'], blocked: ['Blocked', 'rest'], skip: ['Not tested', 'rest'],
     broken: ['Does not work now', 'bug'], unstable: ['Not every time', 'part'], works: ['Works now', 'ok'],
     done: ['Done', 'ok'], running: ['Running', 'part'], open: ['Open', 'rest'] };
-  const STATES = ['satisfied', 'partly', 'bug', 'wait'], tag = (k, text) => `<span class="tag ${WORD[k][1]}">${E(text || WORD[k][0])}</span>`;
+  const STATES = ['satisfied', 'repaired', 'partly', 'bug', 'wait'], tag = (k, text) => `<span class="tag ${WORD[k][1]}">${E(text || WORD[k][0])}</span>`;
   const facts = l => `<dl>${l.map(([k, v]) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '').join('')}</dl>`, lines = l => l.map(E).join('<br>');
   const S = { kind: '', mod: '', v: 'all', q: '' };
   try { Object.assign(S, JSON.parse(localStorage.getItem('ems-uft') || '{}'), { q: '' }); } catch (e) { }
@@ -204,7 +206,7 @@ select{max-width:320px}
         return facts([['What happens', E(f.happens)], ['What should happen', E(f.should)], ['How to see it again', E(f.repeat)], ['Cause', E(f.cause)], ['Where it sits', E(f.where)], ['Whose part', E(f.owner)], ['Evidence', lines([].concat(f.evidence))],
           ['State', now + (f.old ? ` It was found before as ${E(f.old)}.` : '')], ['Flow', f.flow ? `${toFlow(f.flow)}, step ${E(f.step)}` : 'Found by the check of all modules, 26 December']]);
       },
-      module: id => hits.filter(f => f.m === id).map(f => row('flow', f.id, `<span class="by">${tag(state(f), f.v ? '' : f.wait)}${f.fixed ? tag('repaired') : ''}<span>${f.id}</span></span><b>${E(f.name)}</b>${f.why ? `<span class="why">${E(f.why)}</span>` : ''}`)).join(''),
+      module: id => hits.filter(f => f.m === id).map(f => row('flow', f.id, `<span class="by">${tag(state(f), f.v ? '' : f.wait)}<span>${f.id}</span>${f.first && f.first !== f.v ? `<span>first test: ${E(WORD[f.first][0].toLowerCase())}</span>` : ''}</span><b>${E(f.name)}</b>${f.why ? `<span class="why">${E(f.why)}</span>` : ''}`)).join(''),
       flow(id) {
         const f = F[id], doubt = !f.v && f.steps.some(s => s.r && s.r !== 'pass');
         return `<p>${E(f.who)}. ${E(f.goal)}</p>${doubt ? '<p class="sub">This flow is not finished. A step that is wrong here can still be a slip of the test itself.</p>' : ''}`
@@ -219,7 +221,7 @@ select{max-width:320px}
     const part = (id, html) => { $(`#${id} .c`).innerHTML = html; }, full = new Set();
     const some = (id, l) => full.has(id) || l.length < 16 ? l.join('') : l.slice(0, 12).join('') + `<button type="button" class="more" data-all="${id}">Show all ${N(l.length)}</button>`;
     const chips = (name, label, l) => `<div class="chips" role="group" aria-label="${label}">${l.map(([k, text, n]) => `<button type="button" data-set="${name} ${k}" aria-pressed="${S[name] === k}">${text} <span>${N(n)}</span></button>`).join('')}</div>`;
-    const tally = m => { const all = sum(STATES, s => m[s]), done = all - m.wait; return !all ? 'The flows are being written' : `${N(all)} flows, ` + (done ? [m.satisfied && `${m.satisfied}&nbsp;satisfied`, m.partly && `${m.partly}&nbsp;partly`, m.bug && `${m.bug}&nbsp;bug`, m.wait && `${m.wait}&nbsp;not&nbsp;yet`].filter(Boolean).join(', ') : 'none tested yet'); };
+    const tally = m => { const all = sum(STATES, s => m[s]), done = all - m.wait; return !all ? 'The flows are being written' : `${N(all)} flows, ` + (done ? [m.satisfied && `${m.satisfied}&nbsp;satisfied`, m.repaired && `${m.repaired}&nbsp;repaired`, m.partly && `${m.partly}&nbsp;partly`, m.bug && `${m.bug}&nbsp;bug`, m.wait && `${m.wait}&nbsp;not&nbsp;yet`].filter(Boolean).join(', ') : 'none tested yet'); };
     // a picture lies beside the page; it stands under its result, outside the row that opens, so that a tap on it only enlarges it
     const figure = r => /^[\w-][\w.-]*$/.test(r.picture || '') ? `<figure><button type="button" data-large="${E(r.picture)}" aria-label="Show larger: ${E(r.caption || r.title)}"><img src="${E(r.picture)}" alt="${E(r.caption || r.title)}" loading="lazy"></button><figcaption>${E(r.caption)}</figcaption></figure>` : '';
     const draw = {
@@ -260,12 +262,12 @@ select{max-width:320px}
     large.querySelector('button').addEventListener('click', () => large.close());
 
     // first screen
-    $('#head').innerHTML = !meta.tested ? `No flow is tested yet, ${N(meta.all)} are planned` : `${meta.tested < meta.all ? `${N(meta.tested)} of ${N(meta.all)}` : `All ${N(meta.all)}`} flows tested: ${N(meta.satisfied)}&nbsp;satisfied, ${N(meta.partly)}&nbsp;partly, ${meta.bug ? `<em>${N(meta.bug)}&nbsp;with a bug</em>` : 'none with a bug'}`;
-    $('#update').textContent = [`Last update ${meta.at}.`, `The test ${meta.ended ? 'ended on' : 'runs until'} ${meta.until}.`, meta.begun ? `${meta.begun === 1 ? '1 more flow is' : `${N(meta.begun)} more flows are`} ${meta.ended ? 'not finished' : 'being tested'}.` : '', meta.fixed ? `${N(meta.fixed)} of the ${N(meta.bug)} flows with a bug ${meta.fixed === 1 ? 'has' : 'have'} been repaired since.` : ''].filter(Boolean).join(' ');
+    $('#head').innerHTML = !meta.tested ? `No flow is tested yet, ${N(meta.all)} are planned` : `${meta.tested < meta.all ? `${N(meta.tested)} of ${N(meta.all)}` : `All ${N(meta.all)}`} flows tested: ${N(meta.satisfied)}&nbsp;satisfied, ${N(meta.repaired)}&nbsp;repaired since, ${N(meta.partly)}&nbsp;partly, ${meta.bug ? `<em>${N(meta.bug)}&nbsp;with a bug</em>` : 'none with a bug'}`;
+    $('#update').textContent = [`Last update ${meta.at}.`, `The test ${meta.ended ? 'ended on' : 'runs until'} ${meta.until}.`, meta.begun ? `${meta.begun === 1 ? '1 more flow is' : `${N(meta.begun)} more flows are`} ${meta.ended ? 'not finished' : 'being tested'}.` : '', meta.repaired ? 'Repaired since: the first test found a fault or something missing, and it is repaired and tried again.' : ''].filter(Boolean).join(' ');
     $('#bars').innerHTML = `<p class="key">${STATES.map(s => `<span><i class="${WORD[s][1]}"></i>${WORD[s][0]}</span>`).join('')}</p>` + mods.map(m => `<a class="m" href="#flows" data-go="module ${m.id}" aria-label="${E(m.name)}: ${tally(m)}"><span>${E(m.name)}</span><span class="bar">${STATES.map(s => m[s] ? `<i class="${WORD[s][1]}" style="flex-grow:${m[s]}">${m[s]}</i>` : '').join('')}</span></a>`).join('');
     $('#parts').innerHTML = PARTS.map(([id, title]) => `<a href="#${id}"><b>${title}</b><span>${E(meta.lead[id])}</span></a>`).join('');
     $('main').innerHTML = PARTS.map(([id, title]) => `<section id="${id}"><div class="t"><h2>${title}</h2><p>${E(meta.lead[id])}</p></div><div class="c"></div></section>`).join('')
-      + `<section><div class="t"><h2>What the words mean</h2></div><div class="c">${[['satisfied', 'Every step gives the result a business needs. No way round is needed and no automation fails.'], ['partly', 'The job can be finished, but something is missing or needs a way round, or a part of it could not be tested here.'], ['bug', 'A step gives a wrong result or an error, an automation fails, or the job stops.']].map(([k, text]) => `<p class="mean">${tag(k)}<span>${text}</span></p>`).join('')}${meta.unread.length ? `<p class="mean sub">Could not be read at the last update and is missing on this page: ${lines(meta.unread)}</p>` : ''}</div></section>`;
+      + `<section><div class="t"><h2>What the words mean</h2></div><div class="c">${[['satisfied', 'Every step gives the result a business needs. No way round is needed and no automation fails.'], ['repaired', 'The first test found a fault or something missing. All of it is repaired since, and the step was tried again.'], ['partly', 'The job can be finished, but something is missing or needs a way round, or a part of it could not be tested here.'], ['bug', 'A step gives a wrong result or an error, an automation fails, or the job stops.']].map(([k, text]) => `<p class="mean">${tag(k)}<span>${text}</span></p>`).join('')}${meta.unread.length ? `<p class="mean sub">Could not be read at the last update and is missing on this page: ${lines(meta.unread)}</p>` : ''}</div></section>`;
     PARTS.forEach(([id]) => draw[id]());
 
     document.addEventListener('toggle', e => { if (e.target.dataset.row) fill(e.target); }, true);
