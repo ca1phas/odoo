@@ -117,6 +117,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
   const [busy, setBusy] = useState('');
   const [modal, setModal] = useState(null);
   const [info, setInfo] = useState(null);
+  const [infoOpen, setInfoOpen] = useState('');
   const listBox = useRef(null);
   const [code, setCode] = useState('');
   const [showDone, setShowDone] = useState(false);
@@ -740,7 +741,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     const a = box.getBoundingClientRect(), b = el.getBoundingClientRect();
     if (b.top < a.top + 4 || b.bottom > a.bottom - 4) box.scrollTop += b.top - a.top - Math.max(8, (a.height - b.height) / 3);
   }, [shown, msg]);
-  useEffect(() => { if (info && listBox.current) listBox.current.scrollTop = 0; }, [info]);
+  useEffect(() => { setInfoOpen(''); if (info && listBox.current) listBox.current.scrollTop = 0; }, [info]);
 
   useEffect(() => { if (!modal && msg && /^Not counted: /.test(msg.text)) setMsg(null); }, [modal]);
 
@@ -1797,8 +1798,29 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     return <div className={'px-3 py-2 text-[13px] ' + msgCls[m.kind]}>{m.text}{msg && hint && msg.kind !== 'info' ? <span className="opacity-80"> — {hint}</span> : null}</div>;
   }
 
+  // what a scan answers: one line with the total for each place (at a location: for each product); packages, lots, owners and what is reserved open with a tap
+  function infoLines() {
+    const sum = (rs, f) => r6(rs.reduce((n, r) => n + (r[f] || 0), 0));
+    const group = (rs, name) => {
+      const m = new Map();
+      rs.forEach((r) => { const k = name(r); m.set(k, (m.get(k) || []).concat([r])); });
+      return [...m].map(([k, v]) => ({ name: k, qty: sum(v, 'qty'), res: sum(v, 'reserved'), rows: v }));
+    };
+    const owned = (r) => (r.owner ? 'owned by ' + r.owner : '');
+    if (info.kind === 'Package') return info.rows.map((r) => ({ name: [r.product, r.lot, r.loc, owned(r)].filter(Boolean).join(' · '), qty: r.qty, parts: [] }));
+    const at = info.kind === 'Location';
+    const how = (r) => [info.kind === 'Lot/Serial' ? '' : r.lot, r.pack ? 'in ' + r.pack : '', owned(r)].filter(Boolean).join(' · ') || 'loose';
+    const here = info.rows.filter((r) => at || r.own), away = info.rows.filter((r) => !at && !r.own);
+    const lines = group(here, (r) => (at ? r.product : r.loc)).map((g) => {
+      const parts = group(g.rows, how);
+      return { name: g.name, qty: g.qty, parts: parts.length > 1 || parts[0].name !== 'loose' || g.res ? parts : [] };
+    });
+    if (away.length) lines.push({ name: 'Other warehouses', qty: sum(away, 'qty'), parts: group(away, (r) => r.loc).map((g) => ({ ...g, res: 0 })) });
+    return lines;
+  }
   function infoCard() {
     if (!info) return null;
+    const lines = infoLines();
     return (
           <div className={tile + ' p-3'}>
             <div className="flex items-start gap-2">
@@ -1807,17 +1829,30 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
                 <div className="font-semibold">{info.title}</div>
                 {info.sub ? <div className="text-[12px] text-slate-500">{info.sub}</div> : null}
               </div>
-              <button className="text-slate-400 hover:text-slate-700" onClick={(e) => { e.stopPropagation(); setInfo(null); }}><LucideIcon name="X" size="16" /></button>
+              <button className="text-slate-400 hover:text-slate-700" onClick={(e) => { e.stopPropagation(); setInfo(null); refocus(); }}><LucideIcon name="X" size="16" /></button>
             </div>
             <div className="mt-2 divide-y divide-slate-100">
-              {info.rows.slice(0, 100).map((r, i) => (
-                <div key={i} className="py-1.5 flex items-center gap-2 text-[13px]">
-                  <div className={'min-w-0 flex-1 ' + (mobile ? 'break-words' : 'truncate')}>{[info.kind === 'Location' || info.kind === 'Package' ? r.product : r.loc, info.kind === 'Lot/Serial' ? '' : r.lot, info.kind === 'Package' ? r.loc : r.pack, r.owner ? 'owned by ' + r.owner : ''].filter(Boolean).join(' · ')}</div>
-                  <div className="font-medium">{fmt(r.qty)}</div>
-                  {r.reserved ? <div className="text-[11px] text-amber-700">{fmt(r.reserved)} reserved</div> : null}
-                </div>))}
-              {info.rows.length > 100 && <div className="py-2 text-[13px] text-slate-500">And {info.rows.length - 100} more lines.</div>}
-              {!info.rows.length && <div className="py-2 text-[13px] text-slate-500">No stock in our warehouses.</div>}
+              {lines.slice(0, 100).map((l, i) => {
+                const more = l.parts.length > 0, open = more && infoOpen === l.name;
+                return (
+                  <div key={i}>
+                    <button className={'w-full py-2 flex items-center gap-2 text-left text-[14px] ' + (more ? '' : 'cursor-default')}
+                      onClick={(e) => { e.stopPropagation(); if (more) setInfoOpen(open ? '' : l.name); refocus(); }}>
+                      <div className="min-w-0 flex-1 break-words">{l.name}</div>
+                      <div className="font-semibold">{fmt(l.qty)}</div>
+                      <div className="w-4 text-slate-400">{more ? <LucideIcon name={open ? 'ChevronDown' : 'ChevronRight'} size="16" /> : null}</div>
+                    </button>
+                    {open && <div className="pb-2 pl-3 pr-6">
+                      {l.parts.slice(0, 100).map((p, k) => (
+                        <div key={k} className="py-1 flex items-center gap-2 text-[12px] text-slate-600">
+                          <div className="min-w-0 flex-1 break-words">{p.name}{p.res ? <span className="text-amber-700">{' (' + fmt(p.res) + ' reserved)'}</span> : null}</div>
+                          <div>{fmt(p.qty)}</div>
+                        </div>))}
+                    </div>}
+                  </div>);
+              })}
+              {lines.length > 100 && <div className="py-2 text-[13px] text-slate-500">And {lines.length - 100} more lines.</div>}
+              {!lines.length && <div className="py-2 text-[13px] text-slate-500">No stock in our warehouses.</div>}
             </div>
           </div>);
   }

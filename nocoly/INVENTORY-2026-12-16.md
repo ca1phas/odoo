@@ -199,7 +199,7 @@ operation type or a warehouse that is still in use.
 
 ### Night of 26 to 27 Dec: scan settings, camera, phone, role *Inventory User*
 
-The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:20. Everything repaired here is in Inventory's own workflows, views and scan screen.
+The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:40. Everything repaired here is in Inventory's own workflows, views and scan screen.
 
 **Found and repaired**
 
@@ -214,7 +214,7 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:20. Everythin
   - Eleven situations seen. On 27 Dec, 01:45, none of the 45 packages with goods stood in two places.
 - **A *Container* chosen for a package that has no goods of its own** (23:45) stopped the workflow. Both packages show the right place now.
 - **A pallet with a full and an empty box** (23:51) lost its place, and *Refresh Contents* did not bring it back. It does now.
-- **Scan screen** (26 Dec, 21:52 to 23:02, and 27 Dec, 02:08 to 02:18; source: `screens/barcode.scan-screen.jsx`):
+- **Scan screen** (26 Dec, 21:52 to 23:02, and 27 Dec, 02:08 to 02:37; source: `screens/barcode.scan-screen.jsx`):
   - *Put in Pack* failed on operation types with *Set Package Type*. This was our own mistake: on 26 Dec at 10:29 the button was split in two, and the
     scan screen still pressed the old one. It presses the right one now and asks "Which package type?" when none was scanned.
   - *Move Entire Packages* took a package as a whole although the transfer needs only a part of it.
@@ -225,8 +225,9 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:20. Everythin
     seen in use yet).
   - A number counted too high and taken back no longer leaves the plan too high.
   - A product, lot or package scanned to see its stock: a package did not say which products are in it, and on a phone the answer stood below the tiles, out of
-    sight. The message line answers now, also in the camera window (for example "2 × … at KUA/Stock", or "50 here, 47 in other warehouses"). The card with
-    products, lots, places and owners stands on top, on the start screen and in the lists, with the places of the station's own warehouse first.
+    sight. The message line answers now, also in the camera window (for example "2 × … at KUA/Stock", or "50 here, 47 in other warehouses"). The card stands on
+    top, on the start screen and in the lists. For a product or a lot it has one line with the total for each place of the station's warehouse and one line
+    for all other warehouses; packages, lots, owners and what is reserved open with a tap on a line.
 - **Lists on a phone** (27 Dec, 00:29 and 01:56): on the page *Forecast* the open moves showed only an internal key, and 13 more lists had no or too few
   fields on their cards (*On Hand history*, *Valuation*, *Expired*, *Delivery Methods*, *Delivery Price Rules*, *Reordering Rules*, *Routes*, *Package
   History* …). The cards show product, quantity, date, place and transfer now, two fields a row. The columns on a computer are the same as before.
@@ -236,10 +237,11 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:20. Everythin
 - **The settings of *Barcode App***, each on and off: *Barcode* of the type, *Move Entire Packages*, *Show Reserved Lots/Serial Numbers*, *Require Product Scan*
   (also in a batch), *Allow Extra Products*, *Group Batch Lines*, *Allow Full Picking Validation*, *Require All Products to Be Packed*, *Lot/Serial Number*
   (mandatory, optional), *Put in Pack* (after each, after group, no), *Require Destination for All Products*.
-- **The camera, in the Android emulator** (Android 15, Chrome 124, a virtual room with printed barcodes), **not on a real phone**: permission refused and allowed;
+- **The camera, in the Android emulator** (Android 15, Chrome 124, a virtual room with printed barcodes): permission refused and allowed;
   products, lots, a serial number, packages, transfers, a package type, an operation type and a location; an unknown barcode, a location that does not
   belong; the same barcode twice; a photo. Both readers were tried: the one of the browser, and our own, which works where the browser has none (Safari on an
   iPhone). The same transfer open on a phone and a computer and validated on one of them: the goods move once.
+- **With a real Android phone, in the HAP app** (27 Dec, 02:34, by the module's owner): a product and a package scanned on the start screen, both answers right.
 - **Phone layout, in the same emulator:** lists, both dashboards, *Inventory at Date*, *Forecast*, the scan station with count and batch, a new transfer from
   the form to *Validate*, a signature drawn with the finger. Nothing has to be scrolled sideways.
 - **The role *Inventory User*** (with *Select Role*): new transfer, *Mark as To Do*, *Put In Pack* with its window, *Validate*, *Create Return*, *Return All*, the scan
@@ -426,7 +428,8 @@ From the click to the finished result, in seconds.
 
 - The delivery e-mail with the company switch on: it is an open task, see *Open task: switch on the delivery e-mail* below. One e-mail was sent in a test
   on 23 Dec, and one with the same words and slip on 25 Dec.
-- The camera on a real phone. It was tested in the Android emulator only; one or two scans on a real phone are left as a last check.
+- The camera on a real phone, apart from two scans (a product and a package) with an Android phone in the HAP app. Everything else about the camera was tested in
+  the Android emulator. An iPhone was not tried.
 
 ### Old ways still in use, left as they are (decided by Li Wei, 26 Dec 2026)
 
