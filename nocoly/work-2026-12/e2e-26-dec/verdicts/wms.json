@@ -115,6 +115,20 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-WMS-11",
+   "verdict": "bug",
+   "why": "Packing, boxes in bigger boxes, shelf rules for boxes, moving, partly emptying and shipping them all give the right contents and places. But when a box inside a bigger one is unpacked, the bigger one keeps its place although it holds nothing, and the next change of its Container stops the workflow. A box chosen as container of its own container is taken out again without a word.",
+   "records": [
+    "Package types, two archived operation types and putaway rules, deliveries, receipts and packages of TEST 26DEC WMS mug, saucer and tile",
+    "Packages PACK/00172 and PACK/00181 to PACK/00185"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B3",
+    "E2E-WMS-B4"
+   ]
   }
  ],
  "findings": [
@@ -160,6 +174,47 @@
    "old": "",
    "flow": "E2E-WMS-06",
    "id": "E2E-WMS-B2"
+  },
+  {
+   "step": 11,
+   "kind": "bug",
+   "title": "An outer package keeps its place after the box in it was unpacked, and the next change of its Container stops the workflow",
+   "happens": "A box with goods lies in an outer package, both on a shelf. After Unpack on the box the goods lie loose and the box has no place any more, but the outer package still says it stands on the shelf, with Quantity in Package 0. Refresh Contents does not change that. When the outer package is then put into another package, the workflow run fails and the third package gets the shelf as its place and keeps it, although all three are empty.",
+   "should": "A package that holds nothing, also not in the packages inside it, stands nowhere (Odoo: stock_package.py, _compute_package_info). No run may fail.",
+   "repeat": "Stock: Relocate a loose stock line, Relocate To its own place, Relocate To Package a new package X. Make a package Y; on X choose Y as Container: both stand on the shelf. On X press Unpack. Open Y: Location is still the shelf, Quantity in Package 0. Make a package Z; on Y choose Z as Container. Read the run history of the workflow; open Z: Location is the shelf.",
+   "cause": "Proved. (1) Unpack (6ac61d12f43c1c6efbfb7d0e) empties only the package that is unpacked, not the one that holds it; Refresh Contents (6ac5c08bacc2cad9b0372348) leaves the place as soon as a package lies inside (branch Holds packages?), also an empty one. (2) In the workflow Inventory - a Container chosen on a package: both packages follow (6b2e77b0e4b29d3f7dfd39ac) the sub-process Left empty: no place any more empties the Location of the very package that started the run; the next search, Still at its place without stock of their own, compares with that Location, which is read anew and empty now: the filter value is empty, the run fails, and What held a package left empty is never reached.",
+   "where": "Packages > Unpack 6ac61d12f43c1c6efbfb7d0e, Refresh Contents 6ac5c08bacc2cad9b0372348, workflow 6b2e77b0e4b29d3f7dfd39ac",
+   "owner": "Teh Li Wei",
+   "effect": "The list of packages shows empty outer boxes on shelves where they do not count any more, and Put In Pack treats them as standing there. Nothing is lost: stock and value are right.",
+   "evidence": [
+    "failed run 6b2fd6acfde3866cd8189966 on PACK/00172, 23:01",
+    "failed run 6b2fd7b1f628c04aa349fc9a on PACK/00184, 23:05",
+    "PACK/00185 still at XVQ/Stock/TEST 26DEC WMS Bin 1 after Refresh Contents"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-WMS-11",
+   "id": "E2E-WMS-B3"
+  },
+  {
+   "step": 10,
+   "kind": "gap",
+   "title": "A package chosen as container of its own container is taken out again without a word",
+   "happens": "The box lies in the outer package. On the outer one the list of Container offers the box; it can be chosen and saved. A few seconds later a workflow empties Container again. Nothing tells the user; the open form still shows the box until it is loaded again.",
+   "should": "The box is not offered, or the choice is refused with the reason, as in Odoo: A package can't have one of its contained packages as destination container.",
+   "repeat": "Make two empty packages. On the first choose the second as Container and save. Open the second, choose the first as Container, save. Load the record again: Container is empty, no message came.",
+   "cause": "Proved: workflow 6b2e77b0e4b29d3f7dfd39ac, step Not into a package that lies inside it, empties the field and has no notice and no card after it.",
+   "where": "Packages > Container; workflow Inventory - a Container chosen on a package: both packages follow 6b2e77b0e4b29d3f7dfd39ac",
+   "owner": "Teh Li Wei",
+   "effect": "The worker believes that the boxes are packed as he chose.",
+   "evidence": [
+    "run of 22:59:48 on PACK/00182",
+    "run of 23:07:21 on PACK/00172, step 10"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-WMS-11",
+   "id": "E2E-WMS-B4"
   }
  ],
  "noticed": [
@@ -169,6 +224,9 @@
   "After a refused count of 2 on a serial number the 2 stays typed in Counted until it is corrected; Apply does not post it.",
   "A second reordering rule for the same product and place is refused on the form now, with the place to look; the flow expected it to be saved and archived. The same for a rule moved to a place that has one.",
   "Automatic Move is not on the form of a Pull From rule, as in Odoo; the flow asks for it.",
-  "When the destination of a receipt is changed to a place below and back again, the lines stay at the lower place, as in Odoo; the flow expected them to follow the putaway rule again."
+  "When the destination of a receipt is changed to a place below and back again, the lines stay at the lower place, as in Odoo; the flow expected them to follow the putaway rule again.",
+  "The columns Quantity and Unit of Package History stand off the screen at 1600 pixels: scroll to the right to see them.",
+  "Unpack has a branch Is anything left in the package? now: the open fault about Clear Empty Package may be repaired already.",
+  "More exact than the remark on Unpack before this one: the steps of the known open fault (Empty Check, Empty Package Result, Clear Empty Package) are not in Unpack any more, which has a branch Is anything left in the package? instead; they stand in Refresh Contents. Refresh Contents on a box with 10 tiles (GJM0000008, 26 Dec 23:08) left contents and place alone and did not run Clear Empty Package. Not tested: Unpack of a box that keeps a part of its goods."
  ]
 }

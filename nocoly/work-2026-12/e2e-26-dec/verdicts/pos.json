@@ -195,6 +195,19 @@
    "findings": [
     "E2E-POS-B9"
    ]
+  },
+  {
+   "id": "E2E-POS-17",
+   "verdict": "satisfied",
+   "why": "An invoice is refused without a customer and the box stays empty; the sale of 27.50 by card carries its Ticket Code in the back office; the till and the button Send Receipt send nothing without a proper address; Create Invoices only opens its window with Consolidated Billing and changes nothing when cancelled; an empty e-invoice request is refused with every field named; the session closes without a difference. The receipt shows no code because the company's Self-service invoicing is off, as in Odoo.",
+   "records": [
+    "POS Orders: POS/2026/12/00624",
+    "Sessions: POS/2026/00172"
+   ],
+   "not_tested": [
+    "step 2, in part: the code and the address 'Need an e-invoice?' on the receipt; Companies has Self-service invoicing off and no request page, and a tester may not change that. The script checks them as soon as it is on."
+   ],
+   "findings": []
   }
  ],
  "findings": [

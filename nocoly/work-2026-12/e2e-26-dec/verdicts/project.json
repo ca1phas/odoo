@@ -108,6 +108,20 @@
    "records": [],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PRJ-12",
+   "verdict": "bug",
+   "why": "The hours logged before the order are linked and billed correctly, but the project shows nothing still to invoice, and the income of the night line, which only a task names, never reaches the project.",
+   "records": [
+    "Orders: S01204 (run 3), S01181 (run 1)",
+    "Invoices: INV/2026/00155, INV/2026/00157"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B5",
+    "E2E-PRJ-B6"
+   ]
   }
  ],
  "findings": [
@@ -183,6 +197,48 @@
    "times_seen": 2,
    "flow": "E2E-PRJ-06",
    "id": "E2E-PRJ-B4"
+  },
+  {
+   "step": 4,
+   "also": "6",
+   "kind": "bug",
+   "title": "Still to Invoice stays empty when the order is linked to the project by its order line",
+   "happens": "An order of 10 hours is confirmed, then its line is chosen as Sales Order Item of the project. After 6 hours are invoiced, Still to Invoice of the project is empty, also after the second invoice.",
+   "should": "432.00 after the first invoice and 594.00 after the second.",
+   "repeat": "New project with hours; new order without Project, 10 x a service billed on delivered quantity with Create on Order Nothing; choose the line as Sales Order Item on the project; Create Invoice and Confirm; wait 2 minutes; read Still to Invoice.",
+   "cause": "The workflows that add up Still to Invoice (6b2b7e2bfde3866cd807f8ce, sub-process 6b2b7e6cfde3866cd8093728) take only orders whose Project field is this project. Linking through Sales Order Item leaves Project of the order empty.",
+   "where": "Projects > Still to Invoice; workflows 6b2b7e2bfde3866cd807f8ce, 6b2b7e6cfde3866cd8093728",
+   "owner": "Casimir",
+   "effect": "The project manager and accountant think nothing is left to bill.",
+   "evidence": [
+    "run 1, 2 and 3 of E2E-PRJ-12, steps 4 and 6",
+    "orders S01181 and S01204 have Project empty"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-PRJ-12",
+   "id": "E2E-PRJ-B5"
+  },
+  {
+   "step": 6,
+   "kind": "bug",
+   "title": "The income of an order line that only a task names does not reach the project",
+   "happens": "A second line (night rate, 150.00) is chosen on one task only. Its hour is billed on a posted invoice, but Revenue stays 600.00 and Margin 320.00; the invoice has no analytic line.",
+   "should": "Revenue 750.00 and Margin 470.00. Odoo books it: sale_project/models/sale_order_line.py _prepare_invoice_line takes the account of a project whose task names the line.",
+   "repeat": "Add a second line to the order, choose it as Sales Order Item of one task (not of the project), log 1 hour there, Create Invoice and Confirm, read Revenue of the project.",
+   "cause": "Partly proved: workflow 6b2b0e9ee4b29d3f7dfa2f49 runs for the invoice line and searches the tasks that name it, but its step 'Is it one project?' ends without a project, so no share is made (run 6b2fd56affa867db91b7846f). Why the code finds none from the task is not proved.",
+   "where": "Invoices > lines; workflow 6b2b0e9ee4b29d3f7dfa2f49, steps 'Tasks that name the line' and 'Is it one project?'",
+   "owner": "Casimir",
+   "effect": "Project revenue and margin are too low wherever a task is billed on its own order line.",
+   "evidence": [
+    "run 1, 2 and 3 of E2E-PRJ-12 step 6",
+    "INV/2026/00157 has no analytic line",
+    "run 6b2fd56affa867db91b7846f"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-PRJ-12",
+   "id": "E2E-PRJ-B6"
   }
  ],
  "noticed": [

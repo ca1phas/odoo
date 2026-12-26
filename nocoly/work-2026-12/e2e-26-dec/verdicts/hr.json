@@ -167,6 +167,18 @@
    "findings": []
   },
   {
+   "id": "E2E-HR-16",
+   "verdict": "satisfied",
+   "why": "All 8 steps gave the expected results: company card claim, cancelled card payment and new one, supplier bill paid by the employee, and a booked claim taken back and booked again. No failed workflow run.",
+   "records": [
+    "Expenses: TEST 26DEC HR fuel, company card / course fee / parking",
+    "Contacts: TEST 26DEC HR Training Centre",
+    "Invoices: one extra draft customer invoice for TEST 26DEC HR Training Centre, made by a first try of step 3 and left as draft"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-HR-18",
    "verdict": "satisfied",
    "why": "Departure planned, taken back and carried out: leave after the last day cancelled or cut to 21-24 Dec, timesheet lines of 28-31 Dec went by themselves, team links cleared, two offboarding activities, last claim posted, Unarchive worked. A departure dated today archives at once, as Odoo 19.0 does, although the Archive hint says the day after.",
@@ -205,6 +217,7 @@
   "Employees > Organisation Chart: searching the name of a person who has a manager shows 'No search results'; searching the manager shows the team (platform behaviour, seen once).",
   "Employee Versions, rule 'One active version per employee and day' (6b2df900bb0a1fd6d9c6bfd9): in the first run of E2E-HR-06 a second active version of 15 December was saved on the form (TEST 26DEC HR Grace Tan, record 724a801f). Refused in 15 later tries, so seen once and not proved. The check reads a query filled in the browser (field 6b2df8fa4c38d63d3e83c989).",
   "The employee's tab Employee Versions has no New button; a version is made in System Tables > Employee Versions (recorded difference, 32-employees.md).",
-  "On an expense category, deleting a line of Expense Limits asks 'Unlink Only' or 'Delete Record'; unlinking would leave a limit without a category (not tried)."
+  "On an expense category, deleting a line of Expense Limits asks 'Unlink Only' or 'Delete Record'; unlinking would leave a limit without a category (not tried).",
+  "Invoicing > Invoices, view Bills > New starts as Type 'Customer Invoice'; the user has to change it to Vendor Bill (finance)."
  ]
 }

@@ -1,25 +1,19 @@
-const N = S.names, TAV = 'Template Attribute Values';
-const state = async () => { const v = await api.find('Product Variants', '', ['Variant Values', 'Active'], {where: {'Product': S.shirt}}); const out = []; for (const x of v.filter(x => x['Variant Values'])) out.push({n: x['Variant Values'], id: x._rowid, on: /1|true|on|yes/i.test(x.Active), price: Number((await api.get('Product Variants', x._rowid, ['Sales Price']))['Sales Price'])}); return out.sort((a, b) => a.n.localeCompare(b.n)); };
-const waitFor = async good => { let s; for (const t0 = Date.now(); ; await sleep(3000)) { s = await state(); if (good(s) || Date.now() - t0 > 90000) return s; } };
-const tav = async (attr, val) => { const l = (await api.related('Products', S.shirt, 'Attributes', ['Attribute'])).find(x => x.Attribute === attr); return (await api.related('Product Attribute Lines', l._rowid, 'Product Attribute Values', ['Value'])).find(x => x.Value === val)._rowid; };
-const show = s => s.map(x => `${x.n}=${x.price}${x.on ? '' : ' archived'}`).join('; ');
-await T.step(4, async c => {
-  S.blue = await tav(N.colour, 'Blue'); c.saw('the value is reached on screen as t-shirt > line colour > Product Attribute Values > Blue; the script opens that record by its id');
-  c.saved('extra price 2', await ems.edit(TAV, S.blue, {'Extra Price': 2}));
-  const want = x => (/\bL\b/.test(x.n) ? 35 : 30) + (/Blue/.test(x.n) ? 2 : 0); const s = await waitFor(s => s.every(x => x.price === want(x)));
-  c.ok('blue 32 and 37, red unchanged', s.length === 6 && s.every(x => x.price === want(x)), show(s));
-  const d = (await api.related('Attributes', S.colour, 'Attribute Values', ['Value', 'Default Extra Price'])).find(x => x.Value === 'Blue'); c.eq('default extra price of Blue', Number(d['Default Extra Price'] || 0), 0);
-});
-await T.step(5, async c => {
-  S.red = await tav(N.colour, 'Red'); c.saved('exclude L', await ems.edit(TAV, S.red, {'Exclude For': ['L']}));
-  let s = await waitFor(s => s.filter(x => x.on).length === 5); c.ok('(L, Red) archived, five left', s.filter(x => x.on).length === 5 && s.find(x => x.n === 'L, Red' && !x.on), show(s));
-  S.lred = s.find(x => x.n === 'L, Red').id;
-  c.saved('take L out', await ems.edit(TAV, S.red, {'Exclude For': ''}));
-  s = await waitFor(s => s.filter(x => x.on).length === 6); c.ok('the same (L, Red) again, six in all', s.filter(x => x.on).length === 6 && s.length === 6 && s.find(x => x.n === 'L, Red' && x.on && x.id === S.lred), show(s));
+const fs = process.getBuiltinModule('fs'), N = S.names, p = ems.page;
+const csv = (name, rows) => { const f = ems.dir + '/' + name; fs.writeFileSync(f, rows.map(r => r.map(x => /[,"]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x).join(',')).join('\n') + '\n'); return f; };
+const imp = async (ws, view, file, tag) => {
+  await ems.list(ws, view); await sleep(1500);
+  await p.locator('.moreOperate.hap-dropdown-trigger').filter({visible: true}).first().click(); await sleep(700); await p.getByText('Import', {exact: true}).last().hover(); await sleep(700); await p.getByText('Import Excel').last().click(); await sleep(1200);
+  await p.locator('input[type=file]').last().setInputFiles(file); await p.getByText('Completed').last().waitFor({timeout: 30000}); await p.getByText('Next Step').last().click(); await p.getByText('Choose Header').waitFor({timeout: 30000}); await sleep(800); await p.getByText('Next Step').last().click(); await p.getByText('Identify duplicates').waitFor({timeout: 30000}); await sleep(1500);
+  const dlg = p.locator('.mui-dialog:visible, .mui-dialog-container:visible, .hap-modal:visible, .ming.Dialog:visible, .mdModal:visible').filter({hasText: 'Identify duplicates'}).last();
+  await ems.shot(tag); const map = (await dlg.innerText()).replace(/\s+/g, ' ');
+  await p.getByText('Start Import').last().click(); let said = ''; for (let i = 0; i < 90; i++) { await sleep(1000); said = (await p.locator('.ant-notification:visible, .hap-notification:visible, .notification:visible, [class*=otification]:visible, [class*=essage-notice]:visible').allInnerTexts().catch(() => [])).join(' / ').replace(/\s+/g, ' '); if (/import/i.test(said) && /(success|complete|finish|row|skip|added|fail)/i.test(said) && !/importing|in progress/i.test(said)) break; if (i > 25 && !said) break; }
+  await ems.shot(tag + '-done'); return {map, said: said.slice(0, 300)}; };
+const one = async name => (await api.find('Contacts', name, ['Name', 'Phone', 'Address Type', 'Account Receivable', 'Account Payable', 'Active', 'Display Name', 'Company'], {where: {}})).filter(r => r.Name === name);
+await T.step(3, async c => {
+  if (!(await one(N.co)).length) { const r = await imp('Contacts', 'Contacts', csv('contacts-clean.csv', [['Name', 'Phone'], [N.co, '0322876544'], [N.tr, '60322876545']]), 'imp-c'); log(r.said); }
+  for (const [name, phone, key] of [[N.co, '+60322876544', 'co'], [N.tr, '+60322876545', 'tr']]) {
+    let r; for (let i = 0; i < 45; i++) { r = (await one(name))[0]; if (r && /^\+60/.test(r.Phone) && r['Account Payable']) break; await sleep(2000); }
+    c.ok('one record ' + name, (await one(name)).length === 1, (await one(name)).length); S[key] = r._rowid || r.rowid;
+    await c.until('Contacts', S[key], {'Active': /^(1|on|true|yes)$/i, 'Address Type': 'Contact', 'Account Receivable': /^220100/, 'Account Payable': /^440100/, 'Phone': x => String(x).replace(/\s/g, '') === phone}, 60);
+  }
 }, {limit: 240});
-await T.step(6, async c => {
-  const s = await state(); S.lb = s.find(x => x.n === 'L, Blue').id; S.others = s.filter(x => x.id !== S.lb).map(x => x.id); const full = `[${S.code}] ${N.shirt} (L, Blue)`;
-  c.saved('reference, barcode, cost', await ems.edit('Product Variants', S.lb, {'Internal Reference': S.code, 'Barcode': S.bar, 'Cost': 13}));
-  await c.until('Product Variants', S.lb, {'Display Name': full, 'Barcode': S.bar, 'Cost': 13}, 75);
-  await sleep(5000); const o = []; for (const id of S.others) o.push(await api.get('Product Variants', id, ['Internal Reference', 'Cost'])); c.ok('others: no reference, cost 0', o.length === 5 && o.every(x => !x['Internal Reference'] && !Number(x.Cost)), JSON.stringify(o.map(x => [x['Internal Reference'], x.Cost])));
-});
