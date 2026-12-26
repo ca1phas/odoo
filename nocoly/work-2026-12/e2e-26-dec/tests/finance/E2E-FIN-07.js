@@ -38,16 +38,16 @@ await T.step(1, async c => {
   if (!S.d1) S.d1 = await debit(c, S.inv, 'One hour forgotten', 'off');
   await c.until(INV, T.need('d1'), {'Type': 'Customer Invoice', 'Status': 'Draft', 'Number': 'Draft', 'Original Invoice Debited': new RegExp(S.invNo), 'Customer / Vendor': S.names.pasar, 'Journal': N.sales_journal, 'Customer Reference': `${S.invNo}, One hour forgotten`, 'Invoice Date': today, 'Due Date': today}, 90); c.eq('lines on the debit note', (await api.related(INV, S.d1, 'Lines', [])).length, 0);
   await c.rec(INV, S.inv, {'Status': 'Posted', 'Payment Status': 'Not Paid', 'Amount Due': 324}); await ems.open(INV, S.inv); c.eq('C lists its debit notes', await links(S.inv), [S.d1]);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(2, async c => {
   const id = T.need('d1'); await addLine(c, id, advice(1), 108); await post(c, id); const g = await c.until(INV, id, {'Status': 'Posted', 'Total': 108, 'Number': dNo, 'Payment Status': 'Not Paid', 'Amount Due': 108}, 120); S.d1No = g.Number; await money(c, 'entry of the debit note', id, [[AR, 108, 0], [SALES, 0, 100], [SST, 0, 8]]);
-}, {limit: 240});
+}, {limit: 480});
 await T.step(3, async c => {
   if (!S.d2) S.d2 = await debit(c, T.need('inv'), 'Price too low', 'on'); const id = T.need('d2');
   if ((await api.get(INV, id, ['Status'])).Status === 'Draft' && num((await api.get(INV, id, ['Total'])).Total) !== 16.2) { await c.until(INV, id, {'Total': 324}, 90); await c.lines(INV, id, 'Lines', [{'Product': N.advice, 'Quantity': 3, 'Unit Price': 100, 'Taxes': '8% S', 'Subtotal': 300}], {secs: 30}); await calm(INV, id); await ems.open(INV, id); await ems.tab('Invoice Lines'); await ems.editRow('Lines', 1, {'Unit Price': 5}); c.saved('price 5.00', await ems.save()); }
   await c.until(INV, id, {'Untaxed Amount': 15, 'Tax': 1.2, 'Total': 16.2}, 90); await post(c, id); const g = await c.until(INV, id, {'Status': 'Posted', 'Number': dNo, 'Total': 16.2}, 120); c.ok('the next D number', num(g.Number.slice(-5)) > num(String(S.d1No).slice(-5)), `${S.d1No} then ${g.Number}`); c.eq('debit notes of C', (await links(S.inv)).length, 2);
   await money(c, 'entry of the second debit note', id, [[AR, 16.2, 0], [SALES, 0, 15], [SST, 0, 1.2]]);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(4, async c => { await ems.open(INV, T.need('d1')); await sleep(1500); let b = await names(); c.ok('Debit Note is not offered on a debit note', b.length > 2 && !b.includes('Debit Note'), b.join(', ')); await ems.open(INV, T.need('inv')); await sleep(1500); b = await names(); c.ok('it is offered on the invoice', b.includes('Debit Note'), b.join(', ')); });
 
 // ═══ part 2
@@ -86,7 +86,7 @@ const register = async (c, view, ids, word, values) => {
   const p = ems.page; await search(INV, view, word); for (const id of ids) { const h = p.locator(`.sheetViewTable .control-rowHead.row-id-${id}`).first(); await h.waitFor({timeout: 25000}); await h.hover(); await h.locator('.checkbox label, .checkbox input').first().click({force: true}); await sleep(250); }
   await sleep(600); c.eq('rows ticked', (await p.locator('body').innerText()).match(/Selected (\d+) items/)?.[1], ids.length); const t0 = clock();
   await p.locator('.customButtonsCon:visible').last().getByText('Register Payments', {exact: true}).first().click(); await p.locator('.fillRecordControls .customFormItem, .hap-modal .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(700, 5000); await ems.fill(values); await ems.idle(600, 4000); const r = await ems.submit(); c.ok('Register Payments went through', !(r.errors || []).length && (r.ok || /success/i.test((r.messages || []).join(' '))), [...(r.messages || []), ...(r.errors || [])].join(' '));      // above ticked rows the answer comes from another call than ems.submit knows
-  let s = ''; for (const t1 = Date.now(); Date.now() - t1 < 120000; await sleep(3000)) { s = said('6b2ac40cf628c04aa3d1ba51', t0); if (!/^no run/.test(s) && !/\| running \|/.test(s)) break; } c.saw('Register Payments says: ' + s.slice(-260)); return s;
+  let s = ''; for (const t1 = Date.now(); Date.now() - t1 < 120000; await sleep(3000)) { try { s = said('6b2ac40cf628c04aa3d1ba51', t0); } catch { s = ''; } if (s && !/^no run/.test(s) && !/\| running \|/.test(s)) break; } c.saw('Register Payments says: ' + s.slice(-260)); return s;
 };
 const SALES = rx(N.sales), COSTS = rx(N.office_costs), AR = /^220100/, AP = /^440100/, SST = /^470200/, dNo = new RegExp(`^D${sp}/${Y}/\\d{5}$`), links = async id => (await api.related(INV, id, 'Debit Notes', [])).map(r => r._rowid);
 const debit = async (c, id, reason, copy, view) => { const had = await links(id); await ems.open(INV, id, view); await press(c, 'Debit Note', {fill: {'Reason': reason, 'Debit Note Date': today, 'Copy Lines': copy}}); return born(INV, id, 'Debit Notes', had); };
@@ -98,16 +98,16 @@ await T.step(5, async c => {
   if (!S.d3) S.d3 = await debit(c, id, 'Credit given by mistake', 'on', 'Credit Notes');
   if ((await api.get(INV, T.need('d3'), ['Status'])).Status === 'Draft') { await c.until(INV, S.d3, {'Type': 'Customer Invoice', 'Status': 'Draft', 'Original Invoice Debited': new RegExp(S.cnNo), 'Customer / Vendor': S.names.pasar, 'Customer Reference': `${S.cnNo}, Credit given by mistake`}, 90); await sleep(4000); if (!S.d3seen) { c.eq('lines copied from the credit note', (await api.related(INV, S.d3, 'Lines', [])).length, 0); S.d3seen = 1; } await addLine(c, S.d3, advice(1), 108); await post(c, S.d3); }
   await c.until(INV, S.d3, {'Status': 'Posted', 'Total': 108, 'Number': dNo, 'Amount Due': 108}, 120); await money(c, 'entry of the third debit note', S.d3, [[AR, 108, 0], [SALES, 0, 100], [SST, 0, 8]]);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(6, async c => {
   const cost = (label, price) => ({'Label': label, 'Quantity': 1, 'Unit Price': price, 'Account': N.office_costs});
   await doc(c, 'bill', {type: 'Vendor Bill', who: S.names.lori, lines: [cost('Transport of goods', 200)], total: 200, ref: 'LC-1'}); await c.rec(INV, S.bill, {'Tax': zero});
   if (!S.d4) S.d4 = await debit(c, S.bill, 'Toll charged later', 'off', 'Bills'); await c.until(INV, T.need('d4'), {'Type': 'Vendor Bill', 'Original Invoice Debited': new RegExp(S.billNo), 'Customer / Vendor': S.names.lori, 'Journal': N.purchase_journal, 'Invoice Date': today}, 90);
   await addLine(c, S.d4, cost('Toll', 20), 20, 'Bills'); await post(c, S.d4, 'Bills'); await c.until(INV, S.d4, {'Status': 'Posted', 'Total': 20, 'Tax': zero, 'Number': new RegExp(`^D${pp}/${Y}/\\d{5}$`)}, 120); await money(c, 'entry of the debit note', S.d4, [[COSTS, 20, 0], [AP, 0, 20]]);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(7, async c => {
   const all = ['inv', 'd1', 'd2', 'd3'].map(k => T.need(k)), due = [216, 108, 16.2, 108]; if ((await api.get(INV, S.inv, ['Payment Status']))['Payment Status'] !== 'Paid') { for (const [i, id] of all.entries()) await c.until(INV, id, {'Amount Due': due[i], 'Status': 'Posted'}, 60); await register(c, 'To Collect', all, S.names.pasar, {'Payment Date': today, 'Payment Journal': N.bank_journal, 'One Payment For': 'Each customer or vendor'}); }
   for (const id of all) await c.until(INV, id, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); const pays = new Set(); for (const id of all) for (const r of await api.related(INV, id, 'Payments', [])) pays.add(r._rowid); c.eq('payments made', pays.size, 1); S.pay = [...pays][0];
   await c.until(PAY, T.need('pay'), {'Status': 'Paid', 'Payment Type': 'Receive', 'Amount': 448.2, 'Customer/Vendor': S.names.pasar, 'Journal': N.bank_journal, 'Date': today, 'Number': new RegExp(`^P${bp}/${Y}/\\d{5}$`)}, 60); await money(c, 'entry of the payment', await entryOf(S.pay), [[rx(N.bank), 448.2, 0], [AR, 0, 448.2]]);
   await search(INV, 'To Collect', S.names.pasar); await sleep(2500); c.eq('documents of the customer left in To Collect', await ems.page.locator('.sheetViewTable .control-rowHead[class*="row-id-"]:not(.row-id-undefined):not(.row-head)').count(), 0);
-}, {limit: 300});
+}, {limit: 480});

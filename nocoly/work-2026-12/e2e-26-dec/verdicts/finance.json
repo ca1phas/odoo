@@ -99,6 +99,22 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-FIN-11",
+   "verdict": "partly",
+   "why": "Instalments, the early discount with all three ways of treating the tax, the small rest, the rounding to 5 sen and the payment run with discount are all booked to the sen. The Pay window goes on proposing the discounted amount for a day after the discount is over, and does not ask about the difference then.",
+   "records": [
+    "Payment Terms: TEST 26DEC FIN 30 now 70 later, 2 in 10 net 30, 2 in 10 always, 2 in 10 never",
+    "Invoices of TEST 26DEC FIN Rumah Idaman: KZWSQ/2026/00014 to 00021 (00020 is posted and unpaid, made only to see the window again)",
+    "Bills of TEST 26DEC FIN Cetak Cepat: YPLYU/2026/00012 to 00014",
+    "Rounding Methods: TEST 26DEC FIN 5 sen"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-FIN-B3",
+    "E2E-FIN-B4"
+   ]
   }
  ],
  "findings": [
@@ -141,6 +157,45 @@
    "old": "",
    "flow": "E2E-FIN-01",
    "id": "E2E-FIN-B2"
+  },
+  {
+   "step": 5,
+   "kind": "gap",
+   "title": "Pay proposes the discounted amount although the Payment Date is after the discount days",
+   "happens": "An invoice of 1,080.00 with 2 % discount within 10 days. Pay proposes 1,058.40 for today, which is right. When the Payment Date is moved to today + 12 days, the amount stays 1,058.40, the field Payment Difference Handling does not come up, and nothing says that the discount is over. After OK the invoice is Partially Paid with 21.60 left. The booking itself is right.",
+   "should": "The proposed amount follows the Payment Date, as in Odoo: 1,080.00 after the last discount day. When less is typed, the window asks what to do with the difference.",
+   "repeat": "Invoicing > Invoices: confirm an invoice dated today of 10 x 100.00 with 8% S and payment terms with an early discount of 2 % within 10 days. Press Pay, set Payment Date to today + 12 days, wait 10 seconds: Payment Amount still reads 1,058.40 and Payment Difference Handling is not shown.",
+   "cause": "Proved: the button Pay fills Payment Amount from the field Amount to Pay (6b15fb6fe65be97d24816678), which the workflow Invoicing - Amount to pay, as of today (6b162f1a7550ca82e6f634b1) works out for today, not for the day in the window. The rule A payment difference is asked for only when there is one (6b2c82053c113f177063572a) hides Payment Difference Handling while Payment Amount equals Amount to Pay. Odoo: account/wizard/account_payment_register.py, _compute_amount depends on payment_date.",
+   "where": "Invoices > button Pay 6ab3581a805aef7032e333d6, field Amount to Pay, rule 6b2c82053c113f177063572a",
+   "owner": "Casimir",
+   "effect": "Whoever enters a late payment on another day sees a wrong amount and is not told that 21.60 stays open. The other way round, a payment that came in time but is entered later should be affected too (not tried).",
+   "evidence": [
+    "Invoices KZWSQ/2026/00016, 00020 and 00021",
+    "picture shots/financeb/pay-late.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-FIN-11",
+   "id": "E2E-FIN-B3"
+  },
+  {
+   "step": 1,
+   "kind": "gap",
+   "title": "The example of payment terms writes its dates as 26 Dec 2026, not 26/12/2026",
+   "happens": "The field Example reads: An invoice of 1,000.00 dated 26 Dec 2026: 1 - Installment of 300.00 due on 26 Dec 2026. 2 - Installment of 700.00 due on 25 Jan 2027. Amounts and days are right.",
+   "should": "Every date in EMS is shown as DD/MM/YYYY since 25 December 2026 (nocoly/DATE-FORMATS-2026-12.md).",
+   "repeat": "Invoicing > Configuration > Payment Terms: open or make any payment terms and read Example.",
+   "cause": "Proved: the code step What an invoice of 1,000.00 comes to in the workflow Invoicing Sub - Write the example of payment terms (6b2b9827fde3866cd820f32e) writes the month by name (function told).",
+   "where": "workflow 6b2b9827fde3866cd820f32e",
+   "owner": "Casimir",
+   "effect": "Only the look: one text does not follow the rule for dates.",
+   "evidence": [
+    "Payment Terms TEST 26DEC FIN 30 now 70 later and 2 in 10 net 30"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-FIN-11",
+   "id": "E2E-FIN-B4"
   }
  ],
  "noticed": [
@@ -148,6 +203,7 @@
   "The notice of Archive on an account shows its name with brackets and quotes in the run history: [\"944083 TEST …\"] is still in use (workflow 6aaa942487707da9d612e86a, step Cannot archive this account).",
   "Bank Transactions: the message of a refused Validate (\"The lines take 100.00, more than the 77.00 left …\") stays on the transaction after the wrong line is taken off with Remove Line and after Propose Again, and keeps it in the view Needs Attention (E2E-FIN-04 step 8). It goes only with the next Validate.",
   "E2E-FIN-05 step 8: a bill that only a vendor credit note settles reads Reversed, not Paid as the flow said. Odoo 19.0 does the same (account_move.py:1328-1335), so the script checks for Reversed.",
-  "E2E-FIN-02 step 11: the preview of a print (online Word viewer) goes on turning in the test browser, so the prints were judged from the downloaded Word files."
+  "E2E-FIN-02 step 11: the preview of a print (online Word viewer) goes on turning in the test browser, so the prints were judged from the downloaded Word files.",
+  "E2E-FIN-11 step 10 makes its own rounding method TEST … 5 sen, because E2E-FIN-10 had not run yet."
  ]
 }

@@ -107,21 +107,21 @@ const register = async (c, view, ids, word, values) => {
 await T.step(7, async c => {
   await sale(c, 'i7', 'always', 'reduced at once', 1078.4); await c.rec(INV, S.i7, {'Untaxed Amount': 1000, 'Tax': 78.4, 'Total': 1078.4}); await money(c, 'journal items', S.i7, [[AR, 1078.4, 0], [SALES, 0, 1000], [SST, 0, 78.4], [/./, 20, 0, /Early Payment Discount/], [/./, 0, 20, /Early Payment Discount/]], 90);
   if (!S.p7) S.p7 = await pay(c, S.i7, 1058.4); await c.until(INV, S.i7, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); await money(c, 'entry of the payment', await entryOf(S.p7), [[CASH, 1058.4, 0], [GIVEN, 20, 0], [AR, 0, 1078.4]]);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(8, async c => {
   await sale(c, 'i8', 'never', 'tax not reduced'); if (!S.p8) S.p8 = await pay(c, S.i8, 1060); await c.until(INV, S.i8, {'Payment Status': 'Paid', 'Amount Due': zero, 'Tax': 80}, 120); await money(c, 'entry of the payment', await entryOf(S.p8), [[CASH, 1060, 0], [GIVEN, 20, 0], [AR, 0, 1080]]);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(9, async c => {
   await newContact(c, 'cetak', 'Cetak Cepat'); await doc(c, 'b9', {type: 'Vendor Bill', who: S.names.cetak, lines: [{'Label': 'Printing of leaflets', 'Quantity': 1, 'Unit Price': 500, 'Account': N.office_costs, 'Taxes': '8% S'}], total: 540, ref: 'CC-0', more: terms('net')});
   if (!S.p9) S.p9 = await pay(c, S.b9, 529.2, null, 'Bills'); await c.until(INV, S.b9, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); await money(c, 'entry of the payment', await entryOf(S.p9), [[AP, 540, 0], [CASH, 0, 529.2], [GOT, 0, 10], [COSTS, 0, 0.8]]);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(10, async c => {
   if (!S.five) { const r = await ems.create('Rounding Methods', {'Name': T.name('5 sen'), 'Rounding Precision': 0.05, 'Rounding Method': 'Nearest', 'Profit Account': '999003', 'Loss Account': '999004'}, 'Rounding Methods'); c.saved('rounding method', r); S.five = r.rowId; S.names = {...S.names, five: T.name('5 sen')}; c.saw('its own rounding method: the one of E2E-FIN-10 may not be there yet'); }
   await doc(c, 'i10', {who: S.names.rumah, lines: [{'Label': 'Small repair', 'Quantity': 1, 'Unit Price': 123.45, 'Taxes': '0% NA'}], total: 123.45, ref: 'instalments in cash', more: {...terms('parts'), 'Cash Rounding Method': S.names.five}}); await money(c, 'journal items', S.i10, [[AR, 37.05, 0], [AR, 86.4, 0], [SALES, 0, 123.45]], 90); await due(c, S.i10, [[37.05, today], [86.4, T.day(30)]]);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(11, async c => {
   for (const [k, ref] of [['c1', 'CC-1'], ['c2', 'CC-2']]) { await doc(c, k, {type: 'Vendor Bill', who: S.names.cetak, lines: [{'Label': 'Posters ' + ref, 'Quantity': 1, 'Unit Price': 100, 'Account': N.office_costs}], total: 100, ref, more: terms('net')}); await c.rec(INV, S[k], {'Tax': zero}); }
   if ((await api.get(INV, S.c1, ['Payment Status']))['Payment Status'] === 'Not Paid') await register(c, 'To Pay', [S.c1, S.c2], S.names.cetak, {'Payment Date': today, 'Payment Journal': N.bank_journal, 'One Payment For': 'Each customer or vendor'});
   const pays = []; for (const k of ['c1', 'c2']) { await c.until(INV, S[k], {'Payment Status': 'Paid', 'Amount Due': zero}, 120); const p = await api.related(INV, S[k], 'Payments', []); c.eq(`payments of ${k}`, p.length, 1); pays.push(p[0] && p[0]._rowid); } c.ok('a payment of its own for each bill', pays[0] && pays[1] && pays[0] !== pays[1], pays.join(' and '));
   for (const id of pays) { await c.rec(PAY, id, {'Amount': 98, 'Payment Type': 'Send', 'Status': 'Paid'}); await money(c, 'entry of the payment', await entryOf(id), [[AP, 100, 0], [CASH, 0, 98], [GOT, 0, 2]]); }
-}, {limit: 420});
+}, {limit: 480});

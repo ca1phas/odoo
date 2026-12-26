@@ -38,28 +38,28 @@ const owed = async pay => { const e = await entryOf(pay), i = (await api.related
 await T.step(1, async c => {
   await newContact(c, 'hijau', 'Taman Hijau'); const n0 = (await api.find(PAY, '', ['Number'], {where: {'Customer/Vendor': S.hijau}})).length;
   await typePay(-5); const r = await ems.submit(); c.refused('a payment of -5.00', r, /The payment amount cannot be negative/i); await sleep(2000); c.eq('payments stored', (await api.find(PAY, '', ['Number'], {where: {'Customer/Vendor': S.hijau}})).length, n0);
-}, {limit: 200});
+}, {limit: 300});
 await T.step(2, async c => {
   if (!S.dep) { if (await ems.page.locator('.workSheetNewRecord:visible').count()) await ems.fill({'Amount': 300}); else await typePay(300); c.eq('Payment Method', await ems.value('Payment Method'), BANK); const r = await ems.submit(); c.saved('payment', r); S.dep = r.rowId; }
   if ((await api.get(PAY, T.need('dep'), ['Status'])).Status === 'Draft') { S.lastNo = Math.max(0, ...await used()); await step(c, S.dep, 'Confirm', 'Paid'); }
   const g = await c.until(PAY, S.dep, {'Status': 'Paid', 'Number': pNo, 'Amount': 300, 'Payment Type': 'Receive', 'Partner Type': 'Customer', 'Customer/Vendor': S.names.hijau, 'Memo': T.name('Deposit')}, 90); S.depNo = g.Number;
   const all = await used(), n = last5(g.Number); c.ok('the next number of the journal, no gap', n > S.lastNo && Array.from({length: n - S.lastNo}, (_, i) => S.lastNo + 1 + i).every(x => all.includes(x)), `last ${S.lastNo}, now ${g.Number}`); await money(c, 'entry of the deposit', await entryOf(S.dep), [[CASH, 300, 0], [AR, 0, 300]]);
-}, {limit: 240});
+}, {limit: 480});
 await T.step(3, async c => {
   if (!S.twice) { await typePay(300); const r = await ems.submit(); c.saved('the same payment once more', r); S.twice = r.rowId; } const id = T.need('twice');
   if ((await api.get(PAY, id, ['Status'])).Status === 'Draft') { const d = await poll(() => api.related(PAY, id, 'Possible duplicates', []), undefined, 60); c.ok('it names the first payment', (d || []).some(x => x._rowid === S.dep), `${(d || []).length} named`); await ems.open(PAY, id, 'Customer Payments'); const t = (await ems.page.locator('body').innerText()).replace(/\s+/g, ' '), i = t.search(/duplicate/i); c.ok('notice on the form', /might be a duplicate/i.test(t) && t.includes(S.depNo), i < 0 ? 'no notice' : t.slice(Math.max(0, i - 60), i + 120)); await step(c, id, 'Cancel', 'Canceled'); }
   await c.until(PAY, id, {'Status': 'Canceled'}, 60); await sleep(5000); c.eq('journal entries of the cancelled payment', (await api.related(PAY, id, 'Journal Entry', [])).length, 0); c.eq('its number', last5((await api.get(PAY, id, ['Number'])).Number), 0);
   c.eq('numbered payments of the customer', (await api.find(PAY, '', ['Number'], {where: {'Customer/Vendor': S.hijau}})).filter(x => last5(x.Number)).map(x => x.Number).filter(x => last5(x) >= last5(S.depNo)).join(), S.payed ? x => true : S.depNo);
-}, {limit: 240});
+}, {limit: 480});
 await T.step(4, async c => {
   await doc(c, 'i1', {who: S.names.hijau, lines: [advice(2)], total: 216, ref: 'invoice 1'});
   if ((await api.get(INV, S.i1, ['Payment Status']))['Payment Status'] === 'Not Paid') { await poll(() => api.related(INV, S.i1, 'Outstanding Credits', []), undefined, 60); await ems.open(INV, S.i1); c.ok('invoice 1 says that there are outstanding credits', await shows('You have outstanding credits'), 'looked for the notice'); await add(c, S.i1, S.depNo); }
   await c.until(INV, S.i1, {'Payment Status': 'Paid', 'Amount Due': zero}, 90); c.eq('left of the deposit, on the credit side', await poll(() => owed(S.dep), v => v === -84, 40), -84);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(5, async c => {
   await doc(c, 'i2', {who: S.names.hijau, lines: [advice(1)], total: 108, ref: 'invoice 2'}); if ((await api.get(INV, S.i2, ['Payment Status']))['Payment Status'] === 'Not Paid') await add(c, S.i2, S.depNo);
   await c.until(INV, S.i2, {'Payment Status': 'Partially Paid', 'Amount Due': 24}, 90); c.eq('left of the deposit', await poll(() => owed(S.dep), v => v === 0, 40), 0);
-}, {limit: 300});
+}, {limit: 480});
 
 // ═══ part 2
 const INV = 'Invoices', PAY = 'Payments', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, sp = B.code_pfx_sales_journal, pp = B.code_pfx_purchase_journal, bp = B.code_pfx_bank_journal, BANK = `Manual Payment (${N.bank_journal})`;
@@ -99,24 +99,24 @@ const offered = async (c, id, yes, no) => { let b = []; await poll(async () => {
 await T.step(6, async c => {
   if (!S.over) { S.payed = 1; S.over = await pay(c, T.need('i2'), 24, {'Payment Amount': 30, 'Payment Date': today}); } await c.until(PAY, T.need('over'), {'Status': 'Paid', 'Amount': 30, 'Payment Type': 'Receive', 'Number': pNo}, 120);
   await c.until(INV, S.i2, {'Payment Status': 'Paid', 'Amount Due': zero}, 90); S.overNo = (await api.get(PAY, S.over, ['Number'])).Number; await money(c, 'entry of the payment', await entryOf(S.over), [[CASH, 30, 0], [AR, 0, 30]]); if (!S.i3) c.eq('credit left to the customer', await poll(() => owed(S.over), v => v === -6, 40), -6);
-}, {limit: 240});
+}, {limit: 480});
 await T.step(7, async c => {
   await doc(c, 'i3', {who: S.names.hijau, lines: [advice(1)], total: 108, ref: 'invoice 3'}); if (!S.p3) S.p3 = await pay(c, S.i3, 108, {'Payment Date': today}); const id = T.need('p3'); await c.until(PAY, id, {'Status': /Paid|Rejected/, 'Number': pNo}, 120); await c.until(INV, S.i3, {'Payment Status': 'Paid', 'Amount Due': zero}, 90);
   if ((await api.get(PAY, id, ['Status'])).Status === 'Paid') {
     await offered(c, id, ['Mark as Sent'], ['Unmark as Sent', 'Reject']); await press(c, 'Mark as Sent'); await offered(c, id, ['Unmark as Sent', 'Reject'], ['Mark as Sent']); await press(c, 'Unmark as Sent'); await offered(c, id, ['Mark as Sent'], ['Unmark as Sent', 'Reject']); await press(c, 'Mark as Sent'); await offered(c, id, ['Unmark as Sent', 'Reject'], ['Mark as Sent']); await step(c, id, 'Reject', 'Rejected'); }
   await sleep(6000); await money(c, 'the entry stands', await entryOf(id), [[CASH, 108, 0], [AR, 0, 108]]); await c.rec(INV, S.i3, {'Payment Status': 'Paid', 'Amount Due': zero});
-}, {limit: 420});
+}, {limit: 480});
 await T.step(8, async c => {
   const id = T.need('p3'), st = async () => (await api.get(PAY, id, ['Status'])).Status; if ((await st()) === 'Rejected') await step(c, id, 'Reset to Draft', 'Draft'); if ((await st()) === 'Draft') await step(c, id, 'Cancel', 'Canceled');
   await c.until(PAY, id, {'Status': 'Canceled'}, 60); c.eq('journal entries of the payment', ((await poll(async () => { const e = await api.related(PAY, id, 'Journal Entry', []); return e.length ? null : [1]; }, undefined, 45)) ? 0 : 1), 0); await c.until(INV, S.i3, {'Payment Status': 'Not Paid', 'Amount Due': 108}, 90);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(9, async c => {
   if (!S.p4) S.p4 = await pay(c, T.need('i3'), 108, {'Payment Date': today}); const id = T.need('p4'), get = async () => api.get(PAY, id, ['Status', 'Amount', 'Number']);
   if (!S.p4No) { S.p4No = (await c.until(PAY, id, {'Status': 'Paid', 'Number': pNo, 'Amount': 108}, 120)).Number; await c.until(INV, S.i3, {'Payment Status': 'Paid'}, 60); }
   if (num((await get()).Amount) === 108) { if ((await get()).Status === 'Paid') await step(c, id, 'Reset to Draft', 'Draft'); c.saved('amount 100.00', await ems.edit(PAY, id, {'Amount': 100}, 'Customer Payments')); } if ((await get()).Status === 'Draft') await step(c, id, 'Confirm', 'Paid');
   await c.until(PAY, id, {'Status': 'Paid', 'Amount': 100, 'Number': S.p4No}, 60); await money(c, 'entry of the payment', await entryOf(id), [[CASH, 100, 0], [AR, 0, 100]]); await c.until(INV, S.i3, {'Payment Status': 'Partially Paid', 'Amount Due': 8}, 90);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(10, async c => {
   if (num((await api.get(INV, T.need('i3'), ['Amount Due']))['Amount Due']) === 8) await add(c, S.i3, S.overNo); await c.until(INV, S.i3, {'Payment Status': 'Partially Paid', 'Amount Due': 2}, 90); c.eq('left of the credit', await poll(() => owed(S.over), v => v === 0, 40), 0);
   const l = await api.find(JI, '', ['Account', 'Residual Amount', 'Status', 'Number'], {where: {'Partner': S.hijau}, pageSize: 100}), open = []; for (const x of l.filter(x => AR.test(x.Account))) { const g = await api.get(JI, x._rowid, ['Residual Amount', 'Status']); if (g.Status === 'Posted' && !zero(g['Residual Amount'])) open.push(num(g['Residual Amount'])); } c.eq('open items of the customer', open.join(' ; '), '2');
-}, {limit: 200});
+}, {limit: 300});

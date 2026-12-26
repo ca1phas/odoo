@@ -50,19 +50,36 @@ const shut = async () => { const w = ems.page.locator('.hap-modal:visible, .mdMo
 // the items of an entry, line by line: [[account, debit, credit, label?], …] in any order, no line more
 const money = async (c, label, id, want, secs = 60) => { const hit = l => { const left = [...l]; return l.length === want.length && want.every(([a, d, k, t]) => { const i = left.findIndex(x => a.test(x.Account) && num(x.Debit) === d && num(x.Credit) === k && (!t || t.test(x.Label || ''))); if (i >= 0) left.splice(i, 1); return i >= 0; }); };
   const l = await poll(async () => (await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit', 'Label', 'Due Date', 'Matching #', 'Residual Amount'])).filter(x => !zero(x.Debit) || !zero(x.Credit)), v => v && hit(v), secs) || []; c.ok(label, hit(l), l.map(x => `${String(x.Account).slice(0, 6)} ${num(x.Debit)}/${num(x.Credit)}${want.some(w => w[3]) ? ' ' + x.Label : ''}`).join(' ; ')); return l; };
-// Confirm on a document. A press within 5 s of another one of the same user is lost (known fault E2E-SVC-B4): then once more
-const post = async (c, id, view = 'Invoices') => { for (let i = 0; i < 2; i++) { if ((await api.get(INV, id, ['Status'])).Status !== 'Draft') break; if (i) { c.saw('Confirm did nothing, pressed once more (known fault E2E-SVC-B4)'); await sleep(6000); } await ems.open(INV, id, view); await press(c, 'Confirm'); await poll(() => api.get(INV, id, ['Status']), v => v && v.Status === 'Posted', i ? 90 : 45); } };
+// Confirm on a document. A press within 5 s of another one of the same user is lost (known fault E2E-SVC-B4), and all testers are one user: then once more
+const post = async (c, id, view = 'Invoices') => { const st = async () => (await api.get(INV, id, ['Status'])).Status; for (let i = 0; i < 4 && (await st()) === 'Draft'; i++) { if (i) { c.saw('Confirm did nothing, pressed once more (known fault E2E-SVC-B4)'); await sleep(5000 + Math.random() * 3000); if ((await st()) !== 'Draft') return; } await ems.open(INV, id, view); const p = await ems.press('Confirm').catch(e => ({ok: false, errors: [e.message]})); if ((await poll(st, v => v === 'Posted', i === 3 ? 90 : 35)) === 'Posted') return; if (!p.ok) c.saved('Confirm', p); } };
+const calm = async (ws, id) => { let last = '', since = Date.now(); for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { const u = (await api.get(ws, id, ['Last Modified Time']))['Last Modified Time']; if (u !== last) { last = u; since = Date.now(); } else if (Date.now() - since >= 6000) return; } };
+const newContact = async (c, key, name) => { if (S[key]) return; const r = await ems.create('Contacts', {'Name': T.name(name), 'Country': 'Malaysia'}, 'Contacts'); c.saved(name, r); S[key] = r.rowId; S.names = {...(S.names || {}), [key]: T.name(name)}; };
+// a document typed in the form with its lines, then Confirm (unless draft)
+const doc = async (c, key, {type = 'Customer Invoice', who, lines, total, ref = key, more = {}, draft}) => {
+  const sale = /^Customer/.test(type), v = type === 'Customer Credit Note' ? 'Credit Notes' : sale ? 'Invoices' : 'Bills', start = `${type === 'Customer Credit Note' ? 'R' : ''}${sale ? sp : pp}`;
+  if (!S[key]) { await ems.startNew(INV, v); await ems.fill({'Type': type}); await ems.idle(500, 4000); await ems.fill({'Customer / Vendor': who, 'Invoice Date': today, 'Journal': sale ? N.sales_journal : N.purchase_journal, ...more, 'Customer Reference': T.name(ref)}); await ems.tab('Invoice Lines'); for (const l of lines) await ems.addRow('Lines', l); const r = await ems.submit(); c.saved(key, r); S[key] = r.rowId; }
+  await c.until(INV, T.need(key), {'Type': type, 'Total': total}, 90); if (draft) return; await post(c, S[key], v);
+  const g = await c.until(INV, S[key], {'Status': 'Posted', 'Number': new RegExp(`^${start}/${Y}/\\d{5}$`), 'Total': total}, 120); S[key + 'No'] = g.Number; return g;
+};
+const advice = (q, more = {}) => ({'Product': N.advice, 'Quantity': q, 'Unit Price': 100, ...more});
+// Pay on a posted document: reads what the window proposes, changes it when asked, pays → the id of the new payment
+const pay = async (c, id, want, fill, view) => { const had = (await api.related(INV, id, 'Payments', [])).map(r => r._rowid); await ems.open(INV, id, view); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) !== 0, 15); c.eq('Payment Amount proposed', await ems.value('Payment Amount'), want); if (fill) { await ems.fill(fill); await sleep(800); } if ((await ems.value('Payment Method')) !== BANK) await ems.fill({'Payment Method': BANK}); c.eq('Payment Method', await ems.value('Payment Method'), BANK); c.saved('Pay', await ems.submit()); return born(INV, id, 'Payments', had); };
+const entryOf = async pay => born(PAY, pay, 'Journal Entry');
+// Add on a posted document: choose an open item by the number of its document
+const add = async (c, id, no, view) => { await ems.open(INV, id, view); await ems.press('Add', {confirm: false}); await (await ems.item('Item to Add')).loc.locator('.customFormItemControl').first().click(); const o = ems.page.locator('.hap-select-dropdown:visible, .hap-popover:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible, body > div:visible').getByText(no, {exact: false}).last(); await o.waitFor({timeout: 15000}); await o.click(); await sleep(600); c.saved(`Add ${no}`, await ems.submit()); };
+const shows = async text => (await ems.page.locator('body').innerText()).replace(/\s+/g, ' ').includes(text);
+const clock = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' '), said = (wf, since, ...more) => process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', since, ...more], {maxBuffer: 2e7}).toString().trim();
 await T.step(4, async c => {
   const id = T.need('inv'); await post(c, id); const g = await c.until(INV, id, {'Status': 'Posted', 'Number': new RegExp(`^${sp}/${Y}/\\d{5}$`), 'Amount Due': 1138.35, 'Payment Status': 'Not Paid', 'Due Date': T.day(30)}, 120); S.no = g.Number;
   await c.until(INV, id, {'Payment Reference': S.no}, 45); await ems.reload(); await c.form({'Number': S.no, 'Payment Status': 'Not Paid', 'Total': 1138.35, 'Amount Due': 1138.35});
-}, {limit: 240});
+}, {limit: 480});
 await T.step(5, async c => {
   const id = T.need('inv'), s = rx(N.sales), l = await money(c, 'journal items', id, [[s, 0, 900], [s, 0, 99.99], [s, 0, 10.06], [s, 0, 50], [/^470200/, 0, 72.8], [/^470200/, 0, 5.5], [/^220100/, 1138.35, 0]], 90);
   const sum = (k, a) => Math.round(l.filter(x => !a || a.test(x.Account)).reduce((t, x) => t + num(x[k]), 0) * 100) / 100; c.eq('credit of sales in all', sum('Credit', s), 1060.05); c.eq('debit in all', sum('Debit'), 1138.35); c.eq('credit in all', sum('Credit'), 1138.35);
   c.eq('the receivable is due', (l.find(x => /^220100/.test(x.Account)) || {})['Due Date'], T.day(30)); 
   for (const [k, tax, base] of [[72.8, '8% S', 910.06], [5.5, '5% G', 110.05]]) { const i = l.find(x => num(x.Credit) === k); await c.rec('Journal Items', i && i._rowid, {'Originator Tax': tax, 'Base Amount': v => Math.abs(num(v)) === base}); }      // read from the item itself: a listing leaves the tax out
   await ems.open(INV, id); await ems.tab('Journal Items'); c.eq('items on the screen', ((await poll(() => ems.rows('Items'), v => v && v.length >= 7, 25)) || []).length, 7);
-}, {limit: 200});
+}, {limit: 300});
 await T.step(6, async c => {
   const id = T.need('inv'), was = await api.get(INV, id, ['Customer / Vendor', 'Invoice Date', 'Total']); await ems.open(INV, id);
   for (const f of ['Customer / Vendor', 'Invoice Date', 'Journal']) { const s = await ems.state(f); c.ok(`${f} is closed`, s.shown && s.readonly, JSON.stringify(s).slice(0, 120)); }
@@ -70,13 +87,13 @@ await T.step(6, async c => {
     await ems.tab(tab); await poll(() => ems.rows(table), undefined, 25); const {loc} = await ems.item(table), add = loc.locator('.addRowByLine:visible, .icon-plus:visible'); c.eq(`${table}: ways to add a line`, await add.count(), 0);
     await ems.openRow(table, table === 'Lines' ? 2 : 1); for (const f of fields) { const s = await ems.state(f, {ws}); c.ok(`${table} › ${f} is closed`, s.shown ? s.readonly : false, JSON.stringify(s).slice(0, 120)); } await ems.closeRow(); }
   await c.rec(INV, id, {'Customer / Vendor': was['Customer / Vendor'], 'Invoice Date': was['Invoice Date'], 'Total': was.Total});
-}, {limit: 200});
+}, {limit: 300});
 await T.step(7, async c => {
   const id = T.need('inv'); await ems.open(INV, id); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15);
   c.eq('Payment Amount proposed', await ems.value('Payment Amount'), 1138.35); c.eq('Payment Date proposed', await ems.value('Payment Date'), today); c.eq('Payment Method proposed', await ems.value('Payment Method'), BANK);
   await ems.fill({'Payment Amount': 0}); const r = await ems.submit(); c.refused('a payment of 0.00', r, /Enter a payment amount greater than zero/i); await shut();
   await sleep(4000); c.eq('payments made', (await api.related(INV, id, 'Payments', [])).length, 0); await c.rec(INV, id, {'Payment Status': 'Not Paid', 'Amount Due': 1138.35, 'Amount Paid': zero});
-}, {limit: 200});
+}, {limit: 300});
 
 // ═══ part 3
 const INV = 'Invoices', PAY = 'Payments', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, sp = B.code_pfx_sales_journal, pp = B.code_pfx_purchase_journal, bp = B.code_pfx_bank_journal, BANK = `Manual Payment (${N.bank_journal})`;
@@ -89,8 +106,25 @@ const shut = async () => { const w = ems.page.locator('.hap-modal:visible, .mdMo
 // the items of an entry, line by line: [[account, debit, credit, label?], …] in any order, no line more
 const money = async (c, label, id, want, secs = 60) => { const hit = l => { const left = [...l]; return l.length === want.length && want.every(([a, d, k, t]) => { const i = left.findIndex(x => a.test(x.Account) && num(x.Debit) === d && num(x.Credit) === k && (!t || t.test(x.Label || ''))); if (i >= 0) left.splice(i, 1); return i >= 0; }); };
   const l = await poll(async () => (await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit', 'Label', 'Due Date', 'Matching #', 'Residual Amount'])).filter(x => !zero(x.Debit) || !zero(x.Credit)), v => v && hit(v), secs) || []; c.ok(label, hit(l), l.map(x => `${String(x.Account).slice(0, 6)} ${num(x.Debit)}/${num(x.Credit)}${want.some(w => w[3]) ? ' ' + x.Label : ''}`).join(' ; ')); return l; };
-// Confirm on a document. A press within 5 s of another one of the same user is lost (known fault E2E-SVC-B4): then once more
-const post = async (c, id, view = 'Invoices') => { for (let i = 0; i < 2; i++) { if ((await api.get(INV, id, ['Status'])).Status !== 'Draft') break; if (i) { c.saw('Confirm did nothing, pressed once more (known fault E2E-SVC-B4)'); await sleep(6000); } await ems.open(INV, id, view); await press(c, 'Confirm'); await poll(() => api.get(INV, id, ['Status']), v => v && v.Status === 'Posted', i ? 90 : 45); } };
+// Confirm on a document. A press within 5 s of another one of the same user is lost (known fault E2E-SVC-B4), and all testers are one user: then once more
+const post = async (c, id, view = 'Invoices') => { const st = async () => (await api.get(INV, id, ['Status'])).Status; for (let i = 0; i < 4 && (await st()) === 'Draft'; i++) { if (i) { c.saw('Confirm did nothing, pressed once more (known fault E2E-SVC-B4)'); await sleep(5000 + Math.random() * 3000); if ((await st()) !== 'Draft') return; } await ems.open(INV, id, view); const p = await ems.press('Confirm').catch(e => ({ok: false, errors: [e.message]})); if ((await poll(st, v => v === 'Posted', i === 3 ? 90 : 35)) === 'Posted') return; if (!p.ok) c.saved('Confirm', p); } };
+const calm = async (ws, id) => { let last = '', since = Date.now(); for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { const u = (await api.get(ws, id, ['Last Modified Time']))['Last Modified Time']; if (u !== last) { last = u; since = Date.now(); } else if (Date.now() - since >= 6000) return; } };
+const newContact = async (c, key, name) => { if (S[key]) return; const r = await ems.create('Contacts', {'Name': T.name(name), 'Country': 'Malaysia'}, 'Contacts'); c.saved(name, r); S[key] = r.rowId; S.names = {...(S.names || {}), [key]: T.name(name)}; };
+// a document typed in the form with its lines, then Confirm (unless draft)
+const doc = async (c, key, {type = 'Customer Invoice', who, lines, total, ref = key, more = {}, draft}) => {
+  const sale = /^Customer/.test(type), v = type === 'Customer Credit Note' ? 'Credit Notes' : sale ? 'Invoices' : 'Bills', start = `${type === 'Customer Credit Note' ? 'R' : ''}${sale ? sp : pp}`;
+  if (!S[key]) { await ems.startNew(INV, v); await ems.fill({'Type': type}); await ems.idle(500, 4000); await ems.fill({'Customer / Vendor': who, 'Invoice Date': today, 'Journal': sale ? N.sales_journal : N.purchase_journal, ...more, 'Customer Reference': T.name(ref)}); await ems.tab('Invoice Lines'); for (const l of lines) await ems.addRow('Lines', l); const r = await ems.submit(); c.saved(key, r); S[key] = r.rowId; }
+  await c.until(INV, T.need(key), {'Type': type, 'Total': total}, 90); if (draft) return; await post(c, S[key], v);
+  const g = await c.until(INV, S[key], {'Status': 'Posted', 'Number': new RegExp(`^${start}/${Y}/\\d{5}$`), 'Total': total}, 120); S[key + 'No'] = g.Number; return g;
+};
+const advice = (q, more = {}) => ({'Product': N.advice, 'Quantity': q, 'Unit Price': 100, ...more});
+// Pay on a posted document: reads what the window proposes, changes it when asked, pays → the id of the new payment
+const pay = async (c, id, want, fill, view) => { const had = (await api.related(INV, id, 'Payments', [])).map(r => r._rowid); await ems.open(INV, id, view); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) !== 0, 15); c.eq('Payment Amount proposed', await ems.value('Payment Amount'), want); if (fill) { await ems.fill(fill); await sleep(800); } if ((await ems.value('Payment Method')) !== BANK) await ems.fill({'Payment Method': BANK}); c.eq('Payment Method', await ems.value('Payment Method'), BANK); c.saved('Pay', await ems.submit()); return born(INV, id, 'Payments', had); };
+const entryOf = async pay => born(PAY, pay, 'Journal Entry');
+// Add on a posted document: choose an open item by the number of its document
+const add = async (c, id, no, view) => { await ems.open(INV, id, view); await ems.press('Add', {confirm: false}); await (await ems.item('Item to Add')).loc.locator('.customFormItemControl').first().click(); const o = ems.page.locator('.hap-select-dropdown:visible, .hap-popover:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible, body > div:visible').getByText(no, {exact: false}).last(); await o.waitFor({timeout: 15000}); await o.click(); await sleep(600); c.saved(`Add ${no}`, await ems.submit()); };
+const shows = async text => (await ems.page.locator('body').innerText()).replace(/\s+/g, ' ').includes(text);
+const clock = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' '), said = (wf, since, ...more) => process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', since, ...more], {maxBuffer: 2e7}).toString().trim();
 // Print › <label> on the open record → the text of the Word file behind it, and a picture for the eye
 const printed = async label => {
   await ems.page.locator('.recordHeader .icon-print, .recordHeader [class*=print]').first().click(); await sleep(900); const tab = ems.page.context().waitForEvent('page', {timeout: 20000});
@@ -104,7 +138,7 @@ await T.step(8, async c => {
   const p = await c.until(PAY, T.need('pay1'), {'Status': 'Paid', 'Number': new RegExp(`^P${bp}/${Y}/\\d{5}$`), 'Amount': 500, 'Payment Type': 'Receive', 'Journal': N.bank_journal, 'Date': today}, 60); S.pay1No = p.Number;
   S.entry1 = S.entry1 || await born(PAY, S.pay1, 'Journal Entry'); await money(c, 'entry of the payment', T.need('entry1'), [[rx(N.bank), 500, 0], [/^220100/, 0, 500]]);
   await ems.reload(); await c.form({'Payment Status': 'Partially Paid', 'Amount Due': 638.35, 'Amount Paid': 500});
-}, {limit: 300});
+}, {limit: 480});
 await T.step(9, async c => {
   const id = T.need('inv'), had = [T.need('pay1')];
   if (!S.pay2) { await ems.open(INV, id); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); c.eq('proposed', await ems.value('Payment Amount'), 638.35); c.eq('Payment Date', await ems.value('Payment Date'), today); c.saved('Pay', await ems.submit()); S.pay2 = await born(INV, id, 'Payments', had); }
@@ -115,15 +149,15 @@ await T.step(9, async c => {
   const marks = await poll(async () => { const o = []; for (const e of [id, S.entry1, S.entry2]) { const i = (await api.related(INV, e, 'Items', ['Account'])).find(x => /^220100/.test(x.Account)); o.push(i ? (await api.get('Journal Items', i._rowid, ['Matching #']))['Matching #'] || '' : ''); }; return o; }, v => v && v.every(x => x && x === v[0]), 60);
   c.ok('one Matching # on the three items of 220100', marks.every(x => x && x === marks[0]), marks.map(x => x || 'none').join(' · '));
   await ems.open(INV, id); await c.form({'Payment Status': 'Paid', 'Amount Due': 0}); const b = await names(); c.ok('Pay is no longer offered', !b.includes('Pay'), b.join(', '));
-}, {limit: 300});
+}, {limit: 480});
 await T.step(10, async c => {
   const id = T.need('inv'); await ems.open(INV, id); let p = await ems.press('Send', {confirm: false}); c.ok('Send asks first', /Email this document to the customer, with the PDF attached\?/.test(p.window || '') && p.stopped, p.window || 'no window'); await shut();
   await ems.open(PAY, T.need('pay1')); p = await ems.press('Send Receipt', {confirm: false}); c.ok('Send Receipt asks first', /Email the receipt of this payment to the customer or vendor, with the PDF attached\?/.test(p.window || '') && p.stopped, p.window || 'no window'); await shut();
   await sleep(8000); await c.rec(INV, id, {'Sent': x => !/^(1|true|yes|on)$/i.test(String(x))}); await c.rec(PAY, S.pay1, {'Receipt Sent': x => !/^(1|true|yes|on)$/i.test(String(x))});
-}, {limit: 200});
+}, {limit: 300});
 await T.step(11, async c => {
   await ems.open(INV, T.need('inv')); const p = await printed('Invoice'); for (const [l, w] of [['company', 'NOCOLY SDN. BHD.'], ['number', T.need('no')], ['customer', N.kedai], ['total', '1,138.35']]) c.has(l, p, w);
   const at = ['Advice in December', N.advice, 'Set-up fee', 'Kit', 'Returnable box', 'Thank you'].map(x => p.indexOf(x)); c.ok('section, lines and note in order', at.every((x, i) => x >= 0 && (!i || x > at[i - 1])), at.join(' < '));
   for (const w of ['900.00', '99.99', '10.06', '50.00', '72.80', '5.50']) c.has('figure', p, w); c.ok('what was paid', /500\.00/.test(p) && /638\.35/.test(p), p.slice(p.indexOf('1,138.35') - 260, p.indexOf('1,138.35') + 260));
   await ems.open(PAY, T.need('pay1')); const r = await printed('Payment Receipt'); c.has('receipt: amount', r, '500.00'); c.has('receipt: number of the invoice', r, S.no); c.has('receipt: customer', r, N.kedai);
-}, {limit: 240});
+}, {limit: 480});
