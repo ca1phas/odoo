@@ -1,6 +1,6 @@
 # register/: the selling screen of Point of Sale
 
-It sells as the shop's real till does: the script in the field *Terminal Cashier Screen* of POS Terminals (called POS System until 25 December 2026), version 50 of 26 December 2026. `import Register from './register'` brings its styles along.
+It sells as the shop's real till does: the script in the field *Terminal Cashier Screen* of POS Terminals (called POS System until 25 December 2026), version 51 of 26 December 2026. `import Register from './register'` brings its styles along.
 
 | Prop | What it is |
 |---|---|

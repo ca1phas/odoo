@@ -119,6 +119,20 @@
    "findings": [
     "E2E-CRM-B2"
    ]
+  },
+  {
+   "id": "E2E-CRM-12",
+   "verdict": "partly",
+   "why": "Tiles, board, both charts, analysis tables, calls done and Lost all follow the deals exactly. The Customers button opens all contacts instead of customers, and two tile titles are cut off.",
+   "records": [
+    "Leads: page deal new / offer / won (two Lost, one Won)",
+    "Activities: page call (Done)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-CRM-B3",
+    "E2E-CRM-B4"
+   ]
   }
  ],
  "findings": [
@@ -162,6 +176,45 @@
    "times_seen": 2,
    "flow": "E2E-CRM-11",
    "id": "E2E-CRM-B2"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "Customers button on CRM Pipeline opens all contacts, not customers",
+   "happens": "Quick Actions > Customers opens Contacts, view Contacts (vendors and everybody included).",
+   "should": "Open the view Customers, as the button says.",
+   "repeat": "Dashboards > CRM Pipeline > Pipeline > Customers: the address ends in view 6aa8a3b34a22ad87b728c502 (Contacts).",
+   "cause": "The page button points to view Contacts 6aa8a3b34a22ad87b728c502; a view Customers 6b2e176cee32e0febcf5106b exists on the same worksheet.",
+   "where": "Page CRM Pipeline 6ab3ab4e2606f8c886a7e811, button Customers",
+   "owner": "not known",
+   "effect": "Sales people see vendors among their customers and must switch the view by hand.",
+   "evidence": [
+    "run 3 step 7",
+    "also seen by hand before the run"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-CRM-12",
+   "id": "E2E-CRM-B3"
+  },
+  {
+   "step": 9,
+   "kind": "gap",
+   "title": "Two tile titles on CRM Pipeline are cut off",
+   "happens": "The tiles read 'Open Opportu...' and 'New Opportun...' in a 1600 px wide window.",
+   "should": "The full titles are readable.",
+   "repeat": "Dashboards > CRM Pipeline > Pipeline at 1600 x 1100, menu open.",
+   "cause": "not proved: five tiles share the row and are too narrow for the titles.",
+   "where": "Page CRM Pipeline 6ab3ab4e2606f8c886a7e811",
+   "owner": "not known",
+   "effect": "The reader cannot tell the two 'New...' and 'Open...' figures from the title alone.",
+   "evidence": [
+    "shots/crmc/E2E-CRM-12-r3-9.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-CRM-12",
+   "id": "E2E-CRM-B4"
   }
  ],
  "noticed": [

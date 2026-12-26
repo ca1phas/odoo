@@ -104,6 +104,12 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
   const refused = (what, id, r) => new Error(r && r.resultCode === 7 ? 'You do not have the right to do this (' + called(id) + '). Ask an administrator.' : what + ' ' + called(id) + ' failed (code ' + (r && r.resultCode) + ').');
   // Every record with every field: getType 7 is what the form's own record picker asks for. The plain list leaves fields out.
   async function rows(worksheetId, filterControls, keyWords, most) {
+    // the word search looks at five words at most: the words after them are looked for among the records that the first five bring
+    const words = String(keyWords || '').split(/\s+/).filter(Boolean);
+    if (words.length > 5) {
+      const first = await rows(worksheetId, filterControls, words.slice(0, 5).join(' '));
+      return first.length ? rows(worksheetId, [{ controlId: 'rowid', dataType: 2, spliceType: 1, filterType: 2, values: first.map((r) => r.rowid) }], words.slice(5).join(' '), most) : [];
+    }
     let out = [], page = 1;
     while (page < 21) {
       const r = await api('GetFilterRows', { worksheetId, pageSize: most || 500, pageIndex: page, searchType: 1, status: 1, getType: 7, keyWords: keyWords || '',
@@ -749,13 +755,16 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
   async function receiptFor(id) {
     const [o, ls, ps, lots] = await Promise.all([detail(W.orders, id), rows(W.lines, relEq(F.lOrder, id)), rows(W.payments, relEq(F.pyOrder, id)), rows(W.packLots, relEq(F.plOrder, id))]);
     ls.sort((a, b) => num(a[F.lPlace]) - num(b[F.lPlace]) || byNumber(a, b));
-    const lines = underParents(ls.map((l) => ({ id: l.rowid, of: one(l[F.lComboParent]), ...asSold(l), child: ids(l[F.lComboParent]).length > 0, parent: l[F.lIsComboParent] === '1', shown: R(asSold(l).sums.gross + ls.filter((x) => one(x[F.lComboParent]) === l.rowid).reduce((a, x) => a + asSold(x).sums.gross, 0)), lots: lots.filter((x) => one(x[F.plLine]) === l.rowid).map((x) => x[F.plName]) })), 'id', 'of');
+    // Whoever adds the lines up comes to a figure below them: with a price that has its tax in it on the receipt every line is shown with its
+    // taxes, as Odoo does, and they make the total; without one no line is, and they make the subtotal.
+    const taxed = ls.some((l) => asSold(l).rates.included), seen = (l, qty = l.qty, disc = l.disc) => lineSums(l.price, qty, disc, l.rates)[taxed ? 'total' : 'gross'];
+    const lines = underParents(ls.map((l) => ({ id: l.rowid, of: one(l[F.lComboParent]), ...asSold(l), child: ids(l[F.lComboParent]).length > 0, parent: l[F.lIsComboParent] === '1', each: seen(asSold(l), 1, 0), shown: R(seen(asSold(l)) + ls.filter((x) => one(x[F.lComboParent]) === l.rowid).reduce((a, x) => a + seen(asSold(x)), 0)), lots: lots.filter((x) => one(x[F.plLine]) === l.rowid).map((x) => x[F.plName]) })), 'id', 'of');
     const who = rel(o[F.oPartner])[0] || {}, sum = (f) => R(lines.reduce((a, l) => a + f(l), 0));
     const card = who.sid ? sh.contacts.find((c) => c.id === who.sid) || {} : {};
     return { id, name: o[F.oName] || '', code: o[F.oCode] || '', email: o[F.oEmail] || card.email || '', date: String(o[F.oDate] || o.ctime || '').slice(0, 16), cashier: (rel(o[F.oUser])[0] || {}).fullname || '', customer: who.sid && who.name ? who.name : '', vat: card.vat || '',
       isRefund: ids(o[F.oRefundOf]).length > 0, refundOf: (rel(o[F.oRefundOf])[0] || {}).name || '', note: o[F.oNote] || '', preset: (rel(o[F.oPreset])[0] || {}).name || '', time: String(o[F.oTime] || '').slice(0, 16), lines,
-      sub: sum((l) => l.sums.sub), total: sum((l) => l.sums.total), taxes: taxTotals([].concat(...lines.map((l) => taxParts(l.sums, l.taxIds, sh.taxes)))), rounding: num(o[F.oRounding]), change: num(o[F.oChange]),
-      off: R(sum((l) => (l.price < 0 ? -l.sums.gross : lineSums(l.price, l.qty, 0, l.rates).gross - l.sums.gross))), items: lines.filter((l) => !l.parent && !(l.price < 0 && ids(o[F.oRefundOf]).length)).reduce((a, l) => R(a + Math.abs(l.qty)), 0),
+      taxed, sub: sum((l) => l.sums.sub), total: sum((l) => l.sums.total), taxes: taxTotals([].concat(...lines.map((l) => taxParts(l.sums, l.taxIds, sh.taxes)))), rounding: num(o[F.oRounding]), change: num(o[F.oChange]),
+      off: R(sum((l) => (l.price < 0 ? -seen(l) : seen(l, l.qty, 0) - seen(l)))), items: lines.filter((l) => !l.parent && !(l.price < 0 && ids(o[F.oRefundOf]).length)).reduce((a, l) => R(a + Math.abs(l.qty)), 0),
       pays: ps.sort((a, b) => String(a.ctime).localeCompare(String(b.ctime))).map((p) => ({ name: (rel(p[F.pyMethod])[0] || {}).name || '', amount: num(p[F.pyAmount]) })), invoice: rel(o[F.oInvoice])[0] || null };
   }
   async function afterSale(name) {
@@ -983,14 +992,14 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
         {s.lines.map((l) => (
           <div key={l.id} className={'mb-1 ' + (l.child ? 'pl-3' : '')}>
             <div className="flex justify-between gap-2"><span>{l.qty * up} {l.name}</span>{!l.child && <span className="font-mono">{n(l.shown)}</span>}</div>
-            {!l.child && !l.parent && l.price > 0 && Math.abs(l.qty) !== 1 && <div className="text-[11px] pl-3">{l.price.toFixed(2)} / unit</div>}
-            {l.disc > 0 && !l.child && <div className="text-[11px] pl-3">{l.disc}% discount off{l.parent ? '' : ' on ' + l.price.toFixed(2)}</div>}
+            {!l.child && !l.parent && l.price > 0 && Math.abs(l.qty) !== 1 && <div className="text-[11px] pl-3">{l.each.toFixed(2)} / unit</div>}
+            {l.disc > 0 && !l.child && <div className="text-[11px] pl-3">{l.disc}% discount off{l.parent ? '' : ' on ' + l.each.toFixed(2)}</div>}
             {l.lots.length > 0 && <div className="text-[11px] pl-3">SN/Lot: {l.lots.join(', ')}</div>}
             {l.note && <div className="text-[11px] pl-3 italic">{l.note}</div>}
           </div>))}
         {s.note && <div className="italic">{s.note}</div>}
         {rule}
-        {pair('Subtotal', n(s.sub))}
+        {pair(s.taxed ? 'Subtotal without tax' : 'Subtotal', n(s.sub))}
         {s.taxes.map((t) => <div key={t.id}>{pair(t.name + (t.rate ? '' : ' (0%)'), n(t.amount))}<div className="text-[11px] pl-3 text-slate-600">Base {n(t.base)}</div></div>)}
         {s.rounding !== 0 && pair('Rounding', n(s.rounding))}
         {pair('Total', money(R(s.total + s.rounding) * up), 'font-bold text-sm mt-1')}

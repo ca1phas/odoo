@@ -247,13 +247,15 @@ await T.step(5, async c => {
   const N = S.names; for (const k of ['LA', 'LB']) S['lot_' + k] = S['lot_' + k] || await lotId(N[k], 'glue');
   if (!S.known) { await fresh(OT, 'Operation Types'); await ems.fill({'Operation Type': N.known}); await choose({'Type of Operation': 'Receipt'}); await ems.fill({'Sequence Prefix': `${B.MA}/KL/`, 'Warehouse': B.main, 'Source Location': 'Vendors', 'Destination Location': st(), 'Create New Lots/Serial Numbers': 'off', 'Use Existing Lots/Serial Numbers': 'on'}); const r = await ems.submit(); c.saved('operation type', r); S.known = r.rowId; }
   await c.rec(OT, T.need('known'), {'Operation Type': N.known, 'Type of Operation': 'Receipt', 'Create New Lots/Serial Numbers': 'off', 'Use Existing Lots/Serial Numbers': 'on', 'Warehouse': B.main});
-  if (!S.r5) S.r5 = await transfer(c, N.known, B.supplier, [[N.glue, 2]], {'Source Document': T.name('glue 5')}); await toDo(c, T.need('r5')); c.eq('number of the transfer', await ref(S.r5), new RegExp(`^${B.MA}/KL/`));
+  if (!S.r5) { S.had5 = {lots: await lotStock('glue'), hand: num((await api.get(VAR, S.glueV, ['On Hand']))['On Hand'])}; S.r5 = await transfer(c, N.known, B.supplier, [[N.glue, 2]], {'Source Document': T.name('glue 5')}); } await toDo(c, T.need('r5')); c.eq('number of the transfer', await ref(S.r5), new RegExp(`^${B.MA}/KL/`));
   if ((await status(S.r5)) !== 'Done') {
-    await ems.open(TR, S.r5); await editLine(c, DET, LINE, N.glue, {'Lot/Serial Number Name': N.LX}); await sleep(6000); await refusedValidate(c, S.r5, 'Validate with a new name is refused', /exist|not found|unknown/i);
-    const l = (await api.related(TR, S.r5, DET, ['Quantity', 'Lot/Serial Number Name', 'Lot/Serial Number'])).filter(x => num(x.Quantity)); c.eq('the typed name stays', l.map(x => `${x['Lot/Serial Number Name']}|${x['Lot/Serial Number']}`).join(', '), `${N.LX}|`); c.eq('lots called L-X', (await api.find(LOT, N.LX, ['Lot/Serial Number'])).filter(x => x['Lot/Serial Number'] === N.LX).length, 0); await hand(c, 'glue', 55);
+    await ems.open(TR, S.r5); await editLine(c, DET, LINE, N.glue, {'Lot/Serial Number Name': N.LX}); await sleep(6000);
+    // the reason must fit: a number was typed, but no lot has it and this type makes no new one
+    await refusedValidate(c, S.r5, 'Validate with an unknown number is refused, and the reason says so', new RegExp('exist|not found|unknown|not known|' + N.LX, 'i'));
+    const l = []; for (const x of (await api.related(TR, S.r5, DET, ['Quantity'])).filter(x => num(x.Quantity))) l.push(await api.get(LINE, x._rowid, ['Lot/Serial Number Name', 'Lot/Serial Number'])); c.eq('the typed name stays, without a lot', l.map(x => `${x['Lot/Serial Number Name']}|${x['Lot/Serial Number'] || ''}`).join(', '), `${N.LX}|`); c.eq('lots called L-X', (await api.find(LOT, N.LX, ['Lot/Serial Number'])).filter(x => x['Lot/Serial Number'] === N.LX).length, 0); await hand(c, 'glue', S.had5.hand);
     await ems.open(TR, S.r5); await editLine(c, DET, LINE, N.glue, {'Lot/Serial Number': N.L1}); await sleep(4000); await done(c, S.r5);
   }
-  await lotLinesAre(c, S.r5, N.glue, {'L-1': 2}); await lotStockIs(c, 'glue', {'L-1': 14, 'L-2': 8, 'L-101': 10, 'L-102': 10, 'L-103': 5, 'L-A': 6, 'L-B': 4}); await hand(c, 'glue', 57);
+  await lotLinesAre(c, S.r5, N.glue, {[short(N.L1)]: 2}); const w = {...S.had5.lots}, k = `${short(N.L1)} @ ${st()}`; w[k] = (w[k] || [0, 0, 0]).map((v, i) => i === 1 ? v : v + 2); await lotStockIs(c, 'glue', w); await hand(c, 'glue', S.had5.hand + 2);
 }, {limit: 540});
 await T.step(6, async c => {
   const N = S.names, same = async key => (await api.find(LOT, '', ['Lot/Serial Number'], {where: {'Product': T.need(key + 'V')}, pageSize: 100})).filter(x => x['Lot/Serial Number'] === N.L1).length;

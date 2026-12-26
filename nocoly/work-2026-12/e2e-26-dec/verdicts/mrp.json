@@ -126,6 +126,28 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MRP-11",
+   "verdict": "satisfied",
+   "why": "What happened on the floor is what stock and cost show: felt added, 13 legs instead of 12, no varnish, a scratched top scrapped, two good offcut boards and wood chips as a second by-product, RM 463.80 in all, 10 % of it on the boards. Four tables instead of three, a changed quantity (5, 5 again, 0, 3) and a one-off without a bill came out right too.",
+   "records": [
+    "Manufacturing Orders: WH/MO/00348 (order E), the orders F and G (WH/MO/00350), the order for TEST 26DEC MRP Display Stand",
+    "Products: TEST 26DEC MRP Wood Chips, TEST 26DEC MRP Display Stand"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-12",
+   "verdict": "satisfied",
+   "why": "Open orders say that their recipe has changed and take the new one with Update BoM; the parts typed by hand stay, and what is no longer needed is free again. New orders take the bill with the lowest Sequence that is active, an archived operation makes no work order, and two bills that need each other are switched off again with a message that names both.",
+   "records": [
+    "Manufacturing Orders: the six orders TEST 26DEC MRP side 1 to side 6 (the first Done, the others Cancelled)",
+    "Bills of Materials: TEST 26DEC MRP BOM-SIDE-1, BOM-SIDE-2, BOM-SIDE-SET (the last two switched off)"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -177,7 +199,7 @@
    "kind": "bug",
    "title": "After a cancelled sales order the message counts the pieces ordered at first, not the pieces still on order",
    "happens": "A sales order for 5 cabinets is lowered to 4 and the planner lowers the second manufacturing order from 3 to 2, so that 4 cabinets are on order. When the sales order is then cancelled, the message says: 5 Units of the cabinet are no longer needed, the delivery was cancelled. Both manufacturing orders are named right.",
-   "should": "The message names the quantity that is still on order: 4 Units. In Odoo the note on the manufacturing order gives the quantity the order had just before it was cancelled (sale_mrp / sale_stock: _log_decrease_ordered_quantity).",
+   "should": "The message names the quantity that the sales order still had: 4 Units. Odoo takes the ordered quantity of the line at the moment of the cancellation (sale_stock/models/sale_order.py:267, order_line.product_uom_qty, 0).",
    "repeat": "Product with a bill and the route Replenish on Order (MTO). Orders > New: 2 of it, Confirm. Change Quantity to 5, wait for the second manufacturing order (3), change Quantity to 4. On the second manufacturing order press Change Quantity, type 2. Press Cancel on the sales order and read the message.",
    "cause": "Proved as far as the message goes: workflow 'Inventory - Less is needed of what was ordered' (6b2cc694ffa867db9105f652), code step 'How much is too much?', takes 'had' from the field Quantity Ordered for It (Service) of the delivery's operation (6b2caf05ee32e0febcf48983). That number holds everything ever ordered for the operation (2 + 3). Neither this workflow nor Change Quantity (6b2b2861f628c04aa3251142) lowers it.",
    "where": "Stock Moves 6ac3228d6f62fbbb4fe6e613 / workflow 6b2cc694ffa867db9105f652, step How much is too much?",
@@ -216,5 +238,7 @@
    "id": "E2E-MRP-B4"
   }
  ],
- "noticed": []
+ "noticed": [
+  "One run of 'Products - On Hand and Forecasted follow the stock moves' (6b10cb2537de72479dc8ce27) failed once on TEST 26DEC MRP r2 Screw, 26 Dec 23:46:26: ExhaustedRetryException at the code step 'Work out the two figures' (run 6b2fe152fde3866cd81b530e). It is the only failure of this workflow since 24 Dec, an error of the platform's code runner; the next stock move put the figures right (32 on hand, 32 forecasted, 32 in WH/Stock)."
+ ]
 }

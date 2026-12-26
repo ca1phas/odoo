@@ -142,6 +142,28 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PRJ-15",
+   "verdict": "bug",
+   "why": "The project, its table and the list Margins show Revenue 600, Costs 900, Margin -300, but the page Project Margins shows Revenue 900 and Costs 1,200 for the same project: the vendor refund is counted as income there.",
+   "records": [
+    "Projects: Profit check of this run (orders S01223/S01227)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B7"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-16",
+   "verdict": "satisfied",
+   "why": "All nine steps work: both monthly sheets, the two refusals, Work Out Again, the second sheet and its deletion, and the Timesheet Analysis page with 16 hours against 176. No failed workflow run.",
+   "records": [
+    "Employees: Month engineer; Projects: Month project; two Monthly Timesheets of this run"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -259,12 +281,35 @@
    "old": "",
    "flow": "E2E-PRJ-12",
    "id": "E2E-PRJ-B6"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Project Margins counts a vendor refund as project revenue",
+   "happens": "In Margin by project the project shows Revenue 900.00, Costs 1,200.00, Margin -300.00. The project record and the list Margins show 600.00, 900.00, -300.00. In Each project by kind the refund of 300.00 stands under Service Revenue (Fixed Price), while Purchase Orders stays at -900.00.",
+   "should": "A vendor refund lowers the costs and is no income: Revenue 600.00, Costs 900.00, the same as on the project.",
+   "repeat": "Sell 10 consulting hours to a new project and invoice 4. Buy 3 x subcontract work (300.00) on the project, bill it, Credit Note for 1, confirm. Open Project > Project Margins and find the project in Margin by project.",
+   "cause": "The page's Revenue and Costs add up Credit part (6b20095da62994a5e39a4119) and Debit part (…4118) of Analytic Lines. Both are formulas that split Amount by its sign only, so the positive refund line is revenue. The kind comes from the code step of workflow 6b2b7b93fde3866cd8015cd1, which also treats amount >= 0 as revenue (by the product: Service Revenue (Fixed Price)).",
+   "where": "Page Project Margins 6b2b7c240463b3f6b07ef71f, chart Margin by project; fields 6b20095da62994a5e39a4118 and 4119",
+   "owner": "not known",
+   "effect": "Management reads revenue and costs on the page that are too high by every vendor refund, and two places of the app disagree.",
+   "evidence": [
+    "run 2 step 8 and run 3 step 7 of E2E-PRJ-15, two separate projects",
+    "shots/projectc/E2E-PRJ-15-r3-7.jpg"
+   ],
+   "times_seen": 2,
+   "old": "PRJ-B13 (repaired for the project record, not for this page)",
+   "flow": "E2E-PRJ-15",
+   "id": "E2E-PRJ-B7"
   }
  ],
  "noticed": [
   "E2E-PRJ-08 step 7: the New Update text has the heading Milestones with no milestone listed under it, although the project had one reached and one open milestone.",
   "E2E-PRJ-09 step 14: one Launch Plan leaves three rows in Activity Plan Launches (System Tables, view All): the real one and one extra Completed row per plan step with empty Created Activities.",
   "E2E-PRJ-10 step 11: after Cancel, Set to Quotation and Confirm the project keeps an empty Sales Order Item (its task has the order line again). Not checked against a running Odoo.",
-  "./t: ems.state() calls the closed text field Task Name of Task Stage Changes open (hidden textarea); it is disabled on the screen."
+  "./t: ems.state() calls the closed text field Task Name of Task Stage Changes open (hidden textarea); it is disabled on the screen.",
+  "Project Margins, By kind and month: there is a row with an empty Billable Type (all RM 0.00 in the months seen; not from my lines).",
+  "api.related on Projects > Revenue and Costs returns lines of other records too (49 rows instead of 6): read that table on the screen.",
+  "Timesheet Analysis, Against working hours: an employee with several Employee sheets for one month gets the working hours added once per sheet (TEST UAT PROJECT Engineer shows 528.00 = 3 x 176 for December; record of others, not tested)."
  ]
 }

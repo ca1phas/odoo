@@ -256,6 +256,25 @@ _SIG_DROP = {'relationControls', 'sourceControl', 'lastEditTime', 'value', 'disa
 def _sig(c): return {k: v for k, v in c.items() if k not in _SIG_DROP and v not in (None, '', [], {}, False)}
 
 
+def _plain_ids(o):
+    """a condition on a person comes back as {"id": "user-self", "name": …} and must go back as the plain id, or HAP wraps it once more and it matches nobody (26 Dec: My Tasks, My Activities)"""
+    if isinstance(o, dict):
+        if o.get('dataType') in (26, 27, 48) and isinstance(o.get('values'), list):
+            l = []
+            for a in o['values']:
+                while isinstance(a, str) and a.startswith('{'):
+                    try: i = json.loads(a).get('id')
+                    except ValueError: break
+                    if not i: break
+                    a = i
+                l.append(a)
+            o['values'] = l
+        for v in o.values(): _plain_ids(v)
+    elif isinstance(o, list):
+        for v in o: _plain_ids(v)
+    return o
+
+
 class Sheet:
     def __init__(self, name, finding='', lane=''):
         self.name, self.id, self.finding, self.lane = name, ws_id(name), finding, lane; self.load()
@@ -334,7 +353,7 @@ class Sheet:
         """attrs: the attributes that are saved, e.g. ['filters'], ['sortCid','moreSort'], ['fastFilters'], ['advancedSetting'] (then also editAdKeys in view)"""
         lock(self.id, self.finding, self.lane)
         try:
-            old = self.view(view['viewId']); b = self._backup('view', old)
+            view = _plain_ids(copy.deepcopy(view)); old = self.view(view['viewId']); b = self._backup('view', old)
             s.api_call('Worksheet', 'SaveWorksheetView', {**{k: view[k] for k in set(attrs) | {'viewId', 'name', 'viewType'} | ({'editAdKeys'} if 'editAdKeys' in view else set()) if k in view}, 'appId': APP, 'worksheetId': self.id, 'editAttrs': attrs})
             new = self.view(view['viewId']); k = _keys({x: y for x, y in old.items() if x != 'controls'}, {x: y for x, y in new.items() if x != 'controls'}); say(f"  view {new['name']}:", *(k[:12] or ['NOTHING CHANGED']), sep='\n     ')
             change_log(kind='view', id=self.id, name=self.name, finding=self.finding, lane=self.lane, steps=[new['name']], what=what, backup=b)

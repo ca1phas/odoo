@@ -129,6 +129,19 @@
     "E2E-WMS-B3",
     "E2E-WMS-B4"
    ]
+  },
+  {
+   "id": "E2E-WMS-12",
+   "verdict": "partly",
+   "why": "Lots work from the vendor to the recall: numbers and dates come by themselves, the first to expire leaves first, expired lots stay, a return and a return to the vendor take only the right lots. Only the refusal of an unknown lot number gives a wrong reason: it says that no number was entered.",
+   "records": [
+    "Transfers: XVQ/KL/04960, XVQ/KL/04980, XVQ/OUT/04965",
+    "Lots & Serial Numbers: TEST 26DEC WMS L-1, L-2, L-101 to L-103, L-A, L-B"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B5"
+   ]
   }
  ],
  "findings": [
@@ -215,6 +228,26 @@
    "old": "",
    "flow": "E2E-WMS-11",
    "id": "E2E-WMS-B4"
+  },
+  {
+   "step": 5,
+   "kind": "gap",
+   "title": "Validate says that no lot number was entered although an unknown one stands on the line",
+   "happens": "On a receipt whose operation type makes no new lots, a number that does not exist is typed into Lot/Serial Number Name. It stays on the line and no lot is made, which is right. But Validate says: A line of a lot- or serial-tracked product has no Lot/Serial Number: enter one on every line with a quantity.",
+   "should": "The reason names the typed number: there is no lot with this number for this product, and this operation type makes no new ones. Choose a lot that exists.",
+   "repeat": "Operation Types: a Receipt with Create New Lots/Serial Numbers off and Use Existing Lots/Serial Numbers on. Transfers: receive 2 of a product with lots with it, Mark as To Do, type a new number into Lot/Serial Number Name of the detailed line, Save, Validate.",
+   "cause": "Workflow Validate, code step \"The reason in plain words\": the text LOTS is one and the same for a line without any number and for a line whose typed number has no lot. The step does not look at Lot/Serial Number Name of the line.",
+   "where": "Transfers › Validate, workflow 6ac5a9a7a7d67805999c1b2e, step The reason in plain words",
+   "owner": "Teh Li Wei",
+   "effect": "The worker sees his number on the line and is told to enter one. He does not learn that the number is unknown and that he has to choose an existing lot.",
+   "evidence": [
+    "run 6b2fdcb5ffa867db91b971d7 (XVQ/KL/04960, line SML/12088)",
+    "run 6b2fe23affa867db91bb5cac (XVQ/KL/04980, line SML/12166)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-WMS-12",
+   "id": "E2E-WMS-B5"
   }
  ],
  "noticed": [

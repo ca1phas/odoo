@@ -57,13 +57,12 @@ await T.step(3, async c => {
 await T.step(4, async c => {
   await ems.open('Purchase Orders', T.need('b'));
   await ems.openRow('Order Lines', 1);
-  const p = await ems.state('Unit Price'), d = await ems.state('Discount (%)');
-  c.ok('Unit Price is closed', p.readonly, JSON.stringify(p)); c.ok('Discount is closed', d.readonly, JSON.stringify(d));
+  const p = await ems.state('Unit Price', {ws: 'Purchase Order Lines'}), d = await ems.state('Discount (%)', {ws: 'Purchase Order Lines'});
+  c.ok('Unit Price is closed', p.shown && p.readonly, JSON.stringify(p)); c.ok('Discount is closed', d.shown && d.readonly, JSON.stringify(d));
   await ems.shot('PUR-14-line');
   await ems.reload();
   await c.until('Purchase Order Lines', await orderLine(S.b), {'Unit Price': 100}, 30);
 });
-
 // ═══ part 2
 const B = T.from('E2E-PUR-01'), N = B.names;
 const fresh = async (ws, view) => { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
@@ -91,22 +90,12 @@ const bill = async (c, key, po) => { if (!S[key]) { await c.until('Purchase Orde
 const post = async (c, id, ref) => { if ((await api.get('Invoices', id, ['Status'])).Status !== 'Draft') return; await calm('Invoices', id); c.saved('date and reference', await ems.edit('Invoices', id, {'Invoice Date': T.day(0), 'Customer Reference': T.name(ref)}, 'Bills')); await ems.reload(); await press(c, 'Confirm'); await c.until('Invoices', id, {'Status': 'Posted'}, 120); };
 const change = async (c, id, qty, ref) => { await ems.open('Invoices', id, 'Bills'); c.saved('date', await ems.edit('Invoices', id, {'Invoice Date': T.day(0), 'Customer Reference': T.name(ref)}, 'Bills')); await ems.open('Invoices', id, 'Bills'); c.saved('quantity', await ems.editRow('Lines', 1, {'Quantity': qty})); const r = await ems.save(); c.saved('bill', r); await sleep(30000); };
 
-await T.step(4, async c => {
-  await ems.open('Purchase Orders', T.need('b'));
-  await ems.openRow('Order Lines', 1);
-  const p = await ems.state('Unit Price', {ws: 'Purchase Order Lines'}), d = await ems.state('Discount (%)', {ws: 'Purchase Order Lines'});
-  c.ok('Unit Price is closed', p.shown && p.readonly, JSON.stringify(p)); c.ok('Discount is closed', d.shown && d.readonly, JSON.stringify(d));
-  await ems.shot('PUR-14-line');
-  await ems.reload();
-  await c.until('Purchase Order Lines', await orderLine(S.b), {'Unit Price': 100}, 30);
-});
 await T.step(5, async c => {
   await receive(c, T.need('bBack'));
   await c.until('Transfers', S.bBack, {'Status': 'Done'}, 120);
   await c.until('Purchase Order Lines', await orderLine(S.b), {'Received Qty': 10, 'Billed Qty': 10, 'To Bill': 0}, 90);
   await c.until('Purchase Orders', S.b, {'Receipt Status': 'Fully Received', 'Billing Status': 'Fully Billed'}, 90);
 }, {limit: 300});
-
 // ═══ part 3
 const B = T.from('E2E-PUR-01'), N = B.names;
 const fresh = async (ws, view) => { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };

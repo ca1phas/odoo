@@ -199,6 +199,19 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-HR-19",
+   "verdict": "partly",
+   "why": "Balances, charts, Waiting for approval, calendars, Who Is Away and the balance list all agree with the requests. The By Status cards do not say which type of time off a request is.",
+   "records": [
+    "Employees: TEST 26DEC HR Tan",
+    "Time Off Types: TEST 26DEC HR Survey Leave, Survey Hours"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-HR-B2"
+   ]
   }
  ],
  "findings": [
@@ -222,6 +235,26 @@
    "flow": "E2E-HR-06",
    "id": "E2E-HR-B1",
    "closed": "A limit of HAP: with a search word the chart shows only the person found and the level below. With the search empty it shows all three levels."
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "Time Off By Status cards do not show the Time Off Type",
+   "happens": "A card shows the description (or 'Unnamed' when there is none), Employee, Request Start Date and Duration (Days). Annual leave, sick leave and hours cannot be told apart without opening each card.",
+   "should": "Each card names the time off type, as Odoo's time off kanban does (addons/hr_holidays/views/hr_leave_views.xml, holiday_status_id).",
+   "repeat": "HR > Time Off > view By Status, search an employee with requests of two types.",
+   "cause": "The card fields of the view By Status (6b203547e65be97d24839017) are Employee, Request Start Date, Duration (Days); Time Off Type is not among them.",
+   "where": "Time Off (6b203231050e3b2a11d0deb0), view By Status 6b203547e65be97d24839017",
+   "owner": "not known",
+   "effect": "An HR manager reading the board cannot see what kind of leave is waiting or approved.",
+   "evidence": [
+    "shots/hrd/bystatus.jpg",
+    "run 1 step 7"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-HR-19",
+   "id": "E2E-HR-B2"
   }
  ],
  "noticed": [
@@ -230,6 +263,8 @@
   "The employee's tab Employee Versions has no New button; a version is made in System Tables > Employee Versions (recorded difference, 32-employees.md).",
   "On an expense category, deleting a line of Expense Limits asks 'Unlink Only' or 'Delete Record'; unlinking would leave a limit without a category (not tried).",
   "Invoicing > Invoices, view Bills > New starts as Type 'Customer Invoice'; the user has to change it to Vendor Bill (finance).",
-  "Failed run on another tester's record: Projects, 'Project Sub - What a project has still to invoice' (wf 6b2b7e6cfde3866cd8093728, run 6b2fdd5bcc1a9786e847ef35), 'too much source data for a batch step', record TEST 26DEC PRJ r4 Emergency repair, 23:29:31."
+  "Failed run on another tester's record: Projects, 'Project Sub - What a project has still to invoice' (wf 6b2b7e6cfde3866cd8093728, run 6b2fdd5bcc1a9786e847ef35), 'too much source data for a batch step', record TEST 26DEC PRJ r4 Emergency repair, 23:29:31.",
+  "Calendar views of Time Off show the month title as 09/01/2027 - 09/30/2027 (month first), against the app's DD/MM/YYYY rule (platform title).",
+  "The chart 'Time off by employee' shows only the ten employees with most days (said in its description), so a new employee with 3 days is not on it."
  ]
 }
