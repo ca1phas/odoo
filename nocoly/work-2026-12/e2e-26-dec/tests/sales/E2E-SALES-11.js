@@ -2,7 +2,7 @@
 const B = T.from('E2E-SALES-01'), N = B.names, ref = T.name('change'); const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')) || 0, zero = x => num(x) === 0;
 const born = async (ws, id, table) => { let r = []; for (const t0 = Date.now(); Date.now() - t0 < 90000 && !r.length; await sleep(1500)) r = await api.related(ws, id, table, []); return r[0]?._rowid; };
 const lineNo = async p => { let i = -1; for (const t0 = Date.now(); Date.now() - t0 < 30000 && i < 0; await sleep(1000)) i = (await ems.rows('Order Lines')).findIndex(r => r.Product === p); return i + 1; };
-const setQty = async (c, p, q) => { await ems.open('Orders', S.order); c.saved(`${p} to ${q}`, await ems.editRow('Order Lines', await lineNo(p), {'Quantity': q})); };
+const setQty = async (c, p, q) => { await ems.open('Orders', S.order); await ems.editRow('Order Lines', await lineNo(p), {'Quantity': q}); c.saved(`${p} to ${q}`, await ems.save()); };
 await T.step(1, async c => {
   S.held0 = S.held0 ?? num((await api.get('Stock', B.deskStock, ['Reserved'])).Reserved);
   if (!S.order) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': N.buyer, 'Customer Reference': ref}); await ems.addRow('Order Lines', {'Product': N.desk, 'Quantity': 4}); const r = await ems.submit(); c.saved('quotation', r); S.order = r.rowId; }
@@ -15,18 +15,65 @@ await T.step(1, async c => {
 }, {limit: 300});
 await T.step(2, async c => {
   await setQty(c, N.desk, 3); await c.lines('Transfers', S.del, 'Operations', [{'Product': N.desk, 'Demand': 3, 'Quantity': 3}], {secs: 90});
-  await ems.open('Orders', S.order); if (!(await api.related('Orders', S.order, 'Order Lines', ['Product'])).some(r => String(r.Product).includes(N.chair))) c.saved('chair line', await ems.addRow('Order Lines', {'Product': N.chair, 'Quantity': 2}));
+  await ems.open('Orders', S.order); if (!(await api.related('Orders', S.order, 'Order Lines', ['Product'])).some(r => String(r.Product).includes(N.chair))) { await ems.addRow('Order Lines', {'Product': N.chair, 'Quantity': 2}); c.saved('chair line', await ems.save()); }
   await c.lines('Transfers', S.del, 'Operations', [{'Product': N.desk, 'Demand': 3, 'Quantity': 3}, {'Product': N.chair, 'Demand': 2, 'Quantity': 2}], {secs: 90});
   await c.until('Orders', S.order, {'Untaxed Amount': 1740, 'Tax': 174, 'Total': 1914}, 60);
   c.eq('deliveries of the order', (await api.related('Orders', S.order, 'Deliveries', [])).length, 1);
 }, {limit: 300});
 await T.step(3, async c => {
   await ems.open('Orders', S.order); const n = await lineNo(N.chair);
-  const {loc} = await ems.item('Order Lines'), h = (await ems.rowHeads('Order Lines')).nth(n - 1); await h.hover(); let menu = [];
-  if (await h.locator('.moreOperate').count()) { await h.locator('.moreOperate').click(); await sleep(900); menu = (await page.locator('.hap-dropdown:visible li[role=menuitem], .hap-dropdown:visible .MenuItem, .ming.Menu:visible .MenuItem').allInnerTexts()).map(x => x.trim()).filter(Boolean); await page.mouse.click(700, 12); }
-  c.ok('the line offers no Delete or Unlink', !menu.some(x => /^(Delete|Unlink|Remove)/i.test(x)), menu.join(', ') || 'no menu');
+  const trash = '.icon-trash, .icon-delete, .icon-delete1, .icon-hr_delete, .icon-task-new-delete, .icon-delete2';
+  const h = (await ems.rowHeads('Order Lines')).nth(n - 1); await h.hover(); await sleep(600); c.eq('delete icons on the hovered chair line', await h.locator(trash).locator('visible=true').count(), 0);
+  await ems.openRow('Order Lines', n); c.eq('delete icons in the chair line window', await page.locator('.childTableRowDetailDialog:visible').last().locator(trash).locator('visible=true').count(), 0); await ems.shot('11-chairline'); await ems.closeRow();
   for (const f of ['Customer', 'Pricelist', 'Warehouse']) { const s = await ems.state(f); c.ok(`${f} closed`, s.readonly, JSON.stringify(s)); }
   await ems.openRow('Order Lines', await lineNo(N.desk)); const st = {}; for (const f of ['Product', 'Unit', 'Quantity', 'Unit Price']) st[f] = await ems.state(f, {ws: 'Order Lines'});
   c.ok('Product closed', st.Product.readonly, JSON.stringify(st.Product)); c.ok('Unit closed', st.Unit.readonly, JSON.stringify(st.Unit)); c.ok('Quantity open', !st.Quantity.readonly, JSON.stringify(st.Quantity)); c.ok('Unit Price open', !st['Unit Price'].readonly, JSON.stringify(st['Unit Price']));
   await ems.shot('11-line'); await ems.open('Orders', S.order);
 });
+
+// ═══ part 2
+const B = T.from('E2E-SALES-01'), N = B.names, ref = T.name('change'); const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')) || 0, zero = x => num(x) === 0;
+const born = async (ws, id, table) => { let r = []; for (const t0 = Date.now(); Date.now() - t0 < 90000 && !r.length; await sleep(1500)) r = await api.related(ws, id, table, []); return r[0]?._rowid; };
+const lineNo = async p => { let i = -1; for (const t0 = Date.now(); Date.now() - t0 < 30000 && i < 0; await sleep(1000)) i = (await ems.rows('Order Lines')).findIndex(r => r.Product === p); return i + 1; };
+const setQty = async (c, p, q) => { await ems.open('Orders', S.order); await ems.editRow('Order Lines', await lineNo(p), {'Quantity': q}); c.saved(`${p} to ${q}`, await ems.save()); };
+const ops = id => api.related('Transfers', id, 'Operations', ['Product', 'Demand', 'Quantity', 'Status', 'Deadline']); const detail = id => api.related('Transfers', id, 'Detailed Operations', ['Product', 'Quantity']);
+const of = (rows, p) => rows.filter(r => String(r.Product).includes(p)); const chairRes = async () => num((await api.get('Stock', B.chairStock, ['Reserved'])).Reserved);
+await T.step(3, async c => {
+  await ems.open('Orders', S.order); const n = await lineNo(N.chair);
+  const trash = '.icon-trash, .icon-delete, .icon-delete1, .icon-hr_delete, .icon-task-new-delete, .icon-delete2';
+  const h = (await ems.rowHeads('Order Lines')).nth(n - 1); await h.hover(); await sleep(600); c.eq('delete icons on the hovered chair line', await h.locator(trash).locator('visible=true').count(), 0);
+  await ems.openRow('Order Lines', n); c.eq('delete icons in the chair line window', await page.locator('.childTableRowDetailDialog:visible').last().locator(trash).locator('visible=true').count(), 0); await ems.shot('11-chairline'); await ems.closeRow();
+  for (const f of ['Customer', 'Pricelist', 'Warehouse']) { const s = await ems.state(f); c.ok(`${f} closed`, s.readonly, JSON.stringify(s)); }
+  await ems.openRow('Order Lines', await lineNo(N.desk)); const st = {}; for (const f of ['Product', 'Unit', 'Quantity', 'Unit Price']) st[f] = await ems.state(f, {ws: 'Order Lines'});
+  c.ok('Product closed', st.Product.readonly, JSON.stringify(st.Product)); c.ok('Unit closed', st.Unit.readonly, JSON.stringify(st.Unit)); c.ok('Quantity open', !st.Quantity.readonly, JSON.stringify(st.Quantity)); c.ok('Unit Price open', !st['Unit Price'].readonly, JSON.stringify(st['Unit Price']));
+  await ems.shot('11-line'); await ems.open('Orders', S.order);
+}, {again: true});
+await T.step(4, async c => {
+  S.chairHand = S.chairHand ?? num((await api.get('Products', B.chair, ['On Hand']))['On Hand']); S.chairRes2 = S.chairRes2 ?? await chairRes(); c.saw(`chair before: On Hand ${S.chairHand}, Reserved ${S.chairRes2}`);
+  await setQty(c, N.chair, 0); await c.lines('Orders', S.order, 'Order Lines', [{'Product': N.desk, 'Quantity': 3}, {'Product': N.chair, 'Quantity': 0}], {secs: 30});
+  await c.lines('Transfers', S.del, 'Operations', [{'Product': N.desk, 'Demand': 3, 'Quantity': 3, 'Status': 'Ready'}, {'Product': N.chair, 'Status': 'Cancelled'}], {secs: 90});
+  c.eq('chair lines under Detailed Operations', of(await detail(S.del), N.chair).length, 0); let res; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(2000)) { res = await chairRes(); if (res === S.chairRes2 - 2) break; } c.eq('Reserved of the chair', res, S.chairRes2 - 2);
+}, {limit: 300});
+await T.step(5, async c => {
+  const due = T.day(14) + ' 10:00';
+  await ems.open('Orders', S.order); const card = (await ems.item('Delivery Address')).loc.locator('.recordCoverCard').first(); if (await card.count()) { await card.hover(); await card.locator('.operateButton .icon-close').click(); await sleep(800); }
+  await ems.fill({'Delivery Address': N.buyer, 'Delivery Date': due}); c.saved('address and date', await ems.save());
+  await c.until('Transfers', S.del, {'Contact': new RegExp(N.buyer + '$'), 'Deadline': new RegExp('^' + T.day(14) + ' 10:00')}, 90);
+  let o; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(2000)) { o = of(await ops(S.del), N.desk); if (String(o[0]?.Deadline).startsWith(T.day(14) + ' 10:00')) break; }
+  c.eq('deadline of the desk operation', o[0]?.Deadline, new RegExp('^' + T.day(14) + ' 10:00'));
+}, {limit: 300});
+await T.step(6, async c => {
+  await ems.open('Transfers', S.del); await ems.tab('Operations'); let i = -1; for (const t0 = Date.now(); Date.now() - t0 < 40000 && i < 0; await sleep(1000)) i = (await ems.rows('Detailed Operations').catch(() => [])).findIndex(x => Object.values(x).some(v => v.includes(N.desk)));
+  c.ok('the desk line stands under Detailed Operations', i >= 0, i); const {loc} = await ems.item('Detailed Operations'), q = L.fieldOf(L.wsMeta('Stock Move Lines'), 'Quantity').controlId;
+  if ((await api.get('Transfers', S.del, ['Status'])).Status !== 'Done') {
+    await loc.locator(`[class*="control-val-${q}"].row-${i}`).first().click(); const win = page.locator('.workSheetRecordInfo:visible').last(); await win.locator('.customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000);
+    await ems.fill({'Quantity': 2}, {ws: 'Stock Move Lines'}); c.saved('quantity sent', await ems.save()); await c.lines('Transfers', S.del, 'Operations', [{'Product': N.desk, 'Demand': 3, 'Quantity': 2}, {'Product': N.chair}], {secs: 60});
+    await ems.open('Transfers', S.del); c.saved('Validate', await ems.press('Validate')); let b = []; for (const t0 = Date.now(); Date.now() - t0 < 60000 && !b.includes('Create Backorder'); await sleep(2500)) { await ems.reload(); b = (await ems.buttons()).map(x => x.name); }
+    c.saved('Create Backorder', await ems.press('Create Backorder'));
+  }
+  await c.until('Transfers', S.del, {'Status': 'Done'}, 90);
+  c.eq('chair moved in the done delivery', of(await detail(S.del), N.chair).reduce((a, r) => a + num(r.Quantity), 0), 0); await c.until('Products', B.chair, {'On Hand': S.chairHand}, 30);
+  for (const t0 = Date.now(); Date.now() - t0 < 90000 && !S.del2; await sleep(2000)) S.del2 = (await api.related('Orders', S.order, 'Deliveries', [])).find(r => r._rowid !== S.del)?._rowid;
+  await c.lines('Transfers', T.need('del2'), 'Operations', [{'Product': N.desk, 'Demand': 1}], {secs: 60});
+  await c.lines('Orders', S.order, 'Order Lines', [{'Product': N.desk, 'Quantity Delivered': 2}, {'Product': N.chair, 'Quantity Delivered': 0}], {secs: 90});
+}, {limit: 300});

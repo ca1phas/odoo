@@ -110,29 +110,23 @@ const lineIs = async (c, name, place, hand, reserved = 0, secs = 90) => { const 
 const relocate = async (c, id, to, reason) => { await ems.open(SQ, id); const p = await ems.press('Relocate', {fill: {'Relocate To': to, ...(reason ? {'Reason for Relocation': reason} : {})}}); c.saved(`Relocate to ${short(to)}`, p); };
 // a line of an own transfer gets a smaller quantity before Validate, and the question about the rest is answered
 const part = async (c, id, name, q, answer) => { await ems.open(TR, id); await editLine(c, DET, LINE, x => x.Product === name && num(x.Quantity) > 0, {'Quantity': q}); await ems.reload(); await press(c, 'Validate'); let b = []; for (const t0 = Date.now(); Date.now() - t0 < 60000 && !b.includes(answer); await sleep(2500)) { await ems.reload(); b = await names(); } c.ok(`it offers ${answer}`, b.includes(answer), b.join(', ')); await press(c, answer); await c.until(TR, id, {'Status': 'Done'}, 90); };
-await T.step(5, async c => {
-  const N = S.names, a = shelf('shelfA'), b = shelf('shelfB'); if (!S.D) S.D = await transfer(c, 'Delivery Orders', B.customer, [[N.block, 60]], {'Source Document': T.name('delivery 09')}); const id = T.need('D');
-  if ((await status(id)) !== 'Cancelled') {
-    await toDo(c, id); const x = await lineAt(N.block, a);
-    if (x && x.hand === 70) { await linesAre(c, id, N.block, {[a]: 60}); await relocate(c, x.id, b); } await lineIs(c, N.block, a, 0, 0); await lineIs(c, N.block, b, 100, null);
-    let q = await poll(async () => (await reserved(id, N.block)).reduce((s, l) => s + num(l.Quantity), 0), v => v === 60, 25); c.saw(`reserved on the delivery after the move: ${q}`); if (q !== 60) { await ems.open(TR, id); await press(c, 'Check Availability'); }
-    await linesAre(c, id, N.block, {[b]: 60}, 90); await lineIs(c, N.block, b, 100, 60); await lineIs(c, N.block, a, 0, 0); await c.until(TR, id, {'Status': 'Ready'}, 60); await cancel(c, id);
-  }
-  await lineIs(c, N.block, b, 100, 0); await inAll(c, 'block', 100, 800);
-}, {limit: 480});
-await T.step(6, async c => {
-  const N = S.names, a = shelf('shelfA'); if (!S.bulk) { const r = await ems.create('Locations', {'Location Name': N.bulk, 'Parent Location': st(), 'Location Type': 'Internal'}, 'Locations'); c.saved('Bulk', r); S.bulk = r.rowId; } const bulk = `${st()}/${N.bulk}`; await c.until('Locations', T.need('bulk'), {'Full Location Path': bulk}, 60);
-  await product(c, 'screw', {'Cost': 0.5}); for (const [k, place, q] of [['qSB', bulk, 200], ['qSA', a, 5]]) { const id = await stockLine(c, k, {'Product': N.screw, 'Location': place}); if (!S[k + 'done']) { await typed(c, id, q); await applied(c, id, q); S[k + 'done'] = true; } }
-  if (!S.route) { const r = await ems.create('Routes', {'Route': N.route, 'Products': 'on'}, 'Routes'); c.saved('route', r); S.route = r.rowId; }
-  if (!S.srule) {
-    await fresh('Stock Rules', 'Stock Rules'); await ems.fill({'Rule Name': N.refill, 'Action': 'Pull From', 'Route': N.route, 'Operation Type': `${B.main}: Internal Transfers`}); let p = []; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !(p[0] && p[1]); await sleep(700)) p = [await ems.value('Source Location'), await ems.value('Destination Location')]; c.eq('places filled in by the operation type', p.join(', '), `${st()}, ${st()}`);
-    await ems.fill({'Supply Method': 'Take From Stock', 'Automatic Move': 'Manual Operation', 'Source Location': ''}); c.refused('a rule without a source', await ems.submit(), /Source Location/); await ems.fill({'Source Location': bulk, 'Destination Location': a}); const r = await ems.submit(); c.saved('rule', r); S.srule = r.rowId;
-  }
-  await c.until('Stock Rules', T.need('srule'), {'Rule Name': N.refill, 'Source Location': bulk, 'Destination Location': a, 'Route': N.route, 'Action': 'Pull From'}, 60); await c.lines('Routes', S.route, 'Rules', [{'Rule Name': N.refill}], {secs: 60});
+const TRANSIT = 'Inter-warehouse transit';
+await T.step(11, async c => {
+  const N = S.names, id = T.need('ruleB');
+  if (!S.X2) { c.saved('Min 70, Max 75', await ems.edit(RR, id, {'Min': 70, 'Max': 75})); await sleep(3000); await ems.open(RR, id); await press(c, 'Refresh Replenishment'); await c.until(RR, id, {'To Order': 30, 'Forecast': 45}, 90); await sleep(3000); const old = await ref(T.need('X1')); await ems.open(RR, id); await press(c, 'Order'); const no = await poll(async () => (await api.get(RR, id, ['Last Supply Transfer']))['Last Supply Transfer'], v => v && v !== old, 120), x = no && (await api.find(TR, no, ['Reference'])).find(y => y.Reference === no); S.X2 = x && x._rowid; }
+  if ((await status(T.need('X2'))) !== 'Done') { await c.until(TR, S.X2, {'Status': 'Ready'}, 90); await reservedIs(c, S.X2, N.block, 30); await part(c, S.X2, N.block, 18, 'Create Backorder'); } S.X3 = S.X3 || await born(TR, S.X2, 'Backorders'); await c.lines(TR, T.need('X3'), OPS, [{'Product': N.block, 'Demand': 12}], {secs: 60}); await cancel(c, S.X3);
+  S.R2 = S.R2 || await born(TR, S.X2, 'Next Transfers'); await c.lines(TR, T.need('R2'), OPS, [{'Product': N.block, 'Demand': 18}], {secs: 60}); const open = (await api.find(MOVE, N.block, ['Product', 'Demand', 'Status', 'Source Location'], {pageSize: 60})).filter(x => x.Product === N.block && String(x['Source Location']).endsWith(TRANSIT) && !/Done|Cancelled/.test(x.Status)); if ((await status(S.R2)) !== 'Done') c.eq('open receipts from the road', open.map(x => num(x.Demand)).join(', '), '18');
+  if (!S.R2done) { await ems.open(RR, id); await press(c, 'Refresh Replenishment'); await c.until(RR, id, {'Forecast': 63, 'To Order': 12}, 90); }
+}, {limit: 600});
+await T.step(12, async c => {
+  const N = S.names; if (!S.R2done) { if ((await status(T.need('R2'))) !== 'Done') await part(c, S.R2, N.block, 17, 'No Backorder'); S.R2done = true; } S.P2 = S.P2 || await born(TR, S.R2, 'Next Transfers'); await c.lines(TR, T.need('P2'), OPS, [{'Product': N.block, 'Demand': 17}], {secs: 90}); await c.until(TR, S.P2, {'Status': /Ready|Done/}, 90); await done(c, S.P2); await lineIs(c, N.block, brs, 62);
+  const t = await lineIs(c, N.block, TRANSIT, S.lost ? 0 : 1, null); if (!S.lost) { const v = (await seen('Physical Inventory', N.block)).filter(x => String(x.Location).endsWith(TRANSIT)); c.eq('on the road in Physical Inventory', v.map(x => num(x['On Hand'])).join(', '), '1'); await typed(c, t.id, 0); await applied(c, t.id, 0); S.lost = true; }
+  await inAll(c, 'block', 99, 792); await lineIs(c, N.block, shelf('shelfB'), 37, null); await lineIs(c, N.block, brs, 62, null); const m = (await moves(N.block, x => num(x.Quantity) === 1))[0]; c.ok('the lost block has a move', !!m); if (m) await c.rec(MOVE, m._rowid, {'Value': -8, 'Status': 'Done'});
 }, {limit: 540});
-await T.step(7, async c => {
-  const N = S.names, a = shelf('shelfA'), bulk = `${st()}/${N.bulk}`; if (!S.ruleS) { const r = await newRule(c, {'Product': N.screw, 'Warehouse': B.main, 'Location': a, 'Min': 20, 'Max': 50, 'Trigger': 'Manual', 'Route': N.route}); c.saved('reordering rule', r); S.ruleS = r.rowId; }
-  if (!S.T1) { await c.until(RR, T.need('ruleS'), {'On Hand': 5, 'To Order': 45, 'Location': a, 'Route': N.route}, 120); await sleep(3000); await ems.open(RR, S.ruleS); await press(c, 'Order'); const no = await poll(async () => (await api.get(RR, S.ruleS, ['Last Supply Transfer']))['Last Supply Transfer'], undefined, 120), x = no && (await api.find(TR, no, ['Reference'])).find(y => y.Reference === no); S.T1 = x && x._rowid; }
-  await c.until(TR, T.need('T1'), {'Status': /Ready|Done/, 'Source Location': bulk, 'Destination Location': a, 'Operation Type': `${B.main}: Internal Transfers`}, 90); await c.lines(TR, S.T1, OPS, [{'Product': N.screw, 'Demand': 45}], {secs: 60}); await done(c, S.T1);
-  await lineIs(c, N.screw, a, 50); await lineIs(c, N.screw, bulk, 155); await inAll(c, 'screw', 205);
+await T.step(13, async c => {
+  const N = S.names, active = async (ws, id) => (await api.get(ws, id, ['Active'])).Active;
+  for (const [k, n] of [['ruleS', N.screw], ['ruleB', N.block]]) { if ((await listedRules('Reordering Rules', n)).length) { await ems.open(RR, T.need(k)); await press(c, 'Archive'); await poll(async () => (await listedRules('Archived', n)).length, v => v === 1, 60); } c.eq(`${short(n)}: rules, archived rules`, `${(await listedRules('Reordering Rules', n)).length}, ${(await listedRules('Archived', n)).length}`, '0, 1'); }
+  const inView = async (ws, view, word, field) => { await ems.list(ws, view); return (await search(word)).filter(x => x[field] === word).length; };
+  if (await inView('Routes', 'Routes', N.route, 'Route')) { await ems.open('Routes', T.need('route')); await press(c, 'Archive'); } c.eq('route in Archived', await poll(() => inView('Routes', 'Archived', N.route, 'Route'), v => v === 1, 60), 1); c.eq('stock rule in Archived', await poll(() => inView('Stock Rules', 'Archived', N.refill, 'Rule Name'), v => v === 1, 60), 1); c.eq('stock rule in Stock Rules', await inView('Stock Rules', 'Stock Rules', N.refill, 'Rule Name'), 0);
+  const r = (await api.get('Routes', T.from('E2E-WMS-01').supplyRoute, ['Route'])).Route; c.eq('the supply route of the branch is still there', await inView('Routes', 'Routes', r, 'Route'), 1);
 }, {limit: 420});

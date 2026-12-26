@@ -173,6 +173,6 @@ await T.step(11, async c => {
   await c.until(INV, S.s2, {'Payment Status': 'Paid', 'Amount Due': zero, 'Status': 'Posted'}, 120); c.eq('S2 in Overdue', await inView(INV, 'Overdue', S.s2, false, S.s2No), false);
 }, {limit: 330});
 await T.step(12, async c => {
-  if (!S.soa2) S.soa2 = await statement(c); await c.until(SOA, T.need('soa2'), {'Customer': S.names.lambat, 'Total Due': /RM\s*124\.00/, 'Overdue': /RM\s*0\.00/, 'Not Due': 124}, 90);
-  const l = await poll(() => api.related(SOA, S.soa2, 'Lines', ['Number', 'Amount Due']), v => v && v.length >= 2, 60) || []; c.eq('lines', l.length, 2); c.eq('S3', (l.find(x => x.Number.includes(S.s3No)) || {})['Amount Due'], 324); c.eq('the payment', (l.find(x => x.Number.includes(S.accountNo)) || {})['Amount Due'], -200); await ems.open(SOA, S.soa2, SOA); await c.form({'Total Due': /RM\s*124\.00/, 'Overdue': /RM\s*0\.00/});
+  if (!S.soa2) S.soa2 = await statement(c); await c.until(SOA, T.need('soa2'), {'Customer': S.names.lambat, 'Total Due': /RM\s*124\.00/, 'Overdue (MYR)': zero, 'Overdue': /^(RM\s*0\.00)?$/, 'Not Due': 124}, 90); c.saw('the flow expected the text RM 0.00 in Overdue; the app leaves the text empty when nothing is late and shows 0.00 in Overdue (MYR)');
+  const l = await poll(() => api.related(SOA, S.soa2, 'Lines', ['Number', 'Amount Due']), v => v && v.length >= 2, 60) || []; c.eq('lines', l.length, 2); c.eq('S3', (l.find(x => x.Number.includes(S.s3No)) || {})['Amount Due'], 324); c.eq('the payment', (l.find(x => x.Number.includes(S.accountNo)) || {})['Amount Due'], -200); await ems.open(SOA, S.soa2, SOA); await c.form({'Total Due': /RM\s*124\.00/, 'Overdue (MYR)': zero});
 }, {limit: 200});

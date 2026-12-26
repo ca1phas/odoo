@@ -83,6 +83,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-09",
+   "verdict": "satisfied",
+   "why": "All 10 steps behave right: address, numbers and names follow to people and documents, the refusals hold and the person moves between companies and back. The refusal without a State uses the standard required-field words, not the flow's sentence.",
+   "records": [
+    "Contacts: TEST 26DEC MASTER r2 Syarikat Cahaya Sdn. Bhd."
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -110,6 +120,7 @@
  "noticed": [
   "An address added from the Contacts list with a Company set also has no Country (Odoo does the same there); its orders also take Foreign Trade and lose the sales tax.",
   "The record page of a product has no Copy in its menu; Copy is in the row menu of the list view.",
-  "The Variants table on the product page also lists archived variants (7 rows for 6 active) and does not mark them."
+  "The Variants table on the product page also lists archived variants (7 rows for 6 active) and does not mark them.",
+  "Contacts > Company: once the picker did not offer a company made a minute before (offered later); not reproduced."
  ]
 }

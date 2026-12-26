@@ -166,6 +166,22 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-FIN-14",
+   "verdict": "partly",
+   "why": "The late invoices stood in the right lists, the aged receivable was right for today and for the last month, the statement of account listed and aged everything, calls and a plan were set on the invoice, and the debt ended paid (1,000.00) and written off by a journal entry (540.00) without resetting the invoice. A statement with nothing late prints the word Overdue with no amount behind it.",
+   "records": [
+    "Invoices: KZWSQ/2026/00033 to 00035, ZNUYG/2026/00001",
+    "Payments: PHJWFW/2026/00037",
+    "Statements of Account: TEST 26DEC FIN Lambat Bayar - 26/12/2026 (two)"
+   ],
+   "not_tested": [
+    "sending the statement by e-mail: the question was read and closed"
+   ],
+   "findings": [
+    "E2E-FIN-B7"
+   ]
   }
  ],
  "findings": [
@@ -291,6 +307,26 @@
    "old": "",
    "flow": "E2E-FIN-12",
    "id": "E2E-FIN-B6"
+  },
+  {
+   "step": 12,
+   "kind": "gap",
+   "title": "A statement of account with nothing late prints Overdue without an amount",
+   "happens": "Total Due RM 124.00, nothing past its due date. The field Overdue is empty, and the printed statement shows a box with the word Overdue and nothing under it.",
+   "should": "Overdue RM 0.00, or no box at all when nothing is late.",
+   "repeat": "Contacts: a customer whose only open invoice is due next month > Statement of Account. Open the new statement: Overdue is empty (Overdue (MYR) says 0.00). Print > Statement of Account.",
+   "cause": "The text Overdue of the statement is stored empty when the overdue sum is 0 (stored value read: '', Overdue (MYR) 0.00); the print template shows its box in every case. The step that writes it was not read.",
+   "where": "worksheet Statements of Account 6b2ac56fee32e0febcf082b5, field Overdue; workflow Invoicing Sub - Make a statement of account 6b2ac635ffa867db919931ed; print template Statement of Account",
+   "owner": "Travis",
+   "effect": "The customer gets a paper that looks unfinished and may ask what is overdue.",
+   "evidence": [
+    "Statements of Account TEST 26DEC FIN Lambat Bayar - 26/12/2026, made 20:58",
+    "printed file shots/financec/E2E-FIN-14-statement2.docx"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "flow": "E2E-FIN-14",
+   "id": "E2E-FIN-B7"
   }
  ],
  "noticed": [

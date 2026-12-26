@@ -117,7 +117,8 @@
    "times_seen": 3,
    "old": "",
    "flow": "E2E-WMS-01",
-   "id": "E2E-WMS-B1"
+   "id": "E2E-WMS-B1",
+   "closed": "No fault: Odoo leaves the barcodes of the places alone too, so that printed labels keep working."
   },
   {
    "step": 7,

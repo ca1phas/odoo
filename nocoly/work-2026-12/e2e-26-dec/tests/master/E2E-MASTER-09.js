@@ -58,7 +58,7 @@ await T.step(7, async c => {
   await c.until('Contacts', d.co, {'Sales Order Count': S.before - 1}, 90); await c.until('Contacts', S.cahaya, {'Sales Order Count': 1}, 90);
 }, {limit: 240});
 await T.step(8, async c => {
-  const r = await ems.edit('Contacts', d.co, {'Company': N.cahaya}).catch(e => ({ok: false, errors: [e.message]})); c.refused('company with contacts', r, /This company has contacts of its own/i); c.saw(JSON.stringify([r.errors, r.messages]).slice(0, 250)); await ems.discard().catch(() => {});
+  let r; for (let i = 0; i < 2; i++) { r = await ems.edit('Contacts', d.co, {'Company': N.cahaya}).catch(e => ({ok: false, errors: [e.message]})); if (!/does not offer/.test(String(r.errors))) break; c.saw('the picker did not offer the new company yet'); await ems.discard().catch(() => {}); await sleep(8000); } c.refused('company with contacts', r, /This company has contacts of its own/i); c.saw(JSON.stringify([r.errors, r.messages]).slice(0, 250)); await ems.discard().catch(() => {});
   await c.rec('Contacts', d.co, {'Company': ''});
   await openList(T.need('cahaya')); const a = await search(M.co), b = await search(mei), ok = await search(M.co.slice(0, -40) || 'TEST'); await ems.shot('relate8'); await cancel();
   const none = t => /Total 0 row|No (matching|records|results|data)/i.test(t) && !/Contact\b.*@/.test(t);

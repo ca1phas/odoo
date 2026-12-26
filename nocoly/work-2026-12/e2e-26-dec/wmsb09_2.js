@@ -14,7 +14,7 @@ await T.step(6, async c => {
   if (!S.route) { const r = await ems.create('Routes', {'Route': N.route, 'Products': 'on'}, 'Routes'); c.saved('route', r); S.route = r.rowId; }
   if (!S.srule) {
     await fresh('Stock Rules', 'Stock Rules'); await ems.fill({'Rule Name': N.refill, 'Action': 'Pull From', 'Route': N.route, 'Operation Type': `${B.main}: Internal Transfers`}); let p = []; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !(p[0] && p[1]); await sleep(700)) p = [await ems.value('Source Location'), await ems.value('Destination Location')]; c.eq('places filled in by the operation type', p.join(', '), `${st()}, ${st()}`);
-    await ems.fill({'Supply Method': 'Take From Stock', 'Automatic Move': 'Manual Operation', 'Source Location': ''}); c.refused('a rule without a source', await ems.submit(), /Source Location/); await ems.fill({'Source Location': bulk, 'Destination Location': a}); const r = await ems.submit(); c.saved('rule', r); S.srule = r.rowId;
+    await ems.fill({'Supply Method': 'Take From Stock', 'Source Location': ''}); if (await ems.visible('Automatic Move')) await ems.fill({'Automatic Move': 'Manual Operation'}); else c.saw('Automatic Move is not on the form of a Pull From rule, as in Odoo (it counts for push rules only)'); c.refused('a rule without a source', await ems.submit(), /Source Location/); await ems.fill({'Source Location': bulk, 'Destination Location': a}); const r = await ems.submit(); c.saved('rule', r); S.srule = r.rowId;
   }
   await c.until('Stock Rules', T.need('srule'), {'Rule Name': N.refill, 'Source Location': bulk, 'Destination Location': a, 'Route': N.route, 'Action': 'Pull From'}, 60); await c.lines('Routes', S.route, 'Rules', [{'Rule Name': N.refill}], {secs: 60});
 }, {limit: 540});
