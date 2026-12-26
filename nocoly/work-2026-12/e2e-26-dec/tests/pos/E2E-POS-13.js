@@ -4,7 +4,7 @@ const B = T.from('E2E-POS-01'), P = T.from('E2E-POS-02'), N = {...P.names, ...B.
 S.names = S.names || {club: T.name('tennis club'), drop: T.name('bank drop'), coins: T.name('coins from the safe'), note: T.name('counted twice')}; const M = S.names;
 const show = async () => (await Till.lines()).map(l => `${l.qty} ${l.name} ${two(l.amount)}`).join(' | '), idOf = async k => S[k + 'Id'] || (S[k + 'Id'] = await Till.order(T.need(k)));
 const shut = async () => { await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(500); };
-if (!S.session) { const x = await Till.free(B.shop); if (x) log('at the start:', x); }
+if (!S.session) { const x = await (Till.free || Till.shut)(B.shop); if (x) log('at the start:', x); }
 await T.step(1, async c => {
   if (!S.session) {
     if (num((await api.get('Stock', P.st_lotA, ['On Hand']))['On Hand']) < 1) await Till.count(P.st_lotA, 10);      // a replay of this flow alone may find no honey on the shelf

@@ -12,7 +12,7 @@ const ready = async () => {
 };
 // what is on the screen is paid in full with this method; the number of the order goes under this key
 const settle = async (c, key, method, asked) => { await D.toPayment(); const d = await D.method(method); c.eq('to pay', (d.pays[0] || {}).amount, asked); const r = await D.validate(); c.ok('sale saved', r.ok, r.error || r.said); c.has('the till says', r.said, 'Paid.'); S['slip' + key] = r.receipt; S[key] = r.order; await D.next(); return d; };
-if (!S.session) { const x = await Till.free(B.shop); if (x) log('at the start:', x); }
+if (!S.session) { const x = await (Till.free || Till.shut)(B.shop); if (x) log('at the start:', x); }
 await T.step(1, async c => {
   if (!S.sessionId) {
     S.left = num((await api.get('POS Configs', B.shop, ['Last Closing Cash Balance']))['Last Closing Cash Balance']); S.oh = Object.fromEntries(await Promise.all(['tea', 'L', 'mug', 'coffee'].map(async k => [k, await onHand(k)]))); c.saw(`left ${S.left}, on hand ${JSON.stringify(S.oh)}`);

@@ -50,3 +50,21 @@ await T.step(8, async c => {
   c.eq('allocations of Quinn', (await api.find('Allocations', '', ['Status'], {where: {'Employee': S.quinn}})).length, 0);
   c.eq('allocations of Omar', (await api.find('Allocations', '', ['Status'], {where: {'Employee': S.omar}})).length, 1);
 }, {limit: 280});
+
+// ═══ part 3
+const B8 = T.from('E2E-HR-08').names, N = S.names;
+const tick = async ids => { const p = ems.page; for (const id of ids) { const h = p.locator(`.sheetViewTable .control-rowHead.row-id-${id}`).first(); await h.waitFor({timeout: 25000}); await h.hover(); await h.locator('.checkbox label, .checkbox input').first().click({force: true}); await sleep(400); } let n = 0; for (let k = 0; k < 10 && n !== ids.length; k++) { await sleep(500); n = Number((await p.locator('body').innerText()).match(/Selected\s*(\d+)\s*items/)?.[1] || 0); } return n; };
+const above = async name => { const p = ems.page, bar = p.locator('.customButtonsCon:visible').last(); await bar.waitFor({timeout: 15000}); let b = bar.getByText(name, {exact: true}).first();
+  if (!(await b.count())) for (const g of ['More Actions', 'Undo or Stop', 'More']) { const m = bar.getByText(g, {exact: true}).first(); if (!(await m.count())) continue; await m.click(); await sleep(900); const i = p.locator('.hap-dropdown:visible').getByText(name, {exact: true}).first(); if (await i.count()) { b = i; break; } await p.keyboard.press('Escape'); await sleep(400); }
+  await b.click(); await sleep(2000); const w = p.locator('.hap-modal:visible, .mdModal:visible').last(); let said = ''; if (await w.count()) { said = (await w.innerText()).replace(/\s+/g, ' ').trim(); await w.locator('button, .Button').filter({hasNotText: /^\s*(Cancel|No|Close)\s*$/}).filter({hasText: /\S/}).last().click(); await sleep(1500); } return said; };
+await T.step(9, async c => {
+  for (const k of ['omar', 'peter']) if (!S['j' + k]) { await ems.startNew('Time Off', 'Time Off'); await sleep(2500); await ems.fill({'Employee': N[k]}); await ems.fill({'Time Off Type': B8.emer}); await ems.fill({'Request Start Date': '2027-06-21', 'Request End Date': '2027-06-21'}); const r = await ems.submit(); c.saved('request ' + k, r); S['j' + k] = r.rowId; }
+  for (const k of ['jomar', 'jpeter']) await c.until('Time Off', T.need(k), {'Status': /To Approve|Second Approval|Approved/}, 90);
+  for (const [button, st] of [['Approve', 'Second Approval'], ['Validate', 'Approved']]) {
+    if ((await api.get('Time Off', S.jomar, ['Status'])).Status === 'Approved') break;
+    await sleep(6000); await ems.list('Time Off', 'To Approve'); await ems.listRows(N.paint.replace(/ Paint Shop$/, '')); await sleep(1500);
+    c.eq('rows ticked before ' + button, await tick([S.jomar, S.jpeter]), 2);
+    log(button, (await above(button)).slice(0, 200));
+    for (const k of ['jomar', 'jpeter']) await c.until('Time Off', S[k], {'Status': st}, 90);
+  }
+}, {limit: 290});

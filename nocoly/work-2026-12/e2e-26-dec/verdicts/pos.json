@@ -169,6 +169,20 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-POS-15",
+   "verdict": "partly",
+   "why": "The whole day works on the Point of Sale page: the shop is opened with the expected cash, the till offers the same tabs, tiles, sizes and gift set as the other till, cash is rounded, an order is parked and taken back with its customer and price, goods come back once only, the price check names the rule, payments, deliveries and the customer's page are right, the shop closes without a difference and both reports and the books agree (88.22, -26.62, 61.60). But the receipt of this till names no company, tax number or tax rate, and the second terminal of the shop shows an old, closed session.",
+   "records": [
+    "Sessions: POS/2026/00158 (whole day), POS/2026/00159 (steps 1 and 2)",
+    "POS Orders: POS/2026/12/00581 to 00585"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B7",
+    "E2E-POS-B8"
+   ]
   }
  ],
  "findings": [
@@ -292,11 +306,53 @@
    "times_seen": 2,
    "old": "",
    "flow": "E2E-POS-11"
+  },
+  {
+   "step": 3,
+   "kind": "gap",
+   "title": "The receipt of the till on the Operation Deck names neither the company nor its tax number, and shows no tax rate",
+   "happens": "The till on Operation Deck › Point of Sale prints: shop, Order POS/…, time, session, cashier, goods, Untaxed, Taxes, Rounding, TOTAL, payment, CHANGE, Thank you! The company, its address, registration number and TIN, the tax by its rate and the shop's own Receipt Header and Receipt Footer are missing. The till under POS Terminals prints all of them for the same shop. On the same page a product name of two lines is cut through on its tile (gift wrapping, postcard).",
+   "should": "The same receipt from both tills: company with address, registration number and TIN, each tax with its rate and base, header and footer of the shop.",
+   "repeat": "Dashboards › Operation Deck › Point of Sale › Open Register or Continue Selling on the card of a shop, sell one article, Validate: read the receipt. Then sell the same on POS Terminals › Register and compare.",
+   "cause": "Proved in the code: the page has its own copy of the till (README of register/: version 47) with an older receipt; the receipt of the till under POS Terminals was renewed later and the copy was not. The tiles of the copy are 96 px high (h-24), those of the till 128 px (h-32).",
+   "where": "Operation Deck, view Point of Sale; nocoly/deck/src/modules/register/index.js, receipt from line 940, tiles line 1078 (the till: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, line 1437)",
+   "owner": "Travis",
+   "effect": "A customer served on this page gets a receipt that he cannot use for his books, and the shop's own words are not on it.",
+   "evidence": [
+    "receipts of POS/2026/12/00563, 00578 and 00581 on the page, of 00557 on the other till",
+    "shots/posc/E2E-POS-15-r2-3.jpg: names cut on the tiles"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-POS-15",
+   "id": "E2E-POS-B7"
+  },
+  {
+   "step": 10,
+   "kind": "gap",
+   "title": "With two terminals in one shop the second one keeps an old session and says Closed while the shop is open",
+   "happens": "POS Terminals › Point of Sale shows for the terminal in use: Open, Session POS/2026/00158. The card of the other terminal of the same shop says Closed, Session POS/2026/00143, a session that was closed hours ago.",
+   "should": "Every terminal of a shop shows the shop's session: both Open with POS/2026/00158, and both Closed without a session once it is closed.",
+   "repeat": "A shop with two terminals (TEST 26DEC POS shop): open its session on the first one, then look at both cards on POS Terminals › Point of Sale.",
+   "cause": "Proved from the steps of the workflow: Sessions: the terminal follows its session gets one record (The terminal of its POS configuration, get single record) and writes Station Status and Active Session on that one only. The other terminal keeps what its own till wrote at its last sale.",
+   "where": "Workflow 6b282ac3fde3866cd8a4f5cf (Sessions), step The terminal of its POS configuration",
+   "owner": "Travis",
+   "effect": "Whoever looks at the list of terminals believes that the second till is closed or belongs to another session. Selling on it works.",
+   "evidence": [
+    "seen with session POS/2026/00156 (shots/posc/termtab.jpg) and with POS/2026/00158 (step 10)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-POS-15",
+   "id": "E2E-POS-B8"
   }
  ],
  "noticed": [
   "The shop keeps its Last Validation Error (at least one payment method) after the payment methods were added, and its card on Operation Deck › Point of Sale shows it, until the next Open Session (seen 26 Dec, 14:13).",
   "A till that has just been loaded does not take the first scan: the keys reach the till only after somebody has clicked in it once (it is a frame of the page). No message says so.",
-  "The table Variants on a product also lists the archived plain variant of before the sizes, without a mark: the T-shirt with S, M and L reads Variants(4). The till, the pickers and the hidden count of active variants are right (3)."
+  "The table Variants on a product also lists the archived plain variant of before the sizes, without a mark: the T-shirt with S, M and L reads Variants(4). The till, the pickers and the hidden count of active variants are right (3).",
+  "The sizes of a T-shirt stand L, M, S on both tills: the same cause as E2E-POS-B4 (sorted by Sequence only, equal numbers stay newest first).",
+  "On a paid till order the table POS Payments still offers + Payment; its window opens with the amount fixed at 0.00, so nothing can be added there. The button only misleads.",
+  "The faults of the till E2E-POS-B1, B5 and B6 stand in the copy of the till on the Operation Deck too (nocoly/deck/src/modules/register/index.js): repair both."
  ]
 }

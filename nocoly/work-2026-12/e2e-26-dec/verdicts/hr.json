@@ -121,6 +121,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-HR-12",
+   "verdict": "satisfied",
+   "why": "Shutdown for named employees and allocation for a department worked: bad dates and zero days were refused, the employee with leave already was left out and named, ticked requests passed both approvals.",
+   "records": [
+    "Multiple Requests: TEST 26DEC HR paint shop shutdown",
+    "Employees: TEST 26DEC HR Nora Idris"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

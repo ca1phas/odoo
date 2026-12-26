@@ -16,6 +16,7 @@ def read(w):
         else: raise Stop(f'{w} {r["name"]}: {err}')
     json.dump(dict(info=wf_info(w),rows=rows,det=det),open(f'{U}/mail/live/{w}.json','w'),ensure_ascii=False); return w
 if __name__=='__main__':
+    import mails; [read(m['wf']) for m in mails.M.values() if m['wf'] not in W and m['wf']!='6ab0aac1789584ded3230fe1']      # made after that list: mails.M
     with cf.ThreadPoolExecutor(5) as ex: list(ex.map(read,W))
     old={(x['wf'],k['node']):k['code'] for x in json.load(open(f'{U}/health/mailcodes.json')) for k in x['codes']}
     for w,xs in W.items():

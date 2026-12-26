@@ -9,7 +9,7 @@ const menuText = async () => { const t = await ems.page.locator('.hap-dropdown:v
 const moreMenu = async () => { await ems.page.locator('.recordHeader .icon-more_horiz:visible, .recordHeader .icon-moreop:visible').last().click(); await sleep(900); return menuText(); };
 // the menu … of one row of the list on the screen, and what the bar offers when it is ticked
 const rowMenu = async id => { const h = ems.page.locator(`.sheetViewTable .control-rowHead.row-id-${id}`).first(); await h.waitFor({timeout: 25000}); await h.hover(); await h.locator('.moreOperate').click(); await sleep(800); return menuText(); };
-if (!S.session) { const x = await Till.free(B.shop); if (x) log('at the start:', x); }
+if (!S.session) { const x = await (Till.free || Till.shut)(B.shop); if (x) log('at the start:', x); }
 await T.step(1, async c => {
   if (!S.session) {
     S.left = num((await api.get('POS Configs', B.shop, ['Last Closing Cash Balance']))['Last Closing Cash Balance']); S.oh = Object.fromEntries(await Promise.all(['mug', 'tea', 'L'].map(async k => [k, await onHand(k)]))); c.saw(`left ${S.left}, on hand ${JSON.stringify(S.oh)}`);

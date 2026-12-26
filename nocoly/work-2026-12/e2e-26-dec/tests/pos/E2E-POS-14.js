@@ -2,7 +2,7 @@
 const rq = process.mainModule.require, Till = rq(path.join(L.ROOT, 'lib/till.js'))(ems, api, L); rq(path.join(L.ROOT, 'lib/tillmore.js'))(Till, L);
 const B = T.from('E2E-POS-01'), P = T.from('E2E-POS-02'), N = {...P.names, ...B.names}, two = v => Number(v).toFixed(2), num = v => Number(String(v || 0).replace(/[^\d.-]/g, '')), zero = v => num(v) === 0, r2 = v => Math.round(v * 100) / 100; Till.id = B.till;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
-if (!S.sessionId) { const x = await Till.free(B.shop); if (x) log('at the start:', x); }
+if (!S.sessionId) { const x = await (Till.free || Till.shut)(B.shop); if (x) log('at the start:', x); }
 await T.step(1, async c => {
   S.note = S.note || T.name('five short this morning');
   if (!S.sessionId) {
