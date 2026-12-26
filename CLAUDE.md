@@ -47,6 +47,9 @@ below, then read **only** the specific functions the index points at.
 - **Everything you make goes on GitHub in the same piece of work** (Travis, 25 Dec 2026): the source of plug-ins and own screens
   (`nocoly/deck/`, `nocoly/screens/get.py`), pages, scripts, documents. This repository is public: keys, share links, copies of the
   app's data and people's private data stay out; say so and give them to the user another way.
+- **Branch names are proper: who, what, date** (Travis, 26 Dec 2026), for example `travis/ems-end-to-end-test-2026-12-26`. A cloud session starts
+  on a made-up name (two words and a code): push under a proper name before the first pull request. Renaming the branch of an open pull
+  request closes that pull request, and cloud sessions cannot use GitHub's rename call.
 - **After every test read the workflows' run history** (*failed* and *stopped*), not only the records on screen: a failed run
   shows nothing in the app. Delete test data in bulk with `--no-trigger-workflow`.
 

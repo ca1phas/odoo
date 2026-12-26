@@ -3,7 +3,7 @@
 set -e
 U=/tmp/claude-0/s/540252497051/scratchpad/uft; G=/home/user/odoo; D=$G/nocoly/work-2026-12/e2e-26-dec
 cd $U; mkdir -p $D/{lib,flows,tests,results,verdicts,rounds,sweep,extra-topics}
-cp fl t vd *.py *.js save.sh GUIDE-FLOWS.md GUIDE-TEST.md RUNLOG.md limits.json modules.json requests.json $D/; python3 requests.py >/dev/null
+cp fl t vd *.py *.js save.sh GUIDE-FLOWS.md GUIDE-TEST.md RUNLOG.md limits.json modules.json requests.json $D/; python3 request_log.py >/dev/null
 cp lib/*.js $D/lib/; cp sheets/extra.md $D/extra-topics/how.md; cp old/extra.md $D/extra-topics/topics.md
 python3 - $U $D <<'P'
 import os,shutil,sys
@@ -62,4 +62,4 @@ git commit -q -m "${1:-nocoly: user-flow test of 26 to 28 December, results so f
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01JA1QJWYhm6f6Z1hzdoqgMf"
-for i in 1 2 3 4; do if git push -q -u origin travis/lucid-carson-ty65lg; then echo "pushed $(git rev-parse --short HEAD)"; exit 0; fi; sleep $((2**i)); done; echo 'push failed'; exit 1
+for i in 1 2 3 4; do if git push -q -u origin travis/ems-end-to-end-test-2026-12-26; then echo "pushed $(git rev-parse --short HEAD)"; exit 0; fi; sleep $((2**i)); done; echo 'push failed'; exit 1

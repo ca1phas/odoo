@@ -98,12 +98,12 @@ const rest = async id => ((await poll(() => api.find(MO, '', ['Reference', 'Quan
 // the manufacturing orders the sales order shows on its form
 // the numbers of manufacturing orders that a field of the open form shows, as a person reads them
 const numbers = async (field, n = 1) => { const read = async () => { const { loc } = await ems.item(field); await loc.scrollIntoViewIfNeeded().catch(() => {}); return [...new Set(((await loc.innerText()).match(/WH\/MO\/\d+/g)) || [])].sort(); }; return ((await poll(read, v => v && v.length >= n, 40)) || []).join(', '); };
-const listed = async n => { await ems.open(SO, T.need('order')); await ems.tab('Other Info'); return numbers('Manufacturing Orders', n); };
+const listed = async n => { await ems.open(SO, T.need('order')); await ems.tab('Other Info'); return numbers('Manufacturing Orders', n); }; // S.subNo may stand there too
 await T.step(6, async c => {
-  await c.lines(MO, T.need('mo'), 'Components', [{'Product': N.body, 'To Consume': 3}, {'Product': N.drawer, 'To Consume': 6}], {exact: true, secs: 60});
+  if (await state(MO, T.need('mo'), 'State') !== 'Done') await c.lines(MO, S.mo, 'Components', [{'Product': N.body, 'To Consume': 3}, {'Product': N.drawer, 'To Consume': 6}], {exact: true, secs: 60});
   const of = () => api.find(MO, '', ['Reference', 'Quantity To Produce'], {where: {'Product': S.drawerV}}); const l = await poll(of, undefined, 180); S.sub = S.sub || l?.[0]?._rowid; await c.until(MO, T.need('sub'), {'State': /Confirmed|Done/, 'Quantity To Produce': 6, 'Made For': S.moNo}, 90); S.subNo = await state(MO, S.sub, 'Reference');
   if (await state(MO, S.sub, 'State') !== 'Done') { await reserved(c, S.mo, [[N.body, 3], [N.drawer, 6, '', 0]]); await c.rec(MO, S.mo, {'MO Readiness': /^Waiting/}); } c.eq('orders for drawers', (await of()).length, 1);
-  await ems.open(MO, S.mo); c.eq('Sub-Assemblies lists', await numbers('Sub-Assemblies'), S.subNo);
+  await ems.open(MO, S.mo); const l2 = await poll(() => ems.rows('Sub-Assemblies'), undefined, 40) || []; c.eq('lines in Sub-Assemblies', l2.length, 1); c.eq('its product', l2[0]?.Product, N.drawer); c.eq('its quantity', l2[0]?.['Quantity To Produce'], 6);
 }, {limit: 360});
 await T.step(7, async c => {
   if (await state(MO, T.need('sub'), 'State') !== 'Done') { S.before7 = await stock(); await ems.open(MO, S.sub); await press(c, 'Produce All'); } await c.until(MO, S.sub, {'State': 'Done', 'Quantity Producing': 6}, 150); await moved(c, 'On Hand', T.need('before7'), 'on', {drawer: 6, board: -6});
@@ -111,7 +111,7 @@ await T.step(7, async c => {
 }, {limit: 300});
 await T.step(8, async c => {
   if (await state(MO, T.need('mo'), 'State') !== 'Done') { c.saved('2 typed in Quantity Producing', await ems.edit(MO, S.mo, {'Quantity Producing': 2}, MO)); await sleep(5000); await ems.open(MO, S.mo); await press(c, 'Produce'); } await c.until(MO, S.mo, {'State': 'Done', 'Quantity Producing': 2}, 150);
-  await c.lines(TR, T.need('delivery'), 'Operations', [{'Product': N.cabinet, 'Demand': 3, 'Quantity': 2}], {exact: true, secs: 90}); S.back = S.back || await rest(S.mo); await c.until(MO, T.need('back'), {'State': 'Confirmed', 'MO Readiness': 'Ready', 'Quantity To Produce': 1, 'Backorder of': S.moNo, 'Source': new RegExp(S.number), 'Sales Order': S.number}, 120); S.backNo = await state(MO, S.back, 'Reference');
+  if (await state(TR, T.need('delivery')) !== 'Done') await c.lines(TR, S.delivery, 'Operations', [{'Product': N.cabinet, 'Demand': 3, 'Quantity': 2}], {exact: true, secs: 90}); S.back = S.back || await rest(S.mo); await c.until(MO, T.need('back'), {'State': /Confirmed|Done/, 'MO Readiness': 'Ready', 'Quantity To Produce': 1, 'Backorder of': S.moNo, 'Source': new RegExp(S.number)}, 120); await c.until(MO, S.back, {'Sales Order': S.number}, 30); S.backNo = await state(MO, S.back, 'Reference');
   const seen = await listed(2); c.has('the sales order lists the first order', seen, S.moNo); c.has('the sales order lists the backorder', seen, S.backNo); if (seen.includes(S.subNo)) c.saw('it lists the order for the drawers too; Odoo shows only orders of the first level (sale_mrp/models/sale_order.py)'); await ems.list(MO, 'Backorders'); const r = (await ems.listRows(S.backNo)) || []; c.ok('it stands in the view Backorders', r.some(x => Object.values(x).includes(S.backNo)), JSON.stringify(r).slice(0, 200));
 }, {limit: 360});
 await T.step(9, async c => {
