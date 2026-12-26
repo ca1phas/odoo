@@ -199,7 +199,7 @@ operation type or a warehouse that is still in use.
 
 ### Night of 26 to 27 Dec: scan settings, camera, phone, role *Inventory User*
 
-The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 01:50. Everything repaired here is in Inventory's own workflows, views and scan screen.
+The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:00. Everything repaired here is in Inventory's own workflows, views and scan screen.
 
 **Found and repaired**
 
@@ -211,7 +211,7 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 01:50. Everythin
   - Only a part of a package goes: the package stays with the rest and the goods go without a package. A card says so and asks to press *Validate* again.
   - The *Destination Package* still holds goods at another place, or would go to two places in one transfer: refused, and a card says why.
   - A whole package, also one with several products, goes as before, without a question.
-  - Eleven situations seen. On 27 Dec, 01:50, none of the 45 packages with goods stood in two places.
+  - Eleven situations seen. On 27 Dec, 01:45, none of the 45 packages with goods stood in two places.
 - **A *Container* chosen for a package that has no goods of its own** (23:45) stopped the workflow. Both packages show the right place now.
 - **A pallet with a full and an empty box** (23:51) lost its place, and *Refresh Contents* did not bring it back. It does now.
 - **Scan screen** (26 Dec, 21:52 to 23:02; source: `screens/barcode.scan-screen.jsx`):
@@ -221,11 +221,12 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 01:50. Everythin
   - Camera: a barcode kept in view was counted again and again on a slow device. It counts again only after it was out of view.
   - Phone: *Validate* and *Close* lay under the two arrows that HAP draws at the lower right. They stand clear of them now. In the list of an operation type
     the state no longer lies over the date.
-  - After a refused camera permission the window says how to allow it again. Refusals of the platform are shown in English.
+  - After a refused camera permission the window says how to allow it again. Refusals that the platform gives in Chinese are shown in English (not
+    seen in use yet).
   - A number counted too high and taken back no longer leaves the plan too high.
-- **Lists on a phone** (27 Dec, 00:29): on the page *Forecast* the open moves showed only an internal key, and ten more lists had no or too few fields on
-  their cards (*On Hand history*, *Valuation*, *Expired*, *Delivery Methods*, *Delivery Price Rules*, *Reordering Rules* …). They show product, quantity,
-  date and place now.
+- **Lists on a phone** (27 Dec, 00:29 and 01:56): on the page *Forecast* the open moves showed only an internal key, and 13 more lists had no or too few
+  fields on their cards (*On Hand history*, *Valuation*, *Expired*, *Delivery Methods*, *Delivery Price Rules*, *Reordering Rules*, *Routes*, *Package
+  History* …). The cards show product, quantity, date, place and transfer now, two fields a row. The columns on a computer are the same as before.
 
 **Tried and right**
 
