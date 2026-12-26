@@ -65,6 +65,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-FIN-06",
+   "verdict": "satisfied",
+   "why": "A wrong invoice was corrected in part (credit note matched by itself, 864.00 left) and in full (Reversed, with a new draft ready), a paid one gave a refund of 108.00, a credit note typed by hand was added, taken off with Unreconcile and added again, and an invoice below zero was refused with a clear message and switched into a credit note.",
+   "records": [
+    "Invoices of TEST 26DEC FIN Restoran Damai: KZWSQ/2026/00007 (A), 00008 (B), 00009 (C) and the credit notes RKZWSQ/2026/00002 to 00007",
+    "Payments: 108.00 in and 108.00 out from the bank journal"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

@@ -164,6 +164,18 @@
    "findings": []
   },
   {
+   "id": "E2E-SVC-18",
+   "verdict": "partly",
+   "why": "Every contract kind, visit and reading gives the right cost lines, yearly figures and page totals, also after a changed price and two deletions (second run, new records: steps 1 to 12 all right). Only the chart Cost by vehicle stops naming every car once there are 15 or more.",
+   "records": [
+    "Vehicles: COS car of run 2"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B6"
+   ]
+  },
+  {
    "id": "E2E-SVC-19",
    "verdict": "satisfied",
    "why": "A sold car that is put away leaves the lists with its contract and visit, costs nothing more, cannot be chosen, keeps its cost, and comes back whole. All ten steps passed at the first run, no failed run. The repair SVC-B6 holds.",
@@ -270,16 +282,38 @@
    "cause": "Proved: workflow Fleet - What a service costs (6b2ab802becccd95cfa4bb3a), branch Has it a line? > Does it still cost something? > No, step It costs nothing writes Cost 0 on the line instead of deleting it.",
    "where": "Vehicle Costs / workflow 6b2ab802becccd95cfa4bb3a",
    "owner": "Casimir",
-   "effect": "The controller sees rows of 0.00 for work that was called off; no figure is wrong.",
+   "effect": "The controller sees rows of 0.00 for work that was called off, also on the page Fleet Costs: Cost by type lists the type of the cancelled visit and Cost by vehicle lists a car with RM 0.00. No sum is wrong.",
    "evidence": [
     "Vehicle Costs a621b4f2-e534-4739-af30-76e17bc2db56 (80.00, then 0.00)",
     "second try with a visit of 45.00 on the MIL car, service ff4d6ae9-c016-4332-abaa-242b1ca4ead5: 0.00 after 40 s",
-    "shots/servicec/svc16-costs.jpg"
+    "shots/servicec/svc16-costs.jpg",
+    "page Fleet Costs: type TEST 26DEC SVC Small parts 0, the MIL car RM 0.00 as the last bar of Cost by vehicle (shots/servicec/SVC-18-13-normal-names.jpg)"
    ],
    "times_seen": 2,
    "old": "",
-   "flow": "E2E-SVC-16",
-   "id": "E2E-SVC-B5"
+   "id": "E2E-SVC-B5",
+   "flow": "E2E-SVC-16"
+  },
+  {
+   "step": 13,
+   "kind": "gap",
+   "title": "Fleet Costs: with 15 or more cars the chart Cost by vehicle names only every second one",
+   "happens": "The bars and amounts are there, but every second bar has no name beside it: with 16 cars 8 of 16 were nameless, among them the second dearest (RM 5,710.00). With 12, 13 and 14 cars all names are shown.",
+   "should": "Each bar carries the name of its car, however many cars there are.",
+   "repeat": "Fleet > Fleet Costs with 15 or more vehicles that cost something in the last twelve months; window 1600 x 1100. Names must be of a normal length, such as Perodua/Bezza/WXY 1234. For the test they were put into the answer in the browser only. With the long names of the test cars (over 50 characters) both vehicle charts are squeezed flat and cannot be read at all.",
+   "cause": "Proved by trying 12 to 16 cars: the box of the chart has a fixed height (11 rows of the page, 265 pixels). At 15 bars a line is lower than the writing, and the chart leaves out every second name. Not proved: whether a scroll bar or a limit to the dearest cars can be set on this chart.",
+   "where": "Page Fleet Costs 6b2ab983c67c90b7049c2bdf, chart Cost by vehicle 6b2ab9851e8c1bff625acd3d; Distance by vehicle 6b2ab9881e8c1bff625acd40 has the same height",
+   "owner": "Casimir",
+   "effect": "A manager with a larger fleet cannot read off the page which car costs so much; the list Vehicles shows it.",
+   "evidence": [
+    "shots/servicec/SVC-18-13-normal-names.jpg",
+    "shots/servicec/svc18-cars-second.jpg (16 cars)",
+    "shots/servicec/svc18-cars.jpg (12, 13, 14 cars)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SVC-18",
+   "id": "E2E-SVC-B6"
   }
  ],
  "noticed": [

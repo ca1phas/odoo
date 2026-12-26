@@ -6,7 +6,7 @@ const clean = (c, what, p) => c.ok(`${what}: no error`, !(p.errors || []).length
 const open = (ws, id) => ems.open(ws, id, ws === INV ? 'Bills' : undefined);
 const press = async (c, ws, id, name, opt) => { await open(ws, id); const p = await ems.press(name, opt); clean(c, name, p); return p; };
 // finding E2E-SVC-B4: when another window of the same user pressed the same button less than 5 s before, the app ignores the press without a word. Then press once more and say so
-const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 45000; await sleep(1500)) if (await good()) return; c.saw(`${name}: nothing had happened after 45 s, pressed a second time (see E2E-SVC-B4)`); await press(c, ws, id, name, opt); };
+const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) if (await good()) return; await open(ws, id); if (await good() || !(await names()).includes(name)) return; c.saw(`${name}: nothing had happened after 60 s, pressed a second time (see E2E-SVC-B4)`); clean(c, name, await ems.press(name, opt)); };
 const is = (ws, id, field, rx) => async () => rx.test((await api.get(ws, id, [field]))[field]);
 // make a request, see its total, confirm it
 const order = async (c, key, head, lines, total) => {
@@ -118,7 +118,7 @@ const clean = (c, what, p) => c.ok(`${what}: no error`, !(p.errors || []).length
 const open = (ws, id) => ems.open(ws, id, ws === INV ? 'Bills' : undefined);
 const press = async (c, ws, id, name, opt) => { await open(ws, id); const p = await ems.press(name, opt); clean(c, name, p); return p; };
 // finding E2E-SVC-B4: when another window of the same user pressed the same button less than 5 s before, the app ignores the press without a word. Then press once more and say so
-const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 45000; await sleep(1500)) if (await good()) return; c.saw(`${name}: nothing had happened after 45 s, pressed a second time (see E2E-SVC-B4)`); await press(c, ws, id, name, opt); };
+const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) if (await good()) return; await open(ws, id); if (await good() || !(await names()).includes(name)) return; c.saw(`${name}: nothing had happened after 60 s, pressed a second time (see E2E-SVC-B4)`); clean(c, name, await ems.press(name, opt)); };
 const is = (ws, id, field, rx) => async () => rx.test((await api.get(ws, id, [field]))[field]);
 // make a request, see its total, confirm it
 const order = async (c, key, head, lines, total) => {
@@ -217,7 +217,7 @@ const clean = (c, what, p) => c.ok(`${what}: no error`, !(p.errors || []).length
 const open = (ws, id) => ems.open(ws, id, ws === INV ? 'Bills' : undefined);
 const press = async (c, ws, id, name, opt) => { await open(ws, id); const p = await ems.press(name, opt); clean(c, name, p); return p; };
 // finding E2E-SVC-B4: when another window of the same user pressed the same button less than 5 s before, the app ignores the press without a word. Then press once more and say so
-const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 45000; await sleep(1500)) if (await good()) return; c.saw(`${name}: nothing had happened after 45 s, pressed a second time (see E2E-SVC-B4)`); await press(c, ws, id, name, opt); };
+const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) if (await good()) return; await open(ws, id); if (await good() || !(await names()).includes(name)) return; c.saw(`${name}: nothing had happened after 60 s, pressed a second time (see E2E-SVC-B4)`); clean(c, name, await ems.press(name, opt)); };
 const is = (ws, id, field, rx) => async () => rx.test((await api.get(ws, id, [field]))[field]);
 // make a request, see its total, confirm it
 const order = async (c, key, head, lines, total) => {
@@ -304,8 +304,8 @@ await T.step(7, async c => {
   const o1 = await order(c, 'c', {'Vendor': N.alpha, 'Vendor Reference': T.name('Q-11c')}, [{'Product': N.chair, 'Quantity': 2}], 220); await receive(c, o1, 'receiptC');
   const o2 = await order(c, 'd', {'Vendor': N.alpha, 'Vendor Reference': T.name('Q-11d')}, [{'Product': N.chair, 'Quantity': 3}], 330); await receive(c, o2, 'receiptD');
   const o3 = await order(c, 'e', {'Vendor': N.beta, 'Vendor Reference': T.name('Q-11e')}, [{'Product': N.desk, 'Quantity': 1, 'Unit Price': 190}], 199.5); await receive(c, o3, 'receiptE');
-  if (!S.common) { for (const [id, n] of [[o1, 2], [o2, 3], [o3, 1]]) await lineOf(c, id, n, 0, 'Waiting Bills'); await calm(PO, o3, 5); await ems.list(PO, 'Purchase Orders'); c.eq('rows ticked', await tick([o3, o2, o1]), 3); c.saw('window: ' + (await above('Create Bill') || 'none'));
-    for (const t0 = Date.now(); Date.now() - t0 < 120000 && !(S.common && S.betaBill); await sleep(2000)) { const a = await billsOf(o1), b = await billsOf(o3); if (a.length) S.common = a[0]; if (b.length) S.betaBill = b[0]; } }
+  if (!S.common) { for (const [id, n] of [[o1, 2], [o2, 3], [o3, 1]]) await lineOf(c, id, n, 0, 'Waiting Bills'); await calm(PO, o3, 5); for (let k = 1; k < 3 && !(S.common || S.betaBill); k++) { if (k > 1) c.saw('Create Bill: nothing had happened after 75 s, pressed a second time (see E2E-SVC-B4)'); await ems.list(PO, 'Purchase Orders'); c.eq('rows ticked', await tick([o3, o2, o1]), 3); c.saw('window: ' + (await above('Create Bill') || 'none'));
+      for (const t0 = Date.now(); Date.now() - t0 < 75000 && !(S.common && S.betaBill); await sleep(2000)) { const a = await billsOf(o1), b = await billsOf(o3); if (a.length) S.common = a[0]; if (b.length) S.betaBill = b[0]; } } }
   await c.until(INV, T.need('common'), {'Type': 'Vendor Bill', 'Status': 'Draft', 'Customer / Vendor': N.alpha, 'Untaxed Amount': 500, 'Tax': 50, 'Total': 550, 'Source Document': [await poNo(o1), await poNo(o2)]}, 90); await c.lines(INV, S.common, 'Lines', [{'Product': N.chair, 'Quantity': 2}, {'Product': N.chair, 'Quantity': 3}], {secs: 60}); await c.lines(INV, S.common, 'Purchase Orders', [{'Order Reference': await poNo(o1)}, {'Order Reference': await poNo(o2)}], {secs: 60});
   await c.until(INV, T.need('betaBill'), {'Status': 'Draft', 'Customer / Vendor': N.beta, 'Untaxed Amount': 190, 'Tax': 9.5, 'Total': 199.5}, 60); c.ok('two bills, not three', (await billsOf(o2)).join() === S.common && S.betaBill !== S.common);
   for (const [id, n] of [[o1, 2], [o2, 3], [o3, 1]]) { await lineOf(c, id, n, n, 'Fully Billed'); await c.until(PO, id, {'Bill Count': 1}, 60); }

@@ -4,15 +4,13 @@
   {
    "id": "E2E-NEW-31",
    "verdict": "bug",
-   "why": "Making, sharing and mailing the quotation works: one mail left at 15:20, to the own address, Copy To empty. The customer reads the offer without a login and cannot accept it with empty fields. But the signing page stays open for an offer that has expired, has been cancelled or is confirmed already. The signing itself could not be tested: the test connection refuses the upload of the drawn signature.",
+   "why": "Making, sharing and mailing the quotation works, and so does signing: the owner signed on his phone and the order confirmed itself within seconds, with signature, name, time and a confirmation mail; the used link takes no second signature. But the signing page stays open for an offer that has expired, has been cancelled or is confirmed already.",
    "records": [
     "Orders: S01028 (Quotation Sent, still open for a signature until 02/01/2027), S01030 (deposit, Sales Order), S01031 and S01034 (Cancelled)",
     "Products: TEST 26DEC NEW garden survey",
     "Contacts: TEST 26DEC NEW Signing Garden"
    ],
    "not_tested": [
-    "step 6: signing. The drawn signature is refused by this connection: POST www.nocoly.com/file/mingdao/upload/putb64/... answers 400 'token parse error'; the page says 'Save failed!' (known, BUILDING.md: the connection replaces the header). So no confirmation by itself, no second mail, no notice to Travis was seen",
-    "step 7: a second signature on the same link (needs step 6)",
     "step 8: signing an offer with a deposit; seen only that the page opens on the last day and offers Accept & Sign",
     "step 9: that the signature stays after Confirm",
     "steps 10 and 11: what is stored when somebody signs a cancelled or expired offer"
@@ -20,6 +18,21 @@
    "findings": [
     "E2E-NEW-B1",
     "E2E-NEW-B2"
+   ]
+  },
+  {
+   "id": "E2E-NEW-34",
+   "verdict": "bug",
+   "why": "Every e-invoice step works on LHDN's trial system: the app refuses what is incomplete, LHDN's refusal of a wrong tax number can be put right, credit note, cancellation with a reason and payment are right. The bug lies before that: an invoice for a customer abroad that is confirmed within some 10 seconds of saving is posted with the Malaysian 8% tax.",
+   "records": [
+    "Invoices: INV/2026/00070 (Valid, paid), RINV/2026/00014 (credit note 100.00, Valid), INV/2026/00073 (Cancelled at LHDN), PBNK1/2026/00088 (payment)",
+    "side tests, all Cancelled, never sent: INV/2026/00074, 00075, 00076, 00077",
+    "Contacts: TEST 26DEC NEW Merlion Cafe",
+    "Products: TEST 26DEC NEW export advice"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B3"
    ]
   }
  ],
@@ -63,9 +76,32 @@
    "old": "",
    "flow": "E2E-NEW-31",
    "id": "E2E-NEW-B2"
+  },
+  {
+   "step": 2,
+   "kind": "bug",
+   "title": "An invoice for a customer abroad keeps the domestic tax when it is confirmed right after saving",
+   "happens": "New customer invoice for a Singapore customer, 1 x a service of 500.00 with Sales Taxes 8% S. Saved, then Confirm 5 to 9 seconds later: the invoice is posted with Fiscal Position Foreign Trade, but the line still has 8% S: tax 40.00, total 540.00, and the entry books 40.00 to 470200 SST Control Account. It stays so. The same invoice, confirmed later (INV/2026/00074), has no tax and a total of 500.00.",
+   "should": "The tax follows the fiscal position whatever the speed of the clerk, as in Odoo, where the position changes the lines in the form before saving. Confirm waits for the swap, or does it itself.",
+   "repeat": "Invoices › New: Customer / Vendor = a company in Singapore, one line with a product that has 8% S, Submit. On the record that opens press Confirm at once. Read Tax and Total after half a minute.",
+   "cause": "The position is written after saving by 6ac342dd5fa8a0f296550b84 (Invoices: fiscal position from the customer). The lines are swapped by 6ac438f9f43c1c6efbe429e9 (Invoices: swap the taxes of lines saved before the fiscal position): it waits 5 seconds and goes on only while the Status is Draft. Confirm in that time makes the invoice Posted, so the swap is left out. Confirm itself does not look at the position.",
+   "where": "Invoices / workflow 6ac438f9f43c1c6efbe429e9 and Confirm one document",
+   "owner": "Casimir",
+   "effect": "A foreign customer is charged 8% SST that is not due, and the SST account is wrong. Nobody is told.",
+   "evidence": [
+    "INV/2026/00075, 00076, 00077: Confirm 7, 5 and 9 seconds after saving, each tax 40.00, total 540.00 (Cancelled afterwards)",
+    "INV/2026/00074: no tax, 500.00"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-34",
+   "id": "E2E-NEW-B3"
   }
  ],
  "noticed": [
-  "The Send window of an order shows Message and Copy To only; it does not name the address the mail goes to (it stands on the customer card behind the window). Odoo names the recipient in the window."
+  "The Send window of an order shows Message and Copy To only; it does not name the address the mail goes to (it stands on the customer card behind the window). Odoo names the recipient in the window.",
+  "E2E-NEW-31: the signing page lists every detail of the customer, empty ones too, as a label with a grey dash; Odoo leaves empty lines out (only how it looks).",
+  "Fiscal position Foreign Trade takes 0% NA off a line 6 to 20 seconds after saving (as the tenant's Odoo, TEST-RUN-2026-12.md: saas-19.4 map_tax). LHDN wants a tax on every line, so for each export invoice of a service the clerk must choose 0% NA again by hand before Send To MyInvois; the refusal says so clearly.",
+  "A refused (Invalid) e-invoice is sent again on the same MyInvois Document, as in Odoo (l10n_my_edi/models/account_move.py:174): the flow text expected two documents."
  ]
 }

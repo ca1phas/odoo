@@ -16,34 +16,13 @@ await T.step(2, async c => {
   await c.until('Recruitment Sources', T.need('src'), {'Name': 'LinkedIn'}, 60);
   const l = await c.lines('Job Positions', T.need('job'), 'Recruitment Sources', [{'Name': 'LinkedIn'}], {secs: 60});
 });
-await T.step(3, async c => {
-  S.phone = S.phone || '012' + T.code('phone', 7, '0123456789').slice(-7);
-  if (!S.app) { const r = await ems.create('Applicants', {"Applicant's Name": N.aisyah, 'Phone': S.phone, 'Degree': 'Diploma', 'Job Position': N.job, 'Source': 'LinkedIn', 'Expected': 4000, 'CV and Attachments': '/tmp/claude-0/s/540252497051/scratchpad/uft/tmp/hr-cv.txt'}, 'Applications'); c.saved('application', r); S.app = r.rowId; }
-  await c.until('Applicants', T.need('app'), {'Stage': 'New', 'Application Status': 'Ongoing', 'Kanban State': 'In Progress', 'Recruiter': /Boon Hong Chai/, 'Department': N.dept, 'Company': /NOCOLY SDN/, 'Email': ''}, 90);
-  await c.until('Job Positions', S.job, {'Application Count': 1, 'Open Applications': 1, 'New Applications': 1}, 90);
-  await ems.list('Applicants', 'Applications'); await ems.listRows(N.aisyah); await sleep(2000);
-  const cols = ems.page.locator('.boardDataRecordListWrap'); let col = '';
-  for (let i = 0; i < await cols.count(); i++) { const w = cols.nth(i); if ((await w.getByText(N.aisyah).count())) col = (await w.locator('.boardTitle').first().innerText()).trim(); }
-  c.ok('card stands in New', /^New\b/.test(col), col);
-}, {limit: 240});
-await T.step(4, async c => {
-  if ((await api.get('Applicants', T.need('app'), ['Stage'])).Stage === 'New') {
-    c.saved('stars, tag, state', await ems.edit('Applicants', S.app, {'Evaluation': 2, 'Tags': [N.tag], 'Kanban State': 'Ready for Next Stage'}, 'All Applications'));
-    await c.until('Applicants', S.app, {'Kanban State': 'Ready for Next Stage'}, 30);
-    c.saved('stage', await ems.edit('Applicants', S.app, {'Stage': 'First Interview'}, 'All Applications'));
-  }
-  const v = await c.until('Applicants', S.app, {'Stage': 'First Interview', 'Kanban State': 'In Progress', 'Last Stage': 'New'}, 90);
-  const a = await api.get('Applicants', S.app, ['Evaluation', 'Tags', 'Last Stage Update']); c.ok('stars stay', num(a.Evaluation) === 2, a.Evaluation); c.ok('tag stays', JSON.stringify(a.Tags).includes(N.tag), a.Tags);
-  const age = (Date.now() - Date.parse(String(a['Last Stage Update']).replace(' ', 'T') + '+08:00')) / 60000; c.ok('Last Stage Update is now', age >= -2 && age < 15, a['Last Stage Update']);
-  await c.until('Job Positions', S.job, {'New Applications': 0, 'Open Applications': 1}, 90);
-}, {limit: 240});
-
 // ═══ part 2
 S.names = S.names || {}; const N = S.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
 const P = process.getBuiltinModule("path");
 const attach = async (field, file) => { const it = await ems.item(field); await it.loc.scrollIntoViewIfNeeded(); await it.loc.getByText('Add files').first().click(); const pop = ems.page.locator('.UploadFilesTriggerPanel:visible').last(); await pop.waitFor({timeout: 10000});
   const [fc] = await Promise.all([ems.page.waitForEvent('filechooser', {timeout: 15000}), pop.getByText(/^\s*Local\s*$/).last().click()]); await fc.setFiles(file); await pop.getByText(P.basename(file)).first().waitFor({timeout: 30000}); await ems.idle(1500, 20000); await pop.getByText(/^\s*Confirm\s*$/).last().click(); await sleep(1000); };
+process.getBuiltinModule('fs').mkdirSync('/tmp/claude-0/s/540252497051/scratchpad/uft/tmp', {recursive: true}); process.getBuiltinModule('fs').writeFileSync('/tmp/claude-0/s/540252497051/scratchpad/uft/tmp/hr-cv.txt', 'invented test file\n');
 await T.step(3, async c => {
   S.phone = S.phone || '012' + T.code('phone', 7, '0123456789').slice(-7);
   if (!S.app) { await ems.startNew('Applicants', 'Applications'); await ems.fill({"Applicant's Name": N.aisyah, 'Phone': S.phone, 'Degree': 'Diploma', 'Job Position': N.job, 'Source': 'LinkedIn', 'Expected': 4000}); await attach('CV and Attachments', '/tmp/claude-0/s/540252497051/scratchpad/uft/tmp/hr-cv.txt'); const r = await ems.submit(); c.saved('application', r); S.app = r.rowId; }

@@ -115,6 +115,27 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PUR-11",
+   "verdict": "satisfied",
+   "why": "One typed bill was matched with two orders one after the other, each took just its own line and every message was right; three orders ticked in the list gave one bill per vendor; after the common bill was cancelled one order could be billed alone and the other stayed open. No failed workflow run.",
+   "records": [
+    "Purchase Orders: vendor references TEST 26DEC PURCHASE r2 Q-11y, r2 Q-11z, r2 Q-11c, r2 Q-11d, r2 Q-11e"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PUR-12",
+   "verdict": "satisfied",
+   "why": "A dollar order into Kuala Lumpur took the agreed prices, currency, trade term, foreign fiscal position and newest rate by itself; goods arrived there, 3 dozen as 36 units; bill, ringgit entry (2,017.63 at 4.1515) and payment were right and balanced, with no exchange difference. No failed workflow run.",
+   "records": [
+    "Purchase Orders: vendor reference TEST 26DEC PURCHASE Q-12",
+    "Transfers: KLU/IN/04530"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],

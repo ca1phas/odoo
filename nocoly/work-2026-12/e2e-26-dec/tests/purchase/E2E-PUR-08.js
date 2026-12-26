@@ -6,7 +6,7 @@ const clean = (c, what, p) => c.ok(`${what}: no error`, !(p.errors || []).length
 const open = (ws, id) => ems.open(ws, id, ws === INV ? 'Bills' : undefined);
 const press = async (c, ws, id, name, opt) => { await open(ws, id); const p = await ems.press(name, opt); clean(c, name, p); return p; };
 // finding E2E-SVC-B4: when another window of the same user pressed the same button less than 5 s before, the app ignores the press without a word. Then press once more and say so
-const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 45000; await sleep(1500)) if (await good()) return; c.saw(`${name}: nothing had happened after 45 s, pressed a second time (see E2E-SVC-B4)`); await press(c, ws, id, name, opt); };
+const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) if (await good()) return; await open(ws, id); if (await good() || !(await names()).includes(name)) return; c.saw(`${name}: nothing had happened after 60 s, pressed a second time (see E2E-SVC-B4)`); clean(c, name, await ems.press(name, opt)); };
 const is = (ws, id, field, rx) => async () => rx.test((await api.get(ws, id, [field]))[field]);
 // make a request, see its total, confirm it
 const order = async (c, key, head, lines, total) => {
@@ -118,7 +118,7 @@ const clean = (c, what, p) => c.ok(`${what}: no error`, !(p.errors || []).length
 const open = (ws, id) => ems.open(ws, id, ws === INV ? 'Bills' : undefined);
 const press = async (c, ws, id, name, opt) => { await open(ws, id); const p = await ems.press(name, opt); clean(c, name, p); return p; };
 // finding E2E-SVC-B4: when another window of the same user pressed the same button less than 5 s before, the app ignores the press without a word. Then press once more and say so
-const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 45000; await sleep(1500)) if (await good()) return; c.saw(`${name}: nothing had happened after 45 s, pressed a second time (see E2E-SVC-B4)`); await press(c, ws, id, name, opt); };
+const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) if (await good()) return; await open(ws, id); if (await good() || !(await names()).includes(name)) return; c.saw(`${name}: nothing had happened after 60 s, pressed a second time (see E2E-SVC-B4)`); clean(c, name, await ems.press(name, opt)); };
 const is = (ws, id, field, rx) => async () => rx.test((await api.get(ws, id, [field]))[field]);
 // make a request, see its total, confirm it
 const order = async (c, key, head, lines, total) => {
@@ -238,7 +238,7 @@ const clean = (c, what, p) => c.ok(`${what}: no error`, !(p.errors || []).length
 const open = (ws, id) => ems.open(ws, id, ws === INV ? 'Bills' : undefined);
 const press = async (c, ws, id, name, opt) => { await open(ws, id); const p = await ems.press(name, opt); clean(c, name, p); return p; };
 // finding E2E-SVC-B4: when another window of the same user pressed the same button less than 5 s before, the app ignores the press without a word. Then press once more and say so
-const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 45000; await sleep(1500)) if (await good()) return; c.saw(`${name}: nothing had happened after 45 s, pressed a second time (see E2E-SVC-B4)`); await press(c, ws, id, name, opt); };
+const twice = async (c, ws, id, name, good, opt) => { for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) if (await good()) return; await open(ws, id); if (await good() || !(await names()).includes(name)) return; c.saw(`${name}: nothing had happened after 60 s, pressed a second time (see E2E-SVC-B4)`); clean(c, name, await ems.press(name, opt)); };
 const is = (ws, id, field, rx) => async () => rx.test((await api.get(ws, id, [field]))[field]);
 // make a request, see its total, confirm it
 const order = async (c, key, head, lines, total) => {

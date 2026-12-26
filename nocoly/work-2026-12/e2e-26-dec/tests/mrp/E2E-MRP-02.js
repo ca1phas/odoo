@@ -5,6 +5,8 @@ const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
 const born = async (ws, id, table, had = []) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)))) || [])[0]?._rowid;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
+// may a person not change this field now? A person field is open when it offers to add or take off somebody
+const closed = async (f, secs) => { const { loc } = await ems.item(f); return await loc.locator('.customFormControlUser').count() ? !(await loc.locator('.controlAddButton, .tagDel').count()) : Till.fixed(f, secs); };
 // what stands in WH/Stock of the goods: {top: {on, held, free}, …}
 const stock = async () => { const o = {}; await Promise.all(['top', 'leg', 'screw', 'varnish', 'offcut', 'table'].map(async k => { const l = (await api.find('Stock', '', ['Location', 'On Hand', 'Reserved', 'Free To Use'], {where: {'Product': B[k + 'V']}, pageSize: 100})).filter(r => /WH\/Stock/.test(r.Location)), sum = f => Math.round(l.reduce((a, r) => a + num(r[f]), 0) * 1e4) / 1e4; o[k] = {on: sum('On Hand'), held: sum('Reserved'), free: sum('Free To Use')}; })); return o; };
 // waits until the stock has moved by the wanted figures since `was`
@@ -41,7 +43,7 @@ await T.step(4, async c => {
 }, {limit: 200});
 await T.step(5, async c => { const want = {'Planned Cost of Components': 443, 'Planned Cost of Operations': 295, 'Planned Extra Cost': 15, 'Planned Cost': 753, 'Real Cost': zero}; await c.until(MO, T.need('mo'), want, 60); await ems.open(MO, S.mo); await c.form(want); }, {limit: 200});
 await T.step(6, async c => {
-  await ems.open(MO, T.need('mo')); for (const f of ['Product', 'Bill of Material', 'Quantity To Produce', 'Unit', 'Operation Type', 'Components Location', 'Finished Products Location']) c.eq(`${f} is closed`, await Till.fixed(f), true); for (const f of ['Start', 'Deadline', 'Responsible', 'Source']) c.eq(`${f} is closed`, await Till.fixed(f, 1), false);
+  await ems.open(MO, T.need('mo')); for (const f of ['Product', 'Bill of Material', 'Quantity To Produce', 'Unit', 'Operation Type', 'Components Location', 'Finished Products Location']) c.eq(`${f} is closed`, await closed(f), true); for (const f of ['Start', 'Deadline', 'Responsible', 'Source']) c.eq(`${f} is closed`, await closed(f, 1), false);
 }, {limit: 200});
 
 // ═══ part 2

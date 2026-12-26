@@ -7,6 +7,7 @@ const found = async (ws, view, word) => { await ems.list(ws, view); const r = aw
 const P = process.getBuiltinModule('path');
 const attach = async (field, file) => { const it = await ems.item(field); await it.loc.scrollIntoViewIfNeeded(); await it.loc.getByText('Add files').first().click(); const pop = ems.page.locator('.UploadFilesTriggerPanel:visible').last(); await pop.waitFor({timeout: 10000});
   const [fc] = await Promise.all([ems.page.waitForEvent('filechooser', {timeout: 15000}), pop.getByText(/^\s*Local\s*$/).last().click()]); await fc.setFiles(file); await pop.getByText(P.basename(file)).first().waitFor({timeout: 30000}); await ems.idle(1500, 20000); await pop.getByText(/^\s*Confirm\s*$/).last().click(); await sleep(1000); };
+process.getBuiltinModule('fs').mkdirSync('/tmp/claude-0/s/540252497051/scratchpad/uft/tmp', {recursive: true}); process.getBuiltinModule('fs').writeFileSync('/tmp/claude-0/s/540252497051/scratchpad/uft/tmp/hr-receipt.txt', 'invented test file\n');
 await T.step(1, async c => {
   if (!S.farid) { const r = await ems.create('Employees', {'Employee Name': N.farid, 'Expense Approver': 'Boon Hong Chai (Travis)'}, 'Employees'); c.saved('employee', r); S.farid = r.rowId; }
   if (!S.budget) { await ems.startNew('Analytic Accounts'); await ems.fill({'Analytic Account': N.budget}); const r = await ems.submit(); c.saved('analytic account', r); S.budget = r.rowId; }

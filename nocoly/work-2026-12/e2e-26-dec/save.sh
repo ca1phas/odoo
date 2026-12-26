@@ -28,6 +28,11 @@ if os.path.exists(f'{U}/page/standalone.html'): shutil.copyfile(f'{U}/page/stand
 os.makedirs(f'{D}/mail',exist_ok=True)
 for f in os.listdir(f'{U}/mail') if os.path.isdir(f'{U}/mail') else []:
     if f.endswith(('.js','.py','.md')): shutil.copyfile(f'{U}/mail/{f}',f'{D}/mail/{f}')
+for sub in ('print','print/old','print/new'):
+    if os.path.isdir(f'{U}/{sub}'):
+        os.makedirs(f'{D}/{sub}',exist_ok=True)
+        for f in os.listdir(f'{U}/{sub}'):
+            if f.endswith(('.py','.md','.json','.docx')): shutil.copyfile(f'{U}/{sub}/{f}',f'{D}/{sub}/{f}')
 if os.path.exists(f'{U}/COOKBOOK.md'): shutil.copyfile(f'{U}/COOKBOOK.md',f'{D}/COOKBOOK.md')
 copy('flows',('.json',),('dev.json',)); copy('tests',('.js',)); copy('results',('.jsonl',),('dev.jsonl',)); copy('verdicts',('.json',)); copy('rounds',('.jsonl','.json'),('dev.jsonl',)); copy('sweep',('.jsonl',))
 P

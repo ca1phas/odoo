@@ -35,6 +35,18 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-HR-04",
+   "verdict": "satisfied",
+   "why": "Working schedule, small lists, departments and job positions work, and all wrong or double entries were refused; the HR-B1 and HR-G1 repairs hold.",
+   "records": [
+    "Working Schedules: TEST 26DEC HR 44 hours a week",
+    "Departments: TEST 26DEC HR Operations / Packing",
+    "Job Positions: Machine Operator, Team Leader"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],
