@@ -1,0 +1,142 @@
+{
+ "module": "hr",
+ "flows": [
+  {
+   "id": "E2E-HR-01",
+   "verdict": "satisfied",
+   "why": "Vacancy, application, interview, hire, employee, contract and onboarding plan all gave the expected results. The HR-B2 repair holds: a to-do does not become the next interview.",
+   "records": [
+    "Job Positions: TEST 26DEC HR Field Technician",
+    "Applicants: TEST 26DEC HR Aisyah Rahman",
+    "Employees: TEST 26DEC HR Aisyah Rahman"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-02",
+   "verdict": "satisfied",
+   "why": "Allocation, refusals, request, approval, balance, Who Is Away and the four timesheet lines all gave the expected results; the HR-B5 repair holds.",
+   "records": [
+    "Employees: TEST 26DEC HR Ben Tan",
+    "Time Off Types: TEST 26DEC HR Annual Leave",
+    "Allocations: TEST 26DEC HR Annual Leave (14 days)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-03",
+   "verdict": "satisfied",
+   "why": "Claim, submit, approve, post, part and full repayment, one batch payment of 67.00 and the refused Reset all worked. The analytic line reads -216.00, not the flow's -200.00: that is right, because the 8% SST is not recoverable (Odoo 19.0 does the same).",
+   "records": [
+    "Employees: TEST 26DEC HR Farid Omar",
+    "Invoices: BILL/2026/00103, 00105, 00106"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-04",
+   "verdict": "satisfied",
+   "why": "Working schedule, small lists, departments and job positions work, and all wrong or double entries were refused; the HR-B1 and HR-G1 repairs hold.",
+   "records": [
+    "Working Schedules: TEST 26DEC HR 44 hours a week",
+    "Departments: TEST 26DEC HR Operations / Packing",
+    "Job Positions: Machine Operator, Team Leader"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-05",
+   "verdict": "satisfied",
+   "why": "Employee by hand, weekday presence, badge, user and manager refusals, contract, Ending Soon, work contact, to-do, public view, chart and departments all gave the expected results (run 3: 11 of 11, no failed run).",
+   "records": [
+    "Employees: TEST 26DEC HR r3 Daniel Lim, r3 Erin Wong"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-06",
+   "verdict": "bug",
+   "why": "Terms, raises, contract rules, promotion and the manager automations work, but the Organisation Chart shows only two levels: Harun, who reports to Grace under Lim, is not in it.",
+   "records": [
+    "Employees: TEST 26DEC HR r2 Lim Wei, r2 Grace Tan, r2 Harun Ali",
+    "first run: TEST 26DEC HR Grace Tan has two active versions of 15 December"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-HR-B1"
+   ]
+  },
+  {
+   "id": "E2E-HR-07",
+   "verdict": "satisfied",
+   "why": "Refuse, back to approval, date change, approve twice, lock, cancel, a second allocation refused, the guards on the allocation and the type all kept balance, Who Is Away and timesheet right (run 3: 12 of 12).",
+   "records": [
+    "Employees: TEST 26DEC HR r3 Iris Ng"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-08",
+   "verdict": "satisfied",
+   "why": "Half days, hours, sick leave with certificate, two approvals, negative cap and worked time all gave the expected results (run 2 from new records: 14 of 14, no failed run). A Half-Day type has no Half-Day tick box: the form asks the two periods at once; an hours type also asks the end date.",
+   "records": [
+    "Employees: TEST 26DEC HR r2 Jamal Osman; the five r2 time off types"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-09",
+   "verdict": "satisfied",
+   "why": "Six-day week counting, public holiday added and deleted, mandatory day, approver set later and the change to a 40-hour week all recounted requests, balance, timesheet and Who Is Away as expected (11 of 11, no failed run).",
+   "records": [
+    "Employees: TEST 26DEC HR Chong Wei, TEST 26DEC HR Devi Raj"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-10",
+   "verdict": "satisfied",
+   "why": "Accrual plan and milestones with their refusals, 16.00 earned days with carry-over text, two allocations, the split of 15 days into two parts and the refusal beyond the balance all gave the expected results, no failed run. First Day of a milestone is 1 by default, and its 'fill in' message comes only after the rate message.",
+   "records": [
+    "Employees: TEST 26DEC HR r4 Kavita Nair; Accrual Plans: TEST 26DEC HR r4 one day a month"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "step": 10,
+   "kind": "bug",
+   "title": "Organisation Chart does not show the third level of a team",
+   "happens": "Lim > Grace > Harun: the chart shows Lim and Grace under him. Grace has no count badge and Harun is nowhere, also after choosing Level 3 or Level 5 and after collapsing and opening Lim. Searching a name that is not a top person gives 'No search results'.",
+   "should": "The chart shows Lim, then Grace, then Harun.",
+   "repeat": "Make three employees. Set Manager of the second to the first and of the third to the second. Employees > Organisation Chart: search the first, choose Level 3 at the bottom right.",
+   "cause": "Not proved. The data is right (Harun's Manager = Grace, Grace's Direct subordinates holds Harun). View Organisation Chart of Employees (6b202bb1a62994a5e39a4e6f): viewType 2, viewControl Manager 6b202bb2e65be97d24838e68, hierarchyViewType 2.",
+   "where": "Employees > view Organisation Chart",
+   "owner": "not known",
+   "effect": "HR and staff cannot see who reports to a team leader below a manager.",
+   "evidence": [
+    "shots/hrb/E2E-HR-06-r2-10.jpg",
+    "shots/hrb/hr06-l3.jpg",
+    "employees of run 1 and of run 2 both"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-HR-06",
+   "id": "E2E-HR-B1"
+  }
+ ],
+ "noticed": [
+  "Employees > Organisation Chart: searching the name of a person who has a manager shows 'No search results'; searching the manager shows the team (platform behaviour, seen once).",
+  "Employee Versions, rule 'One active version per employee and day' (6b2df900bb0a1fd6d9c6bfd9): in the first run of E2E-HR-06 a second active version of 15 December was saved on the form (TEST 26DEC HR Grace Tan, record 724a801f). Refused in 15 later tries, so seen once and not proved. The check reads a query filled in the browser (field 6b2df8fa4c38d63d3e83c989).",
+  "The employee's tab Employee Versions has no New button; a version is made in System Tables > Employee Versions (recorded difference, 32-employees.md)."
+ ]
+}

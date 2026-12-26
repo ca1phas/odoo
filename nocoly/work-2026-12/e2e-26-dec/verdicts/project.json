@@ -1,0 +1,167 @@
+{
+ "module": "project",
+ "flows": [
+  {
+   "id": "E2E-PRJ-01",
+   "verdict": "satisfied",
+   "why": "All ten set-up steps work. Task Template appears only after a Project is chosen for a Task service, as in Odoo.",
+   "records": [
+    "names marked TEST 26DEC PRJ r2"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-02",
+   "verdict": "partly",
+   "why": "Planning a project, its stages, boards, favourites and visibility all work. Only the new-task form does not show the project's customer before saving; it is stored a few seconds later.",
+   "records": [
+    "Projects: TEST 26DEC PRJ Office refit 2027"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B1"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-03",
+   "verdict": "satisfied",
+   "why": "Hours are booked, costed, corrected and deleted correctly, and a project without timesheets refuses hours. The employee filled in by itself (TEST Expense 37 - Mona, the only one with Travis as Related User) has no hourly cost.",
+   "records": [
+    "Projects: TEST 26DEC PRJ Site services"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-04",
+   "verdict": "satisfied",
+   "why": "The order made its project and task, hours were billed per period and then the rest, the invoice was paid, and revenue, costs, margin and still-to-invoice were right.",
+   "records": [
+    "Orders: S01084",
+    "Invoices: INV/2026/00111, INV/2026/00113"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-05",
+   "verdict": "partly",
+   "why": "Fixed price and prepaid hours bill, record hours, upsell and re-bill correctly. No to-do is made for the salesperson when the order becomes an Upselling Opportunity.",
+   "records": [
+    "Orders: S01090, S01091"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B2"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-06",
+   "verdict": "bug",
+   "why": "Making projects from a template, moving dates, roles, milestones and Copy work. A task in a template cannot be blocked by another task of the template, and a template task shows on the assignee's own board. HAP names a copy '-Copy', not '(copy)'.",
+   "records": [
+    "Projects: TEST 26DEC PRJ r2 Fit-out template, r2 Shop fit-out, r2 Kiosk fit-out, r2 Shop fit-out-Copy"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B3",
+    "E2E-PRJ-B4"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-07",
+   "verdict": "satisfied",
+   "why": "All twelve steps work: the refusal, the project from the template with two 50 % milestones, billing per reached milestone, hours as cost only, an extra milestone and its deletion, and the one-milestone service. No failed workflow run.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-08",
+   "verdict": "satisfied",
+   "why": "All eleven steps work: tasks and sub-tasks, milestones and their inheritance, Reached and the percentage, and the status updates with their effect on the project status. No failed workflow run.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "New task form does not fill the Customer when the Project is chosen",
+   "happens": "After choosing Project on a new task, State, Priority and Assignees are filled, Customer stays empty (waited 15 to 20 s). After saving, a workflow writes the project's customer.",
+   "should": "As in Odoo, the form shows the project's customer as soon as the project is chosen.",
+   "repeat": "Project > Tasks > New: type a Title, choose a project that has a Customer, look at Customer.",
+   "cause": "Tasks control Customer 6b201cbbe65be97d24838930 has no default from the Project; only workflow 6b201ce0a7d279fdd1be7078 (form defaults for tasks made without the form) fills it after the save.",
+   "where": "worksheet Tasks 6b201cbb7b41a95eb722c2a8, field Customer",
+   "owner": "not known",
+   "effect": "The person making a task cannot see or check the customer before saving.",
+   "evidence": [
+    "run 1 step 4 and a second new-task form; shots/project/look-task.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-PRJ-02",
+   "id": "E2E-PRJ-B1"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "No to-do for the salesperson when an order becomes an Upselling Opportunity",
+   "happens": "12 hours delivered on 10 ordered: Invoice Status turns to Upselling Opportunity, but the order has no activity (waited about 60 s; Activities of the order is empty).",
+   "should": "As in Odoo (sale_order.py _create_upsell_activity), the salesperson gets a to-do on the order.",
+   "repeat": "Order with a service on Ordered quantities with timesheets, confirm, invoice, log more hours than ordered on its task, open the order's Activities.",
+   "cause": "Workflows 'Orders: Invoice Status follows its lines' 6ab2d2df94093ab76bdda713 and 'follows the order's own Status' 6ab2d2c0a2c872a5c14057fc have no step that makes an activity; nocoly/worksheets/21-order-to-invoice.md row 13 lists it as not built.",
+   "where": "workflow 6ab2d2df94093ab76bdda713",
+   "owner": "not known",
+   "effect": "The salesperson is not told to sell the extra hours unless they look at the list.",
+   "evidence": [
+    "order S01091, step 7; api.find Activities by Order returned none"
+   ],
+   "times_seen": 1,
+   "flow": "E2E-PRJ-05",
+   "id": "E2E-PRJ-B2"
+  },
+  {
+   "step": 2,
+   "also": "7",
+   "kind": "bug",
+   "title": "In a project template, Blocked By cannot choose another task of the same template",
+   "happens": "Template with Task Dependencies ticked: new task Design > Blocked By > Relate existing Task, search for Survey of the same template: 'No matching records found'. So the project made from the template has Design 'In Progress', not Waiting for Survey.",
+   "should": "Tasks of a template can depend on each other, and the dependency is copied to projects made from it.",
+   "repeat": "Projects > Templates > a template with Task Dependencies > + Task (save Survey), + Task again > Blocked By > Relate existing Task > search Survey.",
+   "cause": "The picker of Tasks field Blocked By (6b2ac0f53c113f17705f9fcf) uses view All Tasks 6b201d086833155b66a63f27, whose filter leaves out tasks of template projects ('Project is a template (Service)').",
+   "where": "worksheet Tasks 6b201cbb7b41a95eb722c2a8, field Blocked By, view All Tasks",
+   "owner": "not known",
+   "effect": "A standard project cannot be planned with its order of work; every new project must be linked by hand.",
+   "evidence": [
+    "run 1 and run 2 step 2; shots/project/E2E-PRJ-06-r2-2.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-PRJ-06",
+   "id": "E2E-PRJ-B3"
+  },
+  {
+   "step": 3,
+   "kind": "bug",
+   "title": "A task of a project template shows on the assignee's own board",
+   "happens": "Task Survey in a template, assigned to Travis, appears in the Inbox of Project > My Tasks (Personal Stages).",
+   "should": "Template tasks are on nobody's work board (they are rightly absent from Tasks, My Tasks and All Tasks).",
+   "repeat": "Add a task assigned to yourself in a project template; open Personal Stages > My Tasks.",
+   "cause": "The board view My Tasks of Personal Stages filters only User, State, Task archived and Task not empty; nothing about a template task or a template project.",
+   "where": "worksheet Personal Stages 6b2a0754bb0a1fd6d9c160d5, view My Tasks",
+   "owner": "Casimir",
+   "effect": "People see made-up work with old deadlines on their own board.",
+   "evidence": [
+    "run 1 and run 2 step 3; shots/project/pboard.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-PRJ-06",
+   "id": "E2E-PRJ-B4"
+  }
+ ],
+ "noticed": [
+  "E2E-PRJ-08 step 7: the New Update text has the heading Milestones with no milestone listed under it, although the project had one reached and one open milestone."
+ ]
+}

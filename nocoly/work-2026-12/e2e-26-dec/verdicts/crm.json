@@ -1,0 +1,91 @@
+{
+ "module": "crm",
+ "flows": [
+  {
+   "id": "E2E-CRM-01",
+   "verdict": "satisfied",
+   "why": "A known customer's enquiry goes from New to Won with every figure right: contact details filled in, stage percentages, one quotation, the order total without tax as the new expected revenue. Seen in three runs with new records (two of them only with slips of the script in steps 6 and 7).",
+   "records": [
+    "Leads: TEST 26DEC CRM r3 office chairs for Seri Ampang",
+    "Orders: S00976"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-CRM-02",
+   "verdict": "bug",
+   "why": "The new contact is made once and complete (company, person, address, state and country), a colleague lands under the same company, a known e-mail is recognised and proposed. But when the salesperson empties the proposed contact, the e-mail and phone are wiped with it: the deal loses them, the new contact is made without them, and the built-in warning about the double never comes.",
+   "records": [
+    "Leads: TEST 26DEC CRM r4 counter for Kopi Kita / stools / sign board / sign board two / one lamp",
+    "Orders: S01039 (made without the warning)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-CRM-B1"
+   ]
+  },
+  {
+   "id": "E2E-CRM-03",
+   "verdict": "satisfied",
+   "why": "Activities plan themselves from their type, move, end with their outcome and call up the next one two days after the deadline of the visit; the card shows the earliest open one; one reminder comes 15 minutes before; empty and negative values are refused.",
+   "records": [
+    "Leads: TEST 26DEC CRM follow-up deal",
+    "Activities: call about the counter, visit the customer, send the offer, bring the catalogue, ring back, tidy the showroom"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-CRM-04",
+   "verdict": "satisfied",
+   "why": "A meeting asks for start, end and place, refuses an end before its start and a negative reminder, stands once in the calendar at its hours, moves with its due date, and leaves the calendar when it is cancelled. The reminder came once, 20 minutes before, with subject, day, hour and deal; the moved meeting gave none.",
+   "records": [
+    "Leads: TEST 26DEC CRM meeting deal",
+    "Activities: visit the showroom, call with the architect, site check, showroom day"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-CRM-05",
+   "verdict": "satisfied",
+   "why": "A plan is written once, a wrong step is refused with a message at its cell and can be put right, and the plan makes its activities on a deal, a quotation and a contact with one press, each on its own day at 09:00 (one month after 31 January is 28 February). Changing or archiving a plan leaves the launches made before alone.",
+   "records": [
+    "Activity Plans: TEST 26DEC CRM New customer plan / After the quotation / Keep in touch (archived)",
+    "Leads: TEST 26DEC CRM plan deal",
+    "Orders: S01027"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "id": "E2E-CRM-B1",
+   "step": 8,
+   "kind": "bug",
+   "title": "Emptying the Contact in New Quotation… wipes the e-mail and phone of the deal",
+   "happens": "Opportunity with the e-mail of a known contact and no Contact: New Quotation… proposes that contact. As soon as the Contact is emptied, Email (and Phone) in the window are emptied too. After OK the opportunity has no e-mail any more; a new contact named like the opportunity, without e-mail, becomes its Contact and gets the quotation; nobody is told that a contact with this e-mail is there already.",
+   "should": "The typed e-mail and phone stay. The new contact gets them, and whoever pressed is told: 'A new contact was made for …, but another one, …, has the same email' (this is how the workflow is built and what happens when the e-mail is typed again in the window). Odoo keeps the e-mail when the partner is emptied (addons/crm/models/crm_lead.py _compute_email_from only takes over the e-mail of a partner that has one). The flow had expected that nothing is made; the app is built otherwise, as Odoo's 'create a new customer'.",
+   "repeat": "Leads › New Opportunity with only a name and the Email of an existing contact; wait until Contact With This Email shows; New Quotation…; empty Contact with its x: Email becomes empty; OK. The same loss on the form itself: open an opportunity with a Contact, empty Contact: Email and Phone are gone before saving.",
+   "cause": "Leads › Email 6aad111d7d58b0f449314224 and Phone 6aad111d7d58b0f449314225 take their default from the Contact (advancedSetting.defsource, rcid 6aad117a805aef703286ac4d), so an empty Contact empties them. The button saves the empty values; the workflow then goes 'Has it an email?' No › 'Has it a company name?' › Neither › Make a contact with the name of the opportunity, past the step 'Another contact has this email'.",
+   "where": "Leads fields Email and Phone; button New Quotation… and its workflow 6b2ac0e6ffa867db91903b4f",
+   "owner": "Casimir",
+   "effect": "The salesperson loses the customer's address and phone from the deal, and Contacts gets a double without an e-mail that nobody is warned about.",
+   "evidence": [
+    "Orders S00980, S00982, S01009, S01039 (four fresh records)",
+    "run 6b2f6de2fde3866cd80671eb (no notice step) against run 6b2f6cc6e4b29d3f7d1552f5 (e-mail typed again: notice sent)",
+    "shots/crm/sign2-emptied.jpg",
+    "shots/crm/E2E-CRM-02-r4-8.jpg"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-CRM-02"
+  }
+ ],
+ "noticed": [
+  "Platform: OK pressed in a button's window before its fields are drawn can turn for ever, nothing is saved and no message comes (seen about 10 times under load in Leads › New Quotation…, never when the fields were drawn first).",
+  "An all-day meeting still asks for hours and stands in the week view from 09:00 to 18:00, not as a whole day (accepted in the flow)."
+ ]
+}

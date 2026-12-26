@@ -1,0 +1,123 @@
+{
+ "module": "sales",
+ "flows": [
+  {
+   "id": "E2E-SALES-01",
+   "verdict": "satisfied",
+   "why": "Five customers and addresses, a category, two goods, three services and 300 of each good on the shelf were made as a user would. The invoice and the delivery contact were saved without a refusal (SALES-B1 is gone), each product got its variant with price, cost and weight by itself, and the services ask for no stock.",
+   "records": [
+    "Contacts: TEST 26DEC SALES Kilang Maju, Maju accounts, Maju store, Johor Office Dealer, Lion City Trading",
+    "Products: TEST 26DEC SALES oak desk, office chair, assembly, site visit, delivery charge",
+    "Product Categories: TEST 26DEC SALES furniture",
+    "Stock: 300 oak desk and 300 office chair at WH/Stock"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-02",
+   "verdict": "satisfied",
+   "why": "A quotation went all the way to the bank: addresses, terms and prices came by themselves, the print is right, delivery, invoice, journal entry, payment and the figures of customer and product all agree. A line without a product or without a unit is refused; the red mark on the cell says what to fill in.",
+   "records": [
+    "Orders: S00977 (all steps), S00992 (steps 1-4 again)",
+    "Invoices: INV/2026/00060",
+    "Products: TEST 26DEC SALES oak desk, assembly"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-03",
+   "verdict": "satisfied",
+   "why": "Six of ten stools went out, the rest came back as a waiting delivery that reserved by itself when the purchase arrived; two invoices made the total of the order and were paid in parts. The line shows what is there and what is coming, a delivery closed short tells the salesperson and lets the order be invoiced as finished, and a cancelled order gives everything back (SALES-G1, G2 and G3 hold). Settled: a partly reserved delivery shows a second detailed line with 0 for what is missing; Quantity To Invoice is no column of the order's lines, just as in Odoo.",
+   "records": [
+    "Contacts: TEST 26DEC SALES r4 Bukit Stool Supplier",
+    "Products: TEST 26DEC SALES r4 bar stool",
+    "Orders with Customer Reference TEST 26DEC SALES r4 stools, five more, all at once",
+    "Transfers: WH/OUT/04494 closed short"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-04",
+   "verdict": "satisfied",
+   "why": "A deposit of 30 percent was invoiced per tax, posted to 440400 and paid; the final invoice took it off again, both invoices make the total of the order and the deposit account ends at zero for it. Three wrong values were refused with the reason, a cancelled deposit was not taken off, and Recreate gave a clean quotation without the old deposit lines (SALES-B5 stays repaired).",
+   "records": [
+    "Orders: S01042 (deposit and balance), S01043 (cancelled deposit, order cancelled at the end to free its desk), S01044 (recreated quotation)",
+    "Invoices: INV/2026/00071 (deposit) and the final invoice of S01042"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-05",
+   "verdict": "satisfied",
+   "why": "Dealer prices by category, quantity and date, a second list on top of the first, six wrong rules refused with a clear message, a loop caught and shown, and the order took the right price each time, also by the pack through delivery and invoice. Settled: a price list in ringgit has an empty Currency, because the form says so and the picker offers only foreign money.",
+   "records": [
+    "Pricelists: TEST 26DEC SALES Dealer prices, VIP prices, Loop A and Loop B (both archived)",
+    "Contacts: TEST 26DEC SALES Johor Office Dealer has the price list Dealer prices",
+    "Orders: three quotations with Customer Reference TEST 26DEC SALES dealer 1, 2, 3; dealer 3 is delivered and has a draft invoice"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-06",
+   "verdict": "satisfied",
+   "why": "Typed discounts and hand prices stayed, a discount on the whole order and a fixed one came per tax, invoices said what the quotation said, also with tax included. No failed run.",
+   "records": [
+    "Orders of TEST SALES Kilang Maju (disc, incl)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-07",
+   "verdict": "bug",
+   "why": "Templates, dealer prices, the print and optional extras work. Recreate on a confirmed order loses an optional extra the customer had taken: its quantity falls to 0 and the total is 832.20 instead of 957.60.",
+   "records": [
+    "Orders: template S01078, S01087, S01089 (recreated copies)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SALES-B1"
+   ]
+  },
+  {
+   "id": "E2E-SALES-09",
+   "verdict": "satisfied",
+   "why": "Methods of both providers were set up, wrong set-ups and unfit orders were refused with their reason, and archive and unarchive work. The reasons come as cards, seen in the run history.",
+   "records": [
+    "Delivery Methods: TEST SALES Van, Courier, Parcel locker (six archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "step": 12,
+   "kind": "bug",
+   "title": "Recreate zeroes an optional extra that the customer had taken",
+   "happens": "The copy has the chair under the Optional section at Quantity 0, Total 832.20. The source order has Quantity 1, Total 957.60. No message.",
+   "should": "The copy keeps all quantities of the source order (Odoo does): extra chair 1, Total 957.60.",
+   "repeat": "Confirmed order with a section ticked Optional Line and 1 product under it with Quantity 1; row menu (...) of the order in Sales > Orders > Recreate; Submit; wait 30 s.",
+   "cause": "Workflow 'Sales - The lines of an optional section start at quantity 0' (6b2e1d7ee4b29d3f7ddf1839) also runs when the copied heading is created with Optional Line already ticked; it ran at the time of each copy (run 6b2f9891f628c04aa3421a11, 26 Dec 18:36:04) and set the quantities under it to 0.",
+   "where": "workflow 6b2e1d7ee4b29d3f7ddf1839 on Order Lines",
+   "owner": "Travis",
+   "effect": "A repeat order silently leaves out goods the customer bought before; the quotation is too low.",
+   "evidence": [
+    "run 6b2f9891f628c04aa3421a11",
+    "orders S01087, S01089"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SALES-07",
+   "id": "E2E-SALES-B1"
+  }
+ ],
+ "noticed": [
+  "Not on records of these flows, seen twice on 26 December: 'Inventory - Initialize Transfer Draft' (6ac5ac57c95312eaa1687e27) failed on WH/OUT/04450 at 14:49:57 (run 6b2f6395ffa867db91a45423) and on WH/OUT/04462 at 14:55:36 (run 6b2f64e8f628c04aa3354bf1), 'data does not exist' at the step 'As soon as possible, as in the form'. Whose transfers they are and why the record was missing is not proved."
+ ]
+}

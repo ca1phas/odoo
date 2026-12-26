@@ -1,0 +1,2347 @@
+{
+ "module": "mrp",
+ "flows": [
+  {
+   "id": "E2E-MRP-01",
+   "name": "Set up the workshop and the recipe of a dining table",
+   "who": "Manufacturing administrator",
+   "goal": "Work centers, goods and a first bill of materials stand ready, and the bill says what one table costs.",
+   "kind": "setup",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "MRP-01",
+    "MRP-02",
+    "MRP-03"
+   ],
+   "start": [
+    "nothing; the units Units, L and ml exist already"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the tag [Woodwork]. Then make two work centers. [Cutting]: Code CUT, Tags [Woodwork], Time Efficiency 80, Cost per hour 90.00, Setup Time 10, Cleanup Time 5, OEE Target 85. [Assembly]: Code ASM, Tags [Woodwork], Cost per hour 60.00, Setup Time 5, Cleanup Time 5, the rest as the form gives it.",
+     "where": "Manufacturing › Configuration › Work Center Tags › New; Work Centers › New",
+     "expect": "The empty form starts with Time Efficiency 100, OEE Target 90, Cost per hour 0 and Active ticked. Both work centers stand in the view Work Centers with Status Normal. [Assembly] keeps Time Efficiency 100 and OEE Target 90.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "On [Cutting] try three wrong values, one after the other, and discard each: Time Efficiency 0; Cost per hour -1; OEE Target 120.",
+     "where": "Manufacturing › Configuration › Work Centers › [Cutting]",
+     "expect": "Time Efficiency 0 is refused with “Time efficiency must be strictly positive.”. The cost below 0 and the target above 100 are not saved either (“Please fill in the record correctly”). After a reload the record still says 80, 90.00 and 85.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make a third work center [Old Press] and untick Active. Look for it in the view Archived and in the list of work centers that a new operation offers. Leave it archived.",
+     "where": "Work Centers › New; view Archived; Operations › New › Work Center",
+     "expect": "[Old Press] leaves the view Work Centers and stands in Archived. A new operation offers [Cutting] and [Assembly], but not [Old Press]. The menu of a work center has no Delete.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the product category [Workshop]: Costing Method Average Cost (AVCO), Inventory Valuation Periodic (at closing). Then make the goods in this category, all with Track Inventory on: [Table Top] cost 50.00; [Table Leg] cost 8.00; [Screw] cost 0.10; [Varnish] unit L, cost 20.00; [Felt Pad] cost 0.50; [Offcut Board] no cost; [Dining Table] sales price 250.00, no cost.",
+     "where": "Products › Product Categories › New; Products › Products › New",
+     "expect": "Seven products are saved. Each has exactly one variant with the same cost: 50.00, 8.00, 0.10, 20.00, 0.50, 0.00 and 0.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "New bill for [Dining Table], Reference [BOM-TABLE], Sequence 1, Extra Cost 3.00. Try to save it with Quantity 0, then with -1, then save it with 1.",
+     "where": "Manufacturing › Bills of Materials › New",
+     "expect": "0 and -1 are refused with “The quantity to produce must be positive!”. The form starts with BoM Type Manufacture this product, Quantity 1 and Active, and the Unit becomes Units by itself. The saved bill stands in the view Bills of Materials.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Add the components 1 [Table Top], 4 [Table Leg] and 16 [Screw]. For [Varnish] open the list of units on the line first and read it. Then open the product [Varnish], add ml to its packagings, come back and add 250 ml [Varnish].",
+     "where": "the bill › Components; Products › [Varnish] › Sales",
+     "expect": "Every line takes the unit of its product. For the varnish the list offers only L at first (a written decision: a recipe uses the units named on the product card), kg never, and ml as soon as the card names it. The bill has four components: 1 Units, 4 Units, 16 Units and 250 ml.",
+     "type": "normal",
+     "covers": [
+      "MRP-B1"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Add two operations: [Cut the top], Work Center [Cutting], Sequence 10, Manual Duration 12; [Assemble the table], Work Center [Assembly], Sequence 20, Manual Duration 30. Then set Consumed in Operation of the component [Table Leg] to [Assemble the table].",
+     "where": "the bill › Operations; the bill › Components",
+     "expect": "A new operation starts with 60 minutes, Duration Computation Fixed and Sequence 100. Saved, Duration reads 12 and 30. Consumed in Operation offers the two operations of this bill and no others.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Add the by-product [Offcut Board]: Quantity 1, Cost Share (%) 10. Then add a second by-product [Felt Pad]: Quantity 1, Cost Share (%) 95, wait a minute and read it again. Delete the line of the [Felt Pad].",
+     "where": "the bill › By-products",
+     "expect": "Together 105 % is too much: within a minute the share of the [Felt Pad] is back at 0 and a notice says so; the 10 % of the [Offcut Board] stays. After the deletion one by-product is left: 1 Units, 10 %.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Try five wrong lines on this bill, one after the other, and discard each: component [Felt Pad] with Quantity -1; component [Dining Table]; by-product [Felt Pad] with Quantity 0; by-product [Dining Table]; by-product [Felt Pad] with Cost Share (%) 120.",
+     "where": "the bill › Components; the bill › By-products",
+     "expect": "Each line is refused with its own words: “All product quantities must be greater or equal to 0.”; “A component cannot be the product of its own bill of materials.”; “The quantity must be positive.”; “A by-product should not be the same as the product of the bill of materials.”; “A cost share is a percentage from 0 to 100.”. The bill still has four components and one by-product.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Overview, leave the quantity empty and confirm. Read the lines.",
+     "where": "Bills of Materials › [BOM-TABLE] › Overview",
+     "expect": "[Table Top] 50.00, [Table Leg] 32.00, [Screw] 1.60, [Varnish] 5.00; [Cut the top] 30 minutes = 45.00 (10 + 5 + 12 × 100 ÷ 80); [Assemble the table] 40 minutes = 40.00; extra cost 3.00; by-product 17.66 (10 % of 176.60). Result says that one costs RM 158.94, and Cost by the Bill is 158.94.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Compute Cost from Bill, read the question and confirm. Open the product and its variant.",
+     "where": "Bills of Materials › [BOM-TABLE]; Products › [Dining Table]",
+     "expect": "The question says that the cost of the product is replaced. Afterwards Cost is 158.94 on [Dining Table] and on its variant, and a notice says that one costs RM 158.94 and that this is the cost of the product now.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Work Center Tags",
+    "Work Centers",
+    "Bills of Materials",
+    "BoM Lines",
+    "Operations",
+    "By-products",
+    "Bill Overview Lines",
+    "Bills of Materials › Overview",
+    "Bills of Materials › Compute Cost from Bill",
+    "Manufacturing - By-products take 100 % of the cost at most (automation)"
+   ],
+   "basis": "old flows MRP-01, MRP-02, MRP-03; BUSINESS-RULES.md N46 (units offered are the units of the product); 88.60 parts + 45.00 + 40.00 + 3.00 = 176.60, less 10 % = 158.94"
+  },
+  {
+   "id": "E2E-MRP-02",
+   "name": "Five dining tables: from bought parts to finished goods",
+   "who": "Storekeeper and production operator",
+   "goal": "Parts are bought and received, five tables are made step by step, and stock, minutes and cost are right at the end.",
+   "kind": "main",
+   "modules": [
+    "purchase",
+    "wms"
+   ],
+   "old": [
+    "MRP-04"
+   ],
+   "start": [
+    "the goods, the work centers and the bill [BOM-TABLE] of E2E-MRP-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the contact [Timber Supplier] (a company in Malaysia). New purchase order to it, Vendor Reference [parts for five tables], with 6 [Table Top] at 50.00, 24 [Table Leg] at 8.00, 100 [Screw] at 0.10 and 2 L [Varnish] at 20.00; no tax on the lines. Press Confirm Order, open its receipt and press Validate.",
+     "where": "Purchase › Purchase Orders › New; the receipt under Inventory › Transfers",
+     "expect": "The purchase order comes to RM 542.00. The receipt is Done and On Hand goes up by 6, 24, 100 and 2 L. The cost on the cards stays 50.00, 8.00, 0.10 and 20.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New manufacturing order: Product [Dining Table], Quantity To Produce 0, and save. Then type 5, Deadline today + 7 days, Source [order 1] and save. Wait up to 30 seconds and reload.",
+     "where": "Manufacturing › Manufacturing Orders › New",
+     "expect": "0 is refused with “The quantity to produce must be positive!”. With 5 it is a Draft with a number WH/MO/…, Unit Units, Start now, me as Responsible, Operation Type Shah Alam: Manufacturing and WH/Stock as both locations. By itself it takes the bill [BOM-TABLE] and the components 5, 20, 80 and 1250 ml.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Confirm.",
+     "where": "the order › Confirm",
+     "expect": "State Confirmed, MO Readiness Ready, and the button Confirm is gone. There is one Components Transfer with all four parts fully reserved, and one Finished Products Transfer with 5 tables. On Hand has not changed, but 5, 20, 80 and 1.25 L less are free to use.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Read the tables Work Orders and By-Products of the order.",
+     "where": "the order › Work Orders; By-Products",
+     "expect": "[Cut the top]: Quantity 5, Expected Duration 90, Ready. [Assemble the table]: Quantity 5, Expected Duration 160, Waiting Another Operation. By-Products lists [Offcut Board] with To Produce 5, before anything is made.",
+     "type": "automation",
+     "covers": [
+      "MRP-B3",
+      "MRP-B7"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Read the part Cost of the order.",
+     "where": "the order › Cost",
+     "expect": "Planned: components 443.00 (250.00 + 160.00 + 8.00 + 25.00), operations 295.00 (90 minutes at 90.00 and 160 minutes at 60.00 an hour), extra cost 15.00, together 753.00. The real cost is still 0.00.",
+     "type": "normal",
+     "covers": [
+      "MRPB-G3"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Try to change Product, Bill of Material, Quantity To Produce, Unit, Operation Type and the two locations of the confirmed order.",
+     "where": "the order",
+     "expect": "All of them are closed for editing. Start, Deadline, Responsible and Source are still open.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "The operator opens [Cut the top] and presses Start. After a minute or more he presses Pause, then Start again, and after another minute Done.",
+     "where": "Manufacturing › Work Orders › [Cut the top] of this order; Work Center Time › view Running",
+     "expect": "While it runs, the work order, the manufacturing order and [Cutting] read In Progress, and Running shows one open line. After Pause the line is closed. After Done: Finished, End is filled, Real Duration is the sum of its two lines, both with the reason Fully Productive Time. [Assemble the table] now reads Ready.",
+     "type": "automation",
+     "covers": [
+      "MRP-B3"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Press Start on [Assemble the table], wait a minute and press Done. Open the order and try to change Start.",
+     "where": "Work Orders › [Assemble the table]; the order",
+     "expect": "The work order is Finished, and its Work Center and Expected Duration are closed. The order reads To Close because all its work is done, and Start can no longer be changed.",
+     "type": "automation",
+     "covers": [
+      "MRPB-G2"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Open the print Production Order of the order and look at the page. Print nothing on paper.",
+     "where": "the order › print icon › Production Order",
+     "expect": "To be judged by eye: the page names the order, the product, 5 Units, the four components with their quantities and the two operations with their minutes. Nothing is cut off or empty.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Print Labels and read the table Labels.",
+     "where": "the order › Print Labels",
+     "expect": "A label print for [Dining Table] with 5 labels stands under Labels and holds a file.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Produce All.",
+     "where": "the order › Produce All",
+     "expect": "State Done, End filled, Quantity Producing 5. The three transfers (components, finished products, by-products) are Done. On Hand: tables +5, offcut boards +5; parts -5, -20, -80 and -1.25 L.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Read the part Cost again. Then open the stock move under Finished Products and read Value and Value Description.",
+     "where": "the order › Cost; Finished Products",
+     "expect": "Real components 443.00; real operations = cutting minutes ÷ 60 × 90.00 + assembly minutes ÷ 60 × 60.00; real extra cost 15.00; Real Cost is their sum. The five tables carry 90 % of Real Cost; the text says that by-products take 10 % of it.",
+     "type": "normal",
+     "covers": [
+      "MRPB-G3"
+     ]
+    },
+    {
+     "no": 13,
+     "do": "Six minutes later try to change Source on the order and To Consume on one of its components. Look for Delete in its menu.",
+     "where": "the done order",
+     "expect": "The order is locked: nothing opens for editing and the menu has no Delete. Only Print Labels and Duplicate are left as buttons.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Manufacturing Orders",
+    "Work Orders",
+    "Manufacturing Components",
+    "By-products",
+    "Work Center Time",
+    "Manufacturing Orders › Confirm",
+    "Manufacturing Orders › Produce All",
+    "Manufacturing Orders › Print Labels",
+    "Work Orders › Start",
+    "Work Orders › Pause",
+    "Work Orders › Done",
+    "Manufacturing - A draft order gets the components of its bill (automation)",
+    "Manufacturing Orders: confirmed, its operations become work orders (automation)",
+    "Manufacturing Orders: done, its by-products go into stock (automation)",
+    "Manufacturing - A finished order is closed (automation)",
+    "Work Orders: the timer keeps its time lines (automation)"
+   ],
+   "basis": "old flow MRP-04; findings MRP-B3, MRP-B7, MRPB-G2, MRPB-G3 built 25 Dec; planned cost = components + operations + extra cost, before the by-product share (field formula Planned Cost)"
+  },
+  {
+   "id": "E2E-MRP-03",
+   "name": "An order finished in two goes, the rest cancelled",
+   "who": "Production operator",
+   "goal": "What is ready goes into stock at once, the rest stays on order until it is made or cancelled, and every part and minute is booked for the number really made.",
+   "kind": "main",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-06"
+   ],
+   "start": [
+    "the goods, the work centers and the bill [BOM-TABLE] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Receive the parts for 13 tables: a receipt for the Shah Alam warehouse (operation type Shah Alam: Receipts, into WH/Stock), Source Document [parts for order C], with 13 [Table Top], 52 [Table Leg], 208 [Screw] and 3.25 L [Varnish]. Press Mark as To Do, then Validate. Note On Hand of the four parts, of [Dining Table] and of [Offcut Board].",
+     "where": "Inventory › Transfers › New",
+     "expect": "The receipt is Done. On Hand of the parts went up by 13, 52, 208 and 3.25 L.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New order: Product [Dining Table], Quantity To Produce 10, Deadline today + 7 days, Source [order C]. Save it, wait until the components stand on it, then press Confirm.",
+     "where": "Manufacturing › Manufacturing Orders › New",
+     "expect": "State Confirmed, MO Readiness Ready. Components: 10, 40, 160 and 2500 ml, all reserved. Work orders: [Cut the top] 165 minutes (15 + 10 × 15), [Assemble the table] 310 minutes (10 + 10 × 30).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Six tables are finished. Type 6 in Quantity Producing, save, and press Produce All by mistake.",
+     "where": "the order › Produce All",
+     "expect": "Nothing is made and nothing leaves the stock; the order stays open. The notice says that Quantity Producing is 6 and 10 are planned: press Produce to make 6, or empty the field to make all 10.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Produce.",
+     "where": "the order › Produce",
+     "expect": "The order is Done for 6. On Hand: tables +6, offcut boards +6; used are exactly 6, 24, 96 and 1.5 L. Both work orders are Finished; Real Duration is 105 minutes for the cutting (15 + 6 × 15) and 190 for the assembly (10 + 6 × 30).",
+     "type": "automation",
+     "covers": [
+      "MRP-B4"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Open the new order that was made for the rest.",
+     "where": "Manufacturing Orders › view Backorders",
+     "expect": "An order for 4 with Backorder of = the first order and the same bill, Source, Deadline and Responsible. It is Confirmed and Ready with 4, 16, 64 and 1000 ml reserved. Its own work orders expect 75 and 130 minutes, and its By-Products table lists 4 [Offcut Board].",
+     "type": "automation",
+     "covers": [
+      "MRP-B7"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "One more table is finished: on this backorder type 1 in Quantity Producing, save and press Produce.",
+     "where": "the backorder › Produce",
+     "expect": "Done for 1: tables +1, used 1, 4, 16 and 0.25 L. Its work orders say 30 and 40 minutes, not a quarter of 75 and 130. A third order for 3 follows; Backorder of names the second order.",
+     "type": "automation",
+     "covers": [
+      "MRP-B4"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "The customer does not want the last three. Press Cancel on the third order, read the question and confirm.",
+     "where": "the third order › Cancel",
+     "expect": "The question reads “Are you sure you want to cancel this manufacturing order?”. State Cancelled, its transfers and work orders are Cancelled, and 3, 12, 48 and 0.75 L are free again.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "A new order for 4 [Dining Table], Source [order D]. Confirm it. Type -2 in Quantity Producing and save. Discard. Only 3 will ever be made: press Change Quantity, type 3 and confirm. Then press Produce All.",
+     "where": "Manufacturing Orders › New; Change Quantity; Produce All",
+     "expect": "-2 is not saved: “Please enter a number greater than or equal to 0”. After Change Quantity the order is for 3 with 3, 12, 48 and 750 ml, and its work orders expect 60 and 100 minutes. Produce All: Done for 3, no backorder is made.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Compare On Hand with the figures of step 1.",
+     "where": "Inventory › Stock (own goods)",
+     "expect": "[Dining Table] +10 (6 + 1 + 3), [Offcut Board] +10. Of the parts received 3, 12, 48 and 0.75 L are left, and nothing is reserved.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Manufacturing Orders",
+    "Work Orders",
+    "Manufacturing Components",
+    "Manufacturing Orders › Confirm",
+    "Manufacturing Orders › Produce",
+    "Manufacturing Orders › Produce All",
+    "Manufacturing Orders › Change Quantity",
+    "Manufacturing Orders › Cancel",
+    "Manufacturing Orders: Produce makes the quantity producing; the rest becomes a backorder (automation)",
+    "Manufacturing Orders: done or cancelled, its work orders close (automation)"
+   ],
+   "basis": "old flow MRP-06; finding MRP-B4 repaired 25 Dec; addons/mrp/models/mrp_production.py:1949"
+  },
+  {
+   "id": "E2E-MRP-04",
+   "name": "Not enough parts: the urgent order goes first",
+   "who": "Production planner",
+   "goal": "An order that lacks parts waits, an urgent one takes its parts, and both are finished once the missing goods arrive.",
+   "kind": "exception",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-05"
+   ],
+   "start": [
+    "the work center [Assembly] and the category [Workshop] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make three goods in the category [Workshop], Track Inventory on: [Stool Seat] cost 20.00, [Stool Leg] cost 4.00, [Stool] sales price 65.00. New bill [BOM-STOOL] for 1 [Stool]: 1 [Stool Seat] and 3 [Stool Leg], with the operation [Glue the stool] on [Assembly], Manual Duration 6.",
+     "where": "Products › Products › New; Manufacturing › Bills of Materials › New",
+     "expect": "The bill has two components and one operation of 6 minutes.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Receive 8 [Stool Seat] and 36 [Stool Leg] into WH/Stock: a receipt of the Shah Alam warehouse with Source Document [stool parts 1]. Press Mark as To Do, then Validate.",
+     "where": "Inventory › Transfers › New (Shah Alam: Receipts)",
+     "expect": "The receipt is Done. On Hand is 8 seats and 36 legs.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Order A: 10 [Stool], Source [order A]. Wait for its components, then press Confirm.",
+     "where": "Manufacturing Orders › New › Confirm",
+     "expect": "State Confirmed, but MO Readiness says Waiting. The component [Stool Seat] is Partially Available with 8 of 10; the 30 legs are Ready.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Produce All on order A.",
+     "where": "order A › Produce All",
+     "expect": "Refused. The notice names the part: [Stool Seat]: 10 Units needed, 8 available. The order stays Confirmed and On Hand is still 8 and 36.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Order B, urgent: 2 [Stool], Source [order B urgent]. Press Confirm.",
+     "where": "Manufacturing Orders › New › Confirm",
+     "expect": "Confirmed and Waiting: 0 of 2 seats are reserved, because order A holds all eight. The 6 legs are reserved.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open the Components Transfer of order A and press Unreserve. Then press Check availability on order B.",
+     "where": "order A › Components Transfer › Unreserve; order B › Check availability",
+     "expect": "Order A holds nothing any more and reads Waiting. Order B reads Ready with 2 seats and 6 legs reserved.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Produce All on order B.",
+     "where": "order B › Produce All",
+     "expect": "Order B is Done. On Hand: 2 stools, 6 seats, 30 legs. Its work order is Finished with 22 minutes (5 + 5 + 2 × 6).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The missing goods arrive: receive 5 [Stool Seat] and 3 [Stool Leg], Source Document [stool parts 2]. Then press Check availability on order A.",
+     "where": "Inventory › Transfers; order A › Check availability",
+     "expect": "Order A has all its parts (10 and 30) and reads Ready.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "The Kuantan site wants one stool too: new order for 1 [Stool] with Operation Type Kuantan Warehouse: Manufacturing. Confirm it and read its components. Then press Cancel and confirm.",
+     "where": "Manufacturing Orders › New",
+     "expect": "Both locations become KUA/Stock. The order reads Waiting with nothing reserved, although Shah Alam has 1 seat and 3 legs free: parts are taken from the own site only. After Cancel the order and its transfers are Cancelled.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Produce All on order A without touching its work order.",
+     "where": "order A › Produce All",
+     "expect": "Order A is Done for 10. [Glue the stool] is Finished, and its Real Duration is the expected 70 minutes, with one line of 70 minutes in Work Center Time. Real Cost is 390.00 (320.00 parts + 70.00 work). On Hand: 12 stools, 1 seat, 3 legs.",
+     "type": "automation",
+     "covers": [
+      "MRPB-G3"
+     ]
+    }
+   ],
+   "covers": [
+    "Manufacturing Orders › Check availability",
+    "Manufacturing Orders › Produce All",
+    "Manufacturing Orders: Check Availability (automation)",
+    "Manufacturing Orders: Produce All (automation)",
+    "Work Center Time"
+   ],
+   "basis": "old flow MRP-05; notice text seen on WH/MO/00139; 10 × (20.00 + 3 × 4.00) = 320.00, 10 + 10 × 6 = 70 minutes at 60.00 an hour"
+  },
+  {
+   "id": "E2E-MRP-05",
+   "name": "Cabinets sold, made to order with their drawers, and delivered",
+   "who": "Salesperson, production planner and storekeeper",
+   "goal": "One sales order starts the production of the cabinets and of the drawers in them, and the customer gets all of it.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms"
+   ],
+   "old": [
+    "MRP-10"
+   ],
+   "start": [
+    "the category [Workshop] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the goods in the category [Workshop], Track Inventory on, no taxes: [Cabinet Body] cost 120.00; [Drawer Board] cost 15.00; [Drawer]; [Cabinet] sales price 480.00, Routes: Replenish on Order (MTO). Make two bills: [BOM-DRAWER], 1 [Drawer] from 1 [Drawer Board]; [BOM-CABINET], 1 [Cabinet] from 1 [Cabinet Body] and 2 [Drawer].",
+     "where": "Products › Products › New (tab Inventory › Routes); Manufacturing › Bills of Materials › New",
+     "expect": "Four products and two bills are saved; the cabinet carries the route Replenish on Order (MTO).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Receive 3 [Cabinet Body] and 6 [Drawer Board] into WH/Stock, Source Document [cabinet parts]. Press Mark as To Do, then Validate.",
+     "where": "Inventory › Transfers › New (Shah Alam: Receipts)",
+     "expect": "The receipt is Done; On Hand is 3 and 6.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New reordering rule: Product [Drawer], Warehouse Shah Alam, Location WH/Stock, Min 0, Max 0, Trigger Auto, Route left empty.",
+     "where": "Inventory › Reordering Rules › New",
+     "expect": "The rule takes the route Manufacture by itself, because the drawer has a bill and no vendor.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the customer [Kitchen Shop]. New sales order for it: 3 [Cabinet] at 480.00, no tax, Customer Reference [cabinets]. Press Confirm and wait up to two minutes.",
+     "where": "Sales › Orders › New › Confirm",
+     "expect": "Total RM 1,440.00. The delivery waits. Exactly one manufacturing order for 3 cabinets is made; it reads Confirmed and names the sales order in Source.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Go from the sales order to its manufacturing order and back.",
+     "where": "the sales order › Other Info › Manufacturing Orders; the manufacturing order › Sales Order",
+     "expect": "The sales order lists the manufacturing order, and the manufacturing order names the sales order in the field Sales Order.",
+     "type": "cross-module",
+     "covers": [
+      "MRP-B11"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Read the components and the Sub-Assemblies of the cabinet order. Wait up to three minutes for the drawers.",
+     "where": "the cabinet order › Components; Sub-Assemblies",
+     "expect": "MO Readiness Waiting: 3 bodies are reserved, 0 of 6 drawers. By itself an order for 6 drawers is made, with Made For = the cabinet order, and Sub-Assemblies lists it.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Produce All on the drawer order.",
+     "where": "the drawer order › Produce All",
+     "expect": "Done: 6 drawers come in, 6 boards are used. The cabinet order reserves the drawers and reads Ready without another press.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Two cabinets are finished: on the cabinet order type 2 in Quantity Producing, save and press Produce. Open the backorder and the sales order.",
+     "where": "the cabinet order › Produce; view Backorders; the sales order › Other Info",
+     "expect": "The order is Done for 2 and both cabinets are reserved for the delivery. The backorder for 1 names the sales order in Source and in Sales Order, and the sales order now lists two manufacturing orders.",
+     "type": "automation",
+     "covers": [
+      "MRP-B11"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Press Produce All on the backorder. Then open the delivery and press Validate.",
+     "where": "the backorder › Produce All; the delivery › Validate",
+     "expect": "The delivery holds 3 of 3 cabinets and is Done. The sales order reads Quantity Delivered 3 and Fully Delivered. On Hand of cabinets, drawers, bodies and drawer boards is 0.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Read what the cabinets cost: the part Cost of both cabinet orders, the cost on the product card, and Value on the stock move of the delivery.",
+     "where": "the two orders › Cost; Products › [Cabinet]; Inventory › Stock Moves",
+     "expect": "Real Cost is 300.00 for the two and 150.00 for the one (120.00 body + 2 drawers at 15.00). Cost of [Cabinet] is 150.00. The delivery takes RM 450.00 out of stock.",
+     "type": "cross-module",
+     "covers": [
+      "MRPB-G3"
+     ]
+    }
+   ],
+   "covers": [
+    "Manufacturing Orders › Produce",
+    "Manufacturing Orders",
+    "Bills of Materials"
+   ],
+   "basis": "old flow MRP-10; findings MRP-B11 repaired 25 Dec 12:40 (a backorder was not tried then); sale_mrp: a sales order lists its manufacturing orders"
+  },
+  {
+   "id": "E2E-MRP-06",
+   "name": "The customer changes and cancels an order that is already in production",
+   "who": "Salesperson and production planner",
+   "goal": "Production follows a changed sales order, and nobody makes cabinets that no one wants any more.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "wms"
+   ],
+   "old": [
+    "MRP-10"
+   ],
+   "start": [
+    "the cabinet, its drawer, both bills and the reordering rule of E2E-MRP-05; the customer [Kitchen Shop]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Note Forecasted of [Cabinet] and of [Drawer] on the product cards. New sales order for [Kitchen Shop]: 2 [Cabinet] at 480.00, no tax, Customer Reference [cabinets changed]. Press Confirm and wait up to two minutes.",
+     "where": "Sales › Orders › New › Confirm",
+     "expect": "One manufacturing order for 2 cabinets is made, Confirmed and Waiting, with Sales Order = this order. For its drawers an order for 4 follows.",
+     "type": "cross-module",
+     "covers": [
+      "MRP-B11"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "The customer wants five: change Quantity on the confirmed sales order from 2 to 5 and save.",
+     "where": "the sales order › Order Lines",
+     "expect": "The delivery asks for 5. A second manufacturing order for exactly 3 more cabinets is made, not for 5. Other Info › Manufacturing Orders of the sales order lists both.",
+     "type": "cross-module",
+     "covers": [
+      "MRP-B11"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Now he wants only four: change Quantity from 5 to 4 and save.",
+     "where": "the sales order › Order Lines",
+     "expect": "The delivery asks for 4. Both manufacturing orders stay as they are. A message to the user says that 1 Units of [Cabinet] are no longer needed and names both manufacturing orders, not only the last one.",
+     "type": "automation",
+     "covers": [
+      "MRP-B12"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "The planner reacts: on the manufacturing order for 3 press Change Quantity, type 2 and confirm.",
+     "where": "the second manufacturing order › Change Quantity",
+     "expect": "The order is for 2 cabinets now and asks for 2 [Cabinet Body] and 4 [Drawer].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The customer gives up: press Cancel on the sales order and confirm.",
+     "where": "the sales order › Cancel",
+     "expect": "The sales order and its delivery are Cancelled. The message says that 4 Units are no longer needed, the delivery was cancelled, and names both open manufacturing orders. The two orders stay open until the planner decides.",
+     "type": "automation",
+     "covers": [
+      "MRP-B12"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Press Cancel on both cabinet orders, then on every order for [Drawer] that was made for them. Read Forecasted on both product cards after a minute.",
+     "where": "Manufacturing Orders; Products › [Cabinet] and [Drawer]",
+     "expect": "All of them read Cancelled, and so do their transfers. Nothing is reserved. Forecasted of [Cabinet] and of [Drawer] is back at the figure of before step 1.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Archive on the reordering rule of [Drawer], so that it orders nothing any more.",
+     "where": "Inventory › Reordering Rules",
+     "expect": "The rule leaves the view Reordering Rules and stands in Archived.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Manufacturing Orders › Change Quantity",
+    "Manufacturing Orders › Cancel"
+   ],
+   "basis": "old flow MRP-10 step 9; finding MRP-B12 repaired 25 Dec 12:54 (lowered and cancelled); a manufacturing order is not cancelled by itself, as in Odoo"
+  },
+  {
+   "id": "E2E-MRP-07",
+   "name": "A camping set is sold, delivered in two parts and one set comes back",
+   "who": "Salesperson and storekeeper",
+   "goal": "A set is sold as one product, leaves the store as its parts, and is counted in whole sets.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms"
+   ],
+   "old": [
+    "MRP-11"
+   ],
+   "start": [
+    "the category [Workshop] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the goods in the category [Workshop], Track Inventory on, no taxes: [Folding Table] cost 60.00, [Folding Stool] cost 15.00, [Camping Set] sales price 299.00. Receive 10 [Folding Table] and 42 [Folding Stool] into WH/Stock, Source Document [camping parts].",
+     "where": "Products › Products › New; Inventory › Transfers › New (Shah Alam: Receipts)",
+     "expect": "The receipt is Done; On Hand is 10 and 42. On Hand of [Camping Set] is 0, because it has no bill yet.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New bill [BOM-SET] for 1 [Camping Set] with BoM Type Kit: 1 [Folding Table] and 4 [Folding Stool]. Save it, wait a minute and read the card of the set.",
+     "where": "Manufacturing › Bills of Materials › New; Products › [Camping Set] › Inventory",
+     "expect": "With BoM Type Kit the form shows neither By-products nor Extra Cost. On Hand and Forecasted of the set read 10: the 42 stools are enough for ten whole sets.",
+     "type": "automation",
+     "covers": [
+      "MRP-B13"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Try to count the set: a new count of 5 [Camping Set] in WH/Stock. Then start a new manufacturing order for the set and open the list of bills; leave that form without saving.",
+     "where": "Inventory › Stock › Count; Manufacturing Orders › New",
+     "expect": "The count is refused: “This product is a kit, so it is not counted itself. Count its components instead.”. The manufacturing order offers no bill for the set.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the customer [Outdoor Shop]. New sales order for it: 3 [Camping Set] at 299.00, no tax, Customer Reference [camping sets]. Press Confirm.",
+     "where": "Sales › Orders › New › Confirm",
+     "expect": "Total RM 897.00. There is one delivery with 3 [Folding Table] and 12 [Folding Stool], all reserved, and no line for the set itself.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Only eight stools fit on the van: on the delivery set the quantity of the stools to 8, keep 3 tables, press Validate and then Create Backorder.",
+     "where": "the delivery › Detailed Operations; Validate; Create Backorder",
+     "expect": "On the sales order Quantity Delivered is 2, because only two whole sets left, and Delivery Status is Partially Delivered. The backorder asks for 4 stools.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The customer wants four sets: change Quantity on the confirmed sales order from 3 to 4 and save.",
+     "where": "the sales order › Order Lines",
+     "expect": "The open delivery asks for 1 [Folding Table] and 8 [Folding Stool] in all (4 + 4).",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Validate on that delivery.",
+     "where": "the open delivery › Validate",
+     "expect": "Quantity Delivered is 4 and the order reads Fully Delivered. On Hand: 6 tables, 26 stools, and 6 sets.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "One set comes back. On the last delivery press Create Return. On the draft return take back 1 table and 4 stools: the second line of stools stays at 0. Press Validate at once.",
+     "where": "the last delivery › Create Return; the return › Validate",
+     "expect": "The return is Done; its line with 0 is Cancelled. Quantity Delivered on the sales order is 3. On Hand: 7 tables, 30 stools, and 7 sets.",
+     "type": "cross-module",
+     "covers": [
+      "MRP-B15"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "A set shall have a lamp too: make [Camp Lamp] (cost 9.00, no stock), add 1 [Camp Lamp] to [BOM-SET], wait a minute and read the card of the set. Then delete that line again and wait a minute.",
+     "where": "Bills of Materials › [BOM-SET] › Components; Products › [Camping Set]",
+     "expect": "With the lamp On Hand of the set falls to 0, as no lamp is in stock. After the line is deleted it is 7 again.",
+     "type": "automation",
+     "covers": [
+      "MRP-B13"
+     ]
+    }
+   ],
+   "covers": [
+    "Bills of Materials",
+    "BoM Lines",
+    "Manufacturing - A set is counted again when its bill changes (automation)",
+    "Manufacturing - A set is counted again when its parts change (automation)",
+    "Manufacturing - A set is counted again when a part is removed (automation)"
+   ],
+   "basis": "old flow MRP-11; findings MRP-B13 built 25 Dec 18:54 and MRP-B15; whole sets = the smallest number that every part is enough for, rounded down"
+  },
+  {
+   "id": "E2E-MRP-08",
+   "name": "Plan the workshop for next week and run the work orders",
+   "who": "Production planner and machine operator",
+   "goal": "Every work order has a start and an end within the shift, a breakdown is recorded, and the plan follows when things move.",
+   "kind": "main",
+   "modules": [
+    "hr",
+    "wms"
+   ],
+   "old": [
+    "MRP-14",
+    "MRP-01"
+   ],
+   "start": [
+    "the category [Workshop] of E2E-MRP-01. In this flow “planned Monday” is the first Monday that is at least 3 days after today, and “planned Tuesday” is the day after it",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the working schedule [Day shift] with ten lines in its table Working Hours: Monday to Friday, each day Work from 09:00 to 12:00 (Hours 3) and Work from 13:00 to 18:00 (Hours 5). Make two work centers with these Working Hours and Cost per hour 60.00: [Saw] with Setup Time 10 and Cleanup Time 5, [Bench] with Setup Time 5 and Cleanup Time 5.",
+     "where": "Working Schedules › New; Manufacturing › Configuration › Work Centers › New",
+     "expect": "The schedule reads Hours per Week 40 and Days per Week 5. Both work centers show [Day shift] and Status Normal.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the goods [Shelf Plank] (cost 12.00) and [Bookcase] in the category [Workshop], Track Inventory on. New bill [BOM-BOOKCASE]: 5 [Shelf Plank]; operations [Saw the planks] on [Saw], Sequence 10, Manual Duration 18, and [Screw the bookcase] on [Bench], Sequence 20, Manual Duration 30. Receive 40 [Shelf Plank] into WH/Stock.",
+     "where": "Products › New; Bills of Materials › New; Inventory › Transfers › New",
+     "expect": "The bill has one component and two operations; On Hand of the planks is 40.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Order 1: 5 [Bookcase], Start = planned Monday 09:00, Source [bookcases 1]. Confirm it, then press Plan and wait a minute.",
+     "where": "Manufacturing Orders › New › Confirm; Plan",
+     "expect": "[Saw the planks]: 105 minutes, Ready, planned Monday 09:00 to 10:45. [Screw the bookcase]: 160 minutes, Waiting Another Operation, planned Monday 10:45 to 14:25, as the lunch hour from 12:00 to 13:00 is left out. Unplan is offered now.",
+     "type": "automation",
+     "covers": [
+      "MRPB-G1",
+      "MRP-B3"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Order 2: 3 [Bookcase], the same Start, Source [bookcases 2]. Confirm it and press Plan.",
+     "where": "Manufacturing Orders › New › Confirm; Plan",
+     "expect": "It takes the free time behind order 1: [Saw the planks] 69 minutes, Monday 10:45 to 11:54; [Screw the bookcase] 100 minutes, Monday 14:25 to 16:05, once [Bench] is free.",
+     "type": "automation",
+     "covers": [
+      "MRPB-G1"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Look for the four work orders in the views Open Work Orders and Planning.",
+     "where": "Manufacturing › Work Orders › Open Work Orders; Planning",
+     "expect": "Open Work Orders lists them under their work centers [Saw] and [Bench], without finished or cancelled ones. Planning is a calendar: the four stand on the planned Monday at their hours.",
+     "type": "normal",
+     "covers": [
+      "MRPB-G1"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Order 1 has to wait a day: change its Start to planned Tuesday 09:00 and save. Read its transfers and work orders after a minute, then press Plan again.",
+     "where": "order 1 › Start; Components Transfer; Plan",
+     "expect": "Start can be changed on the confirmed order. Both open transfers take the planned Tuesday as Scheduled Date, and the planned times of its work orders are empty. After Plan: Tuesday 09:00 to 10:45 and 10:45 to 14:25.",
+     "type": "automation",
+     "covers": [
+      "MRPB-G2",
+      "MRPB-G1"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "The operator begins early: press Start on [Saw the planks] of order 1 and let it run for two minutes. Then the blade breaks. Make the reason [Blade change] (Category Availability, Is a Blocking Reason ticked). Press Block on [Saw], first without a reason, then with [Blade change] and the description [blade worn].",
+     "where": "Work Orders › Start; Productivity Losses › New; Work Centers › [Saw] › Block",
+     "expect": "Without a reason the window is refused: Please fill in Blocking Reason. Then [Saw] reads Blocked. The work order is paused and keeps its minutes. Work Center Time › Blocked shows an open line with the reason, the description and my name.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "While [Saw] is blocked press Start and then Done on [Saw the planks].",
+     "where": "Work Orders › [Saw the planks] of order 1",
+     "expect": "Nothing changes on the work order. The notices say that it was not started, and not finished, because the work center [Saw] is blocked: “Please unblock the work center to start the work order.”.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Unblock on [Saw]. Press Start on the work order, wait a minute and press Done.",
+     "where": "Work Centers › [Saw] › Unblock; Work Orders › Start, Done",
+     "expect": "[Saw] is no longer Blocked. The work order is Finished; Real Duration holds only the worked minutes. The blocked minutes stand on a line of their own with the reason [Blade change]. [Screw the bookcase] of order 1 reads Ready.",
+     "type": "automation",
+     "covers": [
+      "MRP-B3"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "On order 1 press Unplan, read the work orders, then press Plan.",
+     "where": "order 1 › Unplan; Plan",
+     "expect": "Unplan takes the times off [Screw the bookcase] only; the finished work order keeps its own. After Plan it stands on the planned Tuesday 09:00 to 11:40 (160 minutes), as nothing comes before it any more.",
+     "type": "automation",
+     "covers": [
+      "MRPB-G1"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "[Bench] is overloaded: on [Screw the bookcase] of order 2 change Work Center from [Bench] to [Saw] and save. Wait a minute.",
+     "where": "Work Orders › [Screw the bookcase] of order 2 › Work Center",
+     "expect": "Expected Duration goes from 100 to 105 minutes by itself: set-up and clean-up of [Saw] are 15 minutes instead of 10.",
+     "type": "automation",
+     "covers": [
+      "MRPB-B1"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Press Produce All on order 1 and on order 2.",
+     "where": "order 1 and order 2 › Produce All",
+     "expect": "Both are Done: 8 bookcases in stock, all 40 planks used. Every work order is Finished; those nobody clocked carry their expected minutes: 160 on order 1, 69 and 105 on order 2.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Manufacturing Orders › Plan",
+    "Manufacturing Orders › Unplan",
+    "Work Centers › Block",
+    "Work Centers › Unblock",
+    "Work Orders › Start",
+    "Work Orders › Done",
+    "Productivity Losses",
+    "Work Center Time",
+    "Work Orders",
+    "Manufacturing - A new start moves the transfers of an order (automation)",
+    "Manufacturing - A work order moved to another work center gets its minutes (automation)"
+   ],
+   "basis": "old flow MRP-14; workflow Plan 6b2e3004ffa867db917d44e2, code step When can each run: from the order's Start or now, whichever is later, in the hours of the work center, behind work planned there; findings MRPB-B1, MRPB-G1, MRPB-G2, MRP-B3"
+  },
+  {
+   "id": "E2E-MRP-09",
+   "name": "Paint by lot: from the base to the tin, traced both ways, and one tin taken apart",
+   "who": "Quality manager and storekeeper",
+   "goal": "For every tin the company can say which base is in it, and for every base which tins were made from it.",
+   "kind": "main",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-13"
+   ],
+   "start": [
+    "the category [Workshop] of E2E-MRP-01; the unit L",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the goods in the category [Workshop], Track Inventory on: [Paint Base], unit L, Tracking By Lots, cost 6.00; [Tin Can] cost 2.00; [Paint Tin], Tracking By Lots, sales price 45.00. New bill [BOM-PAINT] for 1 [Paint Tin]: 2 L [Paint Base] and 1 [Tin Can].",
+     "where": "Products › Products › New (tab Inventory › Tracking); Manufacturing › Bills of Materials › New",
+     "expect": "The bill has two components: 2 L and 1 Units.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Two receipts into WH/Stock, one after the other. First: 10 L [Paint Base] in the new lot [BASE-01] and 12 [Tin Can]; validate it. Then: 10 L [Paint Base] in the new lot [BASE-02]; validate it.",
+     "where": "Inventory › Transfers › New (Shah Alam: Receipts) › Detailed Operations › Lot/Serial Number Name",
+     "expect": "Both receipts are Done. Stock shows 10 L of [BASE-01], 10 L of [BASE-02] and 12 cans.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New order for 6 [Paint Tin], Source [paint 1]. Press Confirm.",
+     "where": "Manufacturing Orders › New › Confirm",
+     "expect": "Confirmed and Ready. The Components Transfer holds 10 L of [BASE-01], 2 L of [BASE-02] and 6 cans: the older lot goes first.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Produce All without giving a lot to the tins.",
+     "where": "the order › Produce All",
+     "expect": "Refused. The notice says that the product goes by lot, that its Finished Products Transfer names one for 0 of 6, and that nothing was taken from stock. The order stays Confirmed and the base is still 20 L.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Open the Finished Products Transfer and add a line under Detailed Operations: [Paint Tin], Quantity 6, Lot/Serial Number Name [PAINT-01]. Press Produce All on the order again.",
+     "where": "the order › Finished Products Transfer; the order › Produce All",
+     "expect": "The order is Done. In stock: 6 tins of [PAINT-01], 0 L of [BASE-01], 8 L of [BASE-02]. On the order, Lots Made names [PAINT-01] and Lots Used names [BASE-01] and [BASE-02].",
+     "type": "automation",
+     "covers": [
+      "MRP-B19"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "New order for 4 [Paint Tin], Source [paint 2]; Confirm. One tin is ready: add a line of 1 with the lot [PAINT-02] on its Finished Products Transfer, type 1 in Quantity Producing and press Produce. On the backorder give the 3 tins the lot [PAINT-03] and press Produce All.",
+     "where": "the order › Produce; view Backorders; the backorder › Produce All",
+     "expect": "First order Done for 1, backorder Done for 3. In stock: 6, 1 and 3 tins of the three lots; no base is left. Lots Made is [PAINT-02] on the first order and [PAINT-03] on the backorder; Lots Used is [BASE-02] on both.",
+     "type": "automation",
+     "covers": [
+      "MRP-B19"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "The supplier recalls [BASE-02]: open this lot and read Used In; open the orders named there and read Lots Made. Then open the lot [PAINT-01], read Made In and from there Lots Used.",
+     "where": "Inventory › Lots & Serial Numbers › [BASE-02]; [PAINT-01]",
+     "expect": "[BASE-02] was used in three orders, which made [PAINT-01], [PAINT-02] and [PAINT-03]. [PAINT-01] was made in one order, from [BASE-01] and [BASE-02].",
+     "type": "cross-module",
+     "covers": [
+      "MRP-B19"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "The tin of [PAINT-02] is taken apart. New unbuild order with the manufacturing order that made [PAINT-02], Quantity 1. Save it without a lot first, then choose Lot/Serial Number [PAINT-02], save and press Unbuild.",
+     "where": "Manufacturing › Unbuild Orders › New › Unbuild",
+     "expect": "Without a lot it is not saved. With it: Done. Exactly the tin of [PAINT-02] left the stock (6, 0 and 3 are left), and 2 L came back into the lot [BASE-02] and 1 can into stock.",
+     "type": "automation",
+     "covers": [
+      "MRP-B21",
+      "MRP-B22"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Two unbuild orders that must not work. a) Manufacturing order of [PAINT-03], Quantity 1, but the lot [PAINT-02], of which nothing is left: press Unbuild. b) No manufacturing order: Product [Paint Tin], Bill of Material [BOM-PAINT], Quantity 1, lot [PAINT-03]: press Unbuild.",
+     "where": "Unbuild Orders › New › Unbuild",
+     "expect": "Both stay a Draft and no tin and no base moves. The notice of a) says that there is too little of it; the notice of b) asks for the manufacturing order, because the parts go by lot.",
+     "type": "refusal",
+     "covers": [
+      "MRP-B21",
+      "MRP-B22"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Open the done unbuild order and read Lots Used and Lots Made. Open the lot [PAINT-02] and read Unbuild Orders. Read the stock of all lots.",
+     "where": "the unbuild order; Inventory › Lots & Serial Numbers › [PAINT-02]; Inventory › Stock",
+     "expect": "The unbuild order names [PAINT-02] as used and [BASE-02] as made; the lot lists this unbuild order. Stock: 6 tins of [PAINT-01], 3 of [PAINT-03], 2 L of [BASE-02], 3 cans.",
+     "type": "normal",
+     "covers": [
+      "MRP-B19"
+     ]
+    }
+   ],
+   "covers": [
+    "Unbuild Orders",
+    "Unbuild Orders › Unbuild",
+    "Manufacturing Orders › Produce",
+    "Manufacturing - A finished order names the lots used and made (automation)"
+   ],
+   "basis": "old flow MRP-13; findings MRP-B19, MRP-B21, MRP-B22 repaired 25-26 Dec; addons/mrp/models/mrp_unbuild.py"
+  },
+  {
+   "id": "E2E-MRP-10",
+   "name": "Drills with a serial number on every machine",
+   "who": "Production operator and service desk",
+   "goal": "Each drill gets a number of its own that is never given twice, and the motor in it can be found.",
+   "kind": "main",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-13"
+   ],
+   "start": [
+    "the category [Workshop] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the goods in the category [Workshop], Track Inventory on: [Motor], Tracking By Unique Serial Number, cost 40.00; [Drill Case] cost 10.00; [Drill], Tracking By Unique Serial Number, sales price 129.00. New bill [BOM-DRILL] for 1 [Drill]: 1 [Motor] and 1 [Drill Case].",
+     "where": "Products › Products › New (tab Inventory › Tracking); Manufacturing › Bills of Materials › New",
+     "expect": "The bill has two components.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Receive 4 [Motor] and 4 [Drill Case] into WH/Stock, Source Document [drill parts]. On the operation of the motors press Generate Serials / Lots: first number [M-01], 4 pieces. Then Validate.",
+     "where": "Inventory › Transfers › New (Shah Alam: Receipts); the operation of the motors › Generate Serials / Lots",
+     "expect": "Four lines of 1 piece with the numbers [M-01] to [M-04]. The receipt is Done; four motors are in stock, each under its own number, and four cases.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New order for 2 [Drill], Source [drills 1]. Press Confirm.",
+     "where": "Manufacturing Orders › New › Confirm",
+     "expect": "Confirmed and Ready: two motors with two different numbers and two cases are reserved.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "On the Finished Products Transfer add one line under Detailed Operations: [Drill], Quantity 2, Lot/Serial Number Name [D-01]. Press Produce All.",
+     "where": "the order › Finished Products Transfer; Produce All",
+     "expect": "Refused: a serial number stands for one piece, so each drill needs a line of its own with quantity 1. The order stays Confirmed, and no motor and no case is used.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Set that line to Quantity 1 and add a second line of 1 with the number [D-02]. Press Produce All.",
+     "where": "the order › Finished Products Transfer; Produce All",
+     "expect": "Done. Two drills are in stock, [D-01] and [D-02]; 2 motors and 2 cases are left. Lots Made names both drills, Lots Used names both motors.",
+     "type": "automation",
+     "covers": [
+      "MRP-B19"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "New order for 1 [Drill], Source [drills 2]; Confirm. By mistake give it the number [D-01] on its Finished Products Transfer. Press Produce All. Then type 1 in Quantity Producing and press Produce.",
+     "where": "the order › Finished Products Transfer; Produce All; Produce",
+     "expect": "Both buttons are refused: [D-01] is in stock already and cannot be made again. The order stays open, 2 motors and 2 cases are still in stock, and [D-01] still counts 1 piece.",
+     "type": "refusal",
+     "covers": [
+      "MRP-B20"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Change the number on that line to [D-03] and press Produce All.",
+     "where": "the order › Finished Products Transfer; Produce All",
+     "expect": "Done. Three drills are in stock under three numbers; 1 motor and 1 case are left.",
+     "type": "automation",
+     "covers": [
+      "MRP-B20"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "A customer asks which motor is in [D-03]: open this number, read Made In, open the order and read Lots Used. Then open that motor's number and read Used In.",
+     "where": "Inventory › Lots & Serial Numbers › [D-03]",
+     "expect": "One order made [D-03]; its Lots Used names exactly one motor, and Used In of that motor names the same order.",
+     "type": "normal",
+     "covers": [
+      "MRP-B19"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Take [D-03] apart: new unbuild order with the manufacturing order of [D-03], Quantity 1, Lot/Serial Number [D-03]. Press Unbuild.",
+     "where": "Manufacturing › Unbuild Orders › New › Unbuild",
+     "expect": "Done. [D-03] is no longer in stock; [D-01] and [D-02] still are. The same motor is back in stock under its own number with quantity 1, and one case came back: 2 motors and 2 cases.",
+     "type": "automation",
+     "covers": [
+      "MRP-B21",
+      "MRP-B22"
+     ]
+    }
+   ],
+   "covers": [
+    "Unbuild Orders › Unbuild",
+    "Manufacturing Orders › Produce",
+    "Manufacturing Orders › Produce All"
+   ],
+   "basis": "old flow MRP-13 step 7; finding MRP-B20 repaired 25 Dec 12:27, tested again for Produce and Produce All; addons/mrp/models/mrp_production.py (_check_sn_uniqueness)"
+  },
+  {
+   "id": "E2E-MRP-11",
+   "name": "Other parts, a spoiled part and more pieces than planned",
+   "who": "Production operator",
+   "goal": "What really happened on the floor is what stock and cost show, even when it is not what the recipe says.",
+   "kind": "exception",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-07"
+   ],
+   "start": [
+    "the goods, the work centers and the bill [BOM-TABLE] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Receive 14 [Table Top], 52 [Table Leg], 192 [Screw] and 2.25 L [Varnish] into WH/Stock, Source Document [parts for changes]. Then count 50 [Felt Pad] in WH/Stock and press Apply.",
+     "where": "Inventory › Transfers › New (Shah Alam: Receipts); Inventory › Stock › Count, Apply",
+     "expect": "The receipt is Done. On Hand of [Felt Pad] is 50.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New order for 3 [Dining Table], Source [order E]; Confirm. The customer wants felt under the feet: add the component [Felt Pad], To Consume 12, to the confirmed order.",
+     "where": "Manufacturing Orders › New › Confirm; the order › Components",
+     "expect": "Within a minute the 12 pads stand on the Components Transfer and are reserved. The order still reads Ready.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "One leg broke: on the component [Table Leg] set To Consume to -1 and save. Then set it to 13.",
+     "where": "the order › Components › [Table Leg]",
+     "expect": "Product and Unit of this component are closed since Confirm. -1 is refused with “Please enter a positive quantity.”. With 13 the Components Transfer asks for 13 legs and holds 13.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "These tables stay unpainted: delete the component [Varnish].",
+     "where": "the order › Components",
+     "expect": "Within a minute its stock move is Cancelled and its 750 ml are free again. The other parts stay reserved.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "A table top got a scratch. Open the Components Transfer of the order, press Scrap, choose 1 [Table Top] and confirm. Read the order after a minute.",
+     "where": "the order › Components Transfer › Scrap",
+     "expect": "The scratched top is gone from stock (On Hand -1). The order still asks for 3 tops and holds 3 good ones. The order itself has no button Scrap: a written decision, the transfer has it.",
+     "type": "cross-module",
+     "covers": [
+      "MRP-B6"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Only two of the three offcut boards are good: in the table By-Products of the open order set Quantity Produced of [Offcut Board] to -1 and save, then to 2. Make the product [Wood Chips] and add it as a second by-product, first without a Quantity Produced, then with 1.",
+     "where": "the order › By-Products",
+     "expect": "To Produce of the [Offcut Board] is 3. -1 is refused, 2 is saved. The line of the [Wood Chips] is refused without a quantity and saved with 1.",
+     "type": "refusal",
+     "covers": [
+      "MRP-B7"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Press Produce All.",
+     "where": "the order › Produce All",
+     "expect": "The order is Done at once. No window warns that it used other parts than the bill: a written decision. Used: 3 tops, 13 legs, 48 screws, 12 pads, no varnish. In stock: tables +3, offcut boards +2, wood chips +1.",
+     "type": "automation",
+     "covers": [
+      "MRP-B5",
+      "MRP-B7"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Read the part Cost of the order and the value of the finished tables and of the offcut boards.",
+     "where": "the order › Cost; Finished Products; By-Products Transfer",
+     "expect": "Real components 264.80 (150.00 + 104.00 + 4.80 + 6.00), operations 190.00 (60 minutes cutting = 90.00, 100 minutes assembly = 100.00), extra cost 9.00: together 463.80. The 2 offcut boards carry 10 % = 46.38, the 3 tables 417.42.",
+     "type": "normal",
+     "covers": [
+      "MRPB-G3"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "New order for 3 [Dining Table], Source [order F]; Confirm. Four were made: type 4 in Quantity Producing and press Produce.",
+     "where": "Manufacturing Orders › New; Produce",
+     "expect": "Done for 4 and no backorder. Used: 4, 16, 64 and 1 L. In stock: tables +4, offcut boards +4. The work orders carry the minutes for four: 75 and 130.",
+     "type": "automation",
+     "covers": [
+      "MRP-B4"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "New order for 2 [Dining Table], Source [order G]; Confirm. Press Change Quantity and type 5; again 5; then 0; then 3. Then press Produce All.",
+     "where": "Manufacturing Orders › New; Change Quantity",
+     "expect": "For 5: components 5, 20, 80 and 1250 ml, work orders 90 and 160 minutes. Again 5: a notice says that the order is for 5 Units already. 0: a notice asks for a number above 0, nothing changes. For 3: 3, 12, 48 and 750 ml, 60 and 100 minutes. Produce All: Done for 3.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "A one-off without a recipe: make the product [Display Stand]. New order for 1, no Bill of Material; type the components 1 [Table Top] and 3 [Table Leg] and the work order [Glue the stand] on [Assembly], Expected Duration 20. Confirm and press Produce All.",
+     "where": "Products › New; Manufacturing Orders › New",
+     "expect": "The order takes the typed parts and work as they are. Done: 1 stand in stock; 1 top and 3 legs used; the work order is Finished with 20 minutes. Real Cost is 94.00 (50.00 + 24.00 + 20.00).",
+     "type": "normal",
+     "covers": [
+      "MRPB-G3"
+     ]
+    }
+   ],
+   "covers": [
+    "Manufacturing Components",
+    "By-products",
+    "Manufacturing Orders › Change Quantity",
+    "Manufacturing Orders › Produce",
+    "Manufacturing - Stock follows the components of an order (automation)",
+    "Manufacturing - A deleted component leaves its order (automation)"
+   ],
+   "basis": "old flow MRP-07; 27-manufacturing.md › 5 Not built now (Scrap, Flexible consumption); finding MRP-B7 built 25 Dec 17:47; step 9: Work Orders › Done 6b29332bffa867db91e70a12 works the minutes out again, set-up in full, when the order made another number than planned (24 Dec still showed 80 and 133.33)"
+  },
+  {
+   "id": "E2E-MRP-12",
+   "name": "The recipe is improved while orders are open",
+   "who": "Manufacturing administrator and production planner",
+   "goal": "Open orders say that their recipe has changed and can take the new one; new orders use the right bill by themselves.",
+   "kind": "exception",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-12",
+    "MRP-03"
+   ],
+   "start": [
+    "the work center [Assembly] and the category [Workshop] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the goods in the category [Workshop], Track Inventory on: [Side Top] cost 30.00, [Side Leg] cost 6.00, [Small Screw] cost 0.05, [Glue Tube] cost 1.50, [Rubber Foot] cost 0.20, [Side Table] sales price 120.00.",
+     "where": "Products › Products › New",
+     "expect": "Six products are saved, each with one variant of the same cost.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New bill [BOM-SIDE-1], Sequence 1, for 1 [Side Table]: 1 [Side Top], 3 [Side Leg], 12 [Small Screw], 1 [Glue Tube]; operation [Fix the legs] on [Assembly], Manual Duration 10. Receive 5 tops, 20 legs, 100 screws and 5 glue tubes, Source Document [side parts].",
+     "where": "Manufacturing › Bills of Materials › New; Inventory › Transfers › New",
+     "expect": "The bill has four components and one operation. The receipt is Done; On Hand is 5, 20, 100 and 5.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Order 1: 2 [Side Table], Source [side 1]; Confirm. Order 2: 1 [Side Table], Source [side 2]; leave it a Draft and add the component [Rubber Foot], To Consume 3, by hand.",
+     "where": "Manufacturing Orders › New",
+     "expect": "Order 1 is Confirmed and Ready with 2, 6, 24 and 2. Order 2 is a Draft with 1, 3, 12, 1 and the 3 rubber feet. Neither shows Outdated BoM.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The recipe gets more screws: on [BOM-SIDE-1] change [Small Screw] from 12 to 16. Wait a minute and open both orders. Then make order 3: 1 [Side Table], Source [side 3], Draft.",
+     "where": "Bills of Materials › [BOM-SIDE-1] › Components; Manufacturing Orders",
+     "expect": "Orders 1 and 2 both show Outdated BoM ticked and offer the button Update BoM; order 1 still asks for 24 screws. Order 3 takes 16 screws from the start and shows no Outdated BoM.",
+     "type": "automation",
+     "covers": [
+      "MRP-B16"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Press Update BoM on order 1. Read its components and its Components Transfer after a minute.",
+     "where": "order 1 › Update BoM",
+     "expect": "The order asks for 32 screws, and so does the Components Transfer, with 32 reserved. Outdated BoM is gone. The other parts have not changed.",
+     "type": "automation",
+     "covers": [
+      "MRP-B16"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "No more glue: delete the line [Glue Tube] on [BOM-SIDE-1]. Wait a minute, then press Update BoM on order 1 and on order 2.",
+     "where": "Bills of Materials › [BOM-SIDE-1] › Components; orders 1 and 2 › Update BoM",
+     "expect": "Order 1 shows Outdated BoM again. After the button order 1 asks for 2, 6 and 32 without glue, and its 2 glue tubes are free again. Order 2 has 1, 3 and 16, no glue, and still the 3 rubber feet typed by hand.",
+     "type": "automation",
+     "covers": [
+      "MRP-B16"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "A second recipe: [BOM-SIDE-2] for 1 [Side Table], Sequence 2, with 1 [Side Top] and 4 [Side Leg]. Make order 4: 1 [Side Table], Draft. Then choose [BOM-SIDE-2] as Bill of Material on order 4.",
+     "where": "Bills of Materials › New; Manufacturing Orders › New",
+     "expect": "Order 4 first takes [BOM-SIDE-1], the bill with the lowest Sequence. After the choice its components become 1 top and 4 legs within a minute; the screws are gone.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Set Sequence of [BOM-SIDE-2] to 0 and make order 5: 1 [Side Table], Draft. Then untick Active on [BOM-SIDE-2] and make order 6: 1 [Side Table], Draft. Confirm order 4.",
+     "where": "Bills of Materials; view Archived; Manufacturing Orders › New",
+     "expect": "Order 5 takes [BOM-SIDE-2]. The archived bill stands in Archived, and order 6 takes [BOM-SIDE-1] again. Order 4 keeps [BOM-SIDE-2] and is Confirmed with 1 top and 4 legs.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "The legs are no longer fixed in the workshop: untick Active on the operation [Fix the legs]. Confirm order 6.",
+     "where": "Manufacturing › Configuration › Operations; order 6 › Confirm",
+     "expect": "Order 6 is Confirmed without a work order. Order 1, confirmed before, keeps its work order [Fix the legs] of 30 minutes (5 + 5 + 2 × 10).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make the product [Side Set] and its bill [BOM-SIDE-SET]: 2 [Side Table]. Untick Active on [BOM-SIDE-SET]. Add 1 [Side Set] to the components of [BOM-SIDE-1]. Now tick Active on [BOM-SIDE-SET] in the view Archived and wait half a minute. Then delete the line [Side Set] from [BOM-SIDE-1].",
+     "where": "Bills of Materials › view Archived; [BOM-SIDE-1] › Components",
+     "expect": "The two bills would need each other: after about ten seconds [BOM-SIDE-SET] is switched off again by itself, and a message to the user names the bills.",
+     "type": "automation",
+     "covers": [
+      "MRP-B2"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Press Produce All on order 1. Cancel the orders 2, 3, 4, 5 and 6.",
+     "where": "Manufacturing Orders",
+     "expect": "Order 1 is Done: 2 side tables in stock; 2 tops, 6 legs, 32 screws and no glue used. The other five are Cancelled, and nothing is reserved any more.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Manufacturing Orders › Update BoM",
+    "Manufacturing Orders › Cancel",
+    "Operations",
+    "Bills of Materials",
+    "Manufacturing - Open orders are told that a line of their bill has changed (automation)",
+    "Manufacturing - Open orders are told that a line of their bill was taken out (automation)",
+    "Manufacturing - A bill of materials that goes round in a circle is not active (automation)",
+    "Manufacturing Orders: a product picked fills the bill of materials (automation)"
+   ],
+   "basis": "old flow MRP-12; findings MRP-B16 built 25 Dec 18:44 and MRP-B2 built 25 Dec 19:27; addons/mrp/models/mrp_production.py:1214 (Update BoM)"
+  },
+  {
+   "id": "E2E-MRP-13",
+   "name": "The right recipe for every variant, pack, batch and set",
+   "who": "Production planner",
+   "goal": "Whatever is ordered, the order takes the bill that fits and asks for the right quantity of every part.",
+   "kind": "main",
+   "modules": [
+    "master",
+    "wms"
+   ],
+   "old": [
+    "MRP-12",
+    "MRP-11"
+   ],
+   "start": [
+    "the work center [Assembly] and the category [Workshop] of E2E-MRP-01; for steps 10 to 12 the [Camping Set] with its bill and the parts left in stock by E2E-MRP-07 (7 tables, 30 stools)",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the attribute [Wood] with the values Oak and Walnut, and the product [Wall Shelf] with both values, Track Inventory on. Make the goods [Oak Board] cost 20.00, [Walnut Board] cost 35.00 and [Shelf Bracket] cost 2.00. Receive 3 [Oak Board], 3 [Walnut Board] and 12 [Shelf Bracket] into WH/Stock.",
+     "where": "Products › Attributes; Products › New (tab Attributes & Variants); Inventory › Transfers › New",
+     "expect": "[Wall Shelf] has two variants, Oak and Walnut. The receipt is Done.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Two bills for [Wall Shelf], both with Sequence 0. [BOM-SHELF], no Product Variant: 1 [Oak Board], 2 [Shelf Bracket]. [BOM-WALNUT], Product Variant Walnut: 1 [Walnut Board], 2 [Shelf Bracket].",
+     "where": "Manufacturing › Bills of Materials › New",
+     "expect": "Both bills are saved; the second one shows the variant Walnut.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New order for 1 [Wall Shelf] Walnut, Source [walnut shelf]. Wait for its components. Then a new order for 1 [Wall Shelf] Oak, Source [oak shelf]; open the list of Bill of Material on it.",
+     "where": "Manufacturing Orders › New",
+     "expect": "The Walnut order takes [BOM-WALNUT] by itself and asks for 1 [Walnut Board] and 2 brackets. The Oak order takes [BOM-SHELF] with 1 [Oak Board], and its list does not offer [BOM-WALNUT].",
+     "type": "automation",
+     "covers": [
+      "MRP-B17",
+      "MRP-B18"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "A typing mistake: new draft order for 1 [Wall Shelf] Walnut; after its components are there change Product to the Oak variant and save. Wait half a minute. Then cancel this order.",
+     "where": "Manufacturing Orders › New › Product",
+     "expect": "The order takes [BOM-SHELF] by itself, and its components change to 1 [Oak Board] and 2 brackets; the walnut board is gone.",
+     "type": "automation",
+     "covers": [
+      "MRP-B18"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Set Sequence of [BOM-WALNUT] to 5 and make a new draft order for 1 Walnut shelf. Cancel it, and put Sequence back to 0.",
+     "where": "Bills of Materials › [BOM-WALNUT]; Manufacturing Orders › New",
+     "expect": "The lower Sequence wins: this order takes the general bill [BOM-SHELF].",
+     "type": "automation",
+     "covers": [
+      "MRP-B17"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Confirm the two orders of step 3 and press Produce All on both. Read stock and cost of the two variants.",
+     "where": "Manufacturing Orders; Products › Product Variants",
+     "expect": "One Walnut and one Oak shelf are in stock, each counted under its own variant. Cost: 39.00 for Walnut (35.00 + 4.00) and 24.00 for Oak (20.00 + 4.00). Left: 2 boards of each wood and 8 brackets.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Coasters are made in packs. Goods: [Cork Sheet] cost 3.00; [Coaster], unit Units, packaging Pack of 6. New bill [BOM-COASTER]: Quantity 1, Unit Pack of 6, from 1 [Cork Sheet]. Make three draft orders for [Coaster]: 18 Units; 3 Pack of 6; 4 Units. Look for kg in the list of units. Press Overview on the bill.",
+     "where": "Bills of Materials › New; Manufacturing Orders › New › Unit; [BOM-COASTER] › Overview",
+     "expect": "18 Units and 3 packs both ask for 3 sheets, 4 Units ask for 0.6667. kg is not offered. The overview says that one coaster costs RM 0.50.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Receive 3 [Cork Sheet]. Confirm the order for 3 Pack of 6 and press Produce All. Cancel the other two orders.",
+     "where": "Inventory › Transfers › New; Manufacturing Orders",
+     "expect": "The order is Done: 18 coasters in stock, 3 sheets used.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Candles are poured in batches of ten. Goods: [Wax], unit kg, cost 8.00; [Wick] cost 0.20; [Candle]. New bill [BOM-CANDLE], Quantity 10: 2 kg [Wax], 10 [Wick]; operation [Pour] on [Assembly], Manual Duration 20. New order for 25 [Candle]; Confirm, read it, then cancel it.",
+     "where": "Bills of Materials › New; Manufacturing Orders › New › Confirm",
+     "expect": "Components: 5 kg wax and 25 wicks. The work order expects 70 minutes: 5 + 5 + three batches of 20, as 25 candles need a third batch.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "A set as part of another product: make [Crate] (cost 25.00) and [Camping Crate]. New bill [BOM-CRATE] for 1 [Camping Crate]: 1 [Camping Set] and 1 [Crate]. Receive 2 [Crate]. New order for 2 [Camping Crate]; Confirm; Produce All.",
+     "where": "Bills of Materials › New; Manufacturing Orders › New",
+     "expect": "The set is taken apart: components are 2 [Crate], 2 [Folding Table] and 8 [Folding Stool], Ready. Produce All ends with Done: 2 camping crates in stock, Real Cost 290.00 (50.00 + 120.00 + 120.00).",
+     "type": "automation",
+     "covers": [
+      "MRP-B14"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "One camping crate is taken apart without knowing its order: new unbuild order, no Manufacturing Order, Product [Camping Crate], Bill of Material [BOM-CRATE], Quantity 1. Press Unbuild.",
+     "where": "Manufacturing › Unbuild Orders › New › Unbuild",
+     "expect": "Done. The set in the recipe is taken apart here too: 1 [Crate], 1 [Folding Table] and 4 [Folding Stool] come back; no [Camping Set] appears as a part. One camping crate is left.",
+     "type": "automation",
+     "covers": [
+      "MRP-B14"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "A set inside a set: make [Family Pack] with a bill of type Kit: 1 [Camping Set] and 2 [Folding Stool]. Make [Family Crate] with the bill [BOM-FAMILY]: 1 [Family Pack] and 1 [Crate]. New order for 1 [Family Crate]; Confirm; Produce All.",
+     "where": "Bills of Materials › New; Manufacturing Orders › New",
+     "expect": "Components are only real parts: 1 [Crate], 1 [Folding Table] and 6 [Folding Stool] (4 + 2). The order is Ready and ends Done with 1 family crate in stock; Real Cost is 175.00 (25.00 + 60.00 + 90.00).",
+     "type": "automation",
+     "covers": [
+      "MRP-B14"
+     ]
+    }
+   ],
+   "covers": [
+    "Bills of Materials",
+    "Bills of Materials › Overview",
+    "Manufacturing Orders › Produce All",
+    "Unbuild Orders › Unbuild"
+   ],
+   "basis": "old flows MRP-12 and MRP-11 step 9; findings MRP-B14, MRP-B17, MRP-B18 repaired 25 Dec; addons/mrp/models/mrp_bom.py (_bom_find)"
+  },
+  {
+   "id": "E2E-MRP-14",
+   "name": "What did the lamps really cost?",
+   "who": "Cost accountant",
+   "goal": "The value of finished goods holds parts, work, extra cost and bills that come later, down to the last cent.",
+   "kind": "reporting",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-15"
+   ],
+   "start": [
+    "the work center [Assembly] and the category [Workshop] (Average Cost, Periodic) of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the goods in the category [Workshop], Track Inventory on: [Lamp Shade] cost 20.00, [Lamp Foot] cost 30.00, [Cable Rest] no cost, [Lamp] sales price 129.00. New bill [BOM-LAMP] for 1 [Lamp], Extra Cost 2.00: 1 [Lamp Shade], 1 [Lamp Foot]; operation [Wire the lamp] on [Assembly], Manual Duration 10; by-product 1 [Cable Rest], Cost Share (%) 10. Receive 10 shades and 10 feet into WH/Stock, Source Document [lamp parts].",
+     "where": "Products › New; Bills of Materials › New; Inventory › Transfers › New",
+     "expect": "The receipt is Done; the parts in stock are worth 200.00 and 300.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New order for 5 [Lamp], Source [lamps 1]. Confirm it and press Produce All without touching the work order. Read the part Cost.",
+     "where": "Manufacturing Orders › New; the order › Cost",
+     "expect": "Planned and real cost are the same: components 250.00, operations 60.00 (5 + 5 + 5 × 10 = 60 minutes at 60.00 an hour), extra cost 10.00, together 320.00.",
+     "type": "automation",
+     "covers": [
+      "MRPB-G3"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Open the stock move under Finished Products and the operation of the By-Products Transfer. Read Value, Unit Cost and Value Description, and Cost on both product cards.",
+     "where": "the order › Finished Products; By-Products Transfer; Products",
+     "expect": "Lamps: Value 288.00, Unit Cost 57.60. Cable rests: 32.00 and 6.40. The text says that the order cost RM 320.00 for 5 made (components 250.00, work 60.00, extra cost 10.00) and that by-products take 10 % of it. The cards say 57.60 and 6.40.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The painter sends his bill later. Make the service [Painting] with Is a Landed Cost ticked. New landed cost, Journal as the form gives it (else the stock journal), Apply On Manufacturing Orders, this order; one line [Painting], 50.00, split By Current Cost. Press Compute, read Valuation Adjustments, press Validate.",
+     "where": "Inventory › Landed Costs › New",
+     "expect": "Compute shares 45.00 to the lamps and 5.00 to the cable rests. After Validate the landed cost is Posted, the two stock moves are worth 333.00 and 37.00, and the cards say 66.60 and 7.40.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The freight for the shades arrives after the lamps were made. Make the service [Shade Freight] with Is a Landed Cost ticked and Apply Landed Cost On = [Lamp Shade]. New landed cost, Apply On Transfers, the receipt [lamp parts]; one line [Shade Freight], 20.00. Compute, then Validate. Wait up to three minutes and read the order again.",
+     "where": "Inventory › Landed Costs › New; the order › Cost",
+     "expect": "The ten shades take 2.00 each, the feet nothing. Five shades are in the lamps: Real Cost of Components of the order goes from 250.00 to 260.00, the lamps are worth 342.00 and the cable rests 38.00. Cost of [Lamp Shade] is 22.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Set Cost based on of the operation [Wire the lamp] to Theoretical time. New order for 1 [Lamp], Source [lamps 2]; Confirm. Start the work order, stop it after a minute with Done, then press Produce All.",
+     "where": "Manufacturing › Configuration › Operations; Manufacturing Orders › New; Work Orders",
+     "expect": "The work counts with its expected 20 minutes = 20.00, not with the one minute that was clocked. Real Cost is 74.00 (22.00 + 30.00 + 20.00 + 2.00): 66.60 for the lamp and 7.40 for the cable rest.",
+     "type": "automation",
+     "covers": [
+      "MRPB-G3"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "A product with a fixed price: make the category [Standard Goods] with Costing Method Standard Price and in it [Night Lamp], cost 60.00. New bill [BOM-NIGHT]: 1 [Lamp Shade] and 1 [Lamp Foot], no operation. New order for 2; Confirm; Produce All. Read the value of the finished goods.",
+     "where": "Products › Product Categories › New; Bills of Materials › New; Manufacturing Orders › New",
+     "expect": "The two night lamps come in at 120.00, although their parts cost 104.00. The text says that they are valued at the cost of the product. The card still says 60.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Add up what is in stock of the five products.",
+     "where": "Products › Product Variants › Stock Valuation",
+     "expect": "[Lamp] 6 pieces 408.60; [Cable Rest] 6 pieces 45.40; [Night Lamp] 2 pieces 120.00; [Lamp Shade] 2 pieces 44.00; [Lamp Foot] 2 pieces 60.00: together 678.00. That is all money spent (500.00 parts, 80.00 work, 12.00 extra cost, 70.00 landed costs = 662.00) plus 16.00, by which the fixed price is above the parts.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Operations",
+    "Manufacturing Orders",
+    "By-products"
+   ],
+   "basis": "old flow MRP-15 (same formula seen on WH/MO/00138); mrp_account, mrp_landed_costs; all figures worked out by hand"
+  },
+  {
+   "id": "E2E-MRP-15",
+   "name": "Finished tables are taken apart again",
+   "who": "Storekeeper",
+   "goal": "A table that is not needed becomes parts again, in quantity and in value, and the order it came from says so.",
+   "kind": "exception",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-09"
+   ],
+   "start": [
+    "the goods, the work centers and the bill [BOM-TABLE] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Receive 4 [Table Top], 16 [Table Leg], 64 [Screw] and 1 L [Varnish] into WH/Stock, Source Document [parts to take apart]. New order for 4 [Dining Table], Source [order T]; Confirm; Produce All. Note On Hand of the table, the offcut board and the four parts.",
+     "where": "Inventory › Transfers › New; Manufacturing Orders › New",
+     "expect": "The order is Done for 4; tables +4, offcut boards +4. Its Real Cost of Components is 354.40 (4 × 88.60).",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New unbuild order: choose [order T] as Manufacturing Order. Look at the list of orders it offers and at the fields it fills.",
+     "where": "Manufacturing › Unbuild Orders › New",
+     "expect": "Only done orders are offered. Product [Dining Table], Bill of Material [BOM-TABLE] and Unit are filled and closed, Quantity is 4, Source and Destination Location are WH/Stock.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Set Quantity to 1, save and press Unbuild.",
+     "where": "the unbuild order › Unbuild",
+     "expect": "Status Done, both transfers are Done. On Hand: tables -1 and offcut boards -1, as the board was made together with the table; tops +1, legs +4, screws +16, varnish +0.25 L.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Read Value on the stock moves of the Components Transfer of the unbuild order.",
+     "where": "the unbuild order › Components Transfer › Operations",
+     "expect": "The parts come back at what the order paid for them: 50.00, 32.00, 1.60 and 5.00, together 88.60.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Open the manufacturing order [order T] and read the table Unbuilds.",
+     "where": "Manufacturing Orders › [order T]",
+     "expect": "It lists the unbuild order with its reference UB/…, Quantity 1, Units and Status Done.",
+     "type": "normal",
+     "covers": [
+      "MRP-B9"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Another table without knowing its order: new unbuild order, no Manufacturing Order, Product [Dining Table], Quantity 1. Read Unit and the locations. Save it without a bill, then choose [BOM-TABLE], save and press Unbuild.",
+     "where": "Unbuild Orders › New › Unbuild",
+     "expect": "As soon as the product is chosen Unit is Units and both locations are WH/Stock. Without a bill it is refused: “Please fill in Bill of Material”. With it: Done, with the same quantities as in step 3.",
+     "type": "refusal",
+     "covers": [
+      "MRP-B10"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "New unbuild order for [Dining Table] with [BOM-TABLE]: Quantity 0, then -1, then 500. Save the last one and press Unbuild.",
+     "where": "Unbuild Orders › New › Unbuild",
+     "expect": "0 and -1 are refused with “The quantity to unbuild must be positive!”. For 500 a notice says “Insufficient Quantity To Unbuild”; the order stays a Draft, its transfer does not stay open, and no stock moves.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Open the done unbuild order of step 3. Try to change Quantity, look for Delete in its menu and for the button Unbuild. Find it in the views Draft and Done.",
+     "where": "Unbuild Orders › the done order; views Draft, Done",
+     "expect": "It is locked: no field opens, there is no Delete and no Unbuild. It stands in the view Done and not in Draft.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Unbuild Orders",
+    "Unbuild Orders › Unbuild"
+   ],
+   "basis": "old flow MRP-09; findings MRP-B9 and MRP-B10 built 25 Dec; addons/mrp/models/mrp_unbuild.py; 1 × (50.00 + 32.00 + 1.60 + 5.00) = 88.60"
+  },
+  {
+   "id": "E2E-MRP-16",
+   "name": "Orders are cancelled at every stage, and one is made again",
+   "who": "Production planner",
+   "goal": "A cancelled order frees its parts and stops its clocks, and the same order can be made again without typing.",
+   "kind": "exception",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-08"
+   ],
+   "start": [
+    "the goods, the work centers and the bill [BOM-TABLE] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Receive 3 [Table Top], 12 [Table Leg], 48 [Screw], 0.75 L [Varnish] and 20 [Felt Pad] into WH/Stock, Source Document [parts for one order]. Note On Hand and Free To Use of these parts.",
+     "where": "Inventory › Transfers › New (Shah Alam: Receipts)",
+     "expect": "The receipt is Done.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Order K: 2 [Dining Table], Source [order K], Draft. Press Cancel and answer Discard. Press Cancel again and confirm.",
+     "where": "Manufacturing Orders › New › Cancel",
+     "expect": "The question reads “Are you sure you want to cancel this manufacturing order?”. After Discard it is still a Draft. After confirming it is Cancelled, and it never had a transfer.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Order L: 3 [Dining Table], Source [order L], Deadline today + 5 days; add the component [Felt Pad], To Consume 12, by hand; Confirm. When it is Ready, press Cancel and confirm.",
+     "where": "Manufacturing Orders › New › Confirm; Cancel",
+     "expect": "The order, its transfers and both work orders are Cancelled. Free To Use of all five parts is back at the figures of step 1, and On Hand never changed.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Order M: 3 [Dining Table], Source [order M]; Confirm. Start [Cut the top], wait a minute, and cancel the order while the clock runs.",
+     "where": "Work Orders › Start; the order › Cancel",
+     "expect": "The order and its work orders are Cancelled. The clock stands still: no line of this order is left in Work Center Time › Running, and [Cutting] reads Normal. The parts are free again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Order N: 3 [Dining Table], Source [order N]; Confirm. The two jobs overlap: press Start on [Cut the top] and at once also on [Assemble the table]. After a minute press Done on the cutting, then on the assembly. When the order reads To Close, press Cancel and confirm.",
+     "where": "Work Orders › Start, Done; the order › Cancel",
+     "expect": "[Assemble the table] reads Waiting Another Operation, but Start is offered on it, and both run at the same time. With both Finished the order reads To Close. After Cancel it is Cancelled: no table comes in, the parts are free again, and the minutes that were worked stay in Work Center Time.",
+     "type": "automation",
+     "covers": [
+      "MRP-B3"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Look at the buttons and the menu of the cancelled order L and of its work orders. Try to change To Consume of a component.",
+     "where": "order L; its Work Orders",
+     "expect": "No Confirm, Produce, Produce All or Cancel; only Duplicate is left. The work orders offer no Start. The components are closed, and the menu has no Delete.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "The customer wants the tables after all: press Duplicate on order L. Open the new order, the first in the list.",
+     "where": "order L › Duplicate; Manufacturing Orders",
+     "expect": "A new Draft with a number of its own: 3 [Dining Table], [BOM-TABLE], Units, the same Responsible and locations, Start now, Source and Deadline empty. Its components are the four of the bill and the 12 [Felt Pad] typed by hand. Order L stays Cancelled.",
+     "type": "automation",
+     "covers": [
+      "MRP-B8"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Type the Source [order L again] on the copy. Press Confirm and at once, without waiting for the parts, Produce All.",
+     "where": "the copy › Confirm; Produce All",
+     "expect": "The order goes on by itself and ends Done for 3, with no refusal: tables +3, offcut boards +3, used 3, 12, 48, 0.75 L and 12 pads.",
+     "type": "automation",
+     "covers": [
+      "MRP-B19"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Press Duplicate on this done order too, open the new draft, and cancel it.",
+     "where": "the copy › Duplicate; the new draft › Cancel",
+     "expect": "A done order can be copied as well: a Draft for 3 without transfers, work orders or costs. Cancelled at the end.",
+     "type": "normal",
+     "covers": [
+      "MRP-B8"
+     ]
+    }
+   ],
+   "covers": [
+    "Manufacturing Orders › Duplicate",
+    "Manufacturing Orders › Cancel",
+    "Work Orders › Start",
+    "Work Orders › Done",
+    "Manufacturing Orders: Cancel (automation)",
+    "Manufacturing Orders: done or cancelled, its work orders close (automation)"
+   ],
+   "basis": "old flow MRP-08; finding MRP-B8 built 25 Dec 17:53; finding MRP-B19 (Produce All works at once after Confirm)"
+  },
+  {
+   "id": "E2E-MRP-17",
+   "name": "Boards are made for stock whenever there are too few",
+   "who": "Production planner and storekeeper",
+   "goal": "The store always has five to ten boards, because production is ordered from the stock figures.",
+   "kind": "main",
+   "modules": [
+    "wms",
+    "sales"
+   ],
+   "old": [
+    "MRP-10"
+   ],
+   "start": [
+    "the category [Workshop] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the goods in the category [Workshop], Track Inventory on, no taxes: [Raw Board] cost 10.00, [Shelf Board] sales price 29.00. New bill [BOM-BOARD] for 1 [Shelf Board]: 1 [Raw Board]. Receive 10 [Raw Board] into WH/Stock, Source Document [raw boards 1].",
+     "where": "Products › New; Bills of Materials › New; Inventory › Transfers › New",
+     "expect": "The receipt is Done; On Hand of the raw boards is 10.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Replenish on the variant [Shelf Board]: quantity 4, Shah Alam Warehouse, date today + 3 days.",
+     "where": "Products › Product Variants › [Shelf Board] › Replenish",
+     "expect": "One manufacturing order for 4 is made, Confirmed, with Deadline today + 3 days. A message names the order.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New reordering rule: Product [Shelf Board], Warehouse Shah Alam, Location WH/Stock, Min 5, Max 10, Trigger Manual, Route left empty.",
+     "where": "Inventory › Reordering Rules › New",
+     "expect": "The rule takes the route Manufacture by itself. Forecast is 4, because four are on order already, and To Order is 6.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Order on the rule.",
+     "where": "Inventory › Reordering Rules › Order",
+     "expect": "One manufacturing order for 6 is made; its field Reordering Rule names this rule. The rule says that the order was made for 6 Units, Forecast is 10 and To Order 0. The button Order is no longer offered, so nothing is ordered twice.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Produce All on both orders.",
+     "where": "Manufacturing Orders",
+     "expect": "Both are Done. On Hand: 10 shelf boards, 0 raw boards. Cost of a shelf board is 10.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make the customer [Board Shop]. Sales order for it: 7 [Shelf Board] at 29.00, no tax, Customer Reference [boards]. Confirm it and validate its delivery. Open the rule again and press Refresh Replenishment if the figures have not moved.",
+     "where": "Sales › Orders › New › Confirm; the delivery › Validate; Inventory › Reordering Rules",
+     "expect": "Total RM 203.00, Fully Delivered. The rule reads On Hand 3, Forecast 3 and To Order 7, as 3 is below the minimum of 5.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Order on the rule. Receive 7 [Raw Board], Source Document [raw boards 2]. Press Check availability and then Produce All on the new order.",
+     "where": "Inventory › Reordering Rules › Order; Inventory › Transfers › New; the new order",
+     "expect": "The new order for 7 first reads Waiting, as no raw board is left, and Ready after the receipt. Done: On Hand is 10 shelf boards again and 0 raw boards.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Archive on the rule.",
+     "where": "Inventory › Reordering Rules › Archive",
+     "expect": "The rule stands in the view Archived and no longer in Reordering Rules.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Manufacturing Orders › Check availability",
+    "Manufacturing Orders › Produce All"
+   ],
+   "basis": "old flow MRP-10 steps 10 and 11; addons/stock/models/stock_orderpoint.py: to order = Max - forecast when the forecast is below Min"
+  },
+  {
+   "id": "E2E-MRP-18",
+   "name": "How well does the press run? Capacity, speed, learning and OEE",
+   "who": "Workshop manager",
+   "goal": "Expected minutes follow the work center, and its monthly figures say how well it was used.",
+   "kind": "reporting",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-14",
+    "MRP-01"
+   ],
+   "start": [
+    "the category [Workshop] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the work center [Press]: Cost per hour 60.00, Setup Time 5, Cleanup Time 5, OEE Target 85. Make the goods [Steel Sheet] (cost 7.00) and [Panel] in the category [Workshop], Track Inventory on. New bill [BOM-PANEL]: 1 [Steel Sheet]; operation [Press the panel] on [Press], Manual Duration 30. Receive 30 [Steel Sheet] into WH/Stock.",
+     "where": "Manufacturing › Configuration › Work Centers › New; Products › New; Bills of Materials › New; Inventory › Transfers › New",
+     "expect": "[Press] reads Status Normal, OEE 0 and Productive Time 0. The receipt is Done.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Order P1 for 3 [Panel] and order P2 for 1 [Panel]; Confirm both and press Produce All on both without touching the work orders. Read [Press] after a minute.",
+     "where": "Manufacturing Orders › New; Work Centers › [Press]",
+     "expect": "The work orders are Finished with 100 minutes (10 + 3 × 30) and 40 minutes (10 + 30). [Press] reads OEE 100, Performance 100, Productive Time 2.33 hours and Lost Time 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Let the operation learn: on [Press the panel] set Duration Computation to Computed and Based on to 2. Wait a minute. New order P3 for 2 [Panel]; Confirm. Then set Duration Computation back to Fixed.",
+     "where": "Manufacturing › Configuration › Operations › [Press the panel]; Manufacturing Orders › New",
+     "expect": "Duration becomes 35.00: 140 minutes ÷ 4 pieces of the last two work orders; Manual Duration is not shown meanwhile. P3 expects 80 minutes (10 + 2 × 35). Back on Fixed, Duration is 30.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The press takes two panels at a time: on [Press] add a Product Capacity for [Panel], first with Capacity -1, then with 2. New order P4 for 5 [Panel]; Confirm.",
+     "where": "Work Centers › [Press] › Product Capacities; Manufacturing Orders › New",
+     "expect": "-1 is refused with “Capacity should be a non-negative number.”. With 2 the unit is Units and Setup and Cleanup Time read 5. P4 expects 100 minutes: 10 + 3 rounds × 30.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The press runs at half speed: set Time Efficiency of [Press] to 50. New order P5 for 5 [Panel]; Confirm. Then put Time Efficiency back to 100.",
+     "where": "Work Centers › [Press]; Manufacturing Orders › New",
+     "expect": "P5 expects 190 minutes: 10 + 3 rounds × 60. P4 keeps its 100 minutes.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Slower than planned: on the work order of P3 set Expected Duration to 1, press Start, let it run for three minutes and press Done. Read its time lines.",
+     "where": "Work Orders › [Press the panel] of P3 › Time",
+     "expect": "Two lines: 1.00 minute Fully Productive Time, and the rest as Reduced Speed. Together they are the Real Duration.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Make the reason [Power cut]: Category Availability, Is a Blocking Reason ticked. Press Block on [Press] with it, wait two minutes and press Unblock.",
+     "where": "Productivity Losses › New; Work Centers › [Press] › Block, Unblock",
+     "expect": "Status goes to Blocked and back to Normal. Work Center Time has a line with [Power cut] and the minutes between the two times. In the list of reasons Reduced Speed and Fully Productive Time are not offered.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Work the figures of [Press] out by hand from its time lines and compare. Productive are 141 minutes (100 + 40 + 1); lost are the Reduced Speed minutes of step 6 and the blocked minutes of step 7.",
+     "where": "Work Centers › [Press]; Work Center Time",
+     "expect": "Productive Time 2.35 hours. Lost Time = lost minutes ÷ 60. OEE = 141 ÷ (141 + lost minutes). Performance = 141 expected minutes ÷ the real minutes of the three finished work orders, as a whole per cent.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Produce All on P3. Cancel P4 and P5.",
+     "where": "Manufacturing Orders",
+     "expect": "P3 is Done: 6 panels in stock in all, 24 sheets left. P4 and P5 are Cancelled, and nothing is reserved.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Work Centers",
+    "Work Center Capacities",
+    "Operations",
+    "Work Center Time",
+    "Productivity Losses",
+    "Work Centers › Block",
+    "Work Centers › Unblock",
+    "Manufacturing - The duration of an operation follows its last work orders (automation)",
+    "Manufacturing - Recorded time renews the figures of its work center (automation)"
+   ],
+   "basis": "old flow MRP-14 steps 1, 2, 6, 7, 9; addons/mrp/models/mrp_workcenter.py (oee, performance, blocked_time), mrp_routing.py (time_cycle)"
+  },
+  {
+   "id": "E2E-MRP-19",
+   "name": "Quote a desk: what will it cost and what is missing?",
+   "who": "Cost accountant and purchaser",
+   "goal": "Before a price is given, the bill says what one desk and ten desks cost, with the frame that is made in house.",
+   "kind": "reporting",
+   "modules": [
+    "master",
+    "wms"
+   ],
+   "old": [
+    "MRP-03"
+   ],
+   "start": [
+    "the work center [Assembly] and the category [Workshop] of E2E-MRP-01",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the goods in the category [Workshop], Track Inventory on: [Steel Tube] cost 6.00, [Desk Top] cost 80.00, [Desk Frame], [Desk] sales price 299.00. New bill [BOM-FRAME] for 1 [Desk Frame]: 4 [Steel Tube]; operation [Weld the frame] on [Assembly], Manual Duration 15. New bill [BOM-DESK] for 1 [Desk]: 1 [Desk Top], 1 [Desk Frame]; operation [Mount the desk] on [Assembly], Manual Duration 10.",
+     "where": "Products › New; Manufacturing › Bills of Materials › New",
+     "expect": "Two bills are saved, the second one with the frame as a component.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Overview on [BOM-DESK] and leave the quantity empty.",
+     "where": "Bills of Materials › [BOM-DESK] › Overview",
+     "expect": "[Desk Top] 80.00. [Desk Frame] is a Sub-assembly of 49.00, with its own lines one level deeper: tubes 24.00, welding 25 minutes = 25.00. Mounting 20 minutes = 20.00. Result: one costs RM 149.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "A customer asks for ten: press Overview with the quantity 10.",
+     "where": "[BOM-DESK] › Overview",
+     "expect": "Tops 800.00; frames 400.00 (tubes 240.00, welding 160 minutes = 160.00); mounting 110 minutes = 110.00; together 1,310.00, so one costs RM 131.00. Availability: 10 tops missing, 10 frames to make, 40 tubes missing. The lines of step 2 are gone, not doubled.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Compute Cost from Bill on [BOM-FRAME] and confirm. Then open the product [Desk] and press the button of the same name there. Open [Desk Top].",
+     "where": "Bills of Materials › [BOM-FRAME]; Products › [Desk] › Compute Cost from Bill",
+     "expect": "Cost of [Desk Frame] becomes 49.00 and Cost of [Desk] 149.00, on the product and on its variant. [Desk Top] has no bill and does not offer the button.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The supplier raises his price: set Cost of [Steel Tube] to 7.50. Press Overview on [BOM-DESK] with an empty quantity.",
+     "where": "Products › [Steel Tube]; [BOM-DESK] › Overview",
+     "expect": "The frame costs 55.00 now and the desk RM 155.00. The column Cost of the Product still says 49.00 for the frame: a card changes only when its cost is computed again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "By mistake add 1 [Desk] as a component to [BOM-FRAME] and save. Discard.",
+     "where": "Bills of Materials › [BOM-FRAME] › Components",
+     "expect": "The line is refused, because the two bills would need each other and go round in a circle. The frame still has one component, 4 [Steel Tube].",
+     "type": "refusal",
+     "covers": [
+      "MRP-B2"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "The first goods arrive: receive 10 [Desk Top] and 20 [Steel Tube] into WH/Stock, Source Document [desk parts]. Press Overview on [BOM-DESK] with the quantity 10.",
+     "where": "Inventory › Transfers › New; [BOM-DESK] › Overview",
+     "expect": "The lines show On Hand and Free to Use 10 for the tops, which are no longer missing, and 20 for the tubes, of which 20 are still missing. The cost for ten is RM 1,370.00 (tubes 300.00 now).",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Bills of Materials",
+    "Bill Overview Lines",
+    "BoM Lines",
+    "Bills of Materials › Overview",
+    "Bills of Materials › Compute Cost from Bill"
+   ],
+   "basis": "old flow MRP-03; finding MRP-B2 built 25 Dec 19:27; addons/mrp/report/mrp_report_bom_structure.py; 800 + 300 + 160 + 110 = 1,370"
+  },
+  {
+   "id": "E2E-MRP-20",
+   "name": "The month on the Production Dashboard",
+   "who": "Production manager",
+   "goal": "The dashboard says how many orders are open, late and done, what was made, and where the time went, and it agrees with the records.",
+   "kind": "reporting",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-16"
+   ],
+   "start": [
+    "the work center [Press], the product [Panel] with its bill and capacity, the reason [Power cut] and the 24 [Steel Sheet] in stock of E2E-MRP-18"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the page Production Dashboard. Write down Orders done, Orders open, Orders late and Minutes recorded, and the rows of [Panel], [Steel Sheet], [Press] and [Power cut] in its tables.",
+     "where": "Manufacturing › Production Dashboard",
+     "expect": "Produced shows 6 [Panel]; Components used shows 6 [Steel Sheet] for 42.00; Orders by product shows 3 orders for [Panel]; Time lost by reason shows [Power cut] once, with the minutes of its line in Work Center Time.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New order for 4 [Panel], Source [late panels], Deadline yesterday; Confirm. Reload the page.",
+     "where": "Manufacturing Orders › New; Production Dashboard",
+     "expect": "Orders open and Orders late are each 1 higher than in step 1, apart from what colleagues did meanwhile: the two numbers agree with the lists of open and of late orders at that moment.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Produce All on this order without touching its work order. Reload the page.",
+     "where": "the order › Produce All; Production Dashboard",
+     "expect": "Orders open and late go down by 1, Orders done goes up by 1, Minutes recorded by 70 (10 + 2 rounds × 30). Produced: [Panel] +4 pieces and +98.00 (28.00 parts + 70.00 work). Components used: [Steel Sheet] +4 and +28.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Read Orders by product, Orders by month, Time by product, Time by work center and Use of work centers.",
+     "where": "Production Dashboard",
+     "expect": "[Panel] has 4 done orders now, and this month has one more. Time by product and Time by work center: one more work order, 70 expected and 70 real minutes, for [Panel] and [Press]. Use of work centers: [Press] has 70 productive minutes more.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Set the filter Start of the page to last month, look, and clear it.",
+     "where": "Production Dashboard › filter Start",
+     "expect": "[Panel], [Steel Sheet] and [Press] are in none of the tables, as nothing of them was started last month. Cleared, they are back with the figures of step 4.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Find the order in the board By State. In the view Manufacturing Orders set the filters State = Done and Product = [Panel].",
+     "where": "Manufacturing Orders › By State; Manufacturing Orders",
+     "expect": "The order stands in the column Done. The filtered list shows exactly the four done orders for [Panel]: 3, 1, 2 and 4 pieces.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Production Dashboard",
+    "Manufacturing Orders",
+    "Work Center Time"
+   ],
+   "basis": "old flow MRP-16; the page was called Manufacturing Dashboard on 24 Dec; with the capacity of 2 four panels take 10 + 2 × 30 = 70 minutes"
+  },
+  {
+   "id": "E2E-MRP-21",
+   "name": "Soap and glycerine: a by-product with a lot of its own",
+   "who": "Production operator and quality manager",
+   "goal": "The by-product is stocked, valued and traced like the main product, and goes away again when the product is taken apart.",
+   "kind": "main",
+   "modules": [
+    "wms"
+   ],
+   "old": [
+    "MRP-13",
+    "MRP-04"
+   ],
+   "start": [
+    "the category [Workshop] of E2E-MRP-01; the unit L",
+    "“Receive” in a step means: Inventory › Transfers › New with Operation Type Shah Alam: Receipts, into WH/Stock, then Mark as To Do and Validate"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the goods in the category [Workshop], Track Inventory on, all three with Tracking By Lots: [Palm Oil], unit L, cost 5.00; [Soap Bar], sales price 6.00; [Glycerine], unit L, cost 5.00. New bill [BOM-SOAP], Quantity 10: 5 L [Palm Oil]; by-product 1 L [Glycerine], Cost Share (%) 20.",
+     "where": "Products › Products › New (tab Inventory › Tracking); Manufacturing › Bills of Materials › New",
+     "expect": "The bill makes 10 Units and has one component and one by-product of 20 %.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Receive 10 L [Palm Oil] in the new lot [OIL-01] and 3 L bought [Glycerine] in the new lot [GLY-BOUGHT], Source Document [soap parts].",
+     "where": "Inventory › Transfers › New › Detailed Operations › Lot/Serial Number Name",
+     "expect": "The receipt is Done. Stock shows 10 L of [OIL-01] and 3 L of [GLY-BOUGHT].",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New order for 20 [Soap Bar], Source [soap 1]; Confirm. Read its By-Products. On the Finished Products Transfer add a line under Detailed Operations: 20 [Soap Bar] in the lot [SOAP-01]. Press Produce All.",
+     "where": "Manufacturing Orders › New; Finished Products Transfer; Produce All",
+     "expect": "Confirmed, the order asks for 10 L oil and lists 2 L [Glycerine] To Produce. After Produce All it is Done: 20 bars of [SOAP-01] in stock, no oil left.",
+     "type": "automation",
+     "covers": [
+      "MRP-B7"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Open the By-Products Transfer of the order. If it waits for a lot, add a line under Detailed Operations: 2 L [Glycerine] in the lot [GLY-01], and press Validate. Read the order after a minute.",
+     "where": "the order › By-Products Transfer; the order",
+     "expect": "The transfer is Done: 2 L of [GLY-01] in stock beside the 3 L bought. On the order Lots Made names [SOAP-01] and [GLY-01], and Lots Used names [OIL-01].",
+     "type": "cross-module",
+     "covers": [
+      "MRP-B19"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Read the part Cost of the order and the value of the bars and of the glycerine that it made.",
+     "where": "the order › Cost; Finished Products; By-Products Transfer",
+     "expect": "Real Cost is 50.00 (10 L at 5.00). The 20 bars carry 80 % = 40.00, so one costs 2.00; the 2 L glycerine carry 20 % = 10.00.",
+     "type": "normal",
+     "covers": [
+      "MRPB-G3"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Ten bars are badly pressed and go back into the pot: new unbuild order with the manufacturing order [soap 1], Quantity 10, Lot/Serial Number [SOAP-01]. Press Unbuild.",
+     "where": "Manufacturing › Unbuild Orders › New › Unbuild",
+     "expect": "Done. In stock: 10 bars of [SOAP-01], 1 L of [GLY-01], and still 3 L of [GLY-BOUGHT]: the glycerine is taken from the lot that this order made, not from the older one. 5 L oil are back in the lot [OIL-01].",
+     "type": "automation",
+     "covers": [
+      "MRP-B19",
+      "MRP-B22"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Start from the lot [OIL-01] and find what was made from it; then start from [GLY-01] and find its order.",
+     "where": "Inventory › Lots & Serial Numbers › [OIL-01]; [GLY-01]",
+     "expect": "[OIL-01] is used in the order [soap 1], which made [SOAP-01] and [GLY-01]. [GLY-01] is made in the same order. The unbuild order is listed on the lots too.",
+     "type": "normal",
+     "covers": [
+      "MRP-B19"
+     ]
+    }
+   ],
+   "covers": [
+    "By-products",
+    "Unbuild Orders › Unbuild",
+    "Manufacturing Orders: done, its by-products go into stock (automation)",
+    "Manufacturing - A finished order names the lots used and made (automation)",
+    "Manufacturing - The lots of by-products are named on their order (automation)"
+   ],
+   "basis": "finding MRP-B19 as built on 26 Dec 01:47; by-products with lots were not walked in the old test. Workflow 6b2a01e4becccd95cf15e1dd makes the by-products' transfer and validates it without asking for a lot; 6b2e949affa867db9192a6d2 (Transfers) names the lots on the order once that transfer is Done. The tester settles in step 4 whether the transfer waits for its lot after Produce All"
+  }
+ ],
+ "not_covered": [
+  {
+   "item": "Manufacturing Sub - The entry for the work of an order (automation); Work Centers › Expense Account",
+   "why": "The labour entry is booked only when the shared location Production has a Stock Valuation Account. It has none, the setting belongs to the whole company and testers may not change it. Odoo books nothing in this case either (mrp_account/models/mrp_production.py:101-104)."
+  },
+  {
+   "item": "Manufacturing - Every work center's last month, each night (automation)",
+   "why": "A nightly schedule; it may not be started by hand. E2E-MRP-18 proves the same figures through the automations that run when time is recorded."
+  },
+  {
+   "item": "Automations for records made without the form: Manufacturing Orders, Bills of Materials, BoM Lines, Work Centers get the form's defaults",
+   "why": "They work on records that come from a file, an interface or a workflow. Testers import nothing. For manufacturing orders E2E-MRP-05 and E2E-MRP-17 show it, as a rule makes those orders."
+  },
+  {
+   "item": "Manufacturing - An order deleted while it is made gives up its transfers (automation)",
+   "why": "Deleting an order is switched off (BUSINESS-RULES.md), so nobody can start it from the screen."
+  },
+  {
+   "item": "Manufacturing Orders Sub - Component to Stock Move; ZZ obsolete automations of Bills of Materials and By-products",
+   "why": "The old way of Confirm, kept for orders without component lines, and switched-off leftovers. No user can reach them."
+  },
+  {
+   "item": "Labels and production order on paper",
+   "why": "Nothing is printed and nothing leaves the app. E2E-MRP-02 opens the print and makes the label file."
+  },
+  {
+   "item": "Subcontracting, dependencies between single operations, split and merge of orders, lead times on a bill, Unlock",
+   "why": "The app has no field or button for them, so there is nothing to press. Odoo has them; they are not built."
+  },
+  {
+   "item": "What the roles Manufacturing User and Manufacturing Administrator may see and do",
+   "why": "Belongs to the module master, and there is only one tester, an administrator."
+  }
+ ]
+}

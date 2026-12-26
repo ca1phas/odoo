@@ -1,0 +1,2254 @@
+{
+ "module": "sales",
+ "flows": [
+  {
+   "id": "E2E-SALES-01",
+   "name": "Customers, goods, services and stock ready to sell",
+   "who": "Sales manager, then the warehouse clerk",
+   "goal": "The company can sell: the customers with their invoice and delivery address, the goods and services with price and tax, and goods on the shelf.",
+   "kind": "setup",
+   "modules": [
+    "sales",
+    "master",
+    "wms"
+   ],
+   "old": [
+    "SALES-01"
+   ],
+   "start": [
+    "nothing; used as they are: Payment Terms 30 Days, taxes 10% G and 8% S, unit Units, packaging Pack of 6, location WH/Stock"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Press New and make the customer [Buyer]: Street 12 Jalan Kilang, City Shah Alam, State Selangor, ZIP 40000, Country Malaysia, no Email. On the tab Sales & Purchase choose Customer Payment Terms 30 Days. Submit and open the record.",
+     "where": "Contacts > Contacts > New",
+     "expect": "Saved with Address Type Contact and Customer Payment Terms 30 Days. Sales Order Count is 0 and Total Invoiced is 0.00 or empty.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "On [Buyer] open the tab Contacts and add two contacts there: [Buyer accounts] with Address Type Invoice, City Shah Alam, State Selangor, ZIP 40000, Country Malaysia; and [Buyer store] with Address Type Delivery, Street 8 Jalan Gudang, City Shah Alam, State Selangor, ZIP 40150, Country Malaysia. No Email on either.",
+     "where": "Contacts > [Buyer] > tab Contacts",
+     "expect": "Both are saved without a refusal. Both name [Buyer] as Company and stand in its Contacts table, one as Invoice, one as Delivery.",
+     "type": "normal",
+     "covers": [
+      "SALES-B1"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Make two more customers without an Email: [Dealer] (City Johor Bahru, State Johor, ZIP 80000, Country Malaysia) and [Overseas] (City Singapore, Country Singapore).",
+     "where": "Contacts > Contacts > New",
+     "expect": "Both are saved, each with its country. [Dealer] and [Overseas] are found by name in the list.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the product category [Furniture]. Then make two goods in it, both Product Type Goods, Sales ticked, Unit Units, Sales Taxes 10% G, Track Inventory ticked. [Desk]: Sales Price 500.00, Cost 300.00, Invoicing Policy Ordered quantities, Weight 20, Delivery Time 3, Sales Description: Oak top, 160 x 80 cm. [Chair]: Sales Price 120.00, Cost 70.00, Invoicing Policy Delivered quantities, Weight 5, Packagings Pack of 6, no Sales Description.",
+     "where": "Products > Configuration > Product Categories > New; Products > Products > New",
+     "expect": "Both goods are saved in the category [Furniture]. Within a minute each has one variant by itself, with the price of the product. On Hand reads 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Make three services (Product Type Service, Sales ticked, Unit Units, Sales Taxes 8% S): [Assembly] 80.00 with Invoicing Policy Ordered quantities, [Site visit] 150.00 with Invoicing Policy Delivered quantities, [Delivery charge] 0.00 with Invoicing Policy Ordered quantities.",
+     "where": "Products > Products > New",
+     "expect": "All three are saved with one variant each. None of them asks for stock: Track Inventory and On Hand are not shown for a service.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make a stock line for [Desk] at WH/Stock, press Count, type 300, then press Apply. Do the same for [Chair] with 300.",
+     "where": "Inventory > Stock & Tracking > Stock > New",
+     "expect": "Both lines read On Hand 300.00, Reserved 0.00 and Free To Use 300.00. The products read On Hand 300.00 too.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Contacts",
+    "Products",
+    "Product Categories",
+    "Stock"
+   ],
+   "basis": "Old flow SALES-01 (all steps done, step 1 then failed: SALES-B1, repaired by a colleague before the repairs began). Forms read from sheets/master.md and sheets/wms.md."
+  },
+  {
+   "id": "E2E-SALES-02",
+   "name": "From quotation to money in the bank",
+   "who": "Salesperson, then warehouse clerk, then accountant",
+   "goal": "A customer asks for desks with assembly, gets a quotation, orders, receives the goods, is invoiced and pays; every document and status agrees at the end.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms",
+    "finance",
+    "master"
+   ],
+   "old": [
+    "SALES-03"
+   ],
+   "start": [
+    "[Buyer] with [Buyer accounts] and [Buyer store], [Desk] with stock, [Assembly]: made in E2E-SALES-01",
+    "the company's journals Sales and Bank, used as they are"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "First note Sales Order Count and Total Invoiced of [Buyer], and On Hand and Sold of [Desk]. Then start a new quotation and try to save it three times: with 1 x [Desk] but no Customer; with Customer [Buyer] and a product line without a Product; with Customer [Buyer] and 1 x [Desk] whose Unit was emptied. Close the form without saving.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "None of the three is saved: the form asks for the Customer, then for the Product, then for the Unit. No order is made.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Start a new quotation: Customer [Buyer], tab Other Info > Customer Reference [PO-1001], Order Lines 2 x [Desk] and 2 x [Assembly]. Submit.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "Saved with Status Quotation and a number of its own (S and digits). Desk 500.00 with 10% G, assembly 80.00 with 8% S. Untaxed Amount 1,160.00, Tax 112.80, Total 1,272.80. Expiration is today + 30 days, Tax Mode is Tax Excluded.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Wait up to a minute, reload the quotation and read the addresses, the terms and the two lines.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "It took from the customer: Invoice Address [Buyer accounts], Delivery Address [Buyer store], Payment Terms 30 Days. Pricelist is Default, Fiscal Position is MY Domestic. The desk line has the Description Oak top, 160 x 80 cm; the assembly line has an empty Description (recorded decision: only the Sales Description is taken).",
+     "type": "automation",
+     "covers": [
+      "SALES-B1"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Open the print Quotation from the printer icon, look at it and close it.",
+     "where": "Sales > Orders > the quotation > printer icon > Quotation",
+     "expect": "The print names the customer, the order number, the expiration date and both products, the desk with its description under it. The 10% tax (100.00) and the 8% tax (12.80) stand apart. Total 1,272.80.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The quotation was handed over on paper: press Mark as Sent.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "Status is Quotation Sent. Confirm and Cancel are still offered, Mark as Sent is not.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The customer agrees: press Confirm.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "Status is Sales Order and Quotation/Order Date is the time of now. Expiration is no longer on the form. Customer and Pricelist can no longer be changed. Invoice Status is To Invoice, Delivery Status is Not Delivered.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Wait up to a minute and open the delivery in the table Deliveries of the order.",
+     "where": "Sales > Orders > the order > Deliveries",
+     "expect": "There is one delivery, Status Ready, Contact [Buyer store], Source Document the number of the order. It holds 2 x [Desk] from WH/Stock, reserved, and no line for the assembly. Its Scheduled Date is 3 days after the order (Delivery Time of the desk).",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Validate on the delivery. Then read the stock of [Desk] and the order again.",
+     "where": "Inventory > Operations > Transfers > the delivery; Sales > Orders > the order",
+     "expect": "The delivery is Done. On Hand of [Desk] is 2 lower than in step 1. The desk line reads Quantity Delivered 2.00. The order reads Partially Delivered, because the assembly is not done yet (recorded decision: services count).",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "The desks are assembled: type Quantity Delivered 2 on the assembly line and save.",
+     "where": "Sales > Orders > the order > Order Lines",
+     "expect": "Within a minute Delivery Status is Fully Delivered. Invoice Status is still To Invoice.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Create Invoice and choose One Invoice For: Each order. Then open the invoice from the table Invoices of the order.",
+     "where": "Sales > Orders > the order > Create Invoice",
+     "expect": "One draft Customer Invoice, made out to [Buyer accounts] with Delivery Address [Buyer store], Customer Reference [PO-1001], Source Document the number of the order, Payment Terms 30 Days, Journal Sales. Lines 2 x 500.00 and 2 x 80.00: Untaxed Amount 1,160.00, Tax 112.80, Total 1,272.80. The order reads Fully Invoiced and no longer offers Create Invoice.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Confirm on the invoice and open its tab Journal Items.",
+     "where": "Invoicing > Invoices > the draft",
+     "expect": "Status is Posted with a number of the Sales journal, Invoice Date today, Due Date today + 30 days, Amount Due 1,272.80. The entry balances: debit receivable 220100 1,272.80; credit income 1,000.00 and 160.00; credit sales tax 470200 100.00 and 12.80. MyInvois State stays empty: nothing was sent.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "The money arrives: press Pay, choose Manual Payment of the journal Bank, keep the proposed amount and the date of today, and confirm.",
+     "where": "Invoicing > Invoices > the invoice > Pay",
+     "expect": "The window proposes 1,272.80. After it Payment Status is Paid and Amount Due 0.00. The table Payments holds one payment of 1,272.80 whose entry debits the bank side and credits 220100 with 1,272.80.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Look back at the order, the customer and the product.",
+     "where": "Sales > Orders > the order; Contacts > [Buyer]; Products > Products > [Desk]",
+     "expect": "The order is still Sales Order, Fully Delivered and Fully Invoiced. Against step 1: Sales Order Count of [Buyer] is 1 higher, its Total Invoiced is 1,272.80 higher (with tax; the invoice of its contact [Buyer accounts] counts for the company), Sold of [Desk] is 2 higher.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Orders › Mark as Sent",
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Inventory - Sales Order creates Delivery (automation)",
+    "Orders: Delivery Status follows its lines (automation)",
+    "Orders: Invoice Status follows its lines (automation)",
+    "Sales - A new order takes the addresses and the salesperson of its customer (automation)",
+    "Orders: a pricelist for an order without one (automation)",
+    "Orders: fiscal position from the customer — new order with no position picked (automation)",
+    "Printed tax lines follow the order lines (automation)"
+   ],
+   "basis": "Old flow SALES-03, whose addresses could not be tested then (SALES-B1). addons/sale/models/sale_order.py _prepare_invoice: partner_id = partner_invoice_id. Description only from the Sales Description: App Owner, 25 Sep and 22 Dec 2026. Services count for Delivery Status: App Owner, 28 Sep 2026. Accounts 220100 and 470200 from the finance test of 25 December. The tester settles: the income account (the category's, 510000 Trade Income)."
+  },
+  {
+   "id": "E2E-SALES-03",
+   "name": "Too few on the shelf: part delivery, back order, two invoices, part payment",
+   "who": "Salesperson, buyer, warehouse clerk, accountant",
+   "goal": "The customer orders more than there is; the company sends what it has, buys the rest, sends it later, invoices each part and collects the money in parts. A second order is closed short.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms",
+    "finance",
+    "purchase"
+   ],
+   "old": [
+    "SALES-04"
+   ],
+   "start": [
+    "[Buyer], [Desk] with stock, [Site visit]: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the vendor [Supplier] (Country Malaysia, no Email) and the goods [Stool] in the category [Furniture]: Sales Price 120.00, Cost 70.00, Sales Taxes 10% G, Unit Units, Invoicing Policy Delivered quantities, Track Inventory ticked, Purchase ticked, Vendors: [Supplier] at 70.00. Make its stock line at WH/Stock, Count 6 and Apply.",
+     "where": "Contacts > New; Products > Products > New; Inventory > Stock & Tracking > Stock > New",
+     "expect": "[Stool] has one variant and On Hand 6.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make a quotation for [Buyer]: 10 x [Stool] and 3 x [Site visit]. Submit, wait a minute, and look at the stool line in the table and in its own window.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "Untaxed Amount 1,650.00, Tax 156.00, Total 1,806.00. The stool line says Availability Not Enough Stock and beside it Available 6.00 and Forecasted Stock 6.00, in the table and in the window of the line.",
+     "type": "automation",
+     "covers": [
+      "SALES-G3"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Press Confirm. Look at the buttons and open the delivery.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "Status Sales Order. Invoice Status is Nothing to Invoice, because both products are invoiced on what was delivered, and Create Invoice is not offered. The delivery asks for 10 stools and has 6 reserved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Validate on the delivery. When it asks about the rest, press Create Backorder. Then read the order.",
+     "where": "Inventory > Operations > Transfers > the delivery",
+     "expect": "The delivery is Done with 6 stools. A second delivery for 4 stools exists with Backorder Of the first one, Status Waiting. The stool line reads Quantity Delivered 6.00 and Quantity To Invoice 6.00. The order reads Partially Delivered and To Invoice.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "One of the three visits was made: type Quantity Delivered 1 on the line [Site visit] and save. Press Create Invoice, One Invoice For: Each order.",
+     "where": "Sales > Orders > the order",
+     "expect": "A draft invoice of 6 x 120.00 and 1 x 150.00: Untaxed Amount 870.00, Tax 84.00, Total 954.00. The order reads Nothing to Invoice again, as the rest is not delivered.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "do": "The buyer gets more: make a purchase order for [Supplier] with 20 x [Stool] at 70.00 and press Confirm Order, but do not receive it yet. [Buyer] now asks for 5 more stools for the week after next: make a quotation with Delivery Date today + 10 days and 5 x [Stool], wait a minute and look at its line.",
+     "where": "Purchase > Purchase Orders > New; Sales > Orders > New Quotation",
+     "expect": "The line says Availability Incoming with Available 0.00 and Forecasted Stock 16.00 (20 on their way, 4 of them for the waiting delivery).",
+     "type": "automation",
+     "covers": [
+      "SALES-G3"
+     ],
+     "no": 6
+    },
+    {
+     "do": "The goods come: open the receipt of the purchase order and press Validate. Then look at the waiting delivery of the first order.",
+     "where": "Inventory > Operations > Transfers",
+     "expect": "The receipt is Done and On Hand of [Stool] goes from 0 to 20. Within a minute the waiting delivery has its 4 stools reserved by itself and reads Ready. Free To Use is 16.",
+     "type": "cross-module",
+     "covers": [],
+     "no": 7
+    },
+    {
+     "no": 8,
+     "do": "Press Validate on the second delivery. Type Quantity Delivered 3 on the line [Site visit] and save.",
+     "where": "Inventory > Operations > Transfers; Sales > Orders > the order",
+     "expect": "The stool line reads Quantity Delivered 10.00, On Hand of [Stool] is 16. The order reads Fully Delivered and To Invoice.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Create Invoice, One Invoice For: Each order.",
+     "where": "Sales > Orders > the order",
+     "expect": "A second draft with 4 x 120.00 and 2 x 150.00: Untaxed Amount 780.00, Tax 72.00, Total 852.00. The two invoices make 1,806.00, the total of the order, and the order reads Fully Invoiced.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Confirm on both invoices. On the first press Pay with Manual Payment of the journal Bank and the amount 500.00. Read the invoice, then press Pay again for the rest.",
+     "where": "Invoicing > Invoices",
+     "expect": "After 500.00: Payment Status Partially Paid, Amount Due 454.00. The second time the window proposes 454.00; after it the invoice is Paid with Amount Due 0.00. The second invoice stays Not Paid with 852.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Confirm on the quotation of 5 x [Stool] (step 6). On the delivery set the quantity to 3 on the line under Detailed Operations, press Validate, then No Backorder.",
+     "where": "Sales > Orders > the quotation of step 6; Inventory > Operations > Transfers",
+     "expect": "The delivery is Done with 3 stools and no second delivery is open. The order line reads Quantity Delivered 3.00 and the order Fully Delivered. Within a minute the order has an activity for its salesperson that names the delivery, [Stool] and the 2 that were not sent.",
+     "type": "cross-module",
+     "covers": [
+      "SALES-G1"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Press Create Invoice on that order, One Invoice For: Each order.",
+     "where": "Sales > Orders > the second order",
+     "expect": "A draft of 3 x 120.00: Untaxed Amount 360.00, Tax 36.00, Total 396.00. The order reads Fully Invoiced, although 5 were ordered, because nothing more will be delivered.",
+     "type": "automation",
+     "covers": [
+      "SALES-G2"
+     ]
+    },
+    {
+     "no": 13,
+     "do": "Make an order for [Buyer] with 1 x [Desk] and 100 x [Stool], tab Other Info > Shipping Policy When all products are ready, and confirm it. Read the delivery. Then press Cancel on the order and say yes.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "The delivery stays Waiting, although the desk is there: nothing is sent until all is ready. Shipping Policy can no longer be changed. After Cancel the order and the delivery are Cancelled and nothing of [Desk] or [Stool] stays reserved for it.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Orders › Cancel",
+    "Stock availability: a quotation line changed (automation)",
+    "Orders: Delivery Status follows its lines (automation)",
+    "Stock availability: a quotation's delivery date or status changed (automation)",
+    "Sales - A delivery closed short gives the salesperson a to-do (automation)"
+   ],
+   "basis": "Old flow SALES-04; behaviour since the repair of SALES-G1, SALES-G2, SALES-G3. The goods now come in with a purchase order instead of a count, as in the real process. Forecasted Stock 6.00: no open move of the product (addons/sale_stock/models/sale_order_line.py _compute_qty_at_date)."
+  },
+  {
+   "id": "E2E-SALES-04",
+   "name": "Deposit first, balance on the final invoice",
+   "who": "Salesperson, accountant, warehouse clerk",
+   "goal": "The customer pays 30 percent before the goods leave; the final invoice takes the deposit off again, and the deposit account ends at zero for this order.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "SALES-05",
+    "SALES-07"
+   ],
+   "start": [
+    "[Buyer], [Desk] with stock, [Assembly]: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make an order for [Buyer] with 2 x [Desk] and 1 x [Assembly], tab Other Info > Customer Reference [PO-DEPOSIT], and press Confirm.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "Status Sales Order. Untaxed Amount 1,080.00, Tax 106.40, Total 1,186.40. Down Payment is offered.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Down Payment three times with a wrong value: Percentage 0; Percentage 120; Fixed Amount 5000.",
+     "where": "Sales > Orders > the order > Down Payment",
+     "expect": "No invoice is made and no line is added to the order. The user is told why each time: more than 0; not more than 100% of the order; not more than the total of the order, RM 1186.40 (the message is pushed to the screen: read it in the run history).",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Down Payment with Percentage 30 and open the new invoice from the table Invoices.",
+     "where": "Sales > Orders > the order > Down Payment",
+     "expect": "A draft Customer Invoice of 355.92 with one line per tax: 300.00 with 10% G (tax 30.00) and 24.00 with 8% S (tax 1.92), called Down payment of 30%, on account 440400 Customers Deposits. The order got a heading Down Payments with two lines of quantity 0 marked (Draft). Its Total stays 1,186.40 and it stays To Invoice.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Confirm on that invoice, then Pay the full 355.92 with Manual Payment of the journal Bank. Read its Journal Items and the two deposit lines of the order.",
+     "where": "Invoicing > Invoices > the deposit invoice",
+     "expect": "Paid. The entry: debit 220100 355.92; credit 440400 324.00 in total; credit 470200 31.92. The two lines on the order no longer say (Draft): they name the number of the invoice and its date.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Try to change the Unit Price of a deposit line on the order.",
+     "where": "Sales > Orders > the order > Order Lines",
+     "expect": "Its fields are closed: the line is kept by its invoice.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Validate on the delivery of the 2 desks and type Quantity Delivered 1 on the assembly line.",
+     "where": "Inventory > Operations > Transfers; Sales > Orders > the order",
+     "expect": "The order reads Fully Delivered. The deposit lines ask for no delivery.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Create Invoice, One Invoice For: Each order.",
+     "where": "Sales > Orders > the order",
+     "expect": "The final draft has the desks (1,000.00) and the assembly (80.00), and under a heading Down Payments -300.00 and -24.00: Untaxed Amount 756.00, Tax 74.48, Total 830.48. The order reads Fully Invoiced.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Confirm on the final invoice, pay the full amount with Manual Payment of the journal Bank, and read its Journal Items.",
+     "where": "Invoicing > Invoices > the final invoice",
+     "expect": "Paid. 355.92 + 830.48 = 1,186.40, the total of the order. The entry debits 440400 with 324.00, just what the deposit invoice credited: nothing is left there for this order.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Make and confirm a second order for [Buyer] with 1 x [Desk]. Press Down Payment with Fixed Amount 200. Then press Cancel on that draft invoice.",
+     "where": "Sales > Orders; Invoicing > Invoices > the draft",
+     "expect": "The draft was 181.82 + 18.18 = 200.00. After Cancel the line on the order reads Down Payment (Cancelled).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Create Invoice on the second order, One Invoice For: Each order.",
+     "where": "Sales > Orders > the second order",
+     "expect": "The draft is the full amount: Untaxed Amount 500.00, Tax 50.00, Total 550.00. A cancelled deposit is not taken off.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "The customer wants the first order once more: use Recreate on it from the menu of its row, save the new quotation, wait 30 seconds and reload it.",
+     "where": "Sales > Orders > row menu of the first order > Recreate",
+     "expect": "A new Quotation with a new number, Quotation/Order Date today, Expiration today + 30 days, an empty Customer Reference, no delivery and no invoice. The heading Down Payments and its lines are gone: 2 x [Desk] and 1 x [Assembly], Total 1,186.40.",
+     "type": "automation",
+     "covers": [
+      "SALES-B5"
+     ]
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Orders › Down Payment",
+    "Orders › Create Invoice",
+    "Sales Sub - A down payment line per tax (automation)",
+    "Sales - A copied order leaves the old down payments behind (automation)"
+   ],
+   "basis": "Old flow SALES-05 (all steps right on 24 December) and SALES-07 step 9 with the repair of SALES-B5 (the lines leave about 20 seconds after saving). addons/sale/wizard/sale_make_invoice_advance.py."
+  },
+  {
+   "id": "E2E-SALES-05",
+   "name": "Price lists: dealer, quantity, dated and cost prices",
+   "who": "Sales manager, then a salesperson",
+   "goal": "Dealers get their own prices by category, quantity and date, a second list builds on the first, wrong rules are refused, and an order takes the right price by itself.",
+   "kind": "setup",
+   "modules": [
+    "sales",
+    "master",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SALES-02"
+   ],
+   "start": [
+    "[Dealer], [Furniture], [Desk], [Chair] with stock: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the price list [Dealer prices], Currency MYR, with three rules: category [Furniture], Apply Discount, Discount 5; product [Chair], Min. Quantity 10, Apply Fixed Price, Fixed Price 100.00; product [Desk], Apply Fixed Price, Fixed Price 450.00, Start Date yesterday 00:00, End Date today + 10 days 23:59.",
+     "where": "Products > Pricelists > New",
+     "expect": "Saved with Status OK and three rules. Applied On names the category, the chair and the desk. A rule shows only the fields of its Apply, and a chosen Category closes Product.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "In [Dealer prices] try wrong rules, one at a time, and discard each: Apply Fixed Price without a price; Apply Surcharge without Based on; Discount 120; an End Date before the Start Date; a Surcharge on Cost with Min. Margin 20 and Max. Margin 10; Round off to -5.",
+     "where": "Products > Pricelists > [Dealer prices] > Rules",
+     "expect": "None is saved. The price and the base are asked for. Messages: 'The end date should be after the start date.', 'The minimum margin should be lower than the maximum margin.', 'The rounding method must be strictly positive.' A discount above 100 is not accepted.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make the price list [VIP prices], Currency MYR, with two rules: all products, Apply Discount, Discount 10, Other Pricelist [Dealer prices]; product [Chair], Apply Surcharge, Surcharge 30, Based on Cost, Round off to 5.00, Extra Fee 1.50.",
+     "where": "Products > Pricelists > New",
+     "expect": "Saved with Status OK and two rules.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Give the customer [Dealer] the Pricelist [Dealer prices] and save. Start a quotation for [Dealer] with 1 x [Desk] and 9 x [Chair], submit, wait a minute and reload.",
+     "where": "Contacts > [Dealer] > tab Sales & Purchase; Sales > Orders > New Quotation",
+     "expect": "The quotation has Pricelist [Dealer prices] by itself. Desk 450.00 without a discount (the dated price goes before the category). Chairs 120.00 with Discount 5.00, Subtotal 1,026.00. Untaxed Amount 1,476.00, Tax 147.60, Total 1,623.60.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Raise the chairs to 10 and save. Then change that line to Quantity 2, Unit Pack of 6, and save.",
+     "where": "Sales > Orders > the quotation > Order Lines",
+     "expect": "With 10 chairs the price is 100.00 without a discount: Untaxed Amount 1,450.00, Tax 145.00, Total 1,595.00. With two packs (12 chairs) the same rule holds: 600.00 a pack, Subtotal 1,200.00, Total 1,815.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make a second quotation for [Dealer] with Quotation/Order Date today + 20 days and 1 x [Desk].",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "The dated price is over by then: desk 500.00 with Discount 5.00, Subtotal 475.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "do": "The dealer orders by the pack: make a quotation for [Dealer] with Quantity 2, Unit Pack of 6 of [Chair], note On Hand of [Chair], press Confirm, press Validate on the delivery, and press Create Invoice (Each order).",
+     "where": "Sales > Orders > New Quotation; Inventory > Operations > Transfers",
+     "expect": "On Hand of [Chair] is 12 lower. The order line reads Quantity Delivered 2.00 (packs) and the order Fully Delivered. The draft invoice has 2 packs at 600.00: Untaxed Amount 1,200.00, Tax 120.00, Total 1,320.00.",
+     "type": "cross-module",
+     "covers": [],
+     "no": 7
+    },
+    {
+     "no": 8,
+     "do": "On the first quotation put the chairs back to Quantity 10, Unit Units, save, and then change Pricelist to [VIP prices] and save.",
+     "where": "Sales > Orders > the first quotation",
+     "expect": "Every line is priced again within a minute. Desk 450.00 with Discount 10.00 = 405.00. Chairs 91.50 (70.00 + 30% = 91.00, rounded to 90.00, plus 1.50) x 10 = 915.00. Untaxed Amount 1,320.00, Tax 132.00, Total 1,452.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Try to change the Currency of [VIP prices].",
+     "where": "Products > Pricelists > [VIP prices]",
+     "expect": "The Currency is closed, because a quotation uses this price list.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make [Loop A] with a rule for all products, Discount 5 on Other Pricelist [Loop B] (make [Loop B] first, without rules). Then give [Loop B] a rule Discount 5 on Other Pricelist [Loop A]. Look for both under Pricelist on a new quotation. Then change the rule of [Loop A] to Apply Fixed Price, Fixed Price 90.00.",
+     "where": "Products > Pricelists; Sales > Orders > New Quotation",
+     "expect": "The loop is caught: within a minute both read Status Loop with the reason, and neither is offered on a quotation. After the last change the rule has no Other Pricelist any more and both read Status OK again.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Archive on [VIP prices]. Look for it on a new quotation and read the quotation that has it. Then open the view Archived and press Unarchive. At the end press Archive on [Loop A] and [Loop B], so that they are not offered to others.",
+     "where": "Products > Pricelists; Sales > Orders",
+     "expect": "Archived, it stands in the view Archived only and is not offered on a new quotation; the first quotation keeps its Total of 1,452.00. Unarchived, it is offered again.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Pricelists",
+    "Price Rules",
+    "Orders",
+    "Order Lines",
+    "Pricelists › Archive",
+    "Pricelists › Unarchive",
+    "Order Lines: price from the pricelist (automation)",
+    "Orders: re-price the lines when the pricelist changes (automation)",
+    "Pricelists: chain and loop check (automation)",
+    "Price Rules: check the chains (automation)",
+    "Price Rules: a fixed price takes no other pricelist (automation)"
+   ],
+   "basis": "Old flow SALES-02 (all steps right on 24 December); dates made relative so that it can be repeated. A loop is marked instead of refused: recorded difference from Odoo (addons/product/models/product_pricelist_item.py _check_pricelist_recursion). New: the pack is delivered and invoiced (qty_delivered is kept in the unit of the line)."
+  },
+  {
+   "id": "E2E-SALES-06",
+   "name": "Discounts, a price agreed by hand, and prices with tax included",
+   "who": "Salesperson, accountant",
+   "goal": "A salesperson gives a line discount, an agreed price and a discount on the whole order; the invoice says exactly what the quotation promised, also when prices include tax.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "SALES-06"
+   ],
+   "start": [
+    "[Buyer], [Desk] with stock, [Assembly]: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make a quotation for [Buyer] with 2 x [Desk], Discount 15 typed on this new line, and 2 x [Assembly]. Submit, wait a minute and reload.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "The Discount of the desk is still 15.00 and its Subtotal 850.00. Untaxed Amount 1,010.00, Tax 97.80, Total 1,107.80.",
+     "type": "automation",
+     "covers": [
+      "SALES-B2"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Change only the Quantity of the desk to 3, save and wait half a minute. Then type Quantity 2 and Discount 15 on that line together and save.",
+     "where": "Sales > Orders > the quotation > Order Lines",
+     "expect": "With only the quantity changed, the price list fills the discount again (Default gives none): Discount 0.00, Subtotal 1,500.00. With both typed in one save, both stay: Discount 15.00, Subtotal 850.00, Total 1,107.80.",
+     "type": "automation",
+     "covers": [
+      "SALES-B2"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Type Unit Price 75.00 on the assembly line and save; raise it to Quantity 3 and save. Then put Quantity 2 and Unit Price 80.00 back.",
+     "where": "Sales > Orders > the quotation > Order Lines",
+     "expect": "A price typed by hand stays: 75.00 after both saves, Subtotal 225.00 with 3. At the end the totals are 1,010.00, 97.80 and 1,107.80 again.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Type Discount 150 on the desk line and try to save; discard. Then press Apply Discount with Discount Type Global Discount (%) and Discount Value 150.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "Both are refused: a line discount is at most 100, and 'Invalid discount amount. A percentage cannot be more than 100.' No discount line is added.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Apply Discount with Discount Type Global Discount (%) and Discount Value 10.",
+     "where": "Sales > Orders > the quotation > Apply Discount",
+     "expect": "Two discount lines are added, one per tax: -85.00 with 10% G and -16.00 with 8% S. Untaxed Amount 909.00, Tax 88.02, Total 997.02.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Apply Discount again with Discount Type Fixed Amount (Whole) and Discount Value 100. Read the total, then delete the two lines of this second discount.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "The second discount comes on top of the first: the Total drops by exactly 100.00 to 897.02 (817.83 + 79.19). After deleting its lines the figures are 909.00, 88.02 and 997.02 again.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Confirm, look at the delivery, and press Create Invoice, One Invoice For: Each order.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "The delivery holds 2 x [Desk] only; the discount lines ask for nothing. The draft invoice has the four lines of the order, the desk with Discount 15.00: Untaxed Amount 909.00, Tax 88.02, Total 997.02. The order reads Fully Invoiced.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "A private customer wants prices with tax: make a quotation for [Buyer] with Tax Mode Tax Included and 1 x [Desk]. Submit, wait half a minute and read it.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "Unit Price 550.00. Untaxed Amount 500.00, Tax 50.00, Total 550.00: the customer pays the same as with tax on top.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Type Unit Price 110.00 on the desk line and save. Then press Confirm and Create Invoice (Each order), and press Confirm on the invoice.",
+     "where": "Sales > Orders > the quotation; Invoicing > Invoices",
+     "expect": "The quotation and the invoice both read Untaxed Amount 100.00, Tax 10.00, Total 110.00, and the invoice has Tax mode Tax Included. Its entry: debit 220100 110.00, credit income 100.00, credit 470200 10.00.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Orders › Apply Discount",
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Order Lines: price from the pricelist (automation)",
+    "Discount lines count as delivered (automation)",
+    "Order Lines: a discount typed alone is noted (automation)",
+    "Printed tax lines follow the order's tax mode (automation)"
+   ],
+   "basis": "Old flow SALES-06; behaviour since the repair of SALES-B2: a typed discount stays, a later change of only quantity, product or unit lets the price list fill it again (addons/sale/models/sale_order_line.py _compute_discount)."
+  },
+  {
+   "id": "E2E-SALES-07",
+   "name": "Quotation template with headings, hidden prices and optional extras",
+   "who": "Sales manager, then a salesperson",
+   "goal": "A ready-made offer is kept as a template; quotations start from it, extras count only when the customer takes them, and a repeat order copies the order, not the template.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SALES-07"
+   ],
+   "start": [
+    "[Dealer] with the Pricelist [Dealer prices]: made in E2E-SALES-05",
+    "[Desk] and [Chair] with stock, [Assembly]: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Start a new record and choose Create: Create Template. Fill Quotation Duration 10 and these Order Lines in this order: Section Furniture; 1 x [Desk]; 2 x [Chair]; Section Services with Customer's Copy Hide Prices; 1 x [Assembly]; Note Delivery within two weeks. Terms and conditions: Balance on delivery. Try to submit without a Template Name, then give the name [Office starter] and submit.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "Without a name it is refused: Template Name is asked for. With the name it is saved. No Customer is asked for and the customer fields are not shown.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Look for the template in the lists and open it.",
+     "where": "Sales > Orders > views Templates, Quotations & Orders",
+     "expect": "[Office starter] stands in the view Templates and not in Quotations & Orders. Confirm, Send, Cancel and Create Invoice are not offered on it.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Start a quotation: tick Create from Template, choose Quotation Template [Office starter] and read the form before saving.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "The six lines, the terms Balance on delivery and Expiration today + 10 days are filled in already.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Choose Customer [Dealer] and submit. Wait a minute and reload.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "The lines have the dealer's prices: desk 450.00, chairs 2 x 120.00 less 5% = 228.00, assembly 80.00. Untaxed Amount 758.00, Tax 74.20, Total 832.20. The heading Services has Customer's Copy Hide Prices, like the template.",
+     "type": "automation",
+     "covers": [
+      "SALES-B3"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Open the print Quotation, look at it and close it.",
+     "where": "Sales > Orders > the quotation > printer icon > Quotation",
+     "expect": "Headings, products and the note stand in the order of the quotation. Under Services the assembly prints no price and no amount of its own. The Total is 832.20.",
+     "type": "normal",
+     "covers": [
+      "SALES-B3"
+     ]
+    },
+    {
+     "do": "Set Customer's Copy of the heading Furniture to Hide Composition, save, and open the print once more. Then set it back to Show Everything and save.",
+     "where": "Sales > Orders > the quotation > Order Lines; printer icon > Quotation",
+     "expect": "Furniture is printed as one line with its amount of 678.00 (450.00 + 228.00); the desk and the chairs are not listed. The Total is still 832.20.",
+     "type": "normal",
+     "covers": [],
+     "no": 6
+    },
+    {
+     "no": 7,
+     "do": "Offer an extra: add a Section Extras at the end and below it 1 x [Chair], and save (Total 957.60). Then tick Optional Line on the section Extras and save. Wait half a minute and read the total.",
+     "where": "Sales > Orders > the quotation > Order Lines",
+     "expect": "The extra chair goes to Quantity 0 and does not count: the Total is 832.20 again. The two chairs under Furniture keep their quantity.",
+     "type": "automation",
+     "covers": [
+      "SALES-G4"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Untick Optional Line on Extras and save, read the total; tick it again and save. The customer takes the extra chair: type Quantity 1 on it and save.",
+     "where": "Sales > Orders > the quotation > Order Lines",
+     "expect": "Unticked: the chair goes back to 1 and the Total is 957.60. Ticked again: 0 and 832.20. After typing 1 it stays 1 and the Total is 957.60 (114.00 + 11.40 more).",
+     "type": "automation",
+     "covers": [
+      "SALES-G4"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Press Confirm, open the delivery, then press Create Invoice, One Invoice For: Each order.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "The delivery holds 1 desk and 3 chairs and nothing for headings or the note. The draft invoice has the heading Furniture above the desk, the heading Services above the assembly, and the note: Untaxed Amount 530.00, Tax 51.40, Total 581.40. Its Terms and Conditions say Balance on delivery. Chairs are not on it (invoiced on delivery), and so the heading Extras is not either.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Change the template [Office starter] to 2 x [Desk]. Make a new quotation from it for [Dealer] and submit.",
+     "where": "Sales > Orders > Templates; New Quotation",
+     "expect": "The new quotation starts with 2 desks: Untaxed Amount 1,208.00, Tax 119.20, Total 1,327.20. The confirmed order of step 9 keeps its 1 desk.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Make a second template [Meeting room] with 1 x [Desk] and 6 x [Chair]. On a new quotation choose [Office starter], then change it to [Meeting room] before saving, choose Customer [Dealer] and submit.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "Only the lines of [Meeting room] are there: desk 450.00 and 6 chairs 684.00. Untaxed Amount 1,134.00, Tax 113.40, Total 1,247.40.",
+     "type": "automation",
+     "covers": [
+      "SALES-B4"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "The dealer wants the confirmed order once more: use Recreate on it from the menu of its row, submit, wait half a minute and reload.",
+     "where": "Sales > Orders > row menu of the order of step 9 > Recreate",
+     "expect": "A new Quotation with the lines of the order, not of the changed template: 1 desk, 2 chairs, the assembly and the 1 extra chair, Total 957.60. New number, Quotation/Order Date today, a new Expiration, empty Customer Reference, no delivery and no invoice.",
+     "type": "automation",
+     "covers": [
+      "SALES-B4",
+      "SALES-B5"
+     ]
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Sales - The lines of an optional section start at quantity 0 (automation)",
+    "Orders: a record created as a template is ticked Is Template (automation)",
+    "Sales Sub - A heading or note on the invoice (automation)"
+   ],
+   "basis": "Old flow SALES-07; behaviour since the repairs of SALES-B3, SALES-B4, SALES-B5 and SALES-G4. Odoo copies the quantities of all lines when an order is duplicated, so the extra chair stays 1 in the last step. Hide Composition: addons/sale/models/sale_order_line.py collapse_composition."
+  },
+  {
+   "id": "E2E-SALES-08",
+   "name": "Products with variants, and a set sold at one price",
+   "who": "Sales manager, salesperson, warehouse clerk",
+   "goal": "A lamp is sold by finish, and a desk set is sold at one price whose products are chosen, delivered and invoiced one by one.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "master",
+    "pos",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SALES-08"
+   ],
+   "start": [
+    "[Buyer], [Desk] and [Chair] with stock: made in E2E-SALES-01",
+    "[Dealer] with the Pricelist [Dealer prices]: made in E2E-SALES-05"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the category [Lighting] and in it the goods [Lamp]: Sales Price 60.00, Cost 30.00, Sales Taxes 10% G, Unit Units, Invoicing Policy Ordered quantities, Weight 1, Track Inventory ticked. On the tab Attributes & Variants add an attribute [Finish] with the values White, and Brass with Extra Price 15.00. Put 20 of each variant on WH/Stock (stock line, Count 20, Apply).",
+     "where": "Products > Products > New; Inventory > Stock & Tracking > Stock",
+     "expect": "Two variants are made by themselves: White at 60.00 and Brass at 75.00. Each has On Hand 20.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make two choices: [Choose a desk] with the item [Desk]; [Choose an extra] with the items [Chair], and [Lamp] Brass with Extra Price Surcharge 5.00. Then make the product [Desk set]: Product Type Combo, Sales Price 560.00, Sales Taxes 10% G, Combo Choices both.",
+     "where": "Point of Sale > POS Configuration > Product Combos > New; Products > Products > New",
+     "expect": "Combo Price reads 500.00 for the first choice and 75.00 for the second: the cheapest product of each. [Desk set] is saved with both choices.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Quote 2 x [Lamp] Brass and 1 x [Lamp] White to [Buyer]. Then add a rule to [Dealer prices]: product [Lamp], Variant Brass, Apply Fixed Price, Fixed Price 70.00. Quote the same to [Dealer].",
+     "where": "Sales > Orders > New Quotation; Products > Pricelists > [Dealer prices]",
+     "expect": "Each finish is offered by its name. For [Buyer]: 150.00 and 60.00, Total 231.00. On the rule the Variant can be chosen, because the lamp has two. For [Dealer]: 140.00 and 60.00, Total 220.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Quote 2 x [Desk set] to [Buyer]; under Combo Choices choose only [Desk] and leave the choice [Choose an extra] open. Submit, wait a minute, then press Confirm.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "The user is told which choice is missing: 'In the combo [Desk set], choose one of: [Choose an extra]', and nothing says that products were not added because of a price. Confirm changes nothing and says 'A combo on this order has no products yet. Choose one from each choice under Combo Choices on its line, save, and confirm again.' The order stays a Quotation.",
+     "type": "refusal",
+     "covers": [
+      "SALES-B6"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "On the line of the set choose [Lamp] Brass under Combo Choices as well, so that [Desk] and [Lamp] Brass are chosen, and save. Wait a minute and reload.",
+     "where": "Sales > Orders > the quotation > Order Lines",
+     "expect": "Two lines came under the set: desk 2 x 486.96 and lamp 2 x 78.04 (73.04 + 5.00 surcharge). The line of the set itself is 0.00. Untaxed Amount 1,130.00, Tax 113.00, Total 1,243.00. No message says that they were not added.",
+     "type": "automation",
+     "covers": [
+      "SALES-B6"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Raise the set to Quantity 3 and save, wait and read. Then give the line of the set Discount 10, save, wait and read.",
+     "where": "Sales > Orders > the quotation > Order Lines",
+     "expect": "The products follow. With 3 sets: 1,695.00, tax 169.50, Total 1,864.50. With the discount on each product: 1,525.50, tax 152.55, Total 1,678.05.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Delete only the line of the lamp and save. Then change the choice on the set to [Chair] and save. Then change it back to [Lamp] Brass and save. Wait half a minute after each save. At the end read the failed runs of these minutes.",
+     "where": "Sales > Orders > the quotation > Order Lines",
+     "expect": "The deleted line comes back. With the chair the second line is the chair at 73.04; with the lamp it is the lamp at 78.04 again. No workflow run of this quotation failed.",
+     "type": "automation",
+     "covers": [
+      "SALES-B7"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Set the line of the set to Quantity 2 and Discount 0, save, wait, and press Confirm. Open the delivery. Then try to change Combo Choices.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "The order is confirmed with Total 1,243.00. The delivery has 2 x [Desk] and 2 x [Lamp] Brass and no line for the set. What the set holds can no longer be changed.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Validate on the delivery, then Create Invoice on the order, One Invoice For: Each order.",
+     "where": "Inventory > Operations > Transfers; Sales > Orders > the order",
+     "expect": "The order reads Fully Delivered. The draft invoice has the heading [Desk set] x 2 and the two products: Untaxed Amount 1,130.00, Tax 113.00, Total 1,243.00. The order reads Fully Invoiced.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make another quotation for [Buyer] with 1 x [Chair] and 1 x [Desk set] (with [Desk] and [Chair] chosen). Save, wait until the products are there, then delete the line of the set and save.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "The products of the set go with it. Only the single chair is left: Untaxed Amount 120.00, Tax 12.00, Total 132.00.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Pricelists",
+    "Price Rules",
+    "Product Combos",
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Sales - A combo brings its products (automation)",
+    "Sales - A combo's discount is its products' (automation)",
+    "Sales - A deleted combo takes its products along (automation)"
+   ],
+   "basis": "Old flow SALES-08; behaviour since the repairs of SALES-B6 and SALES-B7. Share of the set price: 560.00 x 500 / 575 = 486.96, rest 73.04 (addons/sale/models/sale_order_line.py _get_combo_item_display_price)."
+  },
+  {
+   "id": "E2E-SALES-09",
+   "name": "Delivery methods: what each costs and for whom it is refused",
+   "who": "Sales manager, then a salesperson",
+   "goal": "The company sets up its own van, a courier with prices by weight and services with limits; an order that does not fit a method is refused with the reason.",
+   "kind": "setup",
+   "modules": [
+    "sales",
+    "wms",
+    "master"
+   ],
+   "old": [
+    "SALES-09"
+   ],
+   "start": [
+    "[Buyer] with [Buyer store] (Selangor, ZIP 40150), [Dealer] (Johor), [Desk], [Chair], [Delivery charge]: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the delivery method [Van]: Provider Fixed Price, Delivery Product [Delivery charge], Fixed Price 30.00, Free if order amount is above ticked with Amount 1000, States Selangor, Description: Our own van, Monday to Friday.",
+     "where": "Inventory > Warehouse Setup > Delivery Methods > New",
+     "expect": "Saved. As Delivery Product only services are offered: [Desk] cannot be found there.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the delivery method [Courier]: Provider Based on Rules, Delivery Product [Delivery charge], Margin on Rate 10, Fixed Margin 2.00, Description: Collected every day at 4 pm. Under Pricing add two rules: Weight <= 10, Sale Base Price 12.00; and Weight <= 50, Sale Base Price 15.00, Sale Price 1.00 times Weight.",
+     "where": "Inventory > Warehouse Setup > Delivery Methods > New; Delivery Price Rules",
+     "expect": "Saved; Fixed Price is not shown for this provider. Within a minute the rules are named by themselves: 'if weight <= 10.00 then fixed price 12.00' and 'if weight <= 50.00 then fixed price 15.00 plus 1.00 times weight'.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Try wrong set-ups and discard each: Margin on Rate -150 on [Courier]; a third price rule for [Courier] without Maximum Value; Free if order amount is above ticked on a new method without Amount.",
+     "where": "Inventory > Warehouse Setup > Delivery Methods; Delivery Price Rules",
+     "expect": "All three are refused. The margin says 'Margin cannot be lower than -100%.'; Maximum Value and Amount are asked for.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the product tags [Bulky] and [Fragile]. On the product [Chair] set Volume 0.1 (tab Inventory) and Tags [Bulky] (tab General Information). Then make six more methods, all Fixed Price with Delivery Product [Delivery charge]: [Parcel locker] 8.00, Max Weight 10; [Box service] 12.00, Max Volume 0.2; [Singapore post] 60.00, Countries Singapore; [City bike] 15.00, Zip Prefixes 50; [Glass handling] 90.00, Must Have Tags [Fragile]; [Letter service] 5.00, Excluded Tags [Bulky].",
+     "where": "Products > Configuration > Product Tags; Products > Products > [Chair]; Inventory > Warehouse Setup > Delivery Methods > New",
+     "expect": "All six are saved and stand in the view All.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Make a quotation for [Buyer] with 4 x [Chair] (20 kg, 0.4 m3, to Selangor 40150). Press Add Shipping four times and choose [Parcel locker], [Box service], [Glass handling], [Letter service].",
+     "where": "Sales > Orders > New Quotation > Add Shipping",
+     "expect": "Each is refused and no line is added: the Total stays 528.00 and Delivery Method empty. A card No delivery charge added gives the reason: takes up to 10 kg, this order weighs 20 kg; takes up to 0.2 m3, this order has 0.4 m3; only for orders with a product that has one of its Must Have Tags; does not take a product of this order, it has one of its Excluded Tags. (The card is pushed: read it in the run history.)",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "On the same quotation press Add Shipping and choose [Singapore post], then [City bike]. Then make a quotation for [Dealer] with 1 x [Chair] and try [Van].",
+     "where": "Sales > Orders > Add Shipping",
+     "expect": "All three are refused by address (country, ZIP code, state): 'Error: this delivery method is not available for this address.' No line is added.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Make a quotation for [Buyer] with 3 x [Desk] (60 kg), press Add Shipping and choose [Courier].",
+     "where": "Sales > Orders > New Quotation > Add Shipping",
+     "expect": "Refused, because no price rule goes up to 60 kg: 'Not available for current order'. The Total stays 1,650.00.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Archive on [Parcel locker]. Look for it in the window Add Shipping of the first quotation. Open the view Archived, press Unarchive and look again. At the end press Archive on the six methods of step 4, so that they are not offered to others.",
+     "where": "Inventory > Warehouse Setup > Delivery Methods; Sales > Orders > Add Shipping",
+     "expect": "Archived, it stands in the view Archived and is not offered in the window. Unarchived, it is back in the view All and is offered again.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Delivery Methods",
+    "Delivery Price Rules",
+    "Orders › Add Shipping",
+    "Delivery Methods › Archive",
+    "Delivery Methods › Unarchive",
+    "Inventory - name of a delivery price rule (automation)"
+   ],
+   "basis": "Old flow SALES-09 steps 1, 2, 6 and 11. Reasons on the screen: Teh Li Wei, 26 December 01:54; the texts were read in the step Delivery price of Add Shipping (6b252af3becccd95cfa9dfd4). The window offers every method and refuses the ones that do not fit (Odoo leaves them out of the list): noted by its builder."
+  },
+  {
+   "id": "E2E-SALES-10",
+   "name": "An order with a delivery charge: free, changed, taken off",
+   "who": "Salesperson, warehouse clerk",
+   "goal": "The delivery charge follows the order until it is invoiced, goes to the delivery and the invoice, and can be taken off again while it is not invoiced.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms",
+    "finance",
+    "master"
+   ],
+   "old": [
+    "SALES-09"
+   ],
+   "start": [
+    "[Van], [Courier]: made in E2E-SALES-09",
+    "[Buyer], [Buyer store], [Desk], [Chair] with stock, [Delivery charge]: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Set Delivery Method [Van] on the contact [Buyer store] and save. Make a quotation for [Buyer] with 4 x [Chair], submit, wait a minute, press Add Shipping and confirm the window as it is.",
+     "where": "Contacts > [Buyer store] > tab Sales & Purchase; Sales > Orders > New Quotation > Add Shipping",
+     "expect": "The window proposes [Van] and says what it costs. After it the order has one more line of 30.00 with 8% S and Delivery Method [Van]. Untaxed Amount 510.00, Tax 50.40, Total 560.40.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Raise the chairs to 10, save, and press Add Shipping with [Van] again.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "The same line is updated, not a second one added: 0.00 with (Free Shipping) in its Description. Delivery Message says 'The shipping is free since the order amount exceeds 1000.00.' Total 1,320.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Put the chairs back to 4 (20 kg), save, and press Add Shipping with [Courier].",
+     "where": "Sales > Orders > the quotation",
+     "expect": "The charge is (15.00 + 20 x 1.00) x 1.10 + 2.00 = 40.50, still on one line. Delivery Method [Courier]. Untaxed Amount 520.50, Tax 51.24, Total 571.74.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Open the print Quotation, look at it and close it.",
+     "where": "Sales > Orders > the quotation > printer icon > Quotation",
+     "expect": "The print carries the charge of 40.50 and the line 'Shipping Description: Collected every day at 4 pm.' The Total is 571.74.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Confirm and open the delivery; press Validate on it. Then press Create Invoice, One Invoice For: Each order.",
+     "where": "Sales > Orders > the quotation; Inventory > Operations > Transfers",
+     "expect": "The delivery has Carrier [Courier] and Weight 20.00, no line for the charge, and after Validate Shipping Cost 40.50. The order reads Fully Delivered. The draft invoice has the chairs and the charge: Untaxed Amount 520.50, Tax 51.24, Total 571.74.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "On this invoiced order press Add Shipping with [Van], and look for Remove Shipping.",
+     "where": "Sales > Orders > the order",
+     "expect": "Refused: 'You can not update the shipping costs on an order where it was already invoiced!' The charge stays 40.50. Remove Shipping is not offered.",
+     "type": "refusal",
+     "covers": [
+      "SALES-G5"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Make a quotation for [Buyer] with 1 x [Chair], press Add Shipping with [Courier] (12.00 x 1.10 + 2.00), read it, then delete the line of the charge and save.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "The charge was 15.20. After the delete the Total is 132.00 and Delivery Method is empty again within a minute.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Make and confirm an order for [Buyer] with 1 x [Desk]. The customer now asks for transport: press Add Shipping with [Van] on the confirmed order. Read the order and its open delivery. Then try to delete the line of the charge.",
+     "where": "Sales > Orders > the order; Inventory > Operations > Transfers",
+     "expect": "The charge of 30.00 is added: Untaxed Amount 530.00, Tax 52.40, Total 582.40. The open delivery takes Carrier [Van]. The line itself cannot be deleted on a confirmed order.",
+     "type": "cross-module",
+     "covers": [
+      "SALES-G5"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "The customer comes to collect the desk: press Remove Shipping and confirm the question.",
+     "where": "Sales > Orders > the order > Remove Shipping",
+     "expect": "The window asks first: 'The shipping charge that is not invoiced yet is taken off this order, and its delivery method is emptied.' After it the line is gone, Delivery Method is empty and the Total is 550.00. The desk line stays.",
+     "type": "normal",
+     "covers": [
+      "SALES-G5"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Make the delivery method [Own truck]: Fixed Price 25.00, Delivery Product [Delivery charge], Invoicing Policy Real cost. Make a quotation for [Buyer] with 1 x [Desk], press Add Shipping with [Own truck] and read the line. Then Confirm, and Validate the delivery. At the end press Archive on [Own truck].",
+     "where": "Inventory > Warehouse Setup > Delivery Methods > New; Sales > Orders; Inventory > Operations > Transfers",
+     "expect": "On the quotation the charge is 0.00 with '(Estimated Cost: RM 25.00)' and the Total 550.00. After the delivery is Done the line reads 25.00: Untaxed Amount 525.00, Tax 52.00, Total 577.00.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Delivery Methods",
+    "Orders › Add Shipping",
+    "Orders › Remove Shipping",
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Sales - The delivery method Add Shipping starts with (automation)",
+    "Sales - No delivery line, no delivery method (automation)",
+    "Sales - No delivery line, no delivery method (a line deleted) (automation)"
+   ],
+   "basis": "Old flow SALES-09 with the button Remove Shipping built on 25 December (SALES-G5). The description on the print: Teh Li Wei, 26 December 08:48. Carrier on open deliveries: step 'They take the delivery method' of Add Shipping (6b252af3becccd95cfa9dfd4). addons/delivery/models/delivery_carrier.py."
+  },
+  {
+   "id": "E2E-SALES-11",
+   "name": "The customer changes a confirmed order",
+   "who": "Salesperson, warehouse clerk",
+   "goal": "After the confirmation quantities go up and down, a product is added and taken off, address and date change; the open delivery follows each change and nothing wrong is sent.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SALES-10"
+   ],
+   "start": [
+    "[Buyer], [Buyer store], [Desk] and [Chair] with stock: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make and confirm an order for [Buyer] with 4 x [Desk]. When its delivery is there, raise the line to 6 and save.",
+     "where": "Sales > Orders > the order > Order Lines",
+     "expect": "Within a minute the open delivery asks for 6 desks, all reserved. There is still one delivery only.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Lower the line to 3 and save. Then add a new line of 2 x [Chair] and save.",
+     "where": "Sales > Orders > the order > Order Lines",
+     "expect": "The open delivery asks for 3 desks and lets the other 3 go. The 2 chairs join the same open delivery. The order total is 1,914.00 (1,500.00 + 240.00 + 174.00 tax).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Try on the confirmed order: delete the chair line; change the Product and the Unit of the desk line; change Customer, Pricelist and Warehouse.",
+     "where": "Sales > Orders > the order",
+     "expect": "None of it is possible: the line has no delete and the fields are closed. Quantity and Unit Price of the lines can still be changed.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The customer does not want the chairs any more: note On Hand of [Chair], set the chair line to Quantity 0 and save. Look at the delivery.",
+     "where": "Sales > Orders > the order > Order Lines; the delivery > Operations, Detailed Operations",
+     "expect": "0 is accepted. The operation of the chairs is Cancelled and nothing of them stands in Detailed Operations or stays reserved. The 3 desks are still reserved.",
+     "type": "automation",
+     "covers": [
+      "SALES-B8"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Change the Delivery Address to [Buyer] and Delivery Date to today + 14 days, 10:00, and save. Wait a minute and read the delivery.",
+     "where": "Sales > Orders > the order; the delivery",
+     "expect": "The open delivery has the Contact [Buyer] and the Deadline today + 14 days, 10:00, although one of its operations is cancelled. The desk operation has the same deadline.",
+     "type": "automation",
+     "covers": [
+      "SALES-B9"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Send 2 of the 3 desks: set the quantity to 2 under Detailed Operations, press Validate, then Create Backorder. Read the order and the stock of [Chair].",
+     "where": "Inventory > Operations > Transfers",
+     "expect": "The delivery is Done with 2 desks and no chair. On Hand of [Chair] is the same as in step 4. A second delivery asks for 1 desk. The desk line reads Quantity Delivered 2.00, the chair line 0.00.",
+     "type": "cross-module",
+     "covers": [
+      "SALES-B8"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Try to lower the desk line to 1 and save.",
+     "where": "Sales > Orders > the order > Order Lines",
+     "expect": "Refused: 'The ordered quantity of a sale order line cannot be decreased below the amount already delivered. Instead, create a return in your inventory.' The line stays 3.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The customer wants one chair after all: raise the chair line from 0 to 1, save, wait a minute and read the second delivery.",
+     "where": "Sales > Orders > the order > Order Lines; the second delivery",
+     "expect": "The open delivery now asks for 1 desk and 1 chair, both reserved: only the new quantity, not the old 2.",
+     "type": "automation",
+     "covers": [
+      "SALES-B8"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Tick Locked and save. Look at the form and its buttons. Then untick Locked and save.",
+     "where": "Sales > Orders > the order",
+     "expect": "Locked: the lines, the addresses and Delivery Date are closed and Cancel and Apply Discount are not offered; Create Invoice still is. Unlocked: all is open again.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Create Invoice, One Invoice For: Each order. Then look at the desk line of the order.",
+     "where": "Sales > Orders > the order",
+     "expect": "The draft has 3 x [Desk]: Untaxed Amount 1,500.00, Tax 150.00, Total 1,650.00 (the chair is invoiced on delivery). On the order the Unit Price and the Taxes of the invoiced desk line are closed now.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Raise the desks from 3 to 5 and save. Wait a minute, read the order and the open delivery, and press Create Invoice again.",
+     "where": "Sales > Orders > the order",
+     "expect": "The order is To Invoice again. The open delivery grows to 3 desks (1 + 2) and 1 chair. The new draft has 2 x [Desk]: 1,000.00 + 100.00 = 1,100.00.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Inventory - The deliveries of a confirmed sales order follow its lines (automation)",
+    "Inventory - A new delivery address on a sales order reaches its open deliveries (automation)",
+    "Inventory - a new Delivery Date on a sales order goes to its open deliveries (automation)",
+    "Inventory - A changed line on a confirmed sales order asks for a delivery check (automation)"
+   ],
+   "basis": "Old flow SALES-10; behaviour since the repairs of SALES-B8 and SALES-B9, tried once more by Teh Li Wei on 25 December. addons/sale_stock/models/sale_order_line.py (no decrease below what was delivered)."
+  },
+  {
+   "id": "E2E-SALES-12",
+   "name": "The customer cancels: before, during and after delivery, and with a deposit paid",
+   "who": "Salesperson, then accountant",
+   "goal": "A cancelled quotation or order leaves nothing open: drafts and open deliveries go, what was done stays and is corrected with a credit note, and a paid deposit goes back.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SALES-11"
+   ],
+   "start": [
+    "[Buyer], [Desk] with stock: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make a quotation for [Buyer] with 1 x [Desk]. Press Cancel, confirm the question, and look at the form. Then press Set to Quotation.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "Cancel asks first. Cancelled: lines, dates and Salesperson are closed, and Confirm, Send and Create Invoice are not offered; Set to Quotation is. Set back, it reads Quotation again and can be changed.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Note Reserved of [Desk] in the stock. Make and confirm an order for [Buyer] with 5 x [Desk], press Create Invoice (Each order), and then press Cancel.",
+     "where": "Sales > Orders > the order",
+     "expect": "The question says 'Draft invoices and open deliveries are cancelled too.' After it: the order, its delivery and its draft invoice are Cancelled, Delivery Status is Cancelled, Invoice Status is Nothing to Invoice, and Reserved of [Desk] is back to what it was.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "The customer changes his mind: press Set to Quotation, then Confirm, then Create Invoice (Each order).",
+     "where": "Sales > Orders > the order",
+     "expect": "A Sales Order again with a new delivery of 5 desks; the old delivery stays Cancelled. A new draft invoice of 2,500.00 + 250.00 = 2,750.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Confirm on that invoice. On the delivery set the quantity to 2, press Validate and Create Backorder. Then press Cancel on the order.",
+     "where": "Invoicing > Invoices; Inventory > Operations > Transfers; Sales > Orders",
+     "expect": "The order is Cancelled. What is done stays: the invoice is Posted with 2,750.00, the delivery of 2 desks is Done. Only the back order of 3 desks is Cancelled.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The customer keeps the 2 desks and pays only those: on the invoice press Credit Note with the reason [order cancelled, 2 kept], set the quantity on the draft to 3 and press Confirm.",
+     "where": "Invoicing > Invoices > the invoice > Credit Note",
+     "expect": "The credit note is Posted: 1,500.00 + 150.00 = 1,650.00, Reversal of the invoice. The invoice has an Amount Due of 1,100.00 (2 desks).",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make and confirm an order for [Buyer] with 1 x [Desk]. Press Down Payment with Percentage 30, press Confirm on that invoice and Pay it in full with Manual Payment of the journal Bank. Then press Cancel on the order.",
+     "where": "Sales > Orders; Invoicing > Invoices",
+     "expect": "The deposit was 150.00 + 15.00 = 165.00 and is Paid. The order and its delivery are Cancelled. The deposit invoice stays Posted and Paid.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Give the deposit back: on the deposit invoice press Credit Note with the reason [deposit returned], press Confirm on the draft, then Pay on the credit note with Manual Payment of the journal Bank.",
+     "where": "Invoicing > Invoices > the deposit invoice > Credit Note",
+     "expect": "The credit note is 165.00 and open until it is paid; after Pay it is Paid and a payment of Type Send of 165.00 exists. Its entry debits 440400 with 150.00, so that nothing is left there for this order.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Make and confirm another order for [Buyer] with 1 x [Desk], tick Locked and save. Look for Cancel. Untick Locked, save and look again.",
+     "where": "Sales > Orders > the order",
+     "expect": "Locked: Cancel is not offered. Unlocked: it is. (Cancel this order at the end.)",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Note Sold of [Desk]. Make two quotations for [Buyer] with 1 x [Desk] each. Tick both in the list and press Mark as Sent, then tick both and press Confirm.",
+     "where": "Sales > Orders > list > tick two rows > button",
+     "expect": "Both turn Quotation Sent and then Sales Order. Each has its own delivery. Sold of [Desk] is 2 higher.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Cancel on both orders and read the product.",
+     "where": "Sales > Orders; Products > Products > [Desk]",
+     "expect": "Both orders and their deliveries are Cancelled. Within a minute Sold of [Desk] is back to the number noted in step 9.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Orders › Cancel",
+    "Orders › Set to Quotation",
+    "Orders › Mark as Sent",
+    "Orders › Confirm",
+    "Orders › Down Payment",
+    "Sales - A cancelled order cancels its draft invoices (automation)",
+    "Inventory - A cancelled sales order cancels its open deliveries (automation)",
+    "Sales - A confirmed or cancelled order counts its products again (automation)",
+    "Orders: Delivery Status follows the order's own Status (automation)",
+    "Orders: Invoice Status follows the order's own Status (automation)"
+   ],
+   "basis": "Old flow SALES-11 (all steps right on 24 December); the credit note after a cancelled order and the deposit given back are new: the old test ended at the cancel. addons/sale/models/sale_order.py _action_cancel."
+  },
+  {
+   "id": "E2E-SALES-13",
+   "name": "Goods come back: return, credit note and refund",
+   "who": "Warehouse clerk, salesperson, accountant",
+   "goal": "The customer sends goods back, before and after paying; stock, order, credit note, refund and the customer's total agree.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SALES-12"
+   ],
+   "start": [
+    "[Buyer], [Desk] (invoiced on ordered quantities) and [Chair] (invoiced on delivered quantities) with stock: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Note Total Invoiced of [Buyer]. Make and confirm an order for [Buyer] with 5 x [Chair], press Validate on the delivery, press Create Invoice (Each order) and Confirm on the invoice.",
+     "where": "Sales > Orders; Inventory > Operations > Transfers; Invoicing > Invoices",
+     "expect": "The invoice is Posted with 600.00 + 60.00 = 660.00. The order reads Fully Delivered and Fully Invoiced.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Note On Hand of [Chair]. On the delivery press Create Return, set the quantity to 2 and press Validate on the return. Read the order.",
+     "where": "Inventory > Operations > Transfers > the delivery > Create Return",
+     "expect": "The return is Done, from Partners/Customers to WH/Stock, with Return Of the delivery. On Hand of [Chair] is 2 higher. The order line reads Quantity Delivered 3.00 and Quantity To Invoice -2.00; the order is To Invoice.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Create Invoice on the order, One Invoice For: Each order.",
+     "where": "Sales > Orders > the order",
+     "expect": "Not an invoice but a draft Customer Credit Note is made: 2 x 120.00 = 240.00 + 24.00 = 264.00, with Reversal of the invoice of step 1.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Confirm on the credit note. Read the credit note, the invoice and the order.",
+     "where": "Invoicing > Invoices > the credit note",
+     "expect": "The credit note is Posted with Amount Due 0.00 and the invoice has 396.00 left. The order reads Fully Invoiced: 3 chairs are kept, 3 are invoiced, and no delivery is open.",
+     "type": "cross-module",
+     "covers": [
+      "SALES-G2"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Press Pay on the invoice for the rest with Manual Payment of the journal Bank.",
+     "where": "Invoicing > Invoices > the invoice > Pay",
+     "expect": "396.00 is proposed. After it the invoice is Paid with Amount Due 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make and confirm an order for [Buyer] with 3 x [Desk], validate the delivery, press Create Invoice (Each order), Confirm the invoice and Pay it in full. One desk is damaged: press Create Return on the delivery, set 1 and Validate.",
+     "where": "Sales > Orders; Inventory > Operations > Transfers; Invoicing > Invoices",
+     "expect": "The invoice of 1,650.00 is Paid. After the return the line reads Quantity Delivered 2.00. The order stays Fully Invoiced, because desks are invoiced as ordered.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "On the invoice press Credit Note with the reason [damaged desk], set the quantity on the draft to 1 and press Confirm.",
+     "where": "Invoicing > Invoices > the invoice > Credit Note",
+     "expect": "The credit note is Posted with 500.00 + 50.00 = 550.00 and names the reason. On the order Quantity Invoiced reads 2.00 and the order is To Invoice for 1.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Lower the desks on the order to 2, what the customer kept, and save.",
+     "where": "Sales > Orders > the order > Order Lines",
+     "expect": "Accepted, because 2 were delivered. Within a minute the order reads Fully Invoiced and Fully Delivered. No new delivery is made.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Give the money back: press Pay on the credit note with Manual Payment of the journal Bank and the date of today.",
+     "where": "Invoicing > Invoices > the credit note > Pay",
+     "expect": "The credit note is Paid, Amount Due 0.00. A payment with Payment Type Send of 550.00 is linked.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make and confirm an order for [Buyer] with 1 x [Desk], validate the delivery, then return the whole desk (Create Return, 1, Validate).",
+     "where": "Sales > Orders; Inventory > Operations > Transfers",
+     "expect": "The line reads Quantity Delivered 0.00. Delivery Status reads Nothing to Deliver: nothing is with the customer and no transfer is open.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Read the customer.",
+     "where": "Contacts > [Buyer]",
+     "expect": "Total Invoiced is 1,496.00 higher than in step 1 (660.00 - 264.00 + 1,650.00 - 550.00).",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Orders: Invoice Status follows its lines (automation)",
+    "Orders: Delivery Status follows its lines (automation)"
+   ],
+   "basis": "Old flow SALES-12; step 4 read Nothing to Invoice on 24 December and should read Fully Invoiced since the repair of SALES-G2 (addons/sale_stock/models/sale_order_line.py _compute_invoice_status: all moves done or cancelled). Step 10: addons/sale_stock/models/sale_order.py:99 (everything returned = empty)."
+  },
+  {
+   "id": "E2E-SALES-14",
+   "name": "One invoice for several orders, invoices split again, one payment for all",
+   "who": "Accountant, salesperson",
+   "goal": "Orders of one customer go on one invoice or on one each, nothing is invoiced twice or forgotten, and one bank transfer pays several invoices.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "SALES-13"
+   ],
+   "start": [
+    "[Buyer], [Buyer store], [Desk] with stock, [Assembly]: made in E2E-SALES-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make and confirm three orders for [Buyer]: A with 1 x [Desk]; B with 2 x [Assembly]; C with 1 x [Desk] and the Delivery Address [Buyer] chosen by hand on the new form. Customer Reference [group A], [group B], [group C].",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "All three are To Invoice: 550.00, 172.80 and 550.00. A and B go to [Buyer store]; C keeps [Buyer], chosen by hand.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Tick the three orders in the list and press Create Invoice with One Invoice For: Each customer.",
+     "where": "Sales > Orders > list > tick three rows > Create Invoice",
+     "expect": "Two drafts. A and B stand on one invoice of 722.80, with both numbers in Source Document and a heading for each order. C has its own invoice of 550.00, because it goes to another address. All three orders read Fully Invoiced.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "The customer wants an invoice for each order after all: press Cancel on the draft of 722.80 and read the three orders.",
+     "where": "Invoicing > Invoices > the draft of A and B > Cancel",
+     "expect": "The draft is Cancelled. Within a minute A and B read To Invoice again and C stays Fully Invoiced.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Tick A and B in the list and press Create Invoice with One Invoice For: Each order.",
+     "where": "Sales > Orders > list > tick two rows > Create Invoice",
+     "expect": "Two drafts, 550.00 and 172.80, each with the number of its own order as Source Document. A and B read Fully Invoiced.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Open order A and look at its buttons.",
+     "where": "Sales > Orders > order A",
+     "expect": "Create Invoice and Down Payment are not offered on an order that is Fully Invoiced, so nothing is invoiced twice.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Confirm on the three drafts (A, B, C). Tick the three invoices in the list and press Register Payments: journal Bank, One Payment For: Each customer or vendor.",
+     "where": "Invoicing > Invoices > list > tick three rows > Register Payments",
+     "expect": "One payment of 1,272.80 is made (550.00 + 172.80 + 550.00). All three invoices are Paid with Amount Due 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "The assembly of order B took one more unit: type Quantity Delivered 3 on its line (2 ordered and invoiced) and save.",
+     "where": "Sales > Orders > order B > Order Lines",
+     "expect": "Within a minute Invoice Status of B is Upselling Opportunity.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The customer agrees to pay it: raise the assembly on B to Quantity 3, save, wait, and press Create Invoice (Each order).",
+     "where": "Sales > Orders > order B",
+     "expect": "B is To Invoice for 1. The draft is 80.00 + 6.40 = 86.40. After it B reads Fully Invoiced.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Make and confirm an order for [Buyer] with 1 x [Desk] that will never be invoiced: tick Invoicing Closed and save. Read it. Then untick it and save.",
+     "where": "Sales > Orders > the order",
+     "expect": "Ticked: the order reads Fully Invoiced and Create Invoice is gone. Unticked: To Invoice, and Create Invoice is back.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Orders › Create Invoice",
+    "Orders › Confirm",
+    "Orders: Invoice Status follows its lines (automation)"
+   ],
+   "basis": "Old flow SALES-13 (all steps right on 24 December). New: the grouped draft is cancelled and split, and one payment pays three invoices (Register Payments as used in the fleet test of 25 December). addons/sale/models/sale_order.py _create_invoices, _get_invoice_grouping_keys."
+  },
+  {
+   "id": "E2E-SALES-15",
+   "name": "Follow up open quotations: warnings, duplicates, reminders, expiry, prepayment",
+   "who": "Salesperson",
+   "goal": "The salesperson sees what needs attention on a quotation, corrects a wrong customer, plans the next calls and finds the quotations that ran out.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "crm",
+    "master"
+   ],
+   "old": [
+    "SALES-14"
+   ],
+   "start": [
+    "[Buyer], [Desk], [Chair], [Assembly]: made in E2E-SALES-01",
+    "[Dealer] with the Pricelist [Dealer prices]: made in E2E-SALES-05"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Write Message for Sales Order: Ask for a PO number, on [Buyer] (tab Notes) and Sales Order Line Warning: Order 3 weeks ahead, on [Chair] (tab Sales). Start a quotation for [Buyer] with 1 x [Chair], read the form, and submit.",
+     "where": "Contacts > [Buyer]; Products > Products > [Chair]; Sales > Orders > New Quotation",
+     "expect": "Sales Warning shows Ask for a PO number, and Products with a Sales Warning lists [Chair] with Order 3 weeks ahead. The quotation can still be saved.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Take both warning texts off again and save. Then make one more quotation for [Buyer] with 1 x [Chair].",
+     "where": "Contacts > [Buyer]; Products > Products > [Chair]; Sales > Orders > New Quotation",
+     "expect": "The new quotation shows no Sales Warning and no Products with a Sales Warning.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make two quotations for [Buyer] with 1 x [Desk] and the same Customer Reference [PO-2002]. Wait a minute and open both. Then press Cancel on the first and read the second again.",
+     "where": "Sales > Orders",
+     "expect": "Each says that it might be a duplicate and names the number of the other. After the cancel the notice is gone on the second.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The second quotation was made for the wrong customer: change Customer from [Buyer] to [Dealer], save and wait a minute.",
+     "where": "Sales > Orders > the second quotation",
+     "expect": "Invoice Address and Delivery Address are [Dealer], Pricelist is [Dealer prices], the 30 Days of [Buyer] are gone. The desk is priced again: 450.00, Total 495.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "On that quotation set Expiration to yesterday and save. Open the view Expired Quotations, then the quotation.",
+     "where": "Sales > Orders > view Expired Quotations",
+     "expect": "It is listed as expired. Share for Signature is not offered on it. Confirm still is (as in Odoo).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open the view My Quotations and look for this quotation, for the cancelled one of step 3 and for a confirmed order.",
+     "where": "Sales > Orders > view My Quotations",
+     "expect": "Only open quotations of the user are there: this one is, the cancelled one and confirmed orders are not, and no template.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Schedule Activity: Activity Types Call, Summary [ask for an answer], Due Date tomorrow 10:00, assigned to Boon Hong Chai (Travis). Wait two minutes and read it. Then open it in My Activities and press Mark Done.",
+     "where": "Sales > Orders > the quotation > Schedule Activity; Activities > My Activities",
+     "expect": "The call stands on the quotation and in My Activities, due tomorrow 10:00 as typed, also after two minutes. After Mark Done it is gone from My Activities and reads Done on the quotation.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Make the activity plan [Follow-up] with Model Order and two activities: Call after 2 days and To-Do after 7 days, for the user. On the quotation press Launch Plan, choose [Follow-up] and the plan date of today. Archive the plan afterwards.",
+     "where": "Activities > Configuration > Activity Plans > New; Sales > Orders > the quotation > Launch Plan",
+     "expect": "Two activities are added to the quotation, due today + 2 days and today + 7 days. The plan stands in the view Archived at the end.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Send, read the window and close it without sending.",
+     "where": "Sales > Orders > the quotation > Send",
+     "expect": "The message is ready with the customer, the number and the total of 495.00, and can be changed. Copy To is empty. After closing, the Status is still Quotation.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make a quotation for [Buyer] with 1 x [Desk] and 1 x [Assembly] (Total 636.40). On Other Info type Prepayment Percentage 130 and save; then 30 and save. Then type Prepayment Amount 318.20 and save. Then delete the assembly line and save.",
+     "where": "Sales > Orders > New Quotation > tab Other Info",
+     "expect": "130 is refused: 'Prepayment percentage must be a valid percentage.' With 30 the amount becomes 190.92. With 318.20 the percentage becomes 50. After the delete the Total is 550.00 and the amount 275.00.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Activities",
+    "Activity Plans",
+    "Orders › Send",
+    "Orders › Schedule Activity",
+    "Orders › Launch Plan",
+    "Orders › Cancel",
+    "Sales - An order with the same customer reference is pointed out (automation)",
+    "Sales - A changed customer brings their own addresses (automation)",
+    "Prepayment Amount follows the Prepayment (automation)",
+    "Prepayment follows a typed Prepayment Amount (automation)",
+    "Prepayment Amount follows the order lines (automation)",
+    "Prepayment Amount when an order line is deleted (automation)"
+   ],
+   "basis": "Old flow SALES-14; the due date of an activity was changed by itself then (seen in three modules on 24 December). The window Send is only read: sending is out of bounds. addons/sale/models/sale_order.py _compute_partner_credit_warning, action_quotation_send."
+  },
+  {
+   "id": "E2E-SALES-16",
+   "name": "Export order in Singapore dollars",
+   "who": "Salesperson, warehouse clerk, accountant",
+   "goal": "A customer abroad gets prices in its own currency without Malaysian tax; order, invoice and payment carry the right ringgit value.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms",
+    "finance",
+    "master"
+   ],
+   "old": [
+    "SALES-15"
+   ],
+   "start": [
+    "[Overseas], [Desk] and [Chair] with stock: made in E2E-SALES-01",
+    "the exchange rates of SGD as they are in Invoicing > Currencies; R below is the newest rate up to today (3.2073 ringgit for 1 SGD on 24 December)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the price list [Singapore prices] with Currency SGD and one rule: product [Desk], Apply Fixed Price, Fixed Price 160.00. On [Overseas] set Pricelist [Singapore prices], Incoterm FOB, Incoterm Location Port Klang.",
+     "where": "Products > Pricelists > New; Contacts > [Overseas] > tab Sales & Purchase",
+     "expect": "Saved with Status OK. The rule shows its price in SGD.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make a quotation for [Overseas] with 2 x [Desk] and 10 x [Chair]. Submit, wait a minute and reload.",
+     "where": "Sales > Orders > New Quotation",
+     "expect": "Pricelist [Singapore prices], amounts in S$. Desk 160.00; chair 120.00 / R (37.41 with 3.2073). Fiscal Position Foreign Trade, the tax on both lines is EX (0%). Untaxed Amount = Total = 320.00 + 10 chairs (694.10 with 3.2073), Tax 0.00. Incoterm FOB, Port Klang.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Read Currency Rate and Total (MYR). Set Quotation/Order Date to 22/12/2026 10:00, save, wait and read them again. Then set the date back to today.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "Total (MYR) = Total x Currency Rate each time. On 22 December the Currency Rate is 3.2136 (694.10 becomes 2,230.56 ringgit). Back on today it is R again (2,226.19 with 3.2073).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Open the print Quotation, look at it and close it.",
+     "where": "Sales > Orders > the quotation > printer icon > Quotation",
+     "expect": "All amounts are in S$ and none in RM. The trade term FOB Port Klang is printed.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Confirm, press Validate on the delivery, and press Create Invoice, One Invoice For: Each order.",
+     "where": "Sales > Orders > the quotation; Inventory > Operations > Transfers",
+     "expect": "The draft invoice is in SGD with the total of the order and Tax 0.00, Incoterm FOB, Incoterm Location Port Klang, Fiscal Position Foreign Trade. The order reads Fully Delivered and Fully Invoiced.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Confirm on the invoice and read its tab Journal Items.",
+     "where": "Invoicing > Invoices > the draft",
+     "expect": "Posted with Invoice Date today. The receivable 220100 is the S$ total and its debit is that total x R in ringgit; the credit on income is the same ringgit amount. There is no tax amount, and debit equals credit.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Pay, keep the proposed amount in SGD, choose Manual Payment of the journal Bank and the date of today.",
+     "where": "Invoicing > Invoices > the invoice > Pay",
+     "expect": "The invoice is Paid with Amount Due 0.00. The payment shows the S$ amount and its ringgit value at R. No exchange difference is booked, because invoice and payment are of the same day.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Try to change the Currency of [Singapore prices] to MYR.",
+     "where": "Products > Pricelists > [Singapore prices]",
+     "expect": "The Currency is closed, because an order uses the price list.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Pricelists",
+    "Price Rules",
+    "Sales - An order in another currency takes its exchange rate (automation)",
+    "Orders: fiscal position from the customer (automation)",
+    "Orders: swap the lines' taxes when the fiscal position changes (automation)"
+   ],
+   "basis": "Old flow SALES-15 (all steps right on 24 December); the payment is new. The figures in brackets hold for the rate 3.2073; with a newer rate the tester works them out with it."
+  },
+  {
+   "id": "E2E-SALES-17",
+   "name": "Sent straight from the vendor, or bought just for this order",
+   "who": "Salesperson, buyer, warehouse clerk",
+   "goal": "One line of an order goes from the vendor to the customer while the rest leaves from stock; another order waits for goods bought for it; when such an order is cancelled the buyer is asked about the purchase.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "purchase",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SALES-16"
+   ],
+   "start": [
+    "[Buyer], [Buyer store], [Desk] with stock, [Furniture]: made in E2E-SALES-01",
+    "the routes Dropship and Replenish on Order (MTO), used as they are"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the vendor [Safe maker] (Country Malaysia, no Email) and the goods [Safe] in the category [Furniture]: Sales Price 900.00, Cost 600.00, Sales Taxes 10% G, Unit Units, Invoicing Policy Ordered quantities, Purchase ticked, Track Inventory ticked, Vendors: [Safe maker] at 600.00.",
+     "where": "Contacts > New; Products > Products > New",
+     "expect": "[Safe] is saved with one variant, On Hand 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make a quotation for [Buyer] with 2 x [Safe] and 1 x [Desk]. On the line of the safes choose Route Dropship in the table; open the window of the desk line and leave its Route empty. Submit.",
+     "where": "Sales > Orders > New Quotation > Order Lines",
+     "expect": "Route is offered on both goods lines, in the table and in the window. Untaxed Amount 2,300.00, Tax 230.00, Total 2,530.00.",
+     "type": "normal",
+     "covers": [
+      "SALESB-G1"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Press Confirm, wait a minute, and look at the deliveries of the order and at the requests for quotation of [Safe maker]. Try to change the Route of the safes.",
+     "where": "Sales > Orders > the order; Purchase > Purchase Orders",
+     "expect": "One delivery from WH/Stock with the desk only. One request for quotation to [Safe maker]: 2 x [Safe] at 600.00, Source the number of the order, Dropship Address [Buyer store]. The Route can no longer be changed.",
+     "type": "automation",
+     "covers": [
+      "SALESB-G1"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Press Confirm Order on the request. Then press Validate on the dropship transfer and on the delivery of the desk.",
+     "where": "Purchase > Purchase Orders; Inventory > Operations > Transfers",
+     "expect": "The dropship transfer runs from Partners/Vendors to Partners/Customers with 2 safes and also stands under Deliveries of the order. When both are Done: the safes read Quantity Delivered 2.00, the order is Fully Delivered, the purchase order has 2 received, and On Hand of [Safe] is still 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Create Invoice, One Invoice For: Each order.",
+     "where": "Sales > Orders > the order",
+     "expect": "One draft with both products: Untaxed Amount 2,300.00, Tax 230.00, Total 2,530.00. The order reads Fully Invoiced.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make the goods [Cabinet] (Sales Price 300.00, Cost 200.00, 10% G, category [Furniture], Invoicing Policy Ordered quantities) without a vendor. Make an order for [Buyer] with 1 x [Cabinet] and Route Dropship, and press Confirm.",
+     "where": "Products > Products > New; Sales > Orders",
+     "expect": "No request for quotation is made. Delivery Message on the order says 'A dropship product has no vendor: add one under the product's Vendors.'",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Add the vendor [Safe maker] at 200.00 to [Cabinet]. On the order press Cancel, then Set to Quotation, then Confirm.",
+     "where": "Products > Products > [Cabinet] > Vendors; Sales > Orders > the order",
+     "expect": "Now a request for quotation to [Safe maker] with 1 x [Cabinet] at 200.00 is made for this order, and the message about the missing vendor is gone.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Make an order for [Buyer] with 1 x [Safe] and Route Replenish on Order (MTO), and press Confirm. Read the delivery. Then press Confirm Order on the request made for it, press Validate on the receipt, and read the delivery again.",
+     "where": "Sales > Orders; Purchase > Purchase Orders; Inventory > Operations > Transfers",
+     "expect": "The delivery first waits (Waiting Another Operation) and a request to [Safe maker] has a line of 1 x [Safe] at 600.00 to our own warehouse. After the receipt the delivery is Ready with exactly this safe reserved. Validate it: the order reads Fully Delivered.",
+     "type": "cross-module",
+     "covers": [
+      "SALESB-G1"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Make one more order like that (1 x [Safe], Route Replenish on Order (MTO)), press Confirm, wait until its request is there, and press Cancel on the order. Read the delivery and the request. Then press Cancel on the request.",
+     "where": "Sales > Orders; Purchase > Purchase Orders",
+     "expect": "The delivery is Cancelled. The request stays open and has a to-do that says the order was cancelled and asks whether the request is still needed. After the last button the request is Cancelled too.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Purchase Orders",
+    "Orders › Confirm",
+    "Orders › Cancel",
+    "Orders › Set to Quotation",
+    "Orders › Create Invoice",
+    "Sales - a line bought for dropship (automation)",
+    "Inventory - A cancelled sales order cancels its open deliveries (automation)"
+   ],
+   "basis": "Old flow SALES-16 with the Route on the line built on 25 December (SALESB-G1). The to-do of a cancelled order: Teh Li Wei, 26 December 03:46 (6b10ae657550ca82e6bcedd7: '... was cancelled: is ... still needed?'). MTO has one rule per warehouse and its own request line: INVENTORY-2026-12-16.md, point 7."
+  },
+  {
+   "id": "E2E-SALES-18",
+   "name": "Goods that leave by a route of our own, in two steps",
+   "who": "Warehouse manager, salesperson, warehouse clerk",
+   "goal": "Show goods go from the stock to the showroom and from there to the customer; the salesperson only picks the route, or the product brings it, and every change and cancel reaches both transfers.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms",
+    "master"
+   ],
+   "old": [],
+   "start": [
+    "[Buyer], [Desk] with stock (Delivery Time 3): made in E2E-SALES-01",
+    "[Van]: made in E2E-SALES-09"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the location [Showroom]: Location Type Internal, Parent Location WH. Make the route [Showroom route] with Sales Order Lines, Products and Product Categories ticked. Add two rules to it, both Action Pull From, Automatic Move Manual Operation, Cancel Next Move and Propagate Carrier ticked: [Stock to showroom], Operation Type Shah Alam: Internal Transfers, from WH/Stock to [Showroom], Supply Method Take From Stock, Lead Time 2; and [Showroom to customer], Operation Type Shah Alam: Deliveries, from [Showroom] to Partners/Customers, Supply Method Trigger Another Rule, Lead Time 0.",
+     "where": "Inventory > Warehouse Setup > Locations > New; Inventory > Routes & Rules > Routes, Stock Rules > New",
+     "expect": "All four records are saved. The route lists its two rules.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make a quotation for [Buyer] with 1 x [Desk] and Route [Showroom route] on the line. Press Add Shipping with [Van], then Confirm. Wait a minute and open the transfers made for it.",
+     "where": "Sales > Orders > New Quotation; Inventory > Operations > Transfers",
+     "expect": "Two transfers with 1 desk each: an internal one from WH/Stock to [Showroom], Ready, and a delivery from [Showroom] to Partners/Customers, Waiting Another Operation, Priority Normal. Both have Carrier [Van]. The delivery is planned 3 days after the order, the internal one 2 days before that. No delivery leaves directly from WH/Stock.",
+     "type": "automation",
+     "covers": [
+      "SALESB-G1"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Press Validate on the internal transfer, read the delivery, and press Validate on it too.",
+     "where": "Inventory > Operations > Transfers",
+     "expect": "After the first one the delivery is Ready with the desk that came. After the second one the order line reads Quantity Delivered 1.00 and the order Fully Delivered.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make and confirm a second order for [Buyer] with 1 x [Desk] and Route [Showroom route]. When both transfers are there, raise the line to 3 and save. Wait a minute.",
+     "where": "Sales > Orders > the second order",
+     "expect": "The internal transfers and the deliveries of this order ask for 3 desks in all, each step the same quantity.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Cancel on the second order and read all its transfers.",
+     "where": "Sales > Orders > the second order",
+     "expect": "Within a minute the delivery and the internal transfer are both Cancelled, and nothing of [Desk] stays reserved for them.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make and confirm a third order for [Buyer] with 1 x [Desk] and Route [Showroom route]. Press Cancel Transfer on its internal transfer and read the delivery. Then press Cancel on the order.",
+     "where": "Inventory > Operations > Transfers",
+     "expect": "The waiting delivery is Cancelled with it, because the rule has Cancel Next Move. At the end the order is Cancelled.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Make the category [Show goods] with Routes [Showroom route], and in it the goods [Display cabinet] (Sales Price 700.00, 10% G, Track Inventory ticked). Count 10 at WH/Stock and Apply. Make and confirm an order for [Buyer] with 1 x [Display cabinet] and no Route on the line. Read the transfers, then press Cancel on the order.",
+     "where": "Products > Configuration > Product Categories; Products > Products; Sales > Orders",
+     "expect": "The order follows the route of the category: an internal transfer from WH/Stock to [Showroom] and a delivery from [Showroom]. After the cancel both are Cancelled.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Archive on [Showroom route]. Look for it as Route on a new quotation line. Then make and confirm an order for [Buyer] with 1 x [Display cabinet].",
+     "where": "Inventory > Routes & Rules > Routes; Sales > Orders",
+     "expect": "The route and its two rules stand in the views Archived, and the route is not offered on a line. The new order gets one normal delivery from WH/Stock to Partners/Customers.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Order Lines",
+    "Routes",
+    "Stock Rules",
+    "Locations",
+    "Orders › Add Shipping",
+    "Orders › Confirm",
+    "Orders › Cancel",
+    "Inventory - Sales Order creates Delivery (automation)",
+    "Inventory Sub - which rule of its own route brings an order line to the customer (automation)"
+   ],
+   "basis": "Changed by Teh Li Wei on 26 December (02:13 route on the line, 03:46 cancelled order, 04:23 several pull rules, 04:29 Priority, 10:06 route on product or category); never walked from start to end. Dates as in Odoo: planned date of a step minus the lead time of its rule (addons/stock/models/stock_rule.py _get_stock_move_values). The tester settles: whether one transfer grows or a second one is added in step 4; the sum counts. The first step of a route leaves the lead time of its rule earlier: read in the step When it has to leave of 6b2cb76cffa867db9100ead1."
+  },
+  {
+   "id": "E2E-SALES-19",
+   "name": "The figures on the sales dashboards",
+   "who": "Sales manager",
+   "goal": "The four sales pages show what the records say: an order, a delivery, an invoice, a payment, an overdue invoice, a cancel and an opportunity each move the right figure by the right amount.",
+   "kind": "reporting",
+   "modules": [
+    "sales",
+    "finance",
+    "wms",
+    "crm",
+    "master"
+   ],
+   "old": [
+    "SALES-17"
+   ],
+   "start": [
+    "[Furniture]: made in E2E-SALES-01",
+    "the order of [Overseas] made in E2E-SALES-16",
+    "other people and tests work at the same time: read the figures shortly before and after each action; when one moved by more, compare with the list of records"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the customer [Report customer] (Country Malaysia, Customer Payment Terms 30 Days, no Email) and the goods [Bench] in the category [Furniture] (Sales Price 400.00, Cost 250.00, Sales Taxes 10% G, Invoicing Policy Ordered quantities, Track Inventory ticked); count 50 at WH/Stock and Apply. Then read and note the six figures of the page Sales Operations, and compare To Invoice with the list of orders with Invoice Status To Invoice.",
+     "where": "Contacts; Products; Inventory > Stock & Tracking > Stock; Dashboards > Sales Operations",
+     "expect": "To Confirm, To Deliver, To Invoice, To Upsell, Sales Orders (YTD) and Sales Revenue (YTD) are shown, no chart says that it cannot be drawn. To Invoice equals the number of orders in the filtered list (templates left out).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Note Confirmed sales, Open quotations, Value of open quotations, Overdue invoices, Amount overdue and Received this month on the page Sales Performance. Then press Add New Order on Sales Operations: Customer [Report customer], 30 x [Bench]. Submit, press Mark as Sent, and refresh both pages.",
+     "where": "Dashboards > Sales Performance; Dashboards > Sales Operations > Add New Order",
+     "expect": "The button opens the form of a new quotation. Total 13,200.00. On Sales Operations To Confirm is 1 higher. On Sales Performance Open quotations is 1 higher and their value 12,000.00 higher (before tax).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Confirm on this quotation and refresh both pages.",
+     "where": "Dashboards > Sales Operations; Dashboards > Sales Performance",
+     "expect": "Sales Operations: To Confirm is back, To Deliver 1 higher, To Invoice 1 higher, Sales Orders (YTD) 1 higher, Sales Revenue (YTD) 13,200.00 higher (with tax). Sales Performance: Confirmed sales 12,000.00 higher (before tax), Open quotations back.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Set the filter Order date to today. Read Top customers and Top products, click the bar of [Report customer], close the list, and clear the filter.",
+     "where": "Dashboards > Sales Performance",
+     "expect": "Only orders of today count. [Report customer] stands in Top customers and [Bench] in Top products with 12,000.00. The click opens the one order behind the bar.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "On the delivery of this order set the quantity to 20, press Validate and Create Backorder. Press Create Invoice on the order (Each order) and Confirm on the invoice. Then open Sales Analysis and look for [Bench] and [Report customer].",
+     "where": "Inventory > Operations > Transfers; Sales > Orders; Dashboards > Sales Analysis",
+     "expect": "By product: [Bench] ordered 30, delivered 20, invoiced 30, to invoice 0, amount 12,000.00. By customer: [Report customer] 12,000.00. On Sales Operations To Invoice is back to its number of step 1; To Deliver is still 1 higher, because 10 are open.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Pay on the invoice for the full amount with Manual Payment of the journal Bank and the date of today. Refresh Sales Performance.",
+     "where": "Invoicing > Invoices > the invoice > Pay; Dashboards > Sales Performance",
+     "expect": "Received this month is 13,200.00 higher.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Make a customer invoice by hand for [Report customer] with Invoice Date today - 40 days, Payment Terms 30 Days and 1 x [Bench], and press Confirm. Refresh Sales Performance and note the figures. Then press Credit Note on it with the reason [billed twice], press Confirm on the draft, and refresh again.",
+     "where": "Invoicing > Invoices > New; Dashboards > Sales Performance",
+     "expect": "The invoice of 440.00 is due 10 days ago: Overdue invoices is 1 higher and Amount overdue 440.00 higher. Credited in full it reads Reversed, and both figures are back: it no longer counts as overdue.",
+     "type": "cross-module",
+     "covers": [
+      "SALESB-B1"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Make and confirm a second order for [Report customer] with 1 x [Bench] and refresh Sales Operations. Then press Cancel on it and refresh again.",
+     "where": "Sales > Orders; Dashboards > Sales Operations",
+     "expect": "After Confirm Sales Orders (YTD) is 1 and Sales Revenue (YTD) 440.00 higher; after Cancel both are back to what they were before this step, and To Deliver and To Invoice too.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Find [Overseas] on Sales Analysis under By customer.",
+     "where": "Dashboards > Sales Analysis",
+     "expect": "Its order in Singapore dollars counts with its value in ringgit (Untaxed Amount (MYR) of the order: 2,226.19 at the rate 3.2073), not with the 694.10 of the order.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Note the number and the expected revenue of the stage New on Sales Manager. Make an opportunity [showroom fit-out] for [Report customer] in the stage New with Expected Revenue 5,000.00 and refresh. Then press Lost on it with any reason and refresh again.",
+     "where": "Dashboards > Sales Manager; CRM > Leads > New",
+     "expect": "The stage New is 1 and 5,000.00 higher on the two charts, and the opportunity stands in the list below them. Once lost it leaves the charts: both are back.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Sales Operations",
+    "Sales Performance",
+    "Sales Manager",
+    "Sales Analysis",
+    "Orders",
+    "Order Lines",
+    "Orders › Mark as Sent",
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Orders › Cancel"
+   ],
+   "basis": "Old flow SALES-17 with the repair of SALESB-B1 (the tile leaves out invoices credited in full). Own customer and product, so that the figures can be read apart from the work of others. Names of the figures: worksheets/23-sales-dashboard.md and the old flow. 30 pieces, so that the customer stands among the first ten of the day."
+  }
+ ],
+ "not_covered": [
+  {
+   "item": "Orders › Share for Signature",
+   "why": "The button makes a public link outside the app. Only this is checked: it is not offered on an expired quotation (E2E-SALES-15 step 5). With it stay untested: Signature, Signed By, Signed On, Signing Link and the automation 'Signed: confirm the order'."
+  },
+  {
+   "item": "Orders › Send Pro-Forma Invoice",
+   "why": "It would send an e-mail, and the company's Pro-Forma Invoices are switched off; company settings may not be changed, so the button is not offered today."
+  },
+  {
+   "item": "Orders › Send (the sending itself)",
+   "why": "It would send an e-mail. The window is opened and read in E2E-SALES-15 step 9. With it stays untested: 'Sales Sub - A product's documents go with the email'."
+  },
+  {
+   "item": "Credit limit: Credit Warning, 'Sales - What the customer of an order owes'",
+   "why": "The company's Sales Credit Limit is off and company settings may not be changed; without it there is no warning, as in Odoo."
+  },
+  {
+   "item": "Sales - A confirmed order is locked",
+   "why": "The company's Lock Confirmed Sales is off and may not be changed. Locking by hand is tested in E2E-SALES-11 and E2E-SALES-12."
+  },
+  {
+   "item": "Sales - A confirmed order was deleted; Products - Told when a deleted price list was used by others",
+   "why": "Delete is switched off on Orders and Pricelists since 24 December, so a user cannot do it."
+  },
+  {
+   "item": "Orders, lines and price lists made without the form (five 'without the form' automations)",
+   "why": "Only an import, the API or another workflow starts them. Partly proved by the lines that buttons make (discount, shipping, deposit)."
+  },
+  {
+   "item": "Exchange rate missing, No exchange rate yet",
+   "why": "Every active currency has a rate, and currencies and rates may not be changed."
+  },
+  {
+   "item": "An order seen by another salesperson: 'Sales - An order belongs to its salesperson', 'Sales - A line belongs to the salesperson of its order'",
+   "why": "Needs a second person or Select Role; both are out of bounds. Role rights belong to master."
+  },
+  {
+   "item": "Opportunity, Campaign, Medium and Source on an order, 'CRM - A confirmed order raises the expected revenue'",
+   "why": "The chain from lead to quotation belongs to crm."
+  },
+  {
+   "item": "Orders with more than 100 lines, more than 100 orders on one Create Invoice, online payment of a prepayment",
+   "why": "Too many records for a shared app; there is no payment provider and no customer portal."
+  },
+  {
+   "item": "Project, Tasks, Timesheets, Hours Recorded, Expenses and Analytic Distribution on an order",
+   "why": "Their chains are tested in project, hr and finance. Automations left to them: Sales - The services of a confirmed order make their projects and tasks; Sales - A service added to a confirmed order makes its project and its task; Sales - Another quantity of a service changes its task's hours; Sales - An order line's hours are its delivered quantity; Sales - The milestones reached are the delivered quantity of an order line; Sales - A cancelled order is told to its projects' managers; Project - What a project has still to invoice; Sales - The lines of an order take its project's analytic account; Sales - A new order line takes its project's analytic account; Analytic - The shares of a deleted sales order line go with it; Sales Sub - The hours of a period on an order line."
+  },
+  {
+   "item": "Repairs, Manufacturing Orders and kits on an order",
+   "why": "Tested in service and mrp. Automations left to them: Repair - A line under warranty stays free; Sales Sub - A service makes its repair order; Inventory Sub - One kit line of a confirmed sales order reaches its delivery (switched off today)."
+  }
+ ]
+}

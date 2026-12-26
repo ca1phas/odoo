@@ -1,0 +1,3180 @@
+{
+ "module": "wms",
+ "flows": [
+  {
+   "id": "E2E-WMS-01",
+   "name": "Open two warehouses with their shelves",
+   "who": "Inventory Administrator",
+   "goal": "The company opens a main warehouse and a branch; places, operation types, routes and rules are there without further work.",
+   "kind": "setup",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "WMS-01",
+    "WMS-24"
+   ],
+   "start": [
+    "Nothing.",
+    "This is the shared set-up of the module: run it first and once. Leave it out of the repeat rounds (each run makes two more warehouses); the later flows then go on using the first pair. E2E-WMS-16 opens and closes a warehouse of its own in every round.",
+    "Short names of warehouses are used once in the whole app: take a new code of 3 letters each time. Below MA is the final code of [Main], BR the code of [Branch]."
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make four contacts, each a company with Country Malaysia and no e-mail: [Supplier], [Customer], [Owner], [Branch address]. Make the unit [Carton of 12]: Contains 12, Reference Unit Units. Make the product category [Hardware]: Costing Method Standard Price, Inventory Valuation Periodic (at closing).",
+     "where": "Contacts, Units & Packagings, Product Categories > New",
+     "expect": "All six records are saved. The unit contains 12 Units. The category shows Standard Price and Periodic (at closing).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make a warehouse with a typing mistake: Warehouse [Mian], Short Name a free code of 3 letters (call it XX), Incoming Shipments Receive and Store (1 step), Outgoing Shipments Deliver (1 step), Buy to Resupply and Manufacture to Resupply ticked. Wait a minute, then look at the places, the operation types and the stations.",
+     "where": "Warehouses > New Warehouse; Locations; Operation Types; Barcode > Stations",
+     "expect": "There are XX (Virtual) and XX/Stock (Internal). Active operation types: [Mian]: Receipts (Vendors to XX/Stock), Delivery Orders (XX/Stock to Partners/Customers), Internal Transfers and Manufacturing. Input, Quality Control, Output, Packing Zone and the types Storage, Quality Control, Pick and Pack stand only in the Archived views. Barcode has a station for this warehouse.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Correct the mistake: change Warehouse to [Main] and Short Name to another free code (MA). Save and wait a minute.",
+     "where": "Warehouses > the record; Locations; Operation Types; Routes; Stock Rules",
+     "expect": "The places read MA and MA/Stock. The types read [Main]: Receipts, [Main]: Delivery Orders, [Main]: Internal Transfers, with the prefixes MA/IN/, MA/OUT/, MA/INT/, and their barcodes begin with MA. The routes and rules carry the new name. A search for XX finds no place, type or barcode any more.",
+     "type": "automation",
+     "covers": [
+      "WMS-B2"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Try a second warehouse with the name [Main] and a new short name. Then try one with the name [Other] and the short name MA. Close the form each time.",
+     "where": "Warehouses > New Warehouse",
+     "expect": "Both are refused as duplicates: name and short name are used once. No place and no operation type appears for them.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Add four places with Parent Location MA/Stock and Location Type Internal: [Shelf A] with a new Barcode Value, [Shelf B] with Inventory Frequency 2 (it is counted every 2 days), [Bin 1], [Bin 2].",
+     "where": "Locations > New Location",
+     "expect": "Each is saved and its Full Location Path is filled, for example MA/Stock/[Shelf A]. [Shelf A] shows a Barcode Preview. [Shelf B] shows Next Inventory today + 2 days.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Try a place [Shelf C] with the Barcode Value of [Shelf A]. Then try it without barcode but with Inventory Frequency -5. Close the form.",
+     "where": "Locations > New Location",
+     "expect": "Both are refused with a reason. [Shelf C] does not exist.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Add the place [Rack] under MA/Stock and the place [Level 1] under [Rack]. Then open [Rack] and change its Location Name to [Rack North].",
+     "where": "Locations",
+     "expect": "First [Level 1] reads MA/Stock/[Rack]/[Level 1]. Within half a minute after the change it reads MA/Stock/[Rack North]/[Level 1] by itself.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "On the operation type [Main]: Delivery Orders tick Delivery Slip (tab Hardware) and save: this company prints a slip for every delivery. Make the return reason [Wrong item] and the scrap reason [Forklift damage]. Then make the scrap reason [Forklift damage] a second time.",
+     "where": "Operation Types; Return Reasons; Scrap Reasons",
+     "expect": "The tick and both reasons are saved. The second scrap reason with the same name is refused.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Make the second warehouse: [Branch], Short Name a free code (BR), Address [Branch address], Incoming Shipments Receive then Store (2 steps), Outgoing Shipments Deliver (1 step), Resupply From [Main]. Wait a minute. Add the place [Branch shelf] under BR/Stock.",
+     "where": "Warehouses > New Warehouse; Locations; Operation Types; Routes; Stock Rules",
+     "expect": "BR/Input and the type [Branch]: Storage are active, and [Branch]: Receipts brings goods to BR/Input. There is a route with the words Supply Product from [Main], with a rule from MA/Stock to Inter-warehouse transit and a rule from the transit into the branch. The first of the two names [Branch address] as Partner Address.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Read the set-up back with the buttons: Routes and Locations on [Main]; Putaway Rules and Products on MA/Stock.",
+     "where": "Warehouses > [Main]; Locations > MA/Stock",
+     "expect": "Routes: Receive in 1 step (stock) and Deliver in 1 step (ship) of [Main]. Locations: Stock, the four places, [Rack North] and [Level 1]. Putaway Rules and Products are empty.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Warehouses",
+    "Locations",
+    "Operation Types",
+    "Routes",
+    "Stock Rules",
+    "Scrap Reasons",
+    "Return Reasons",
+    "Barcode",
+    "Warehouses › Routes",
+    "Warehouses › Locations",
+    "Locations › Putaway Rules",
+    "Locations › Products",
+    "Inventory - warehouse steps (automation)",
+    "Inventory - A renamed warehouse takes its locations, operation types, rules and routes along (automation)",
+    "Inventory - Resupply From creates the resupply routes (automation)",
+    "Inventory - The address of a warehouse goes to its resupply rules (automation)",
+    "Inventory - Places below a location renamed on its form take the new path (automation)"
+   ],
+   "basis": "old flow WMS-01; INVENTORY-2026-12-16.md › Later on 25 Dec (renamed location) and New since 22 Dec (station, barcodes); addons/stock/models/stock_warehouse.py (create, _update_name_and_code, unique name and code per company)"
+  },
+  {
+   "id": "E2E-WMS-02",
+   "name": "Receive a vendor delivery and put it on the shelf",
+   "who": "Warehouse worker",
+   "goal": "A delivery comes in with its note; the goods are counted in, lie on the right shelf and have their value.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "WMS-02"
+   ],
+   "start": [
+    "[Main] (code MA) with [Shelf A] and [Bin 1], [Supplier], the unit [Carton of 12] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make two products, Product Type Goods, Unit Units, Category [Hardware], Track Inventory on, no tracking: [bracket] with Cost 8.00, Sales Price 15.00, Weight 0.5; [hinge] with Cost 2.50, Sales Price 4.00, Weight 0.2 and Packagings [Carton of 12]. Give the variant of [bracket] a new Barcode of 13 digits.",
+     "where": "Products > New; Product Variants",
+     "expect": "Both are saved with one variant each. On Hand 0, Forecasted 0, Total Value 0.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New transfer: Operation Type [Main]: Receipts, Contact [Supplier], Source Document [delivery note 1]. Save it without goods.",
+     "where": "Transfers > New Transfer",
+     "expect": "Source Location Vendors and Destination Location MA/Stock fill in from the operation type, Scheduled Date is now. After saving the Reference begins with MA/IN/ and the Status is Draft.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Mark as To Do on the empty transfer.",
+     "where": "Transfers > the receipt",
+     "expect": "Refused: a product and a demand are needed first. The transfer stays Draft.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Add two operations: [bracket], Demand 100, Unit Units; [hinge], Demand 2, Unit [Carton of 12]. Look at the unit list of [hinge] while choosing.",
+     "where": "Transfers > the receipt > tab Operations",
+     "expect": "For [hinge] the list offers Units and [Carton of 12] only. Weight of the transfer is 54.80 kg (100 x 0.5 + 24 x 0.2), so the two cartons count as 24 pieces.",
+     "type": "normal",
+     "covers": [
+      "WMS-B3"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Press Mark as To Do.",
+     "where": "Transfers > the receipt",
+     "expect": "Ready at once: a receipt waits for nothing. Detailed Operations has two lines, 100 Units and 2 cartons. On Hand is still 0, Forecasted is 100 for [bracket] and 24 for [hinge].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The goods are put away by hand: set To of the [bracket] line to [Shelf A] and To of the [hinge] line to [Bin 1]. Look at which places the list offers. Press Validate.",
+     "where": "Transfers > the receipt > Detailed Operations",
+     "expect": "To offers only MA/Stock and the places below it, none of another warehouse. After Validate: Done, Effective Date is now. Stock has [Shelf A] 100 [bracket] and [Bin 1] 24 [hinge], both with Reserved 0. On Hand 100 and 24.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Read the value of the two operations, of the two stock lines and of the two products.",
+     "where": "Stock Moves > Valuation; Stock > On Hand; Product Variants > tab Inventory",
+     "expect": "[bracket] 800.00 (100 x 8.00) and [hinge] 60.00 (24 x 2.50) in all three places.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Ten more brackets come without notice: new transfer [Main]: Receipts, [Supplier], [bracket] 10. Press Validate straight from Draft.",
+     "where": "Transfers > New Transfer",
+     "expect": "It is confirmed and posted in one go: Done. MA/Stock has 10, [Shelf A] still 100, On Hand 110, Total Value 880.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Open the first receipt again. Try to change Contact, Scheduled Date and the Demand of an operation. Look at the buttons.",
+     "where": "Transfers > the done receipt",
+     "expect": "Everything is read-only. Validate and Cancel Transfer are not offered, Create Return is.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Start from the product, without typing its name anywhere: open [bracket] and its tab Stock. Then press Moves on the first receipt.",
+     "where": "Products > [bracket] > tab Stock; Transfers > Moves",
+     "expect": "Stock by Location shows [Shelf A] 100 and MA/Stock 10. Moves History shows 100 and 10 from Vendors. Reordering Rules is empty. Moves on the receipt lists its two lines, 100 [bracket] and 2 cartons of [hinge].",
+     "type": "normal",
+     "covers": [
+      "WMSC-G2"
+     ]
+    }
+   ],
+   "covers": [
+    "Transfers",
+    "Stock Moves",
+    "Stock Move Lines",
+    "Stock",
+    "Transfers › Mark as To Do",
+    "Transfers › Validate",
+    "Transfers › Moves",
+    "Inventory: completed operations are read-only (rule)",
+    "Inventory - a line typed on a transfer gets its unit and places (automation)"
+   ],
+   "basis": "old flow WMS-02; findings WMS-B3, WMSC-G2; INVENTORY-2026-12-16.md › 26 Dec (places offered on a transfer) and Later on 25 Dec (Validate straight from the draft)"
+  },
+  {
+   "id": "E2E-WMS-03",
+   "name": "Deliver to customers when the stock does not suffice for all",
+   "who": "Warehouse worker",
+   "goal": "Goods are promised, moved to the urgent customer, shipped with slip, tracking and signature, and the rest follows when new stock comes.",
+   "kind": "main",
+   "modules": [
+    "sales"
+   ],
+   "old": [
+    "WMS-04"
+   ],
+   "start": [
+    "[Main] (code MA) with [Shelf A], [Supplier], [Customer], the category [Hardware] and the tick Delivery Slip on [Main]: Delivery Orders: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the product [panel]: Goods, Unit Units, Cost 8.00, Sales Price 20.00, Weight 0.5, Category [Hardware]. Receive 150 from [Supplier] with [Main]: Receipts, To [Shelf A], and Validate.",
+     "where": "Products > New; Transfers > New Transfer",
+     "expect": "The receipt is Done. [Shelf A] holds 150, On Hand 150, Free To Use 150.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Delivery A: Operation Type [Main]: Delivery Orders, Contact [Customer], [panel] 100. Press Mark as To Do.",
+     "where": "Transfers > New Transfer",
+     "expect": "Ready, 100 reserved from [Shelf A]. Product Availability reads Available. The stock line shows On Hand 150, Reserved 100, Free To Use 50. The product shows On Hand 150 and Forecasted 50.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Delivery B for the same customer: [panel] 90. Press Mark as To Do.",
+     "where": "Transfers > New Transfer",
+     "expect": "50 of 90 are reserved. The transfer is Ready (it ships as soon as possible), its operation Partially Available. The message names the 40 that are missing.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Delivery C: [panel] 10, Shipping Policy When all products are ready. Press Mark as To Do.",
+     "where": "Transfers > New Transfer > tab Additional Info",
+     "expect": "Waiting, nothing reserved. Product Availability reads Not available. The view Waiting Transfers lists it.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "B is urgent. Press Unreserve on A, then Check Availability on B, then Check Availability on A.",
+     "where": "Transfers > A, B",
+     "expect": "After Unreserve A is Waiting with 0 reserved. B gets its 90. A gets 60 of 100. The stock line shows Reserved 150 and Free To Use 0, and the view Reserved Stock lists it.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make the service [Courier charge] (Product Type Service, Sales Price 12.00) and the delivery method [Courier]: Provider Fixed Price, Fixed Price 12.00, Delivery Product [Courier charge], Tracking Link https://example.com/t/<shipmenttrackingnumber>. Choose it as Carrier on A and on B. On B also type Tracking Reference UW123.",
+     "where": "Products > New; Delivery Methods > New; Transfers > tab Additional Info",
+     "expect": "Within half a minute Tracking URL of B reads https://example.com/t/UW123. A has no Tracking URL.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Validate on B.",
+     "where": "Transfers > B",
+     "expect": "Done with 90, Effective Date now, On Hand 60. Within a minute Printed Documents holds one delivery slip. Shipping Cost stays empty, because the tracking number was typed by hand. No e-mail leaves (Email Confirmation of the company is off).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Open the slip and read it.",
+     "where": "Transfers > B > tab Note > Printed Documents",
+     "expect": "It shows the company, [Customer], the reference of B, [panel] with 90 Units, and the tracking number.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Sign on B and draw a signature.",
+     "where": "Transfers > B",
+     "expect": "Signature on the tab Additional Info shows the drawing. The button Sign is gone.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "The truck for A leaves with what is there: press Validate on A, then Create Backorder.",
+     "where": "Transfers > A",
+     "expect": "A is Done with 60 and has Shipping Cost 12.00. On Hand 0, never below. The backorder A2 for 40 is Waiting with Backorder Of A.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Make a receipt of 60 [panel] from [Supplier] with Scheduled Date tomorrow, Mark as To Do. Open A2 and read Product Availability. Then the goods come today: Validate the receipt and touch nothing else.",
+     "where": "Transfers",
+     "expect": "Before: A2 reads Expected with tomorrow's date and the words after the scheduled date. After Validate, within a minute and by themselves: A2 is Ready with 40 and C is Ready with 10. Free To Use is 10.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Press Validate on A2 and on C.",
+     "where": "Transfers",
+     "expect": "Both are Done. On Hand 10, Reserved 0. A2 does not ask for a backorder.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Two people want the last goods: make deliveries D and E, each [panel] 10, as Draft. Open them in two browser pages and press Mark as To Do in both within two seconds.",
+     "where": "Transfers, two pages",
+     "expect": "After a minute 10 are reserved in all, not 20: one delivery is Ready with 10, the other is Waiting with 0. No transfer is Ready with nothing reserved.",
+     "type": "automation",
+     "covers": [
+      "WMSB-B7"
+     ]
+    },
+    {
+     "no": 14,
+     "do": "Press Validate on the one with nothing reserved. Then press Cancel Transfer on both.",
+     "where": "Transfers > D, E",
+     "expect": "Validate is refused: there is nothing to validate. On Hand stays 10. After the cancellations both are Cancelled, Reserved 0, Free To Use 10.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Transfers › Unreserve",
+    "Transfers › Check Availability",
+    "Transfers › Sign",
+    "Transfers › Validate",
+    "Delivery Methods",
+    "Inventory - tracking link of a transfer (automation)",
+    "Inventory - shipping cost of a validated delivery (automation)",
+    "Inventory - print on validation (automation)",
+    "Inventory - goods arrived: waiting transfers reserve them (automation)"
+   ],
+   "basis": "old flow WMS-04; finding WMSB-B7; INVENTORY-2026-12-16.md › New since 22 Dec (Product Availability); shipping cost with a typed tracking number: seen in WMS-04 step 5, as in addons/stock_delivery/models/stock_picking.py (send_to_shipper only without a tracking reference)"
+  },
+  {
+   "id": "E2E-WMS-04",
+   "name": "The truck brings less, more or nothing",
+   "who": "Warehouse worker",
+   "goal": "What really came is booked, the rest stays expected or is dropped, and nothing is counted twice.",
+   "kind": "exception",
+   "modules": [],
+   "old": [
+    "WMS-03",
+    "WMS-07",
+    "WMS-24"
+   ],
+   "start": [
+    "[Main] (code MA), [Supplier] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the products [valve] (Goods, Cost 4.00) and [seal] (Goods, Cost 1.00), both Category [Hardware]. New receipt R1 with [Main]: Receipts, [Supplier], [valve] 60; press Mark as To Do. Only 40 came: set Quantity 40 on the detailed line and press Validate.",
+     "where": "Products > New; Transfers > New Transfer > Detailed Operations",
+     "expect": "Nothing is posted yet: On Hand 0, status still Ready. A message says that not everything is done, and the buttons Create Backorder and No Backorder appear.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Create Backorder.",
+     "where": "Transfers > R1",
+     "expect": "R1 is Done with 40, On Hand 40. A new receipt R2 for 20 is Ready with Backorder Of R1; R1 names R2 as its backorder. The view Backorders lists R2. Forecasted 60.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "15 of the 20 come: on R2 set Quantity 15, press Validate, then No Backorder.",
+     "where": "Transfers > R2",
+     "expect": "R2 is Done with 15, On Hand 55. There is no third receipt. The 5 are not expected any more: Forecasted 55.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Receipt of 10 [valve], Mark as To Do. 12 came: set Quantity 12 and press Validate.",
+     "where": "Transfers > New Transfer",
+     "expect": "Done with 12 without a question. On Hand 67.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Receipt of 5 [valve] and 8 [seal], Mark as To Do. The seals did not come: set Quantity 0 on their line, press Validate and Create Backorder.",
+     "where": "Transfers > New Transfer > Detailed Operations",
+     "expect": "[valve] On Hand 72, [seal] 0. The backorder holds 8 [seal] and no [valve].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The vendor cannot deliver the seals at all: press Cancel Transfer on that backorder.",
+     "where": "Transfers > the backorder",
+     "expect": "Cancelled, its operation too. [seal] Forecasted falls from 8 to 0.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "New receipt of 5 [valve], Mark as To Do. Type Quantity -5 on its line. Then set it to 0 and press Validate. Afterwards press Cancel Transfer.",
+     "where": "Transfers > New Transfer > Detailed Operations",
+     "expect": "-5 is refused: a quantity is not negative. With 0 everywhere Validate is refused and says that no operation has a quantity; the receipt stays open and On Hand stays 72. After the cancellation it is Cancelled.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "This vendor always splits its deliveries. Make the operation type [Split receipts]: Type of Operation Receipt, Sequence Prefix MA/SPL/, Warehouse [Main], Source Location Vendors, Destination Location MA/Stock, Create Backorder Always. With it receive 3 of 5 [valve] (Mark as To Do, Quantity 3, Validate). Cancel the backorder that comes of it.",
+     "where": "Operation Types > New; Transfers > New Transfer",
+     "expect": "The Reference begins with MA/SPL/. No question is asked: posted, On Hand 75, and a backorder of 2 is made by itself. After the cancellation Forecasted is 75.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Set Create Backorder of [Split receipts] to Never. Receive 2 of 5 [valve] with it.",
+     "where": "Operation Types > [Split receipts]; Transfers",
+     "expect": "No question and no backorder. On Hand 77, Forecasted 77.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "New receipt of 4 [valve] with [Main]: Receipts, Mark as To Do. Set its Scheduled Date to the day before yesterday. Open the view Late Transfers. Then empty the Scheduled Date and save. Then set it to today + 3 days and Deadline (tab Additional Info) to today + 5 days.",
+     "where": "Transfers > the receipt; view Late Transfers",
+     "expect": "Late Transfers lists it while the date is past. An empty Scheduled Date is refused. With the new date it leaves Late Transfers and its operation takes the same Scheduled Date and Deadline.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "The vendor adds seals to this delivery: press Add a Product on the same receipt, [seal], Demand 6. Then press Validate.",
+     "where": "Transfers > the receipt > Add a Product",
+     "expect": "The receipt gets a second operation and is still Ready with both lines filled. After Validate: Done, [valve] On Hand 81, [seal] 6.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "The special type is not needed any more: press Archive on [Split receipts]. Look for it on a new transfer. Press Unarchive, look again, then Archive for good.",
+     "where": "Operation Types > Archive, Unarchive; Transfers > New Transfer",
+     "expect": "Archived, it stands in the view Archived and is not offered on a new transfer. After Unarchive it is offered again. At the end it is archived.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Add up what was received of [valve].",
+     "where": "Stock Move Lines > Moves History, searched by [valve]",
+     "expect": "40 + 15 + 12 + 5 + 3 + 2 + 4 = 81, the same as On Hand on the product and on the stock line MA/Stock.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Transfers › Create Backorder",
+    "Transfers › No Backorder",
+    "Transfers › Cancel Transfer",
+    "Transfers › Add a Product",
+    "Operation Types › Archive",
+    "Operation Types › Unarchive",
+    "Inventory: nonnegative quantity (rule)",
+    "Inventory: a transfer needs a scheduled date (rule)",
+    "Inventory - a transfer's new Scheduled Date goes to its operations (automation)",
+    "Inventory - A product added by hand to a confirmed transfer (automation)"
+   ],
+   "basis": "old flows WMS-03, WMS-07 step 7, WMS-24 step 4; INVENTORY-2026-12-16.md › Later on 25 Dec (operation without quantity); addons/stock/models/stock_picking.py button_validate, create_backorder"
+  },
+  {
+   "id": "E2E-WMS-05",
+   "name": "A confirmed delivery changes before it leaves",
+   "who": "Warehouse worker",
+   "goal": "The customer wants more, then less, then something else; the picker takes from other shelves; the reservation follows every time.",
+   "kind": "exception",
+   "modules": [],
+   "old": [
+    "WMS-07"
+   ],
+   "start": [
+    "[Main] (code MA) with [Shelf A] and [Shelf B], [Supplier], [Customer], the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the products [brace] (Goods, Cost 8.00) and [pin] (Goods, Cost 2.50), both Category [Hardware]. New receipt from [Supplier]: [brace] 80, [pin] 30; Mark as To Do. On the [brace] line set Quantity 40 and To [Shelf A]; add a detailed line [brace], Quantity 40, To [Shelf B]. Validate.",
+     "where": "Products > New; Transfers > New Transfer > Detailed Operations",
+     "expect": "The added line joins the operation of [brace], which shows 80. After Validate: [Shelf A] 40, [Shelf B] 40, MA/Stock 30 [pin]; On Hand 80 and 30. No backorder question.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Delivery D to [Customer] with [Main]: Delivery Orders: [brace] 20. Press Mark as To Do. The customer wants 35: change Demand of the operation to 35.",
+     "where": "Transfers > D > tab Operations",
+     "expect": "First 20 are reserved. Within a minute after the change 35 are reserved without another press; Free To Use of [brace] is 45 in all.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Now he wants only 8: change Demand to 8.",
+     "where": "Transfers > D > tab Operations",
+     "expect": "Within a minute exactly 8 are reserved and 72 are free. The detailed lines add up to 8.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "do": "Try to change Product and Unit of the confirmed operation of [brace].",
+     "where": "Transfers > D > tab Operations > the operation",
+     "expect": "Both are closed: a confirmed operation keeps its product and its unit. Only the Demand can be changed. It still reads 8 Units of [brace].",
+     "type": "refusal",
+     "covers": [],
+     "no": 4
+    },
+    {
+     "no": 5,
+     "do": "Press Add a Product: [pin], Demand 10.",
+     "where": "Transfers > D > Add a Product",
+     "expect": "D has two operations. The 10 [pin] are reserved by themselves and D is Ready.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The picker takes 5 from the shelf proposed and 3 from the other one: set Quantity of the [brace] line to 5 and add a detailed line [brace], Quantity 3, From the other shelf.",
+     "where": "Transfers > D > Detailed Operations",
+     "expect": "The new line joins the [brace] operation, which shows 8. Reserved: 5 on one shelf, 3 on the other. From offers only MA/Stock and the places below it.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "The 3 are not good: open that line and press Delete Line.",
+     "where": "Transfers > D > Detailed Operations > the line",
+     "expect": "The line is gone. The operation shows 5 of 8, Partially Available, and the other shelf has Reserved 0.",
+     "type": "normal",
+     "covers": [
+      "WMS-B5"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Set Quantity of the [pin] line to 0. Look at the stock line of [pin]. Then press Check Availability.",
+     "where": "Transfers > D; Stock > On Hand",
+     "expect": "At once [pin] has Reserved 0 and Free To Use 30. After Check Availability 10 [pin] and all 8 [brace] are reserved again.",
+     "type": "automation",
+     "covers": [
+      "WMS-B6"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Only the braces are picked: tick Picked on the [brace] operation, press Validate, then Create Backorder.",
+     "where": "Transfers > D",
+     "expect": "Only 8 [brace] leave: On Hand 72. No [pin] left, On Hand 30. The backorder holds [pin] 10 and is Ready.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "On the backorder change Source Location to [Shelf A], where no pins lie. Wait a minute. Then set it back to MA/Stock.",
+     "where": "Transfers > the backorder",
+     "expect": "With [Shelf A]: From follows, 0 of 10 reserved, Waiting, and the stock line of [pin] at MA/Stock has Reserved 0. Back on MA/Stock the 10 are reserved again and it is Ready.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "The customer does not want the pins any more: press Cancel Transfer on the backorder.",
+     "where": "Transfers > the backorder",
+     "expect": "Cancelled with its operation and its line, nothing reserved, 30 [pin] free. Validate is not offered any more.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "New delivery to [Customer] of 100 [brace] where 72 are there. Mark as To Do, then press Split. Press Split on the first transfer again. Cancel both transfers at the end.",
+     "where": "Transfers > New Transfer",
+     "expect": "The first keeps 72 and is Ready; a new transfer for the same customer holds 28 and is Waiting. The second Split makes no third transfer and says that there is nothing to split. After cancelling, 72 [brace] are free.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "do": "A customer takes 2 [brace] at the counter: new delivery to [Customer] of 2 [brace] and press Validate straight from Draft. Look at the stock lines of [brace].",
+     "where": "Transfers > New Transfer; Stock > On Hand",
+     "expect": "Done in one go. The 2 are taken from a shelf where they lie: On Hand 70, and no stock line is below zero, also not MA/Stock.",
+     "type": "normal",
+     "covers": [],
+     "no": 13
+    }
+   ],
+   "covers": [
+    "Transfers › Split",
+    "Transfers › Add a Product",
+    "Transfers › Create Backorder",
+    "Stock Move Lines › Delete Line",
+    "Inventory Sub - the lines follow a changed demand (automation)",
+    "Inventory - A transfer's new Source Location goes to its lines (automation)",
+    "Inventory - A detailed line added by hand gets its operation, unit and places (automation)",
+    "Inventory - Picked of an operation goes to its detailed lines (automation)",
+    "Inventory: a confirmed operation keeps its product and unit (rule)"
+   ],
+   "basis": "old flow WMS-07; findings WMS-B5, WMS-B6; INVENTORY-2026-12-16.md › What another builder needs to know 2 and 8; Check Availability tops up the 5 of 8 as addons/stock/models/stock_move.py _action_assign does (the tester settles: if a quantity typed lower stays, it is a note, see point 2 there); last step: Validate straight from the draft looks for the shelf since 25 Dec 21:36 (INVENTORY-2026-12-16.md › Later on 25 Dec)"
+  },
+  {
+   "id": "E2E-WMS-06",
+   "name": "Goods come back: return, exchange, repair and back to the vendor",
+   "who": "Warehouse worker",
+   "goal": "What a customer sends back is in stock again with its value, replaced or sent to repair, and broken goods go back to the vendor.",
+   "kind": "exception",
+   "modules": [
+    "service"
+   ],
+   "old": [
+    "WMS-05"
+   ],
+   "start": [
+    "[Main] (code MA), [Supplier], [Customer], the return reason [Wrong item] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the product [stool]: Goods, Cost 8.00, Sales Price 25.00, Category [Hardware]. Receive 100 from [Supplier] (receipt R) and deliver 60 to [Customer] (delivery B). Validate both.",
+     "where": "Products > New; Transfers > New Transfer",
+     "expect": "Both are Done. On Hand 40, Total Value 320.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Create Return on B. Then open B again and press Create Return a second time.",
+     "where": "Transfers > B",
+     "expect": "A Draft return opens: type [Main]: Receipts, from Partners/Customers to MA/Stock, Return Of B, Return Reason is shown, the operation proposes all 60. The second press makes no second draft and says that a return is open already.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Only 10 came back: press Clear on the return, type Demand 10, choose Return Reason [Wrong item], press Validate. Then press Returns on B.",
+     "where": "Transfers > the return",
+     "expect": "Clear sets the operation to 0. After Validate: Done with 10, On Hand 50, the operation is worth +80.00. Returns on B lists this return.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Create Return on B once more. Press Clear, then Validate. Then press Cancel Transfer on it.",
+     "where": "Transfers > B, the return",
+     "expect": "It proposes 50 (60 less the 10 that are back). With 0 Validate is refused: no operation has a quantity. After the cancellation it is Cancelled and On Hand is still 50.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Two stools are exchanged: Create Return on B, Demand 2, press Return for Exchange. Validate the return, then the new delivery.",
+     "where": "Transfers > the return",
+     "expect": "The return is confirmed and a new delivery of 2 for [Customer] is made; each names the other under Exchange. On Hand goes 50, 52, 50.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Deliver 4 [stool] to [Customer] (delivery C). Press Create Return on C, Clear, then Return All, then Validate. Press Create Return on C again.",
+     "where": "Transfers > C, the return",
+     "expect": "Return All sets the operation to 4 and leaves the return as a draft. After Validate On Hand is 50 again. The last press is refused: nothing is left to return.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "One of the 10 stools is broken: on the done return of step 3 press Create Repair, choose [stool] as Product to Repair, Product Quantity 1, save. Look at the return again, then press Cancel Repair on the repair order.",
+     "where": "Transfers > the return > Create Repair; Repair Orders",
+     "expect": "The repair order opens with [Customer] and the return filled in as Customer and Transfer. The return lists it on the tab Traceability under Repairs with status New. At the end the repair is Cancelled and On Hand is still 50.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Five of the received stools go back to the vendor: Create Return on R, Clear, Demand 5, Mark as To Do, Validate.",
+     "where": "Transfers > R, the return",
+     "expect": "The return has the type [Main]: Delivery Orders and goes from MA/Stock to Vendors for [Supplier]. 5 are reserved, then Done: On Hand 45, the operation is worth -40.00, Total Value 360.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Open the view Returns and search for the returns of B, C and R.",
+     "where": "Transfers > view Returns",
+     "expect": "Five returns of this flow with their original: 10, one Cancelled, 2, 4 and 5. Of B's 60 pieces 12 came back.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Transfers › Create Return",
+    "Transfers › Returns",
+    "Transfers › Return All",
+    "Transfers › Clear",
+    "Transfers › Return for Exchange",
+    "Transfers › Create Repair",
+    "Repair Orders",
+    "Return Reasons",
+    "Inventory - A return line follows Demand (automation)"
+   ],
+   "basis": "old flow WMS-05; SVC-G2 (Create Repair); INVENTORY-2026-12-16.md › Kept different on purpose (a return starts with the whole quantity, Return All leaves a draft); value 8.00 each at standard cost"
+  },
+  {
+   "id": "E2E-WMS-07",
+   "name": "Count the stock and correct it",
+   "who": "Warehouse worker",
+   "goal": "The opening stock is entered, shelves are counted while work goes on, mistakes are taken back, and stock and value agree with the count.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "WMS-11"
+   ],
+   "start": [
+    "[Main] (code MA) with [Shelf A], [Shelf B] (counted every 2 days), [Bin 1], [Customer] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the product [gasket]: Goods, Cost 2.00, Category [Hardware]. Enter its opening stock: three new stock lines for [Shelf A], [Shelf B] and [Bin 1]; on each press Count and type 50, 40 and 30, then press Apply.",
+     "where": "Products > New; Stock > New, Count, Apply",
+     "expect": "On Hand 50, 40 and 30; the product shows On Hand 120 and Total Value 240.00. Moves History has three lines from Inventory adjustment.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add another stock line for [gasket] on [Shelf A]. Then press Count on the line of [Shelf A] that was there before and type -3. At last try to change the Location of that saved line.",
+     "where": "Stock > New; Stock > Count",
+     "expect": "The new line disappears by itself and a message names the line to use; [Shelf A] has one line for [gasket]. The count of -3 is refused: a count cannot be below zero. On Hand stays 50. Product and Location of a saved stock line are closed.",
+     "type": "refusal",
+     "covers": [
+      "WMSB-G1"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Tick the three lines in the list and press Request a Count: Scheduled Count Date today, User Boon Hong Chai (Travis).",
+     "where": "Stock > On Hand > Request a Count; view Counts Due",
+     "expect": "Date and User are filled on all three lines. Counts Due lists the three.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "[Shelf A]: press Count and type 48. Press Clear. Press Count again, 48, then Apply.",
+     "where": "Stock > the line of [Shelf A]",
+     "expect": "Before Apply Difference is -2 and On Hand still 50. Clear empties the count. After Apply: On Hand 48, Last Count Date today, User empty, a move of 2 worth -4.00. The line leaves Counts Due.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Goods move while people count: Count 37 on [Shelf B] and 28 on [Bin 1]. Then deliver 10 from [Shelf B] and 5 from [Bin 1] to [Customer] (one delivery, From set on each line) and Validate. Press Apply on [Shelf B].",
+     "where": "Stock; Transfers > New Transfer",
+     "expect": "[Shelf B] has 30 and [Bin 1] 25 after the delivery. Apply is refused: the stock changed after the count, it was 40 and is now 30. The message says what to do.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Apply All on [Shelf B] with Keep Counted Quantity. Press Apply All on [Bin 1] with Keep Difference.",
+     "where": "Stock > the ticked line > Apply All",
+     "expect": "[Shelf B] 37, exactly what was counted. [Bin 1] 23, that is 25 less the difference of 2. The product has On Hand 108 (48 + 37 + 23). Scheduled Count Date of the line on [Shelf B] is now today + 2 days, of the line on [Bin 1] the yearly count day of the company, 31 December 2026.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Make a delivery of 110 [gasket] to [Customer] and press Mark as To Do: 2 are missing. Then press Count on the line of [Shelf A], type 50, press Apply. Wait a minute and look at the delivery. Cancel it afterwards.",
+     "where": "Transfers > New Transfer; Stock",
+     "expect": "After Mark as To Do 108 of 110 are reserved. The count is applied although the goods are reserved: On Hand 110. The waiting delivery takes the 2 by itself: 110 of 110, Ready. After the cancellation Reserved is 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "All shelves are right: tick the three lines, press Set to Quantity On Hand, then Apply All. After that [Bin 1] turns out to be empty: press Set to 0 on its line and Apply.",
+     "where": "Stock > On Hand; view Physical Inventory",
+     "expect": "First no quantity changes and Last Count Date is today on all three. Then [Bin 1] is 0 with a move worth -46.00, the product has 87. Physical Inventory lists [Shelf A] and [Shelf B] of [gasket], not the empty [Bin 1] any more.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "The first correction of [Shelf A] was a mistake: open its line of 2 and press Revert Inventory Adjustment.",
+     "where": "Stock Move Lines > Inventory Adjustment History",
+     "expect": "A line of 2 goes the other way: [Shelf A] 52, the product 89. Both lines stay in the history.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "The picker takes 55 where the app knows 52: new delivery of 55 [gasket] with From [Shelf A] and Quantity 55 on the line, Validate. Then Count 0 on [Shelf A] and Apply.",
+     "where": "Transfers > New Transfer; Stock",
+     "expect": "The delivery is Done with 55 and [Shelf A] stands at -3: what was taken is booked. After the count [Shelf A] is 0 and the product has 37.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Make [scanner] (Goods, Cost 10.00, Tracking By Unique Serial Number) and a stock line on [Shelf A] with the new serial number [SN-1]. Count 2, then Count 1, and Apply.",
+     "where": "Products > New; Stock > New, Count, Apply",
+     "expect": "2 is refused: a serial number is 0 or 1. With 1 it is applied: On Hand 1, value 10.00.",
+     "type": "refusal",
+     "covers": [
+      "WMSB-B1"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Make [paint] (Goods, Cost 1.00, Tracking By Lots) and a stock line on [Shelf A] without a lot. Count 5 and press Apply. When it asks, do not go on; press Clear.",
+     "where": "Products > New; Stock > New, Count, Apply",
+     "expect": "Apply asks first, because goods with lots are counted without a lot. Nothing is posted: On Hand 0. After Clear the count is empty.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Stock › Count",
+    "Stock › Clear",
+    "Stock › Apply",
+    "Stock › Apply All",
+    "Stock › Set to Quantity On Hand",
+    "Stock › Set to 0",
+    "Stock › Request a Count",
+    "Stock Move Lines › Revert Inventory Adjustment",
+    "Stock: a line added for a product and place that already has one joins it (automation)",
+    "Inventory - a count found more: waiting transfers reserve (automation)",
+    "Inventory - next count date of a location (automation)"
+   ],
+   "basis": "old flow WMS-11; findings WMSB-B1, WMSB-G1; INVENTORY-2026-12-16.md › 26 Dec (Physical Inventory and Counts Due list only lines with something on them), Later on 25 Dec (Apply asks for a lot); addons/stock/models/stock_quant.py"
+  },
+  {
+   "id": "E2E-WMS-08",
+   "name": "Reorder from the vendor before the shelf is empty",
+   "who": "Buyer",
+   "goal": "Minimum and maximum per place tell what to buy; one press makes the request, nothing is ordered twice, and the goods land where the rule stands.",
+   "kind": "main",
+   "modules": [
+    "purchase"
+   ],
+   "old": [
+    "WMS-13",
+    "WMS-24"
+   ],
+   "start": [
+    "[Main] (code MA, renamed once) with [Shelf B], [Customer], the unit [Carton of 12] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the contact [Filter vendor] (company, no e-mail) and the product [filter]: Goods, Cost 6.00, Category [Hardware], Packagings [Carton of 12], under Vendors [Filter vendor] with Unit Price 6.00 and Delivery Lead Time 3. Count 5 into MA/Stock. New reordering rule: [filter], Warehouse [Main], Min 10, Max 40, Trigger Manual; leave Route and Vendor empty.",
+     "where": "Contacts, Products > New; Stock > New; Reordering Rules > New",
+     "expect": "Location becomes MA/Stock. Within seconds after saving: Route Buy, Vendor [Filter vendor], On Hand 5, Forecast 5, To Order 35, Deadline today.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Try a rule for [filter] with Min 50 and Max 40. Then save a second rule for [filter] at MA/Stock with Min 1 and Max 2. Open it in the view Archived and press Unarchive. Then try to change the Product of the first rule.",
+     "where": "Reordering Rules > New; view Archived",
+     "expect": "The first is refused: Min must be less than or equal to Max. The second is archived by itself within seconds, with a notice that names the rule that stays. Unarchive is refused while the first rule is active. The product of a saved rule is closed.",
+     "type": "refusal",
+     "covers": [
+      "WMSB-B5"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Set Multiple of the first rule to [Carton of 12] and press Refresh Replenishment. Open the view To Replenish.",
+     "where": "Reordering Rules > the rule",
+     "expect": "To Order 36: the 35 are rounded up to 3 full cartons. To Replenish lists the rule.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Order. Then press Refresh Replenishment.",
+     "where": "Reordering Rules > the rule; Purchase Orders > Requests for Quotation",
+     "expect": "One RFQ for [Filter vendor], Deliver To [Main]: Receipts, with 36 Units at 6.00, Untaxed Amount 216.00. The rule names it as Last Purchase Order, shows Forecast 41 and To Order 0, and offers no Order any more.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Confirm Order on the RFQ, open its receipt, Validate.",
+     "where": "Purchase Orders; Transfers",
+     "expect": "On Hand 41 on the product and on the rule, To Order 0.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Deliver 20 [filter] to [Customer]. Then press Order To Max on the rule.",
+     "where": "Transfers > New Transfer; Reordering Rules",
+     "expect": "After the delivery 21 are left, above Min, so To Order stays 0. Order To Max orders 19 rounded up to 24 on a new RFQ: Untaxed Amount 144.00. Forecast 45.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Type 7 into Quantity To Order Override and save. Then press Undo Manual Quantity.",
+     "where": "Reordering Rules > the rule",
+     "expect": "To Order is 7, then 0 again and the override is empty.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Change the rule to Min 60 and Max 80. Press Snooze with Custom and no date, then with 1 Week. While it sleeps try to set Trigger to Auto; undo that. Then empty Snoozed Until.",
+     "where": "Reordering Rules > the rule; view To Replenish",
+     "expect": "To Order 36 (80 - 45 = 35, in full cartons). Custom without a date is refused. With 1 Week Snoozed Until is today + 7 and the rule leaves To Replenish. Trigger Auto is refused while it is snoozed. Without the date it is back in To Replenish.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Automate. Then set Trigger back to Manual.",
+     "where": "Reordering Rules > the rule; Purchase Orders",
+     "expect": "Trigger becomes Auto and the 36 are ordered at once: the line on the open RFQ goes from 24 to 60, Untaxed Amount 360.00. Forecast 81, To Order 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make [gauge] (Goods, Cost 1.50) and [nozzle] (Goods, Cost 150.00), both with the vendor [Filter vendor] at 1.50 and 150.00. Count 5 [gauge] on [Shelf B] and 4 [nozzle] in MA/Stock. Rules without Route: [gauge] at Location [Shelf B], Min 20, Max 30; [nozzle] at MA/Stock, Min 5, Max 8. Tick both in the list and press Order.",
+     "where": "Products; Stock; Reordering Rules > New; the list",
+     "expect": "The rule for the shelf finds the Route Buy by itself, like the other one. One message speaks about both. The open RFQ gets the lines [gauge] 25 and [nozzle] 4; Untaxed Amount 997.50 (360.00 + 37.50 + 600.00).",
+     "type": "normal",
+     "covers": [
+      "WMSB-B2",
+      "WMSB-B3"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Press Confirm Order on that RFQ and Validate its receipt.",
+     "where": "Purchase Orders; Transfers; Stock",
+     "expect": "The [gauge] go to [Shelf B], where their rule stands: 30 there. MA/Stock has 8 [nozzle] and 81 [filter]. All three rules show To Order 0.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "On the variant of [filter] press Replenish: Quantity 5, Warehouse [Main], Scheduled Date today + 10 days. Look at the list of rules. Then press Cancel on the RFQ that was made.",
+     "where": "Product Variants > [filter] > Replenish; Purchase Orders; Reordering Rules",
+     "expect": "An RFQ for [Filter vendor] with 5 [filter] at 6.00 and that day as Expected Arrival. No further active rule for [filter] stands in the list. At the end the RFQ is Cancelled.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Make [orphan part] (Goods, Cost 3.00) without a vendor and a rule for it at MA/Stock with Min 100 and Max 100. Press Order.",
+     "where": "Products; Reordering Rules",
+     "expect": "To Order 100, but nothing is ordered. Replenishment Result says that no route tells where these goods come from. There is no RFQ for it.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "do": "Make a rule for [gauge] at MA/Stock with Min 1 and Max 2. Then change its Location to [Shelf B], where the other rule for [gauge] stands. Wait a few seconds.",
+     "where": "Reordering Rules > New; view Archived",
+     "expect": "Two rules for two places are accepted. After the change the moved rule is archived by itself, with a notice that names the rule of [Shelf B]; that one stays active.",
+     "type": "refusal",
+     "covers": [
+      "WMSB-B5"
+     ],
+     "no": 14
+    },
+    {
+     "no": 15,
+     "do": "Clean up: press Archive on the rule of [gauge], then Unarchive, then archive all own rules ([filter], [gauge], [nozzle], [orphan part]).",
+     "where": "Reordering Rules > Archive, Unarchive; view Archived",
+     "expect": "Unarchive brings the rule of [gauge] back, because no other rule stands at its place. At the end all four are in the view Archived and none in Reordering Rules or To Replenish.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Reordering Rules",
+    "Purchase Orders",
+    "Reordering Rules › Snooze",
+    "Reordering Rules › Undo Manual Quantity",
+    "Reordering Rules › Refresh Replenishment",
+    "Reordering Rules › Automate",
+    "Reordering Rules › Order To Max",
+    "Reordering Rules › Order",
+    "Reordering Rules › Archive",
+    "Reordering Rules › Unarchive",
+    "Product Variants › Replenish",
+    "Reordering Rules: a rule with no route takes its product's route (automation)",
+    "Reordering Rules: a rule with no vendor takes its product's first vendor (automation)",
+    "Inventory - A second reordering rule for the same product and place is archived (automation)",
+    "Inventory - A reordering rule moved to a place that has one already is archived (automation)"
+   ],
+   "basis": "old flow WMS-13 (figures seen there); findings WMSB-B2, WMSB-B3, WMSB-B5; INVENTORY-2026-12-16.md › New since 22 Dec (Replenishment); one RFQ line per rule"
+  },
+  {
+   "id": "E2E-WMS-09",
+   "name": "Move goods between shelves, refill the shelf, supply the branch",
+   "who": "Warehouse worker",
+   "goal": "Goods change their place without changing their value; a rule refills the picking shelf and another one sends goods to the branch, over the road and into its stock.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "WMS-06",
+    "WMS-14"
+   ],
+   "start": [
+    "[Main] (code MA) with [Shelf A], [Shelf B], [Bin 1]; [Branch] (code BR, receives in 2 steps, Resupply From [Main], Address [Branch address]); [Customer] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make [block] (Goods, Cost 8.00) and [clip] (Goods, Cost 2.50), both Category [Hardware]. Count 100 [block] on [Shelf A] and 12 [clip] on [Bin 1]. New transfer with [Main]: Internal Transfers: [block] 30, Mark as To Do, on the detailed line From [Shelf A], To [Shelf B]. Validate.",
+     "where": "Products > New; Stock > New, Count, Apply; Transfers > New Transfer",
+     "expect": "[Shelf A] 70, [Shelf B] 30, On Hand still 100. The operation has no value and Total Value stays 800.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New internal transfer of 5 [block] with From [Shelf A] and To [Shelf A]. Press Mark as To Do and Validate. Then Cancel Transfer.",
+     "where": "Transfers > New Transfer",
+     "expect": "Validate is refused: the goods would stay where they are. Nothing is posted. At the end it is Cancelled and nothing is reserved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "On the stock line of [block] on [Shelf B] press Relocate: Relocate To [Bin 1], Reason for Relocation [tidy up].",
+     "where": "Stock > On Hand > Relocate; Stock Move Lines > Moves History",
+     "expect": "At once [Shelf B] has 0 and [Bin 1] 30 [block]. Moves History has one Done line of 30 from [Shelf B] to [Bin 1], and its column Reason reads [tidy up].",
+     "type": "normal",
+     "covers": [
+      "WMS-B4"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Tick both stock lines of [Bin 1] (30 [block], 12 [clip]) and press Relocate: Relocate To [Shelf B].",
+     "where": "Stock > On Hand > Relocate (several lines)",
+     "expect": "[Shelf B] has 30 [block] and 12 [clip], [Bin 1] is empty.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Goods that are promised are moved: make a delivery of 60 [block] to [Customer], Mark as To Do. Relocate the whole line of [Shelf A] (70) to [Shelf B]. If the delivery misses goods, press Check Availability on it. Cancel it at the end.",
+     "where": "Transfers; Stock > Relocate",
+     "expect": "[Shelf B] 100, [Shelf A] 0 with Reserved 0. The delivery has its 60 on [Shelf B], at the latest after Check Availability. Nowhere is more reserved than there is.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make the place [Bulk] under MA/Stock, the product [screw] (Goods, Cost 0.50), and count 200 [screw] in [Bulk] and 5 on [Shelf A]. Make the route [Refill shelf A] with Products ticked. New stock rule [Bulk to shelf A] on this route: Action Pull From, Operation Type [Main]: Internal Transfers, Supply Method Take From Stock, Automatic Move Manual Operation. Look at the two places, empty Source Location and save; then set Source Location [Bulk] and Destination Location [Shelf A] and save.",
+     "where": "Locations; Routes > New; Stock Rules > New",
+     "expect": "Choosing the operation type fills both places with MA/Stock. Without a source the rule is refused, because the field is required. With both places it is saved and stands on the route.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "New reordering rule: [screw], Warehouse [Main], Location [Shelf A], Min 20, Max 50, Trigger Manual, Route [Refill shelf A]. Press Order. Validate the transfer that comes of it.",
+     "where": "Reordering Rules > New, Order; Transfers",
+     "expect": "To Order 45. An internal transfer from [Bulk] to [Shelf A] with 45 is Ready; the rule names it as Last Supply Transfer. After Validate [Shelf A] has 50 and [Bulk] 155, On Hand 205.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "New reordering rule for the branch: [block], Warehouse [Branch], Location BR/Stock, Min 30, Max 45, Trigger Manual, Route [Branch]: Supply Product from [Main]. Press Order. Look at the rule again.",
+     "where": "Reordering Rules > New, Order; Transfers",
+     "expect": "To Order 45. One transfer of [Main] is Ready: 45 from MA/Stock to Inter-warehouse transit, Contact [Branch address]. The rule shows Forecast 45 and To Order 0 and offers no Order, so nothing is sent twice.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "The truck leaves: Validate that transfer. Look at the product and at the transfers of the branch.",
+     "where": "Transfers; Stock; Products > [block]",
+     "expect": "[Shelf B] has 55, Inter-warehouse transit 45. On Hand is 55, but Total Value stays 800.00: goods on the road still belong to the company. A receipt of [Branch] from the transit to BR/Input with 45 is Ready by itself.",
+     "type": "automation",
+     "covers": [
+      "WMSB-B6"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Validate the receipt of [Branch], then the Storage transfer that follows. Open the first transfer of the chain and read Next Transfers.",
+     "where": "Transfers > tab Traceability",
+     "expect": "First 45 lie on BR/Input, then on BR/Stock. The Storage transfer is Ready with 45 reserved as soon as the receipt is done. Next Transfers names the receipt. On Hand is 100 again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "The branch sells more: change its rule to Min 70 and Max 75, press Refresh Replenishment, then Order. Only 18 of the 30 fit on the truck: set Quantity 18, Validate, Create Backorder. The rest will not be sent: press Cancel Transfer on the backorder of 12.",
+     "where": "Reordering Rules; Transfers",
+     "expect": "To Order was 30. The branch expects 18, and no receipt for the 12 is open. After Refresh Replenishment the rule shows Forecast 63 and To Order 12.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "At the branch only 17 arrive: set Quantity 17 on the receipt, Validate, No Backorder. Validate the Storage transfer. Then find the stock line of [block] in Inter-warehouse transit, press Count, 0, Apply.",
+     "where": "Transfers; Stock > Physical Inventory",
+     "expect": "BR/Stock has 62. Physical Inventory lists 1 [block] in Inter-warehouse transit. After the count it is written off with -8.00: On Hand 99 (37 and 62), Total Value 792.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Clean up: press Archive on both reordering rules and on the route [Refill shelf A].",
+     "where": "Reordering Rules; Routes; Stock Rules > view Archived",
+     "expect": "The rules and the route stand in their Archived views, and the stock rule [Bulk to shelf A] is archived along with its route. The supply route of [Branch] is untouched.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Stock › Relocate",
+    "Routes › Archive",
+    "Stock Rules",
+    "Routes",
+    "Transfers",
+    "Inventory - Resupply From creates the resupply routes (automation)",
+    "Inventory - next step after validation (automation)"
+   ],
+   "basis": "old flows WMS-06, WMS-14; findings WMS-B4, WMSB-B6; INVENTORY-2026-12-16.md › Later on 25 Dec (new stock rule takes the places of the type); the forecast must be below Min before a rule orders (addons/stock/models/stock_orderpoint.py _compute_qty_to_order)"
+  },
+  {
+   "id": "E2E-WMS-10",
+   "name": "Received goods find their shelf by themselves",
+   "who": "Inventory Administrator",
+   "goal": "Rules send each product to the right shelf within what the shelf can hold, and goods that need another step go on by themselves.",
+   "kind": "main",
+   "modules": [
+    "purchase"
+   ],
+   "old": [
+    "WMS-01",
+    "WMS-02",
+    "WMS-24"
+   ],
+   "start": [
+    "[Main] (code MA) with [Shelf A], [Supplier] and the category [Hardware]: made in E2E-WMS-01. All shelves, products and rules of this flow are its own."
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the storage category [Small parts]: Allow mixed products, Maximum Weight 10. Make the place [Row] under MA/Stock and [R1], [R2], [R3] under [Row], each with Storage Category [Small parts]. Make the products (Goods, Category [Hardware]) [dowel] Weight 0.1, [plate], [lead brick] Weight 3, [rope]. Press Add a Capacity on the category: Product [dowel], Quantity 30. Press Locations on it.",
+     "where": "Storage Categories; Locations; Products",
+     "expect": "The capacity line stands on the category. Locations lists exactly [R1], [R2] and [R3].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Add a Capacity four more times: [dowel] with Quantity 0; [dowel] with 10; a line with neither product nor package type; a line with [plate] and any package type together.",
+     "where": "Storage Categories > Add a Capacity",
+     "expect": "All four are refused, each with its own reason; for the second [dowel] line it is Duplicate data. The category still has one line: [dowel] 30.",
+     "type": "refusal",
+     "covers": [
+      "WMS-B1"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Make the package type [Crate]: Length -1, then 40; Width 30, Height 30, Weight 0.4, Max Weight 20. Press Add a Capacity on it: Storage Category [Small parts], Quantity 2.",
+     "where": "Package Types",
+     "expect": "Length -1 is refused. With 40 the type is saved, and its capacity of 2 crates also shows on [Small parts].",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make four putaway rules, all with When Product Arrives In MA/Stock: [dowel] to [Row], Sublocation Strategy Closest Location, first without and then with Having Category [Small parts]; [lead brick] the same way; [plate] to [Shelf A] with strategy No; [rope] to [Row] with Last Used.",
+     "where": "Putaway Rules > New",
+     "expect": "Closest Location without Having Category is refused. With it all four rules are saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Receive 24 [dowel] and 10 [plate] from [Supplier] with [Main]: Receipts: Mark as To Do, read To of the lines, Validate.",
+     "where": "Transfers > New Transfer > Detailed Operations",
+     "expect": "To is already [R1] for the dowels and [Shelf A] for the plates. After Validate the stock lies there.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Receive 12 more [dowel].",
+     "where": "Transfers > New Transfer",
+     "expect": "[R1] holds 24 and 12 more would pass 30, so they go to [R2]: [R1] 24, [R2] 12.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Receive 3 [lead brick] (9 kg). Then receive 1 more.",
+     "where": "Transfers > New Transfer",
+     "expect": "The 3 go to [R3], the only shelf that still carries 9 kg ([R1] has 2.4 kg, [R2] 1.2 kg, the limit is 10). The single one goes to [R1].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Receive 5 [rope] and change To of the line to [R2] before Validate. Then receive 5 more and change nothing.",
+     "where": "Transfers > New Transfer > Detailed Operations",
+     "expect": "The second receipt proposes [R2] by itself, the shelf used last. [R2] has 10 [rope].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "New receipt of 5 [plate], Mark as To Do. Change Destination Location of the receipt to [Row] and wait a minute, then back to MA/Stock. Validate.",
+     "where": "Transfers > the receipt",
+     "expect": "With [Row] the operation and its line go to [Row]. Back on MA/Stock the line goes to [Shelf A] again, as the rule says. [Shelf A] has 15 [plate].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Archive on the rule of [plate] and receive 1 [plate]. Press Unarchive and receive 1 more.",
+     "where": "Putaway Rules > Archive, view Archived > Unarchive; Transfers",
+     "expect": "The first one stays on MA/Stock, the second goes to [Shelf A], which has 16.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Cooled goods go on to a cold room: make the place [Cold room] with Parent Location MA, the route [Keep cool] with Products ticked, and the stock rule [To the cold room] on it: Action Push To, Operation Type [Main]: Internal Transfers, Automatic Move Manual Operation, Source Location MA/Stock, Destination Location [Cold room], Push Applicability: big ones only. Save. Then write [('Quantity', '>=', 10)] into Push Applicability and save.",
+     "where": "Locations; Routes > New; Stock Rules > New",
+     "expect": "The first text cannot be read: a card says why and that the rule is not used (the test browser does not show the card; look in the run history of Inventory - A Push Applicability that cannot be read is said on the screen). The second text is accepted without a message.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Make [vaccine] (Goods, Cost 5.00, Category [Hardware]) with the route [Keep cool]. Receive 4. Then receive 12 with Priority Urgent. Validate the transfer that follows.",
+     "where": "Products > tab Inventory; Transfers",
+     "expect": "After the 4 nothing follows. After the 12 there is an internal transfer from MA/Stock to [Cold room] with 12, Ready and with Priority Urgent like the receipt. In the end MA/Stock has 4 and [Cold room] 12.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "On the rule empty Push Applicability and set Automatic Move to Automatic No Step Added; receive 5 [vaccine]. Then set Action to Pull & Push and Automatic Move to Manual Operation; receive 6 and validate what follows.",
+     "where": "Stock Rules; Transfers",
+     "expect": "The 5 go straight to [Cold room] with the receipt itself, without a second transfer: 17 there. The 6 get a next transfer again: after it [Cold room] has 23 and MA/Stock still 4.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "do": "The cold room route only pushes, it brings nothing in: put the vendor [Supplier] with 5.00 on [vaccine] and save a reordering rule for it at MA/Stock with Min 50, Max 60, Trigger Manual and no Route. Read its Route, then archive the rule.",
+     "where": "Products > tab Inventory > Vendors; Reordering Rules > New",
+     "expect": "The rule takes the Route Buy, not [Keep cool]. To Order is 56, because MA/Stock has 4 [vaccine] and the 23 in [Cold room] lie outside it.",
+     "type": "automation",
+     "covers": [],
+     "no": 14
+    },
+    {
+     "no": 15,
+     "do": "Clean up: archive the four putaway rules and the route [Keep cool].",
+     "where": "Putaway Rules; Routes; Stock Rules > view Archived",
+     "expect": "All stand in their Archived views, the stock rule [To the cold room] too. A receipt of 1 [vaccine] now stays on MA/Stock and nothing follows.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Storage Categories",
+    "Storage Capacity Lines",
+    "Putaway Rules",
+    "Package Types",
+    "Stock Rules",
+    "Storage Categories › Locations",
+    "Storage Categories › Add a Capacity",
+    "Package Types › Add a Capacity",
+    "Putaway Rules › Archive",
+    "Putaway Rules › Unarchive",
+    "Inventory - Putaway of a transfer (automation)",
+    "Inventory - A transfer's new Destination Location goes to its lines (automation)",
+    "Inventory Sub - push one done move (automation)"
+   ],
+   "basis": "old flows WMS-01, WMS-02, WMS-24; finding WMS-B1; INVENTORY-2026-12-16.md › 26 Dec (Priority of the next transfer, Automatic Move, Push Applicability) and Later on 25 Dec (a push rule must sit on a route of the product); addons/stock/models/stock_storage_category.py, stock_location.py _get_putaway_strategy, _check_can_be_used; a reordering rule does not take a route that only pushes (26 Dec 10:06)"
+  },
+  {
+   "id": "E2E-WMS-11",
+   "name": "Pack goods in boxes, ship them, move and unpack them",
+   "who": "Warehouse worker",
+   "goal": "Goods travel in boxes of the right type, boxes go into bigger ones, and the app always knows what lies in which box and where.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "WMS-08"
+   ],
+   "start": [
+    "[Main] (code MA) with [Shelf A], [Shelf B], [Bin 1], [Supplier], [Customer] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the package types [Box] (40 x 30 x 30, Weight 0.4, Max Weight 20, Sequence Prefix: a new code of 3 letters, below BX) and [Pallet box]. Make two operation types in Warehouse [Main], both with Set Package Type ticked: [Packed deliveries] (Delivery, prefix MA/PD/, MA/Stock to Partners/Customers) and [Boxed receipts] (Receipt, prefix MA/BR/, Vendors to MA/Stock). Make [mug] (Goods, Cost 4.00, Weight 0.3) and [saucer] (Goods, Cost 2.00, Weight 0.2), Category [Hardware], and count 40 of each on [Shelf A].",
+     "where": "Package Types; Operation Types; Products; Stock",
+     "expect": "All are saved. On Hand is 40 for both products.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Delivery P with the normal type [Main]: Delivery Orders for [Customer]: [mug] 10, [saucer] 6. Mark as To Do, then Put In Pack.",
+     "where": "Transfers > New Transfer",
+     "expect": "No window: one new package is made and both detailed lines name it as Destination Package. Nothing has left yet, [Shelf A] still has 40 and 40.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "The saucers were not found after all: set Quantity 0 on their line, Validate, Create Backorder. Open Package History and search for the package. Cancel the backorder.",
+     "where": "Transfers > P; Packages; Package History",
+     "expect": "10 [mug] left. The package holds 10 [mug] at Partners/Customers. Package History has one row for it with date, operation, from [Shelf A] to Partners/Customers, [mug], quantity 10 and its unit; none for the saucers. The backorder held 6 [saucer] without a package.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Delivery Q with [Packed deliveries] for [Customer]: [mug] 4, [saucer] 4, Mark as To Do. Tick Picked on the [mug] operation only and press Put In Pack; choose Package Type [Box] in the window. Then tick Picked on [saucer] and press Put In Pack again with [Box].",
+     "where": "Transfers > Q",
+     "expect": "The window asks for Package Type and Package. The first box holds only the 4 [mug], the second the 4 [saucer]. Both names begin with BX and a running number.",
+     "type": "normal",
+     "covers": [
+      "WMS-B7"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Everything is packed. Press Put In Pack once more and choose [Pallet box]. Then Validate. On one of the boxes press Transfers.",
+     "where": "Transfers > Q; Packages",
+     "expect": "Both boxes go into one outer package of type [Pallet box]; Packages Inside of it lists the two. After Validate all three are at Partners/Customers. Transfers on the box lists Q.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Putaway rule: When Product Arrives In MA/Stock, Package Types [Box], Store to [Shelf B]. Receive 12 [mug] and 12 [saucer] with [Boxed receipts] from [Supplier]: Mark as To Do, Put In Pack with [Box], Validate.",
+     "where": "Putaway Rules > New; Transfers; Packages",
+     "expect": "After packing both lines go to [Shelf B]. The box stands on [Shelf B] with 12 [mug] and 12 [saucer]; Quantity in Package 24.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Receive 3 more [mug] with [Boxed receipts]: Mark as To Do, Put In Pack, and choose the box of step 6 under Package instead of a type. Look at which packages the window offers. Validate.",
+     "where": "Transfers; Packages",
+     "expect": "Only packages at MA/Stock or below, or without a place, are offered, none that is at a customer. To becomes [Shelf B] by itself. The box holds 15 [mug] and 12 [saucer].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Tick both stock lines of the box and press Relocate: [Shelf A]. Then deliver 5 [mug] to [Customer] out of the box: choose it as Source Package on the detailed line, Validate.",
+     "where": "Stock > Relocate; Transfers > Detailed Operations; Packages",
+     "expect": "First the whole box is on [Shelf A] with the same contents. After the delivery it holds 10 [mug] and 12 [saucer] and is still on [Shelf A].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Relocate only the stock line of [saucer] in the box to [Bin 1].",
+     "where": "Stock > Relocate; Packages",
+     "expect": "The saucers are taken out: 12 on [Bin 1] without a package. The box keeps 10 [mug] on [Shelf A].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make a new empty package of type [Pallet box]. On the box choose it as Container and save. Then open the new package and try to choose the box as its Container.",
+     "where": "Packages > New; Packages > the box",
+     "expect": "The outer package takes the place [Shelf A] and lists the box under Packages Inside. The other way round is not possible: the box is not offered or is refused, because it lies inside.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Unpack on the box, then Refresh Contents.",
+     "where": "Packages > the box; Stock",
+     "expect": "10 [mug] lie loose on [Shelf A]. The box is empty: Quantity in Package 0, no place any more. On Hand of [mug] did not change.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "do": "The outer package decides the shelf: putaway rule When Product Arrives In MA/Stock, Package Types [Pallet box], Store to [Bin 1]. Receive 2 [mug] and 2 [saucer] with [Boxed receipts], Mark as To Do. Tick Picked on [mug], Put In Pack with [Box]; tick Picked on [saucer], Put In Pack with [Box]; then Put In Pack once more with [Pallet box]. Validate.",
+     "where": "Putaway Rules > New; Transfers; Packages",
+     "expect": "Both lines go to [Bin 1], although boxes alone would go to [Shelf B]. The outer package stands on [Bin 1] and lists the two boxes under Packages Inside.",
+     "type": "automation",
+     "covers": [],
+     "no": 12
+    },
+    {
+     "no": 13,
+     "do": "Close few boxes: make the category [Few boxes] (Costing Method Standard Price, Force Removal Strategy Least Packages) and the product [tile] in it. Receive 3, 5 and 10 [tile] in three boxes (three receipts with [Boxed receipts], Put In Pack with [Box]). Make a delivery of 10 [tile] and press Mark as To Do. Then cancel it.",
+     "where": "Product Categories; Transfers",
+     "expect": "The delivery takes the box of 10 and leaves the boxes of 3 and 5 closed. After the cancellation nothing is reserved.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 14,
+     "do": "Open the box of 10 and look at its label.",
+     "where": "Packages > the box > Package Barcode, ZPL File",
+     "expect": "Package Barcode is a barcode of the package's name. It can be read and nothing is printed.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 15,
+     "do": "Clean up: archive both putaway rules and both operation types.",
+     "where": "Putaway Rules; Operation Types",
+     "expect": "All four stand in their Archived views. [Main]: Receipts and [Main]: Delivery Orders are untouched.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Packages",
+    "Package Types",
+    "Package History",
+    "Transfers › Put In Pack",
+    "Packages › Transfers",
+    "Packages › Unpack",
+    "Packages › Refresh Contents",
+    "Inventory - Put In Pack, the package type is asked first (automation)",
+    "Inventory - containers after validation (automation)",
+    "Inventory - a Container chosen on a package: both packages follow (automation)",
+    "Inventory - a package is named by its type (automation)"
+   ],
+   "basis": "old flow WMS-08; finding WMS-B7; INVENTORY-2026-12-16.md › 26 Dec (package type asked, packages offered, outer package, Package History) and Later on 25 Dec (packages inside packages)"
+  },
+  {
+   "id": "E2E-WMS-12",
+   "name": "Lots with expiry dates, from the vendor to a recall",
+   "who": "Warehouse worker",
+   "goal": "Every lot is known by number and date, the goods that expire first leave first, expired goods stay, and a bad lot can be followed to the customer.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "WMS-09"
+   ],
+   "start": [
+    "[Main] (code MA) with [Supplier] and [Customer]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the category [Perishables] (Costing Method Standard Price, Force Removal Strategy First Expiry First Out (FEFO)) and the product [glue]: Goods, Cost 5.00, Tracking By Lots, Use Expiration Date ticked, Expiration Date 180, Best Before Date 30, Removal Date 15, Alert Date 40. Receive 20 from [Supplier]: on the detailed lines type the Lot/Serial Number Names [L-1] for 12 and, on an added line, [L-2] for 8. Validate.",
+     "where": "Product Categories; Products > tab Inventory; Transfers > Detailed Operations",
+     "expect": "Two lots are made and linked. Each has Expiration Date today + 180 days, Best Before today + 150, Removal today + 165, Alert today + 140. Stock has two lines, 12 and 8.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New receipt of 5 [glue], Mark as To Do, Validate without a lot. Then Cancel Transfer.",
+     "where": "Transfers > New Transfer",
+     "expect": "Validate is refused: a line of a product with lots has no lot. On Hand stays 20.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Receipt of 25 [glue], Mark as To Do. Open the operation and press Generate Serials / Lots: First Serial Number / Lot [L-101], quantity per lot 10. Press it a second time with the same values. Validate.",
+     "where": "Stock Moves > Generate Serials / Lots",
+     "expect": "Three lines: [L-101] 10, [L-102] 10, [L-103] 5, also after the second press. After Validate three more lots with their dates, On Hand 45.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Receipt of 10 [glue], Mark as To Do. Generate Serials / Lots with Lots to Import, two lines: [L-A];6 and [L-B];4. Validate.",
+     "where": "Stock Moves > Generate Serials / Lots",
+     "expect": "Two lines with 6 and 4. On Hand 55.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Some goods may only come with a lot that is known: make the operation type [Known lots only] (Receipt, prefix MA/KL/, Warehouse [Main], Vendors to MA/Stock) with Create New Lots/Serial Numbers off and Use Existing Lots/Serial Numbers on. Receive 2 [glue] with it, type the new name [L-X], Validate. Then choose the lot [L-1] on the line and Validate.",
+     "where": "Operation Types > New; Transfers; Lots & Serial Numbers",
+     "expect": "With [L-X] Validate is refused: it asks for a lot that exists. The typed name stays on the line and no lot [L-X] is made. With [L-1] it is Done: [L-1] 14, On Hand 57.",
+     "type": "refusal",
+     "covers": [
+      "WMS-B8"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Make a lot [L-1] for [glue] by hand. Then the same number for another product with lots ([varnish], Goods, Tracking By Lots). Open the real [L-1] of [glue] and try to change its Product.",
+     "where": "Lots & Serial Numbers > New",
+     "expect": "The second [L-1] for [glue] is refused as a duplicate. The one for [varnish] is saved. Product of the lot with stock is read-only.",
+     "type": "refusal",
+     "covers": [
+      "WMS-B9"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "The label of [L-2] says 60 days: set its Expiration Date to today + 60.",
+     "where": "Lots & Serial Numbers > [L-2]",
+     "expect": "The other dates move along: Best Before today + 30, Removal today + 45, Alert today + 20.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Deliver 10 [glue] to [Customer]: Mark as To Do, read the lots, Validate.",
+     "where": "Transfers > New Transfer > Detailed Operations",
+     "expect": "First expiry, first out: all 8 of [L-2] and 2 of a lot that expires next. On Hand 47.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "[L-A] has expired: set its Expiration Date to yesterday. Make a delivery of 47 [glue], Mark as To Do. Read Product Availability and the lots. Cancel it.",
+     "where": "Lots & Serial Numbers; Transfers",
+     "expect": "Only 41 are reserved: the 6 of [L-A] are left out and the operation is Partially Available. No line names [L-A]. Product Availability reads Not available, because expired goods do not count.",
+     "type": "automation",
+     "covers": [
+      "WMS-B10"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Two of [L-A] are wanted for a test all the same: new delivery of 2 [glue], Mark as To Do, choose [L-A] on the line, Validate. Then tick Accept Expired Lots and Validate again.",
+     "where": "Transfers > New Transfer",
+     "expect": "First it is stopped: the lot has expired, and the tick box appears. With the tick it is Done. [L-A] has 4, On Hand 45.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "The vendor recalls [L-2]: open the lot, read Traceability and press Location.",
+     "where": "Lots & Serial Numbers > [L-2]",
+     "expect": "Traceability shows 8 in with the receipt from [Supplier] and 8 out with the delivery to [Customer]; from there the customer is one click away. Location shows 8 at Partners/Customers and none on a shelf.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "The customer sends 1 of [L-2] back: Create Return on the delivery of step 8, Clear, Demand 1, lot [L-2] on the line, Validate.",
+     "where": "Transfers; Lots & Serial Numbers > [L-2]",
+     "expect": "It comes back as [L-2]: On Hand Quantity of the lot 1, On Hand of the product 46. Traceability has a third row.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "The goods of the second receipt go back to the vendor: Create Return on the receipt of step 3, Mark as To Do, read the lots. Then Cancel Transfer.",
+     "where": "Transfers > the receipt of 25",
+     "expect": "Only [L-101], [L-102] and [L-103] are proposed, at most what that receipt brought of each. [L-1] is older but is not touched.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 14,
+     "do": "Open the views Expired Lots and Expiration Alerts and search for the lots of [glue]. Then archive the operation type [Known lots only].",
+     "where": "Lots & Serial Numbers > Expired Lots, Expiration Alerts; Operation Types",
+     "expect": "Both views list [L-A], because its dates have passed. Neither lists [L-1], [L-2], [L-B] or [L-101] to [L-103].",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Lots & Serial Numbers",
+    "Lots & Serial Numbers › Location",
+    "Stock Moves › Generate Serials / Lots",
+    "Inventory - Lot/Serial from name (automation)",
+    "Inventory - a lot's expiry dates follow its product (automation)",
+    "Inventory: one lot or serial number per product (rule)"
+   ],
+   "basis": "old flow WMS-09; findings WMS-B8, WMS-B9, WMS-B10; INVENTORY-2026-12-16.md › Found by our own browser test (returns take only the lots of the original, Generate pressed twice); addons/product_expiry/models/stock_lot.py"
+  },
+  {
+   "id": "E2E-WMS-13",
+   "name": "Machines with serial numbers",
+   "who": "Warehouse worker",
+   "goal": "Every machine has one number, is in one place only, cannot leave twice and can be followed through its life.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "WMS-10"
+   ],
+   "start": [
+    "[Main] (code MA) with [Supplier], [Customer] and [Owner], the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the product [drill]: Goods, Cost 100.00, Category [Hardware], Tracking By Unique Serial Number. Receive 5 from [Supplier], Mark as To Do. Open the operation and press Generate Serials / Lots with the first number [S-0001] and 5. Then press Detailed Operations on it. Go back and Validate.",
+     "where": "Products > New; Transfers; Stock Moves > Generate Serials / Lots, Detailed Operations",
+     "expect": "Detailed Operations lists five lines of 1: [S-0001] to [S-0005]. After Validate On Hand 5, Total Value 500.00, and five numbers stand in Lots & Serial Numbers.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New receipt of 2 [drill], Mark as To Do. Try three things and press Validate each time: [S-0006] on one line with Quantity 2; [S-0006] on two lines of 1; [S-0001] on a line. Then Cancel Transfer.",
+     "where": "Transfers > Detailed Operations",
+     "expect": "All three are refused with a reason: one number is one piece, stands once in a transfer, and cannot arrive while it is in stock. On Hand stays 5.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Deliver 2 to [Customer], Mark as To Do. The customer takes [S-0005] instead of the second one proposed: change the number on that line. Validate.",
+     "where": "Transfers > Detailed Operations; Stock > On Hand",
+     "expect": "[S-0001] and [S-0005] leave. In stock are [S-0002], [S-0003] and [S-0004], none of them reserved.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Try to deliver [S-0005] again, to [Owner]: new delivery of 1, Mark as To Do, choose [S-0005] on the line if it is offered, Validate. Then cancel the delivery.",
+     "where": "Transfers > New Transfer",
+     "expect": "The number is not offered, or Validate is refused with a message on the transfer: it is already with the customer. On Hand stays 3 and no stock line is below zero.",
+     "type": "refusal",
+     "covers": [
+      "WMS-B11"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "[Customer] returns [S-0005]: Create Return on the delivery of step 3, Clear, Demand 1, number [S-0005], Validate. Open the number, read Traceability and press Location.",
+     "where": "Transfers; Lots & Serial Numbers > [S-0005]",
+     "expect": "On Hand 4. Traceability has three rows with their transfers: in, out, back. Location shows it on MA/Stock again.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Now deliver [S-0005] to [Owner].",
+     "where": "Transfers > New Transfer",
+     "expect": "After its return it can leave again: Done, On Hand 3. Traceability has a fourth row.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "One drill of the first receipt goes back to the vendor: Create Return on the receipt of step 1, Clear, Demand 1, Mark as To Do, read the number, Validate.",
+     "where": "Transfers > the first receipt",
+     "expect": "It proposes one of the numbers that came with this receipt and are still here: [S-0002], [S-0003] or [S-0004]. After Validate On Hand is 2 and Total Value 200.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "A larger load: receive 10 [drill] with Generate Serials / Lots from [S-1001] and Validate. Then deliver 10 [drill] to [Customer].",
+     "where": "Transfers; Stock Moves",
+     "expect": "Ten lines and ten numbers up to [S-1010], On Hand 12. The delivery reserves ten different numbers, the older ones first, and is Done in one go: On Hand 2, no failed run.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Lots & Serial Numbers",
+    "Stock Moves › Generate Serials / Lots",
+    "Stock Moves › Detailed Operations",
+    "Transfers › Create Return"
+   ],
+   "basis": "old flow WMS-10; finding WMS-B11; INVENTORY-2026-12-16.md › Found by our own browser test (returns take only what the original brought); a load of 120 numbers was tested on 24 and 25 Dec, here 10 because of the run limit"
+  },
+  {
+   "id": "E2E-WMS-14",
+   "name": "Broken goods are scrapped",
+   "who": "Warehouse worker",
+   "goal": "What is broken leaves the stock with a reason, also from a transfer, and is ordered again when it is needed.",
+   "kind": "main",
+   "modules": [
+    "purchase"
+   ],
+   "old": [
+    "WMS-12"
+   ],
+   "start": [
+    "[Main] (code MA) with [Shelf B], [Supplier], [Customer], the scrap reason [Forklift damage], the unit [Carton of 12] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the contact [Washer vendor] and the product [washer]: Goods, Cost 2.00, Category [Hardware], under Vendors [Washer vendor] with Unit Price 1.50. Count 40 on [Shelf B]. New scrap: [washer], Quantity 3, Source Location [Shelf B], Scrap Reason [Forklift damage], Source Document [scrap note 1]. Press Confirm, then Stock Operation.",
+     "where": "Products > New; Stock > New; Scrap > New",
+     "expect": "Unit fills in as Units. The scrap is Done, Effective Date now. [Shelf B] has 37. Stock Operation shows a move of 3 from [Shelf B] to Scrap worth -6.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New scrap of [washer] with Quantity 0, then with -1. Close the form.",
+     "where": "Scrap > New",
+     "expect": "Both are refused: only a positive quantity can be scrapped.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New scrap of 39 [washer] from [Shelf B], where 37 are. Press Confirm. Then press Continue Scrap. Afterwards Count 0 on [Shelf B] and Apply.",
+     "where": "Scrap > New; Stock",
+     "expect": "Confirm only warns: only 37 on hand, 39 to scrap; it stays Draft and the stock 37. Continue Scrap asks once more, then it is Done and [Shelf B] stands at -2. After the count it is 0.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Receive 10 [washer] from [Supplier] with To [Shelf B] and Validate. On the done receipt press Scrap: Quantity 1, reason [Forklift damage]. Change nothing else, then Confirm.",
+     "where": "Transfers > the done receipt > Scrap",
+     "expect": "The window proposes [Shelf B], where the goods lie, not MA/Stock. After Confirm 9 are left. The scrap names the receipt, and the receipt lists it on the tab Traceability under Scraps.",
+     "type": "normal",
+     "covers": [
+      "WMSC-G1"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Make a delivery of 9 [washer] to [Customer], Mark as To Do. Two break while picking: press Scrap on this open delivery, Quantity 2, Confirm. Wait a minute. Then cancel the delivery.",
+     "where": "Transfers > the delivery > Scrap",
+     "expect": "The window proposes [Shelf B]. After Confirm 7 are on hand and the delivery has 7 of 9 reserved: nowhere is more reserved than there is. After the cancellation 7 are free.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make [resin] (Goods, Cost 1.00, Tracking By Lots) with 5 pieces of the lot [RS-1] on [Shelf B] (stock line with that lot, Count 5, Apply). New scrap of 1 [resin] from [Shelf B] without a lot, Confirm. Then choose [RS-1] and Confirm.",
+     "where": "Products; Stock; Scrap > New",
+     "expect": "Without a lot it is refused with a reason. With [RS-1] it is Done and the lot shows On Hand Quantity 4.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Make [nail] (Goods, Cost 2.50, Packagings [Carton of 12]) with 24 pieces on [Shelf B]. New scrap: [nail], Quantity 1, Unit [Carton of 12], from [Shelf B]. Confirm.",
+     "where": "Products; Stock; Scrap > New",
+     "expect": "12 pieces leave: On Hand 12. The move is worth -30.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "New scrap of 4 [washer] from [Shelf B] with Should Replenish ticked, Confirm. Then another one of 1 [washer], also with Should Replenish. Look at the rules. Then press Cancel on the request.",
+     "where": "Scrap > New; Purchase Orders; Reordering Rules",
+     "expect": "2 are left on [Shelf B]. An RFQ for [Washer vendor] holds first 4, then 5 [washer] in all at 1.50 (7.50 untaxed). No rule for [washer] stays among the active reordering rules. At the end the RFQ is Cancelled.",
+     "type": "cross-module",
+     "covers": [
+      "WMSC-B1"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Open the first scrap and try to change its Quantity. Six minutes after it was done open it again and look for Edit and Delete.",
+     "where": "Scrap > the first scrap",
+     "expect": "Its fields are read-only at once. Later the record is closed: it offers neither editing nor Delete.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Scrap",
+    "Scrap Reasons",
+    "Scrap › Confirm",
+    "Scrap › Stock Operation",
+    "Scrap › Continue Scrap",
+    "Transfers › Scrap",
+    "Inventory - a scrap with Should Replenish orders the scrapped quantity (automation)",
+    "Inventory - A done scrap is closed (automation)"
+   ],
+   "basis": "old flow WMS-12; findings WMSC-B1, WMSC-G1; step 5: Inventory Sub - check availability is called after a scrap (6afc6b3d13d72f8ee4cd4ee6), as addons/stock/models/stock_scrap.py do_scrap frees reservations"
+  },
+  {
+   "id": "E2E-WMS-15",
+   "name": "Who gets the goods first",
+   "who": "Warehouse worker",
+   "goal": "Goods are held by date, urgent customers come first, only full cartons are promised, and arriving goods are given to the deliveries that wait.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "WMS-07",
+    "WMS-04",
+    "WMS-19"
+   ],
+   "start": [
+    "[Main] (code MA) with [Supplier], [Customer], the unit [Carton of 12] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the operation type [Planned deliveries]: Delivery, prefix MA/PL/, Warehouse [Main], MA/Stock to Partners/Customers, Reservation Method Manually. Make [cable] (Goods, Cost 3.00, Category [Hardware]) and count 20 in MA/Stock. Delivery of 5 with this type, Mark as To Do; then Check Availability; then Cancel Transfer.",
+     "where": "Operation Types > New; Products; Stock; Transfers",
+     "expect": "After Mark as To Do it is Waiting with 0 reserved although 20 are there. After Check Availability 5 are reserved and it is Ready.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Set the type to Before scheduled date, Days Before Scheduled Date 3 and the days for priority transfers 6. With it make three deliveries of 5 [cable] each and press Mark as To Do: Y for tomorrow, Z for today + 5, X for today + 10.",
+     "where": "Operation Types; Transfers > New Transfer",
+     "expect": "Y is Ready with 5. Z and X have nothing reserved. 15 [cable] are free.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Z becomes urgent: set its Priority to Urgent. Then receive 1 [cable] from [Supplier] and touch nothing else.",
+     "where": "Transfers",
+     "expect": "Urgent goods may be held 6 days before: when goods arrive Z takes its 5 by itself. X still has 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Set Days Before Scheduled Date of the type to 12. Receive 1 more [cable]. Then cancel Y, Z and X.",
+     "where": "Operation Types; Transfers",
+     "expect": "The open transfers follow the new days: X takes its 5 by itself when the goods arrive. After the cancellations 22 are free.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Make [hook] (Goods, Cost 1.00) and count 30. Delivery L takes all 30. Then N (Priority Normal, 20) and after it U (Priority Urgent, 20) with [Main]: Delivery Orders, all Mark as To Do. Receive 20 [hook]. Cancel L, N and U afterwards.",
+     "where": "Transfers",
+     "expect": "Before the receipt N and U are Waiting. Within a minute after it U is Ready with 20 although N is older; N still waits.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make the category [Full cartons] with Reserve Packagings Reserve Only Full Packagings, and in it [tea light] (Goods, Cost 0.50, Packagings [Carton of 12]) with 34 pieces in MA/Stock. Delivery of 3 [Carton of 12], Mark as To Do. Cancel it.",
+     "where": "Product Categories; Products; Transfers",
+     "expect": "2 full cartons (24 pieces) are reserved. The other 10 pieces stay free although one more carton is asked.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Make [tap] (Goods, Cost 6.00) without stock. Deliveries V1 (Normal, 6) and V2 (Urgent, 10) to [Customer], both Mark as To Do. Receipt of 12 [tap], Mark as To Do, press Allocation on it.",
+     "where": "Transfers > the receipt > tab Allocation",
+     "expect": "Both deliveries wait. The list shows the urgent V2 first with From This Receipt 10, then V1 with 2 of its 6.",
+     "type": "normal",
+     "covers": [
+      "WMSD-B3"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Open the operation of V2 in the list and press Assign. Look at the list, then press Unassign on it.",
+     "where": "Stock Moves > Assign, Unassign",
+     "expect": "After Assign the operation of V2 is Assigned with 10. After Unassign it waits for the free stock again and the list is as before: V2 10, V1 2.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Assign All on the receipt, then Validate it. Then make a delivery V3 of 1 [tap] and press Mark as To Do.",
+     "where": "Transfers",
+     "expect": "V2 is Ready with 10 and V1 has 2 of 6 reserved. Nothing of the 12 is free, so V3 is Waiting with 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make the operation type [Shared receipts] (Receipt, prefix MA/SR/, Warehouse [Main], Vendors to MA/Stock) with Show Allocation ticked. Receive 3 [tap] with it and Validate. Do not press Allocation.",
+     "where": "Operation Types > New; Transfers > tab Allocation",
+     "expect": "The 3 are reserved for the deliveries that wait, none stays free: V1 and V3 together have 5 of 7 now. The tab Allocation lists what still waits for [tap] without pressing the button.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Make [spout] (Goods, Cost 2.00) and a delivery V4 of 6, Mark as To Do. Two receipts of 3 [spout] each with [Main]: Receipts, Mark as To Do; tick both in the list and press Add to Batch without choosing one. On the batch press Allocation, then Assign All, then Validate.",
+     "where": "Transfers > Add to Batch; Batch Transfers > Allocation, Assign All, Validate",
+     "expect": "The list shows V4 with 6 in all, 3 from each receipt. After Validate the batch is Done and V4 is Ready with 6 of 6.",
+     "type": "normal",
+     "covers": [
+      "WMSD-B4"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Validate V2. Then open its operation, which is Done, and the operation of a delivery that was cancelled in step 5.",
+     "where": "Stock Moves",
+     "expect": "Neither Assign nor Unassign is offered on a done or a cancelled operation.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Clean up: cancel V1, V3 and V4; archive [Planned deliveries] and [Shared receipts].",
+     "where": "Transfers; Operation Types",
+     "expect": "No own delivery is open and nothing of the own products is reserved. Both types stand in the view Archived.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Stock Moves › Assign",
+    "Stock Moves › Unassign",
+    "Transfers › Allocation",
+    "Transfers › Assign All",
+    "Transfers › Add to Batch",
+    "Batch Transfers › Allocation",
+    "Batch Transfers › Assign All",
+    "Inventory - A new reservation method goes to the open transfers of the type (automation)",
+    "Inventory - A new priority moves the day a transfer reserves its goods (automation)",
+    "Inventory - goods arrived: waiting transfers reserve them, allocation of the receipt (automation)"
+   ],
+   "basis": "old flows WMS-04 step 12, WMS-07 steps 10-11, WMS-19; findings WMSD-B3, WMSD-B4; workflow 6b2f3ea2e4b29d3f7d0ee0cd: the new priority sets the day of reservation only, the goods are taken when goods arrive (or by the morning run); addons/stock/models/stock_move.py _trigger_assign"
+  },
+  {
+   "id": "E2E-WMS-16",
+   "name": "A warehouse that checks and packs in three steps, from opening to closing",
+   "who": "Inventory Administrator",
+   "goal": "Goods go from the gate through quality control to the shelf and through picking and packing to the customer; later the warehouse works in one step and is closed.",
+   "kind": "main",
+   "modules": [
+    "purchase",
+    "sales"
+   ],
+   "old": [
+    "WMS-16",
+    "WMS-13",
+    "WMS-24"
+   ],
+   "start": [
+    "[Main] (code MA) and [Customer], the scrap reason [Forklift damage] and the category [Hardware]: made in E2E-WMS-01",
+    "This flow opens a warehouse of its own and closes it at its end, in every round. HB below is its short name, a free code of 3 letters."
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the warehouse [Hub], Short Name HB, Incoming Shipments Receive, Quality Control, then Store (3 steps), Outgoing Shipments Pick, Pack, then Deliver (3 steps), Buy to Resupply ticked. Wait a minute. Add the place [Hub shelf] under HB/Stock.",
+     "where": "Warehouses > New Warehouse; Locations; Operation Types; Routes",
+     "expect": "HB/Input, HB/Quality Control, HB/Packing Zone and HB/Output are active, and so are the types Quality Control, Storage, Pick and Pack. [Hub]: Receipts brings goods to HB/Input, [Hub]: Delivery Orders takes them from HB/Output. The names of its two routes say 3 steps.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the contact [Hub vendor] and the product [motor]: Goods, Cost 40.00, Sales Price 60.00, Category [Hardware], under Vendors [Hub vendor] 40.00. Reordering rule for [motor]: Warehouse [Hub], Location [Hub shelf], Min 5, Max 20, Trigger Manual. Press Order. Press Confirm Order on the RFQ.",
+     "where": "Products; Reordering Rules; Purchase Orders",
+     "expect": "RFQ for 20 at 40.00, Untaxed Amount 800.00, Deliver To [Hub]: Receipts. Its receipt goes from Vendors to HB/Input and is Ready.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Set Priority Urgent on the receipt and Validate it. Press Refresh Replenishment on the rule.",
+     "where": "Transfers; Reordering Rules",
+     "expect": "20 lie on HB/Input. The Quality Control transfer is there by itself, Ready with 20 reserved and Priority Urgent. The rule counts the 20 that are on their way to its shelf: Forecast 20, To Order 0.",
+     "type": "automation",
+     "covers": [
+      "WMSB-B4"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Validate the Quality Control transfer. Look at the next one.",
+     "where": "Transfers",
+     "expect": "20 lie on HB/Quality Control. The Storage transfer is Ready with all 20 reserved, never Ready with 0, and its line goes to [Hub shelf].",
+     "type": "automation",
+     "covers": [
+      "WMSB-B7"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "The check finds 2 broken: on the Storage transfer set Quantity 18, Validate, No Backorder. Then scrap 2 [motor] from HB/Quality Control with the reason [Forklift damage].",
+     "where": "Transfers; Scrap > New",
+     "expect": "[Hub shelf] has 18, HB/Quality Control and HB/Input 0. On Hand 18, Total Value 720.00. No transfer of this purchase is open.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Sales order O1 for [Customer]: 10 [motor], Warehouse [Hub]. Confirm. Validate each transfer that appears.",
+     "where": "Orders > New; Transfers",
+     "expect": "First only the Pick is there, HB/Stock to HB/Packing Zone, Ready with 10. The Pack follows after it, the delivery from HB/Output after the Pack. At the end O1 is Fully Delivered with Quantity Delivered 10; On Hand 8.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Open the stock reference that has the number of O1 and press Stock Moves.",
+     "where": "Inventory > System Tables > Stock References",
+     "expect": "The three operations of the order are listed: Pick, Pack and delivery, 10 each, Done.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Sales order O2: 6 [motor] from [Hub], Confirm. The picker finds only 4: set Quantity 4 on the Pick, Validate, Create Backorder. Finish the Pack and the delivery of the 4, then the backorder of 2 with its Pack and delivery.",
+     "where": "Orders; Transfers",
+     "expect": "Pack and delivery go on with 4 while 2 are still to pick; the 2 follow in a chain of their own. In the end O2 shows 6 delivered. On Hand 2.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Sales order O3: 2 [motor] from [Hub], Confirm, Validate the Pick only. Then press Cancel on the order. Bring the goods back with [Hub]: Internal Transfers, Source Location HB/Packing Zone, To [Hub shelf].",
+     "where": "Orders > Cancel; Transfers",
+     "expect": "The open Pack is Cancelled. The 2 lie in HB/Packing Zone and still count in On Hand (2). After the internal transfer they are on [Hub shelf].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "3 of the 10 motors of O1 come back: Create Return on its delivery, Clear, Demand 3, Validate. Validate every transfer that follows.",
+     "where": "Transfers",
+     "expect": "They arrive on HB/Input and take the same way as bought goods: Quality Control, then Storage, both by themselves. At the end 3 lie in HB/Stock, On Hand 5, and O1 shows 7 delivered.",
+     "type": "automation",
+     "covers": [
+      "WMSB-B9"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Business gets simpler: set the warehouse to Receive and Store (1 step) and Deliver (1 step), wait a minute. Receive 1 [motor] with [Hub]: Receipts and deliver 1 to [Customer] with [Hub]: Delivery Orders.",
+     "where": "Warehouses > [Hub]; Transfers",
+     "expect": "Input, Quality Control, Packing Zone and Output and the types Quality Control, Storage, Pick and Pack are archived. The receipt goes straight to HB/Stock, the delivery leaves from there and nothing follows. On Hand 5.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Raise the rule to Min 10. Untick Buy to Resupply on [Hub] and press Order on the rule. Then tick it again and archive the rule.",
+     "where": "Warehouses > [Hub]; Reordering Rules",
+     "expect": "Without the tick no RFQ is made, and Replenishment Result says that no rule supplies the place. The rule ends in the view Archived.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Try to press Archive on [Hub shelf], on HB/Stock, on the type [Hub]: Delivery Orders and on [Hub]. Then try to change the Location Type of [Hub shelf] to Virtual.",
+     "where": "Locations, Operation Types, Warehouses > Archive",
+     "expect": "All are refused and say why: goods lie on the shelf; HB/Stock is the stock place of a warehouse; an active stock rule uses the type; goods are still in the warehouse; a place with stock keeps its type.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 14,
+     "do": "Close the warehouse: bring all 5 [motor] to MA/Stock with an internal transfer (Source Location HB/Stock, Destination Location MA/Stock). Press Archive on the empty [Hub shelf], then Unarchive. Then press Archive on [Hub]. Look for it on a new sales order.",
+     "where": "Transfers; Locations; Warehouses; Orders > New",
+     "expect": "The shelf goes to the view Archived and comes back with its path. Then [Hub], its places, operation types, routes and rules stand in their Archived views, and Warehouse on a new order does not offer it. On Hand is still 5.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 15,
+     "do": "Press Unarchive on [Hub], wait a minute and look at its places and types. Then press Archive for good.",
+     "where": "Warehouses > Archived; Locations; Operation Types",
+     "expect": "Only what was active before is back: HB/Stock, [Hub shelf] and the types Receipts, Delivery Orders, Internal Transfers and Manufacturing, not Quality Control, Pick or Pack. At the end [Hub] is archived.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Warehouses › Archive",
+    "Warehouses › Unarchive",
+    "Locations › Archive",
+    "Locations › Unarchive",
+    "Stock References",
+    "Stock References › Stock Moves",
+    "Orders",
+    "Inventory - warehouse steps (automation)",
+    "Inventory - next step after validation (automation)",
+    "Inventory - Buy to Resupply switches the warehouse's Buy rule (automation)"
+   ],
+   "basis": "old flows WMS-16, WMS-24; findings WMSB-B4, WMSB-B7, WMSB-B9; workflow 6b2bd16cbecccd95cf90968c (a warehouse is not archived while transfers are open, goods lie there or a type of another warehouse leads there); INVENTORY-2026-12-16.md › Later on 25 Dec"
+  },
+  {
+   "id": "E2E-WMS-17",
+   "name": "Bought or shipped for one order only",
+   "who": "Salesperson and buyer",
+   "goal": "Goods that are not kept in stock are bought, made or sent by the vendor for exactly one sales order, and follow every change of that order.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "purchase",
+    "mrp"
+   ],
+   "old": [
+    "WMS-15"
+   ],
+   "start": [
+    "[Main] (code MA), [Customer] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the contact [Order vendor] and the product [engine]: Goods, Cost 40.00, Sales Price 70.00, Category [Hardware], Routes Replenish on Order (MTO), under Vendors [Order vendor] 40.00. Count 3 in MA/Stock. Sales order O1 for [Customer]: 8 [engine], Warehouse [Main]. Confirm.",
+     "where": "Products > tab Inventory; Orders > New; Purchase Orders",
+     "expect": "The delivery of 8 is Waiting with nothing reserved: the 3 in stock are not promised to it. An RFQ for [Order vendor] holds 8 at 40.00, Untaxed Amount 320.00, and Source names O1.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "The customer needs only 5: change the order line to 5. A minute later change it to 7.",
+     "where": "Orders > O1; Transfers; Purchase Orders",
+     "expect": "The delivery and the RFQ follow by themselves, each within a minute: 5 and 5 (200.00), then 7 and 7 (280.00). There is still one RFQ line for it.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Confirm Order on the RFQ. Then another buyer types a purchase by hand: [Order vendor], 4 [engine] at 40.00, Deliver To [Main]: Receipts. Confirm Order and Validate the receipt of these 4.",
+     "where": "Purchase Orders > New; Transfers",
+     "expect": "7 [engine] are in stock and free. The delivery of O1 still waits for its own purchase with 0 of 7 reserved. The line typed by hand has no Reordering Rule.",
+     "type": "automation",
+     "covers": [
+      "WMSB-B8"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Now Validate the receipt of the purchase made for O1. Then Validate the delivery.",
+     "where": "Transfers; Orders > O1",
+     "expect": "The delivery takes exactly these 7 by itself and is Ready. After Validate O1 shows Quantity Delivered 7, and 7 [engine] are still in stock.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Sales order O2 for 4 [engine], Confirm. Confirm Order on its RFQ. Then lower the order line to 1.",
+     "where": "Orders; Purchase Orders",
+     "expect": "The delivery follows to 1. The confirmed purchase stays at 4, and its buyer gets a notice with the product, both quantities and the number of the purchase order.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Cancel on O2. Look at the activities of the purchase order. Then press Cancel on the purchase order.",
+     "where": "Orders > O2; Purchase Orders > Activities",
+     "expect": "The delivery is Cancelled. The purchase order stays and has a To-Do that says: O2 was cancelled: is this purchase order still needed. After Cancel the purchase and its receipt are Cancelled.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Sales order O3 for 2 [engine], Confirm. This time the buyer presses Cancel on the RFQ. Then cancel O3.",
+     "where": "Orders; Purchase Orders; Transfers",
+     "expect": "The delivery does not wait for ever: it takes 2 of the 7 in stock and is Ready. After the cancellation 7 are free.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Make [rare part]: Goods, Cost 9.00, Routes Replenish on Order (MTO), no vendor. Sales order O4 for 3, Confirm. Then cancel O4.",
+     "where": "Products; Orders > tab Other Info > Delivery Message",
+     "expect": "No RFQ is made. Delivery Message names [rare part] and says to add a vendor price to buy it or a bill of materials to make it. The delivery is Waiting for stock.",
+     "type": "refusal",
+     "covers": [
+      "WMSB-G2"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Make [pump]: Goods, Cost 90.00, Sales Price 130.00, Routes Dropship, under Vendors [Order vendor] 90.00. Sales order O5 for 2, Confirm. Press Confirm Order on the RFQ and Validate the transfer.",
+     "where": "Products; Orders; Purchase Orders; Transfers",
+     "expect": "The RFQ has Deliver To Dropship and Untaxed Amount 180.00. The transfer DS/... goes from Vendors to Partners/Customers. O5 shows 2 delivered; On Hand of [pump] was 0 all the time.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make [work table] (Goods, Cost 80.00) with Routes Replenish on Order (MTO) and Manufacture, the component [leg] (Goods, Cost 5.00), and a bill of materials: 1 [work table] of 4 [leg]. Sales order O6 for 1 with Delivery Date today + 7 days, Warehouse [Main], Confirm.",
+     "where": "Products; Bills of Materials; Orders; Manufacturing Orders",
+     "expect": "A manufacturing order for 1 [work table] is made for O6. It is planned for the day the goods are needed, not for today: its Start is one hour before the delivery's Scheduled Date.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Cancel on O6. Look at the activities of the manufacturing order. Then cancel the manufacturing order.",
+     "where": "Orders; Manufacturing Orders",
+     "expect": "The delivery is Cancelled. The manufacturing order stays and has a To-Do that asks whether it is still needed. At the end nothing of this flow is open.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders",
+    "Purchase Orders",
+    "Manufacturing Orders",
+    "Inventory Sub - what an operation waits for is ordered (automation)",
+    "Inventory - Replenish on order: the demand changed (automation)",
+    "Inventory - Less is needed of what was ordered (automation)",
+    "Inventory - What was ordered or assigned does not come (automation)",
+    "Inventory - A cancelled sales order cancels its open deliveries (automation)"
+   ],
+   "basis": "old flow WMS-15; findings WMSB-G2, WMSB-B8; INVENTORY-2026-12-16.md › 26 Dec (cancelled order, manufacturing order planned for the day); workflows 6b10ae657550ca82e6bcedd7 (to-do texts), 6b2b35e7e4b29d3f7d1587d0 (an operation assigned to another receipt keeps waiting for that one)"
+  },
+  {
+   "id": "E2E-WMS-18",
+   "name": "Customer orders follow their own route",
+   "who": "Salesperson and warehouse worker",
+   "goal": "An order line, a product or a category can have its own way to the customer; every step is made, changed and cancelled with the order.",
+   "kind": "main",
+   "modules": [
+    "sales"
+   ],
+   "old": [],
+   "start": [
+    "[Main] (code MA) with [Shelf B], [Customer] and the category [Hardware]: made in E2E-WMS-01. Routes, rules and places of this flow are its own."
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the places [Reserve], [Packing table] and [Counter] under MA/Stock. Make [lamp] (Goods, Cost 10.00, Sales Price 50.00, Weight 2, Category [Hardware]) with 30 pieces in [Reserve] and 10 on [Shelf B]. Make the route [Via the counter] with Sales Order Lines ticked and three rules on it, all Action Pull From, Automatic Move Manual Operation: R1 from [Reserve] to [Packing table], [Main]: Internal Transfers, Take From Stock, Lead Time 1, Propagate Carrier and Cancel Next Move ticked; R2 from [Packing table] to [Counter], [Main]: Internal Transfers, Trigger Another Rule, Lead Time 1; R3 from [Counter] to Partners/Customers, [Main]: Delivery Orders, Trigger Another Rule, Lead Time 2.",
+     "where": "Locations; Products; Stock; Routes > New; Stock Rules > New",
+     "expect": "The route lists its three rules. On Hand of [lamp] is 40.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the service [Van charge] (Sales Price 20.00) and two delivery methods with it: [Van], Fixed Price 20.00, Description [our own van]; [Post], Fixed Price 5.00, Max Weight 1. Sales order O1 for [Customer]: 6 [lamp] with Route [Via the counter], Warehouse [Main], Delivery Date today + 10 days. Press Add Shipping and choose [Post]; then Add Shipping with [Van].",
+     "where": "Delivery Methods > New; Orders > New > Add Shipping",
+     "expect": "[Post] is refused, because 12 kg are more than its 1 kg; no line is added and a card gives the reason. [Van] adds one line [Van charge] of 20.00.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Confirm on O1 and look at its transfers.",
+     "where": "Orders > O1; Transfers",
+     "expect": "The delivery of 6 leaves from [Counter], waits with nothing reserved and is planned for today + 8. A transfer of 6 from [Reserve] to [Packing table] is Ready, planned for today + 6, belongs to O1 and has Carrier [Van]. The 10 on [Shelf B] are not touched.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Set Priority Urgent on the first transfer and Validate it. Validate the transfer that follows.",
+     "where": "Transfers",
+     "expect": "By itself comes a transfer of 6 from [Packing table] to [Counter], Ready and with Priority Urgent. After it the delivery is Ready with 6 reserved on [Counter].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The customer wants 8: change the order line to 8. Validate everything that comes of it, the delivery last.",
+     "where": "Orders > O1; Transfers",
+     "expect": "2 more are fetched from [Reserve] over the same steps, and the delivery asks for 8. At the end O1 shows 8 delivered and Fully Delivered; [Reserve] has 22, [Shelf B] still 10.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Sales order O2: 5 [lamp] with Route [Via the counter], Confirm. Then press Cancel on the order.",
+     "where": "Orders; Transfers",
+     "expect": "The delivery and the transfer from [Reserve] are both Cancelled. All 22 in [Reserve] are free again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Sales order O3: 4 [lamp] with the same route, Confirm. Press Cancel Transfer on the transfer from [Reserve]. Then untick Cancel Next Move on R1 and do the same with a new order O4. Relocate 4 [lamp] from [Shelf B] to [Counter] and press Check Availability on the delivery of O4. Cancel O3 and O4.",
+     "where": "Orders; Transfers; Stock Rules; Stock > Relocate",
+     "expect": "O3: the waiting operation of the delivery is cancelled along. O4: it stays open and is served from the stock at [Counter]: once 4 are there it is Ready.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Make the route [From the reserve] with Products and Product Categories ticked and one rule: Pull From, [Main]: Delivery Orders, from [Reserve] to Partners/Customers, Take From Stock. Make [bulb] with this route on the product, and the category [Reserve goods] with this route and [lantern] in it (both Goods, Cost 1.00), 30 each in [Reserve]. Sales order O5: 3 [bulb], 2 [lantern], no Route on the lines, Confirm. Then change [bulb] to 5.",
+     "where": "Routes; Products > tab Inventory; Product Categories; Orders; Transfers",
+     "expect": "Both products leave from [Reserve]: the route of the product and that of the category are followed without a choice on the order. Within a minute after the change the delivery asks for 5 [bulb], reserved in [Reserve].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Sales order O6: 1 [bulb] with Route [Via the counter] on the line, Confirm. Then cancel O6.",
+     "where": "Orders; Transfers",
+     "expect": "The route on the order line goes first: a transfer from [Reserve] to [Packing table] is made and the delivery leaves from [Counter]. Both are Cancelled with the order.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Archive on the route [From the reserve]; sales order O7 for 1 [bulb], Confirm. Press Unarchive on the route, then Archive on its stock rule only; order O8 for 1 [bulb], Confirm. Press Unarchive on the rule. Cancel O7 and O8.",
+     "where": "Routes > Archive, Unarchive; Stock Rules > Archive, Unarchive; Orders",
+     "expect": "The rule goes into the archive and comes back with its route. In both orders the delivery has the normal Source Location MA/Stock, because no active rule leads from [Reserve] to the customer.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Open the print of the quotation of O1 and read it. Close it, send nothing.",
+     "where": "Orders > O1 > Print",
+     "expect": "It has the 8 [lamp], the line [Van charge] 20.00 and the text Shipping Description with [our own van].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Clean up: Validate the delivery of O5. Archive both routes.",
+     "where": "Transfers; Routes; Stock Rules > view Archived",
+     "expect": "[Reserve] has 25 [bulb] and 28 [lantern]. Both routes and all four rules stand in their Archived views; no own transfer is open.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Routes",
+    "Stock Rules",
+    "Routes › Archive",
+    "Routes › Unarchive",
+    "Stock Rules › Archive",
+    "Stock Rules › Unarchive",
+    "Delivery Methods",
+    "Inventory - Sales Order creates Delivery (automation)",
+    "Inventory - a cancelled operation cancels the next ones (automation)"
+   ],
+   "basis": "INVENTORY-2026-12-16.md › 26 Dec: routes, packages, reports (new this morning, never walked before) and Kept different on purpose (the next transfer of a hand-made chain appears when the goods of the one before have arrived); CLAIMS.md 26 Dec, Sales; dates: every rule takes its own Lead Time off (addons/stock/models/stock_rule.py _get_stock_move_values)"
+  },
+  {
+   "id": "E2E-WMS-19",
+   "name": "Pick and ship several deliveries in one round",
+   "who": "Warehouse worker",
+   "goal": "A batch keeps the deliveries of one round together from planning to validation, also when goods are missing.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "WMS-17"
+   ],
+   "start": [
+    "[Main] (code MA), [Supplier], [Customer] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make [tin] (Goods, Cost 1.50, Sales Price 3.00, Category [Hardware], a new barcode on its variant) and count 100 in MA/Stock. Deliveries of 5, 10 and 15 [tin] to [Customer] with [Main]: Delivery Orders, Scheduled Date today + 1, + 2 and + 3 days; Mark as To Do on the first two, leave the third as Draft. New batch: Operation Type [Main]: Delivery Orders, Responsible Boon Hong Chai (Travis), Description [morning round], the three under Transfers to Add. Press Confirm. Then press Transfers on the batch and Batch on one of the deliveries.",
+     "where": "Transfers; Batch Transfers > New, Confirm, Transfers; Transfers > Batch",
+     "expect": "The batch is In Progress with 3 transfers; the Draft one is Ready too. All three name Travis as Responsible. The batch has the earliest date, today + 1. Both buttons show the other side.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make an empty batch of the same type and press Confirm. Then try to choose a receipt under Transfers to Add of the first batch's type. Cancel the empty batch.",
+     "where": "Batch Transfers > New",
+     "expect": "The empty one stays Draft; Operation Result says to add at least one transfer first. A receipt is not offered in a batch of deliveries.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Set Scheduled Date of the batch to tomorrow 09:00.",
+     "where": "Batch Transfers > the batch",
+     "expect": "Within a minute the three deliveries and their operations have that date. End Date of the batch is one hour later, 10:00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Unreserve on the batch, then Check Availability.",
+     "where": "Batch Transfers > the batch",
+     "expect": "First all three are Waiting with nothing reserved and 100 [tin] are free. Then all three are Ready and 30 are reserved.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The delivery of 5 is picked up early: Validate it on its own.",
+     "where": "Transfers > the delivery",
+     "expect": "It is Done and has no batch any more. The batch is still In Progress with the other two. On Hand 95.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Put In Pack on the batch. Then press Print Labels: Labels Of Products, Label Format 4 x 12, Quantity to Print Operation Quantities.",
+     "where": "Batch Transfers > Put In Pack, Print Labels",
+     "expect": "One new package holds the 25; it stands as Destination Package on both lines under Detailed Operations. Printed Documents of the batch has one file.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Open the label file and read it.",
+     "where": "Batch Transfers > Printed Documents",
+     "expect": "25 labels with the name and the barcode of [tin].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Validate on the batch. Then try to change its Description and look for Delete.",
+     "where": "Batch Transfers > the batch",
+     "expect": "Both deliveries and the batch are Done, On Hand 70. Operation Result says that all transfers of this batch are done. The batch is read-only and has no Delete.",
+     "type": "normal",
+     "covers": [
+      "WMSB-G3"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Make [foil] (Goods, Cost 1.00) without stock. Deliveries of 6 [tin] (Ready) and 3 [foil] (Waiting) in a new batch, Confirm, Validate.",
+     "where": "Transfers; Batch Transfers",
+     "expect": "The 6 [tin] are delivered, On Hand 64. The waiting delivery leaves the batch and is still Waiting. The batch is Done and its Operation Result names the delivery that was taken out.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "New batch with two deliveries of 6 [tin] each, Confirm. Only 4 are found for the second: set Quantity 4 on its line. Press Validate on the batch, then Create Backorder on the batch.",
+     "where": "Batch Transfers; Transfers",
+     "expect": "The batch asks once. After it both deliveries and the batch are Done, On Hand 54. A backorder of 2 is Ready and belongs to no batch.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "New batch with two deliveries of 5 [tin] each, Confirm. Set Quantity 3 on one of them. Validate the batch, then No Backorder.",
+     "where": "Batch Transfers; Transfers",
+     "expect": "Both deliveries and the batch are Done, On Hand 46. No new backorder is made.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Two Draft batches with two deliveries of 1 [tin] each: tick both in the list and press Merge. Then make a receipt of 1 [tin] and a batch with it, tick this one and the merged one and press Merge.",
+     "where": "Batch Transfers, the list > Merge",
+     "expect": "The older batch holds all four deliveries. The other is Cancelled and says where they went. Receipts and deliveries are not merged: a message says that the operation types differ, and nothing changes.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Press Cancel / Detach on the merged batch. Tick two of its deliveries in the list of transfers and press Add to Batch without choosing one.",
+     "where": "Batch Transfers; Transfers, the list > Add to Batch",
+     "expect": "The batch is Cancelled; its four deliveries keep their status and have no batch. Add to Batch makes a new batch that is In Progress with the two.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 14,
+     "do": "Clean up: Cancel / Detach the open batches, then cancel the open deliveries, the receipt and the backorder.",
+     "where": "Batch Transfers; Transfers",
+     "expect": "No own batch or transfer is open. All 46 [tin] are free.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Batch Transfers",
+    "Transfers › Batch",
+    "Batch Transfers › Transfers",
+    "Batch Transfers › Confirm",
+    "Batch Transfers › Validate",
+    "Batch Transfers › Unreserve",
+    "Batch Transfers › Check Availability",
+    "Batch Transfers › Put In Pack",
+    "Batch Transfers › Print Labels",
+    "Batch Transfers › Merge",
+    "Batch Transfers › Cancel / Detach",
+    "Batch Transfers › Create Backorder",
+    "Batch Transfers › No Backorder",
+    "Inventory - a batch's Scheduled Date goes to its transfers (automation)",
+    "Inventory - A batch ends one hour after it starts (automation)",
+    "Inventory - a batch follows its transfers (automation)"
+   ],
+   "basis": "old flow WMS-17 (messages seen there); finding WMSB-G3; INVENTORY-2026-12-16.md › New since 22 Dec (Batches and waves: one question for all partly done transfers, a transfer without goods leaves the batch) and Later on 25 Dec (column Destination Package)"
+  },
+  {
+   "id": "E2E-WMS-20",
+   "name": "Waves, automatic batches and loading docks",
+   "who": "Inventory Administrator",
+   "goal": "The same product of several deliveries is picked in one wave, batches are made by themselves, and a truck is loaded at its dock.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "WMS-18"
+   ],
+   "start": [
+    "[Main] (code MA), [Customer], [Owner] and the category [Hardware]: made in E2E-WMS-01",
+    "One existing vehicle that has a driver and a category, for example with the license plate TEST QA 1234; it is only chosen, not changed"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make [red tin] and [blue tin] (Goods, Cost 1.00, Weight 1, Volume 0.005, Category [Hardware]) and count 60 of each in MA/Stock. Deliveries W1 and W2 to [Customer] with [Main]: Delivery Orders, each 4 [red tin] and 4 [blue tin], Mark as To Do. New batch of type [Main]: Delivery Orders, save it. Under Select Wave Operations choose the two lines of [red tin], save, look at the field, then press Add to Wave.",
+     "where": "Transfers; Batch Transfers > New, Add to Wave; view Wave Transfers",
+     "expect": "The two lines are still chosen after Save. Add to Wave makes the batch a wave with 8 [red tin]; Wave Transfers lists it. W1 and W2 keep their 4 [blue tin] each.",
+     "type": "normal",
+     "covers": [
+      "WMSB-B10"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Validate the wave.",
+     "where": "Batch Transfers > the wave",
+     "expect": "The wave is Done. 52 [red tin] are left. W1 and W2 are still open with [blue tin] only; On Hand of [blue tin] is 60.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New batch of type [Main]: Delivery Orders, save it empty. Then choose W1 and W2 under Transfers to Add and save. Confirm and Validate it.",
+     "where": "Batch Transfers",
+     "expect": "Both deliveries join the saved batch and stay in it. After Validate they are Done, On Hand of [blue tin] 52.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "New batch, press Add to Wave with nothing chosen; then cancel it. Make the operation type [Auto deliveries] (Delivery, prefix MA/AD/, Warehouse [Main], MA/Stock to Partners/Customers) and tick Automatic Batches without any Batch by or Wave by; try to save.",
+     "where": "Batch Transfers; Operation Types > New",
+     "expect": "Add to Wave says to choose the operations first; nothing is added. The operation type is refused: with automatic batches at least one Group by must be chosen.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Tick Batch by Contact and Auto-confirm on [Auto deliveries], Maximum transfers 2, save. With this type make four deliveries of 1 [red tin], three for [Customer] and one for [Owner], and press Mark as To Do on each.",
+     "where": "Operation Types; Transfers; Batch Transfers",
+     "expect": "Within a minute by themselves: a batch with two deliveries of [Customer], a second one with the third, and one for [Owner], all In Progress.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Cancel / Detach the three batches and cancel the four deliveries. Change the type from Batch by Contact to Wave by Product. Make two deliveries of 2 [red tin] and 3 [blue tin] each, Mark as To Do.",
+     "where": "Operation Types; Transfers; Batch Transfers > Wave Transfers",
+     "expect": "Two waves come by themselves: one with the 4 [red tin] of both deliveries, one with the 6 [blue tin].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Cancel both waves and the transfers. Make the places [Dock 1] and [Dock 2] under MA/Stock. On [Auto deliveries] untick Automatic Batches, tick Dispatch Management and choose both under Docks. Make the model category [Lorry] with Max Weight 40 and Max Volume 1. Two deliveries of 10 [red tin] for [Customer] and [Owner] with this type, Mark as To Do. New batch with both: Dock [Dock 1], the existing vehicle, then Vehicle Category [Lorry], Scheduled Date tomorrow 10:00. Confirm.",
+     "where": "Locations; Operation Types; Batch Transfers",
+     "expect": "Category and Driver fill in from the vehicle and the category can be changed. Weight 20 and Volume 0.1; Weight Used 50 %, Volume Used 10 %. The deliveries now leave from [Dock 1] and wait there, because nothing lies on the dock yet.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Load the truck: relocate 20 [red tin] from MA/Stock to [Dock 1], press Check Availability on the batch. Look for the batch in Batches by Dock, Batches by Vehicle, Dock Dispatching and Dispatch Calendar. Then Validate it.",
+     "where": "Stock > Relocate; Batch Transfers and its views",
+     "expect": "Both deliveries are Ready with 10. The batch stands in the four views under [Dock 1], its vehicle and tomorrow. After Validate both are Done, [Dock 1] is empty and 32 [red tin] are left.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "One more delivery of 5 [blue tin] with [Auto deliveries], Mark as To Do, in a new batch with Dock [Dock 2]. Then empty Dock. Then Cancel / Detach the batch.",
+     "where": "Batch Transfers; Transfers",
+     "expect": "With the dock the delivery leaves from [Dock 2]. Without it, it leaves from MA/Stock again with 5 reserved. After Cancel / Detach it is still open and has no batch.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Clean up: cancel that delivery and archive [Auto deliveries]. Make a delivery of 1 [red tin] with [Main]: Delivery Orders, Mark as To Do, wait a minute, then cancel it.",
+     "where": "Transfers; Operation Types",
+     "expect": "The normal deliveries of [Main] get no batch by themselves. The type is archived, and nothing of the two products is reserved.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Batch Transfers › Add to Wave",
+    "Batch Transfers › Confirm",
+    "Vehicles",
+    "Inventory - automatic batches and waves (automation)",
+    "Inventory - transfers selected on a batch join it (automation)",
+    "Inventory - a batch gets a vehicle: its category and driver (automation)",
+    "Inventory - the dock of a batch changes: all its transfers (automation)"
+   ],
+   "basis": "old flow WMS-18 (weight and volume seen there); finding WMSB-B10; addons/stock_picking_batch/models/stock_picking_type.py (at least one group by), addons/stock_fleet"
+  },
+  {
+   "id": "E2E-WMS-21",
+   "name": "What the stock is worth: average, first in first out and standard",
+   "who": "Accountant and warehouse worker",
+   "goal": "Every purchase, sale, return, count, scrap and price change gives the stock the right value, to the sen.",
+   "kind": "main",
+   "modules": [
+    "purchase",
+    "finance"
+   ],
+   "old": [
+    "WMS-20"
+   ],
+   "start": [
+    "[Main] (code MA), [Customer], [Owner], the scrap reason [Forklift damage] and the category [Hardware] (Standard Price): made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the contact [Bolt vendor], the categories [Average cost] (Costing Method Average Cost (AVCO)) and [First in] (First In First Out (FIFO)), both Periodic (at closing), and the product [average bolt] (Goods, no cost, Category [Average cost]). Buy from [Bolt vendor] 10 at 10.00, Confirm Order, Validate the receipt; then buy 10 at 14.00 and receive them.",
+     "where": "Product Categories; Products; Purchase Orders; Transfers; Stock Moves > Valuation",
+     "expect": "The receipts are worth 100.00 and 140.00. Cost is 10.00 after the first and 12.00 after the second. 20 in stock are worth 240.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "The bill of the second order says 16.00: press Create Bill on it, change the price of the line from 14.00 to 16.00, Bill Date today, Confirm.",
+     "where": "Purchase Orders > Create Bill; Invoices > Confirm",
+     "expect": "The bill is Posted over 160.00 untaxed. Within a minute the second receipt is worth 160.00, Cost 13.00, the stock 260.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Deliver 5 [average bolt] to [Customer]. Then 2 of them come back (Create Return, Clear, Demand 2, Validate).",
+     "where": "Transfers; Stock Moves > Valuation",
+     "expect": "Delivery -65.00: 15 are worth 195.00. Return +26.00: 17 are worth 221.00. Cost stays 13.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Count 16 instead of 17 and Apply. Then scrap 1.",
+     "where": "Stock > Count, Apply; Scrap > New",
+     "expect": "The count is worth -13.00 (16 = 208.00), the scrap -13.00 (15 = 195.00). Cost stays 13.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Make [fifo bolt] (Goods, no cost, Category [First in]). Buy and receive 10 at 10.00, then 10 at 20.00. Deliver 12 to [Customer].",
+     "where": "Purchase Orders; Transfers; Stock Moves > Valuation",
+     "expect": "Cost 10.00, then 15.00; 20 are worth 300.00. The delivery takes the oldest first: -140.00 (10 at 10.00 and 2 at 20.00). 8 are left, 160.00, Cost 20.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "3 of the 12 [fifo bolt] come back. Then deliver 8 to [Customer].",
+     "where": "Transfers; Stock Moves > Valuation; Product Variants > [fifo bolt]",
+     "expect": "Return +35.00: 11 are worth 195.00, Cost 17.73. Delivery -160.00: 3 are left. The stock line and Total Value read exactly 195.00, then exactly 35.00, not a sen more; Cost 11.67.",
+     "type": "automation",
+     "covers": [
+      "WMSD-B2"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Make [average nut] (Goods, no cost, Category [Average cost]). Buy and receive 10 at 15.00. Then one order with two lines of it, 3 at 10.00 and 3 at 11.00, received in one receipt.",
+     "where": "Purchase Orders; Transfers; Product Variants",
+     "expect": "16 pieces are worth 213.00 (150.00 + 30.00 + 33.00) on the product and on its stock line. Cost 13.31.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Make [standard bolt] (Goods, Cost 8.00, Category [Hardware]) and count 10 in MA/Stock. Change its Cost to 9.00.",
+     "where": "Products; Stock; Valuation Adjustments",
+     "expect": "The stock was worth 80.00 and is worth 90.00 now. Valuation Adjustments has a line of 10.00 for it. The older movement still reads 80.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Goods of somebody else come in: receive 10 [standard bolt] with [Main]: Receipts and Assign Owner [Owner], Validate. Then give them back: Create Return on this receipt, Validate.",
+     "where": "Transfers; Stock > On Hand; Products",
+     "expect": "They get a stock line of their own with this owner and Value 0.00. On Hand is 20, but Total Value stays 90.00 and the operation has no value. The return takes the owner's goods, not ours: On Hand 10, Total Value 90.00.",
+     "type": "automation",
+     "covers": [
+      "WMSD-B1"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Add it up for the four products: all done movements (plus the adjustment of step 8), the Value of the stock lines, Total Value.",
+     "where": "Stock Moves > Valuation; Stock > On Hand; Product Variants > Stock Valuation",
+     "expect": "The three figures agree for each: [average bolt] 195.00, [fifo bolt] 35.00, [average nut] 213.00, [standard bolt] 90.00.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Stock Moves",
+    "Product Categories",
+    "Invoices",
+    "Invoicing - A done stock move gets its value (automation)",
+    "Invoicing - A receipt updates the average cost (automation)",
+    "Invoicing - A FIFO move gets its value and sets the cost (automation)"
+   ],
+   "basis": "old flow WMS-20; findings WMSD-B1, WMSD-B2 (16 pieces, 213.00, cost 13.31 seen on 25 Dec); worksheets/41-fifo-perpetual.md; addons/stock_account/models/product.py"
+  },
+  {
+   "id": "E2E-WMS-22",
+   "name": "Freight and duty are added to the goods",
+   "who": "Accountant",
+   "goal": "The costs of bringing goods in are shared out over them, raise their value and cost, and are booked where stock is valued perpetually.",
+   "kind": "main",
+   "modules": [
+    "purchase",
+    "finance"
+   ],
+   "old": [
+    "WMS-21"
+   ],
+   "start": [
+    "[Main] (code MA) and [Customer]: made in E2E-WMS-01",
+    "The accounts 260400 (stock valuation) and 610800 (expense) and the journal Inventory Valuation exist and are only chosen"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make five services with Is a Landed Cost ticked, Expense Account 610800 and Default Split Method: [Freight] By Quantity, [Duty] By Current Cost, [Handling] Equal, [Storage] By Weight, [Insurance] By Volume. Make the categories [Average goods] (AVCO, Periodic (at closing)) and [Perpetual goods] (AVCO, Perpetual (at invoicing), Stock Valuation Account 260400, Expense Account 610800). Make the goods [desk lamp] (Weight 2, Volume 0.02) and [lamp cable] (Weight 0.5, Volume 0.01), Category [Average goods], and [ledger bolt] (Weight 2, Volume 0.05), Category [Perpetual goods].",
+     "where": "Products > New; Product Categories > New",
+     "expect": "All ten are saved.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the contact [Import vendor] and buy in one order: 10 [desk lamp] at 14.00, 30 [lamp cable] at 2.00, 10 [ledger bolt] at 12.00. Confirm Order and Validate the one receipt.",
+     "where": "Purchase Orders; Transfers; Stock Moves > Valuation",
+     "expect": "Untaxed Amount 320.00. The movements are worth 140.00, 60.00 and 120.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New landed cost: Apply On Transfers, this receipt, under Additional Costs [Freight] 50.00, [Duty] 32.00, [Handling] 10.00, [Storage] 11.00, [Insurance] 20.00. Save, then press Compute.",
+     "where": "Landed Costs > New > Compute; tab Valuation Adjustments",
+     "expect": "Draft, Journal Inventory Valuation, Total 123.00; description and split method came from the services. 15 shares, for lamp / cable / bolt: Freight 10.00 / 30.00 / 10.00, Duty 14.00 / 6.00 / 12.00, Handling 3.33 / 3.33 / 3.34 (one of them has the odd sen), Storage 4.00 / 3.00 / 4.00, Insurance 4.00 / 6.00 / 10.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Raise the Freight share of [desk lamp] by 1.00, save and press Validate. Then press Compute again.",
+     "where": "Landed Costs > tab Valuation Adjustments",
+     "expect": "Validate is refused: costs and shares do not agree. It stays Draft and no value changes. Compute brings the 10.00 back.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Validate.",
+     "where": "Landed Costs; Stock Moves > Valuation; Product Variants",
+     "expect": "Posted; the record is closed and offers no Cancel. The receipt is worth 175.33 for [desk lamp] (Cost 17.53), 108.33 for [lamp cable] (Cost 3.61) and 159.34 for [ledger bolt] (Cost 15.93), together 443.00. The movements name the landed cost under Landed Costs.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open the Journal Entry of the landed cost.",
+     "where": "Landed Costs > Journal Entry; Invoices",
+     "expect": "One posted entry for [ledger bolt] only, because only its category is perpetual: 39.34 debit on 260400 and 39.34 credit on 610800.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Deliver 4 [desk lamp] to [Customer]. A late freight of 20.00 comes for the lamps only: second landed cost on the same receipt with [Freight] 20.00 and Apply On [desk lamp]. Compute, Validate.",
+     "where": "Transfers; Landed Costs > New",
+     "expect": "The delivery is worth -70.13. Only [desk lamp] gets a share. The 6 left are worth 117.20 (Cost 19.53): they take 12.00 of the 20.00, the 4 that are sold 8.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The first freight was charged by mistake: third landed cost on the same receipt with [Freight] -50.00. Compute, Validate.",
+     "where": "Landed Costs > New; Stock Moves > Valuation",
+     "expect": "The receipt is worth 185.33 for [desk lamp], 78.33 for [lamp cable], 149.34 for [ledger bolt]. A second entry takes 10.00 back: credit 260400, debit 610800.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "New landed cost with [Freight] 5.00 and no transfer; press Compute and Validate. Then press Cancel on it.",
+     "where": "Landed Costs > New",
+     "expect": "Refused with the reason in Message: choose the transfers these costs belong to first. After Cancel it is Cancelled, closed and has no buttons.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "The vendor puts freight on his bill: press Create Bill on the purchase order, add a line [Freight] with Price 25.00, look at its column Landed Costs. Bill Date today, Confirm. Press Create Landed Costs on the bill.",
+     "where": "Purchase Orders > Create Bill; Invoices > Create Landed Costs",
+     "expect": "Landed Costs is a tick column of the bill's lines and is ticked by itself for [Freight], not for the goods. The button makes a Draft landed cost with this receipt, [Freight] 25.00 and the bill as Vendor Bill.",
+     "type": "cross-module",
+     "covers": [
+      "WMSD-G1"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Press Cancel on this last landed cost.",
+     "where": "Landed Costs",
+     "expect": "Cancelled. The values of step 8 did not change.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Landed Costs",
+    "Landed Cost Lines",
+    "Landed Cost Adjustments",
+    "Landed Costs › Compute",
+    "Landed Costs › Validate",
+    "Landed Costs › Cancel",
+    "Invoices",
+    "Purchase Orders",
+    "Inventory Sub - Share one additional cost out (automation)",
+    "Inventory Sub - Add a landed cost to a movement (automation)"
+   ],
+   "basis": "old flow WMS-21, figures worked out again without a standard cost product on the receipt (10+14+3.33+4+4, 30+6+3.33+3+6, 10+12+3.34+4+10); finding WMSD-G1; addons/stock_landed_costs/models/stock_landed_cost.py; a one-sen shift of the Handling share is right"
+  },
+  {
+   "id": "E2E-WMS-23",
+   "name": "Labels and the scan station",
+   "who": "Warehouse worker",
+   "goal": "Goods get their labels, and receipts, deliveries, batches and counts are done with the scanner; the station and the transfer always say the same.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "WMS-22"
+   ],
+   "start": [
+    "[Main] (code MA) with [Shelf A] (it has a barcode), its scan station, [Supplier] and [Customer], the category [Hardware]: made in E2E-WMS-01",
+    "To scan means: type the code into the field Scan a barcode, or type it and press Enter, and press Enter"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make two operation types in Warehouse [Main], each with a new Barcode: [Scan receipts] (Receipt, prefix MA/SCR/, Vendors to MA/Stock) and [Scan deliveries] (Delivery, prefix MA/SCD/, MA/Stock to Partners/Customers). Make [torch] (Goods, Cost 5.00, Sales Price 15.00, a new 13-digit barcode) and [paint pot] (Goods, Cost 1.00, Sales Price 1.00, Tracking By Lots, no barcode), Category [Hardware]. Receipt R1 with [Scan receipts]: 6 [torch], 10 [paint pot] in the lots [P-1] 5 and [P-2] 5; Mark as To Do. Press Print Labels three times: Products, 4 x 12 with price, Operation Quantities; Lots/Serial Numbers, 4 x 12 - One per lot/SN; Lots/Serial Numbers, 4 x 12 - One per unit.",
+     "where": "Operation Types; Products; Transfers > Print Labels",
+     "expect": "For lots the window asks for no quantity. Printed Documents of R1 has three files.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Open the three files and count the labels.",
+     "where": "Transfers > R1 > tab Note > Printed Documents",
+     "expect": "16 product labels: 6 [torch] with RM 15.00 and barcode, 10 [paint pot] with RM 1.00 and no barcode. 2 lot labels, [P-1] and [P-2]. 10 lot labels, 5 of each.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New label print by hand: Labels Of Products, Products [torch], Quantity to Print Custom, Copies 3, Format 2 x 7 with price. Look at its rows, press Print again and look once more. Then a second one with Format ZPL Labels with price.",
+     "where": "Label Prints > New, Print; Label Sheet Rows",
+     "expect": "The message says 3 labels. Label Sheet Rows has two rows for it (2 labels and 1), also after the second Print. The ZPL print has label code with the name, RM 15.00 and the barcode of [torch] and no file.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "On [Scan receipts] tick Product Labels (4 x 12 with price) and Lot and Serial Labels (4 x 12 - One per lot/SN). Then Validate R1.",
+     "where": "Operation Types > tab Hardware; Transfers > R1",
+     "expect": "Done. Within a minute two more files are attached by themselves. [torch] On Hand 6, [paint pot] 10.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Receipt R2 with [Scan receipts]: 6 [torch], Mark as To Do. Open the scan station of [Main].",
+     "where": "Barcode > Stations > the station of [Main]",
+     "expect": "The first screen shows only operation types of [Main], each with the number of its open transfers: [Scan receipts] 1, [Scan deliveries] 0. It also offers Batch Transfers and Count Inventory.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Scan the reference of R2, then the barcode of [torch] three times, then the barcode of [Shelf A].",
+     "where": "Barcode > the station",
+     "expect": "R2 opens. It counts 1, 2, 3 of 6 and the destination becomes [Shelf A]. Nothing is posted yet: On Hand 6.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Scan the code NOSUCHCODE. Then scan the barcode of a product that is not on R2 (any other product with a barcode).",
+     "where": "Barcode > the station, R2",
+     "expect": "Each time a clear message: the code is unknown; the product is not on this transfer. The quantity stays 3 of 6 and no line is added.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Leave the station, open R2 as a normal transfer and press Validate there. Then press Create Backorder.",
+     "where": "Transfers > R2",
+     "expect": "The form asks, because only 3 of 6 are scanned; nothing is posted before the answer. After Create Backorder R2 is Done with 3 on [Shelf A], On Hand 9. The backorder R3 holds 3.",
+     "type": "normal",
+     "covers": [
+      "WMSC-B2"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "On the station scan the reference of R3, [torch] three times and [Shelf A]. Press Validate on the station.",
+     "where": "Barcode > the station",
+     "expect": "3 of 3, no question. R3 is Done, [Shelf A] has 6 [torch], On Hand 12.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "On the first screen scan the barcode of [Scan deliveries], then [torch] twice. Press Validate.",
+     "where": "Barcode > the station; Transfers",
+     "expect": "A new delivery with the prefix MA/SCD/ is made, counts 2 and is Done. On Hand 10.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "On the first screen scan the barcode of [torch], then the lot [P-1]. Go back each time. Then scan [Shelf A]. Cancel the transfer that comes of it.",
+     "where": "Barcode > the station; Transfers",
+     "expect": "[torch] shows its stock per place, 10 in all. [P-1] shows 5. The place starts a new internal transfer from [Shelf A], as the text on the screen says; it is a draft and moves nothing.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Press Count Inventory, scan [Shelf A], scan [torch] five times, press Apply.",
+     "where": "Barcode > the station > Count Inventory; Stock",
+     "expect": "The screen shows what is known there and counts 5. After Apply [Shelf A] has 5 [torch] and On Hand is one less than before: the stock line shows Last Count Date today, and there is still one line for [torch] on [Shelf A].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "On [Scan deliveries] tick Require All Products to Be Packed and Require Product Scan and untick Allow Full Picking Validation. Delivery of 2 [torch] with it, Mark as To Do, Validate on the form. Press Put In Pack, Validate. Then scan the delivery and [torch] twice on the station and Validate. Put the three options back.",
+     "where": "Operation Types > tab Barcode App; Transfers; Barcode",
+     "expect": "First refused: all products must be packed. Packed, it is refused again: nothing has been scanned yet. After two scans it is Done and 2 [torch] are gone.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 14,
+     "do": "Two deliveries of 1 and 2 [torch] with [Scan deliveries], Mark as To Do; tick both, Add to Batch. On the station scan the reference of the batch and [torch] three times, Validate.",
+     "where": "Transfers > Add to Batch; Barcode > the station; Batch Transfers",
+     "expect": "The scans fill the two deliveries, 1 and 2. After Validate both and the batch are Done and 3 [torch] are gone. On Hand 4.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 15,
+     "do": "Archive [Scan receipts] and [Scan deliveries]. Open the station again.",
+     "where": "Operation Types > Archive; Barcode",
+     "expect": "The station does not show them any more. The normal types of [Main] are there.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Barcode",
+    "Label Prints",
+    "Label Sheet Rows",
+    "Label Prints › Print",
+    "Transfers › Print Labels",
+    "Transfers › Put In Pack",
+    "Inventory - print a label print (automation)",
+    "Inventory - print on validation (automation)"
+   ],
+   "basis": "old flow WMS-22 (messages seen there); finding WMSC-B2; nocoly/screens/barcode.scan-screen.jsx (scanHome: a place starts an internal transfer; Count Inventory); INVENTORY-2026-12-16.md › Later on 25 Dec (labels of lots)"
+  },
+  {
+   "id": "E2E-WMS-24",
+   "name": "Read the stock: today, on a day, and what is coming",
+   "who": "Inventory Administrator",
+   "goal": "The report pages and dashboards give the same figures as the records, for a day in the past, for today and for the days to come.",
+   "kind": "reporting",
+   "modules": [],
+   "old": [
+    "WMS-23"
+   ],
+   "start": [
+    "[Main] (code MA) with [Shelf A], [Branch] (code BR), [Supplier], [Customer] and the category [Hardware]: made in E2E-WMS-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make [report item]: Goods, Cost 2.00, Category [Hardware]. Count 30 on [Shelf A], 10 in MA/Stock and 8 in BR/Stock. Open Inventory at Date, press Refresh, wait two minutes, choose the product [report item] and leave the date empty.",
+     "where": "Products; Stock; Inventory at Date",
+     "expect": "[Main] 40 and [Branch] 8, together 48, the same as On Hand on the product.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Read the text on the page Inventory at Date and on the page Forecast.",
+     "where": "Inventory at Date; Forecast",
+     "expect": "Both say that they are updated every hour and when their figures were last made. That time is not older than an hour, and after Refresh it is new.",
+     "type": "normal",
+     "covers": [
+      "WMSC-G3"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Narrow Inventory at Date to Warehouse [Main] as well. Compare with the stock lines.",
+     "where": "Inventory at Date; Stock > On Hand",
+     "expect": "Only [Main] is left: [Shelf A] 30 and MA/Stock 10, as in the stock lines of [report item].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Set the date to yesterday, then to today.",
+     "where": "Inventory at Date",
+     "expect": "Yesterday [report item] is 0 or not listed. Today it is 40 for [Main] again.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Look up [report item] in the ledger and add up its rows of the kind On Hand.",
+     "where": "Inventory > System Tables > Stock Ledger",
+     "expect": "Three rows, 30, 10 and 8, together 48. Each posted line stands there once. Nobody can type into the ledger: its fields are read-only.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make a receipt of 8 [report item] from [Supplier] for today + 2 days and a delivery of 5 to [Customer] for today + 4 days, both with the types of [Main] and Mark as To Do; leave a delivery of 7 as Draft. Open Forecast, press Refresh, wait two minutes, choose [report item] and [Main].",
+     "where": "Transfers; Forecast; Products > [report item]",
+     "expect": "On Hand 40, Incoming 8, Outgoing -5, Forecast 43. The 8 and the 5 stand on their days, the Draft of 7 nowhere. Forecasted on the product is 51 (43 and the 8 of [Branch]).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Make the operation type [Report deliveries] (Delivery, prefix MA/RP/, Warehouse [Main], MA/Stock to Partners/Customers) and the product [sold out item] (Goods, Cost 1.00) without stock. With the type make four deliveries of 1: a Draft and a Ready one of [report item], one of [sold out item] (Waiting), and one of [report item] with Scheduled Date the day before yesterday (Ready). Open Inventory Operations, tab Operations, and filter on this operation type.",
+     "where": "Operation Types; Transfers; Inventory Operations > tab Operations",
+     "expect": "The list shows exactly these four. Without the filter each of the cards Waiting, Ready, Late and Draft shows the same number as the view of that name in Transfers at the same moment. New Transfer opens an empty form.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Open the tabs Efficiency and Stock Metrics and compare each figure with its list at the same moment.",
+     "where": "Inventory Operations; Transfers; Stock; Reordering Rules",
+     "expect": "The parts of Transfers by Status add up to all transfers. Open Backorders, Counts Due, Reserved Stock Lines, Stock Balance Lines and To Replenish equal their lists; Stock Balance Lines leaves out the empty lines.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Validate the delivery of 5. Open Inventory Reporting with its tabs Stock, Moves and Returns and narrow it to [report item] where the page allows it.",
+     "where": "Inventory Reporting",
+     "expect": "On Hand by location: the 5 are gone, 43 in all. The figures Stock Lines, Lots, Packages, Completed Lines, Adjustment Lines, Return Transfers and Completed Returns equal their lists; [report item] has 3 adjustment lines and 1 delivered line.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Look at the four pages on the whole screen.",
+     "where": "Inventory Operations; Inventory Reporting; Inventory at Date; Forecast",
+     "expect": "No card is empty or shows an error, no text is cut off, charts have readable names, and figures have no technical keys.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Clean up: cancel the receipt of 8, the Draft of 7 and the four deliveries; archive [Report deliveries]. Refresh the Forecast.",
+     "where": "Transfers; Operation Types; Forecast",
+     "expect": "Nothing is reserved any more. The Forecast of [report item] in [Main] equals its On Hand, 35, without Incoming and Outgoing.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Inventory at Date",
+    "Forecast",
+    "Inventory Operations",
+    "Inventory Reporting",
+    "Stock Ledger",
+    "Inventory - stock report sync (automation)",
+    "Inventory - refresh the stock report now (automation)",
+    "Inventory: the ledger is written by the system (rule)"
+   ],
+   "basis": "old flow WMS-23; finding WMSC-G3; INVENTORY-2026-12-16.md › 26 Dec (both pages can be narrowed to products and warehouses; Stock Balance Lines leaves out empty lines). Cards are compared with their lists at one moment, because others work in the app"
+  }
+ ],
+ "not_covered": [
+  {
+   "item": "Reordering Rules › Order one – do not delete",
+   "why": "Nobody sees this button. The button Order and the daily replenishment run it for each rule; it is proved through Order in E2E-WMS-08 and E2E-WMS-09."
+  },
+  {
+   "item": "Schedules: daily reservation 06:00, daily replenishment 05:30, lot expiry alerts 06:15, old stock lines added up at night, hourly stock report",
+   "why": "No schedule may be started by hand. What they call is proved another way: Check Availability and arriving goods, Order and Automate, the views Expired Lots and Expiration Alerts, the button Refresh."
+  },
+  {
+   "item": "Inventory - A delivery that is done is emailed to the customer",
+   "why": "It would send an e-mail. Email Confirmation of the company is off and is not changed."
+  },
+  {
+   "item": "Generate Shipping Labels, prices and labels of real couriers",
+   "why": "There is no courier account and the connection is not built. Fixed price, tracking link and refusal by weight are tested."
+  },
+  {
+   "item": "Printing on paper, Auto Print Packages, scanning with a camera",
+   "why": "Not possible in the test browser. The files, the label code and typed codes are tested instead."
+  },
+  {
+   "item": "Transfers with more than 100 lines, loads of 120 serial numbers, routes with more than 100 rules",
+   "why": "The run limit of the test: no step makes more than about 20 records. They were tested on 24 and 25 Dec and this morning."
+  },
+  {
+   "item": "Package Use Reusable Box (Totes)",
+   "why": "Odoo uses it for cluster picking only; this company has no such case."
+  },
+  {
+   "item": "Landed costs of manufacturing orders, readiness of components, by-products, kits, repair parts",
+   "why": "They belong to mrp and service. Till deliveries belong to pos, stock closing and cost of goods sold to finance."
+  },
+  {
+   "item": "Rights of Inventory User and Inventory Administrator",
+   "why": "They belong to master; Select Role is not allowed."
+  }
+ ]
+}

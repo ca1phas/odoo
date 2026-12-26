@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Run a user flow in your own browser. <tag> = your tag (a module name, maybe with a letter: wms, wmsb).
+  ./t <tag> <FLOW> <<'JS' … JS            store this script as the next part of the flow and run it (steps that passed already are not done again)
+  ./t <tag> <FLOW> --part 2 <<'JS' … JS   put part 2 right and run it
+  ./t <tag> <FLOW> --rerun [--upto 4]     run all stored parts again as a new run with fresh names (up to step 4)
+  ./t <tag> --look [FLOW] <<'JS' … JS     look around without logging (with FLOW: S and T.name of that flow)
+  ./t <tag> --wait                        go on watching the part that is running
+  ./t <tag> --bad <FLOW>                  failed workflow runs since the flow began (own module and the flow's other modules)
+  ./t <tag> --restart | --quit            fresh browser | close it
+  -s <seconds>                            how long this call may watch (default 100)"""
+import fcntl, json, os, re, subprocess, sys, time, urllib.request, urllib.error
+R=os.path.dirname(os.path.abspath(__file__)); a=sys.argv[1:]; watch=100
+MODS='crm sales pos purchase wms mrp service finance hr project master extra'.split()
+def opt(n,val=True):
+    if n not in a: return None
+    i=a.index(n)
+    if not val: del a[i]; return True
+    v=a[i+1]; del a[i:i+2]; return v
+s=opt('-s'); watch=min(int(s),240) if s else watch                       # a call of more than 5 minutes makes the agent read everything anew
+part=opt('--part'); upto=opt('--upto'); rerun=opt('--rerun',False); look=opt('--look',False); wait=opt('--wait',False); restart=opt('--restart',False); quit_=opt('--quit',False); reload_=opt('--reload',False); bad=opt('--bad',False)
+if not a: sys.exit(__doc__)
+tag=a.pop(0); mod=re.sub(r'\d*[a-z]?$','',tag); mod=mod if mod in MODS else tag
+if mod not in MODS and tag!='dev' and not re.fullmatch(r'check\d?',tag): sys.exit('The tag must begin with a module: '+' '.join(MODS))
+def port():
+    with open(f'{R}/ports.lock','w') as l:
+        fcntl.flock(l,fcntl.LOCK_EX); p=f'{R}/ports.json'; d=json.load(open(p)) if os.path.exists(p) else {}
+        if tag not in d: d[tag]=max([9400]+list(d.values()))+1; json.dump(d,open(p,'w'))
+        return d[tag]
+P=port(); O=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+def call(path,body=None,timeout=25): return json.load(O.open(urllib.request.Request(f'http://127.0.0.1:{P}{path}',data=body if body is not None else b'',method='POST'),timeout=timeout))
+def up():
+    try: call('/up',timeout=6); return True
+    except urllib.error.URLError: return False
+    except Exception: return True
+def start():
+    log=f'{R}/lib/{tag}.log'; h=open(log,'w'); subprocess.Popen(['node',f'{R}/lib/daemon.js',tag,str(P)],stdout=h,stderr=h,start_new_session=True)
+    for _ in range(90):
+        time.sleep(.5); t=open(log).read()
+        if 'ready' in t: return
+        if 'start failed' in t: break
+    sys.exit('The browser did not start: '+open(log).read()[-600:])
+if restart or quit_:
+    try: call('/quit',timeout=10)
+    except Exception: print('(it was not running)')
+    time.sleep(1.2)
+    if quit_: sys.exit()
+    start(); print('fresh browser for',tag); sys.exit()
+if bad: os.execv(sys.executable,[sys.executable,f'{R}/bad.py',mod,*a])
+sys.path.insert(0,R)
+from meter import guard
+def stop():
+    p=f'{R}/STOP'
+    if os.path.exists(p): print('STOP: '+open(p).read().strip()+'\nFinish what is needed to leave nothing half done, store your verdicts (./vd), close your browser (./t '+tag+' --quit) and end your turn with your report.'); sys.exit(3)
+def follow():
+    t0=time.time(); none=True
+    while time.time()-t0<watch:
+        r=call('/poll')
+        for l in r.get('lines') or []: print(l,flush=True); none=False
+        if r.get('done'):
+            if r.get('none'): print('nothing is running')
+            return
+    print(f'… still running. ./t {tag} --wait')
+if wait: follow(); sys.exit()
+guard(); stop()
+try:
+    import lanes; lanes.keep()
+except Exception: pass
+if not up(): start()
+if reload_: print(call('/reload')); sys.exit()
+flow=a.pop(0) if a else ''
+if look: o=dict(look=True,flow=flow,code=sys.stdin.read())
+else:
+    if not flow: sys.exit(__doc__)
+    d=f'{R}/tests/{mod}'; os.makedirs(d,exist_ok=True); f=f'{d}/{flow}.js'; SEP='// ═══ part '; txt=open(f,encoding='utf-8').read() if os.path.exists(f) else ''
+    parts=[x.split('\n',1)[1].strip('\n') if '\n' in x else '' for x in txt.split(SEP)[1:]]
+    if rerun:
+        if not parts: sys.exit(f'No script stored for {flow}')
+        o=dict(flow=flow,run='new',upto=int(upto or 0),code='\n'.join('{\n'+p+'\n}' for p in parts))
+    else:
+        code=sys.stdin.read().strip('\n')
+        if not code.strip(): sys.exit('No script given')
+        n=int(part) if part else len(parts)+1
+        if n>len(parts)+1: sys.exit(f'{flow} has {len(parts)} part(s); the next one is {len(parts)+1}')
+        parts[n-1:n]=[code]; open(f,'w',encoding='utf-8').write('\n\n'.join(f'{SEP}{i+1}\n{p}' for i,p in enumerate(parts))+'\n'); print(f'part {n} of {flow}'); o=dict(flow=flow,upto=int(upto or 0),code=code)
+r=call('/start',json.dumps(o).encode())
+if r.get('error'): sys.exit(r['error'])
+follow()

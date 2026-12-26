@@ -1,0 +1,302 @@
+{
+ "module": "pos",
+ "flows": [
+  {
+   "id": "E2E-POS-01",
+   "verdict": "satisfied",
+   "why": "The shop, its two journals, three payment methods, walk-in customer and till were made; every wrong entry was refused with a clear reason; the till names the shop and says that no session is open.",
+   "records": [
+    "POS Configs: TEST 26DEC POS shop",
+    "POS Terminals: TEST 26DEC POS till",
+    "Journals: TEST 26DEC POS drawer, TEST 26DEC POS card bank"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-02",
+   "verdict": "satisfied",
+   "why": "Categories, eleven till products with sizes, serial numbers and lots, barcodes, opening stock, gift set, notes, presets, coins, printer, price list and customers were made; every wrong entry was refused with its own words; the till shows exactly the shop's ten tiles with the right prices, tabs and marks.",
+   "records": [
+    "Products: TEST 26DEC POS r3 mug, glass, tea, coffee, postcard, gift wrapping, radio, honey, t-shirt, gift set, tip, discount, service charge (the last of three runs; the shop sells these)",
+    "Pricelists: TEST 26DEC POS r3 members"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-03",
+   "verdict": "satisfied",
+   "why": "A session opened by mistake is taken back without a trace, the first float of 200.00 books nothing, the open shop and its cash method are fixed, and an empty day closes without a question and without an entry.",
+   "records": [
+    "Sessions: POS/2026/00129 (first session of the shop), POS/2026/00136",
+    "POS Configs: TEST 26DEC POS shop"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-04",
+   "verdict": "satisfied",
+   "why": "Four sales in cash, by card and with both give the right totals, rounding and change; the goods leave the stock; the closed session stands in the books as one paid invoice of 123.85 with 76.35 on the drawer and 47.50 on the card bank.",
+   "records": [
+    "Sessions: POS/2026/00137",
+    "POS Orders: POS/2026/12/00509 and the three after it",
+    "Invoices: POSC/2026/00056"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-05",
+   "verdict": "bug",
+   "why": "Serial numbers, lots, sizes, a pack, a service and an article without stock are all sold and booked with the right sums, but a scan that follows a tap changes the quantities on the order, and each sale of only a service leaves a failed workflow run.",
+   "records": [
+    "Sessions: POS/2026/00138, POS/2026/00139",
+    "POS Orders: POS/2026/12/00513 to 00522"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B1",
+    "E2E-POS-B2"
+   ]
+  },
+  {
+   "id": "E2E-POS-06",
+   "verdict": "partly",
+   "why": "Line and sale discount, note, changed price, service charge, tip, member price, tax of a tourist, the time of a pick-up (one order per time) and a free postcard all give the right sums, and the session of 103.95 closes without a difference. But the preset for deliveries, which asks for the customer's address, also takes a customer who has none.",
+   "records": [
+    "Sessions: POS/2026/00141",
+    "POS Orders: POS/2026/12/00524 to 00530",
+    "Contacts: TEST 26DEC POS home delivery"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B3"
+   ]
+  },
+  {
+   "id": "E2E-POS-07",
+   "verdict": "bug",
+   "why": "A set is sold at one price, extras cost what they should, a discount is taken, the order, the receipt and the delivery hold what is really in the box, and the session of 150.77 closes without a difference. But when a price typed on the set is refused, the digits go to the quantity: 2 sets become 30 or 230. The choices also stand in the window in the reverse of the order in which they were made.",
+   "records": [
+    "Sessions: POS/2026/00142",
+    "POS Orders: the two orders of this session (88.00 and 62.77)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B4",
+    "E2E-POS-B5"
+   ]
+  },
+  {
+   "id": "E2E-POS-08",
+   "verdict": "satisfied",
+   "why": "A second till of the shop shows the same session at once and asks for no second count; a parked order keeps its customer and note, survives a new load of the page and changes places with the order on the screen; both tills sell into one session, no trace of the glass and the mug is left, and the session of 59.84 closes for both.",
+   "records": [
+    "Sessions: POS/2026/00143",
+    "POS Terminals: TEST 26DEC POS till 2",
+    "POS Orders: POS/2026/12/00533 to 00535"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-09",
+   "verdict": "satisfied",
+   "why": "Without a customer nothing goes on account; two sales leave 91.50 on account and 7.50 in the drawer; the closing invoice of 99.00 reads Paid and the debt stands on the right customer; two payments at the office settle it in two parts with Reconcile, and at the end he owes 0.00 at the till too. The field Total Receivable is not on the contact's page here (it comes only with the company's credit limits, as in Odoo): the figures were read at the till, in Journal Items and in the sum behind them.",
+   "records": [
+    "Sessions: POS/2026/00145",
+    "Invoices: POSC/2026/00063 (closing invoice), POSC/2026/00064 (debt of the customer)",
+    "Payments: PB1321/2026/00007, PB1321/2026/00008"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-10",
+   "verdict": "satisfied",
+   "why": "Refunds in part, in full, of a serial number, of one set of two, with the discounts of the sale and of a sale from a closed session give back exactly what was paid; nothing can be refunded twice, prices and other goods are refused on a refund, the goods stand in the stock again, and the session closes with an invoice of 334.25 and a credit note of 317.76, both paid in full.",
+   "records": [
+    "Sessions: POS/2026/00146",
+    "POS Orders: POS/2026/12/00542 to 00551 (four sales, six refunds; one of them of POS/2026/12/00510)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-11",
+   "verdict": "partly",
+   "why": "Goods come back without a receipt with the preset returns or the key +/-, a serial number that was sold is offered and is on hand again, exchanges up and down are paid with the difference and have one transfer out and one in, and the session closes without a difference as invoice 176.00 and credit note 199.70. Only the lot has to be chosen twice when +/- turns a line round.",
+   "records": [
+    "Sessions: POS/2026/00148",
+    "Invoices: closing invoice 176.00 and credit note 199.70 of that session"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B6"
+   ]
+  },
+  {
+   "id": "E2E-POS-12",
+   "verdict": "satisfied",
+   "why": "A card payment corrected to cash moves the drawer and the card count, everything else of a paid order, its lines and its payment is fixed and cannot be deleted, a paid order still takes its customer and a note, an order typed in the back office gets prices and tax by itself and is paid through Take Payment on the Point of Sale page, a cancelled one delivers nothing and counts nowhere, and the session of 87.12 closes without a difference.",
+   "records": [
+    "Sessions: POS/2026/00149 and POS/2026/00152",
+    "POS Orders: POS/2026/12/00565 (typed, paid by card)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-13",
+   "verdict": "satisfied",
+   "why": "Three ways of payment, a refund, 50.00 to the bank and 20.00 from the safe add up at the till and on the session, wrong cash moves and an open order are refused with a clear reason, the sales report prints while the shop is open, the count of -0.50 and +1.00 is asked about and booked, and the books show one invoice of 151.39 and one credit note of 4.60 with each tax, each way of payment and the two differences on the right accounts.",
+   "records": [
+    "Sessions: POS/2026/00153",
+    "Invoices: closing invoice 151.39 and credit note 4.60 of that session"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-14",
+   "verdict": "satisfied",
+   "why": "A drawer opened 5.00 short is booked at once and told, a drawer 20.00 short leaves the session waiting in Closing Control with nothing posted, the till then takes no payment and moves no cash, the card count of 30.00 is taken, the manager's acceptance closes the session, and drawer and card bank end at what was counted (+2.50 and +30.00) with nothing open on the walk-in customer.",
+   "records": [
+    "Sessions: POS/2026/00154",
+    "Invoices: closing invoice 60.50 of that session"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "A scan after a tap adds the tapped article once more, or gives the scanned one a wrong quantity",
+   "happens": "The cashier taps 1 tea and then scans 1 mug: the order holds 2 teas and 1 mug. With the tea set to 3 on the keypad and then 1 mug scanned, the order holds 3 teas and 3 mugs. An unknown code after a tap says that the product does not exist and still adds one more of the tapped article. There is no message about it.",
+   "should": "A scan adds one piece of what was scanned and changes nothing else, as in Odoo 19.0 (addons/barcodes/static/src/barcode_service.js, checkBarcode: ev.preventDefault() when a code was read).",
+   "repeat": "POS Terminals › Register › any till, no session needed: tap an article without lot or size, then scan the barcode of another one with a scanner that ends with Enter (or type the code fast, less than 80 ms between the keys, and press Enter). Look at the quantities.",
+   "cause": "Proved in the code of the till: the listener onKey (useEffect \"barcode scanner: fast keystrokes ending in Enter\") reads the code at Enter but does not call preventDefault. The button that was tapped last still has the focus, so the browser presses it again with the same Enter: the tile adds one more, the key 3 sets the new line to 3. With the focus taken off the button first the same scan is right.",
+   "where": "POS Terminals › Terminal Cashier Screen, field 6ae057d2cf693fce891b8b59 (copy: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, lines 724-745). The register page of the Operation Deck has the same handler (nocoly/deck/src/modules/register/index.js, lines 578-597); not tried there.",
+   "owner": "Travis",
+   "effect": "The customer pays for goods they did not take, or gets goods that were not charged, whenever a cashier mixes tapping and scanning. Stock and takings are wrong with it.",
+   "evidence": [
+    "shots/pos/scan-after-tap.jpg",
+    "shots/pos/E2E-POS-05-r1-7.jpg",
+    "results: E2E-POS-05 step 7, runs 1 and 2"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-POS-05",
+   "id": "E2E-POS-B1"
+  },
+  {
+   "step": 8,
+   "kind": "bug",
+   "title": "Every till sale of only services makes a workflow fail and uses up a delivery number",
+   "happens": "Gift wrapping sold alone: the order is right (Not Applicable, no delivery), but behind it a delivery is made and deleted again in the same moment. Five seconds later the workflow Inventory - Initialize Transfer Draft runs for the deleted delivery and fails with \"data does not exist\". The numbers WH/OUT/04450 and WH/OUT/04462 are missing.",
+   "should": "No delivery is made for an order without goods, or the workflow first looks whether the transfer is still there, as its two neighbours do since 23 December.",
+   "repeat": "Open a till, sell one service alone for cash, wait half a minute, look at the run history of Inventory - Initialize Transfer Draft (failed).",
+   "cause": "Proved from the runs and the steps: POS: Deliver Stock (6adb01a466b2b75000f6e8bc) runs Create Draft Delivery Transfer, finds no goods and runs Remove Empty Delivery. Inventory - Initialize Transfer Draft (6ac5ac57c95312eaa1687e27) starts on every new transfer; since its change of 25 December 16:04 its step \"As soon as possible, as in the form\" writes to the transfer without looking first. The same cause was repaired on 23 December in 6b222636a418ccd6c0c04bd9 and 6b2226dac8c231551068c961 (WORKFLOW-ERRORS-2026-12.md); the change at the source was left as optional.",
+   "where": "Workflow 6ac5ac57c95312eaa1687e27 (Transfers); source: workflow 6adb01a466b2b75000f6e8bc (POS Orders)",
+   "owner": "Teh Li Wei",
+   "effect": "Whoever watches the run history gets a failure for every such sale, and real failures drown in them; the delivery numbers have gaps. The customer and the stock are not touched.",
+   "evidence": [
+    "run 6b2f6395ffa867db91a45423 (14:49:57, WH/OUT/04450)",
+    "run 6b2f64e8f628c04aa3354bf1 (14:55:36, WH/OUT/04462)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-POS-05",
+   "id": "E2E-POS-B2"
+  },
+  {
+   "step": 9,
+   "kind": "gap",
+   "title": "A preset that asks for the customer's address takes a customer without one",
+   "happens": "Preset with Customer Identification = Customer Address: without a customer the till refuses (\"… orders need a customer.\"). With a customer who has no street and no city it goes on to the payment without a word, and Validate can be pressed.",
+   "should": "As in Odoo 19.0 (addons/point_of_sale/static/src/app/models/pos_order.js, presetRequirementsFilled): \"The selected customer needs an address.\" when neither Street nor Street 2 is filled; Odoo also opens the customer's window at once, so that the address can be typed.",
+   "repeat": "POS Terminals › Register › a till with a preset whose Customer Identification is Customer Address: choose that preset, tap an article, choose a customer without Street, press Payment.",
+   "cause": "Proved in the code of the till: goPay asks only whether a customer is chosen (known && !customer), the same for Customer Name and Customer Address; the contacts that the till loads carry no street at all.",
+   "where": "POS Terminals › Terminal Cashier Screen, field 6ae057d2cf693fce891b8b59 (copy: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, function goPay, line 784); the register page of the Operation Deck has the same function (nocoly/deck/src/modules/register)",
+   "owner": "Travis",
+   "effect": "A delivery is sold and paid, and nobody knows where to bring it. The setting Customer Address does the same as Customer Name.",
+   "evidence": [
+    "shots/posb/E2E-POS-06-r1-9.jpg",
+    "shots/posb/posb-noaddress.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-POS-06",
+   "id": "E2E-POS-B3"
+  },
+  {
+   "id": "E2E-POS-B4",
+   "step": 1,
+   "kind": "gap",
+   "title": "The choices of a gift set stand in the till newest first, so the extra comes before the cup",
+   "happens": "The set was made with the choices cup, drink, extra, in this order, all with the Sequence 10 that the form gives. The product shows them so. The window of the till shows extra (gift wrapping, already ticked), drink, cup, and asks for the drink first.",
+   "should": "With the same Sequence the one made first stands first, as in Odoo (product.combo: _order = 'sequence, id'), or the order in which they stand on the product.",
+   "repeat": "Make three Product Combos one after the other without touching Sequence, put them on a product of the type Combo, open the till and tap it.",
+   "cause": "Proved in the code of the till: rows() asks the server without a sort, and the server answers newest first; combos are then sorted by Sequence only (cbs.sort((a, b) => num(a[F.cbSeq]) - num(b[F.cbSeq]))), so equal numbers stay newest first. The products inside a choice are sorted by their time of making and stand right. The presets in the top bar stand newest first for the same reason.",
+   "where": "POS Terminals › Terminal Cashier Screen, field 6ae057d2cf693fce891b8b59 (copy: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, line 348 in load()); same line in nocoly/deck/src/modules/register/index.js, line 195",
+   "owner": "Travis",
+   "effect": "The cashier asks for the wrapping before the cup. Way round: type a Sequence on every choice.",
+   "evidence": [
+    "shots/posb/E2E-POS-07-r1-1.jpg",
+    "Product Combos: Sequence 10, 10, 10, made 15:36:37, 15:37:19, 15:38:02"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-POS-07"
+  },
+  {
+   "step": 3,
+   "kind": "bug",
+   "title": "After a refused Price the digits go to the quantity: 2 gift sets become 230",
+   "happens": "2 gift sets stand on the order (RM 88.00). The cashier presses Price: \"A combo has one price … Give a discount instead.\" He types 30, the price he wanted: the order now holds 230 sets for RM 10,120.00, or 30 sets for RM 1,320.00 when the line was tapped again before. Nothing says that the quantity was changed.",
+   "should": "The digits after a refused key change nothing, or the till stays in the mode Price. In Odoo 19.0 the digits belong to the key pressed last and never to the quantity (product_screen.js, onNumpadClick: numberBuffer.reset(), numpadMode = buttonValue).",
+   "repeat": "POS Terminals › Register › a till, no session needed: tap a gift set, choose, Add to order; press Qty, 2, then Price, 3, 0. Look at the quantity.",
+   "cause": "Proved in the code of the till: pressPad returns after the message, before setMode(k) and setBuf(''), so the mode stays Qty with the digits typed before (\"2\" + \"30\"). The same lines refuse Price and % Disc on a line of a refund (there the quantity cannot pass what was sold) and for a cashier who may not change prices: by the code his \"% Disc, 1, 0\" becomes 10 pieces; not tried, this user is a manager.",
+   "where": "POS Terminals › Terminal Cashier Screen, field 6ae057d2cf693fce891b8b59 (copy: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, function pressPad); same in nocoly/deck/src/modules/register/index.js, lines 410-412",
+   "owner": "Travis",
+   "effect": "A quick cashier charges many times the goods, or has to find out why the total jumped. It hits every cashier without the right to give discounts too.",
+   "evidence": [
+    "shots/posb/posb-price30.jpg",
+    "shots/posb/E2E-POS-07-r1-3.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-POS-07",
+   "id": "E2E-POS-B5"
+  },
+  {
+   "id": "E2E-POS-B6",
+   "step": 6,
+   "kind": "gap",
+   "title": "The key +/- forgets the lot that was just chosen, so it has to be chosen a second time",
+   "happens": "Tap an article with lots, choose the lot, press +/-: the quantity turns to -1, but the line says \"lot needed\" and Refund answers \"Pick the lot of …\". The cashier must press Serials and choose the same lot again. Pressing +/- once more does not bring it back either.",
+   "should": "The lot stays on the line, as in Odoo (pos_order_line.js, setQuantity does not touch the lots of the line). Only a serial number must be asked for again, because a number that is on hand cannot come back.",
+   "repeat": "POS Terminals › Register › the till, No preset: tap honey, choose LOT-A, press +/-. Look at the line, then press Refund.",
+   "cause": "Proved in the code of the till: turned = (l) => ({ ...l, qty: -l.qty, lots: [] }) empties the lots of every line, whether it is kept by serial number or by lot. pressPad (key +/-) uses it; by the code choosePreset (a preset with Return Mode) does the same, not tried on the screen.",
+   "where": "POS Terminals › Terminal Cashier Screen, field 6ae057d2cf693fce891b8b59 (copy: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, function turned, line 593)",
+   "owner": "Travis",
+   "effect": "One window more for each article with lots that comes back by +/-; the till does say what is missing, so nothing wrong is booked.",
+   "evidence": [
+    "shots/posc/honey2.jpg: -1 x 18.00, lot needed, Pick the lot of TEST 26DEC POS r3 honey.",
+    "order with the lot chosen again: session POS/2026/00148, RM -18.00"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-POS-11"
+  }
+ ],
+ "noticed": [
+  "The shop keeps its Last Validation Error (at least one payment method) after the payment methods were added, and its card on Operation Deck › Point of Sale shows it, until the next Open Session (seen 26 Dec, 14:13).",
+  "A till that has just been loaded does not take the first scan: the keys reach the till only after somebody has clicked in it once (it is a frame of the page). No message says so.",
+  "The table Variants on a product also lists the archived plain variant of before the sizes, without a mark: the T-shirt with S, M and L reads Variants(4). The till, the pickers and the hidden count of active variants are right (3)."
+ ]
+}

@@ -1,0 +1,323 @@
+{
+ "module": "service",
+ "flows": [
+  {
+   "id": "E2E-SVC-01",
+   "verdict": "bug",
+   "why": "Customer, goods, labour, first stock and tag are made and refused as they should be, and a new repair order comes with the right defaults. But a line of Parts offers services too, and a service taken as a part is put into the parts transfer as if it were goods.",
+   "records": [
+    "Contacts: TEST 26DEC SVC Kopi Corner",
+    "Products: TEST 26DEC SVC Espresso machine, Water pump, Gasket, Valve, Repair labour",
+    "Repair Tags: TEST 26DEC SVC Coffee machines",
+    "Repair Orders: WH/RO/00082 (trial of the bug, cancelled)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B2"
+   ]
+  },
+  {
+   "id": "E2E-SVC-02",
+   "verdict": "bug",
+   "why": "The walk-in repair works from the receipt to the paid invoice: Create Repair on the receipt, parts taken once, 294.60 invoiced and paid, the repair closed after five minutes. But the machine cannot be handed back as it should: the return of the receipt never reserves the customer's machine and stays Waiting. It goes out only after owner and quantity are typed on the detailed line by hand.",
+   "records": [
+    "Transfers: WH/IN/04391, WH/REP/04393, WH/OUT/04398 (run 1); WH/IN/04405, WH/REP/04408, WH/OUT/04409 (run 2); WH/IN/04417, WH/OUT/04418, WH/IN/04420 and one delivery (trial of the bug, all done, stock put right)",
+    "Repair Orders: WH/RO/00083, WH/RO/00084",
+    "Invoices: INV/2026/00059, INV/2026/00061, both paid"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B3"
+   ]
+  },
+  {
+   "id": "E2E-SVC-03",
+   "verdict": "satisfied",
+   "why": "A repair is quoted, agreed, done and invoiced through its sales order with every figure right: quotation 152.40, no delivery besides the parts transfer, one valve and one gasket off the shelf, all three lines delivered and invoiced, and the list of repairs filters by customer and status.",
+   "records": [
+    "Repair Orders: WH/RO/00085",
+    "Orders: the one with Source Document WH/RO/00085",
+    "Invoices: one of 152.40, posted"
+   ],
+   "not_tested": [
+    "step 2: the notice that names the quotation cannot be seen in this browser; the quotation itself came"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-SVC-04",
+   "verdict": "bug",
+   "why": "The sold repair itself works all the way: one repair per order line, parts of the technician on the order and the invoice, and cancel, reopen and quantity 0 move the right repairs. But Confirm on the invoice did nothing in step 6, without a word: the same user had confirmed another document 4 seconds before. Seen again on purpose with two windows.",
+   "records": [
+    "Orders: S01015 (invoiced, INV/2026/00063), S01018 (cancelled)",
+    "Repair Orders: the repair of S01015 (Repaired), WH/RO/00087 and WH/RO/00088 (cancelled)",
+    "Products: TEST 26DEC SVC On-site repair"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B4"
+   ]
+  },
+  {
+   "id": "E2E-SVC-05",
+   "verdict": "satisfied",
+   "why": "Every change on the bench reaches stock, order and invoice: more gaskets, an added valve, a deleted pump, more hours, and a last change right before the end. What was used is what left the shelf and what was invoiced, 271.80.",
+   "records": [
+    "Repair Orders: WH/RO/00089",
+    "Transfers: WH/REP/04454",
+    "Invoices: INV/2026/00064"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SVC-10",
+   "verdict": "satisfied",
+   "why": "Team, own stage, categories, employee and department are saved; the technician follows the category at once, the owner follows who uses the machine, a used serial number is refused, and an archived machine is no longer offered until it is brought back.",
+   "records": [
+    "Equipment: TEST 26DEC SVC r3 Grinder G1 (G1-977458)",
+    "Equipment: TEST 26DEC SVC r3 Milk frother F1 (F1-667616)",
+    "Maintenance Teams: TEST 26DEC SVC r3 Cafe team"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SVC-11",
+   "verdict": "satisfied",
+   "why": "The breakdown goes from the report to the end: team, technician and category come from the machine, the end is proposed one hour after the start, the one open activity follows the date, the own stage serves only its team, and Close Date and activity follow State Done and a reopening.",
+   "records": [
+    "Maintenance Requests: TEST 26DEC SVC r2 grinder makes a loud noise",
+    "Maintenance Requests: TEST 26DEC SVC r2 frother leaks"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SVC-12",
+   "verdict": "satisfied",
+   "why": "The repeat settings show only for preventive work and are checked, each finished request plans the next one with the same details and its own to-do, month ends are right, the end date counts and stops it, without a date it counts from the moment it was done, and Cancel ends the series.",
+   "records": [
+    "Maintenance Requests: TEST 26DEC SVC monthly descaling (three)",
+    "Maintenance Requests: TEST 26DEC SVC wipe the steam wand (two)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SVC-13",
+   "verdict": "satisfied",
+   "why": "The five numbers of the team are right after every change, on its page and in the list: new work, a blocked job, a cancelled double, a reopened one, finished work. Filters by team agree with them, and an archived machine or team is no longer offered.",
+   "records": [
+    "Maintenance Teams: TEST 26DEC SVC Bakery team",
+    "Equipment: TEST 26DEC SVC Oven O1 (archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SVC-14",
+   "verdict": "partly",
+   "why": "The whole job works: the lists, the refusals, the three models, a car from order to the road with its details taken from the model, typed values kept, and the bike form. Only the tick box Folded in Kanban of a vehicle state does nothing on the board.",
+   "records": [
+    "Vehicles: TEST 26DEC SVC Motors/TEST 26DEC SVC Citra/TUS 9840",
+    "Vehicles: TEST 26DEC SVC Motors/TEST 26DEC SVC City bike/No Plate (two of them)",
+    "Models: TEST 26DEC SVC Citra, Citra Van, City bike"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B1"
+   ]
+  },
+  {
+   "id": "E2E-SVC-15",
+   "verdict": "satisfied",
+   "why": "Handing over, planning, applying the change, handing in and the history all gave the right result in two runs with fresh records; no failed run.",
+   "records": [
+    "Vehicles: DRV 5805 DRV 7040 (run 2)"
+   ],
+   "not_tested": [
+    "step 9: the email itself was not sent, the window was read and closed"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-SVC-16",
+   "verdict": "partly",
+   "why": "Distances, costs and cost per kilometre are right all the way, also after a late reading, a deleted reading and a changed price. Only the cost line of a cancelled visit stays in the list with 0.00.",
+   "records": [
+    "Vehicles: ODO and MIL cars of run 1"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B5"
+   ]
+  },
+  {
+   "id": "E2E-SVC-17",
+   "verdict": "satisfied",
+   "why": "Contracts follow their dates, warn once and in time, are renewed, closed and taken up again, and the lease gives one cost line that follows a changed price. All twelve steps passed, no failed run.",
+   "records": [
+    "Vehicles: CON car of run 1 with its four contracts"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SVC-18",
+   "verdict": "partly",
+   "why": "Every contract kind, visit and reading gives the right cost lines, yearly figures and page totals, also after a changed price and two deletions (second run, new records: steps 1 to 12 all right). Only the chart Cost by vehicle stops naming every car once there are 15 or more.",
+   "records": [
+    "Vehicles: COS car of run 2"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B6"
+   ]
+  },
+  {
+   "id": "E2E-SVC-19",
+   "verdict": "satisfied",
+   "why": "A sold car that is put away leaves the lists with its contract and visit, costs nothing more, cannot be chosen, keeps its cost, and comes back whole. All ten steps passed at the first run, no failed run. The repair SVC-B6 holds.",
+   "records": [
+    "Vehicles: SLD car of run 1"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "step": 1,
+   "also": "9",
+   "kind": "gap",
+   "title": "The tick box Folded in Kanban of a vehicle state does nothing",
+   "happens": "A vehicle state with Folded in Kanban ticked is drawn on the board Vehicles as wide as every other column (304 px), with its cards open. The board offers no way to fold a column by hand either.",
+   "should": "The column of a state with this tick is folded (narrow) on the board, as in Odoo, or the form does not offer the tick box.",
+   "repeat": "Fleet > Configuration > Vehicle States: a state with Folded in Kanban ticked. Fleet > Vehicles, view Vehicles: scroll to its column at the right.",
+   "cause": "The board Vehicles (view 6b203a76050e3b2a11d0e296) is grouped by the relation State; no setting of the view and no workflow reads the field Folded in Kanban (6b2039367b41a95eb722cb7d). Not proved: that the platform has no folded columns on boards at all.",
+   "where": "Vehicle States › Folded in Kanban 6b2039367b41a95eb722cb7d; Vehicles, view 6b203a76050e3b2a11d0e296",
+   "owner": "platform",
+   "effect": "Little: the board gets wider with every state that is seldom used, and the user ticks a box without a result.",
+   "evidence": [
+    "three states with the tick, all three columns 304 px wide like Registered: TEST 26DEC SVC In the workshop, TEST UAT SERVICE In the workshop, TEST QA In workshop",
+    "shots/serviceb/look-board-right.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-SVC-14",
+   "id": "E2E-SVC-B1"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "A service can be chosen as a part of a repair and is put into the stock transfer",
+   "happens": "In a new line of Parts the list Product offers Repair labour (a service). Saved with it and confirmed, the repair WH/RO/00082 got the parts transfer WH/REP/04389 with 1 Repair labour, Ready, Parts Availability Available, as if hours lay on the shelf.",
+   "should": "Parts offers goods only, as Product to Repair does and as Odoo does: stock.move product_id has the domain type = consu (addons/stock/models/stock_move.py:42). Labour belongs under Services.",
+   "repeat": "Repairs > Repair Orders > New: any customer and machine; Parts > Add a row > Product: type the name of a service product. It is offered. Save, press Confirm Repair, open Parts Transfer.",
+   "cause": "The picker of Repair Parts › Product (field 6b2017596833155b66a63dac) filters on Active = 1 only. The picker of Repair Orders › Product to Repair also asks for Product Type = Goods. Rule N47 of BUSINESS-RULES.md set this for Product to Repair and left Repair Parts out.",
+   "where": "Repair Parts 6b201759050e3b2a11d0d64e › Product 6b2017596833155b66a63dac",
+   "owner": "Travis",
+   "effect": "Whoever types the parts can put labour under Parts by mistake: it goes into a warehouse transfer that nobody can pick, and Parts Availability says it is there.",
+   "evidence": [
+    "WH/RO/00082 (row 1661b2fb-6daf-45cb-8589-6878268695ee), WH/REP/04389",
+    "shots/service/E2E-SVC-01-r1-7.jpg"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-SVC-01",
+   "id": "E2E-SVC-B2"
+  },
+  {
+   "step": 9,
+   "kind": "bug",
+   "title": "The return of goods that came in with an owner never gets its goods reserved",
+   "happens": "The machine came in with Assign Owner Kopi Corner and stands in WH/Stock as his (On Hand 1, Free To Use 1). Create Return on the receipt, Mark as To Do: the return stays Waiting with Quantity 0, also after Check Availability. Validate says that nothing is reserved. On the same form Product Availability says Available in green.",
+   "should": "The return is Ready at once with the customer's machine reserved, as in Odoo: the return comes after the receipt's move and takes what that move brought, with its owner (stock.move _action_assign, _get_available_move_lines).",
+   "repeat": "Inventory > Transfers > New: Shah Alam: Receipts, any Contact, Assign Owner the same contact, one product, Mark as To Do, Validate. Then Create Return on it, Mark as To Do, Check Availability.",
+   "cause": "Workflow Inventory Sub - plan reservation lines (6b0f81ded8ba16a402f3b622), code step Only what the original transfer brought (its comment is dated 25 Dec): it gets the owner of the original line as a name, not as a record id. The return's move then holds {\"*from\":{\"|TEST 26D\":1}} in Planned by Other Operations (Service), the first 8 letters of the name, while the key of the stock line holds the owner's id (1e02d11d-...). They never match, so no stock is taken. Read on the moves of two returns.",
+   "where": "Stock Moves / workflow 6b0f81ded8ba16a402f3b622, step Only what the original transfer brought, input own",
+   "owner": "Teh Li Wei",
+   "effect": "The service desk cannot give a repaired machine back, and the warehouse cannot send back goods held for others, without opening the detailed line. Whoever types only the quantity there, as the message suggests, sends out one of our own machines: seen on WH/OUT/04418, ours went from 20 to 19 and the customer's machine stayed.",
+   "evidence": [
+    "WH/OUT/04398, move efc668ba-be41-431f-8f92-923d2f2de5e4",
+    "WH/OUT/04409, move 2f904269-b587-4e65-aa31-b861e2a67651",
+    "WH/OUT/04418 (only the quantity typed)",
+    "shots/service/E2E-SVC-02-r2-9.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-SVC-02",
+   "id": "E2E-SVC-B3"
+  },
+  {
+   "step": 6,
+   "kind": "bug",
+   "title": "Confirm on a second invoice within 5 seconds of another one is ignored without a word",
+   "happens": "The same person confirms one document and, less than 5 seconds later, a different one. The second stays Draft, no message comes, and its Confirm button is grey until the page is loaded again. Nothing in the run history looks wrong: the run is done.",
+   "should": "Every document that is confirmed is posted, or the user is told why not. Only a second press on the same document may be left out.",
+   "repeat": "Have two draft customer invoices. Open each in its own window, press Confirm in both within 5 seconds, wait a minute and load both again: one is Posted, the other still Draft. With one window it needs quick hands: confirm, go to the next record, confirm.",
+   "cause": "Workflow Confirm of Invoices (6aa9f89b4f2a99acac043704), code step Is it a second click?: it compares only who pressed and when (5000 thousandths of a second or less = stop), not which documents. The branch Clicked twice? > Yes then ends without a notice.",
+   "where": "Invoices / workflow Confirm 6aa9f89b4f2a99acac043704, step Is it a second click?",
+   "owner": "Casimir",
+   "effect": "Someone who works through a pile of drafts, or with two tabs, leaves invoices and bills unposted and thinks they are done: nothing is owed, booked or reported for them. The same kind of noted press exists for Confirm of orders, Cancel, Open Session, Create Bill, Pay and bank Validate; those were not tried.",
+   "evidence": [
+    "run 6b2f6201f628c04aa3352043 (14:43:13, my invoice, ended at Clicked twice?) after run 6b2f61fdf628c04aa3351ee4 (14:43:09, BILL/2026/00093)",
+    "run 6b2f6693f628c04aa3355df6 (15:02:43, INV/2026/00064 still Draft) after run 6b2f668ef628c04aa3355d4d (15:02:38, INV/2026/00063)",
+    "shots/service/E2E-SVC-04-r1-6.jpg",
+    "shots/service/svc05-second-window.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SVC-04",
+   "id": "E2E-SVC-B4"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "A cancelled visit keeps a cost line of 0.00",
+   "happens": "A visit of 80.00 gives a cost line. When its Stage is set to Cancelled the line stays under Costs of the vehicle and in Vehicle Costs, with Cost 0.00. Cost this Year is right (378.00).",
+   "should": "The line goes away, as for a visit that was entered as Cancelled from the start (it gets no line) and as the flow expects. In Odoo the cost report leaves cancelled visits out.",
+   "repeat": "Fleet > Services > New: any service type, own vehicle, Cost 80. Wait for the line in Fleet > Vehicle Costs. Set Stage to Cancelled and save. After a minute the line reads 0.00.",
+   "cause": "Proved: workflow Fleet - What a service costs (6b2ab802becccd95cfa4bb3a), branch Has it a line? > Does it still cost something? > No, step It costs nothing writes Cost 0 on the line instead of deleting it.",
+   "where": "Vehicle Costs / workflow 6b2ab802becccd95cfa4bb3a",
+   "owner": "Casimir",
+   "effect": "The controller sees rows of 0.00 for work that was called off, also on the page Fleet Costs: Cost by type lists the type of the cancelled visit and Cost by vehicle lists a car with RM 0.00. No sum is wrong.",
+   "evidence": [
+    "Vehicle Costs a621b4f2-e534-4739-af30-76e17bc2db56 (80.00, then 0.00)",
+    "second try with a visit of 45.00 on the MIL car, service ff4d6ae9-c016-4332-abaa-242b1ca4ead5: 0.00 after 40 s",
+    "shots/servicec/svc16-costs.jpg",
+    "page Fleet Costs: type TEST 26DEC SVC Small parts 0, the MIL car RM 0.00 as the last bar of Cost by vehicle (shots/servicec/SVC-18-13-normal-names.jpg)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "id": "E2E-SVC-B5",
+   "flow": "E2E-SVC-16"
+  },
+  {
+   "step": 13,
+   "kind": "gap",
+   "title": "Fleet Costs: with 15 or more cars the chart Cost by vehicle names only every second one",
+   "happens": "The bars and amounts are there, but every second bar has no name beside it: with 16 cars 8 of 16 were nameless, among them the second dearest (RM 5,710.00). With 12, 13 and 14 cars all names are shown.",
+   "should": "Each bar carries the name of its car, however many cars there are.",
+   "repeat": "Fleet > Fleet Costs with 15 or more vehicles that cost something in the last twelve months; window 1600 x 1100. Names must be of a normal length, such as Perodua/Bezza/WXY 1234. For the test they were put into the answer in the browser only. With the long names of the test cars (over 50 characters) both vehicle charts are squeezed flat and cannot be read at all.",
+   "cause": "Proved by trying 12 to 16 cars: the box of the chart has a fixed height (11 rows of the page, 265 pixels). At 15 bars a line is lower than the writing, and the chart leaves out every second name. Not proved: whether a scroll bar or a limit to the dearest cars can be set on this chart.",
+   "where": "Page Fleet Costs 6b2ab983c67c90b7049c2bdf, chart Cost by vehicle 6b2ab9851e8c1bff625acd3d; Distance by vehicle 6b2ab9881e8c1bff625acd40 has the same height",
+   "owner": "Casimir",
+   "effect": "A manager with a larger fleet cannot read off the page which car costs so much; the list Vehicles shows it.",
+   "evidence": [
+    "shots/servicec/SVC-18-13-normal-names.jpg",
+    "shots/servicec/svc18-cars-second.jpg (16 cars)",
+    "shots/servicec/svc18-cars.jpg (12, 13, 14 cars)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SVC-18",
+   "id": "E2E-SVC-B6"
+  }
+ ],
+ "noticed": [
+  "All testers and replays use one user. The 5-second guard on Confirm (invoices, orders), Cancel, Open Session, Create Bill, Pay and bank Validate therefore makes presses of parallel tests swallow each other: a step can fail for that reason alone. It also struck another test at 15:06:17.",
+  "Workflow Inventory - Initialize Transfer Draft (6ac5ac57c95312eaa1687e27) failed twice with 'data does not exist' on transfers that were deleted right after they were made: WH/OUT/04450 (14:49:57) and WH/OUT/04462 (14:55:36). Not mine."
+ ]
+}

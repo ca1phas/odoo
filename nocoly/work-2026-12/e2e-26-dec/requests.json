@@ -1,0 +1,140 @@
+[
+ {
+  "no": 1,
+  "at": "26 Dec, 12:54",
+  "asked": "Split the EMS into multiple modules, one agent per module writes end-to-end user flows, test each flow: satisfied, partly, has a bug. Run until Monday 10 AM. Repeat the test to ensure system stability.",
+  "title": "Test the whole app from start to end, and repeat it",
+  "state": "running",
+  "result": "11 modules, 213 flows with about 2,200 steps written and being tested in the browser. The machine repeats every finished flow with new records.",
+  "where": [
+   "work-2026-12/e2e-26-dec/ (flows, scripts, every step, verdicts)"
+  ],
+  "left": "The flows without a verdict; the repeat rounds; the repairs."
+ },
+ {
+  "no": 2,
+  "at": "26 Dec, 13:01",
+  "asked": "Is there anything you haven't tested? Include the test to something new.",
+  "title": "Test what no earlier test covered",
+  "state": "running",
+  "result": "30 more flows are written: night jobs, two people at once, the new year 2027, Excel import, phone screen, Chinese, big documents, company switches and more.",
+  "where": [
+   "work-2026-12/e2e-26-dec/extra-topics/"
+  ],
+  "left": "The night jobs start this evening and are read tomorrow morning; the others follow."
+ },
+ {
+  "no": 3,
+  "at": "26 Dec, 14:03",
+  "asked": "Yes, test the emails, signature link and e-invoices too.",
+  "title": "Test what leaves the app",
+  "state": "running",
+  "result": "Signature link: signed by Travis on his phone at 16:08, the order confirmed itself. E-invoices: all 18 steps right in the tax office's trial system. E-mails: quotation and order arrived.",
+  "where": [
+   "flows E2E-NEW-31 to 38"
+  ],
+  "left": "The other e-mails are sent once, only to the owner's own address."
+ },
+ {
+  "no": 4,
+  "at": "26 Dec, 15:45",
+  "asked": "Yes, run Finance flow 02 again.",
+  "title": "Finance flow 02 again",
+  "state": "done",
+  "result": "Satisfied: the invoice was right to the sen and was paid in two parts.",
+  "where": [
+   "flow E2E-FIN-02"
+  ],
+  "left": ""
+ },
+ {
+  "no": 5,
+  "at": "26 Dec, 15:58",
+  "asked": "Enhance all the email template please, then re-trigger again, then I will sign using the new email.",
+  "title": "New design for all e-mails",
+  "state": "done",
+  "result": "All 18 e-mails in 16 workflows have one design: heading, box with the key facts, button, signature, the same words. Recipients, subject lines and attachments are unchanged. The new quotation mail was sent at 16:06 and signed at 16:08.",
+  "where": [
+   "work-2026-12/e2e-26-dec/mail/ (design, texts, undo commands in README.md)"
+  ],
+  "left": "The 16 other mails have not been seen in a real mailbox yet; they are sent this evening, to the owner only.",
+  "picture": "emails.jpg",
+  "caption": "The 16 other e-mails with sample data"
+ },
+ {
+  "no": 6,
+  "at": "26 Dec, 16:12",
+  "asked": "Print template (PDF) also need to redesign.",
+  "title": "New design for all PDF documents",
+  "state": "done",
+  "result": "29 documents have one style and are live: sales, invoices, payments, purchase, warehouse, production, repair, HR, seven accounting reports and the till receipt. 28 of them were printed for real from the app. Every data field is the same as before.",
+  "where": [
+   "work-2026-12/e2e-26-dec/print/ (generator, style rules, new files; the original files in old/)"
+  ],
+  "left": "Pro-Forma Invoice was not printed for real (its setting is off). Count Sheet and Work Order show no company name, because EMS has no link from them to the company. The seven labels keep their size and look.",
+  "picture": "documents.jpg",
+  "caption": "All 29 documents with sample data (\"your logo\" only marks the place)"
+ },
+ {
+  "no": 7,
+  "at": "26 Dec, 16:22",
+  "asked": "Make all style consistent.",
+  "title": "One style everywhere",
+  "state": "done",
+  "result": "One set of rules for all e-mails and all documents: same colours, title with number, fact box, table, total on blue, footer, dates and amounts.",
+  "where": [
+   "mail/README.md, print/STYLE.md"
+  ],
+  "left": ""
+ },
+ {
+  "no": 8,
+  "at": "26 Dec, 16:45",
+  "asked": "The new email design and the new PDF should be logged into GitHub and into the artifact.",
+  "title": "Log of all requests on GitHub and on this page",
+  "state": "done",
+  "result": "This list. It feeds the page and the file on GitHub.",
+  "where": [
+   "REQUESTS-2026-12-26.md"
+  ],
+  "left": ""
+ },
+ {
+  "no": 9,
+  "at": "26 Dec, 16:53",
+  "asked": "Make sure all branch name is proper.",
+  "title": "Proper names for all branches on GitHub",
+  "state": "done",
+  "result": "The work of this test now stands on travis/ems-end-to-end-test-2026-12-26 instead of a made-up name. The rule is in the project's instructions, so later work gets proper names too: who, what, date. Travis decided that the six old branches stay as they are.",
+  "where": [
+   "pull request 21 (it continues 20)",
+   "CLAUDE.md (Always)"
+  ],
+  "left": ""
+ },
+ {
+  "no": 10,
+  "at": "26 Dec, 18:27",
+  "asked": "Interview email didn't have include location / meeting link?",
+  "title": "The interview email shows place and meeting link",
+  "state": "done",
+  "result": "The place was typed but got lost: the new design read it after the workflow had cleared the window's fields. Repaired at 18:32. The Meeting window also asks for a meeting link now, the email has a button to join, and an invitation cannot go out with neither. Proved with a real email at 18:36.",
+  "where": [
+   "Applicants › Meeting",
+   "work-2026-12/e2e-26-dec/fixes/me/new_b4.py"
+  ],
+  "left": ""
+ },
+ {
+  "no": 11,
+  "at": "26 Dec, 18:33",
+  "asked": "Check this situation might happen in another module or task. Please check detailed.",
+  "title": "Check every module for lost values and missing facts",
+  "state": "done",
+  "result": "All 1,348 workflows with 19,730 steps, 338 buttons with 156 window fields, 25 printed files and 474 messages were checked. Three more places lost a value or read it too early: two in transfer batches (Responsible not taken over; a transfer left out was never offered again) and the notice about a new meeting (wrong time). 11 messages lacked facts, such as the order number, the lot, the project or the place. All 14 are repaired. Cut-off names of mailed PDFs are repaired and proven with real emails.",
+  "where": [
+   "work-2026-12/e2e-26-dec/health/LOST-VALUES.md"
+  ],
+  "left": "Nobody is told when a meeting or interview is moved: this is being added the way Odoo does it. One risk, not proven: after a change of manager the approvers could stay with the former one."
+ }
+]

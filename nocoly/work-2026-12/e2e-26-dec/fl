@@ -1,0 +1,107 @@
+#!/usr/bin/env python3
+"""The store of user flows.
+  ./fl add <module> <<'JSON' … JSON      add or replace one flow, or a list of flows (checked first; nothing is stored when something is wrong)
+  ./fl skip <module> <<'JSON' … JSON     [{"item":"exact name of a worksheet, page, button or finding","why":"…"}]  what no flow can cover, with the reason
+  ./fl drop <module> <flow id>           take one flow out
+  ./fl cover <module>                    what no flow covers yet: worksheets, pages, buttons, earlier findings
+  ./fl list <module>                     the flows, with steps done and verdict
+  ./fl show <module> <flow id> [...]     the work list of one or more flows
+  ./fl forms <module> <flow id> [...]    the forms these flows need: views, fields by tab, buttons (names exactly as on the screen)"""
+import json, os, re, signal, sys
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+R=os.path.dirname(os.path.abspath(__file__)); M=json.load(open(f'{R}/modules.json'))['modules']
+PRE=dict(crm='CRM',sales='SALES',pos='POS',purchase='PUR',wms='WMS',mrp='MRP',service='SVC',finance='FIN',hr='HR',project='PRJ',master='MASTER',extra='NEW')
+if len(sys.argv)<3 or sys.argv[2] not in M: sys.exit(__doc__+'\nmodules: '+' '.join(M))
+cmd,k=sys.argv[1:3]; P=f'{R}/flows/{k}.json'; D=json.load(open(P)) if os.path.exists(P) else dict(module=k,flows=[],not_covered=[])
+menu=json.load(open(f'{R}/snap/menu.json')); wsid={r['name']:r['id'] for r in menu if r['type']==0}
+def save(): D['flows'].sort(key=lambda f:f['id']); json.dump(D,open(P,'w'),ensure_ascii=False,indent=1)
+def inp():
+    t=sys.stdin.read()
+    try: return json.loads(t)
+    except json.JSONDecodeError as e: sys.exit(f'Not stored. The JSON is not valid: {e}. Near: …{t[max(0,e.pos-80):e.pos+40]!r}')
+def btns(): return [(w,b['name'],b['btnId'] if 'btnId' in b else '') for w in M[k]['worksheets'] for b in (json.load(open(f"{R}/snap/ws/{wsid[w]}.json"))['btns'] or [])]
+def finds():
+    o=[]
+    for l in open(f'{R}/old/{k}.md',encoding='utf-8'):
+        m=re.match(r'- ([A-Z]+-[BG]\d+) \((.*?)\): (.*?) => ',l)
+        if m: o.append((m[1],m[3]))
+    return o
+def cover(short=False):
+    fl=json.dumps(D['flows'],ensure_ascii=False).lower(); nc={str(x['item']).lower() for x in D['not_covered']}; steps=json.dumps([[s.get('covers') for s in f['steps']] for f in D['flows']]).lower()
+    def named(n): return re.search(r'(?<![\w])'+re.escape(n.lower())+r'(?![\w])',fl) or n.lower() in nc
+    w=[x for x in M[k]['worksheets'] if not named(x)]; p=[x for x in M[k]['pages'] if not named(x)]
+    b=[f'{x} › {n}' for x,n,_ in btns() if not (f'{x} › {n}'.lower() in fl or f'{x} › {n}'.lower() in nc or n.lower() in nc)]; g=[(i,t) for i,t in finds() if f'"{i.lower()}"' not in steps and i.lower() not in nc]
+    n=sum(len(f['steps']) for f in D['flows']); print(f"{k}: {len(D['flows'])} flows, {n} steps, {sum(s['type']=='refusal' for f in D['flows'] for s in f['steps'])} refusals | not covered yet: {len(w)} worksheets, {len(p)} pages, {len(b)} buttons, {len(g)} earlier findings")
+    if short: return
+    if w: print('WORKSHEETS never named:',', '.join(w))
+    if p: print('PAGES never named:',', '.join(p))
+    if b: print('BUTTONS not in any "covers" as "Worksheet › Button":',' | '.join(b))
+    if g: print('EARLIER FINDINGS no step proves (put the id into "covers" of the step):',' | '.join(f'{i} {t}' for i,t in g))
+if cmd=='add':
+    new=inp(); new=new if isinstance(new,list) else [new]; bad=[]
+    for f in new:
+        i=f.get('id','?')
+        if not re.fullmatch(f'E2E-{PRE[k]}-\\d\\d',i): bad.append(f'{i}: the id must look like E2E-{PRE[k]}-01')
+        for key,ty in dict(name=str,who=str,goal=str,kind=str,modules=list,old=list,start=list,steps=list,covers=list,basis=str).items():
+            if not isinstance(f.get(key),ty) or (ty is str and not f[key].strip()): bad.append(f'{i}: "{key}" is missing or of the wrong kind')
+        if f.get('kind') not in ('main','exception','setup','reporting'): bad.append(f'{i}: kind is main, exception, setup or reporting')
+        for m in f.get('modules') or []:
+            if m not in M: bad.append(f'{i}: unknown module {m}; use '+' '.join(M))
+        st=f.get('steps') or []
+        if [s.get('no') for s in st]!=list(range(1,len(st)+1)): bad.append(f'{i}: number the steps 1, 2, 3 …')
+        if not 3<=len(st)<=20: bad.append(f'{i}: {len(st)} steps; a flow has 3 to 20')
+        for s in st:
+            for key in ('do','where','expect'):
+                if not str(s.get(key) or '').strip(): bad.append(f"{i} step {s.get('no')}: no {key}")
+            if s.get('type') not in ('normal','refusal','automation','cross-module'): bad.append(f"{i} step {s.get('no')}: type is normal, refusal, automation or cross-module")
+            s.setdefault('covers',[])
+            if re.fullmatch(r'(?i)\W*(it )?(works|saved|ok|correct|as expected|success(ful)?)\W*',str(s.get('expect') or '')): bad.append(f"{i} step {s.get('no')}: the expected result says nothing that can be checked")
+    if bad: sys.exit('Nothing stored:\n- '+'\n- '.join(bad[:30]))
+    ids={f['id'] for f in new}; D['flows']=[f for f in D['flows'] if f['id'] not in ids]+new; save(); print('stored',', '.join(sorted(ids))); cover(True)
+elif cmd=='skip':
+    new=inp()
+    for x in new:
+        if not x.get('item') or not x.get('why'): sys.exit('Nothing stored: every entry needs item and why')
+    its={x['item'] for x in new}; D['not_covered']=[x for x in D['not_covered'] if x['item'] not in its]+new; save(); print('noted',len(new)); cover(True)
+elif cmd=='drop': D['flows']=[f for f in D['flows'] if f['id']!=sys.argv[3]]; save(); cover(True)
+elif cmd=='cover': cover()
+elif cmd=='list':
+    done={}; V={}
+    for f in sorted(os.listdir(f'{R}/results')):
+        if re.match(k+r'\d*[a-z]?\.jsonl$',f):
+            for l in open(f'{R}/results/{f}'): r=json.loads(l); done[(r['flow'],r['no'])]=r['result']
+    if os.path.exists(f'{R}/verdicts/{k}.json'): V={x['id']:x['verdict'] for x in json.load(open(f'{R}/verdicts/{k}.json'))['flows']}
+    for f in D['flows']:
+        c={}; [c.__setitem__(done[(f['id'],s['no'])],c.get(done[(f['id'],s['no'])],0)+1) for s in f['steps'] if (f['id'],s['no']) in done]
+        print(f"{f['id']} {f['name']} | {sum(c.values())}/{len(f['steps'])} {c or ''} | {V.get(f['id'],'-')}")
+elif cmd=='show':
+    for i in sys.argv[3:]:
+        f=next((x for x in D['flows'] if x['id']==i),None)
+        if not f: print('no flow',i); continue
+        print(f"\n### {f['id']} {f['name']} | {f['who']} | {f['goal']}\nSTART: {' ; '.join(f['start'])}\nOTHER MODULES: {' '.join(f['modules'])}")
+        for s in f['steps']: print(f"{s['no']} [{s['type']}] {s['do']} | AT {s['where']} | EXPECT {s['expect']}{' | PROVES '+' '.join(s['covers']) if s.get('covers') else ''}")
+        print('BASIS:',f['basis'][:900])
+elif cmd=='forms':
+    # the forms a flow needs: views, fields by tab, buttons, of every worksheet its steps name
+    T={1:'text',2:'text',3:'phone',4:'phone',5:'email',6:'number',7:'id card',8:'money',9:'choice',10:'choices',11:'choice',14:'file',15:'date',16:'date-time',19:'region',21:'link',26:'person',27:'department',28:'stars',29:'relation',30:'lookup',31:'formula',32:'text formula',33:'auto number',34:'table',35:'cascade',36:'tick box',37:'total',38:'date formula',40:'place',41:'rich text',42:'signature',46:'time',49:'search',51:'list',53:'formula',54:'embedded'}
+    SYS={'Record ID','Owner','Creator','Creation Time','Last Modified Time','Last modified by','Workflow Name','Node Owner','Initiator','Initiation Time','Node Start Time','Approved Time','Rejected Time','Remaining Time','Node Due Time','Process Status','Status of Process','ownerid'}
+    byid={r['id']:r['name'] for r in menu}; seen=set()
+    for i in sys.argv[3:]:
+        f=next((x for x in D['flows'] if x['id']==i),None)
+        if not f: print('no flow',i); continue
+        txt=' '.join(s['do']+' '+s['where']+' '+s['expect'] for s in f['steps'])+' '+' '.join(f['covers'])
+        for w,wid in sorted(wsid.items(),key=lambda x:-len(x[0])):
+            if w in seen or not re.search(r'(?<![\w])'+re.escape(w)+r'(?=\s*(›|>|\.|,|;|\||$|\)))',txt): continue
+            seen.add(w); d=json.load(open(f"{R}/snap/ws/{wid}.json")); cs=d['info']['template']['controls']; tabs={c['controlId']:c['controlName'] for c in cs if c['type']==52}; out={}; ro=[]
+            for c in cs:
+                q=c.get('fieldPermission') or '111'
+                if c['type'] in(22,52,10010) or q[0]=='0' or c['controlName'] in SYS or c['controlName'].startswith('ZZ '): continue
+                n=c['controlName']+('*' if c.get('required') else '')
+                if len(q)>1 and q[1]=='0' or c['type'] in(30,31,32,33,37,38,51,53): out.setdefault(tabs.get(c.get('sectionId'),'Form'),[[],[]])[1].append(n); continue
+                t=T.get(c['type'],'')
+                if c['type'] in(9,10,11): o=[x['value'] for x in c.get('options') or [] if not x.get('isDeleted')]; t+=': '+' / '.join(o[:9])+(' …' if len(o)>9 else '')
+                if c['type'] in(29,34): t+=' → '+byid.get(c.get('dataSource'),'?')+(' (several)' if c.get('enumDefault')==2 else '')
+                out.setdefault(tabs.get(c.get('sectionId'),'Form'),[[],[]])[0].append(f'{n} ({t})' if t!='text' else n)
+            print(f"\n## {w} | views: {', '.join(v['name'] for v in d['info'].get('views') or [])}"+(f" | buttons: {', '.join(b['name'] for b in d['btns'] or [] if not b['name'].startswith('ZZ'))}" if d['btns'] else ''))
+            for t,(e,r) in out.items(): print((f'{t}: '+' · '.join(e)+(' | only shown: '+', '.join(r) if r else ''))[:1500])
+else: sys.exit(__doc__)

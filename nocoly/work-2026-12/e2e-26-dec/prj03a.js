@@ -1,0 +1,18 @@
+const B=T.from('E2E-PRJ-01'), N=B.names;
+S.names=S.names||{fitter:T.name('Cable fitter'), site:T.name('Site services'), cabling:T.name('Cabling'), testing:T.name('Testing'), labels:T.name('Label the cables'), pull:T.name('pulling cable'), floor:T.name('second floor'), lab:T.name('labels'), meet:T.name('site meeting'), line:T.name('line test'), over:T.name('overtime'), mist:T.name('by mistake'), notes:T.name('Internal notes'), write:T.name('Write the notes'), minutes:T.name('minutes')}; const M=S.names;
+await T.step(1, async c=>{ if(!S.fitter){ const r=await ems.create('Employees',{'Employee Name':M.fitter,'Company':'NOCOLY SDN. BHD.','Employee Type':'Employee','Hourly Cost':40},'Employees'); c.saved('fitter',r); S.fitter=r.rowId; }
+ if(!S.site){ const r=await ems.create('Projects',{'Name':M.site,'Customer':N.customer,'Allocated Time':20},'Projects'); c.saved('site',r); S.site=r.rowId; }
+ await c.until('Projects',S.site,{'Analytic Account':M.site},90);
+ for(const [k,h] of [['cabling',6],['testing',4]]) if(!S[k]){ await ems.startNew('Tasks','Tasks'); await ems.fill({'Title':M[k],'Project':M.site}); await ems.idle(500,4000); await ems.fill({'Allocated Time':h}); const r=await ems.submit(); c.saved(k,r); S[k]=r.rowId; }
+ await c.until('Tasks',S.testing,{'Stage':/^New$/},60);
+ if(!S.labels){ await ems.open('Tasks',S.testing); const r=await ems.addRow('Sub-tasks',{'Title':M.labels}); c.saved('sub-task',r); S.labels=r.rowId||(await api.related('Tasks',S.testing,'Sub-tasks',['Title']))[0]?._rowid; }
+ await c.until('Projects',S.site,{'Task Count':3},90); for(const k of ['cabling','testing','labels']) await c.until('Tasks',T.need(k),{'Stage':/^New$/},60); },{limit:240});
+await T.step(2, async c=>{ if(!S.l1){ await ems.open('Tasks',T.need('cabling')); const r=await ems.addRow('Timesheets',{'Date':T.day(-2),'Employee':M.fitter,'Description':M.pull,'Quantity':3}); c.saved('line',r); }
+ const f=async()=>(await api.find('Analytic Lines',M.pull,['Description'])).filter(x=>x.Description===M.pull)[0]?._rowid; for(let i=0;i<20&&!(S.l1=await f());i++) await sleep(3000);
+ await c.until('Analytic Lines',T.need('l1'),{'Project':M.site,'Analytic Account':M.site,'Unit':'Hours','Hourly Cost':40,'Amount':-120},90); await c.until('Tasks',S.cabling,{'Time Spent':3,'Time Remaining':3,'Progress':v=>/^50(\.0+)?\s*%?$/.test(String(v))||Number(v)===0.5},60); },{limit:240});
+await T.step(3, async c=>{ if(!S.l2){ const r=await ems.create('Analytic Lines',{'Date':T.day(-1),'Project':M.site,'Task':M.cabling,'Employee':N.consultant,'Description':M.floor,'Quantity':4.5},'My Timesheets'); c.saved('line',r); S.l2=r.rowId; }
+ await c.until('Analytic Lines',S.l2,{'Amount':-270},90); await c.until('Tasks',S.cabling,{'Time Spent':7.5,'Time Remaining':-1.5,'Extra Time':1.5,'Progress':v=>Number(String(v).replace('%',''))===125||Number(v)===1.25},60); },{limit:240});
+await T.step(4, async c=>{ if(!S.l3){ const r=await ems.create('Analytic Lines',{'Date':T.day(-1),'Project':M.site,'Task':M.labels,'Employee':M.fitter,'Description':M.lab,'Quantity':2},'Timesheets'); c.saved('line',r); S.l3=r.rowId; }
+ await c.until('Analytic Lines',S.l3,{'Amount':-80},90); await c.until('Tasks',S.testing,{'Time Spent on Sub-tasks':2,'Total Time Spent':2,'Time Remaining':2,'Progress':v=>Number(String(v).replace('%',''))===50||Number(v)===0.5},90); },{limit:240});
+await T.step(5, async c=>{ if(!S.l4){ const r=await ems.create('Analytic Lines',{'Date':T.day(0),'Project':M.site,'Employee':N.consultant,'Description':M.meet,'Quantity':1},'Timesheets'); c.saved('line',r); S.l4=r.rowId; }
+ await c.until('Analytic Lines',S.l4,{'Amount':-60},90); await c.until('Projects',S.site,{'Time Spent':10.5,'Time Remaining':9.5,'Costs':530,'Margin':-530},120); },{limit:240});

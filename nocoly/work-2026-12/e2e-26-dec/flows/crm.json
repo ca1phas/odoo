@@ -1,0 +1,1973 @@
+{
+ "module": "crm",
+ "flows": [
+  {
+   "id": "E2E-CRM-01",
+   "name": "From first call to won deal",
+   "who": "Salesperson",
+   "goal": "A known customer calls; the enquiry is worked through the pipeline, quoted, ordered and won.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "master"
+   ],
+   "old": [
+    "CRM-03"
+   ],
+   "start": [
+    "nothing; <c> below is a new six-digit code made for this run, so that e-mail and phone were never used before"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the customer [Seri Ampang Sdn. Bhd.]: a company, Email info@seriampang<c>.example.com, Phone +603 55<c>, Street 12 Jalan Ampang, City Kuala Lumpur, ZIP 50450, Country Malaysia, State Kuala Lumpur. Make the product [fitting service]: Product Type Service, Sales Price 1,000.00, only sales tax 8% S.",
+     "where": "Contacts > New; Products > New",
+     "expect": "Both are saved with these values.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press New Opportunity. Opportunity [office chairs for Seri Ampang], Contact [Seri Ampang Sdn. Bhd.], Expected Revenue 5,000, Expected Closing today + 30 days, Priority 2 stars. Read the form before saving, then save.",
+     "where": "CRM > Leads > My Pipeline",
+     "expect": "Choosing the contact fills in its Email and Phone, and on Extra Info its Street, City, ZIP, State and Country; Company Name and Contact Name leave the form. Stage is New, Salesperson is Boon Hong Chai (Travis).",
+     "type": "normal",
+     "covers": [
+      "CRM-G5"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Look for the new card on both boards.",
+     "where": "Leads > My Pipeline; Leads > Pipeline",
+     "expect": "It stands in column New on both. The card on Pipeline shows 5,000.00, the customer and two stars. Within a minute the opportunity has a Sales Team on Extra Info although none was chosen.",
+     "type": "automation",
+     "covers": [
+      "CRM-G4"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "The customer has a budget and a date: press Qualified.",
+     "where": "the opportunity",
+     "expect": "Stage Qualified, Probability 40, Prorated Revenue 2,000.00 (5,000.00 x 40 %). The card stands in column Qualified.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The customer asks for an offer: press Proposition.",
+     "where": "the opportunity",
+     "expect": "Stage Proposition, Probability 70, Prorated Revenue 3,500.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press New Quotation and confirm.",
+     "where": "the opportunity",
+     "expect": "Within a minute exactly one quotation: Customer [Seri Ampang Sdn. Bhd.], Opportunity this one, Salesperson Boon Hong Chai (Travis), the same Sales Team as the opportunity, Expiration today + 30 days, Status Quotation. The opportunity shows Quotations 1 and lists it under Orders.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Open the quotation from the list Orders on the opportunity and add the line 6 x [fitting service].",
+     "where": "the opportunity, list Orders > the quotation > Order Lines",
+     "expect": "Untaxed Amount 6,000.00, Taxes 480.00, Total 6,480.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The customer accepts: press Confirm on the quotation, then look at the opportunity again.",
+     "where": "the quotation; the opportunity",
+     "expect": "The order has Status Sales Order. Within a minute the opportunity shows Sales Orders 1, no Quotations any more, Sum of Orders 6,000.00 (without the tax of 480.00) and Expected Revenue raised from 5,000.00 to 6,000.00. The stage is still Proposition.",
+     "type": "automation",
+     "covers": [
+      "CRM-B3"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Press Won and confirm.",
+     "where": "the opportunity",
+     "expect": "Stage Won, Probability 100 and greyed, Prorated Revenue 6,000.00. Closed On (not on the form, read the record) is today. The buttons Won and Lost are gone; the card stands in column Won.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Open the customer.",
+     "where": "Contacts > [Seri Ampang Sdn. Bhd.]",
+     "expect": "Opportunity Count is 1 and the opportunity can be opened from there.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Leads",
+    "Leads › Qualified",
+    "Leads › Proposition",
+    "Leads › New Quotation",
+    "Leads › Won",
+    "CRM - A confirmed order raises the expected revenue (automation)",
+    "CRM - An opportunity belongs to its salesperson (automation)"
+   ],
+   "basis": "old flow CRM-03; findings CRM-B3, CRM-G4, CRM-G5 as repaired; fixed percentage per stage button is a recorded choice (worksheets/25-crm.md §4 no. 2); workflows 6b1ff65237de72479dfe634b, 6b2baad2fde3866cd84ab35b"
+  },
+  {
+   "id": "E2E-CRM-02",
+   "name": "A new prospect becomes a customer with the first quotation",
+   "who": "Salesperson",
+   "goal": "Somebody nobody knows asks for a price; the contact is made from the enquiry, once and complete.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "master"
+   ],
+   "old": [
+    "CRM-05"
+   ],
+   "start": [
+    "nothing; <c> is a new six-digit code made for this run"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New opportunity [counter for Kopi Kita] without a Contact: Company Name [Kopi Kita Sdn. Bhd.], Contact Name [Aisyah Rahman], Email aisyah@kopikita<c>.example.com, Phone +6012 5<c>, Expected Revenue 3,000, tab Notes 'Wants a counter and shelves by March'.",
+     "where": "Leads > New Opportunity",
+     "expect": "Saved. The button New Quotation… is offered, New Quotation is not. Contact With This Email is empty: nobody has this e-mail.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Note who they are: Job Position 'Owner', Website https://kopikita<c>.example.com, Street 8 Jalan Telawi, Street 2 Bangsar, City Kuala Lumpur, ZIP 59100, Country Malaysia, State Kuala Lumpur. Save and reload.",
+     "where": "the opportunity, tab Extra Info",
+     "expect": "All eight values are still there after the reload.",
+     "type": "normal",
+     "covers": [
+      "CRM-G5"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Press New Quotation…, read the window and close it with Cancel.",
+     "where": "the opportunity",
+     "expect": "The window shows an empty Contact, both names, the e-mail and the phone. After Cancel nothing was made: no quotation on the opportunity, and Contacts has no [Kopi Kita Sdn. Bhd.].",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press New Quotation… again, leave Contact empty and confirm.",
+     "where": "the opportunity",
+     "expect": "Within a minute the company [Kopi Kita Sdn. Bhd.] and under it the person [Aisyah Rahman] exist, once each. The opportunity's Contact is the person, and it shows Quotations 1: one quotation for [Aisyah Rahman], linked to this opportunity.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Open the new person and the new company.",
+     "where": "Contacts",
+     "expect": "The person has the e-mail, the phone and Job Position Owner. Person and company both have the Website https://kopikita<c>.example.com, Street 8 Jalan Telawi, Street 2 Bangsar, ZIP 59100, City and State Kuala Lumpur and Country Malaysia: nothing has to be typed again.",
+     "type": "cross-module",
+     "covers": [
+      "CRM-G5"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "A colleague of hers writes: new opportunity [stools for Kopi Kita], Company Name [Kopi Kita Sdn. Bhd.], Contact Name [Daniel Raj], Email daniel@kopikita<c>.example.com, Expected Revenue 800. Press New Quotation… and confirm.",
+     "where": "Leads > New Opportunity",
+     "expect": "Within a minute [Daniel Raj] stands under the company that is there already. There is still only one [Kopi Kita Sdn. Bhd.], and the quotation is Daniel's.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "New opportunity [sign board] without a Contact, only with Aisyah's e-mail aisyah@kopikita<c>.example.com.",
+     "where": "Leads > New Opportunity",
+     "expect": "Within a minute Contact With This Email shows [Aisyah Rahman] (her company may stand beside her).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press New Quotation… on [sign board], empty the Contact it proposes and confirm.",
+     "where": "the opportunity [sign board]",
+     "expect": "The window had proposed [Aisyah Rahman]. With an empty Contact nothing is made: no second contact with this e-mail and no quotation. Whoever pressed is told that another contact has this e-mail already (run history).",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press New Quotation… again and keep the proposed Contact; confirm.",
+     "where": "the opportunity [sign board]",
+     "expect": "Within a minute one quotation for [Aisyah Rahman]; the opportunity's Contact is she, and no new contact was made.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "New opportunity [one lamp] with only the Contact Name [Mei Ling]; press New Quotation… and confirm.",
+     "where": "Leads > New Opportunity",
+     "expect": "One person [Mei Ling] without a company is made and gets the quotation.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "On a new opportunity [bad data] type the Email 'aisyah-at-example' and the Phone '12' and submit; close the form.",
+     "where": "Leads > New Opportunity",
+     "expect": "Both fields are marked as wrong and nothing is saved: [bad data] is in no list.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "type": "normal",
+     "covers": [],
+     "do": "Clean up: tick the four deals of this flow in the list and press Lost, without a reason.",
+     "where": "Leads > All Opportunities",
+     "expect": "All four stand in Lost and on no board; their quotations stay."
+    }
+   ],
+   "covers": [
+    "Leads",
+    "Leads › New Quotation…",
+    "CRM - An opportunity knows the contact with its email (automation)"
+   ],
+   "basis": "old flow CRM-05; finding CRM-G5 as built; workflow 6b2ac0e6ffa867db91903b4f (branches: contact chosen, email known, company known, only a person); the tester settles State and Country on the new contacts: Website, Street, Street 2, City and ZIP were seen in the workflow, the two others not"
+  },
+  {
+   "id": "E2E-CRM-03",
+   "name": "Follow up a deal with planned activities",
+   "who": "Salesperson",
+   "goal": "No deal is forgotten: every next step is planned, moved, done with its outcome, and the following one plans itself.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "CRM-02",
+    "CRM-09"
+   ],
+   "start": [
+    "nothing; the activity types Call and To-Do are there already"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the activity type [Send offer]: Default Summary [send the offer], Action None, Model Lead, Default User Boon Hong Chai (Travis), Schedule 2, Delay Unit Days, Delay Type After Previous Activity Deadline, Chaining Type Suggest Next Activity. Then the type [Site visit]: Default Summary [visit the customer], Action None, Model Lead, Schedule 3 Days, Delay Type After Previous Activity Deadline, Chaining Type Trigger Next Activity, Next Activity [Send offer], Default Note 'Take the sample chairs'.",
+     "where": "Activities > Configuration > Activity Types > New",
+     "expect": "Both are listed with these values; Next Activity of [Site visit] shows [Send offer].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "On [Send offer] type Schedule -1 and try to save; then Default Duration -1; then Default Reminder -5. Discard.",
+     "where": "Activity Types > [Send offer]",
+     "expect": "Each negative number is refused with a message at its field. Schedule is still 2.",
+     "type": "refusal",
+     "covers": [
+      "CRM-B2"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "New opportunity [follow-up deal]: Company Name [Follow-up Trading], Expected Revenue 2,000. On it press Schedule Activity and choose the type [Site visit]; read the form, then save it.",
+     "where": "Leads > New Opportunity; the opportunity",
+     "expect": "The opportunity is filled in already. The type fills in the rest: Summary [visit the customer], Due Date today + 3 days, Notes 'Take the sample chairs', Assigned To Boon Hong Chai (Travis).",
+     "type": "normal",
+     "covers": [
+      "CRM-B6"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Look at the card of the deal.",
+     "where": "Leads > Pipeline; Leads > My Pipeline",
+     "expect": "The card shows Activity State Planned and Next Activity Deadline today + 3 days, on both boards.",
+     "type": "automation",
+     "covers": [
+      "CRM-G10"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Press Schedule Activity again: first the type Call, then Summary [call about the counter], Due Date today + 2 days 10:00. Save, wait a minute and open it again.",
+     "where": "the opportunity; Activities",
+     "expect": "Scheduled, and the due date is still today + 2 days 10:00. It stands in My Activities, All and Upcoming, not in Today and not in Overdue. The card now shows today + 2 days, the earlier of the two.",
+     "type": "automation",
+     "covers": [
+      "CRM-B6",
+      "CRM-G10"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "The customer is away: press Reschedule and choose today + 4 days 15:00.",
+     "where": "Activities > the call",
+     "expect": "The window asks for the due date only. It is now today + 4 days 15:00; the card of the deal shows today + 3 days again (the visit).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Mark Done on the call, write under Feedback 'Wants oak, not pine' and confirm.",
+     "where": "Activities > the call",
+     "expect": "Status Done, Done Date today, Feedback 'Wants oak, not pine' on the activity and in the list Activities of the opportunity. It moves from Upcoming to Done and offers no buttons any more.",
+     "type": "automation",
+     "covers": [
+      "CRM-G9"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Press Mark Done on the site visit, leave Feedback empty and confirm.",
+     "where": "Activities > [visit the customer]",
+     "expect": "Done without a feedback. Within a minute the next activity is there by itself: [send the offer], type [Send offer], on the same opportunity, for Boon Hong Chai (Travis), due today + 5 days (2 days after the deadline of the visit).",
+     "type": "automation",
+     "covers": [
+      "CRM-B7"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Plan a To-Do [bring the catalogue] on the deal, due today 23:55; look at the card; then press Cancel on the activity and confirm.",
+     "where": "the opportunity > Schedule Activity; Activities",
+     "expect": "Before: the card shows Activity State Today and the activity stands in the view Today. After: Status Cancelled, gone from Today, and the card shows Planned with today + 5 days.",
+     "type": "automation",
+     "covers": [
+      "CRM-G10"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Plan a To-Do [ring back] that is due 20 minutes from now and wait 7 minutes.",
+     "where": "Activities > New, About Lead, the deal",
+     "expect": "One reminder, 15 minutes before it is due (run history of Activity Due Reminder: one run for this activity, successful).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Plan something of your own: To-Do [tidy the showroom], About left empty, due tomorrow. Then on an empty new activity choose each kind under About and close it without saving.",
+     "where": "Activities > New",
+     "expect": "Saved without a document. Each kind shows only its own field: Lead, Order, Invoice, Contact, Purchase Order, Task, Employee, Applicant, Maintenance Request.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Submit a new activity of the type To-Do with an empty Summary and nobody under Assigned To; close it.",
+     "where": "Activities > New",
+     "expect": "Refused with a message at both fields; nothing is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "type": "normal",
+     "covers": [],
+     "do": "Clean up: untick Active on the types [Send offer] and [Site visit] and look for them under Activity Types on an empty new activity (close without saving). Press Cancel on what this flow still has planned ([send the offer], [ring back], [tidy the showroom]) and Lost, without a reason, on the deal.",
+     "where": "Activity Types; Activities; Leads",
+     "expect": "Neither type is offered any more. Nothing of this flow is left in Today or Upcoming, and the deal is on no board."
+    }
+   ],
+   "covers": [
+    "Activities",
+    "Activity Types",
+    "Leads › Schedule Activity",
+    "Activities › Reschedule",
+    "Activities › Mark Done",
+    "Activities › Cancel",
+    "Activity Due Reminder (automation)",
+    "Notify Activity Assignee (automation)"
+   ],
+   "basis": "old flows CRM-02 and CRM-09; findings CRM-B6, CRM-B7, CRM-G9, CRM-G10, CRM-B2 as repaired; workflow Mark Done 6ab0d5be886e6e7c8b368e14 (due = deadline of the done one + Schedule of the next type)"
+  },
+  {
+   "id": "E2E-CRM-04",
+   "name": "A meeting with the customer: planned, moved, announced, done or cancelled",
+   "who": "Salesperson",
+   "goal": "A meeting stands in the calendar at its real time, is announced in time, and leaves the calendar when it is off.",
+   "kind": "main",
+   "modules": [
+    "hr"
+   ],
+   "old": [
+    "CRM-10"
+   ],
+   "start": [
+    "nothing; the activity type Meeting is there already"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New opportunity [meeting deal]: Company Name [Meeting Trading], Expected Revenue 4,000. On it press Schedule Activity and choose the type Meeting; read the form.",
+     "where": "Leads > New Opportunity; the opportunity",
+     "expect": "The form asks for Meeting Start, Meeting End, All Day, Location, Reminder (15 is filled in) and Videocall URL and shows the Duration. Due Date and Status are not asked for.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "In the same window: Summary [visit the showroom], Meeting Start today + 3 days 10:00, Meeting End today + 3 days 09:00; leave the field and read it. Then type Reminder -5 and submit.",
+     "where": "the same window",
+     "expect": "An end before the start is not accepted: the field gives a message or puts a later time back. The negative Reminder is refused at its field, and no meeting is saved.",
+     "type": "refusal",
+     "covers": [
+      "CRM-B2"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "In the same window set Meeting End to today + 3 days 11:30, Location 'Showroom, Bangsar' and Reminder 30; submit.",
+     "where": "the same window",
+     "expect": "Saved with Duration 1.5 hours. Within a minute its Due Date is today + 3 days 10:00. It stands in Upcoming, and the card of the deal shows Planned with today + 3 days.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Look for the meeting in the calendar.",
+     "where": "Activities > Meetings Calendar",
+     "expect": "It stands once, on today + 3 days from 10:00 to 11:30.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The customer asks for another day: press Reschedule. First try Meeting Start today + 4 days 14:00 with Meeting End 13:00, then correct the end to 15:00 and confirm.",
+     "where": "Activities > [visit the showroom]",
+     "expect": "The window asks for the new start and end, not for a due date. The end before the start is not accepted (message, or a later time is put back). After the correction start is today + 4 days 14:00, end 15:00, and within a minute the due date is today + 4 days 14:00.",
+     "type": "refusal",
+     "covers": [
+      "CRM-B9"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Look at the calendar again.",
+     "where": "Activities > Meetings Calendar",
+     "expect": "The meeting stands once, on today + 4 days from 14:00 to 15:00, and no longer on today + 3 days.",
+     "type": "automation",
+     "covers": [
+      "CRM-B8"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Plan two meetings on the deal, both starting 25 minutes from now, ending 30 minutes later, Reminder 20: [call with the architect] and [site check]. At once press Reschedule on [site check] and move it to tomorrow, same hours. Wait 8 minutes.",
+     "where": "the opportunity > Schedule Activity; Activities",
+     "expect": "One reminder for [call with the architect], 20 minutes before its start; it names the subject, the day and hour and the deal. No reminder for [site check]: it is announced at its new time only. (Run history of Activity Due Reminder and the notice it wrote.)",
+     "type": "automation",
+     "covers": [
+      "CRM-B8"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Plan the meeting [showroom day] on the deal: All Day ticked, on today + 5 days, 09:00 to 18:00 when hours are asked for. Save and look at the calendar.",
+     "where": "the opportunity > Schedule Activity; Activities > Meetings Calendar",
+     "expect": "With All Day ticked the Duration is not shown. Saved with All Day ticked; it stands on today + 5 days, on that day only.",
+     "type": "normal",
+     "covers": [
+      "CRM-B10"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "The showroom day is off: press Cancel and confirm.",
+     "where": "Activities > [showroom day]",
+     "expect": "It asks 'Cancel this activity?'. Then Status Cancelled; it is gone from Meetings Calendar and from Upcoming.",
+     "type": "automation",
+     "covers": [
+      "CRM-B8"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "The visit took place: press Mark Done with the Feedback 'They want two samples'.",
+     "where": "Activities > [visit the showroom]",
+     "expect": "Status Done, Done Date today, the feedback stands on the activity and in the list Activities of the deal. It is in the view Done.",
+     "type": "automation",
+     "covers": [
+      "CRM-G9"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Clean up: press Cancel on [site check] and Mark Done on [call with the architect]; then press Lost, without a reason, on the deal.",
+     "where": "Activities",
+     "expect": "No meeting of this flow is left in Upcoming or Today; before it was lost, the card of the deal showed neither Activity State nor Next Activity Deadline any more.",
+     "type": "normal",
+     "covers": [
+      "CRM-G10"
+     ]
+    }
+   ],
+   "covers": [
+    "Activities",
+    "Leads › Schedule Activity",
+    "Activities › Reschedule",
+    "Activities › Cancel",
+    "Activities › Mark Done",
+    "Activities - A meeting is due when it starts (automation)",
+    "Activity Due Reminder (automation)"
+   ],
+   "basis": "old flow CRM-10; findings CRM-B8 (no copy in the personal calendar any more: the view Meetings Calendar is the calendar), CRM-B9, CRM-B10. The tester settles: whether the calendar shows [showroom day] as a whole day or from 09:00 to 18:00; both are right as long as the day is right (the form may still ask for hours, noted with the repair)"
+  },
+  {
+   "id": "E2E-CRM-05",
+   "name": "A standard follow-up as an activity plan",
+   "who": "Sales manager, then salesperson",
+   "goal": "The steps every new customer gets are written once and planned on a deal, an order or a contact with one press, each on its own day.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "master"
+   ],
+   "old": [
+    "CRM-02",
+    "CRM-11"
+   ],
+   "start": [
+    "nothing; the activity types Call and To-Do are there already"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the plan [New customer plan], Model Lead, with four rows under Activities To Create: (1) [prepare the file], To-Do, Ask at Launch, 2 Days Before Plan Date; (2) [welcome call], Call, Ask at Launch, 1 Days After Plan Date; (3) [follow-up call], Call, Ask at Launch, 1 Weeks After Plan Date; (4) [follow-up call], Call, Default User, Assigned To Boon Hong Chai (Travis), 1 Months After Plan Date, Note 'Ask for a referral'.",
+     "where": "Activities > Configuration > Activity Plans > New",
+     "expect": "Saved with four steps in this order; rows 3 and 4 may have the same summary. The table has a column Note, filled on row 4 only.",
+     "type": "normal",
+     "covers": [
+      "CRM-G3"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Add a fifth row [wrong step], Call, Interval 1 Days After Plan Date, Assignment Default User, Assigned To empty; save. Then change its Assignment to Ask at Launch and its Interval to -1; save.",
+     "where": "the plan > Activities To Create",
+     "expect": "Refused both times: first because a step for a default user must name the person (message on Assignment), then because the interval is negative. Nothing is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "In the same row choose Assignment Default User, Boon Hong Chai (Travis) under Assigned To, and Interval 1; save. Then delete this row and save.",
+     "where": "the plan > Activities To Create",
+     "expect": "The row that was refused can be put right and is saved: five steps. After deleting it four steps again, the others unchanged.",
+     "type": "normal",
+     "covers": [
+      "CRM-B1"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Make the customer [Plan Customer] (company) and the opportunity [plan deal] for it, Expected Revenue 3,000. Press Apply Activity Plan, submit once without a plan; then open the list of plans and choose [New customer plan].",
+     "where": "Contacts > New; Leads > New Opportunity; the opportunity",
+     "expect": "Without a plan it is refused. The list offers plans for opportunities only. The preview shows the four steps of the plan chosen.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Set Plan Date 31 January 2027, Responsible Boon Hong Chai (Travis), and submit.",
+     "where": "the same window",
+     "expect": "Within a minute four Scheduled activities on the deal: [prepare the file] 29 Jan 2027, [welcome call] 1 Feb 2027, [follow-up call] 7 Feb 2027 without a note, [follow-up call] 28 Feb 2027 with the note 'Ask for a referral'. Each is due at 09:00.",
+     "type": "automation",
+     "covers": [
+      "CRM-B11",
+      "CRM-B12",
+      "CRM-B14"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Open the launch that was made.",
+     "where": "Activity Plan Launches (system table, not in the menu; open it by its id 6ab361dbe54d2a34faaaa87b)",
+     "expect": "About Lead, the deal, Status Completed, and Created Activities lists the four activities.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Change row 3 of the plan from 1 to 2 Weeks. Make a second opportunity [late deal] (Company Name [Late Trading], RM 1,000) and apply the plan with Plan Date today.",
+     "where": "Activity Plans; Leads",
+     "expect": "The activities of [plan deal] keep their dates. On [late deal]: today - 2 days, tomorrow, today + 14 days, one month from today, each at 09:00. No reminder for the call of tomorrow runs today (run history of Activity Due Reminder).",
+     "type": "automation",
+     "covers": [
+      "CRM-B14"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Look at the card of [late deal] and at the list of late activities; then press Mark Done on [prepare the file] of [late deal].",
+     "where": "Leads > Pipeline; Activities > Overdue",
+     "expect": "Before: the card shows Activity State Overdue with today - 2 days, and the activity stands in Overdue. After: the card shows Planned with tomorrow.",
+     "type": "automation",
+     "covers": [
+      "CRM-G10"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Make the plan [After the quotation], Model Order: [ask about the quotation], Call, Ask at Launch, 3 Days After Plan Date. On [plan deal] press New Quotation; on the quotation press Launch Plan, choose the plan, Plan Date today.",
+     "where": "Activity Plans > New; Leads; Orders > Launch Plan",
+     "expect": "Only plans for orders are offered. One call about this order, due today + 3 days 09:00; it stands on the order and in My Activities with the order's number under Document.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make the plan [Keep in touch], Model Contact: [quarterly visit], To-Do, Ask at Launch, 3 Months After Plan Date. On the contact [Plan Customer] press Launch Plan, choose it, Plan Date 15 January 2027.",
+     "where": "Activity Plans > New; Contacts > Launch Plan",
+     "expect": "One to-do about this contact, due 15 April 2027 09:00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Start a plan from the list instead of a document: New, leave About empty, submit. Then choose About Order, open the list of plans, and close without saving.",
+     "where": "Activity Plan Launches > New",
+     "expect": "Refused: About is required, and no plan is offered before it is chosen. With About Order the list holds [After the quotation] and not [New customer plan] or [Keep in touch].",
+     "type": "refusal",
+     "covers": [
+      "CRM-B13"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Retire [Keep in touch]: press Archive and confirm; open Launch Plan on [Plan Customer] and look for it; press Unarchive in the view Archived and look again. At the end archive all three plans of this flow.",
+     "where": "Activity Plans > Activity Plans, Archived; Contacts > Launch Plan",
+     "expect": "Archived it is gone from the list, stands under Archived and is not offered on the contact. After Unarchive it is back and offered. At the end all three stand under Archived.",
+     "type": "normal",
+     "covers": [
+      "CRM-G1"
+     ]
+    },
+    {
+     "no": 13,
+     "type": "automation",
+     "covers": [
+      "CRM-B4"
+     ],
+     "do": "Clean up: delete [late deal] with its row menu. Press Cancel on what is still planned for [plan deal], its quotation and [Plan Customer], then Lost, without a reason, on [plan deal].",
+     "where": "Leads > All Opportunities; Activities",
+     "expect": "It asks before deleting. Within a minute the three planned activities of [late deal] are Cancelled and the finished one stays Done. Nothing of this flow is left in Upcoming."
+    }
+   ],
+   "covers": [
+    "Activity Plans",
+    "Activity Plan Steps",
+    "Activity Plan Launches",
+    "Leads › Apply Activity Plan",
+    "Activity Plans › Archive",
+    "Activity Plans › Unarchive",
+    "Expand Activity Plan Launch (automation)",
+    "Create Activity from Typed Launch Step (automation)"
+   ],
+   "basis": "old flows CRM-02 and CRM-11; findings CRM-B1, B11, B12, B13, B14, G1, G3 as repaired; one month after 31 January is 28 February (Odoo: relativedelta); About offers Lead, but a plan for an opportunity is started from the opportunity itself"
+  },
+  {
+   "id": "E2E-CRM-06",
+   "name": "A deal is lost, comes back and is won",
+   "who": "Salesperson",
+   "goal": "A lost deal leaves the pipeline with its reason, can be read by reason, and can be brought back.",
+   "kind": "exception",
+   "modules": [
+    "sales"
+   ],
+   "old": [
+    "CRM-07"
+   ],
+   "start": [
+    "nothing"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the lost reason [Chose a competitor]. New opportunity [meeting room tables]: Company Name [Table Trading], Expected Revenue 3,500, Expected Closing today + 45 days; press Proposition.",
+     "where": "CRM > Configuration > Lost Reasons > New; Leads > New Opportunity",
+     "expect": "The reason is listed. The deal is in Proposition with Probability 70 and Prorated Revenue 2,450.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Lost, read the window and close it with Cancel.",
+     "where": "the opportunity",
+     "expect": "It asks for Lost Reason and Closing Note. After Cancel the deal is still open in Proposition with 70.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Lost with Lost Reason [Chose a competitor] and Closing Note '10 % cheaper, delivery in one week'.",
+     "where": "the opportunity",
+     "expect": "Probability 0; the reason and the note are kept on it. It stands in the view Lost and is gone from My Pipeline, Pipeline, Forecast and All Opportunities.",
+     "type": "automation",
+     "covers": [
+      "CRM-G8"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Open it from Lost and try to go on working with it.",
+     "where": "Leads > Lost",
+     "expect": "Stage and Probability are greyed. Won, Lost, New, Qualified, Proposition and New Quotation… are not offered; Restore is.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "On a new order look for [meeting room tables] under Opportunity; close without saving.",
+     "where": "Orders > New, tab Other Info",
+     "expect": "It is not offered: a lost deal gets no order.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Read the table of lost deals.",
+     "where": "Dashboards > Pipeline Analysis > Lost by reason",
+     "expect": "A line [Chose a competitor] with 1 opportunity in the month of today.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "The customer calls back: press Restore; then type Probability 60 and save.",
+     "where": "the opportunity",
+     "expect": "Within a minute it is open again in Proposition, back on the boards and in All Opportunities, and Lost Reason is empty. Probability is not worked out by itself (recorded difference); after typing 60 Prorated Revenue is 2,100.00. The line in Lost by reason is gone.",
+     "type": "automation",
+     "covers": [
+      "CRM-G8"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Press Lost again and confirm with nothing filled in; look at Lost and at Lost by reason.",
+     "where": "the opportunity; Leads > Lost; Pipeline Analysis",
+     "expect": "Accepted: the reason is optional. It stands in Lost without a reason, and the line for deals without a reason goes up by 1.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Restore, then Won, and confirm.",
+     "where": "the opportunity",
+     "expect": "Stage Won, Probability 100, no Lost Reason; Closed On (read the record) is today. The card stands in column Won and the deal is in All Opportunities.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Retire the reason: press Archive on [Chose a competitor] and confirm. Make the opportunity [small shelf] (Company Name [Shelf Trading], RM 300), press Lost and look for the reason; close with Cancel. Press Unarchive and look again. At the end archive it once more and press Lost, without a reason, on [small shelf].",
+     "where": "Lost Reasons > Lost Reasons, Archived; the opportunity [small shelf]",
+     "expect": "Archived it is under Archived and is not offered in the window. After Unarchive it is offered again.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Leads",
+    "Lost Reasons",
+    "Pipeline Analysis",
+    "Leads › Lost",
+    "Leads › Restore",
+    "Leads › Won",
+    "Leads › Proposition",
+    "Lost Reasons › Archive",
+    "Lost Reasons › Unarchive",
+    "A restored opportunity drops its lost reason (automation)"
+   ],
+   "basis": "old flow CRM-07; finding CRM-G8; BUSINESS-RULES N05 (archived records are not offered on Orders) and N69 (probability of a closed opportunity stays); probability not recomputed on restore is a recorded difference (worksheets/25-crm.md §4)"
+  },
+  {
+   "id": "E2E-CRM-07",
+   "name": "The same enquiry comes in twice: found, merged, mistakes deleted",
+   "who": "Salesperson",
+   "goal": "Two people do not work on the same enquiry: the app shows the double, and one deal keeps everything.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "master"
+   ],
+   "old": [
+    "CRM-06"
+   ],
+   "start": [
+    "nothing; <c> is a new six-digit code made for this run (the comparison looks at phone numbers and mail domains, so they must be new)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the tags [Repeat buyer] (Green) and [Urgent] (Red). New opportunity [first enquiry] without a Contact: Company Name [Dupli Trading], Contact Name [Farah], Email farah@dupli<c>.example.com, Phone +6012 6<c>, Expected Revenue 5,000, Priority 1 star, Tags [Repeat buyer], Notes 'First call: ten chairs'. Press Qualified, then New Quotation… and confirm. Plan a Call [call Farah back] on it, due tomorrow 10:00.",
+     "where": "CRM > Configuration > CRM Tags; Leads > New Opportunity",
+     "expect": "Both tags are listed. The deal is Qualified with Quotations 1 and one planned activity, and it has no Similar Leads.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Another person of that company writes: new opportunity [second enquiry]; type Email azman@dupli<c>.example.com and read the form before going on. Then Company Name [Dupli Trading], Contact Name [Azman], Expected Revenue 7,000, Expected Closing today + 20 days, Priority 3 stars, Tags [Urgent], Referred By 'Mr Tan', Notes 'Second mail: two tables'; save, press New Quotation… and confirm.",
+     "where": "Leads > New Opportunity",
+     "expect": "As soon as the e-mail is typed the form shows [first enquiry] under Similar Leads Already There with its salesperson (same mail domain). It can be saved all the same, and gets Quotations 1.",
+     "type": "normal",
+     "covers": [
+      "CRM-G6"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "New opportunity [third enquiry] with only the Phone +6012 6<c>; save. Plan a To-Do [send Farah the catalogue] on it, due tomorrow.",
+     "where": "Leads > New Opportunity",
+     "expect": "The form shows [first enquiry] (same phone number); saved with one planned activity.",
+     "type": "normal",
+     "covers": [
+      "CRM-G6"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Open [first enquiry], the oldest, and its tab Similar Leads.",
+     "where": "the opportunity [first enquiry]",
+     "expect": "It lists [second enquiry] and [third enquiry]: the warning stands on the older deal too.",
+     "type": "normal",
+     "covers": [
+      "CRM-G6"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "On an empty new opportunity choose the company [Dupli Trading] as Contact and look at Similar Leads Already There. Empty the Contact and all it filled in, type the Email someone<c>@gmail.com and look again. Close without saving.",
+     "where": "Leads > New Opportunity",
+     "expect": "With the company the deals of its people Farah and Azman are shown. With the Gmail address none is shown: for free mail only the very same address counts.",
+     "type": "normal",
+     "covers": [
+      "CRM-G6"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Tick only [first enquiry] and press Merge above the list; confirm.",
+     "where": "Leads > All Opportunities",
+     "expect": "Nothing is merged; the deal is unchanged. Whoever pressed is told 'Nothing was merged. Tick at least two opportunities.' (run history of CRM - Merge opportunities).",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Tick [first enquiry], [second enquiry] and [third enquiry], press Merge and confirm.",
+     "where": "Leads > All Opportunities",
+     "expect": "Within two minutes [first enquiry] (Qualified, the most advanced) is the only one left in the list. It has Quotations 2, both planned activities, both tags, 3 stars, Expected Closing today + 20 days and Referred By 'Mr Tan' (it had neither), and its Notes hold 'First call: ten chairs' and 'Second mail: two tables'. Expected Revenue stays 5,000.00. The notice says that the two others were merged into it.",
+     "type": "automation",
+     "covers": [
+      "CRM-G7"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Look for the two others: on the boards, in Lost, and through Merged Opportunities on [first enquiry]; open [second enquiry] from there.",
+     "where": "Leads > Pipeline, Lost; the opportunity",
+     "expect": "They are on no board and not in Lost. [first enquiry] lists both under Merged Opportunities. [second enquiry] shows Merged Into [first enquiry] and offers neither Won, Lost, Restore nor New Quotation.",
+     "type": "automation",
+     "covers": [
+      "CRM-G7",
+      "CRM-G8"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Press Won on [first enquiry]. New opportunity [fourth enquiry] with Email farah@dupli<c>.example.com. Tick both and press Merge.",
+     "where": "Leads > All Opportunities",
+     "expect": "Nothing is merged: a won deal stays as it is, [fourth enquiry] stays open in New.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "[fourth enquiry] was a mistake. Plan two calls on it, both due tomorrow: [call one] and [call two]; press Mark Done on [call one]. Then delete the opportunity with its row menu.",
+     "where": "Leads > All Opportunities; Activities",
+     "expect": "It asks first. The opportunity is gone. Within a minute [call two] has Status Cancelled and is gone from Upcoming; [call one] stays Done.",
+     "type": "automation",
+     "covers": [
+      "CRM-B4"
+     ]
+    }
+   ],
+   "covers": [
+    "Leads",
+    "CRM Tags",
+    "Leads › Merge",
+    "Leads › New Quotation…",
+    "CRM Sub - Merge an opportunity into another (automation)",
+    "CRM - The planned activities of a deleted opportunity are cancelled (automation)"
+   ],
+   "basis": "old flow CRM-06; findings CRM-G6, CRM-G7, CRM-B4 as repaired; workflow 6b2e0d97e4b29d3f7dda70d1, step Which one stays (open before lost, then stage, probability, the oldest; revenue = the first one's own, priority = the highest, notes joined, 2 to 5 at a time, won ones left out); addons/crm/wizard/crm_merge_opportunities.py"
+  },
+  {
+   "id": "E2E-CRM-08",
+   "name": "Who sells in which team, and enquiries nobody owns",
+   "who": "Sales manager",
+   "goal": "Every salesperson is in one team, and every enquiry ends up with a person and a team.",
+   "kind": "setup",
+   "modules": [
+    "sales",
+    "master"
+   ],
+   "old": [
+    "CRM-01",
+    "CRM-04"
+   ],
+   "start": [
+    "no other flow that changes the members of a sales team runs at the same time",
+    "before step 1 write down which sales teams have Boon Hong Chai (Travis) under Members or as Team Leader now; step 13 puts this back"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the team [Klang Valley]: Team Leader and Members Boon Hong Chai (Travis), Invoicing Target 20,000. Look at the form before saving.",
+     "where": "CRM > Configuration > Sales Teams > New",
+     "expect": "Listed with leader, member, RM 20,000.00 and Accept Emails From Everyone. If the person was in another team, the form names it under Already in Other Teams, and within a minute after saving they are no longer a member there.",
+     "type": "automation",
+     "covers": [
+      "CRM-G2"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Make the team [Penang] with the same person under Members, no Team Leader.",
+     "where": "Sales Teams > New",
+     "expect": "Before saving the form names [Klang Valley] under Already in Other Teams. Within a minute after saving [Klang Valley] has no members any more (its Team Leader stays). Whoever saved gets one notice that names the team and the person (run history).",
+     "type": "automation",
+     "covers": [
+      "CRM-G2"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Set the Invoicing Target of [Klang Valley] to -500 and save; discard.",
+     "where": "Sales Teams > [Klang Valley]",
+     "expect": "Refused with a message at the field; the target stays RM 20,000.00.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The person sells in Klang Valley after all: add them to Members of [Klang Valley] and save.",
+     "where": "Sales Teams > [Klang Valley]",
+     "expect": "Within a minute [Penang] has no members; [Klang Valley] has the person.",
+     "type": "automation",
+     "covers": [
+      "CRM-G2"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "New opportunity [enquiry from the website]: empty the Salesperson, Company Name [Walk-in Trading], Expected Revenue 1,800; save.",
+     "where": "Leads > New Opportunity",
+     "expect": "Saved without a salesperson and without a Sales Team. It stands on Pipeline in New, not on My Pipeline.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Find the enquiries nobody owns: filter the list on Salesperson is empty.",
+     "where": "Leads > All Opportunities, filter",
+     "expect": "The list shows [enquiry from the website], and no deal in it has a salesperson.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "cross-module",
+     "covers": [],
+     "do": "The manager answers it at once: press New Quotation… on [enquiry from the website], leave Contact empty and confirm.",
+     "where": "the opportunity",
+     "expect": "Within a minute the company [Walk-in Trading] is a contact and has one quotation with Salesperson Boon Hong Chai (Travis), who pressed the button. The deal itself still has no salesperson."
+    },
+    {
+     "no": 8,
+     "do": "Give it to a salesperson: Salesperson Boon Hong Chai (Travis); save.",
+     "where": "the opportunity",
+     "expect": "Within a minute its Owner is that person and its Sales Team is [Klang Valley]; it stands on My Pipeline.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "The deal is for the other branch: choose Sales Team [Penang] by hand, save, and look again after a minute.",
+     "where": "the opportunity, Extra Info",
+     "expect": "Sales Team is still [Penang]: what a person chooses is not put back.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Take the person out of Members of [Klang Valley], leave them as Team Leader. New opportunity [enquiry by phone] (Company Name [Phone Trading], RM 500).",
+     "where": "Sales Teams; Leads > New Opportunity",
+     "expect": "Within a minute it has a team the person leads: [Klang Valley], when step 1 found no older team they lead.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Take the person out as Team Leader too. New opportunity [enquiry by mail] (Company Name [Mail Trading], RM 600).",
+     "where": "Sales Teams; Leads > New Opportunity",
+     "expect": "The person is in no team now, and the deal still gets one within a minute: Sales, the oldest active team (when step 1 found no other team they lead).",
+     "type": "automation",
+     "covers": [
+      "CRM-G4"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "The branch in Penang closes: press Archive on [Penang] and confirm. Look for it under Sales Team on an empty new opportunity (close without saving). Then press Unarchive and look again.",
+     "where": "Sales Teams > Sales Teams, Archived",
+     "expect": "It asks first. Archived it is gone from the list, stands under Archived, offers only Unarchive and is not offered on a new deal; [enquiry from the website] keeps it. After Unarchive it is listed and offered again.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Clean up: archive [Penang] and [Klang Valley]; press Lost, without a reason, on the three deals of this flow; put Boon Hong Chai (Travis) back into the team and the role written down before step 1 (this one edit only puts back what the app took out in step 1).",
+     "where": "Sales Teams; Leads",
+     "expect": "The active teams have the members and leaders they had before step 1. The three deals are on no board.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Sales Teams",
+    "Sales Teams › Archive",
+    "Sales Teams › Unarchive",
+    "CRM - A salesperson is in one sales team only (automation)",
+    "CRM - An opportunity belongs to its salesperson (automation)",
+    "Leads › New Quotation…"
+   ],
+   "basis": "old flows CRM-01 and CRM-04; findings CRM-G2 and CRM-G4 as built; workflow 6b2abd6cffa867db918b6045 (a member first, then the leader, then the first active team); addons/sales_team/models/crm_team.py:163-182"
+  },
+  {
+   "id": "E2E-CRM-09",
+   "name": "A stage for one team, and deals that move back and forth",
+   "who": "Sales manager, then salesperson",
+   "goal": "The pipeline can be shaped without breaking deals: wrong stages are corrected, a won deal that falls through is open again.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "master"
+   ],
+   "old": [
+    "CRM-01",
+    "CRM-08"
+   ],
+   "start": [
+    "nothing; the common stages New, Qualified, Proposition and Won are used as they are and not changed"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the teams [South] and [North], both without members and leader. Make the stage [Negotiation]: Sales Teams [South], Sequence 4, Days to rot 5, Requirements 'The customer has the final price'.",
+     "where": "CRM > Configuration > Sales Teams, Stages",
+     "expect": "The stage is listed between Proposition and Won, and Leads > Pipeline has a column [Negotiation] in the same place.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Set Days to rot of [Negotiation] to -1 and save; discard.",
+     "where": "Stages > [Negotiation]",
+     "expect": "Refused with a message at the field; it stays 5.",
+     "type": "refusal",
+     "covers": [
+      "CRM-B2"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "On an empty new opportunity choose Sales Team [South] and open the list of stages; choose [North] and open it again; close without saving.",
+     "where": "Leads > New Opportunity",
+     "expect": "With [South] the list holds [Negotiation] beside the common stages; with [North] it does not.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the customer [Desk Customer] (company) and the opportunity [reception desk] for it: Expected Revenue 2,400, Sales Team [South]. Drag its card from New to Qualified and reload the page.",
+     "where": "Contacts; Leads > New Opportunity, Pipeline",
+     "expect": "After the reload the card is still in Qualified and the deal has Stage Qualified. The Probability does not change by dragging (recorded: only the stage buttons set it).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Choose the stage [Negotiation] on the form and save. Then press Archive on the stage [Negotiation] and confirm.",
+     "where": "the opportunity; Stages > [Negotiation]",
+     "expect": "The card stands in column [Negotiation]. The stage is not archived because a deal is in it; whoever pressed is told 'This stage still has opportunities, so it was not archived. Move them to another stage first, the lost ones too.' (run history).",
+     "type": "refusal",
+     "covers": [
+      "CRM-G1"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "The other branch takes over: change the Sales Team of the deal to [North] and save.",
+     "where": "the opportunity, Extra Info",
+     "expect": "Within a minute the deal leaves [Negotiation], which belongs to [South] only, and stands in New, the first stage [North] can use.",
+     "type": "automation",
+     "covers": [
+      "CRM-B5"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "The stage is empty now: press Archive again and confirm; look at the board. Press Unarchive in the view Archived and look again. At the end archive it once more.",
+     "where": "Stages > Stages, Archived; Leads > Pipeline",
+     "expect": "Archived it is gone from the list, from the board and from the list of stages on the form, and stands under Archived. After Unarchive it is back in the same place.",
+     "type": "normal",
+     "covers": [
+      "CRM-G1"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "The customer says yes: choose the stage Won on the form and save.",
+     "where": "the opportunity",
+     "expect": "Within a minute Probability is 100 and Closed On (read the record) is today; Won and Lost are not offered.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Make the product [desk service] (Service, 1,000.00, only 8% S). Press New Quotation on the deal, add 1 x [desk service] and press Confirm on the quotation.",
+     "where": "Products; the opportunity; Orders",
+     "expect": "Order 1,000.00 + 80.00 = 1,080.00. The deal shows Sales Orders 1 and Sum of Orders 1,000.00; Expected Revenue stays 2,400.00, because a smaller order does not lower it.",
+     "type": "cross-module",
+     "covers": [
+      "CRM-B3"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "The customer withdraws: press Cancel on the order and confirm.",
+     "where": "Orders > Cancel; the opportunity",
+     "expect": "The order is Cancelled. On the deal Sales Orders and Sum of Orders go back to 0; Expected Revenue stays 2,400.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Choose the stage Proposition on the form and save.",
+     "where": "the opportunity",
+     "expect": "Within a minute the deal is open again: Closed On is empty, Won and Lost are offered. The Probability is not worked out again (recorded difference).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Start again from the beginning: press New.",
+     "where": "the opportunity",
+     "expect": "Stage New, Probability 10, Prorated Revenue 240.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Try Probability 120, then Expected Revenue -100, then an empty Opportunity name; discard each time.",
+     "where": "the opportunity",
+     "expect": "Each is refused with a message at the field; the deal keeps 10, 2,400.00 and its name.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 14,
+     "do": "Clean up: press Lost on the deal without a reason, archive the teams [South] and [North].",
+     "where": "Leads; Sales Teams",
+     "expect": "The deal is on no board; both teams stand under Archived, [Negotiation] stands under Archived in Stages.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Stages",
+    "Sales Teams",
+    "Leads › New",
+    "Leads › New Quotation",
+    "Stages › Archive",
+    "Stages › Unarchive",
+    "A won stage wins the opportunity; leaving it reopens it (automation)",
+    "CRM - An opportunity leaves a stage its new team does not have (automation)"
+   ],
+   "basis": "old flows CRM-01 and CRM-08; findings CRM-B5, CRM-G1, CRM-B2, CRM-B3; workflows 6b2deed3e4b29d3f7dbd4da5, 6b2e1f2bfde3866cd8d10287, 6b1ff6937550ca82e61dc1c1; probability set by the buttons only is a recorded choice"
+  },
+  {
+   "id": "E2E-CRM-10",
+   "name": "The forecast of the coming months",
+   "who": "Sales manager",
+   "goal": "The manager sees what each month is likely to bring and moves deals between the months.",
+   "kind": "reporting",
+   "modules": [
+    "sales",
+    "master"
+   ],
+   "old": [
+    "CRM-13"
+   ],
+   "start": [
+    "this month is December 2026",
+    "before step 1 write down from Dashboards > Pipeline Analysis > Forecast by month the weighted amounts of December 2026, January 2027 and February 2027"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the customer [Forecast Customer] (company) and five opportunities for it: [forecast december] RM 2,000, closing 31 December 2026, press Proposition; [forecast january] RM 4,000, closing 15 January 2027, press Qualified; [forecast february] RM 8,000, closing 10 February 2027, Probability 10; [forecast no date] RM 1,000, Probability 10, no closing date; [forecast november] RM 500, Probability 10, closing 20 November 2026.",
+     "where": "Contacts > New; Leads > New Opportunity",
+     "expect": "All five are saved. Prorated Revenue is 1,400.00, 1,600.00, 800.00, 100.00 and 50.00.",
+     "type": "normal",
+     "covers": [
+      "CRM-G12"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Read the columns of the forecast and find the five deals.",
+     "where": "Leads > Forecast",
+     "expect": "First Not specified, then December 2026, January 2027, February 2027 and so on in time order, each with its year. The first three deals stand in their month, [forecast no date] in Not specified; [forecast november] is not on the board.",
+     "type": "normal",
+     "covers": [
+      "CRM-G11",
+      "CRM-G13"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Read the cards of the five deals.",
+     "where": "Leads > Forecast",
+     "expect": "Each card shows the Prorated Revenue first (1,400.00, 1,600.00, 800.00, 100.00), then the Expected Revenue, the closing date and the salesperson.",
+     "type": "normal",
+     "covers": [
+      "CRM-G12"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Compare the table of the months with what was written down before.",
+     "where": "Dashboards > Pipeline Analysis > Forecast by month",
+     "expect": "The weighted amount goes up by 1,400.00 in December 2026, by 1,600.00 in January 2027 and by 800.00 in February 2027.",
+     "type": "normal",
+     "covers": [
+      "CRM-G12"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "The January deal slips: drag its card into the column February 2027.",
+     "where": "Leads > Forecast",
+     "expect": "Within a minute its Expected Closing is 28 February 2027, the last day of that month.",
+     "type": "automation",
+     "covers": [
+      "CRM-G11"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "The February deal slips too: type Expected Closing 5 March 2027 on its form and save.",
+     "where": "the opportunity [forecast february]",
+     "expect": "Within a minute it stands under March 2027.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Drag [forecast no date] from Not specified to December 2026; look at its date; drag it back.",
+     "where": "Leads > Forecast",
+     "expect": "In December it gets Expected Closing 31 December 2026; back in Not specified the date is empty again.",
+     "type": "automation",
+     "covers": [
+      "CRM-G13"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Press + under March 2027 and make [forecast added], RM 600, without a date. Press + under March 2027 again and make [forecast typed], RM 700, with Expected Closing 15 April 2027.",
+     "where": "Leads > Forecast",
+     "expect": "Within a minute [forecast added] stands in March 2027 with Expected Closing 31 March 2027. [forecast typed] keeps 15 April 2027 and stands under April 2027: the date typed counts.",
+     "type": "automation",
+     "covers": [
+      "CRM-B15"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "The customer of December will not say when: empty the Expected Closing of [forecast december] and save.",
+     "where": "the opportunity",
+     "expect": "Within a minute it stands in Not specified.",
+     "type": "automation",
+     "covers": [
+      "CRM-G13"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Press Won on [forecast january] and Lost, without a reason, on [forecast february].",
+     "where": "the opportunities; Leads > Forecast",
+     "expect": "The won deal stays under February 2027 with its full 4,000.00 as Prorated Revenue; the lost one is gone from the board.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Quote from the forecast: on the card of [forecast december] press New Quotation and confirm.",
+     "where": "Leads > Forecast, the card",
+     "expect": "No card has a button called Quotation any more. Within a minute one quotation for [Forecast Customer] with Opportunity [forecast december]; the deal shows Quotations 1.",
+     "type": "cross-module",
+     "covers": [
+      "CRM-B16"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Clean up: press Lost, without a reason, on the five deals of this flow that are still open.",
+     "where": "Leads",
+     "expect": "None of the deals of this flow is on Forecast except the won one, [forecast january].",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Leads",
+    "Pipeline Analysis",
+    "Leads › New Quotation",
+    "CRM - The month of an opportunity follows its closing date (automation)",
+    "CRM - An opportunity moved to another month closes in that month (automation)"
+   ],
+   "basis": "old flow CRM-13; findings CRM-G11, G12, G13, B15, B16 as repaired; only months that hold a deal have a column, so every drag goes to a month that has one of this flow's own deals; workflows 6b2abf81fde3866cd86e5ba4, 6b2abf90fde3866cd86e7a00"
+  },
+  {
+   "id": "E2E-CRM-11",
+   "name": "Which campaign, source, medium and team brings in deals",
+   "who": "Sales manager",
+   "goal": "The lists behind the pipeline are set up, used on deals, read in the analysis and retired again.",
+   "kind": "reporting",
+   "modules": [
+    "sales",
+    "master"
+   ],
+   "old": [
+    "CRM-01",
+    "CRM-14"
+   ],
+   "start": [
+    "nothing"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the campaign [Year-end fair] (Responsible Boon Hong Chai (Travis)), the medium [Fair booth], the source [Fair visitor], the tag [Fair lead] (Blue), the recurring plan [Quarterly] with # Months 3 and the team [Fair team] without members.",
+     "where": "CRM > Configuration > Campaigns, Mediums, Sources, CRM Tags, Sales Teams; Recurring Plans (system table, open it by its id 6aacfa43e43d174ab374f862)",
+     "expect": "Each is listed with what was typed.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add the campaign, the medium, the source and the tag a second time with exactly the same names; then set # Months of [Quarterly] to -3 and save. Close or discard each time.",
+     "where": "the same lists",
+     "expect": "The four double names are refused with a message at the name; nothing stands there twice. -3 is refused; it stays 3.",
+     "type": "refusal",
+     "covers": [
+      "CRM-B2"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Make the customer [Fair Customer] (company) and two opportunities for it, both with the tag, the Campaign, Medium and Source of step 1 and the Sales Team [Fair team]: [fair deal small] RM 4,000 and [fair deal big] RM 6,000.",
+     "where": "Contacts > New; Leads > New Opportunity, Extra Info",
+     "expect": "Both are saved with these values.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press New Quotation on [fair deal big] and confirm; open the quotation.",
+     "where": "the opportunity; the quotation, tab Other Info",
+     "expect": "The quotation has the same Campaign, Medium, Source, Tags and Sales Team as the deal, so the origin is known down to the order.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Read the lines of this flow in the four tables.",
+     "where": "Dashboards > Pipeline Analysis > Pipeline by campaign, by source, by medium, by sales team",
+     "expect": "[Year-end fair], [Fair visitor], [Fair booth] and [Fair team] each show 2 opportunities and 10,000.00 expected revenue in December 2026.",
+     "type": "normal",
+     "covers": [
+      "CRM-G14"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Set the filter Created to last month, read the tables; set it to this month, read them again; clear it.",
+     "where": "Dashboards > Pipeline Analysis",
+     "expect": "Last month: the four lines are gone. This month: they are back with 2 and 10,000.00.",
+     "type": "normal",
+     "covers": [
+      "CRM-G14"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Choose Sales Team [Fair team] in the filter above the list and click beside it. Then add Expected Revenue 5,000 to 7,000. Clear the filters.",
+     "where": "Leads > All Opportunities",
+     "expect": "At once, without a Query button, only the two deals of the team are listed; with the amount only [fair deal big].",
+     "type": "normal",
+     "covers": [
+      "CRM-B17"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Choose the Sales Team [Fair team] in the filter of the page and read the number tiles; then clear the filter.",
+     "where": "Dashboards > CRM Pipeline > Pipeline",
+     "expect": "Open Opportunities 2, New 2, New Opportunities 2, Proposition 0, Won 0: only the deals of the team are counted.",
+     "type": "normal",
+     "covers": [
+      "CRM-G14"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Press Lost, without a reason, on [fair deal small] and read the tables again.",
+     "where": "the opportunity; Pipeline Analysis",
+     "expect": "The four lines show 1 opportunity and 6,000.00: lost deals are left out.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "The fair is over: press Archive on the campaign, the medium, the source and the recurring plan. Look for the first three on an empty new opportunity (close without saving) and open [fair deal big].",
+     "where": "Campaigns, Mediums, Sources, Recurring Plans; Leads",
+     "expect": "Each asks first, leaves its list, stands under Archived and offers only Unarchive. None is offered on a new deal; [fair deal big] still shows all three.",
+     "type": "normal",
+     "covers": [
+      "CRM-G1"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Press Unarchive on all four and look for the campaign, the medium and the source on an empty new opportunity again.",
+     "where": "the views Archived; Leads > New Opportunity",
+     "expect": "All four are back in their lists, and the three are offered again.",
+     "type": "normal",
+     "covers": [
+      "CRM-G1"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Make the tag [typed wrong] and delete it with its row menu. Then open the row menu of the campaign [Year-end fair].",
+     "where": "CRM Tags",
+     "expect": "It asks first; the tag is gone from the list and [Fair lead] is still there. The campaign offers no Delete: lists that deals point to are archived, not deleted.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Clean up: press Lost on [fair deal big] without a reason; archive the campaign, medium, source, recurring plan and the team [Fair team].",
+     "where": "Leads; the lists of step 1",
+     "expect": "All five stand under Archived; no deal of this flow is on Pipeline.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Campaigns",
+    "Mediums",
+    "Sources",
+    "CRM Tags",
+    "Recurring Plans",
+    "Sales Teams",
+    "Pipeline Analysis",
+    "Campaigns › Archive",
+    "Campaigns › Unarchive",
+    "Mediums › Archive",
+    "Mediums › Unarchive",
+    "Sources › Archive",
+    "Sources › Unarchive",
+    "Recurring Plans › Archive",
+    "Recurring Plans › Unarchive",
+    "CRM Pipeline"
+   ],
+   "basis": "old flows CRM-01 and CRM-14; findings CRM-G14, B17, G1, B2; unique names: BUSINESS-RULES, 24 December. The field Campaign Identifier stays empty by a recorded decision (worksheets/25-crm.md §4 no. 18), so no step asks for it; no Delete on campaigns, sources, mediums, stages: BUSINESS-RULES N02"
+  },
+  {
+   "id": "E2E-CRM-12",
+   "name": "The pipeline pages tell the truth",
+   "who": "Sales manager",
+   "goal": "The figures on the two CRM pages follow every new, won and lost deal, and their buttons lead to the right place.",
+   "kind": "reporting",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "CRM-14"
+   ],
+   "start": [
+    "before step 1 write down: on Dashboards > CRM Pipeline, tab Pipeline, the five number tiles; on its tab Reporting the figures of New, Proposition and Won in both charts; on Dashboards > Pipeline Analysis the lines New, Proposition, Won and Boon Hong Chai (Travis) of December 2026 and the Calls of December 2026 under Activities done",
+    "best done while nobody else makes deals; otherwise compare the pages with the records"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make three opportunities with Company Name [Page Trading]: [page deal new] RM 1,000; [page deal offer] RM 2,000, press Proposition; [page deal won] RM 3,000, press Won and confirm.",
+     "where": "Leads > New Opportunity",
+     "expect": "They are in New, Proposition and Won, all with Salesperson Boon Hong Chai (Travis).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Read the five tiles again.",
+     "where": "Dashboards > CRM Pipeline > Pipeline",
+     "expect": "Open Opportunities +2, New +1, Proposition +1, Won +1, New Opportunities +1 (mine in New and Qualified).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Find the three cards on the board of the page.",
+     "where": "Dashboards > CRM Pipeline > Pipeline",
+     "expect": "Each card stands in the column of its stage.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Read both charts again.",
+     "where": "Dashboards > CRM Pipeline > Reporting",
+     "expect": "Opportunities by Stage: New, Proposition and Won +1 each. Expected Revenue by Stage: New +1,000.00, Proposition +2,000.00, Won +3,000.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Read Pipeline by stage and Pipeline by salesperson again.",
+     "where": "Dashboards > Pipeline Analysis",
+     "expect": "By stage the same three changes in December 2026; the line Boon Hong Chai (Travis) +3 and +6,000.00. Both tables have the same totals.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Plan a Call [page call] on [page deal new], due tomorrow, and press Mark Done on it. Read Activities done again.",
+     "where": "the opportunity; Pipeline Analysis > Activities done",
+     "expect": "Calls done in December 2026 +1.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press every button of the page and close what opens without saving: My Activities, My Quotations, Customers, New Opportunity, Forecast, Opportunities.",
+     "where": "Dashboards > CRM Pipeline",
+     "expect": "Each opens what it says. New Opportunity opens the empty form with Boon Hong Chai (Travis) as Salesperson and Stage New.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Lost, without a reason, on [page deal new] and read the tiles and charts once more.",
+     "where": "the opportunity; Dashboards > CRM Pipeline",
+     "expect": "Open Opportunities, New and New Opportunities are 1 lower than in step 2; New in the charts is 1 and 1,000.00 lower.",
+     "type": "automation",
+     "covers": [
+      "CRM-G8"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Look at the page as a whole: is anything cut off, empty, or showing an error?",
+     "where": "Dashboards > CRM Pipeline, both tabs; Pipeline Analysis",
+     "expect": "All tiles, charts and tables are filled and readable; no title is cut off.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Clean up: press Lost, without a reason, on [page deal offer].",
+     "where": "the opportunity",
+     "expect": "It is gone from the board of the page; Open Opportunities is back at the figure written down before step 1.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "CRM Pipeline",
+    "Pipeline Analysis",
+    "Leads"
+   ],
+   "basis": "old flow CRM-14, steps 1 to 6; the tiles count the deals of the person signed in; lost and merged deals are left out"
+  },
+  {
+   "id": "E2E-CRM-13",
+   "name": "A list from the trade fair is imported",
+   "who": "Sales manager",
+   "goal": "Enquiries collected in an Excel file become complete opportunities; bad rows, doubles and mistakes are dealt with.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "CRM-12"
+   ],
+   "start": [
+    "nothing; <c> is a new six-digit code made for this run"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the source [Fair list], the campaign [Fair follow-up], the lost reason [Not a buyer] and the person [Pod Buyer] with Email pod@earlier<c>.example.com.",
+     "where": "CRM > Configuration > Sources, Campaigns, Lost Reasons; Contacts > New",
+     "expect": "All four are listed.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make an Excel file with the columns Opportunity, Company Name, Contact Name, Email, Phone, Expected Revenue, Expected Closing, Source and four rows: (1) [12 desks], [Desk Import], phone 0355<c>, 4500, 2027-02-15, [Fair list]; (2) [meeting pod], contact name [Pod Buyer], pod@earlier<c>.example.com, phone 60127<c>, 9800, 2027-03-10, [Fair list]; (3) [lamps], 750, 2027-01-20, [Fair list]; (4) [bad row], Expected Revenue 'abc'. Import it.",
+     "where": "Leads > All Opportunities > ... > Import > Import Excel",
+     "expect": "The app says 3 rows added and 1 row skipped. The error report names the row with 'abc' and the column Expected Revenue. [bad row] is in no list.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open the three new deals.",
+     "where": "Leads > All Opportunities",
+     "expect": "Each is open in stage New with Probability 0 and Salesperson and Owner Boon Hong Chai (Travis), although the file says nothing of it. Amounts 4,500.00, 9,800.00 and 750.00, closing dates and source are those of the file; each has a Sales Team within a minute.",
+     "type": "automation",
+     "covers": [
+      "CRM-G4"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Read the phone numbers of [12 desks] and [meeting pod].",
+     "where": "the opportunities",
+     "expect": "Stored as +60355<c> and +60127<c> (the form shows them as 03-… and 012-…): the leading 0 and the country code without a plus are put right.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Look at Contact With This Email on [meeting pod], and find the three deals on the forecast.",
+     "where": "the opportunity; Leads > Forecast",
+     "expect": "It shows the person [Pod Buyer]. [lamps] stands under January 2027, [12 desks] under February 2027, [meeting pod] under March 2027.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Tick the three deals and set the Campaign [Fair follow-up] in one go.",
+     "where": "Leads > All Opportunities > Batch Edit",
+     "expect": "All three have the campaign; no other deal is changed.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Tick [12 desks] and [lamps], press Lost with Lost Reason [Not a buyer] and confirm.",
+     "where": "Leads > All Opportunities",
+     "expect": "Both stand in Lost with this reason; [meeting pod] stays open.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "A colleague imports part of the list again: import a second file with one row, [meeting pod again], pod@earlier<c>.example.com, 9800. Open [meeting pod].",
+     "where": "Leads > All Opportunities > ... > Import; the opportunity",
+     "expect": "One row is added. The tab Similar Leads of [meeting pod] shows [meeting pod again], so the double is noticed.",
+     "type": "automation",
+     "covers": [
+      "CRM-G6"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Tick [meeting pod again] and delete it.",
+     "where": "Leads > All Opportunities > Delete",
+     "expect": "It asks first. Only this deal is gone (it can be fetched back from the Recycle Bin); [meeting pod] is still there and shows no Similar Leads any more.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Clean up: press Lost with [Not a buyer] on [meeting pod]; archive the source, the campaign and the lost reason.",
+     "where": "Leads; Sources, Campaigns, Lost Reasons",
+     "expect": "No deal of this flow is on Pipeline; the three entries stand under Archived.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Leads",
+    "Sources › Archive",
+    "Campaigns › Archive",
+    "Lost Reasons › Archive",
+    "Leads › Lost",
+    "CRM - An opportunity made without the form gets what the form fills in (automation)",
+    "CRM - A phone number brought in from a file is put right (automation)"
+   ],
+   "basis": "old flow CRM-12, all steps seen to work on 25 December (message: Add 3 rows; Skip 1 row error; report: (5 row) Expected Revenue, Non-numeric data); workflows 6b2be960becccd95cfb1c60b and 6b2be7d6fde3866cd8aca221; the tester settles whether imported deals get a Sales Team by themselves (seen for deals made on the form, needed for all)"
+  },
+  {
+   "id": "E2E-CRM-14",
+   "name": "What a sales team invoiced against its target",
+   "who": "Sales manager",
+   "goal": "A won deal runs through order, invoice and payment, and counts for its team; money given back is taken off.",
+   "kind": "reporting",
+   "modules": [
+    "sales",
+    "finance",
+    "master"
+   ],
+   "old": [
+    "CRM-14"
+   ],
+   "start": [
+    "nothing; the journals and payment methods of the company are used as they are"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the team [Target team] without members, Invoicing Target 10,000. Make the customer [Target Customer] (company, Country Malaysia) and the product [consulting day]: Service, Sales Price 1,000.00, only sales tax 8% S, Invoicing Policy Ordered quantities.",
+     "where": "Sales Teams > New; Contacts > New; Products > New",
+     "expect": "The team is listed with RM 10,000.00 and Invoiced This Month 0.00 or empty.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New opportunity [target deal] for [Target Customer], Expected Revenue 2,500, Sales Team [Target team]. Press New Quotation and add 3 x [consulting day] to the quotation.",
+     "where": "Leads > New Opportunity; the quotation > Order Lines",
+     "expect": "The quotation has Sales Team [Target team]. Untaxed 3,000.00, Taxes 240.00, Total 3,240.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Confirm on the quotation and Won on the deal.",
+     "where": "the order; the opportunity",
+     "expect": "Sales Order. The deal is Won with Expected Revenue 3,000.00 and Sum of Orders 3,000.00.",
+     "type": "automation",
+     "covers": [
+      "CRM-B3"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Press Create Invoice on the order, One Invoice For: Each order.",
+     "where": "the order",
+     "expect": "One draft customer invoice of 3,000.00 + 240.00 = 3,240.00 with Sales Team [Target team].",
+     "type": "cross-module",
+     "covers": [
+      "CRM-G15"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Press Confirm on the invoice and look at the team.",
+     "where": "the invoice; Sales Teams > [Target team]",
+     "expect": "The invoice has a number and Amount Due 3,240.00. Journal items: receivable debit 3,240.00, sales credit 3,000.00, tax credit 240.00. The team's Invoiced This Month does not count it yet: it is not paid.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The customer pays: press Pay on the invoice, a bank method, 3,240.00, today. Look at the team after a minute.",
+     "where": "the invoice > Pay; Sales Teams",
+     "expect": "The invoice is Paid, Amount Due 0.00. Invoiced This Month of [Target team] is 3,000.00, without the tax, beside its target of 10,000.00, on the form and in the list.",
+     "type": "automation",
+     "covers": [
+      "CRM-G15"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Read the chart Invoiced This Month by Sales Team.",
+     "where": "Dashboards > Sales Manager",
+     "expect": "[Target team] stands there with target 10,000.00 and invoiced 3,000.00.",
+     "type": "normal",
+     "covers": [
+      "CRM-G15"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "One day was not worked: press Credit Note on the invoice, reason 'One day less', date today. On the draft change the quantity from 3 to 1 and press Confirm.",
+     "where": "the invoice > Credit Note; the credit note",
+     "expect": "A customer credit note of 1,000.00 + 80.00 = 1,080.00 with Sales Team [Target team], open with 1,080.00 because the invoice is paid already. Invoiced This Month is still 3,000.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Give the money back: press Pay on the credit note, a bank method, 1,080.00, today. Look at the team after a minute.",
+     "where": "the credit note > Pay; Sales Teams",
+     "expect": "The credit note is Paid. Invoiced This Month of [Target team] is 2,000.00.",
+     "type": "automation",
+     "covers": [
+      "CRM-G15"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Clean up: archive the team [Target team].",
+     "where": "Sales Teams",
+     "expect": "It stands under Archived and is gone from the list.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Sales Teams",
+    "Sales Teams › Archive",
+    "Leads › New Quotation",
+    "Leads › Won",
+    "Sales Manager (page)",
+    "CRM Sub - What a sales team invoiced this month (automation)",
+    "Invoicing - A customer document has a sales team, and the team its month (automation)"
+   ],
+   "basis": "finding CRM-G15 as built (paid invoices of this month without tax, less paid credit notes; workflows 6b2e3112becccd95cfc90664, 6b2e308de4b29d3f7deeb984); addons/sale/models/crm_team.py:11-45; a credit note on a paid invoice stays open until it is paid out (old finance test, invoice C)"
+  },
+  {
+   "id": "E2E-CRM-15",
+   "name": "The same offer again: a won deal is copied for a new year and for another customer",
+   "who": "Salesperson",
+   "goal": "A repeat deal starts from the old one without typing it again, and the old one with its order stays as it was.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "master"
+   ],
+   "old": [],
+   "start": [
+    "nothing; <c> is a new six-digit code made for this run"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the customers [Repeat Customer] (company, Email office@repeat<c>.example.com, Phone +603 56<c>) and [Second Customer] (company, Email office@second<c>.example.com, Phone +603 57<c>), and the product [yearly check] (Service, 1,500.00, only 8% S). New opportunity [yearly check 2026] for [Repeat Customer], RM 3,000, 2 stars. Press New Quotation, add 2 x [yearly check], press Confirm on it, then Won on the deal.",
+     "where": "Contacts; Products; Leads; Orders",
+     "expect": "The deal is Won with Probability 100, Sales Orders 1 and Sum of Orders 3,000.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Copy the won deal (tick it and press Copy above the list, or Copy in its row menu) and open the copy after a minute.",
+     "where": "Leads > All Opportunities",
+     "expect": "The copy has the same Contact, Expected Revenue 3,000.00, stars, salesperson and team. It is a new open deal: stage New, Probability below 100, no closing day, no order, no quotation and no activity; Won and Lost are offered.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open the won deal again.",
+     "where": "the opportunity [yearly check 2026]",
+     "expect": "It is unchanged: Won, Sales Orders 1, Sum of Orders 3,000.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "On the copy change the name to [yearly check 2027] and Expected Closing to 30 November 2027; save. Press New Quotation and confirm.",
+     "where": "the copy",
+     "expect": "Quotations 1 on the copy and still Sales Orders 1 and no quotation on [yearly check 2026]. The contact [Repeat Customer] shows Opportunity Count 2.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The offer suits another customer too: copy [yearly check 2027], name the copy [yearly check for the neighbour] and change its Contact to [Second Customer]; save.",
+     "where": "Leads > All Opportunities; the second copy",
+     "expect": "Email and Phone are now those of [Second Customer], not those of the first customer. It has no quotation, and Similar Leads no longer lists the deals of [Repeat Customer].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Clean up: press Lost, without a reason, on both copies.",
+     "where": "Leads",
+     "expect": "Both are in Lost and on no board; [yearly check 2026] is still Won.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Leads",
+    "Leads › Won",
+    "Leads › Lost",
+    "Leads › New Quotation"
+   ],
+   "basis": "left out of the old test; the row menu of All Opportunities offers Copy. addons/crm/models/crm_lead.py:133, 153, 223 (stage, closed date and probability are not copied) and copy_data at 1023; the e-mail and phone of a deal follow its customer (_compute_email_from, _compute_phone). No decision on copying deals is recorded: the tester settles what the copy takes along"
+  }
+ ],
+ "not_covered": [
+  {
+   "item": "Lead Rotting Alert: the notice itself",
+   "why": "It comes only after a deal has waited the whole Days to rot of its stage (at least one day). E2E-CRM-09 puts a deal into a stage with 5 days; the notice was seen on 22 December (TEST-RUN-2026-12.md, F16)."
+  },
+  {
+   "item": "CRM - The state of planned activities each night",
+   "why": "Nightly schedule; it may not be started by hand. The same states (Planned, Today, Overdue) are proved at once in E2E-CRM-03 and E2E-CRM-05; its run history shows whether it ran."
+  },
+  {
+   "item": "CRM - What the sales teams invoiced this month",
+   "why": "Nightly schedule that starts a new month at zero; it cannot be seen before the month changes. The same sum is proved by a payment in E2E-CRM-14."
+  },
+  {
+   "item": "Notify Activity Reassignment, and handing a deal to a colleague",
+   "why": "It would send a notice to a colleague; only one person may be used in this test."
+  },
+  {
+   "item": "Email Alias and Accept Emails From (Sales Teams)",
+   "why": "They need mail from outside; the app only stores them. Nothing may leave or enter the app in this test."
+  },
+  {
+   "item": "Video Meeting (Activities)",
+   "why": "It would call an outside meeting service."
+  },
+  {
+   "item": "What a salesperson and a sales manager may see and change",
+   "why": "Needs Select Role, which is not allowed here; role rights belong to master."
+  },
+  {
+   "item": "Views About Employees, About Applicants and For Employees; Recruitment - The next interview; Recruitment - An interview is deleted",
+   "why": "Employees and applicants belong to hr."
+  },
+  {
+   "item": "Activity Plan Launches: Status Completed with Errors and Failed",
+   "why": "Neither can be made from the screen."
+  },
+  {
+   "item": "Calculated Probability",
+   "why": "No step uses this workflow any more; a fixed percentage per stage button is a recorded choice (worksheets/25-crm.md §4 no. 2)."
+  },
+  {
+   "item": "Notices 'No stage named New / Qualified / Proposition' and 'No stage for won opportunities'",
+   "why": "The shared stages would have to be renamed, which would disturb everybody."
+  },
+  {
+   "item": "Export of the list, share link and public form of a deal",
+   "why": "They would take data out of the app."
+  }
+ ]
+}

@@ -1,0 +1,294 @@
+{
+ "module": "finance",
+ "flows": [
+  {
+   "id": "E2E-FIN-01",
+   "verdict": "partly",
+   "why": "The branch gets its accounts, journals, payment methods, bank accounts, contacts and products, and every wrong set-up is refused. On a new bank journal the company's own bank account cannot be chosen until the Company is filled in by hand.",
+   "records": [
+    "Chart of Accounts: 9 accounts TEST 26DEC FIN …",
+    "Journals: TEST 26DEC FIN sales / purchase / bank / cash / entries journal",
+    "Contacts: TEST 26DEC FIN Kedai Aman, Kertas Supplies",
+    "Products: TEST 26DEC FIN advice hour, machine part",
+    "Units & Packagings: TEST 26DEC FIN Dozen"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-FIN-B1",
+    "E2E-FIN-B2"
+   ]
+  },
+  {
+   "id": "E2E-FIN-02",
+   "verdict": "satisfied",
+   "why": "The invoice with 8% S, 5% G, both and no tax was booked to the sen (1,060.05 + 78.30 = 1,138.35), was closed for changes once posted, and was paid in two parts with two payments, two entries and one Matching #. A payment of 0.00 was refused, and Send and Send Receipt ask before they send.",
+   "records": [
+    "Invoices: KZWSQ/2026/00006 of TEST 26DEC FIN Kedai Aman (reference TEST 26DEC FIN r2 job December)",
+    "Payments: PHJWFW/2026/00011 of 500.00 and PHJWFW/2026/00012 of 638.35",
+    "the older draft TEST 26DEC FIN job December of the first try stays as it is"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-03",
+   "verdict": "satisfied",
+   "why": "The bill was entered once, its double was pointed out, reviewed, corrected with a credit note that matched by itself, and paid from the bank; the small receipt without a vendor was paid from the cash box under the cash journal's own number.",
+   "records": [
+    "Invoices: bill PS-1001 and its credit note of TEST 26DEC FIN Kertas Supplies, purchase receipt TEST 26DEC FIN receipt, cancelled bills",
+    "Payments: 176.00 from the bank journal, 45.90 from the cash journal"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-04",
+   "verdict": "satisfied",
+   "why": "Every statement line ended on the right payment, invoice, charge or income; wrong lines were refused with a clear message, and the statement, the suspense account and the tax marks agree with the bank.",
+   "records": [
+    "Bank Statements: TEST 26DEC FIN statement 1",
+    "Invoices: K1 to K4 of TEST 26DEC FIN Langkah Mesra, bill of TEST 26DEC FIN Cuci Bersih",
+    "Payments: TEST 26DEC FIN Advance",
+    "Reconciliation Models: TEST 26DEC FIN commission (archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-05",
+   "verdict": "satisfied",
+   "why": "Three bills were paid with one press and one payment for each vendor, a customer's credit note was netted into one payment, mixed kinds were refused, and the payment numbers ran on without a gap or a double.",
+   "records": [
+    "Contacts: TEST 26DEC FIN Kertas Bunga, Air Minum, Bina Jaya",
+    "Invoices: references TEST 26DEC FIN run KB-1 … AM-7, BJ-1, BJ-2",
+    "Payments: 250.00, 80.00, 60.00, 45.00, 30.00 sent; 250.00 and 25.00 received"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-06",
+   "verdict": "satisfied",
+   "why": "A wrong invoice was corrected in part (credit note matched by itself, 864.00 left) and in full (Reversed, with a new draft ready), a paid one gave a refund of 108.00, a credit note typed by hand was added, taken off with Unreconcile and added again, and an invoice below zero was refused with a clear message and switched into a credit note.",
+   "records": [
+    "Invoices of TEST 26DEC FIN Restoran Damai: KZWSQ/2026/00007 (A), 00008 (B), 00009 (C) and the credit notes RKZWSQ/2026/00002 to 00007",
+    "Payments: 108.00 in and 108.00 out from the bank journal"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-07",
+   "verdict": "satisfied",
+   "why": "Two debit notes on the invoice, one on its credit note and one on a vendor bill were made as drafts linked to their document, took numbers of their own D series and were booked right. The customer then paid the invoice and its three debit notes with one payment of 448.20.",
+   "records": [
+    "Invoices of TEST 26DEC FIN Pasar Rakyat: KZWSQ/2026/00010, debit notes DKZWSQ/2026/00001 to 00003, credit note RKZWSQ/2026/00008",
+    "Invoices of TEST 26DEC FIN Lori Cepat: YPLYU/2026/00011 and its debit note of 20.00",
+    "Payments: PHJWFW/2026/00015 of 448.20"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-08",
+   "verdict": "satisfied",
+   "why": "A deposit was booked, its double was pointed out and cancelled, and it paid two invoices in part; 6.00 paid too much stayed as a credit and was used later. A rejected payment left the invoice paid as in Odoo, and a cancelled or corrected one opened it again with the right rest.",
+   "records": [
+    "Payments of TEST 26DEC FIN Taman Hijau: PHJWFW/2026/00016 to 00019",
+    "Invoices KZWSQ/2026/00011 to 00013"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-09",
+   "verdict": "satisfied",
+   "why": "Cash drawn and a cheque stood as waiting for the bank until the bank's file showed them. The file was loaded once and only once: a second press added nothing, a longer file added only its two new lines, a wrong file added nothing and said why. All five proposals were right, wrong balances were shown with a clear message, and a transaction typed by mistake left no trace in the bank account.",
+   "records": [
+    "Bank Statements: TEST 26DEC FIN statement 2, statement 3",
+    "Payments: PHJWFW/2026/00028, PHJWFW/2026/00029",
+    "Invoices: KZWSQ/2026/00022, YPLYU/2026/00015"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-10",
+   "verdict": "partly",
+   "why": "The receipt over the counter was rounded to 5 sen up and down by itself, booked and paid into the box, the stamps and the cash deposit left it, and the box agreed with the count to the sen. A count difference typed with the minus of the transaction on the write-off line is booked the wrong way round; left empty, the line is right.",
+   "records": [
+    "Invoices: KZWSQ/2026/00023, YPLYU/2026/00016",
+    "Payments: UMLVJ/2026/00003",
+    "Bank Transactions: TEST 26DEC FIN Cash count"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-FIN-B5"
+   ]
+  },
+  {
+   "id": "E2E-FIN-11",
+   "verdict": "partly",
+   "why": "Instalments, the early discount with all three ways of treating the tax, the small rest, the rounding to 5 sen and the payment run with discount are all booked to the sen. The Pay window goes on proposing the discounted amount for a day after the discount is over, and does not ask about the difference then.",
+   "records": [
+    "Payment Terms: TEST 26DEC FIN 30 now 70 later, 2 in 10 net 30, 2 in 10 always, 2 in 10 never",
+    "Invoices of TEST 26DEC FIN Rumah Idaman: KZWSQ/2026/00014 to 00021 (00020 is posted and unpaid, made only to see the window again)",
+    "Bills of TEST 26DEC FIN Cetak Cepat: YPLYU/2026/00012 to 00014",
+    "Rounding Methods: TEST 26DEC FIN 5 sen"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-FIN-B3",
+    "E2E-FIN-B4"
+   ]
+  },
+  {
+   "id": "E2E-FIN-12",
+   "verdict": "bug",
+   "why": "Dollar invoices, bills and payments are booked in ringgit, matched, and their exchange gains and losses are booked, reversed and booked again by themselves. But since 25 December 07:53 a document or payment takes the last rate BEFORE its own date, not the rate of its date: a payment of 23 December was booked at the rate of 22 December, so ringgit amounts and exchange differences are wrong.",
+   "records": [
+    "Invoices: KZWSQ/2026/00024, KZWSQ/2026/00025, YPLYU/2026/00017",
+    "Payments: PHJWFW/2026/00031, PHJWFW/2026/00032, PHJWFW/2026/00033",
+    "Journal entries: EXCH/2026/00023, EXCH/2026/00024"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-FIN-B6"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "A new bank journal offers no bank account until the Company is chosen by hand",
+   "happens": "On a new journal of Type Bank the list of the field Bank Account says \"No records available\", although the company has an active account that no journal uses. The Company field is empty on the form and nothing says that it must be filled first. After Company NOCOLY SDN. BHD. is chosen by hand, the account is offered.",
+   "should": "The account of the company is offered at once, as in Odoo, where a new journal starts with the current company. Either Company is filled in from the start, or an empty Company counts as the first one, as the workflow does after saving.",
+   "repeat": "Contacts › Bank Accounts: add an account of NOCOLY SDN. BHD. Invoicing › Configuration › Journals › New Journal: Type Bank, open the list of Bank Account: nothing. Choose Company NOCOLY SDN. BHD. and open it again: the account is there.",
+   "cause": "Proved: the picker of Journals › Bank Account (6b2a8e9fbb0a1fd6d9c22086) keeps only accounts whose Commercial key equals the journal's Company's contact key (6b2c94de4c38d63d3e833188), a look-up through Company. Company (6b2a82ad4c38d63d3e7f4188) has no default; the workflow Invoicing - Company of a new journal (6b2a84c6f628c04aa39f726a) fills it only after saving.",
+   "where": "Journals › Company 6b2a82ad4c38d63d3e7f4188 (no default) and Bank Account 6b2a8e9fbb0a1fd6d9c22086 (filter)",
+   "owner": "Casimir",
+   "effect": "The accounting administrator thinks the account is missing, leaves it empty or types it a second time with New Bank Account.",
+   "evidence": [
+    "shots/finance/fin-bankpick.jpg",
+    "step 4 of run 1",
+    "seen three times on new forms"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-FIN-01",
+   "id": "E2E-FIN-B1"
+  },
+  {
+   "step": 6,
+   "kind": "gap",
+   "title": "The list of payment methods shows \"Manual Payment\" twice, without saying which one is for money in or out",
+   "happens": "When a payment method is added to a journal, the list of Payment Method shows Manual Payment, Manual Payment, Stripe. The direction (Payment Type) is seen only after one is picked.",
+   "should": "The direction stands beside the name in the list, for example Manual Payment (Outbound). Odoo has a tab for incoming and one for outgoing payments, each with its own methods.",
+   "repeat": "Journals › any bank journal › tab Incoming / Outgoing Payments › Add a row › open the list of Payment Method.",
+   "cause": "Proved: the relation Payment Method Lines › Payment Method (6ac473756f62fbbb4fe70085) shows only the title Name (6ac4735191143e1169ecd97a) and no further field in its list (showControls is empty).",
+   "where": "Payment Method Lines › Payment Method 6ac473756f62fbbb4fe70085",
+   "owner": "Casimir",
+   "effect": "Half of the picks are wrong the first time; a cheque method set up as money in is not offered when a vendor is paid.",
+   "evidence": [
+    "shots/finance/fin-pml.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-FIN-01",
+   "id": "E2E-FIN-B2"
+  },
+  {
+   "step": 5,
+   "kind": "gap",
+   "title": "Pay proposes the discounted amount although the Payment Date is after the discount days",
+   "happens": "An invoice of 1,080.00 with 2 % discount within 10 days. Pay proposes 1,058.40 for today, which is right. When the Payment Date is moved to today + 12 days, the amount stays 1,058.40, the field Payment Difference Handling does not come up, and nothing says that the discount is over. After OK the invoice is Partially Paid with 21.60 left. The booking itself is right.",
+   "should": "The proposed amount follows the Payment Date, as in Odoo: 1,080.00 after the last discount day. When less is typed, the window asks what to do with the difference.",
+   "repeat": "Invoicing > Invoices: confirm an invoice dated today of 10 x 100.00 with 8% S and payment terms with an early discount of 2 % within 10 days. Press Pay, set Payment Date to today + 12 days, wait 10 seconds: Payment Amount still reads 1,058.40 and Payment Difference Handling is not shown.",
+   "cause": "Proved: the button Pay fills Payment Amount from the field Amount to Pay (6b15fb6fe65be97d24816678), which the workflow Invoicing - Amount to pay, as of today (6b162f1a7550ca82e6f634b1) works out for today, not for the day in the window. The rule A payment difference is asked for only when there is one (6b2c82053c113f177063572a) hides Payment Difference Handling while Payment Amount equals Amount to Pay. Odoo: account/wizard/account_payment_register.py, _compute_amount depends on payment_date.",
+   "where": "Invoices > button Pay 6ab3581a805aef7032e333d6, field Amount to Pay, rule 6b2c82053c113f177063572a",
+   "owner": "Casimir",
+   "effect": "Whoever enters a late payment on another day sees a wrong amount and is not told that 21.60 stays open. The other way round, a payment that came in time but is entered later should be affected too (not tried).",
+   "evidence": [
+    "Invoices KZWSQ/2026/00016, 00020 and 00021",
+    "picture shots/financeb/pay-late.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-FIN-11",
+   "id": "E2E-FIN-B3"
+  },
+  {
+   "step": 1,
+   "kind": "gap",
+   "title": "The example of payment terms writes its dates as 26 Dec 2026, not 26/12/2026",
+   "happens": "The field Example reads: An invoice of 1,000.00 dated 26 Dec 2026: 1 - Installment of 300.00 due on 26 Dec 2026. 2 - Installment of 700.00 due on 25 Jan 2027. Amounts and days are right.",
+   "should": "Every date in EMS is shown as DD/MM/YYYY since 25 December 2026 (nocoly/DATE-FORMATS-2026-12.md).",
+   "repeat": "Invoicing > Configuration > Payment Terms: open or make any payment terms and read Example.",
+   "cause": "Proved: the code step What an invoice of 1,000.00 comes to in the workflow Invoicing Sub - Write the example of payment terms (6b2b9827fde3866cd820f32e) writes the month by name (function told).",
+   "where": "workflow 6b2b9827fde3866cd820f32e",
+   "owner": "Casimir",
+   "effect": "Only the look: one text does not follow the rule for dates.",
+   "evidence": [
+    "Payment Terms TEST 26DEC FIN 30 now 70 later and 2 in 10 net 30"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-FIN-11",
+   "id": "E2E-FIN-B4"
+  },
+  {
+   "step": 10,
+   "kind": "gap",
+   "title": "A write-off typed with a minus on money that went out is booked the wrong way round",
+   "happens": "Cash count of -0.10 in the cash journal, reconciliation line Write-off on 999002 with Amount -0.10 (the sign of the transaction, as this flow itself told the user). Validate books it: cash box credit 0.10, 999002 credit 0.10 (an income instead of a cost), bank suspense debit 0.20. Residual Amount goes from -0.10 to -0.20. The message only says: Nothing was reconciled. Left alone: Cash count (part of it is booked). The field Message stays empty.",
+   "should": "Say before booking that these lines leave more open than the transaction itself has, so the sign must be wrong. Or say in the help text of Amount that a line that goes the same way as the transaction is typed without a minus.",
+   "repeat": "Bank Transactions > + New: a cash or bank journal, today, Amount -0.10. Open it, + Line: Kind Write-off, Account 999002, Amount -0.10, save. Press Validate and read Residual Amount and the items of its journal entry. (With Amount left empty it is right.)",
+   "cause": "The amount of a line counts in the direction of its transaction (the app's own proposal for a charge of -5.50 reads 5.50). The step Plan the reconciliation reckons a typed write-off as sign of the transaction x amount, so -0.10 on -0.10 counts as +0.10. It refuses lines that take more than the transaction has (rest has the other sign), but not lines that make the rest larger than it was. On document and payment lines a minus is ignored.",
+   "where": "workflow Bank Transactions: Validate 6b20d6d9663670b2ce527c24, code step Plan the reconciliation; help text of Reconciliation Lines > Amount",
+   "owner": "Travis",
+   "effect": "A cashier who copies the minus of the transaction books a loss as a gain and has to undo it with Unreconcile and Remove Line.",
+   "evidence": [
+    "Bank Transactions TEST 26DEC FIN Cash count, 26 Dec 19:37: Residual Amount -0.20, message of workflow 6b2b268df628c04aa3249994 at 19:37:22",
+    "picture shots/financec/E2E-FIN-10-r1-10.jpg (first try)"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "flow": "E2E-FIN-10",
+   "id": "E2E-FIN-B5"
+  },
+  {
+   "step": 6,
+   "also": "7, 10, 12",
+   "kind": "bug",
+   "title": "A document or payment in dollars takes the exchange rate of the day before its date",
+   "happens": "USD rates: 22 Dec 4.1835, 23 Dec 4.1745. A payment of USD 600.00 dated 23 Dec is booked at RM 2,510.10 (4.1835), so no exchange difference is booked. A payment of USD 500.00 to a vendor dated 23 Dec is booked at RM 2,091.75. A draft invoice dated 23 Dec gets Currency Rate 4.1835, and a typed rate of 4.20 is replaced by 4.1835 when the date is moved to 23 Dec.",
+   "should": "The rate of the date itself, or the last one before it when that day has none (Odoo: rate date up to and including the document's date): RM 2,504.70 with an exchange loss of 5.40, RM 2,087.25 with a gain of 4.50, Currency Rate 4.1745. On 24 December, 22:43, the same payment was still right (PTFB/2026/00022: 2,504.70).",
+   "repeat": "Invoicing > Invoices > + New: Customer Invoice, a customer in Singapore, Invoice Date 2026-12-23, Currency USD, save. A few seconds later Currency Rate reads 4.1835; Currencies > USD > Rates says 4.1745 for 23/12/2026. The same on Pay with Payment Date 2026-12-23: read Amount (MYR) on the payment.",
+   "cause": "Proved by the published versions. The step The last rate up to its date searches Currency Rates with Date earlier than (condition 17) the document's date. The version before used on or before (condition 42). It was changed on 25 December, 07:53, in four workflows within half a minute: Invoicing Sub - Book one payment 6b1613c4406cffbe8ad9d1f5 (right version 6b2c873de4b29d3f7d1760db, wrong version 6b2db061ffa867db9133c576), Invoicing - A document's Currency Rate follows its currency and date 6b2aac63fde3866cd8623852 (right 6b2aac76f628c04aa3c0d00f, wrong 6b2db07fffa867db9133cdcd), Sales Sub - An order's exchange rate 6b2ad773ffa867db91ad8ada, Purchase Sub - An order's exchange rate 6b2b40c1fde3866cd8e16d86. On the two orders the date has a time, so the rate of the day is still found there (not tested).",
+   "where": "workflows 6b1613c4406cffbe8ad9d1f5 and 6b2aac63fde3866cd8623852, step The last rate up to its date, condition on Currency Rates > Date: 42 instead of 17",
+   "owner": "Casimir",
+   "effect": "Every invoice, bill and payment in dollars or Singapore dollars dated on a day with a rate of its own is booked at yesterday's rate. Sales, costs, bank and exchange gains are wrong in ringgit, and the SST return and e-invoice carry the wrong rate.",
+   "evidence": [
+    "PHJWFW/2026/00032 of 23 Dec: USD 600.00 = RM 2,510.10",
+    "payment of YPLYU/2026/00017 of 23 Dec: USD 500.00 = RM 2,091.75",
+    "two drafts of 23 Dec with Currency Rate 4.183500, made 26 Dec 19:55 and 20:12",
+    "PTFB/2026/00022, made 24 Dec 22:43: USD 600.00 of 23 Dec = RM 2,504.70",
+    "shots/financec/E2E-FIN-12-r1-6.jpg, -12.jpg"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-FIN-12",
+   "id": "E2E-FIN-B6"
+  }
+ ],
+ "noticed": [
+  "E2E-FIN-01 step 10 asked for the packaging Dozens; this unit is archived by design (worksheets/02-units-and-packagings.md). The flow makes an own unit of twelve instead: names.dozen in state/E2E-FIN-01.json. E2E-FIN-13 step 10 must use it.",
+  "The notice of Archive on an account shows its name with brackets and quotes in the run history: [\"944083 TEST …\"] is still in use (workflow 6aaa942487707da9d612e86a, step Cannot archive this account).",
+  "Bank Transactions: the message of a refused Validate (\"The lines take 100.00, more than the 77.00 left …\") stays on the transaction after the wrong line is taken off with Remove Line and after Propose Again, and keeps it in the view Needs Attention (E2E-FIN-04 step 8). It goes only with the next Validate.",
+  "E2E-FIN-05 step 8: a bill that only a vendor credit note settles reads Reversed, not Paid as the flow said. Odoo 19.0 does the same (account_move.py:1328-1335), so the script checks for Reversed.",
+  "E2E-FIN-02 step 11: the preview of a print (online Word viewer) goes on turning in the test browser, so the prints were judged from the downloaded Word files.",
+  "E2E-FIN-11 step 10 makes its own rounding method TEST … 5 sen, because E2E-FIN-10 had not run yet.",
+  "Invoicing: + New starts every document as Customer Invoice, also in the views Bills, Journal Entries, Credit Notes and Purchase Receipts (seen 26 Dec 19:50). The user has to choose the Type first."
+ ]
+}

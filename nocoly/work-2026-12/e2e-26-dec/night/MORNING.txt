@@ -1,0 +1,4 @@
+Morning halves of E2E-NEW-01 to 04 (run on the day after the evening half, after 09:00; on any other day their steps are blocked by themselves).
+They are part 2 of tests/extra/<FLOW>.js. To run one with the stored state (same tag, so the results stand together):
+  F=E2E-NEW-01; sed -n '/^\/\/ ═══ part 2/,$p' tests/extra/$F.js | tail -n +2 | ./t extran $F --part 2 -s 235
+The pieces they were made of: night/tools.js + night/mtools.js + night/01b.js (02b, 03b, 04b). Finding of flow 02, step 2, ready for ./vd extra: night/02-finding.json (put verdict and why right first).

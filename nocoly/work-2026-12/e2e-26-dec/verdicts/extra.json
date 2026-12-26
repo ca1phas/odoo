@@ -1,0 +1,309 @@
+{
+ "module": "extra",
+ "flows": [
+  {
+   "id": "E2E-NEW-31",
+   "verdict": "bug",
+   "why": "Making, sharing and mailing the quotation works: one mail left at 15:20, to the own address, Copy To empty. The customer reads the offer without a login and cannot accept it with empty fields. But the signing page stays open for an offer that has expired, has been cancelled or is confirmed already. The signing itself (steps 6 and 7) is not tested here: the owner signs on his phone.",
+   "records": [
+    "Orders: S01028 (Sales Order, signed on the phone at 16:08), S01030 (deposit, Sales Order), S01031 and S01034 (Cancelled)",
+    "Products: TEST 26DEC NEW garden survey",
+    "Contacts: TEST 26DEC NEW Signing Garden"
+   ],
+   "not_tested": [
+    "step 6: not tested here: the owner signs on his phone. In this browser the drawn signature cannot be stored: POST www.nocoly.com/file/mingdao/upload/putb64/... answers 400 'token parse error', the page says 'Save failed!' (the test connection replaces the header, BUILDING.md). Read afterwards in the app: S01028 was signed on the phone at 16:08:58, is a Sales Order, signature and Signed By are filled; the run of Signed: confirm the order is done and its mail step ran",
+    "step 7: not tested here: the owner signs on his phone. Read afterwards: the same link now says 'Submitted successfully' and offers no Accept & Sign; Share for Signature is no longer offered",
+    "step 8: signing an offer with a deposit; seen only that the page opens on the last day and offers Accept & Sign",
+    "step 9: that the signature stays after Confirm",
+    "steps 10 and 11: what is stored when somebody signs a cancelled or expired offer"
+   ],
+   "findings": [
+    "E2E-NEW-B1",
+    "E2E-NEW-B2"
+   ]
+  },
+  {
+   "id": "E2E-NEW-32",
+   "verdict": "satisfied",
+   "why": "Request, order and delivery reminder of P00496 each went out once, to the vendor's one address, each with its PDF; the order shows when it was mailed and when the reminder went. After Acknowledge no reminder can be sent any more, a vendor without an address is refused in plain words, and no run failed.",
+   "records": [
+    "Purchase Orders: P00496 (Purchase Order, fully received, not billed), P00498 (Cancelled)",
+    "Contacts: TEST 26DEC NEW Reminder Timber, TEST 26DEC NEW Timber By Phone",
+    "Products: TEST 26DEC NEW oak board (10 on hand)"
+   ],
+   "not_tested": [
+    "how the three mails look in the mailbox: checked by the main session"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-33",
+   "verdict": "bug",
+   "why": "Invoice, payment receipt, payment reminder and statement of account each went out once, to the one address on the customer's card, with the right figures; a double click on Send made one mail; the second reminder on the same day and a customer without an address are refused in plain words. But the very first reminder a customer gets already speaks of earlier reminders when the invoice is 30 or more days late.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Late Payer, TEST 26DEC NEW Paper Customer",
+    "Invoices: INV/2026/00088, 00091, 00092, 00093 (Paid), 00096 (Paper Customer, 54.00, posted and unpaid)",
+    "Payments: PBNK1/2026/00099",
+    "Statements of Account: a Payment Reminder and a Statement of Account of TEST 26DEC NEW Late Payer - 26/12/2026"
+   ],
+   "not_tested": [
+    "how the four mails look in the mailbox: checked by the main session"
+   ],
+   "findings": [
+    "E2E-NEW-B4",
+    "E2E-NEW-B7"
+   ]
+  },
+  {
+   "id": "E2E-NEW-34",
+   "verdict": "bug",
+   "why": "Every e-invoice step works on LHDN's trial system: the app refuses what is incomplete, LHDN's refusal of a wrong tax number can be put right, credit note, cancellation with a reason and payment are right. The bug lies before that: an invoice for a customer abroad that is confirmed within some 10 seconds of saving is posted with the Malaysian 8% tax.",
+   "records": [
+    "Invoices: INV/2026/00070 (Valid, paid), RINV/2026/00014 (credit note 100.00, Valid), INV/2026/00073 (Cancelled at LHDN), PBNK1/2026/00088 (payment)",
+    "side tests, all Cancelled, never sent: INV/2026/00074, 00075, 00076, 00077",
+    "Contacts: TEST 26DEC NEW Merlion Cafe",
+    "Products: TEST 26DEC NEW export advice"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B3"
+   ]
+  },
+  {
+   "id": "E2E-NEW-35",
+   "verdict": "satisfied",
+   "why": "LHDN's answer about a tax number is shown and is cleared when a number changes. The bill of a foreign vendor is refused while data are missing, then goes to the trial system as a self-billed e-invoice (type 11), becomes Valid, and is cancelled there and in the app with a reason. No failed run.",
+   "records": [
+    "Invoices: BILL/2026/00108 (Cancelled, e-invoice cancelled at LHDN)",
+    "Contacts: TEST 26DEC NEW Local Office (its tax fields are empty again), TEST 26DEC NEW Cloud Merlion",
+    "Products: TEST 26DEC NEW cloud hosting"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-36",
+   "verdict": "bug",
+   "why": "Every till sale reached LHDN's trial system once: order 3 and order 4 on invoices of their own (Valid), orders 1 and 2 in one consolidated e-invoice (Valid, then cancelled within the time allowed). A late request and the button Invoice on a consolidated order are both refused in plain words. The receipt, the invoice and the refusal went out once each. Only the back office window Send Receipt does not remember the address used before.",
+   "records": [
+    "POS Configs: TEST 26DEC NEW mail shop, terminal TEST 26DEC NEW mail till, session POS/2026/00144 (Closed & Posted)",
+    "POS Orders: POS/2026/12/00536, 00537, 00540, 00541",
+    "Invoices: INV/2026/00117, INV/2026/00119, closing entry POSC/2026/00065",
+    "MyInvois Documents: INV/2026/00117 and INV/2026/00119 (Valid), CINV/2026/00006 (Cancelled)",
+    "E-Invoice Requests: two, for POS/2026/12/00541 (Sent) and POS/2026/12/00537 (Refused)"
+   ],
+   "not_tested": [
+    "how the three mails look in the mailbox: checked by the main session",
+    "the public page on which a customer would ask for an e-invoice: the request was made in the app, as the flow says"
+   ],
+   "findings": [
+    "E2E-NEW-B5",
+    "E2E-NEW-B8"
+   ]
+  },
+  {
+   "id": "E2E-NEW-37",
+   "verdict": "bug",
+   "why": "The applicant got one confirmation by itself and one invitation, and no second mail when moved between stages. But the invitation came without the place that was typed: seen only in the mailbox, repaired at 18:32 and right in the second invitation of 18:36.",
+   "records": [
+    "Applicants: TEST 26DEC NEW Aina (Hired), TEST 26DEC NEW Badrul (Refused)",
+    "Employees: TEST 26DEC NEW Aina",
+    "Job Positions: TEST 26DEC NEW Mail Clerk; Departments: TEST 26DEC NEW Mail Room"
+   ],
+   "not_tested": [
+    "how the three mails look in the mailbox: checked by the main session"
+   ],
+   "findings": [
+    "E2E-NEW-B6"
+   ]
+  },
+  {
+   "id": "E2E-NEW-38",
+   "verdict": "satisfied",
+   "why": "One mail with subject, text and PDF went to the driver of the chosen vehicle; the vehicle without a driver was named in the answer. With a driver who has no address nothing is sent to anybody, and the app says who it is. The window is empty again after sending, and the driver history gets its end dates.",
+   "records": [
+    "Vehicles: TEST 26DEC NEW MAIL 1, MAIL 2, MAIL 3",
+    "Employees: TEST 26DEC NEW Driver Zul, TEST 26DEC NEW Driver Mei (each with a contact of the same name)"
+   ],
+   "not_tested": [
+    "how the mail looks in the mailbox: checked by the main session"
+   ],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "step": 11,
+   "kind": "bug",
+   "title": "An expired quotation can still be opened for signing when its Expiration was moved to an earlier day after sharing",
+   "happens": "The quotation was shared with Expiration 02/01/2027, then Expiration was set to 25/12/2026. The button Share for Signature disappears, but the old link still opens and offers Add Signature, Signed By and Accept & Sign. The page shows the past date and says nothing about it.",
+   "should": "After the Expiration date the offer cannot be accepted any more, as the app itself says for Share for Signature and as in Odoo (_has_to_be_signed: not is_expired; the portal page says the offer has expired).",
+   "repeat": "Orders: new quotation, Online Signature ticked, Expiration in 7 days, press Share for Signature. Change Expiration to yesterday, save. Open the Signing Link in a private window: Accept & Sign is there.",
+   "cause": "Workflow Share for Signature 6ab27f10789584ded342675d gives the link its end (23:59 on Expiration) once, when it is made; nothing shortens or closes the link when Expiration changes. Signed: confirm the order 6ab28144e606b26d2601895f starts on Signature filled, Status Quotation or Quotation Sent, Online Signature ticked, and has no condition on Expiration, so by its settings it would confirm the order. Not proved: the confirmation itself, because no signature can be stored with this connection.",
+   "where": "Orders / Share for Signature 6ab27f10789584ded342675d and Signed: confirm the order 6ab28144e606b26d2601895f",
+   "owner": "Casimir",
+   "effect": "A customer can accept an old price after the company has ended the offer, and the order would confirm itself.",
+   "evidence": [
+    "S01034 (first time), S01028 (second time, Expiration put back afterwards)",
+    "shots/extra/E2E-NEW-31-11-expired.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "id": "E2E-NEW-B1",
+   "flow": "E2E-NEW-31"
+  },
+  {
+   "step": 10,
+   "kind": "gap",
+   "title": "The signing page of a cancelled or already confirmed order still offers Accept & Sign",
+   "happens": "The link of a cancelled quotation, and of one the salesperson has confirmed, opens as before: the status bar reads Cancelled, but Add Signature, Signed By and the blue button Accept & Sign are there. No text says that the offer is closed.",
+   "should": "The page says that the offer is cancelled or confirmed and takes no signature, as in Odoo (the sign button hangs on _has_to_be_signed; a cancelled order shows a red notice).",
+   "repeat": "Orders: new quotation with Online Signature, press Share for Signature, then Cancel. Open the Signing Link in a private window.",
+   "cause": "Cancel 6ab1070a94093ab76bcc899e and Confirm 6ab10707886e6e7c8b386eb3 leave the fill-in link open. Signed: confirm the order only starts at Quotation or Quotation Sent, so the Status is safe by its settings, but then nobody is told that the customer tried to accept.",
+   "where": "Orders / Share for Signature 6ab27f10789584ded342675d, Cancel 6ab1070a94093ab76bcc899e",
+   "owner": "Casimir",
+   "effect": "The customer believes the order is placed; the salesperson hears nothing.",
+   "evidence": [
+    "S01031 and S01034 cancelled, S01030 confirmed",
+    "shots/extra/E2E-NEW-31-10-cancelled.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "id": "E2E-NEW-B2",
+   "flow": "E2E-NEW-31"
+  },
+  {
+   "step": 2,
+   "kind": "bug",
+   "title": "An invoice for a customer abroad keeps the domestic tax when it is confirmed right after saving",
+   "happens": "New customer invoice for a Singapore customer, 1 x a service of 500.00 with Sales Taxes 8% S. Saved, then Confirm 5 to 9 seconds later: the invoice is posted with Fiscal Position Foreign Trade, but the line still has 8% S: tax 40.00, total 540.00, and the entry books 40.00 to 470200 SST Control Account. It stays so. The same invoice, confirmed later (INV/2026/00074), has no tax and a total of 500.00.",
+   "should": "The tax follows the fiscal position whatever the speed of the clerk, as in Odoo, where the position changes the lines in the form before saving. Confirm waits for the swap, or does it itself.",
+   "repeat": "Invoices › New: Customer / Vendor = a company in Singapore, one line with a product that has 8% S, Submit. On the record that opens press Confirm at once. Read Tax and Total after half a minute.",
+   "cause": "The position is written after saving by 6ac342dd5fa8a0f296550b84 (Invoices: fiscal position from the customer). The lines are swapped by 6ac438f9f43c1c6efbe429e9 (Invoices: swap the taxes of lines saved before the fiscal position): it waits 5 seconds and goes on only while the Status is Draft. Confirm in that time makes the invoice Posted, so the swap is left out. Confirm itself does not look at the position.",
+   "where": "Invoices / workflow 6ac438f9f43c1c6efbe429e9 and Confirm one document",
+   "owner": "Casimir",
+   "effect": "A foreign customer is charged 8% SST that is not due, and the SST account is wrong. Nobody is told.",
+   "evidence": [
+    "INV/2026/00075, 00076, 00077: Confirm 7, 5 and 9 seconds after saving, each tax 40.00, total 540.00 (Cancelled afterwards)",
+    "INV/2026/00074: no tax, 500.00"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-34",
+   "id": "E2E-NEW-B3"
+  },
+  {
+   "step": 6,
+   "kind": "gap",
+   "title": "The first payment reminder a customer ever gets says that it was reminded before",
+   "happens": "Send Reminder on a customer who never had a reminder: with the oldest invoice 35 days late the letter and the mail say \"We have not yet received your payment for the amounts below, although we reminded you before.\" With 50 days late: \"Despite our earlier reminders the amounts below are still unpaid.\"",
+   "should": "The first letter to a customer is the First Reminder, the next one the second, and so on; or the words of the higher levels do not speak of earlier reminders unless one was sent.",
+   "repeat": "Contacts: new customer without Email. Invoices: customer invoice with Invoice Date 80 days ago, Confirm. View Overdue: tick it, More Actions > Send Reminder, answer yes. Open the new Payment Reminder in Statements of Account: Reminder Level Final Reminder, Message \"Despite our earlier reminders …\".",
+   "cause": "proved: Invoicing Sub - Make a statement of account 6b2ac635ffa867db919931ed, step What the statement says, takes the highest level whose Days the oldest overdue document has reached; the earlier reminders it reads are only used to refuse a second one on the same day.",
+   "where": "Contacts / Invoicing Sub - Make a statement of account 6b2ac635ffa867db919931ed; worksheet Reminder Levels (Message)",
+   "owner": "Casimir",
+   "effect": "A good customer who simply forgot gets a sharp letter about reminders that were never sent.",
+   "evidence": [
+    "Statements of Account: TEST 26DEC NEW Late Payer - 26/12/2026 (Second Reminder, sent 17:49)",
+    "Statements of Account: TEST 26DEC NEW Paper Customer - 26/12/2026 (Final Reminder, not sent)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-33",
+   "id": "E2E-NEW-B4"
+  },
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "Send Receipt in the back office opens with an empty address, although the order keeps the one used at the till",
+   "happens": "The receipt of a walk-in sale was mailed from the till. The order shows that address in Email and Receipt Sent is ticked. Send Receipt on the same order opens a window whose Email is empty.",
+   "should": "The window proposes the address that stands on the order, and the customer's address only when the order has none.",
+   "repeat": "Till: sell something without a customer, type an address on the receipt, press Send. POS Orders: open the order, press Send Receipt, look at Email in the window, press Cancel.",
+   "cause": "proved: the button Send Receipt 6b2b5f4abb0a1fd6d9c3639d fills Email 6b2b5f38bb0a1fd6d9c36391 with the Email of the Customer (45-buttons.md: 'the address is filled in from the customer'); a sale without a customer gives an empty value, and that hides the address stored on the order.",
+   "where": "POS Orders / button Send Receipt 6b2b5f4abb0a1fd6d9c3639d",
+   "owner": "Travis",
+   "effect": "Whoever sends the receipt again types the address by hand; with a slip it goes to a stranger.",
+   "evidence": [
+    "POS/2026/12/00536",
+    "shots/extram/receipt-window.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-36",
+   "id": "E2E-NEW-B5"
+  },
+  {
+   "id": "E2E-NEW-B6",
+   "flow": "E2E-NEW-37",
+   "step": 5,
+   "kind": "bug",
+   "title": "The interview email leaves out the place that was typed, and the window does not ask for a meeting link",
+   "happens": "The place typed in the Meeting window stood in the interview, but not in the email. A link had no field of its own.",
+   "should": "The email says where the interview is, or gives the link to join.",
+   "cause": "The step that writes the email read the place after the step Empty the form had cleared it (new email design of 26 December, 16:36).",
+   "where": "Applicants › Meeting, workflow Recruitment - Plan an interview 6b2ac35dfde3866cd8701c52",
+   "owner": "Travis",
+   "effect": "The applicant does not know where to go.",
+   "evidence": [
+    "email of 18:20 without a place"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "repeat": "Plan an interview with a place and invite the applicant.",
+   "repaired": "2026-12-26 18:32",
+   "repair": "The email reads place and link from the interview itself. The window has the field Interview Link, the email a button to join, and an invitation needs a place or a link.",
+   "retest": "Real email of 18:36: date, time, place and button are there. Without place and link the invitation is refused."
+  },
+  {
+   "id": "E2E-NEW-B7",
+   "flow": "E2E-NEW-33",
+   "step": 8,
+   "kind": "bug",
+   "title": "PDFs in emails arrive with a cut-off name such as \"2026.pdf\"",
+   "happens": "The statement arrived as \"2026.pdf\", the payment receipt as \"00099.pdf\".",
+   "should": "The name says which document it is.",
+   "cause": "Everything before the last slash of a file name is cut off in an email; numbers and dates hold slashes.",
+   "where": "payment receipt, statement of account, till receipt, delivery slip",
+   "owner": "Travis",
+   "effect": "The customer cannot tell the files apart.",
+   "evidence": [
+    "emails of 17:47 and 17:53"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "repeat": "Send a payment receipt.",
+   "repaired": "2026-12-26 18:59",
+   "repair": "Slashes become underscores, dates are written 26-12-2026.",
+   "retest": "Real emails of 19:31: \"Payment Receipt - PBNK1_2026_00099.pdf\" and \"Statement of Account - … - 26-12-2026.pdf\"."
+  },
+  {
+   "id": "E2E-NEW-B8",
+   "flow": "E2E-NEW-36",
+   "step": 6,
+   "kind": "bug",
+   "title": "The email of an invoice that is already paid at the till asks for payment",
+   "happens": "\"Please pay it by 26/12/2026\" although RM 0.00 is due.",
+   "should": "A paid invoice is not asked for again.",
+   "cause": "The email looked at a text of the workflow, not at the amount due.",
+   "where": "Send one invoice 6aed2c1e9ba1780c7247436d, mail/invoice.js",
+   "owner": "Travis",
+   "effect": "A customer who has paid is asked to pay again.",
+   "evidence": [
+    "email of 18:51, INV/2026/00119"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "repeat": "Send the invoice of a paid till sale.",
+   "repaired": "2026-12-26 18:59",
+   "repair": "When nothing is due the email says \"It is already paid. Thank you!\"",
+   "retest": "Tried on four examples (paid, open, partly paid, credit note). Not yet seen in a real email."
+  }
+ ],
+ "noticed": [
+  "The Send window of an order shows Message and Copy To only; it does not name the address the mail goes to (it stands on the customer card behind the window). Odoo names the recipient in the window.",
+  "E2E-NEW-31: the signing page lists every detail of the customer, empty ones too, as a label with a grey dash; Odoo leaves empty lines out (only how it looks).",
+  "Fiscal position Foreign Trade takes 0% NA off a line 6 to 20 seconds after saving (as the tenant's Odoo, TEST-RUN-2026-12.md: saas-19.4 map_tax). LHDN wants a tax on every line, so for each export invoice of a service the clerk must choose 0% NA again by hand before Send To MyInvois; the refusal says so clearly.",
+  "A refused (Invalid) e-invoice is sent again on the same MyInvois Document, as in Odoo (l10n_my_edi/models/account_move.py:174): the flow text expected two documents.",
+  "Also on a bill the fiscal position Foreign Trade takes 0% NA off the line after saving; the clerk has to choose it again before LHDN takes the document."
+ ]
+}

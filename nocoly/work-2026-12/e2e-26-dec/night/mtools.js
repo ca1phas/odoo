@@ -1,0 +1,11 @@
+// ── for the morning halves ──
+const cp = process.mainModule.require('child_process');
+// these steps belong to the day after the evening half: on any other day they are blocked, not wrong
+const night = () => { const d = (S.eve || {}).day; if (d !== T.day(-1)) { const e = new Error(d ? `the evening half was run on ${d}: these steps belong to the day after it, today is ${T.day(0)}` : 'the evening half (part 1) has not been run'); e.blocked = true; throw e; } };
+const hist = (...a) => { const o = cp.execFileSync(L.ROOT + '/hist.py', a, {encoding: 'utf8', timeout: 170000}); if (/COULD NOT READ/.test(o)) throw new Error('the run history could not be read: ' + o.slice(0, 200)); return o.split('\n').filter(l => / › /.test(l)); };
+// a job ran once on that day, at its hour (a minute or two late is fine), and it ended well
+const job = (c, wf, what, at, day = today) => { const l = hist('--since', `${day} 00:00`, '--until', `${day} 23:59`, '--wf', wf, '--status', 'all'), late = l.length ? (Date.parse(l[0].slice(0, 16).replace(' ', 'T') + 'Z') - Date.parse(`${day}T${at}:00Z`)) / 6e4 : -1; c.eq(`${what}: runs on ${day}`, l.length, 1); c.ok(`${what}: at ${at} and ended well`, late >= 0 && late <= 3 && l.every(x => / \| done \| /.test(x)), l.join(' ; ').slice(0, 300) || 'no run'); };
+// failed and stopped runs of the night on these worksheets: those on own records count, the others are only mentioned
+const failed = (c, sheets, from = `${today} 00:00`) => { const l = hist('--since', from, '--until', `${today} 09:00`, '--ws', sheets), mine = l.filter(x => Object.values(S.names).concat(Object.values(S.plates || {})).some(n => x.includes(n))); c.eq('failed or stopped runs of the night on own records', mine.length, 0); if (l.length) c.saw(`${mine.length} of ${l.length} failed or stopped runs are ours: ${l.slice(0, 3).join(' ; ').slice(0, 400)}`); };
+const said = (wf, since, title) => cp.execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', since, '--title', title], {encoding: 'utf8', timeout: 120000}).split('\n').filter(l => / \| /.test(l) && !/ \| - *$/.test(l));
+const found = async (ws, view, word) => { await ems.list(ws, view); const r = await ems.listRows(word); return (Array.isArray(r) ? r : []).filter(x => Object.values(x).some(v => String(v).includes(word))); };
