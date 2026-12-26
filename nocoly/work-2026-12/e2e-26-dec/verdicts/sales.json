@@ -27,6 +27,30 @@
    "findings": []
   },
   {
+   "id": "E2E-SALES-03",
+   "verdict": "satisfied",
+   "why": "Six of ten stools went out, the rest came back as a waiting delivery that reserved by itself when the purchase arrived; two invoices made the total of the order and were paid in parts. The line shows what is there and what is coming, a delivery closed short tells the salesperson and lets the order be invoiced as finished, and a cancelled order gives everything back (SALES-G1, G2 and G3 hold). Settled: a partly reserved delivery shows a second detailed line with 0 for what is missing; Quantity To Invoice is no column of the order's lines, just as in Odoo.",
+   "records": [
+    "Contacts: TEST 26DEC SALES r4 Bukit Stool Supplier",
+    "Products: TEST 26DEC SALES r4 bar stool",
+    "Orders with Customer Reference TEST 26DEC SALES r4 stools, five more, all at once",
+    "Transfers: WH/OUT/04494 closed short"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-04",
+   "verdict": "satisfied",
+   "why": "A deposit of 30 percent was invoiced per tax, posted to 440400 and paid; the final invoice took it off again, both invoices make the total of the order and the deposit account ends at zero for it. Three wrong values were refused with the reason, a cancelled deposit was not taken off, and Recreate gave a clean quotation without the old deposit lines (SALES-B5 stays repaired).",
+   "records": [
+    "Orders: S01042 (deposit and balance), S01043 (cancelled deposit, order cancelled at the end to free its desk), S01044 (recreated quotation)",
+    "Invoices: INV/2026/00071 (deposit) and the final invoice of S01042"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-SALES-05",
    "verdict": "satisfied",
    "why": "Dealer prices by category, quantity and date, a second list on top of the first, six wrong rules refused with a clear message, a loop caught and shown, and the order took the right price each time, also by the pack through delivery and invoice. Settled: a price list in ringgit has an empty Currency, because the form says so and the picker offers only foreign money.",
@@ -40,5 +64,7 @@
   }
  ],
  "findings": [],
- "noticed": []
+ "noticed": [
+  "Not on records of these flows, seen twice on 26 December: 'Inventory - Initialize Transfer Draft' (6ac5ac57c95312eaa1687e27) failed on WH/OUT/04450 at 14:49:57 (run 6b2f6395ffa867db91a45423) and on WH/OUT/04462 at 14:55:36 (run 6b2f64e8f628c04aa3354bf1), 'data does not exist' at the step 'As soon as possible, as in the form'. Whose transfers they are and why the record was missing is not proved."
+ ]
 }

@@ -18,8 +18,8 @@
    "verdict": "satisfied",
    "why": "Categories, eleven till products with sizes, serial numbers and lots, barcodes, opening stock, gift set, notes, presets, coins, printer, price list and customers were made; every wrong entry was refused with its own words; the till shows exactly the shop's ten tiles with the right prices, tabs and marks.",
    "records": [
-    "Products: TEST 26DEC POS mug, glass, tea, coffee, postcard, gift wrapping, radio, honey, t-shirt, gift set, tip, discount, service charge",
-    "Pricelists: TEST 26DEC POS members"
+    "Products: TEST 26DEC POS r3 mug, glass, tea, coffee, postcard, gift wrapping, radio, honey, t-shirt, gift set, tip, discount, service charge (the last of three runs; the shop sells these)",
+    "Pricelists: TEST 26DEC POS r3 members"
    ],
    "not_tested": [],
    "findings": []
@@ -107,6 +107,7 @@
  ],
  "noticed": [
   "The shop keeps its Last Validation Error (at least one payment method) after the payment methods were added, and its card on Operation Deck › Point of Sale shows it, until the next Open Session (seen 26 Dec, 14:13).",
-  "A till that has just been loaded does not take the first scan: the keys reach the till only after somebody has clicked in it once (it is a frame of the page). No message says so."
+  "A till that has just been loaded does not take the first scan: the keys reach the till only after somebody has clicked in it once (it is a frame of the page). No message says so.",
+  "The table Variants on a product also lists the archived plain variant of before the sizes, without a mark: the T-shirt with S, M and L reads Variants(4). The till, the pickers and the hidden count of active variants are right (3)."
  ]
 }

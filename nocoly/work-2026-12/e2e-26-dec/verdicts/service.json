@@ -140,6 +140,28 @@
     "step 9: the email itself was not sent, the window was read and closed"
    ],
    "findings": []
+  },
+  {
+   "id": "E2E-SVC-16",
+   "verdict": "partly",
+   "why": "Distances, costs and cost per kilometre are right all the way, also after a late reading, a deleted reading and a changed price. Only the cost line of a cancelled visit stays in the list with 0.00.",
+   "records": [
+    "Vehicles: ODO and MIL cars of run 1"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B5"
+   ]
+  },
+  {
+   "id": "E2E-SVC-17",
+   "verdict": "satisfied",
+   "why": "Contracts follow their dates, warn once and in time, are renewed, closed and taken up again, and the lease gives one cost line that follows a changed price. All twelve steps passed, no failed run.",
+   "records": [
+    "Vehicles: CON car of run 1 with its four contracts"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -227,6 +249,27 @@
    "old": "",
    "flow": "E2E-SVC-04",
    "id": "E2E-SVC-B4"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "A cancelled visit keeps a cost line of 0.00",
+   "happens": "A visit of 80.00 gives a cost line. When its Stage is set to Cancelled the line stays under Costs of the vehicle and in Vehicle Costs, with Cost 0.00. Cost this Year is right (378.00).",
+   "should": "The line goes away, as for a visit that was entered as Cancelled from the start (it gets no line) and as the flow expects. In Odoo the cost report leaves cancelled visits out.",
+   "repeat": "Fleet > Services > New: any service type, own vehicle, Cost 80. Wait for the line in Fleet > Vehicle Costs. Set Stage to Cancelled and save. After a minute the line reads 0.00.",
+   "cause": "Proved: workflow Fleet - What a service costs (6b2ab802becccd95cfa4bb3a), branch Has it a line? > Does it still cost something? > No, step It costs nothing writes Cost 0 on the line instead of deleting it.",
+   "where": "Vehicle Costs / workflow 6b2ab802becccd95cfa4bb3a",
+   "owner": "Casimir",
+   "effect": "The controller sees rows of 0.00 for work that was called off; no figure is wrong.",
+   "evidence": [
+    "Vehicle Costs a621b4f2-e534-4739-af30-76e17bc2db56 (80.00, then 0.00)",
+    "second try with a visit of 45.00 on the MIL car, service ff4d6ae9-c016-4332-abaa-242b1ca4ead5: 0.00 after 40 s",
+    "shots/servicec/svc16-costs.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SVC-16",
+   "id": "E2E-SVC-B5"
   }
  ],
  "noticed": [

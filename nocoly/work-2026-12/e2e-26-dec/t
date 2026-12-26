@@ -62,6 +62,9 @@ def follow():
     print(f'… still running. ./t {tag} --wait')
 if wait: follow(); sys.exit()
 guard(); stop()
+try:
+    import lanes; lanes.keep()
+except Exception: pass
 if not up(): start()
 if reload_: print(call('/reload')); sys.exit()
 flow=a.pop(0) if a else ''

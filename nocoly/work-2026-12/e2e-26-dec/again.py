@@ -13,7 +13,7 @@ def opt(n,val=True):
     i=a.index(n)
     if not val: del a[i]; return True
     v=a[i+1]; del a[i:i+2]; return v
-rnd=opt('--round') or '2'; secs=min(int(opt('-s') or 240),240); wait=opt('--wait',False); table=opt('--table',False); every=opt('--all',False); work=opt('--work',False); mark=opt('--even',False)
+rnd=opt('--round') or '2'; secs=min(int(opt('-s') or 240),240); wait=opt('--wait',False); table=opt('--table',False); every=opt('--all',False); work=opt('--work',False); missing=opt('--missing',False)
 def first(k):
     """last result of every step in the first test, by the testers"""
     o={}
@@ -88,13 +88,16 @@ V=json.load(open(f'{R}/verdicts/{k}.json'))['flows'] if os.path.exists(f'{R}/ver
 # not for the machine: warehouses that stay open, night jobs in two halves, phone, company switches
 ONCE={'E2E-WMS-01',*[f'E2E-NEW-{n:02}' for n in (1,2,3,4,5,6,7,18,19,20,25,26,27,28,*range(31,45))]}
 todo=a or [v['id'] for v in V if v['id'] not in ONCE]; F=first(k)
+if missing: todo=[f for f in todo if not os.path.exists(f'{D}/{f}.json')]                    # only what this round still lacks
+if missing and not todo: sys.exit()
 if not todo: sys.exit(f'{k}: no flow has a verdict yet')
 fresh(); n=0
 for flow in todo:
     why=meter.guard()
     if why: print('STOP',why,flush=True); break
     if not parts(flow): print(flow,'has no script',flush=True); continue
-    while os.getloadavg()[0]>8.5: time.sleep(20)                                      # on an overloaded machine a repeat proves nothing
+    mem=lambda:int(next(l for l in open('/proc/meminfo') if l.startswith('MemAvailable')).split()[1])/1e6
+    while os.getloadavg()[0]>8.5 or mem()<3: time.sleep(20)                                      # on an overloaded machine a repeat proves nothing
     n+=1
     if n%4==0: fresh()                                                               # a fresh browser every few flows: pages grow slow
     base={key[1]:r['result'] for key,r in F.items() if key[0]==flow}; tries=[]

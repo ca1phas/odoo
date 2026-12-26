@@ -51,6 +51,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-WMS-05",
+   "verdict": "satisfied",
+   "why": "The reservation follows every change of a confirmed delivery: 20 to 35 to 8, an added product, a second shelf, a deleted line, a quantity set to 0, only the picked goods shipped, a split and a sale at the counter. One expectation of step 10 was put right: when the place goes from Shelf A back to MA/Stock, the 10 pins are reserved again after Check Availability, not by themselves; Odoo 19 does the same (stock_move.py, write looks again only for lines that lie outside the new place) and workflow 6b2d9789becccd95cf7c017d says so in its code.",
+   "records": [
+    "Products: TEST 26DEC WMS brace, pin",
+    "Transfers: receipt of 80 and 30, delivery D with backorder XVQ/OUT/04479 (cancelled), XVQ/OUT/04490 and 04491, 04500 and 04502 (cancelled), counter sale of 2"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -76,5 +87,8 @@
    "id": "E2E-WMS-B1"
   }
  ],
- "noticed": []
+ "noticed": [
+  "Not from these flows: Inventory - Initialize Transfer Draft (6ac5ac57c95312eaa1687e27) failed twice on 26 Dec, 14:49 on WH/OUT/04450 and 14:55 on WH/OUT/04462, at the step 'As soon as possible, as in the form': the record does not exist. Both transfers are gone now; who made and removed them was not looked into.",
+  "A delivery that got only a part of its goods shows a second detailed line with quantity 0 at the transfer's own place (seen on XVQ/OUT/04419: 50 from Shelf A and 0 from XVQ/Stock). It does no harm at Validate."
+ ]
 }

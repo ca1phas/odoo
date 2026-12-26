@@ -15,14 +15,12 @@
   {
    "id": "E2E-CRM-02",
    "verdict": "bug",
-   "why": "The new contact is made once and complete (company, person, address, state and country), a colleague lands under the same company, a known e-mail is recognised. But when the salesperson empties the proposed contact, the e-mail is lost and a nameless contact with a quotation is made instead of nothing.",
+   "why": "The new contact is made once and complete (company, person, address, state and country), a colleague lands under the same company, a known e-mail is recognised and proposed. But when the salesperson empties the proposed contact, the e-mail and phone are wiped with it: the deal loses them, the new contact is made without them, and the built-in warning about the double never comes.",
    "records": [
-    "Leads: TEST 26DEC CRM r3 counter for Kopi Kita / stools / sign board / one lamp",
-    "Orders: S01009 (wrong)"
+    "Leads: TEST 26DEC CRM r4 counter for Kopi Kita / stools / sign board / sign board two / one lamp",
+    "Orders: S01039 (made without the warning)"
    ],
-   "not_tested": [
-    "step 8: the message to the person who pressed (it is only sent in the branch that is never reached here)"
-   ],
+   "not_tested": [],
    "findings": [
     "E2E-CRM-B1"
    ]
@@ -48,30 +46,42 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-CRM-05",
+   "verdict": "satisfied",
+   "why": "A plan is written once, a wrong step is refused with a message at its cell and can be put right, and the plan makes its activities on a deal, a quotation and a contact with one press, each on its own day at 09:00 (one month after 31 January is 28 February). Changing or archiving a plan leaves the launches made before alone.",
+   "records": [
+    "Activity Plans: TEST 26DEC CRM New customer plan / After the quotation / Keep in touch (archived)",
+    "Leads: TEST 26DEC CRM plan deal",
+    "Orders: S01027"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
   {
+   "id": "E2E-CRM-B1",
    "step": 8,
    "kind": "bug",
-   "title": "Emptying the Contact in New Quotation… wipes the e-mail and phone and makes a contact named like the deal",
-   "happens": "Opportunity with the e-mail of a known contact and no Contact: New Quotation… proposes that contact. As soon as the Contact is emptied, Email (and Phone) in the window are emptied too. After OK the opportunity has no e-mail any more, a new contact named like the opportunity (no e-mail, no company) is made, becomes its Contact and gets a quotation. The check 'Another contact has this email' is never reached.",
-   "should": "The typed e-mail and phone stay. With an empty Contact and a known e-mail nothing is made and the person is told that another contact has this e-mail already. Odoo keeps the e-mail when the partner is emptied (addons/crm/models/crm_lead.py _compute_email_from: only an e-mail of a partner is taken over).",
+   "title": "Emptying the Contact in New Quotation… wipes the e-mail and phone of the deal",
+   "happens": "Opportunity with the e-mail of a known contact and no Contact: New Quotation… proposes that contact. As soon as the Contact is emptied, Email (and Phone) in the window are emptied too. After OK the opportunity has no e-mail any more; a new contact named like the opportunity, without e-mail, becomes its Contact and gets the quotation; nobody is told that a contact with this e-mail is there already.",
+   "should": "The typed e-mail and phone stay. The new contact gets them, and whoever pressed is told: 'A new contact was made for …, but another one, …, has the same email' (this is how the workflow is built and what happens when the e-mail is typed again in the window). Odoo keeps the e-mail when the partner is emptied (addons/crm/models/crm_lead.py _compute_email_from only takes over the e-mail of a partner that has one). The flow had expected that nothing is made; the app is built otherwise, as Odoo's 'create a new customer'.",
    "repeat": "Leads › New Opportunity with only a name and the Email of an existing contact; wait until Contact With This Email shows; New Quotation…; empty Contact with its x: Email becomes empty; OK. The same loss on the form itself: open an opportunity with a Contact, empty Contact: Email and Phone are gone before saving.",
-   "cause": "The fields Email 6aad111d7d58b0f449314224 and Phone 6aad111d7d58b0f449314225 of Leads take their default value from the Contact (advancedSetting.defsource, rcid 6aad117a805aef703286ac4d), so an empty Contact empties them; the button saves the empty values and the workflow then goes 'Has it an email?' No › 'Has it a company name?' › Neither › Make a contact with the name of the opportunity.",
-   "where": "Leads fields Email and Phone; button New Quotation… and workflow 6b2ac0e6ffa867db91903b4f (Has it an email?, Neither)",
+   "cause": "Leads › Email 6aad111d7d58b0f449314224 and Phone 6aad111d7d58b0f449314225 take their default from the Contact (advancedSetting.defsource, rcid 6aad117a805aef703286ac4d), so an empty Contact empties them. The button saves the empty values; the workflow then goes 'Has it an email?' No › 'Has it a company name?' › Neither › Make a contact with the name of the opportunity, past the step 'Another contact has this email'.",
+   "where": "Leads fields Email and Phone; button New Quotation… and its workflow 6b2ac0e6ffa867db91903b4f",
    "owner": "Casimir",
-   "effect": "The salesperson loses the customer's address and phone from the deal, and Contacts gets a nameless double with a quotation in its name.",
+   "effect": "The salesperson loses the customer's address and phone from the deal, and Contacts gets a double without an e-mail that nobody is warned about.",
    "evidence": [
-    "Orders S00980 (run 1), S00982 (second fresh record), S01009 (run 3)",
-    "run 6b2f5d77becccd95cff3ad86",
+    "Orders S00980, S00982, S01009, S01039 (four fresh records)",
+    "run 6b2f6de2fde3866cd80671eb (no notice step) against run 6b2f6cc6e4b29d3f7d1552f5 (e-mail typed again: notice sent)",
     "shots/crm/sign2-emptied.jpg",
-    "shots/crm/E2E-CRM-02-r3-8.jpg"
+    "shots/crm/E2E-CRM-02-r4-8.jpg"
    ],
-   "times_seen": 3,
+   "times_seen": 4,
    "old": "",
-   "flow": "E2E-CRM-02",
-   "id": "E2E-CRM-B1"
+   "flow": "E2E-CRM-02"
   }
  ],
  "noticed": [

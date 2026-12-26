@@ -1,32 +1,36 @@
-const F = T.from('E2E-SVC-14').names; if (!S.plate) S.plate = 'ODO ' + T.code('odo', 4, '0123456789');
-S.names = S.names || {garage: T.name('Klang Garage'), devi: T.name('Driver Devi'), car: `${F.citraFull}/${S.plate}`}; const N = S.names, OR = 'Odometer Readings', today = T.day(0), first = T.day(-25), between = T.day(-16);      // 1 and 10 December on the day the flow was written
-const readings = async (cols = ['Odometer Value', 'Date', 'Distance (km)']) => api.find(OR, '', cols, {where: {'Vehicle': S.car}});
-const costs = async () => api.find('Vehicle Costs', '', ['Description', 'Date', 'Cost'], {where: {'Vehicle': S.car}});
-const reading = async (c, key, date, km) => { if (!S[key]) { const r = await ems.create(OR, {'Date': date, 'Vehicle': N.car, 'Odometer Value': km}, 'All'); c.saved(`reading ${km}`, r); S[key] = r.rowId; } return T.need(key); };
+const F = T.from('E2E-SVC-14').names, CT = 'Contracts', VC = 'Vehicle Costs', OR = 'Odometer Readings'; if (!S.plate) S.plate = 'COS ' + T.code('cos', 4, '0123456789'); S.names = S.names || {car: `${F.citraFull}/${S.plate}`}; const N = S.names, today = T.day(0);
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), poll = async (read, good, secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+// the figures of the page Fleet Costs, as the page itself gets them: {total, card, months, vehicles, types, kmMonths, kmVehicles}
+const figures = async shot => { const got = {}, h = async r => { if (/report\/getData/i.test(r.url())) { const j = await r.json().catch(() => null); if (j && j.data && j.data.name) got[j.data.name] = j.data; } }; ems.page.on('response', h);
+  await ems.go('/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b2e3991e32e111d35848ca3/6b2ab983c67c90b7049c2bdf', true); for (let i = 0; i < 80 && Object.keys(got).length < 6; i++) await sleep(500); await sleep(2500); ems.page.off('response', h); if (shot) await ems.shot(shot);
+  const read = n => { const d = got[n], o = {}; if (!d) return null; const names = Object.assign({}, ...Object.values(d.valueMap || {})); for (const g of d.map || []) for (const v of g.value || []) o[names[v.x] || v.x || 'all'] = (o[names[v.x] || v.x || 'all'] || 0) + Number(v.v || 0); return o; };
+  const text = (await ems.page.locator('body').innerText()).replace(/\s+/g, ' '); return {charts: Object.keys(got), card: num((text.match(/Cost of the last twelve months\s*RM\s*([\d,.]+)/) || [])[1]), total: (read('Cost of the last twelve months') || {}).all, months: read('Cost by month'), vehicles: read('Cost by vehicle'), types: read('Cost by type'), kmMonths: read('Distance by month'), kmVehicles: read('Distance by vehicle')}; };
+const lines = async (col, id) => (await api.find(VC, '', ['Date', 'Cost'], {where: {[col]: id}})).map(l => `${String(l.Date).slice(0, 7)} ${num(l.Cost).toFixed(2)}`).sort();
+const costLines = async (c, label, col, id, want) => { const l = await poll(() => lines(col, id), v => v && v.join() === want.join()); c.eq(`cost lines of ${label}`, (l || []).join(', '), want.join(', ')); };
+const contract = async (c, key, v) => { if (!S[key]) { const r = await ems.create(CT, {'Vehicle': N.car, ...v}, 'Contracts'); c.saved(key, r); S[key] = r.rowId; } return T.need(key); };
 await T.step(1, async c => {
-  if (!S.garage) { const r = await ems.create('Contacts', {'Name': N.garage, 'Country': 'Malaysia'}, 'Contacts'); c.saved('garage', r); S.garage = r.rowId; }
-  if (!S.devi) { const r = await ems.create('Contacts', {'Name': N.devi}, 'Contacts'); c.saved('driver', r); S.devi = r.rowId; }
-  if (!S.car) { const r = await ems.create('Vehicles', {'Model': F.citra, 'License Plate': S.plate, 'State': 'Registered', 'Driver': N.devi}, 'Vehicles'); c.saved('vehicle', r); S.car = r.rowId; }
-  await c.until('Vehicles', T.need('car'), {'Name': N.car, 'Driver': N.devi}, 90);
-  await reading(c, 'r1', first, 12000); await c.until(OR, S.r1, {'Name': x => String(x).startsWith(N.car), 'Driver': N.devi, 'Date': first, 'Odometer Value': 12000, 'Distance (km)': 0}, 90);
-  await c.until('Vehicles', S.car, {'Last Odometer': 12000}, 90); await ems.open('Vehicles', S.car); await c.form({'Last Odometer': 12000});
-}, {limit: 300});
+  if (!S.car) { const r = await ems.create('Vehicles', {'Model': F.citra, 'License Plate': S.plate, 'State': 'Registered'}, 'Vehicles'); c.saved('vehicle', r); S.car = r.rowId; } await c.until('Vehicles', T.need('car'), {'Name': N.car}, 90);
+  const p = await figures('SVC-18-1-page'); S.page0 = p; c.eq('charts on the page', p.charts.length, 6); c.ok('the figure on the card is the total', Math.abs(p.card - p.total) < 0.005, `${p.card} and ${p.total}`); c.ok('COS 6 is not on it yet', !(N.car in (p.vehicles || {})) && !(N.car in (p.kmVehicles || {})), Object.keys(p.vehicles || {}).length + ' vehicles');
+  c.saw(`twelve months ${p.total}; by month ${JSON.stringify(p.months)}; km ${JSON.stringify(p.kmMonths)}`);
+}, {limit: 240});
 await T.step(2, async c => {
-  await reading(c, 'r2', today, 12640); await c.until(OR, S.r2, {'Distance (km)': 640, 'Driver': N.devi}, 90);
-  await c.until('Vehicles', T.need('car'), {'Last Odometer': 12640, 'Distance this Year (km)': 640}, 90); await ems.open('Vehicles', S.car); await c.form({'Last Odometer': 12640, 'Distance this Year (km)': 640});
+  await contract(c, 'lease', {'Type': 'Leasing', 'Contract Start Date': '2026-10-15', 'Contract Expiration Date': '2027-10-14', 'Cost': 500, 'Recurring Cost': 1000, 'Recurring Cost Frequency': 'Monthly'});
+  await c.until(CT, S.lease, {'Status': 'Running', 'Cost per Month': 1000}, 90); await costLines(c, 'the leasing', 'Contract', S.lease, ['2026-10 1500.00', '2026-11 1000.00', '2026-12 1000.00']);
 }, {limit: 240});
 await T.step(3, async c => {
-  T.need('r2'); await ems.startNew(OR, 'All'); await ems.fill({'Date': today, 'Vehicle': N.car, 'Odometer Value': 12500}); const r = await ems.submit(); c.refused('lower than the last one', r, /The odometer value cannot be lower than the previous one\./); await ems.cancelNew();
-  c.eq('readings of the car', (await readings()).length, 2);
-}, {limit: 200});
+  await contract(c, 'daily', {'Type': F.road, 'Contract Start Date': '2026-11-16', 'Contract Expiration Date': '2027-11-15', 'Recurring Cost': 10, 'Recurring Cost Frequency': 'Daily'});
+  await c.until(CT, S.daily, {'Status': 'Running', 'Cost per Month': 304.38}, 90); await costLines(c, 'the daily contract', 'Contract', S.daily, ['2026-11 150.00', '2026-12 310.00']);
+}, {limit: 240});
 await T.step(4, async c => {
-  await reading(c, 'r3', between, 12300); await c.until(OR, S.r3, {'Date': between, 'Distance (km)': 300}, 90); await c.until(OR, T.need('r2'), {'Distance (km)': 340}, 90);
-  await c.until('Vehicles', S.car, {'Last Odometer': 12640, 'Distance this Year (km)': 640}, 90);
+  await contract(c, 'weekly', {'Type': F.road, 'Contract Start Date': '2026-12-07', 'Contract Expiration Date': '2027-12-06', 'Recurring Cost': 35, 'Recurring Cost Frequency': 'Weekly'});
+  await c.until(CT, S.weekly, {'Status': 'Running', 'Cost per Month': 152.19}, 90); await costLines(c, 'the weekly contract', 'Contract', S.weekly, ['2026-12 140.00']);
 }, {limit: 240});
 await T.step(5, async c => {
-  T.need('r3'); if (!S.visit) { await ems.startNew('Services', 'Services'); await ems.fill({'Service Type': F.oil, 'Vehicle': N.car, 'Date': today, 'Cost': 350, 'Vendor': N.garage, 'Vendor Reference': 'KG-88', 'Odometer Value': 12700}); const r = await ems.submit(); c.saved('visit', r); S.visit = r.rowId; }
-  await c.until('Services', T.need('visit'), {'Stage': 'New', 'Driver': N.devi, 'Cost': 350, 'Vendor': N.garage, 'Vendor Reference': 'KG-88', 'Odometer': /\S/}, 90);
-  const all = await readings(); c.eq('readings of the car', all.length, 4); const own = all.filter(r => Number(r['Odometer Value']) === 12700); c.eq('readings of 12,700', own.length, 1); c.eq('its date', (own[0] || {}).Date, today);
-  await c.until('Vehicles', S.car, {'Services': 1, 'Last Odometer': 12700, 'Cost this Year': 350, 'Distance this Year (km)': 700, 'Cost per km': 0.5}, 90);
-  await ems.open('Vehicles', S.car); await c.form({'Services': 1, 'Last Odometer': 12700, 'Cost this Year': 350, 'Distance this Year (km)': 700, 'Cost per km': 0.5});
+  await contract(c, 'insurance', {'Type': 'Insurance', 'Contract Start Date': '2025-03-10', 'Contract Expiration Date': '2027-03-09', 'Recurring Cost': 1200, 'Recurring Cost Frequency': 'Yearly'});
+  await contract(c, 'tax', {'Type': 'Road Tax', 'Contract Start Date': today, 'Cost': 250, 'Recurring Cost Frequency': 'No'});
+  await c.until(CT, S.insurance, {'Cost per Month': 100}, 90); await costLines(c, 'the insurance', 'Contract', S.insurance, ['2025-03 1200.00', '2026-03 1200.00']); await c.until(CT, S.tax, {'Cost per Month': 0}, 60); await costLines(c, 'the road tax', 'Contract', S.tax, [today.slice(0, 7) + ' 250.00']);
+}, {limit: 300});
+await T.step(6, async c => {
+  for (const [k, v] of [['visit', {'Cost': 180}], ['off', {'Cost': 99, 'Stage': 'Cancelled'}]]) if (!S[k]) { const r = await ems.create('Services', {'Service Type': F.oil, 'Vehicle': N.car, 'Date': today, ...v}, 'Services'); c.saved('visit of ' + v.Cost, r); S[k] = r.rowId; }
+  await c.until('Services', T.need('off'), {'Stage': 'Cancelled', 'Cost': 99}, 30); await costLines(c, 'the visit of 180', 'Service', T.need('visit'), [today.slice(0, 7) + ' 180.00']); await sleep(12000); await costLines(c, 'the cancelled visit', 'Service', S.off, []);
 }, {limit: 300});

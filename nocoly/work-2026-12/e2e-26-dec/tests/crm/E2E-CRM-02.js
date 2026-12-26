@@ -64,6 +64,10 @@ const pressForm = async (name, fill) => { const { q, w } = await openForm(name);
   while (Date.now() - t1 < 40000) { for (const m of await ems.msgs().catch(() => [])) seen.add(m); if (!(await up())) break; errors = await ems.formErrors().catch(() => []); if (errors.length && Date.now() - t1 > 1500) break; await sleep(200); }
   const secs = Math.round((Date.now() - t1) / 100) / 10, win = await ems.errorWindow().catch(() => ''); if (win) errors.push(win); const open = await up(); if (open && !errors.length) errors.push(`the window did not close in ${secs} s`); await ems.idle(600, 5000);
   return { ok: !open && !errors.length, secs, errors, messages: [...seen], window: q.window, shown }; };
+// the runs of a workflow for a record, and the words a run sent
+const histOf = (wf, since, rec) => process.mainModule.require('child_process').execFileSync(L.ROOT + '/hist.py', ['--since', since, '--wf', wf, '--status', 'all', '--grep', rec], { encoding: 'utf8', timeout: 100000 }).split('\n').filter(l => / › /.test(l));
+const wordsOf = line => { const id = (line.match(/run ([0-9a-f]{24})/) || [])[1]; return id ? process.mainModule.require('child_process').execFileSync('python3', ['-c', "import sys\nfrom hap_cli.core.session import Session\nfrom hap_cli.core import instance as I\nr=I.get_history_detail(Session.load('nocoly'),sys.argv[1])\nprint(' ; '.join(str(i.get('opinion')) for w in r.get('works') or [] for i in w.get('workItems') or [] if i.get('opinion')))", id], { encoding: 'utf8', timeout: 60000 }).trim() : ''; };
+const appTime = (ms = 0) => new Date(Date.now() + 288e5 + ms).toISOString().slice(0, 16).replace('T', ' ');
 const orders = id => api.related('Leads', id, 'Orders', ['Number', 'Customer', 'Status']);
 const waitOrders = async (id, n, secs = 90) => { let o = []; for (const t0 = Date.now(); Date.now() - t0 < secs * 1000;) { o = await orders(id); if (o.length >= n) break; await sleep(2000); } return o; };
 await T.step(6, async c => {
@@ -80,23 +84,18 @@ await T.step(7, async c => {
   await c.until('Leads', T.need('sign'), { 'Contact With This Email': new RegExp(N.person) }, 90);
   await ems.open('Leads', S.sign); c.eq('shown on the form', await ems.value('Contact With This Email'), new RegExp(N.person));
 }, { limit: 150 });
+await T.step(9, async c => {      // before step 8: that one makes a second contact with the same e-mail
+  const N = S.names, id = T.need('sign'), same = async () => (await api.find('Contacts', '', ['Name'], { where: { 'Email': S.mail } })).length, n0 = await same(); c.eq('contacts with this e-mail before', n0, 1);
+  if (!(await orders(id)).length) { await ems.open('Leads', id); await openForm('New Quotation…'); c.eq('Contact proposed', await ems.value('Contact'), new RegExp(N.person)); await cancelWindow(); await sleep(1500); const p = await pressForm('New Quotation…'); c.saved(`window (closed after ${p.secs} s)`, p); }
+  const o = await waitOrders(id, 1); await sleep(5000); c.eq('quotations made', (await orders(id)).length, 1); c.has('customer of the quotation', (o[0] || {}).Customer, N.person); await c.until('Leads', id, { 'Contact': new RegExp(N.person), 'Quotations': 1, 'Email': S.mail }, 60); c.eq('contacts with this e-mail after', await same(), n0);
+}, { limit: 200 });
 await T.step(8, async c => {
-  const N = S.names, same = () => api.find('Contacts', '', ['Name'], { where: { 'Email': S.mail } }); c.eq('contacts with this e-mail before', (await same()).length, 1); const since = new Date(Date.now() + 288e5 - 60e3).toISOString().slice(0, 16).replace('T', ' ');
-  await ems.open('Leads', T.need('sign')); await openForm('New Quotation…'); c.eq('Contact proposed', await ems.value('Contact'), new RegExp(N.person)); await ems.fill({ 'Contact': '' }); await sleep(1000);
-  c.eq('Contact emptied', await ems.value('Contact'), ''); c.saw(`the e-mail in the window after that: "${await typed('Email')}"`); await cancelWindow();
-  const runsOf = () => process.mainModule.require('child_process').execFileSync(L.ROOT + '/hist.py', ['--since', since, '--wf', '6b2ac0e6ffa867db91903b4f', '--status', 'all', '--grep', N.sign], { encoding: 'utf8', timeout: 100000 }).split('\n').filter(l => / › /.test(l));
-  const p = await pressForm('New Quotation…', { 'Contact': '' }); c.saved(`window (closed after ${p.secs} s)`, p); let r = []; for (let t = 0; t < 12 && !r.length; t++) { await sleep(5000); r = runsOf(); }
-  c.ok('the button ran', r.length > 0 && / done /.test(r[0]), r[0] || 'no run'); await sleep(15000);
-  c.eq('contacts with this e-mail', (await same()).length, 1); c.eq('contacts named after the opportunity', (await contacts(N.sign)).length, 0); c.eq('quotations made', (await orders(S.sign)).length, 0); await c.rec('Leads', S.sign, { 'Contact': '', 'Email': S.mail });
-}, { limit: 200 });
-await T.step(9, async c => {
-  const N = S.names; let id = T.need('sign');
-  if ((await orders(id)).length) { if (!S.sign9) { const r = await ems.create('Leads', { 'Opportunity': N.sign + ' again', 'Email': S.mail }, 'My Pipeline'); S.sign9 = r.rowId; } id = S.sign9; c.saw('a fresh opportunity with the same e-mail, because step 8 made a quotation'); await api.wait('Leads', id, 'Contact With This Email', v => !!v, 60); }
-  const all = async () => (await api.find('Contacts', 'Aisyah Rahman', ['Name'], { where: { 'Name': N.person } })).length;
-  await ems.open('Leads', id); const p = await pressForm('New Quotation…'); c.saved(`window (closed after ${p.secs} s)`, p);
-  const o = await waitOrders(id, 1); await sleep(5000); c.eq('quotations made', (await orders(id)).length, 1); c.has('customer of the quotation', (o[0] || {}).Customer, N.person);
-  await c.until('Leads', id, { 'Contact': new RegExp(N.person), 'Quotations': 1 }, 60); c.eq('contacts with this e-mail', (await api.find('Contacts', '', ['Name'], { where: { 'Email': S.mail } })).length, 1); c.eq('contacts with her name', await all(), 1);
-}, { limit: 200 });
+  c.saw('the flow expected that nothing is made, but the workflow is built as in Odoo (create a new customer): a new contact is made and whoever pressed is told that another one has the same email (its step Another contact has this email). Done on a second opportunity, after step 9');
+  const N = S.names, title = N.sign + ' two', since = appTime(-60e3); if (!S.signB) { const r = await ems.create('Leads', { 'Opportunity': title, 'Email': S.mail }, 'My Pipeline'); c.saved('opportunity', r); S.signB = r.rowId; }
+  await api.wait('Leads', T.need('signB'), 'Contact With This Email', v => !!v, 60); await ems.open('Leads', S.signB); await openForm('New Quotation…'); c.eq('Contact proposed', await ems.value('Contact'), new RegExp(N.person)); await cancelWindow(); await sleep(1500);
+  const p = await pressForm('New Quotation…', { 'Contact': '' }); c.saved(`window (closed after ${p.secs} s)`, p); let r = []; for (let t = 0; t < 12 && !r.length; t++) { await sleep(5000); r = histOf('6b2ac0e6ffa867db91903b4f', since, title); }
+  c.ok('the button ran', / done /.test(r[0] || ''), r[0] || 'no run'); await sleep(4000); c.has('whoever pressed is told', wordsOf(r[0] || ''), 'has the same email'); await c.until('Leads', S.signB, { 'Email': S.mail }, 5); c.saw(`contacts with this e-mail now: ${(await api.find('Contacts', '', ['Name'], { where: { 'Email': S.mail } })).map(x => x.Name).join(' | ')}; quotations: ${(await orders(S.signB)).map(x => x.Number + ' ' + x.Customer).join(' | ')}`);
+}, { limit: 230 });
 await T.step(10, async c => {
   const N = S.names;
   if (!S.lamp) { await ems.startNew('Leads', 'My Pipeline'); await ems.fill({ 'Opportunity': N.lamp, 'Contact Name': N.mei }); const r = await ems.submit(); c.saved('opportunity', r); S.lamp = r.rowId; }
@@ -109,7 +108,7 @@ await T.step(11, async c => {
   c.has('Email marked', t, 'Email'); c.has('Phone marked', t, 'Phone'); await ems.shot('E2E-CRM-02-11-errors'); await ems.cancelNew(); c.eq('opportunities [bad data]', (await api.find('Leads', '', ['Opportunity'], { where: { 'Opportunity': N.bad } })).length, 0);
 }, { limit: 100 });
 await T.step(12, async c => {
-  const N = S.names, p = ems.page, ids = ['counter', 'stools', 'sign', 'lamp'].map(k => T.need(k)).concat(S.sign9 ? [S.sign9] : []), titles = [N.counter, N.stools, N.sign, N.lamp];
+  const N = S.names, p = ems.page, ids = ['counter', 'stools', 'sign', 'lamp'].map(k => T.need(k)).concat(S.signB ? [S.signB] : []), titles = [N.counter, N.stools, N.sign, N.lamp];
   const search = async (view, word) => { await ems.list('Leads', view); await sleep(800); if (!(await p.locator('.inputCon input:visible').count())) { await p.locator('.inputCon:visible').first().click(); await sleep(500); } await p.locator('.inputCon input:visible').first().fill(word); await p.keyboard.press('Enter'); await ems.idle(900, 9000); await sleep(500); };
   await search('All Opportunities', T.name('').trim());
   for (const id of ids) { const h = p.locator(`.sheetViewTable .control-rowHead.row-id-${id}`).first(); await h.scrollIntoViewIfNeeded().catch(() => {}); await h.hover(); await h.locator('.checkbox label, .checkbox input').first().click({ force: true }); await sleep(200); }

@@ -11,7 +11,8 @@ await T.step(1, async c => {
   if (!S.assembly) { const r = await ems.create(WC, {'Work Center': N.assembly, 'Code': 'ASM', 'Tags': [N.tag], 'Cost per hour': 60, 'Setup Time': 5, 'Cleanup Time': 5}, WC); c.saved('Assembly', r); S.assembly = r.rowId; }
   await c.until(WC, T.need('cutting'), {'Work Center': N.cutting, 'Code': 'CUT', 'Tags': N.tag, 'Time Efficiency': 80, 'Cost per hour': 90, 'Setup Time': 10, 'Cleanup Time': 5, 'OEE Target': 85, 'Status': 'Normal'}, 40);
   await c.until(WC, T.need('assembly'), {'Work Center': N.assembly, 'Code': 'ASM', 'Tags': N.tag, 'Time Efficiency': 100, 'Cost per hour': 60, 'Setup Time': 5, 'Cleanup Time': 5, 'OEE Target': 90, 'Status': 'Normal'}, 40);
-  for (const n of [N.cutting, N.assembly]) { const r = await found(WC, WC, n); c.eq(`${n} in the view Work Centers`, r.length, 1); c.eq(`Status of ${n} in the list`, (r[0] || {}).Status, 'Normal'); }
+  for (const n of [N.cutting, N.assembly]) c.eq(`${n} in the view Work Centers`, (await found(WC, WC, n)).length, 1);
+  for (const id of [S.cutting, S.assembly]) { await ems.open(WC, id); await c.form({'Status': 'Normal'}); } c.saw('the view shows name, code, cost, efficiency and target; Status stands on the record itself, as in Odoo');
 }, {limit: 240});
 await T.step(2, async c => {
   const id = T.need('cutting');
@@ -22,6 +23,8 @@ await T.step(2, async c => {
 }, {limit: 240});
 await T.step(3, async c => {
   if (!S.press) { const r = await ems.create(WC, {'Work Center': N.press, 'Active': 'off'}, WC); c.saved('Old Press', r); S.press = r.rowId; }
+  const back = await poll(async () => (await api.get(WC, S.press, ['Active'])).Active, v => v === 'on', 20); c.eq('Active 20 s after saving the form with the box unticked', back, 'off');
+  if (back === 'on') { c.saw('unticked once more on the saved record, so that the rest can be looked at'); c.saved('unticked again', await ems.edit(WC, S.press, {'Active': 'off'}, WC)); await c.until(WC, S.press, {'Active': 'off'}, 30); await sleep(8000); await c.rec(WC, S.press, {'Active': 'off'}); }
   c.eq('in the view Archived', (await found(WC, 'Archived', N.press)).length, 1); c.eq('in the view Work Centers', (await found(WC, WC, N.press)).length, 0);
   await ems.startNew('Operations', 'Operations'); for (const n of [N.cutting, N.assembly]) c.ok(`a new operation offers ${n}`, (await Till.offers('Work Center', n)).includes(n)); const o = await Till.offers('Work Center', N.press); c.ok('a new operation does not offer Old Press', !o.includes(N.press), o.join(' ; ')); await ems.cancelNew();
   await ems.open(WC, S.cutting); const m = await moreMenu(); c.ok('the menu of the work center was read', /Copy ID/i.test(m), m); c.not('no Delete in the menu', m, 'Delete');

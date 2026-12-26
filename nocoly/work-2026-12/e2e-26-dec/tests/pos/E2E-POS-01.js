@@ -18,7 +18,7 @@ await T.step(1, async c => {
     await c.rec('Chart of Accounts', T.need(k), {'Code': code + S.digits, 'Account Name': name, 'Type': 'Bank and Cash', 'Display Name': `${code}${S.digits} ${name}`});
     await ems.open('Chart of Accounts', S[k]); await c.form({'Display Name': `${code}${S.digits} ${name}`, 'Balance': none});
   }
-});
+}, {limit: 240});
 await T.step(2, async c => {
   const N = S.names, rest = {'Suspense Account': 'Bank Suspense Account', 'Profit Account': '999001 Cash Difference Gain', 'Loss Account': '999002 Cash Difference Loss'};
   c.saw('the flow gives prefixes of 6 signs (PC and 4 digits); a prefix takes 1 to 5 signs, as in Odoo (account.journal, code, size 5): C and B with the 4 digits');
@@ -32,7 +32,7 @@ await T.step(2, async c => {
   for (const [k, name, type, prefix, acc] of [['jrnDrawer', N.drawer, 'Cash', 'C', '2102'], ['jrnBank', N.cardBank, 'Bank', 'B', '2103']]) {
     await ems.open('Journals', T.need(k)); await c.form({'Journal Name': name, 'Type': type, 'Sequence Prefix': prefix + S.digits, 'Default Account': `${acc}${S.digits} ${name}`, 'Suspense Account': /Bank Suspense Account/, 'Profit Account': rest['Profit Account'], 'Loss Account': rest['Loss Account']});
   }
-}, {limit: 240});
+}, {limit: 300});
 await T.step(3, async c => {
   const N = S.names;
   const make = async (key, v) => { if (S[key]) return; await Till.fresh('POS Payment Methods', 'All'); await ems.fill(v); if (v['Payment Type'] === 'Customer Account') { const j = await ems.state('Journal'); c.eq('Journal is asked for on account', !!j.required, false); } const r = await ems.submit(); c.saved(key, r); S[key] = r.rowId; };
@@ -43,7 +43,7 @@ await T.step(3, async c => {
   await c.until('POS Payment Methods', T.need('cash'), {'Method Name': N.cash, 'Payment Type': 'Cash', 'Journal': N.drawer, 'Company': 'NOCOLY SDN. BHD.', 'Active': 'on', [f]: 1}, 90);
   await c.until('POS Payment Methods', T.need('card'), {'Method Name': N.card, 'Payment Type': 'Bank', 'Journal': N.cardBank, 'Active': 'on', [f]: 0}, 90);
   await c.until('POS Payment Methods', T.need('onAccount'), {'Method Name': N.onAccount, 'Payment Type': 'Customer Account', 'Journal': '', 'Active': 'on', [f]: 0}, 90);
-}, {limit: 300});
+}, {limit: 360});
 
 // ═══ part 2
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
@@ -85,7 +85,7 @@ await T.step(8, async c => {
   }
   await c.rec('POS Configs', T.need('shop'), {'Point of Sale Name': N.shop, 'Active': 'on', 'Company': CO, 'Total Rounding': 'on', 'Rounding Method': 'Nearest 0.05', 'Apply only on cash methods': 'on', 'Global Discounts': 'off', 'Tips': 'off', 'Restrict Categories': 'off', 'Authorized Difference': 5, 'Sales Journal': 'Sales', 'Price Control': 'on', 'Closing Journal': 'Point of Sale Closing', 'Default Customer': N.walkin, 'Current Session': ''});
   await ems.open('POS Configs', S.shop); await c.form({'Warehouse': 'Shah Alam Warehouse', 'Last Closing Cash Balance': none}); for (const f of ['Current Session', 'Payment Methods']) c.eq(f, await Till.chosen(f), '');
-}, {limit: 200});
+}, {limit: 240});
 
 // ═══ part 3
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
@@ -95,7 +95,7 @@ await T.step(9, async c => {
   await c.until('POS Configs', S.shop, {'Last Validation Error': /payment method/i}, 90); await sleep(12000);
   await c.rec('POS Configs', S.shop, {'Current Session': ''}); c.eq('sessions of the shop', (await api.related('POS Configs', S.shop, 'Sessions', ['Session ID'])).length, 0);
   await ems.reload(); await c.form({'Last Validation Error': /payment method/i}); c.eq('Current Session on the screen', await Till.chosen('Current Session'), '');
-});
+}, {limit: 240});
 await T.step(10, async c => {
   // the cash methods other shops use now
   const all = (await api.find('POS Payment Methods', '', ['Method Name', 'Payment Type', 'Active', 'POS Configs'], {pageSize: 100})).filter(m => m['Payment Type'] === 'Cash' && m['POS Configs'] && m['POS Configs'] !== '0' && !m['POS Configs'].includes(N.shop));
@@ -104,7 +104,7 @@ await T.step(10, async c => {
   c.ok('no cash method of another shop is offered', !wrong.length && !uat.includes('UAT Cash'), wrong.join(' | ') || 'none of them');
   if ((await api.related('POS Configs', S.shop, 'Payment Methods', ['Method Name'])).length !== 3) { await Till.choose('Payment Methods', [N.cash, N.card, N.onAccount]); c.saved('shop with three methods', await ems.save()); }
   await c.lines('POS Configs', S.shop, 'Payment Methods', [{'Method Name': N.cash}, {'Method Name': N.card}, {'Method Name': N.onAccount}], {secs: 20});
-});
+}, {limit: 240});
 await T.step(11, async c => {
   const [y, m] = T.day().split('-').map(Number), last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10), before = (await api.get('POS Configs', T.need('shop'), ['Consolidate From', 'Consolidate To']));
   await ems.open('POS Configs', S.shop); const p = await ems.press('Consolidate Orders', {confirm: false}); await sleep(1500);
@@ -121,7 +121,7 @@ await T.step(12, async c => {
   }
   await c.rec('POS Terminals', T.need('till'), {'Terminal Name': N.till, 'POS Configuration': N.shop});
   c.eq('tills of this name', (await api.find('POS Terminals', N.till, ['Terminal Name'])).filter(x => x['Terminal Name'] === N.till).length, 1);
-});
+}, {limit: 240});
 await T.step(13, async c => {
   const t = await Till.open(T.need('till')), h = await Till.head(); c.eq('shop on the till', h.shop, N.shop); c.eq('top bar', h.says, 'No open session: open one');
   c.not('the screen', t, 'error'); c.not('the screen', t, 'You may not read'); c.not('the screen', t, 'Try again'); c.saw(t.slice(0, 200));

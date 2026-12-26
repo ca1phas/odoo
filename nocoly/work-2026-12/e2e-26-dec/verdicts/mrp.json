@@ -1,0 +1,43 @@
+{
+ "module": "mrp",
+ "flows": [
+  {
+   "id": "E2E-MRP-01",
+   "verdict": "bug",
+   "why": "The workshop, the goods and the bill can be set up, every wrong value is refused with the right words, and the cost of one table is right (RM 158.94). But a work center saved with Active unticked comes back into use by itself a few seconds later.",
+   "records": [
+    "Bills of Materials: TEST 26DEC MRP BOM-TABLE",
+    "Work Centers: TEST 26DEC MRP Cutting, Assembly, Old Press, Old Press B",
+    "Products: TEST 26DEC MRP Dining Table and its six parts"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MRP-B1"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "step": 3,
+   "kind": "bug",
+   "title": "A work center saved with Active unticked is active again after five seconds",
+   "happens": "The form of a new work center is saved with the box Active empty. The record is stored as not active. About five seconds later Active is ticked again, without a word. The work center stands in the view Work Centers, not in Archived, and new operations offer it.",
+   "should": "What the user chose on the form stays: the work center is archived and is not offered.",
+   "repeat": "Manufacturing > Configuration > Work Centers > New: type a name, untick Active, save. Wait ten seconds and reload: Active is ticked. The log of the record shows Active 0 to 1, made by the automation. Unticking the box again on the saved record holds.",
+   "cause": "Proved. The workflow 'Manufacturing - A work center made without the form gets what the form fills in' starts on every new record where Active is not ticked, and its first step 'It is in use' ticks Active. It cannot tell a box that the user emptied on the form from a record that came by file or API without a value. Read in the settings, not tried: 20 more workflows of the same kind start on 'A record is made, Active not ticked' (bills of materials, products, units, taxes, locations, pricelists and others).",
+   "where": "Work Centers 6b200b62050e3b2a11d0d33c / workflow 6b2be908becccd95cfaf171c",
+   "owner": "Casimir",
+   "effect": "A machine that is not to be used stands in the list as usable, and nobody is told.",
+   "evidence": [
+    "Old Press: record log 15:30:38, Active 0 to 1 by workflow run 6b2f6d1effa867db91a545c7",
+    "Old Press B: off when saved, on 14 seconds later",
+    "shots/mrp/E2E-MRP-01-r1-3.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-MRP-01",
+   "id": "E2E-MRP-B1"
+  }
+ ],
+ "noticed": []
+}

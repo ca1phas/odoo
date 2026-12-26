@@ -1,0 +1,31 @@
+{
+ "module": "hr",
+ "flows": [
+  {
+   "id": "E2E-HR-01",
+   "verdict": "satisfied",
+   "why": "Vacancy, application, interview, hire, employee, contract and onboarding plan all gave the expected results. The HR-B2 repair holds: a to-do does not become the next interview.",
+   "records": [
+    "Job Positions: TEST 26DEC HR Field Technician",
+    "Applicants: TEST 26DEC HR Aisyah Rahman",
+    "Employees: TEST 26DEC HR Aisyah Rahman"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-02",
+   "verdict": "satisfied",
+   "why": "Allocation, refusals, request, approval, balance, Who Is Away and the four timesheet lines all gave the expected results; the HR-B5 repair holds.",
+   "records": [
+    "Employees: TEST 26DEC HR Ben Tan",
+    "Time Off Types: TEST 26DEC HR Annual Leave",
+    "Allocations: TEST 26DEC HR Annual Leave (14 days)"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [],
+ "noticed": []
+}

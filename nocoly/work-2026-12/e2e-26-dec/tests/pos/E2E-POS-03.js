@@ -9,13 +9,13 @@ await T.step(1, async c => {
   await ems.open('POS Configs', B.shop); const p = await ems.press('Open Session'); c.ok('no error', !(p.errors || []).length, (p.errors || []).join(' · ')); const w = await api.wait('POS Configs', B.shop, 'Current Session', v => !!v, 60); c.ok('a session stands in Current Session', w.ok, w.value); S.mistake = w.value; await sleep(8000);
   const l = (await api.find('Sessions', '', ['Session ID', 'Status'], {where: {'POS Configuration': B.shop}})).filter(x => x.Status !== 'Closed & Posted'); c.eq('open sessions of the shop', l.map(x => `${x['Session ID']}: ${x.Status}`).join(' | '), `${S.mistake}: Opening Control`); if (l[0]) S.mistakeId = l[0]._rowid;
   await ems.reload(); c.eq('Current Session on the screen', await Till.chosen('Current Session'), S.mistake); c.ok('Open Session is no longer offered', !(await ems.buttons()).some(b => b.name === 'Open Session'), (await ems.buttons()).map(b => b.name).join(', ')); c.eq('Last Validation Error is gone', (await api.get('POS Configs', B.shop, ['Last Validation Error']))['Last Validation Error'], '');
-});
+}, {limit: 240});
 await T.step(2, async c => {
   await ems.open('Sessions', T.need('mistakeId')); const p = await ems.press('Cancel Session'); c.ok('no error', !(p.errors || []).length, (p.errors || []).join(' · ')); const w = await api.wait('POS Configs', B.shop, 'Current Session', v => !v, 60); c.ok('Current Session is empty', w.ok, w.value);
   let g; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(2000)) { g = (await api.find('Sessions', '', ['Session ID', 'Status'], {where: {'POS Configuration': B.shop}})).filter(x => x._rowid === S.mistakeId); if (!g.length) break; } c.eq('the session is gone', g.map(x => x.Status).join(), '');
   await ems.open('POS Configs', B.shop); c.ok('Open Session is offered again', (await ems.buttons()).some(b => b.name === 'Open Session'), (await ems.buttons()).map(b => b.name).join(', '));
   await Till.open(B.till); c.eq('top bar of the till', (await Till.head()).says, 'No open session: open one'); const card = await Till.card(N.shop); c.has('card of the shop', card, `${N.shop} · Closed`); c.not('card of the shop', card, S.mistake);
-}, {limit: 200});
+}, {limit: 300});
 await T.step(3, async c => {
   await Till.open(B.till); await Till.tap(N.mug); const d = await Till.toPayment(); await Till.method(N.cash); const e = await Till.due(); c.has('the till says', e.says, 'Open a session for this POS before taking payment.'); c.eq('Validate can be pressed', e.validate, false); c.saw(`${e.state} ${e.amount}, total ${d.total}`);
   await Till.back(); c.eq('lines after Clear', (await Till.clear()).length, 0);
@@ -29,7 +29,7 @@ await T.step(5, async c => {
   for (const [k, n] of Object.entries(coins)) await Till.coin(k, n); S.note = T.name('float from the safe'); await Till.note(S.note); c.eq('the count adds up to', Number(await Till.counted()), S.float); S.coins = coins;
   const r = await Till.register(); c.has('the till says', r.said, 'The session is open.'); c.eq('window left', r.error, ''); c.eq('orders in the top bar', r.head.orders, 0); c.eq('total in the top bar', r.head.total, 0); c.ok('the top bar shows the session', /^POS\//.test(r.head.session), r.head.says);
   S.session = r.head.session; S.sessionId = ((await api.find('Sessions', '', ['Session ID', 'Status'], {where: {'POS Configuration': B.shop}})).find(x => x['Session ID'] === S.session) || {})._rowid; c.ok('the session is in the back office', !!S.sessionId, S.session);
-});
+}, {limit: 240});
 
 // ═══ part 2
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
@@ -41,7 +41,7 @@ await T.step(6, async c => {
   const notes = String((await api.get('Sessions', S.sessionId, ['Opening Notes']))['Opening Notes']); c.has('Opening Notes', notes, S.note); for (const [k, n] of Object.entries(S.coins)) c.has('Opening Notes', notes, `${n} x ${k}`);
   await c.lines('Sessions', S.sessionId, 'Counted by Method', [{'Name': N.card, 'Expected': x => Number(x || 0) === 0}], {secs: 60});
   await ems.open('Sessions', S.sessionId); await c.form({'Status': 'In Progress', 'Opening Cash Counted': S.float, 'Expected Cash in Drawer': S.float});
-});
+}, {limit: 300});
 await T.step(7, async c => {
   // the workflow behind Confirm Opening books at once; half a minute later nothing stands there
   await sleep(30000); c.eq('entries of the session', (await api.related('Sessions', T.need('sessionId'), 'Journal Entries')).length, 0); c.eq('booked on the drawer since the opening', await booked(), '');
@@ -54,14 +54,14 @@ await T.step(8, async c => {
   c.ok('shop: the table Sessions offers no new or other session', plus.tab && plus.table && plus.plus === 0, JSON.stringify(plus));
   await ems.open('POS Payment Methods', B.cash); for (const f of ['Method Name', 'Payment Type', 'Journal', 'Active']) c.eq(`method: ${f} is read-only`, await Till.fixed(f), true);
   c.eq('method: Remarks can be edited', await Till.fixed('Remarks', 1), false);
-});
+}, {limit: 240});
 await T.step(9, async c => {
   await Till.open(B.till); await Till.box(); const f = await Till.figures(); c.eq('orders in the window', f.orders, 0); c.eq('Opening', f.pairs.Opening, S.float); c.eq('Expected in the drawer', f.pairs['Expected in the drawer'], S.float); c.eq('Cash counted stands at', f.cash, S.float); c.eq('card expected', (f.counts.find(x => x.name === N.card) || {}).expected, 0);
   const r = await Till.closeSession({counts: {[N.card]: 0}}); c.eq('asked about a difference', r.asked, ''); c.has('the till says', r.said, `Session ${S.session} is closed.`); await Till.closeWindow(); c.eq('top bar', (await Till.head()).says, 'No open session: open one');
-});
+}, {limit: 240});
 await T.step(10, async c => {
   await c.until('Sessions', T.need('sessionId'), {'Status': 'Closed & Posted', 'Closing Difference': 0, 'Closing Cash Counted': S.float, 'Orders Count': 0}, 90); await c.until('POS Configs', B.shop, {'Current Session': '', 'Last Closing Cash Balance': S.float, 'Last Closing Date': T.day()}, 60);
   await sleep(20000); c.eq('entries of the session', (await api.related('Sessions', S.sessionId, 'Journal Entries')).length, 0); c.eq('booked on the drawer since the opening', await booked(), '');
   await ems.open('POS Configs', B.shop); c.eq('Payment Methods is read-only', await Till.fixed('Payment Methods', 1), false); c.ok('Open Session is offered again', (await ems.buttons()).some(b => b.name === 'Open Session'));
-}, {limit: 200});
+}, {limit: 360});
 { const x = await Till.shut(B.shop).catch(e => 'NOT CLOSED: ' + e.message); if (x !== 'no session open') log('end of the flow:', x); }

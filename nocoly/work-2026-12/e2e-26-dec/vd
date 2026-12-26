@@ -9,7 +9,8 @@ R=os.path.dirname(os.path.abspath(__file__)); M=json.load(open(f'{R}/modules.jso
 if len(sys.argv)<2 or sys.argv[1] not in M: sys.exit(__doc__)
 k=sys.argv[1]; P=f'{R}/verdicts/{k}.json'; lock=open(f'{R}/verdicts/{k}.lock','w'); fcntl.flock(lock,fcntl.LOCK_EX)
 D=json.load(open(P)) if os.path.exists(P) else dict(module=k,flows=[],findings=[],noticed=[])
-if sys.stdin.isatty() or not (t:=sys.stdin.read().strip()):
+import select
+if sys.stdin.isatty() or not select.select([sys.stdin],[],[],3)[0] or not (t:=sys.stdin.read().strip()):      # without input: list what is stored
     for f in D['flows']: print(f['id'],f['verdict'],'|',f['why'][:200])
     for f in D['findings']: print(f['id'],f['kind'],f['flow'],f['step'],'|',f['title'])
     sys.exit()

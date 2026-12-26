@@ -25,6 +25,7 @@ async function run(o, j) {
   }
   if (T && !o.look) j.out.push(T.summary());
 }
+process.on('unhandledRejection', e => console.error('not caught:', String(e).slice(0, 200)));      // a forgotten waitForEvent must not take the browser down
 (async () => {
   load(); ems = await L.Ems.launch(tag);
   http.createServer(async (req, res) => {

@@ -104,6 +104,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PUR-10",
+   "verdict": "satisfied",
+   "why": "One order with headings, a service, goods billed on order and goods billed on receipt was billed in two parts exactly when each part was due; the bill kept the order of the lines, and the project's account carries the whole cost of 830.00 with the tax. A service alone makes no receipt and can be billed at once.",
+   "records": [
+    "Purchase Orders: vendor references TEST 26DEC PURCHASE Q-10a and Q-10b",
+    "Analytic Accounts: TEST 26DEC PURCHASE Office move"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],

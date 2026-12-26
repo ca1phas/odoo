@@ -1,0 +1,71 @@
+{
+ "module": "extra",
+ "flows": [
+  {
+   "id": "E2E-NEW-31",
+   "verdict": "bug",
+   "why": "Making, sharing and mailing the quotation works: one mail left at 15:20, to the own address, Copy To empty. The customer reads the offer without a login and cannot accept it with empty fields. But the signing page stays open for an offer that has expired, has been cancelled or is confirmed already. The signing itself could not be tested: the test connection refuses the upload of the drawn signature.",
+   "records": [
+    "Orders: S01028 (Quotation Sent, still open for a signature until 02/01/2027), S01030 (deposit, Sales Order), S01031 and S01034 (Cancelled)",
+    "Products: TEST 26DEC NEW garden survey",
+    "Contacts: TEST 26DEC NEW Signing Garden"
+   ],
+   "not_tested": [
+    "step 6: signing. The drawn signature is refused by this connection: POST www.nocoly.com/file/mingdao/upload/putb64/... answers 400 'token parse error'; the page says 'Save failed!' (known, BUILDING.md: the connection replaces the header). So no confirmation by itself, no second mail, no notice to Travis was seen",
+    "step 7: a second signature on the same link (needs step 6)",
+    "step 8: signing an offer with a deposit; seen only that the page opens on the last day and offers Accept & Sign",
+    "step 9: that the signature stays after Confirm",
+    "steps 10 and 11: what is stored when somebody signs a cancelled or expired offer"
+   ],
+   "findings": [
+    "E2E-NEW-B1",
+    "E2E-NEW-B2"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "step": 11,
+   "kind": "bug",
+   "title": "An expired quotation can still be opened for signing when its Expiration was moved to an earlier day after sharing",
+   "happens": "The quotation was shared with Expiration 02/01/2027, then Expiration was set to 25/12/2026. The button Share for Signature disappears, but the old link still opens and offers Add Signature, Signed By and Accept & Sign. The page shows the past date and says nothing about it.",
+   "should": "After the Expiration date the offer cannot be accepted any more, as the app itself says for Share for Signature and as in Odoo (_has_to_be_signed: not is_expired; the portal page says the offer has expired).",
+   "repeat": "Orders: new quotation, Online Signature ticked, Expiration in 7 days, press Share for Signature. Change Expiration to yesterday, save. Open the Signing Link in a private window: Accept & Sign is there.",
+   "cause": "Workflow Share for Signature 6ab27f10789584ded342675d gives the link its end (23:59 on Expiration) once, when it is made; nothing shortens or closes the link when Expiration changes. Signed: confirm the order 6ab28144e606b26d2601895f starts on Signature filled, Status Quotation or Quotation Sent, Online Signature ticked, and has no condition on Expiration, so by its settings it would confirm the order. Not proved: the confirmation itself, because no signature can be stored with this connection.",
+   "where": "Orders / Share for Signature 6ab27f10789584ded342675d and Signed: confirm the order 6ab28144e606b26d2601895f",
+   "owner": "Casimir",
+   "effect": "A customer can accept an old price after the company has ended the offer, and the order would confirm itself.",
+   "evidence": [
+    "S01034 (first time), S01028 (second time, Expiration put back afterwards)",
+    "shots/extra/E2E-NEW-31-11-expired.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-31",
+   "id": "E2E-NEW-B1"
+  },
+  {
+   "step": 10,
+   "kind": "gap",
+   "title": "The signing page of a cancelled or already confirmed order still offers Accept & Sign",
+   "happens": "The link of a cancelled quotation, and of one the salesperson has confirmed, opens as before: the status bar reads Cancelled, but Add Signature, Signed By and the blue button Accept & Sign are there. No text says that the offer is closed.",
+   "should": "The page says that the offer is cancelled or confirmed and takes no signature, as in Odoo (the sign button hangs on _has_to_be_signed; a cancelled order shows a red notice).",
+   "repeat": "Orders: new quotation with Online Signature, press Share for Signature, then Cancel. Open the Signing Link in a private window.",
+   "cause": "Cancel 6ab1070a94093ab76bcc899e and Confirm 6ab10707886e6e7c8b386eb3 leave the fill-in link open. Signed: confirm the order only starts at Quotation or Quotation Sent, so the Status is safe by its settings, but then nobody is told that the customer tried to accept.",
+   "where": "Orders / Share for Signature 6ab27f10789584ded342675d, Cancel 6ab1070a94093ab76bcc899e",
+   "owner": "Casimir",
+   "effect": "The customer believes the order is placed; the salesperson hears nothing.",
+   "evidence": [
+    "S01031 and S01034 cancelled, S01030 confirmed",
+    "shots/extra/E2E-NEW-31-10-cancelled.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-31",
+   "id": "E2E-NEW-B2"
+  }
+ ],
+ "noticed": [
+  "The Send window of an order shows Message and Copy To only; it does not name the address the mail goes to (it stands on the customer card behind the window). Odoo names the recipient in the window."
+ ]
+}
