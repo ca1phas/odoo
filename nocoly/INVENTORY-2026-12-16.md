@@ -217,7 +217,8 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 03:48. Everythin
 - **Packages after a count** (27 Dec, 03:01 to 03:35). *Apply All* left a package with its old contents and place: a package counted to 0 still said "6 units at …".
   *Apply* put it right only after five minutes. Both put it right at once now. Seen: a line in a package and a loose line in the same *Apply All*, a package
   counted to 0 (empty, without a place), and both buttons on a line without a package. Packages counted or changed before kept their old words:
-  *Refresh Contents* was pressed on 49 of them. PACK/00122 belongs to another module's test and still says 6 for 3 units; the button puts it right.
+  *Refresh Contents* was pressed on 49 of them. PACK/00122 belongs to another module's test and still says 6 for 3 units; the button puts it right. The same holds for PACK/00185 in the test
+  warehouse XVQ, which kept its place after a failed run of 26 Dec, 23:05.
 - ***Refresh Contents* on an empty box inside another box** (27 Dec, 03:46) left the outer box at its old place; the other buttons did it right. The outer box follows now, after
   about three seconds (seen on PACK/00022 in PACK/00023); a package with goods stays as it was.
 - **Scan screen** (26 Dec, 21:52 to 23:02, and 27 Dec, 02:08 to 02:37; source: `screens/barcode.scan-screen.jsx`):
@@ -267,7 +268,8 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 03:48. Everythin
   bills of materials, two products, a contact and a courier. Settings and texts changed for the test are back.
 - **Nothing was deleted.** What stays: the cancelled and the finished documents, lots, packages, the landed costs LC/2026/0036 to 0042 with their journal entries, and seven
   products named TEST for the next test (stock 0, one of them 3 in Shah Alam as before).
-- **Checked afterwards:** no failed or stopped run from 26 Dec 18:02 to 27 Dec 03:35; the forecast is right for all 400 products checked; the on-hand number of a
+- **Checked afterwards:** no failed or stopped run in the whole app from 26 Dec 23:47 to 27 Dec 03:49. Earlier that evening the workflow for a package's container failed twice (23:01 and
+  23:05, an empty package inside another one; repaired the same evening); the others were in workflows of Manufacturing, Project, Sales and Products while they were tested. The forecast is right for all 400 products checked; the on-hand number of a
   product agrees with its stock lines (kits are calculated from their parts, one number is rounded); the stock report agrees with the stock for all products of this
   test. Three products that are not tracked in stock (TEST SH Goods, UAT Meeting Chair, TEST IL Glue) still have old rows in the report, written before 24 Dec.
 
