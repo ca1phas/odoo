@@ -1,7 +1,4 @@
 // ═══ part 1
-
-
-// ═══ part 2
 S.names = S.names || { team: T.name('Target team'), cust: T.name('Target Customer'), prod: T.name('consulting day'), deal: T.name('target deal') }; const N = S.names, today = T.day(0), p = ems.page;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
 const press = async (c, name, opt) => { const r = await ems.press(name, opt); c.saved(name, r); return r; };
@@ -50,7 +47,6 @@ await T.step(6, async c => {
   await ems.list('Sales Teams', 'Sales Teams'); await ems.listRows(N.team); const row = JSON.stringify((await ems.listRows()).filter(r => Object.values(r).includes(N.team))[0] || {}); c.ok('list shows invoiced and target', /3,000\.00/.test(row) && /10,000\.00/.test(row), row);
 }, { limit: 290 });
 
-// ═══ part 3
 // ═══ part 2
 S.names = S.names || { team: T.name('Target team'), cust: T.name('Target Customer'), prod: T.name('consulting day'), deal: T.name('target deal') }; const N = S.names, today = T.day(0), p = ems.page;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
