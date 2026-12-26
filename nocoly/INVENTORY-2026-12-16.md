@@ -164,8 +164,9 @@ except what is handed over in `CLAIMS.md`.
   *Auto Print Packages* can be ticked for deliveries.
 - **Prints of a transfer and of a batch** (11:53, 12:20) leave out lines without a quantity. *Picking Operations* prints the contact's picking
   instructions. Dates have the form of the app.
-- **The address of a warehouse** (11:27) reaches its resupply rules: a shipment to a warehouse names that warehouse as its contact, the receipt names the
-  warehouse that supplies it. Without an *Address* on the warehouse the contact stays empty.
+- **The address of a warehouse** (11:27, 16:49, 17:17) reaches its resupply rules and the transfers between warehouses: a shipment to a warehouse names that
+  warehouse as its contact, the receipt names the warehouse that supplies it, or the contact of its company when it has no *Address*. Four rules without
+  a *Partner Address* were filled, two of them of UAT Branch Warehouse. A receipt that was made before keeps the contact it has.
 - **The day a transfer reserves its goods** (12:12) follows a new *Priority*, and a new *Reservation Method* or number of days of its operation type. Before,
   only transfers made afterwards followed.
 - **Archive and Unarchive of a location and of a warehouse** (12:29) stopped above 100 places, rules or types; they take up to 1,000 of each now. A
@@ -176,10 +177,22 @@ except what is handed over in `CLAIMS.md`.
 - **Weight and size of a package** (13:45): the *Weight*, *Max Weight* and size of a package type had no effect. A package weighs its goods, the packages
   in it and its own box now; packing more than the *Max Weight* shows a card, as a warning. The package label prints weight and size.
 - **Dates on the label of a lot** (13:55): best before and expiration date stand on the 4 x 12 and the ZPL label, and in the GS1 code (15 and 17).
+- **Labels in the print preview** (15:36 to 16:22): the Dymo label and the package label showed one letter per line, with barcode and price cut off. They
+  can be read now. A Dymo label carries the price, as in Odoo, from a transfer, a batch and chosen products. The ZPL size *Jewelry* prints the name
+  beside the barcode instead of on it.
+- **Reasons shown by a sub-process** (15:09): why a location or a warehouse is not archived, and that a package is too heavy, came from a card inside a
+  sub-process, which the help page does not allow. The sub-process writes the message into the hidden worksheet *Screen Messages* now, and a workflow of
+  its own shows it. With several tabs of the app open, a card may come up in another tab than the one with the button.
+- **Company** (16:43): a warehouse must have one (it could be emptied, and the address with it), and an operation type takes the company of its warehouse.
+- **Expired lots** (17:14): the daily run marked one lot a day; it marks all of them now, so the view *Expired* is complete (11 lots on 26 Dec).
+- **A second reordering rule for the same product and place** (17:44) is refused by the form with the reason. Before, it was saved, archived a few seconds
+  later and only the message inbox said so. The workflow that archives it stays, for rules that do not come from the form.
 
 Tried in the same hours and right: *Real cost* and *Estimated cost* of a delivery method, free shipping, tracking link, *Bill of Materials* on a
 reordering rule, storage capacities by product, package type and weight, *Last Used* and *Closest Location*, returns in a warehouse with three steps,
-receipts with *Assign Owner*.
+receipts with *Assign Owner*, automatic batches and waves in all their groupings, *Reservation Method*, *Create Backorder* (Ask, Always, Never), return
+reasons, *Return for Exchange*, *Accept Expired Lots*, *Manufacture to Resupply*, a route applied to a warehouse, and the refused archive of an
+operation type or a warehouse that is still in use.
 
 ### What another builder needs to know
 
@@ -207,6 +220,8 @@ receipts with *Assign Owner*.
 11. **The view *Stock* of the worksheet Stock must stay without a filter on the quantity** (26 Dec). The scan screen looks there for the line of a product
     that has nothing on hand; with a filter it would make a second line. The views to work with are *On Hand* and *Physical Inventory*.
 12. Transfers has **two buttons named *Put In Pack***, each for its own records. The scan screen starts the older one.
+13. **A sub-process that has something to tell the person** adds a record to the hidden worksheet *Screen Messages* (title, message, person). The workflow
+    *Inventory - A message of a sub-process is shown on the screen* shows it as a card. Every module may use it.
 
 ### New since 22 Dec
 
@@ -330,7 +345,7 @@ From the click to the finished result, in seconds.
 - Scrap with *Should Replenish* orders through a reordering rule only. The weight of a transfer and of a batch leaves out the boxes.
 - A suggested line in *Replenishment* is worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10, not each time the
   list is opened. While a package is being packed its weight follows the lines at the moment of *Put In Pack*; a quantity changed by hand afterwards
-  counts after *Validate*.
+  counts after *Validate*. A suggested line that was archived by hand and is unarchived stays as a rule with Min 0 and Max 0.
 - Limits: 200 numbers per press, 200 lines per label print, 100 transfers per batch.
 - Small differences seen in the browser test (25 and 26 Dec): *Free To Use* and *Forecasted* count expired lots; *Docks* of an operation type
   offers places of other warehouses too; the *Location* window of a lot also lists customers and vendors; the unit of an operation offers the

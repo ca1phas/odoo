@@ -35,6 +35,10 @@ silent: the build, the publish and the run all report success.
 | **26 Dec:** a find step on a **text** field with an empty compared value does not stop. *Equals* finds nothing; *contains* and *starts with* return an unrelated record, *is not* returns any record, and the run says done. Tested in the trial app with fixed cases, twice each | Give the compared value a fallback in a code step (`value \|\| 'none'`), above all before an update or a delete |
 | **26 Dec:** a *Has data / No data* branch after a *Get Multiple Data* step always takes *No data*, also when records were found. The help page allows this branch only after *Get Single Data* | Count the records with a rollup step and branch on the count being greater than 0 (tested with 0 and with 3 records) |
 | **26 Dec:** *Batch update* by condition (action 412) changes at most 1,000 records and the run still says done: of 1,155 matching records 1,000 were changed. Batch delete (413) is the same: of 1,100 records 1,000 were deleted | More than 1,000: pass the records to a sub-process |
+| **26 Dec:** *find and update* (action 421) changes **one** record, although many meet its condition, and the run says done: a daily run marked one expired lot a day | *Batch update* by condition (412) for all that match |
+| **26 Dec:** the CLI accepts a card (Interface Push) inside a sub-process, or behind a sub-process or delay step, and it did show in tests, but the help page does not allow it | Let the sub-process add a record to a small worksheet (title, message, person), and let a workflow that starts on its new records show the card (tested) |
+| **26 Dec:** a card is sent to a person, not to a tab: with several tabs of the app open it came up in one of them, not always the one where the button was pressed (6 presses) | Keep the message on the record or in the inbox too |
+| **26 Dec:** trigger numbers of a worksheet event made by script: 1 new, 2 new or changed, 3 deleted, 4 changed | Read the start step back after creating it |
 
 ## Fields and records
 
@@ -50,6 +54,9 @@ silent: the build, the publish and the run all report success.
 | **16 Dec:** `GetFilterRows` without a `viewId` applies the worksheet's **first view's** filters (Stock Move Lines' first view shows Done lines only, so open lines seemed missing) | Pass the `viewId` of a view without filters (a hidden one if needed) |
 | **16 Dec:** lists return hidden checkboxes as `0` and leave out some fields (an operation type's Barcode) | Read the rows that matter one by one (`GetRowDetail` / `record get`) |
 | **16 Dec:** a lot name typed on a detailed line becomes a Lot/Serial Number record soon after the save | Match lots by id or by name |
+| **26 Dec:** a query (default value or hidden look-up) with a condition on the **current record's id** is never sent on a new record, so a check "does this exist already" finds nothing in the form | Compare the record's own number instead, and let empty values drop their condition. That setting counts for the whole query, not for one condition |
+| **26 Dec:** a field whose default comes from a related record is filled again when another record is chosen, and is **emptied** when the relation is emptied | Make the relation required, or say so with a form rule |
+| **26 Dec:** the browser preview of a Word print template takes the column widths from the table's grid (`w:tblGrid`), Word takes them from the cells (`w:tcW`) | Write the same widths in both |
 
 ## Roles, buttons and views
 
