@@ -10,8 +10,4 @@ const visit = async (list, secs) => { const bad = []; const t0 = Date.now(); let
       if (st && st.title && st.ready && !st.bad) break; }
     if (!st || !st.title || st.bad || !st.ready) bad.push(`${e.section} > ${e.name}: ${JSON.stringify(st)}`); }
   return {bad, n}; };
-await T.step(5, async c => {
-  const r = await visit(five.slice(S.i5 || 0), 200); const bad = (S.bad5 || []).concat(r.bad), n = (S.i5 || 0) + r.n;
-  c.eq('entries opened', n, five.length); c.ok('each opens without an error', !bad.length, bad.join(' | ').slice(0, 600) || n + ' entries');
-  c.ok('English names', five.every(x => /^[\x20-\x7e]+$/.test(x.name)), 'other letters');
-}, {limit: 235});
+{ const r = await visit(six.slice(S.i6 || 0), 200); S.bad6 = (S.bad6 || []).concat(r.bad); S.i6 = (S.i6 || 0) + r.n; log(`menu 6: ${S.i6} of ${six.length}; wrong now: ${r.bad.join(' | ').slice(0, 700)}`); }

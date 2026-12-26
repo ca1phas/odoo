@@ -103,6 +103,20 @@
    "findings": []
   },
   {
+   "id": "E2E-SVC-09",
+   "verdict": "partly",
+   "why": "Invoicing from the repair is refused and allowed exactly when it should be, with a right notice each time, and the credit note and the corrected invoice have the right figures. The corrected invoice made by Credit Note does not stand under Invoices on the repair.",
+   "records": [
+    "Repair Orders: WH/RO/00114",
+    "Invoices: INV/2026/00195",
+    "Orders: S01288"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B7"
+   ]
+  },
+  {
    "id": "E2E-SVC-10",
    "verdict": "satisfied",
    "why": "Team, own stage, categories, employee and department are saved; the technician follows the category at once, the owner follows who uses the machine, a used serial number is refused, and an archived machine is no longer offered until it is brought back.",
@@ -347,6 +361,26 @@
    "old": "",
    "flow": "E2E-SVC-18",
    "id": "E2E-SVC-B6"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "The corrected invoice from Credit Note does not stand on its repair",
+   "happens": "Invoice made by Create Invoice on a repair, confirmed, then Credit Note with Make a new draft to correct. The new draft keeps Source Document WH/RO/... but its Repair Order is empty. Under Invoices on the repair stand only the Reversed and the Cancelled invoice, while Create Invoice says: everything is invoiced already, see Invoices on the repair.",
+   "should": "The corrected invoice, which the customer pays, is listed under Invoices on the repair.",
+   "repeat": "Repair Orders: end a repair, Create Invoice; confirm the invoice; Credit Note with Make a new draft to correct; open the repair, Invoices.",
+   "cause": "Workflow Credit Note 6ad9e5b04c214f5981bdde03, step Make the new draft, does not write the field Repair Order (its list of written fields was read).",
+   "where": "Invoices workflow Credit Note 6ad9e5b04c214f5981bdde03 > Make the new draft",
+   "owner": "Casimir",
+   "effect": "The service desk cannot see from the repair what the customer was really charged and whether it is paid.",
+   "evidence": [
+    "WH/RO/00114: INV/2026/00195 (81.30) has Repair Order empty",
+    "WH/RO/00112: its corrected draft has Repair Order empty"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SVC-09",
+   "id": "E2E-SVC-B7"
   }
  ],
  "noticed": [

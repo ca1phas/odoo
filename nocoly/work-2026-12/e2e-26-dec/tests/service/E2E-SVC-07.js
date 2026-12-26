@@ -28,6 +28,15 @@ await T.step(2, async c => {
   await c.rec('Transfers', S.ret, {'Return Of': /OUT/});
   const back = await poll(() => onhand(B.machineV), v => v === S.m0, 60); c.eq('machine back in WH/Stock', back, S.m0);
 }, {limit: 290});
+// ═══ part 2
+const B = T.from('E2E-SVC-01'), M = B.names, RO = 'Repair Orders', O = 'Orders';
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const names = async () => (await ems.buttons()).filter(b => b.enabled).map(b => b.name);
+const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table, had = []) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)))) || [])[0]?._rowid;
+const onhand = async (v, loc = /^WH\/Stock$/) => (await api.find('Stock', '', ['Location', 'On Hand', 'Owner'], {where: {'Product': v}, pageSize: 50})).filter(x => loc.test(x.Location) && !x.Owner).reduce((a, x) => a + num(x['On Hand']), 0);
+const act = async (id, button, status, c) => { await ems.open('Transfers', id); if ((await api.get('Transfers', id, ['Status'])).Status !== status) await press(c, button); await c.until('Transfers', id, {'Status': status}, 90); };
 await T.step(3, async c => {
   await ems.list(RO, 'All'); const meta = ems.cur;
   if (!S.repair) {
@@ -63,8 +72,7 @@ await T.step(6, async c => {
   await ems.open(RO, T.need('repair')); c.saved('tick', await ems.edit(RO, S.repair, {'Under Warranty': 'on'}));
   await quote(c, 0, 0, 0, 0);
 }, {limit: 240});
-
-// ═══ part 2
+// ═══ part 3
 const B = T.from('E2E-SVC-01'), M = B.names, RO = 'Repair Orders', O = 'Orders';
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
 const names = async () => (await ems.buttons()).filter(b => b.enabled).map(b => b.name);
@@ -93,6 +101,15 @@ await T.step(9, async c => {
   const v = await poll(async () => ({pump: await stock(B.pumpV), valve: await stock(B.valveV), scrap: await stock(B.pumpV, /scrap/i)}), x => x && x.pump === S.before.pump - 1 && x.valve === S.before.valve + 1 && x.scrap === S.before.scrap + 1, 60);
   c.eq('pump in WH/Stock', v.pump, S.before.pump - 1); c.eq('valve in WH/Stock', v.valve, S.before.valve + 1); c.eq('pump in scrap', v.scrap, S.before.scrap + 1);
 });
+// ═══ part 4
+const B = T.from('E2E-SVC-01'), M = B.names, RO = 'Repair Orders', O = 'Orders';
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const names = async () => (await ems.buttons()).filter(b => b.enabled).map(b => b.name);
+const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table, had = []) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)))) || [])[0]?._rowid;
+const stock = async (v, loc = /^WH\/Stock$/) => (await api.find('Stock', '', ['Location', 'On Hand', 'Owner'], {where: {'Product': v}, pageSize: 50})).filter(x => loc.test(x.Location) && !x.Owner).reduce((a, x) => a + num(x['On Hand']), 0);
+const go = async (c, id, from, button, st) => { await ems.open(RO, id); if ((await api.get(RO, id, ['Status'])).Status === from) await press(c, button); await c.until(RO, id, {'Status': st}, 90); };
 await T.step(10, async c => {
   await ems.open(O, T.need('quote')); if ((await api.get(O, S.quote, ['Status'])).Status === 'Quotation') await press(c, 'Confirm');
   await c.until(O, S.quote, {'Status': 'Sales Order', 'Total': 0}, 90);
@@ -110,6 +127,15 @@ await T.step(11, async c => {
   await c.until('Transfers', S.back, {'Status': 'Done', 'Source Location': 'WH/Stock', 'Destination Location': /Customer/, 'Return Of': /IN/}, 90);
   await c.lines(O, S.order, 'Order Lines', [{'Product': M.machine, 'Quantity Delivered': 1}], {secs: 60});
 }, {limit: 290});
+// ═══ part 5
+const B = T.from('E2E-SVC-01'), M = B.names, RO = 'Repair Orders', O = 'Orders';
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const names = async () => (await ems.buttons()).filter(b => b.enabled).map(b => b.name);
+const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table, had = []) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)))) || [])[0]?._rowid;
+const stock = async (v, loc = /^WH\/Stock$/) => (await api.find('Stock', '', ['Location', 'On Hand', 'Owner'], {where: {'Product': v}, pageSize: 50})).filter(x => loc.test(x.Location) && !x.Owner).reduce((a, x) => a + num(x['On Hand']), 0);
+const go = async (c, id, from, button, st) => { await ems.open(RO, id); if ((await api.get(RO, id, ['Status'])).Status === from) await press(c, button); await c.until(RO, id, {'Status': st}, 90); };
 await T.step(12, async c => {
   if (!S.r2) { await ems.startNew(RO, 'Repair Orders'); await ems.fill({'Customer': M.customer, 'Product to Repair': M.machine, 'Under Warranty': 'on', 'Repair Description': T.name('second warranty')}); await ems.addRow('Parts', {'Type': 'Add', 'Product': M.gasket, 'Demand': 1}); await ems.addRow('Services', {'Service': M.labour, 'Quantity': 0.5}); const r = await ems.submit(); c.saved('repair 2', r); S.r2 = r.rowId; }
   await go(c, T.need('r2'), 'New', 'Confirm Repair', /Confirmed|Under Repair|Repaired/); await go(c, S.r2, 'Confirmed', 'Start Repair', /Under Repair|Repaired/); await go(c, S.r2, 'Under Repair', 'End Repair', 'Repaired');
@@ -119,8 +145,7 @@ await T.step(12, async c => {
   await ems.open('Invoices', S.inv); if ((await api.get('Invoices', S.inv, ['Status'])).Status === 'Draft') await press(c, 'Cancel');
   await c.until('Invoices', S.inv, {'Status': 'Cancelled'}, 60); await c.rec(RO, S.r2, {'Status': 'Repaired'});
 }, {limit: 290});
-
-// ═══ part 3
+// ═══ part 6
 const printed = async label => {
   await ems.page.locator('.recordHeader .icon-print, .recordHeader [class*=print]').first().click(); await sleep(900); const tab = ems.page.context().waitForEvent('page', {timeout: 20000});
   await ems.page.locator('.hap-dropdown:visible li, .ming.Menu:visible .MenuItem').filter({hasText: new RegExp('^\\s*' + label + '\\s*$')}).last().click(); const n = await tab;

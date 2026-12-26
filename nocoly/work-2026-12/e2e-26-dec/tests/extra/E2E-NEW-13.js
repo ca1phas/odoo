@@ -1,7 +1,4 @@
 // ═══ part 1
-
-
-// ═══ part 2
 S.names = S.names || {sj: T.name('new year sales'), pj: T.name('new year purchases'), bj: T.name('new year bank'), buyer: T.name('Year Buyer'), vendor: T.name('Year Vendor')}; const N = S.names, INV = 'Invoices';
 const fresh = async (ws, view) => { for (let i = 0; ; i++) try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); } };
 const inv = async (c, key, journal, date, price, tax, total, type = 'Customer Invoice') => {
@@ -25,7 +22,6 @@ await T.step(2, async c => { T.need('sj'); await inv(c, 'i1', N.sj, '2026-12-31'
 await T.step(3, async c => { T.need('i1'); await inv(c, 'i2', N.sj, '2027-01-01', 500, '8% S', 540); c.eq('number', S.i2No, `${T.code('pfx_sj')}/2027/00001`); }, {limit: 240});
 await T.step(4, async c => { T.need('i2'); await inv(c, 'i3', N.sj, '2026-12-31', 200, '8% S', 216); c.eq('number of 216', S.i3No, `${T.code('pfx_sj')}/2026/00002`); await inv(c, 'i4', N.sj, '2026-12-31', 50, '8% S', 54); c.eq('number of 54', S.i4No, `${T.code('pfx_sj')}/2026/00003`); S.i4first = S.i4first || S.i4No; }, {limit: 300});
 
-// ═══ part 3
 // ═══ part 2
 S.names = S.names || {sj: T.name('new year sales'), pj: T.name('new year purchases'), bj: T.name('new year bank'), buyer: T.name('Year Buyer'), vendor: T.name('Year Vendor')}; const N = S.names, INV = 'Invoices';
 const fresh = async (ws, view) => { for (let i = 0; ; i++) try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); } };
@@ -63,8 +59,20 @@ await T.step(7, async c => {
 await T.step(8, async c => {
   T.need('i4'); const g = await api.get(INV, S.i4, ['Status', 'Invoice Date']);
   if (g['Invoice Date'] !== '2027-01-02') { if (g.Status !== 'Draft') { await ems.open(INV, S.i4, 'Invoices'); const p = await ems.press('Reset to Draft'); c.ok('Reset to Draft without error', !(p.errors || []).length, p.errors); await c.until(INV, S.i4, {'Status': 'Draft'}, 90); await sleep(7000); }
-    const r = await ems.edit(INV, S.i4, {'Invoice Date': '2027-01-02'}, 'Invoices'); c.saved('new date', r); await sleep(3000); }
+    const r = await ems.edit(INV, S.i4, {'Invoice Date': '2027-01-02'}, 'Invoices');
+    c.ok('the Invoice Date can be moved without touching the Due Date the app filled in', r.ok !== false && !/due date/i.test(JSON.stringify(r)), JSON.stringify(r.errors || r.messages || '').slice(0, 200));
+    if (/due date/i.test(JSON.stringify(r))) { await ems.discard(); c.saved('way round: Due Date moved too', await ems.edit(INV, S.i4, {'Invoice Date': '2027-01-02', 'Due Date': '2027-01-02'}, 'Invoices')); } await sleep(5000); }
   log('after the change', JSON.stringify(await api.get(INV, S.i4, ['Number', 'Invoice Date', 'Accounting Date', 'Status'])));
   if ((await api.get(INV, S.i4, ['Status'])).Status === 'Draft') { await ems.open(INV, S.i4, 'Invoices'); const p = await ems.press('Confirm'); c.ok('Confirm again without error', !(p.errors || []).length, p.errors); }
   await c.until(INV, S.i4, {'Status': 'Posted', 'Accounting Date': '2027-01-02', 'Number': `${pfx('sj')}/2027/00002`}, 90);
+}, {limit: 420});
+await T.step(9, async c => {
+  T.need('i4'); await inv(c, 'i5', N.sj, '2026-12-31', 10, '8% S', 10.8); c.ok('10.80 takes a free number of 2026', [`${pfx('sj')}/2026/00003`, `${pfx('sj')}/2026/00004`].includes(S.i5No), S.i5No); log('10.80 has', S.i5No);
+  const all = (await api.find(INV, '', ['Number', 'Total', 'Type'], {where: {'Journal': S.sj}, pageSize: 50})), nums = all.map(x => x.Number);
+  c.ok('no number twice', new Set(nums).size === nums.length, nums.join(' '));
+  const of = y => all.filter(x => x.Type === 'Customer Invoice' && x.Number.includes(`/${y}/`)).map(x => Number(String(x.Total).replace(/,/g, ''))).sort((p, q) => q - p).join();
+  c.eq('invoices of 2026', of(2026), '1080,216,10.8'); c.eq('invoices of 2027', of(2027), '540,54');
+  await ems.list(INV, 'Invoices'); const rows = await ems.listRows(pfx('sj')); c.ok('the list, searched by the prefix, shows the six documents', Array.isArray(rows) && rows.length === 6, Array.isArray(rows) ? rows.length : JSON.stringify(rows).slice(0, 100));
+  for (const k of ['sj', 'pj', 'bj']) { if ((await api.get('Journals', S[k], ['Active'])).Active === 'on') { await ems.open('Journals', S[k], 'Journals'); const p = await ems.press('Archive'); c.ok(k + ': Archive without error', !(p.errors || []).length, p.errors); } await c.until('Journals', S[k], {'Active': 'off'}, 60); }
+  await ems.list('Journals', 'Journals'); const r = await ems.listRows('new year'); const left = (Array.isArray(r) ? r : []).filter(x => [N.sj, N.pj, N.bj].some(n => Object.values(x).includes(n))); c.eq('own journals still in the list Journals', left.length, 0);
 }, {limit: 420});

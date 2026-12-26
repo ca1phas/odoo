@@ -1,0 +1,1 @@
+{ const r = await visit(six.slice(S.i6 || 0), 200); S.bad6 = (S.bad6 || []).concat(r.bad); S.i6 = (S.i6 || 0) + r.n; log(`menu 6: ${S.i6} of ${six.length}; wrong now: ${r.bad.join(' | ').slice(0, 700)}`); }

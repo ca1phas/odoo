@@ -49,8 +49,10 @@ await T.step(5, async c => {
   await c.until('Orders', S.order, {'Invoice Status': 'Fully Invoiced', 'Delivery Status': 'Fully Delivered'}, 90);
 }, {limit: 300});
 await T.step(6, async c => {
-  await ems.open('Invoices', S.inv); c.saved('Confirm invoice', await ems.press('Confirm')); await c.until('Invoices', S.inv, {'Status': 'Posted', 'Number': /^INV/, 'Invoice Date': today, 'Total (MYR)': r2(S.total * S.R)}, 120);
-  await sleep(8000); const mv = r2(S.total * S.R), its = await api.related('Invoices', S.inv, 'Items', ['Account', 'Debit', 'Credit']); c.saw('items ' + its.map(i => `${String(i.Account).slice(0, 6)} D${num(i.Debit)} C${num(i.Credit)}`).join('; '));
+  if ((await api.get('Invoices', S.inv, ['Status'])).Status !== 'Posted') { await ems.open('Invoices', S.inv); c.saved('Confirm invoice', await ems.press('Confirm')); }
+  S.mv = r2(r2(320 * S.R) + r2(10 * S.chairPrice * S.R));   // as Odoo: each line is turned into ringgit and rounded, the receivable is their sum (can be 1 sen off total x R)
+  await c.until('Invoices', S.inv, {'Status': 'Posted', 'Number': /^INV/, 'Invoice Date': today, 'Total (MYR)': S.mv}, 120);
+  await sleep(8000); const mv = S.mv, its = await api.related('Invoices', S.inv, 'Items', ['Account', 'Debit', 'Credit']); c.saw('items ' + its.map(i => `${String(i.Account).slice(0, 6)} D${num(i.Debit)} C${num(i.Credit)}`).join('; '));
   const rec = its.filter(i => /^220100/.test(i.Account)); c.eq('receivable debit', rec.reduce((a, i) => a + num(i.Debit), 0), mv); c.eq('income credit', its.filter(i => /^5/.test(i.Account)).reduce((a, i) => a + num(i.Credit), 0), mv);
   c.eq('tax amount', its.filter(i => /^470200/.test(i.Account)).reduce((a, i) => a + num(i.Credit) + num(i.Debit), 0), 0); c.eq('debit = credit', r2(its.reduce((a, i) => a + num(i.Debit) - num(i.Credit), 0)), 0);
   if (rec[0]) await c.rec('Journal Items', rec[0]._rowid, {'In Currency': S.total, 'Currency': /SGD/});
@@ -64,7 +66,8 @@ await T.step(7, async c => {
   await c.until('Invoices', S.inv, {'Payment Status': 'Paid', 'Amount Due': 0}, 120); S.pay = S.pay || await born('Invoices', S.inv, 'Payments');
   await c.until('Payments', T.need('pay'), {'Amount': S.total, 'Currency': /SGD/, 'Amount (MYR)': r2(S.total * S.R), 'Journal': /Bank/, 'Date': today}, 90);
   await sleep(10000); const all = await api.find('Invoices', '', ['Number', 'Type', 'Journal', 'Total'], {where: {'Customer / Vendor': B.overseas}, pageSize: 50}); c.saw('documents of the customer: ' + all.map(a => `${a.Number} ${a.Journal} ${a.Total}`).join('; '));
-  c.eq('exchange difference entries', all.filter(a => /Exchange/i.test(a.Journal)).length, 0);
+  const diff = r2(r2(S.total * S.R) - S.mv); const ex = all.filter(a => /Exchange/i.test(a.Journal)); c.saw(`rounding difference ${diff}, exchange entries ${ex.map(a => a.Total).join(', ')}`);
+  c.ok('no exchange difference beyond the rounding cent, which Odoo books too', ex.length === (diff ? 1 : 0) && ex.every(a => Math.abs(num(a.Total) - Math.abs(diff)) < 0.001), ex.map(a => a.Total));
   const e = await born('Payments', S.pay, 'Journal Entry'); const it = await api.related('Invoices', e, 'Items', ['Account', 'Debit', 'Credit']); c.saw('payment entry ' + it.map(i => `${String(i.Account).slice(0, 6)} D${num(i.Debit)} C${num(i.Credit)}`).join('; '));
   c.eq('receivable credit', it.filter(i => /^220100/.test(i.Account)).reduce((a, i) => a + num(i.Credit), 0), r2(S.total * S.R));
 }, {limit: 300});
