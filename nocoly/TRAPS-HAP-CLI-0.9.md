@@ -31,6 +31,7 @@ silent: the build, the publish and the run all report success.
 | **26 Dec:** the CLI lets a sub-process step call a workflow started by an event or a button. The help page does not allow it, and a waiting caller hangs for ever when the called workflow's start condition is not met (tested) | Put the shared steps in a real sub-process and let both workflows call it; until then check the same condition in the caller first |
 | **26 Dec:** in a waited sub-process where no branch path matches, the inner run ends and the caller fails (status 4). Tested with run mode *Parallel* | Give the branch an empty last path, or use the mode *Execute one by one, continue to the next one when interrupted*: with either one the caller went on |
 | **26 Dec:** `batch-add` drops a branch that has only one path, with its condition, and reports success; the steps inside then always run | Give at least two paths and read the branch back |
+| **26 Dec:** paths of one branch that run at the same moment and each append a file to the same attachment field write over each other: of seven printed files two were lost, and the run said done | Put the print steps one after the other |
 | **26 Dec:** *Batch update* by condition (action 412) changes at most 1,000 records and the run still says done: of 1,155 matching records 1,000 were changed. The help page gives the same limit for batch delete (413; not tested) | More than 1,000: pass the records to a sub-process |
 
 ## Fields and records

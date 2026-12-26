@@ -158,6 +158,24 @@ except what is handed over in `CLAIMS.md`.
 - **Physical Inventory and Counts Due** (09:24) listed every place where a product had ever been: 1,969 lines, 640 of them with something to count. A line
   is listed now while it has stock, a reservation, a counted quantity or a person. Odoo deletes the empty ones when the list is opened. The number
   *Stock Balance Lines* on the dashboard leaves them out too.
+- **Documents printed on validation** (11:21 to 11:48) follow their ticks for every transfer now, returns included: *Delivery Slip*, *Return Slip*, and
+  *Reception Report* with its labels for everything that is not a delivery. With several ticks some files were missing on the transfer; the prints run one
+  after the other now. The return slip names the address of the warehouse, the reception report lists the transfers that wait for the goods, and
+  *Auto Print Packages* can be ticked for deliveries.
+- **Prints of a transfer and of a batch** (11:53, 12:20) leave out lines without a quantity. *Picking Operations* prints the contact's picking
+  instructions. Dates have the form of the app.
+- **The address of a warehouse** (11:27) reaches its resupply rules: a shipment to a warehouse names that warehouse as its contact, the receipt names the
+  warehouse that supplies it. Without an *Address* on the warehouse the contact stays empty.
+- **The day a transfer reserves its goods** (12:12) follows a new *Priority*, and a new *Reservation Method* or number of days of its operation type. Before,
+  only transfers made afterwards followed.
+- **Archive and Unarchive of a location and of a warehouse** (12:29) stopped above 100 places, rules or types; they take up to 1,000 of each now. A
+  card says why something is not archived (12:49).
+- **Replenishment Location** (12:47 to 13:15) had no effect. Goods that are missing at such a place, and that no reordering rule covers, stand in
+  *Replenishment* as a line with the tick *Suggested* now, and leave it when nothing is missing any more. A *Min*, *Max* or *Trigger* of its own makes the
+  line a normal rule. A place below or above another such place cannot get the tick. Open test orders have such lines too (about 20 on 26 Dec).
+- **Weight and size of a package** (13:45): the *Weight*, *Max Weight* and size of a package type had no effect. A package weighs its goods, the packages
+  in it and its own box now; packing more than the *Max Weight* shows a card, as a warning. The package label prints weight and size.
+- **Dates on the label of a lot** (13:55): best before and expiration date stand on the 4 x 12 and the ZPL label, and in the GS1 code (15 and 17).
 
 Tried in the same hours and right: *Real cost* and *Estimated cost* of a delivery method, free shipping, tracking link, *Bill of Materials* on a
 reordering rule, storage capacities by product, package type and weight, *Last Used* and *Closest Location*, returns in a warehouse with three steps,
@@ -309,7 +327,10 @@ From the click to the finished result, in seconds.
   takes the oldest free ones.
 - The Replenish dialog leaves the warehouse empty: the product's usual one is taken.
 - Product Availability is on the form only, and counts a same-day arrival as on time.
-- Scrap with *Should Replenish* orders through a reordering rule only. The weight of a batch leaves out the packages.
+- Scrap with *Should Replenish* orders through a reordering rule only. The weight of a transfer and of a batch leaves out the boxes.
+- A suggested line in *Replenishment* is worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10, not each time the
+  list is opened. While a package is being packed its weight follows the lines at the moment of *Put In Pack*; a quantity changed by hand afterwards
+  counts after *Validate*.
 - Limits: 200 numbers per press, 200 lines per label print, 100 transfers per batch.
 - Small differences seen in the browser test (25 and 26 Dec): *Free To Use* and *Forecasted* count expired lots; *Docks* of an operation type
   offers places of other warehouses too; the *Location* window of a lot also lists customers and vendors; the unit of an operation offers the
