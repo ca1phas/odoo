@@ -49,7 +49,8 @@ for key,kind,wf,m,after,W,A,CO,Q in (('stage','stage','6b2abd98e4b29d3f7db4e98d'
   ('interview','interview','6b2ac35dfde3866cd8701c52','6b2ac377e4b29d3f7dbbdbfe','6b2ac36effa867db9197b54d','6b2ac36dffa867db9197b455','6b2ac35fbecccd95cfb83dd8','6b2ac360becccd95cfb83e0b','6b2ac36abecccd95cfb83fe0')):
     f=firm(CO); f['anycompany']=f.pop('company')
     mail(key,wf,m,after,'The look of the email','applicant.js',kind=kind,body=o(W,'content'),subject=o(W,'subject'),job=v(A,'Applicants','Job name'),company=v(A,'Applicants','Company name'),
-         place=v(A,'Applicants','Interview Place') if Q else '',when=o(Q,'when') if Q else '',start=o(Q,'start') if Q else '',end=o(Q,'end') if Q else '',**f)
+         place='$6b2ac36cffa867db9197b3df-6ab2102be43d174ab375482c$' if Q else '',link='$6b2ac36cffa867db9197b3df-6ab2102be43d174ab375482e$' if Q else '',        # read from the interview that was made: the fields of the window are empty again by then
+         when=o(Q,'when') if Q else '',start=o(Q,'start') if Q else '',end=o(Q,'end') if Q else '',**f)
 Q='6ab0aac1789584ded3230fe1'       # live since 26 Dec, 16:05 (apply_quotation.py); here only its code is kept up to date
 M['quotation']=dict(wf=Q,mail='6ab0ababa2c872a5c12c567c',step='The look of the quotation email',own='quotation.js',kind='quotation')
 M['order']=dict(wf=Q,mail='6ab2619194093ab76bd9e09e',step='The look of the order email',own='quotation.js',kind='order')

@@ -60,6 +60,45 @@
     "E2E-POS-B1",
     "E2E-POS-B2"
    ]
+  },
+  {
+   "id": "E2E-POS-06",
+   "verdict": "partly",
+   "why": "Line and sale discount, note, changed price, service charge, tip, member price, tax of a tourist, the time of a pick-up (one order per time) and a free postcard all give the right sums, and the session of 103.95 closes without a difference. But the preset for deliveries, which asks for the customer's address, also takes a customer who has none.",
+   "records": [
+    "Sessions: POS/2026/00141",
+    "POS Orders: POS/2026/12/00524 to 00530",
+    "Contacts: TEST 26DEC POS home delivery"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B3"
+   ]
+  },
+  {
+   "id": "E2E-POS-07",
+   "verdict": "partly",
+   "why": "A set is sold at one price, extras cost what they should, a price is refused and a discount taken, the order, the receipt and the delivery hold what is really in the box, and the session of 150.77 closes without a difference. Only the choices stand in the window in the reverse of the order in which they were made.",
+   "records": [
+    "Sessions: POS/2026/00142",
+    "POS Orders: the two orders of this session (88.00 and 62.77)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-POS-B4"
+   ]
+  },
+  {
+   "id": "E2E-POS-08",
+   "verdict": "satisfied",
+   "why": "A second till of the shop shows the same session at once and asks for no second count; a parked order keeps its customer and note, survives a new load of the page and changes places with the order on the screen; both tills sell into one session, no trace of the glass and the mug is left, and the session of 59.84 closes for both.",
+   "records": [
+    "Sessions: POS/2026/00143",
+    "POS Terminals: TEST 26DEC POS till 2",
+    "POS Orders: POS/2026/12/00533 to 00535"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -103,6 +142,46 @@
    "old": "",
    "flow": "E2E-POS-05",
    "id": "E2E-POS-B2"
+  },
+  {
+   "step": 9,
+   "kind": "gap",
+   "title": "A preset that asks for the customer's address takes a customer without one",
+   "happens": "Preset with Customer Identification = Customer Address: without a customer the till refuses (\"… orders need a customer.\"). With a customer who has no street and no city it goes on to the payment without a word, and Validate can be pressed.",
+   "should": "As in Odoo 19.0 (addons/point_of_sale/static/src/app/models/pos_order.js, presetRequirementsFilled): \"The selected customer needs an address.\" when neither Street nor Street 2 is filled; Odoo also opens the customer's window at once, so that the address can be typed.",
+   "repeat": "POS Terminals › Register › a till with a preset whose Customer Identification is Customer Address: choose that preset, tap an article, choose a customer without Street, press Payment.",
+   "cause": "Proved in the code of the till: goPay asks only whether a customer is chosen (known && !customer), the same for Customer Name and Customer Address; the contacts that the till loads carry no street at all.",
+   "where": "POS Terminals › Terminal Cashier Screen, field 6ae057d2cf693fce891b8b59 (copy: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, function goPay, line 784); the register page of the Operation Deck has the same function (nocoly/deck/src/modules/register)",
+   "owner": "Travis",
+   "effect": "A delivery is sold and paid, and nobody knows where to bring it. The setting Customer Address does the same as Customer Name.",
+   "evidence": [
+    "shots/posb/E2E-POS-06-r1-9.jpg",
+    "shots/posb/posb-noaddress.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-POS-06",
+   "id": "E2E-POS-B3"
+  },
+  {
+   "step": 1,
+   "kind": "gap",
+   "title": "The choices of a gift set stand in the till newest first, so the extra comes before the cup",
+   "happens": "The set was made with the choices cup, drink, extra, in this order, all with the Sequence 10 that the form gives. The product shows them so. The window of the till shows extra (gift wrapping, already ticked), drink, cup, and asks for the drink first.",
+   "should": "With the same Sequence the one made first stands first, as in Odoo (product.combo: _order = 'sequence, id'), or the order in which they stand on the product.",
+   "repeat": "Make three Product Combos one after the other without touching Sequence, put them on a product of the type Combo, open the till and tap it.",
+   "cause": "Proved in the code of the till: rows() asks the server without a sort, and the server answers newest first; combos are then sorted by Sequence only (cbs.sort((a, b) => num(a[F.cbSeq]) - num(b[F.cbSeq]))), so equal numbers stay newest first. The products inside a choice are sorted by their time of making and stand right. The presets in the top bar stand newest first for the same reason.",
+   "where": "POS Terminals › Terminal Cashier Screen, field 6ae057d2cf693fce891b8b59 (copy: nocoly/screens/pos-terminals.terminal-cashier-screen.jsx, line 348 in load()); same line in nocoly/deck/src/modules/register/index.js, line 195",
+   "owner": "Travis",
+   "effect": "The cashier asks for the wrapping before the cup. Way round: type a Sequence on every choice.",
+   "evidence": [
+    "shots/posb/E2E-POS-07-r1-1.jpg",
+    "Product Combos: Sequence 10, 10, 10, made 15:36:37, 15:37:19, 15:38:02"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-POS-07",
+   "id": "E2E-POS-B4"
   }
  ],
  "noticed": [

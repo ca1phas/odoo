@@ -79,6 +79,33 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-NEW-37",
+   "verdict": "satisfied",
+   "why": "The applicant got one confirmation by itself, no second one when moved between stages, one invitation with day, time and place, and after hiring the employee carries the private address. Without an address nothing is mailed and the app says so; the other applicant got one refusal. A meeting that ends before it starts is refused. No run failed.",
+   "records": [
+    "Applicants: TEST 26DEC NEW Aina (Hired), TEST 26DEC NEW Badrul (Refused)",
+    "Employees: TEST 26DEC NEW Aina",
+    "Job Positions: TEST 26DEC NEW Mail Clerk; Departments: TEST 26DEC NEW Mail Room"
+   ],
+   "not_tested": [
+    "how the three mails look in the mailbox: checked by the main session"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-38",
+   "verdict": "satisfied",
+   "why": "One mail with subject, text and PDF went to the driver of the chosen vehicle; the vehicle without a driver was named in the answer. With a driver who has no address nothing is sent to anybody, and the app says who it is. The window is empty again after sending, and the driver history gets its end dates.",
+   "records": [
+    "Vehicles: TEST 26DEC NEW MAIL 1, MAIL 2, MAIL 3",
+    "Employees: TEST 26DEC NEW Driver Zul, TEST 26DEC NEW Driver Mei (each with a contact of the same name)"
+   ],
+   "not_tested": [
+    "how the mail looks in the mailbox: checked by the main session"
+   ],
+   "findings": []
   }
  ],
  "findings": [

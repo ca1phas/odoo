@@ -29,6 +29,8 @@ await T.step(5, async c => {
   if (!S.inv) { await ems.open('Contacts', T.need('co')); await ems.tab('Contacts'); const r = await ems.addRow('Contacts', {'Address Type': 'Invoice', 'Street': 'PO Box 88', 'City': 'Shah Alam'}); c.saved('invoice address', r); S.inv = r.rowId; }
   if (!S.dlv) { const r = await ems.create('Contacts', {'Company': N.co, 'Address Type': 'Delivery', 'Street': 'Lot 5 Jalan Pelabuhan', 'City': 'Port Klang', 'GLN': '9501101530003'}, 'Contacts'); c.saved('delivery address', r); S.dlv = r.rowId; }
   await c.until('Contacts', S.inv, {'Display Name': N.co + ', Invoice', 'Street': 'PO Box 88', 'City': 'Shah Alam', 'Tax ID': S.tin}, 75);
+  // as in Odoo, an address added on the company's tab Contacts starts with the company's country; without one, orders get Foreign Trade and lose the sales tax
+  await c.until('Contacts', S.inv, {'Country': /^Malaysia/}, 20);
   await c.until('Contacts', S.dlv, {'Display Name': N.co + ', Delivery', 'Street': 'Lot 5 Jalan Pelabuhan', 'City': 'Port Klang', 'Tax ID': S.tin, 'GLN': '9501101530003'}, 75);
   await ems.open('Contacts', S.inv); c.ok('no GLN on invoice address', !(await ems.visible('GLN')), 'GLN shown');
   await ems.open('Contacts', S.dlv); c.ok('GLN on delivery address', await ems.visible('GLN'), 'GLN hidden');
@@ -45,7 +47,7 @@ const has = async (ws, view, word) => { await ems.list(ws, view); const r = awai
 await T.step(7, async c => {
   for (const [what, word] of [['Tax ID', S.tin], ['Company ID', S.coid], ['phone', '+60322876543'], ['email', 'harmoni@example.com'], ['reference', N.ref]]) { const got = await has('Contacts', 'Contacts', word); c.ok('search by ' + what, got.includes(N.co), got.length + ' rows: ' + got.slice(0, 3).join(' | ')); }
   await ems.list('Contacts', 'Contacts');
-  await page.locator('.conditionItem:has([title="Company"]) .hap-select').first().click(); await sleep(1200); await page.keyboard.type(N.co); await sleep(2500);
+  await page.locator('.conditionItem').filter({has: page.locator('[title="Company"]')}).locator('.hap-select').filter({visible: true}).first().click(); await sleep(1200); await page.keyboard.type(N.co); await sleep(2500);
   await page.locator('.hap-select-dropdown:visible, .hap-popover:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible').getByText(N.co, {exact: true}).last().click(); await sleep(3000);
   const r = await ems.listRows(''); await ems.shot('filter');
   const got = (Array.isArray(r) ? r : []).map(x => x['Display Name']); c.ok('filter lists the three', got.length === 3 && [N.buyer, 'Invoice', 'Delivery'].every(w => got.some(g => g.endsWith(w))), got.join(' | '));

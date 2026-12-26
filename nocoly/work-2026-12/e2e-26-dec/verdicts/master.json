@@ -3,14 +3,16 @@
  "flows": [
   {
    "id": "E2E-MASTER-01",
-   "verdict": "satisfied",
-   "why": "All 11 steps gave the expected result: contact, buyer and addresses take over the company data, quotations take addresses, terms and warning. No failed or stopped workflow run.",
+   "verdict": "bug",
+   "why": "An address added on the company's tab Contacts gets no Country. A delivery address added that way makes the quotation take the fiscal position Foreign Trade, and the sales tax is silently dropped. Everything else in the flow works.",
    "records": [
-    "Contacts: TEST 26DEC MASTER Kedai Harmoni Sdn. Bhd.",
-    "Orders: S01057, S01059"
+    "Contacts: TEST 26DEC MASTER r2 Kedai Harmoni Sdn. Bhd.",
+    "Orders: S01075 (Foreign Trade, tax 0), S01077 (MY Domestic, tax 2.50)"
    ],
    "not_tested": [],
-   "findings": []
+   "findings": [
+    "E2E-MASTER-B1"
+   ]
   },
   {
    "id": "E2E-MASTER-02",
@@ -23,6 +25,29 @@
    "findings": []
   }
  ],
- "findings": [],
- "noticed": []
+ "findings": [
+  {
+   "step": 5,
+   "kind": "bug",
+   "title": "Address added from the company's Contacts tab has no Country; the order then loses the sales tax",
+   "happens": "The new Invoice or Delivery address has empty Country and State although the company is in Malaysia. A quotation for that customer with such a delivery address takes Foreign Trade: a 10% G product line gets Tax 0.00 (S01075: 25.00, tax 0). After Country Malaysia is typed on the address, the next quotation takes MY Domestic with tax 2.50 (S01077).",
+   "should": "As in Odoo, the address form opened from the company starts with the company's street, city, state, ZIP and country (res_partner_views.xml child_ids context default_country_id). A Malaysian customer's quotation keeps SST.",
+   "repeat": "Contacts: company with Country Malaysia. Tab Contacts > New Contact: Address Type Delivery, Street and City only. Sales > Orders > New: that company, one line with a product taxed 10% G. Save: Fiscal Position Foreign Trade, Tax 0.",
+   "cause": "The related-record form on Contacts > tab Contacts prefills no address defaults (sync copies address only for type Contact). With the delivery address Country empty, the auto position MY Domestic (country Malaysia) does not match and Foreign Trade (no country) does.",
+   "where": "worksheet Contacts 6aa8a3b34a22ad87b728c4fe, tab Contacts; Fiscal Positions Foreign Trade 635a269a-9d9e-4eee-8904-ccd0285ece2a",
+   "owner": "not known",
+   "effect": "Salespeople send quotations and invoices to Malaysian customers without SST and see no warning.",
+   "evidence": [
+    "run 2 step 5: Invoice address Country empty",
+    "Orders S01075 and S01077",
+    "Orders S01057 (run 1, Foreign Trade for a Malaysian customer)"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-01",
+   "id": "E2E-MASTER-B1"
+  }
+ ],
+ "noticed": [
+  "An address added from the Contacts list with a Company set also has no Country (Odoo does the same there); its orders also take Foreign Trade and lose the sales tax."
+ ]
 }

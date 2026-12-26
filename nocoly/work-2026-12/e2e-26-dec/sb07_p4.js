@@ -26,7 +26,7 @@ await T.step(11, async c => {
 await T.step(12, async c => {
   const o = await api.get('Orders', T.need('order'), ['Number']);
   if (!S.again) { const had = (await api.find('Orders', '', ['Number'], {where: {'Customer': (await T.from('E2E-SALES-01')).dealer}, pageSize: 100})).map(r => r._rowid);
-    await ems.list('Orders', 'Quotations & Orders'); await ems.listRows(o.Number); const cell = ems.page.getByText(o.Number, {exact: true}).last(); await cell.click({button: 'right'}); await sleep(900);
+    await ems.list('Orders', 'Quotations & Orders'); await ems.listRows(o.Number); const cell = ems.page.getByText(o.Number, {exact: true}).last(); const b = await cell.boundingBox(); await ems.page.mouse.move(b.x + 10, b.y + b.height / 2); await sleep(400); await ems.page.mouse.click(b.x - 72, b.y + b.height / 2); await sleep(1200);
     const item = ems.page.locator('li:visible, .MenuItem:visible, [role=menuitem]:visible').filter({hasText: /^\s*Recreate\s*$/}).first(); if (!(await item.count())) { await ems.shot('rowmenu'); c.ok('Recreate in the menu of the row', false, (await ems.page.locator('li:visible, .MenuItem:visible').allInnerTexts()).join(', ').slice(0, 200)); return; }
     await item.click(); await ems.idle(1500, 8000); await sleep(3000); const r = await ems.submit(); c.saved('recreated', r); S.again = r.rowId; if (!S.again) { await sleep(4000); S.again = (await api.find('Orders', '', ['Number'], {where: {'Customer': B.dealer}, pageSize: 100})).map(r => r._rowid).find(x => !had.includes(x)); } }
   await sleep(30000); await calm('Orders', T.need('again')); const g = await api.get('Orders', S.again, ['Number', 'Status', 'Quotation/Order Date', 'Expiration', 'Customer Reference', 'Total', 'Invoice Status']); c.saw(JSON.stringify(g));

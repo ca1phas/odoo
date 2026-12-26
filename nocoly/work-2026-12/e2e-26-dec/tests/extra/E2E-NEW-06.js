@@ -93,6 +93,7 @@ await T.step(5, async c => {
 
 // ═══ part 2
 // Morning half: steps 6 to 9, on the day after the evening half, after 09:00. All it needs stands in S (names, days, ids).
+// Run it, with the same tag:  sed '1,/═══ part 2$/d' tests/extra/E2E-NEW-06.js | ./t extra2b E2E-NEW-06 --part 2 -s 230
 const N = S.names, D = S.days, ST = 'WH/Stock', TR = 'Transfers', LOT = 'Lots & Serial Numbers', PO = 'Purchase Orders', RULE = 'Reordering Rules', night = `${D.morning} 00:00`;
 const num = x => Number(String(x ?? 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
 const press = async (c, name, opts) => { for (let i = 0; ; i++) { try { const p = await ems.press(name, opts); c.saved(name, p); return p; } catch (e) { if (i >= 2 || !/No button/.test(String(e))) throw e; await sleep(1500); } } };

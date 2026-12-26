@@ -51,6 +51,7 @@ await T.step(4, async c => {
 
 // ═══ part 2
 // Morning half: steps 5 and 6, on the day after the evening half, after 09:00. All it needs stands in S (names, days, ids, and what was read in the evening).
+// Run it, with the same tag:  sed '1,/═══ part 2$/d' tests/extra/E2E-NEW-05.js | ./t extra2b E2E-NEW-05 --part 2 -s 230
 const N = S.names, D = S.days, night = `${D.morning} 00:00`, num = x => Number(String(x ?? 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
 const still = async id => (await api.get('Projects', id, ['Still to Invoice']))['Still to Invoice'];
 // the run history (read only)

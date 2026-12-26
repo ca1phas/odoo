@@ -77,6 +77,7 @@ await T.step(4, async c => {
 
 // ═══ part 2
 // Morning half: steps 5 to 8, on the day after the evening half, after 09:00. All it needs stands in S (names, days, ids, and what was written down in the evening).
+// Run it, with the same tag:  sed '1,/═══ part 2$/d' tests/extra/E2E-NEW-07.js | ./t extra2b E2E-NEW-07 --part 2 -s 230
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const N = S.names, D = S.days, WC = 'Work Centers', night = `${D.morning} 00:00`, num = x => Number(String(x ?? 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = v => Math.round((v + 1e-9) * 100) / 100;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };

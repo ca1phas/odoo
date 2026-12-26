@@ -61,9 +61,52 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-SALES-06",
+   "verdict": "satisfied",
+   "why": "Typed discounts and hand prices stayed, a discount on the whole order and a fixed one came per tax, invoices said what the quotation said, also with tax included. No failed run.",
+   "records": [
+    "Orders of TEST SALES Kilang Maju (disc, incl)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-07",
+   "verdict": "bug",
+   "why": "Templates, dealer prices, the print and optional extras work. Recreate on a confirmed order loses an optional extra the customer had taken: its quantity falls to 0 and the total is 832.20 instead of 957.60.",
+   "records": [
+    "Orders: template S01078, S01087, S01089 (recreated copies)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SALES-B1"
+   ]
   }
  ],
- "findings": [],
+ "findings": [
+  {
+   "step": 12,
+   "kind": "bug",
+   "title": "Recreate zeroes an optional extra that the customer had taken",
+   "happens": "The copy has the chair under the Optional section at Quantity 0, Total 832.20. The source order has Quantity 1, Total 957.60. No message.",
+   "should": "The copy keeps all quantities of the source order (Odoo does): extra chair 1, Total 957.60.",
+   "repeat": "Confirmed order with a section ticked Optional Line and 1 product under it with Quantity 1; row menu (...) of the order in Sales > Orders > Recreate; Submit; wait 30 s.",
+   "cause": "Workflow 'Sales - The lines of an optional section start at quantity 0' (6b2e1d7ee4b29d3f7ddf1839) also runs when the copied heading is created with Optional Line already ticked; it ran at the time of each copy (run 6b2f9891f628c04aa3421a11, 26 Dec 18:36:04) and set the quantities under it to 0.",
+   "where": "workflow 6b2e1d7ee4b29d3f7ddf1839 on Order Lines",
+   "owner": "Travis",
+   "effect": "A repeat order silently leaves out goods the customer bought before; the quotation is too low.",
+   "evidence": [
+    "run 6b2f9891f628c04aa3421a11",
+    "orders S01087, S01089"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SALES-07",
+   "id": "E2E-SALES-B1"
+  }
+ ],
  "noticed": [
   "Not on records of these flows, seen twice on 26 December: 'Inventory - Initialize Transfer Draft' (6ac5ac57c95312eaa1687e27) failed on WH/OUT/04450 at 14:49:57 (run 6b2f6395ffa867db91a45423) and on WH/OUT/04462 at 14:55:36 (run 6b2f64e8f628c04aa3354bf1), 'data does not exist' at the step 'As soon as possible, as in the form'. Whose transfers they are and why the record was missing is not proved."
  ]

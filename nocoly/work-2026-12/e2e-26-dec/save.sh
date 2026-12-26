@@ -28,6 +28,11 @@ if os.path.exists(f'{U}/page/standalone.html'): shutil.copyfile(f'{U}/page/stand
 os.makedirs(f'{D}/mail',exist_ok=True)
 for f in os.listdir(f'{U}/mail') if os.path.isdir(f'{U}/mail') else []:
     if f.endswith(('.js','.py','.md')): shutil.copyfile(f'{U}/mail/{f}',f'{D}/mail/{f}')
+for sub,ok in (('health',('.py','.md','lost-findings.json')),('fixes',('.py','.md','changes.jsonl')),('fixes/me',('.py',)),('night',('.txt','.js','.json'))):
+    if os.path.isdir(f'{U}/{sub}'):
+        os.makedirs(f'{D}/{sub}',exist_ok=True)
+        for f in os.listdir(f'{U}/{sub}'):
+            if f.endswith(ok) and os.path.isfile(f'{U}/{sub}/{f}'): shutil.copyfile(f'{U}/{sub}/{f}',f'{D}/{sub}/{f}')
 for sub in ('print','print/old','print/new'):
     if os.path.isdir(f'{U}/{sub}'):
         os.makedirs(f'{D}/{sub}',exist_ok=True)

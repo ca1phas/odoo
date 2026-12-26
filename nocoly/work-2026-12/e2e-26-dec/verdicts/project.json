@@ -22,6 +22,27 @@
    "findings": [
     "E2E-PRJ-B1"
    ]
+  },
+  {
+   "id": "E2E-PRJ-03",
+   "verdict": "satisfied",
+   "why": "Hours are booked, costed, corrected and deleted correctly, and a project without timesheets refuses hours. The employee filled in by itself (TEST Expense 37 - Mona, the only one with Travis as Related User) has no hourly cost.",
+   "records": [
+    "Projects: TEST 26DEC PRJ Site services"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-04",
+   "verdict": "satisfied",
+   "why": "The order made its project and task, hours were billed per period and then the rest, the invoice was paid, and revenue, costs, margin and still-to-invoice were right.",
+   "records": [
+    "Orders: S01084",
+    "Invoices: INV/2026/00111, INV/2026/00113"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

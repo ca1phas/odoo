@@ -111,5 +111,30 @@
    "CLAUDE.md (Always)"
   ],
   "left": ""
+ },
+ {
+  "no": 10,
+  "at": "26 Dec, 18:27",
+  "asked": "Interview email didn't have include location / meeting link?",
+  "title": "The interview email shows place and meeting link",
+  "state": "done",
+  "result": "The place was typed but got lost: the new design read it after the workflow had cleared the window's fields. Repaired at 18:32. The Meeting window also asks for a meeting link now, the email has a button to join, and an invitation cannot go out with neither. Proved with a real email at 18:36.",
+  "where": [
+   "Applicants › Meeting",
+   "work-2026-12/e2e-26-dec/fixes/me/new_b4.py"
+  ],
+  "left": ""
+ },
+ {
+  "no": 11,
+  "at": "26 Dec, 18:33",
+  "asked": "Check this situation might happen in another module or task. Please check detailed.",
+  "title": "Check every module for lost values and missing facts",
+  "state": "running",
+  "result": "All 18 emails checked: no other value gets lost this way. Found on the way and repaired: the PDFs of payment receipt, statement, till receipt and delivery slip arrived with a cut-off name such as \"2026.pdf\". An agent now checks all 1,348 workflows, every window and every message.",
+  "where": [
+   "work-2026-12/e2e-26-dec/health/LOST-VALUES.md"
+  ],
+  "left": "The full check and its repairs."
  }
 ]

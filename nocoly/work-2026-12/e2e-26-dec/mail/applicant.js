@@ -20,8 +20,9 @@ if (m = words.match(/^Hello,\n\nWe confirm we successfully received your applica
   words = 'Hello,\n\nWe would like to meet you and talk about your application' + forJob + '.\n\n' + ASK + sign(m[1]);
 }
 if (meeting) {
-  var place = text(input.place), link = (place.match(/https?:\/\/[^\s<>"]+/) || [''])[0], from = text(input.start), to = text(input.end), date = new Date(from.slice(0, 10) + 'T00:00:00Z');
+  var place = text(input.place), link = text(input.link) || (place.match(/https?:\/\/[^\s<>"]+/) || [''])[0], from = text(input.start), to = text(input.end), date = new Date(from.slice(0, 10) + 'T00:00:00Z');
   var clock = function (t) { var h = +t.slice(11, 13); return ('0' + (h % 12 || 12)).slice(-2) + t.slice(13, 16) + (h < 12 ? ' AM' : ' PM'); }, one = from.slice(0, 10) === to.slice(0, 10);
+  if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
   if (link) { place = place.replace(link, '').replace(/^[\s,:(-]+|[\s,:(-]+$/g, '') || 'Online'; }
   if (/^\d{4}-\d\d-\d\d \d\d:\d\d/.test(from)) facts = [['Date', day(from) + ' (' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][date.getUTCDay()] + ')'], ['Time', clock(from) + ' to ' + (one ? '' : day(to) + ', ') + clock(to)], ['Place', place]];
   else facts = [['Date', input.when], ['Place', place]];

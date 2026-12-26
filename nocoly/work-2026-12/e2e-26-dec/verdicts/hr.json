@@ -57,10 +57,46 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-HR-06",
+   "verdict": "bug",
+   "why": "Terms, raises, contract rules, promotion and the manager automations work, but the Organisation Chart shows only two levels: Harun, who reports to Grace under Lim, is not in it.",
+   "records": [
+    "Employees: TEST 26DEC HR r2 Lim Wei, r2 Grace Tan, r2 Harun Ali",
+    "first run: TEST 26DEC HR Grace Tan has two active versions of 15 December"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-HR-B1"
+   ]
   }
  ],
- "findings": [],
+ "findings": [
+  {
+   "step": 10,
+   "kind": "bug",
+   "title": "Organisation Chart does not show the third level of a team",
+   "happens": "Lim > Grace > Harun: the chart shows Lim and Grace under him. Grace has no count badge and Harun is nowhere, also after choosing Level 3 or Level 5 and after collapsing and opening Lim. Searching a name that is not a top person gives 'No search results'.",
+   "should": "The chart shows Lim, then Grace, then Harun.",
+   "repeat": "Make three employees. Set Manager of the second to the first and of the third to the second. Employees > Organisation Chart: search the first, choose Level 3 at the bottom right.",
+   "cause": "Not proved. The data is right (Harun's Manager = Grace, Grace's Direct subordinates holds Harun). View Organisation Chart of Employees (6b202bb1a62994a5e39a4e6f): viewType 2, viewControl Manager 6b202bb2e65be97d24838e68, hierarchyViewType 2.",
+   "where": "Employees > view Organisation Chart",
+   "owner": "not known",
+   "effect": "HR and staff cannot see who reports to a team leader below a manager.",
+   "evidence": [
+    "shots/hrb/E2E-HR-06-r2-10.jpg",
+    "shots/hrb/hr06-l3.jpg",
+    "employees of run 1 and of run 2 both"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-HR-06",
+   "id": "E2E-HR-B1"
+  }
+ ],
  "noticed": [
-  "Employees > Organisation Chart: searching the name of a person who has a manager shows 'No search results'; searching the manager shows the team (platform behaviour, seen once)."
+  "Employees > Organisation Chart: searching the name of a person who has a manager shows 'No search results'; searching the manager shows the team (platform behaviour, seen once).",
+  "Employee Versions, rule 'One active version per employee and day' (6b2df900bb0a1fd6d9c6bfd9): in the first run of E2E-HR-06 a second active version of 15 December was saved on the form (TEST 26DEC HR Grace Tan, record 724a801f). Refused in 15 later tries, so seen once and not proved. The check reads a query filled in the browser (field 6b2df8fa4c38d63d3e83c989).",
+  "The employee's tab Employee Versions has no New button; a version is made in System Tables > Employee Versions (recorded difference, 32-employees.md)."
  ]
 }
