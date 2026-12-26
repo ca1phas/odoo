@@ -199,7 +199,7 @@ operation type or a warehouse that is still in use.
 
 ### Night of 26 to 27 Dec: scan settings, camera, phone, role *Inventory User*
 
-The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 03:36. Everything repaired here is in Inventory's own workflows, views and scan screen.
+The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 03:48. Everything repaired here is in Inventory's own workflows, views and scan screen.
 
 **Found and repaired**
 
@@ -218,6 +218,8 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 03:36. Everythin
   *Apply* put it right only after five minutes. Both put it right at once now. Seen: a line in a package and a loose line in the same *Apply All*, a package
   counted to 0 (empty, without a place), and both buttons on a line without a package. Packages counted or changed before kept their old words:
   *Refresh Contents* was pressed on 49 of them. PACK/00122 belongs to another module's test and still says 6 for 3 units; the button puts it right.
+- ***Refresh Contents* on an empty box inside another box** (27 Dec, 03:46) left the outer box at its old place; the other buttons did it right. The outer box follows now, after
+  about three seconds (seen on PACK/00022 in PACK/00023); a package with goods stays as it was.
 - **Scan screen** (26 Dec, 21:52 to 23:02, and 27 Dec, 02:08 to 02:37; source: `screens/barcode.scan-screen.jsx`):
   - *Put in Pack* failed on operation types with *Set Package Type*. This was our own mistake: on 26 Dec at 10:29 the button was split in two, and the
     scan screen still pressed the old one. It presses the right one now and asks "Which package type?" when none was scanned.
