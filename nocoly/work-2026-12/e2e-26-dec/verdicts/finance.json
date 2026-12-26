@@ -155,6 +155,17 @@
    "findings": [
     "E2E-FIN-B6"
    ]
+  },
+  {
+   "id": "E2E-FIN-13",
+   "verdict": "satisfied",
+   "why": "Incomplete documents stayed drafts with a clear reason (no line, no customer, due before the invoice, untrusted bank account, archived account). Five drafts confirmed with one press took five numbers in a row. A posted invoice was reset, corrected and posted again under its own number, its payment stayed with it when nothing changed and became an outstanding credit when the amount changed. A free replacement of 0.00 counts as Paid, nothing can be deleted, and the number tables are closed.",
+   "records": [
+    "Invoices: KZWSQ/2026/00026 to 00032, YPLYU/2026/00019 and two cancelled drafts of TEST 26DEC FIN Kilang Padi",
+    "Payments: PHJWFW/2026/00036"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

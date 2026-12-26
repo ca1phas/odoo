@@ -1,0 +1,25 @@
+await T.step(1, async c => {
+  S.names = S.names || {small: T.name('Small parts'), row: T.name('Row'), r1: T.name('R1'), r2: T.name('R2'), r3: T.name('R3'), dowel: T.name('dowel'), plate: T.name('plate'), brick: T.name('lead brick'), rope: T.name('rope'), crate: T.name('Crate'), cold: T.name('Cold room'), route: T.name('Keep cool'), push: T.name('To the cold room'), vaccine: T.name('vaccine')}; const N = S.names;
+  if (!S.small) { const r = await ems.create(SC, {'Storage Category': N.small, 'Allow New Product': 'Allow mixed products', 'Maximum Weight': 10}, SC); c.saved('storage category', r); S.small = r.rowId; }
+  for (const [k, v] of [['row', {'Location Name': N.row, 'Parent Location': st(), 'Location Type': 'Internal'}], ...['r1', 'r2', 'r3'].map(x => [x, {'Location Name': N[x], 'Parent Location': row(), 'Location Type': 'Internal', 'Storage Category': N.small}])]) if (!S[k]) { const r = await ems.create(LOC, v, LOC); c.saved(k, r); S[k] = r.rowId; await c.until(LOC, r.rowId, {'Full Location Path': `${v['Parent Location']}/${N[k]}`}, 60); }
+  await product(c, 'dowel', {'Weight': 0.1}); await product(c, 'plate', {}); await product(c, 'brick', {'Weight': 3}); await product(c, 'rope', {});
+  if (!(await api.related(SC, S.small, 'Capacity Lines', ['Product'])).length) { await ems.open(SC, S.small); c.saved('capacity of the dowel', await ems.press('Add a Capacity', {fill: {'Product': N.dowel, 'Quantity': 30}})); }
+  await c.lines(SC, S.small, 'Capacity Lines', [{'Product': N.dowel, 'Quantity': 30}], {secs: 60}); await ems.open(SC, S.small); await ems.press('Locations', {confirm: false}); const v = await poll(() => ems.rows('Locations'), x => x && x.length >= 3, 30); c.eq('places in the window Locations', (v || []).map(x => short(String(Object.values(x).find(y => /R\d$/.test(String(y))) || '?').split('/').pop())).sort().join(', '), 'R1, R2, R3'); await shut();
+}, {limit: 600});
+await T.step(2, async c => {
+  const N = S.names, any = (await api.find('Package Types', '', ['Package Type'], {pageSize: 20})).map(x => x['Package Type']).find(x => x && !/^TEST/.test(x)); c.ok('a package type is there', !!any, any);
+  for (const [what, v, rx] of [['dowel with 0', {'Product': N.dowel, 'Quantity': 0}, /greater than zero/], ['a second line of the dowel', {'Product': N.dowel, 'Quantity': 10}, /already has a capacity|Duplicate/i], ['neither product nor package type', {'Quantity': 5}, /Choose a Product or a Package Type/], ['product and package type', {'Product': N.plate, 'Package Type': any, 'Quantity': 5}, /not both/]]) {
+    await ems.open(SC, T.need('small')); c.refused(what, await ems.press('Add a Capacity', {fill: v}), rx); await shut(); }
+  await ems.reload(); c.eq('capacity lines', (await api.related(SC, S.small, 'Capacity Lines', ['Product', 'Quantity'])).filter(x => x.Product).map(x => `${short(x.Product)} ${num(x.Quantity)}`).join(', '), 'dowel 30');
+}, {limit: 300});
+await T.step(3, async c => {
+  const N = S.names; if (!S.crate) { await fresh('Package Types', 'Package Types'); await ems.fill({'Package Type': N.crate, 'Size — Length': -1, 'Size — Width': 30, 'Size — Height': 30, 'Weight': 0.4, 'Max Weight': 20}); c.refused('Length -1', await ems.submit(), /must be positive/); await ems.fill({'Size — Length': 40}); const r = await ems.submit(); c.saved('package type', r); S.crate = r.rowId; }
+  await c.until('Package Types', T.need('crate'), {'Package Type': N.crate, 'Size — Length': 40, 'Max Weight': 20}, 30); if (!(await api.related('Package Types', S.crate, 'Storage Category Capacity', [])).length) { await ems.open('Package Types', S.crate); c.saved('capacity of the crate', await ems.press('Add a Capacity', {fill: {'Storage Category': N.small, 'Quantity': 2}})); }
+  await c.lines('Package Types', S.crate, 'Storage Category Capacity', [{'Storage Category': N.small, 'Quantity': 2}], {secs: 60}); await c.lines(SC, T.need('small'), 'Capacity Lines', [{'Product': N.dowel, 'Quantity': 30}, {'Package Type': N.crate, 'Quantity': 2}], {secs: 60});
+}, {limit: 300});
+await T.step(4, async c => {
+  const N = S.names; for (const [k, v] of [['dowel', {'Store to': row(), 'Sublocation Strategy': 'Closest Location'}], ['brick', {'Store to': row(), 'Sublocation Strategy': 'Closest Location'}], ['plate', {'Store to': shelf('shelfA'), 'Sublocation Strategy': 'No'}], ['rope', {'Store to': row(), 'Sublocation Strategy': 'Last Used'}]]) {
+    if (S['put_' + k]) continue; await fresh(PW, PW); await ems.fill({'When Product Arrives In': st(), 'Product': N[k], ...v}); if (/Closest/.test(v['Sublocation Strategy'])) { c.refused(`${k}: Closest Location without a category`, await ems.submit(), /Having Category/); await ems.fill({'Having Category': N.small}); }
+    const r = await ems.submit(); c.saved(`putaway rule of ${k}`, r); S['put_' + k] = r.rowId; }
+  for (const [k, s] of [['dowel', 'Closest Location'], ['brick', 'Closest Location'], ['plate', 'No'], ['rope', 'Last Used']]) await c.until(PW, T.need('put_' + k), {'Product': N[k], 'Sublocation Strategy': s, 'When Product Arrives In': st(), 'Store to': k === 'plate' ? shelf('shelfA') : row()}, 30);
+}, {limit: 420});

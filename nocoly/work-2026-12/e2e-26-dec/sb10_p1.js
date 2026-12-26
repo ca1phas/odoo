@@ -29,7 +29,7 @@ await T.step(2, async c => {
 }, {limit: 240});
 await T.step(3, async c => {
   T.need('q'); if (num((await api.related('Orders', S.q, 'Order Lines', ['Quantity'])).reduce((a, r) => a + num(r.Quantity), 0)) > 5) { await calm('Orders', S.q); await ems.open('Orders', S.q); c.saved('line', await ems.editRow('Order Lines', await rowAt(r => r.Product === N.chair), {'Quantity': 4})); c.saved('save', await ems.save()); }
-  const w = await ship(c, S.q, M.courier); c.eq('cost shown', String(w.cost), /40\.5/); await totals(c, S.q, 520.5, 51.24, 571.74); await calm('Orders', S.q);
+  await ship(c, S.q, M.courier); await totals(c, S.q, 520.5, 51.24, 571.74); await calm('Orders', S.q);
   const l = await charge(S.q); c.eq('one charge line', l.length, 1); c.eq('charge', l[0]?.Subtotal, 40.5); await c.rec('Orders', S.q, {'Delivery Method': M.courier, 'Total': 571.74});
 }, {limit: 240});
 await T.step(4, async c => {

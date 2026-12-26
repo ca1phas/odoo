@@ -5,7 +5,7 @@ const show = async () => (await Till.lines()).map(l => `${l.qty} ${l.name} ${two
 const held = async v => (await api.find('Stock', '', ['Lot/Serial Number', 'On Hand', 'Location'], {where: {'Product': v}})).filter(x => num(x['On Hand']) > 0 && /^WH\/Stock/.test(x.Location)).map(x => x['Lot/Serial Number']);
 // the order on the screen is paid in full with this method; back: the shop pays out. The number of the order goes under this key
 const settle = async (c, key, method, asked, back) => { const d = back ? await Till.toRefund() : await Till.toPayment(); if (d.refused) throw new Error('the till does not go to payment: ' + d.refused); const p = await Till.method(method); c.eq(back ? 'to pay out' : 'to pay', Math.abs((p.pays[0] || {}).amount), asked); c.eq('it can be validated', p.validate, true); const r = back ? await Till.validateRefund() : await Till.validate(); c.ok('order saved', r.ok, r.error || r.said); c.has('the till says', r.said, back ? 'Refund paid.' : 'Paid.'); S['slip' + key] = r.receipt; S[key] = r.order; await Till.next(); return p; };
-if (!S.session) { const x = await Till.shut(B.shop); if (x !== 'no session open') log('a session of this shop was still open:', x); }
+if (!S.session) { const x = await Till.free(B.shop); if (x) log('at the start:', x); }
 await T.step(1, async c => {
   if (!S.session) {
     // a replay of this flow alone may find no radio on the shelf: one is received first, as a shop does

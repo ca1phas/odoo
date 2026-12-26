@@ -99,38 +99,35 @@ const moves = async (name, good = () => true) => (await api.find(MOVE, name, ['P
 const person = async field => { for (let i = 0; ; i++) { try { return await ems.fill({[field]: ME}); } catch (e) { if (i >= 3 || !/nobody found/.test(String(e))) throw e; await sleep(1500); } } };
 // Apply All has two windows: OK in the first, then the question
 const sayYes = async c => { await page1.locator(WIN).last().locator('button, .Button').filter({hasText: /^\s*OK\s*$/}).last().click(); const q = page1.locator('.hap-modal:visible').filter({hasText: 'Apply the counts of the chosen lines'}).last(); await q.waitFor({timeout: 15000}); c.has('the question', (await q.innerText()).replace(/\s+/g, ' '), 'Their stock becomes what was counted'); await q.locator('button, .Button').filter({hasText: /^\s*Apply All\s*$/}).last().click(); await sleep(2000); await ems.idle(900, 8000); };
-const RR = 'Reordering Rules', PO = 'Purchase Orders', ONCE = '6b2da331e4b29d3f7d8fea03', BACK = '6b2bcf70f628c04aa3ab6b4d', ORDER = '6ac5be1dacc2cad9b036c5d4';
-const ruleName = async id => (await api.get(RR, id, ['Name'])).Name;
-// a new reordering rule, typed as a user does; Location is read when the form has filled it
-const newRule = async (c, v) => { await fresh(RR, 'Reordering Rules'); await ems.fill(v); let at = ''; if (!v.Location) for (const t0 = Date.now(); Date.now() - t0 < 15000 && !at; await sleep(700)) at = await ems.value('Location'); const r = await ems.submit(); return {...r, at}; };
+const RR = 'Reordering Rules', brs = `${B.BR}/Stock`, bri = `${B.BR}/Input`;
 const listedRules = async (view, name) => { await ems.list(RR, view); const r = await search(name); return (Array.isArray(r) ? r : []).filter(x => x.Product === name); };
-const orders = async () => (await api.find(PO, '', ['Order Reference', 'Status', 'Untaxed Amount'], {where: {'Vendor': T.need('vendor')}, pageSize: 50}));
-const poOf = async ref => ((await api.find(PO, ref, ['Order Reference'])).find(x => x['Order Reference'] === ref) || {})._rowid;
-// press a button of a rule and wait until the rule has the values
-const onRule = async (c, id, button, want, secs = 90) => { await ems.open(RR, id); await press(c, button); if (want) await c.until(RR, id, want, secs); };
-const buy = async (c, id) => { await c.until(PO, id, {'Status': /RFQ|Purchase Order/}, 30); if (/RFQ/.test((await api.get(PO, id, ['Status'])).Status)) { await ems.open(PO, id); await press(c, 'Confirm Order'); } await c.until(PO, id, {'Status': 'Purchase Order'}, 90); const r = await born(PO, id, 'Receipts'); await c.until(TR, r, {'Status': 'Ready'}, 90); return r; };
-await T.step(12, async c => {
-  const N = S.names, had = S.had3 = S.had3 || (await orders()).map(x => x._rowid);
-  if (!S.po3) { await ems.open('Product Variants', T.need('filterV')); const p = await ems.press('Replenish', {fill: {'Replenish: Quantity': 5, 'Replenish: Warehouse': B.main, 'Replenish: Scheduled Date': T.day(10)}}); c.saved('Replenish', p); const x = await poll(async () => (await orders()).filter(y => !had.includes(y._rowid)), undefined, 150); S.po3 = x && x[0] && x[0]._rowid; }
-  if (!/Cancel/.test((await api.get(PO, T.need('po3'), ['Status'])).Status)) {
-    await c.until(PO, S.po3, {'Status': /RFQ/, 'Vendor': N.vendor, 'Untaxed Amount': 30, 'Expected Arrival': new RegExp(T.day(10))}, 90); await c.lines(PO, S.po3, 'Order Lines', [{'Product': N.filter, 'Quantity': 5, 'Unit Price': 6}], {secs: 60}); c.eq('active rules of the filter', (await listedRules('Reordering Rules', N.filter)).map(x => num(x.Min)).join(', '), '60');
-    await ems.open(PO, S.po3); await press(c, 'Cancel');
-  }
-  await c.until(PO, S.po3, {'Status': 'Cancelled'}, 90);
-}, {limit: 420});
-await T.step(13, async c => {
-  const N = S.names; await product(c, 'orphan', {'Purchase': 'on', 'Cost': 3}); if (!S.ruleO) { const r = await newRule(c, {'Product': N.orphan, 'Warehouse': B.main, 'Min': 100, 'Max': 100, 'Trigger': 'Manual'}); c.saved('rule', r); S.ruleO = r.rowId; } await c.until(RR, T.need('ruleO'), {'Location': st(), 'To Order': 100}, 120); await sleep(3000);
-  await onRule(c, S.ruleO, 'Order'); await c.until(RR, S.ruleO, {'Replenishment Result': /route/i, 'Last Purchase Order': ''}, 90); c.saw((await api.get(RR, S.ruleO, ['Replenishment Result']))['Replenishment Result']); c.eq('purchase lines of the part', (await api.find('Purchase Order Lines', N.orphan, ['Product'])).filter(x => x.Product === N.orphan).length, 0); await ems.reload(); await c.form({'Replenishment Result': /route/i});
-}, {limit: 300});
-await T.step(14, async c => {
-  const N = S.names, name = await ruleName(T.need('ruleG')); if (!S.ruleM) { const r = await newRule(c, {'Product': N.gauge, 'Warehouse': B.main, 'Min': 1, 'Max': 2, 'Trigger': 'Manual'}); c.saved('second rule of the gauge at another place', r); S.ruleM = r.rowId; await c.until(RR, S.ruleM, {'Location': st()}, 60); }
-  const both = async view => (await listedRules(view, N.gauge)).map(x => `${num(x.Min)} at ${short(x.Location)}`).sort().join(', ');
-  if (!S.moved) { c.eq('two rules for two places', await both('Reordering Rules'), `1 at ${st()}, 20 at ${shelf('shelfB')}`); await sleep(3000); const r = await ems.edit(RR, S.ruleM, {'Location': shelf('shelfB')}); S.moveSays = `${r.ok} ${(r.errors || []).join(' ')} ${(r.messages || []).join(' ')}`; S.moved = true; if (!r.ok) await ems.discard(); }
-  c.saw(`moving it to the place of the other rule: ${S.moveSays}`); await sleep(8000); c.eq('rules of the gauge in Reordering Rules, only that of the shelf at the shelf', (await both('Reordering Rules')).split(', ').filter(x => x.endsWith(shelf('shelfB'))).join(', '), `20 at ${shelf('shelfB')}`); c.ok('the moved rule was archived, or the move was refused with a reason', /archive/i.test(await both('Archived')) || (await both('Archived')).startsWith('1 at') || /has a reordering rule for this location already|already exists/i.test(S.moveSays), `${S.moveSays} · Archived: ${await both('Archived')}`);
-}, {limit: 360});
-await T.step(15, async c => {
-  const N = S.names, count = async (view, n) => (await listedRules(view, n)).length, lie = async (id, name, view) => { await ems.open(RR, id, view); await press(c, view === 'Archived' ? 'Unarchive' : 'Archive'); };
-  if (S.ruleM && (await listedRules('Reordering Rules', N.gauge)).length > 1) { await lie(S.ruleM, N.gauge, 'Reordering Rules'); await poll(() => count('Reordering Rules', N.gauge), v => v === 1, 60); }
-  if (!S.tidy) { await lie(T.need('ruleG'), N.gauge, 'Reordering Rules'); c.eq('rules of the gauge after Archive', await poll(() => count('Reordering Rules', N.gauge), v => v === 0, 60), 0); await sleep(4000); await lie(S.ruleG, N.gauge, 'Archived'); c.eq('rules of the gauge after Unarchive', await poll(() => count('Reordering Rules', N.gauge), v => v === 1, 60), 1); S.tidy = true; await sleep(3000); }
-  for (const [k, n] of [['rule', N.filter], ['ruleG', N.gauge], ['ruleN', N.nozzle], ['ruleO', N.orphan]]) { if (await count('Reordering Rules', n)) { await lie(T.need(k), n, 'Reordering Rules'); await poll(() => count('Reordering Rules', n), v => v === 0, 60); await sleep(3000); } c.eq(`${short(n)}: in Reordering Rules, in To Replenish`, `${await count('Reordering Rules', n)}, ${await count('To Replenish', n)}`, '0, 0'); c.ok(`${short(n)}: in Archived`, await count('Archived', n) >= 1); }
+const newRule = async (c, v) => { await fresh(RR, 'Reordering Rules'); await ems.fill(v); const r = await ems.submit(); return r; };
+// a new internal transfer of the main warehouse
+const internal = async (c, lines, more = {}) => { await fresh(TR, 'All Transfers'); await ems.fill({'Operation Type': `${B.main}: Internal Transfers`, ...more}); await ems.idle(500, 4000); for (const [product, demand] of lines) await newLine(OPS, MOVE, async () => { await ems.fill({'Product': product, 'Demand': demand}); const r = await ems.submit(); if (!r.ok) c.saved('operation', r); return r; }); const r = await ems.submit(); c.saved('internal transfer', r); return r.rowId; };
+// the stock line of a product at a place that ends so: {id, hand, reserved}
+const lineAt = async (name, place) => { const x = (await api.find(SQ, name, ['Product', 'Location', 'On Hand', 'Reserved'], {pageSize: 60})).find(y => y.Product === name && String(y.Location).endsWith(place)); return x && {id: x._rowid, hand: num(x['On Hand']), reserved: num(x.Reserved)}; };
+const lineIs = async (c, name, place, hand, reserved = 0, secs = 90) => { const v = await poll(() => lineAt(name, place), x => x && x.hand === hand && (reserved === null || x.reserved === reserved), secs); c.eq(`${short(name)} at ${short(place)} [on hand, reserved]`, v ? `${v.hand}, ${reserved === null ? '-' : v.reserved}` : hand === 0 ? '0, 0' : 'no line', `${hand}, ${reserved === null ? '-' : reserved}`); return v; };
+const relocate = async (c, id, to, reason) => { await ems.open(SQ, id); const p = await ems.press('Relocate', {fill: {'Relocate To': to, ...(reason ? {'Reason for Relocation': reason} : {})}}); c.saved(`Relocate to ${short(to)}`, p); };
+// a line of an own transfer gets a smaller quantity before Validate, and the question about the rest is answered
+const part = async (c, id, name, q, answer) => { await ems.open(TR, id); await editLine(c, DET, LINE, x => x.Product === name && num(x.Quantity) > 0, {'Quantity': q}); await ems.reload(); await press(c, 'Validate'); let b = []; for (const t0 = Date.now(); Date.now() - t0 < 60000 && !b.includes(answer); await sleep(2500)) { await ems.reload(); b = await names(); } c.ok(`it offers ${answer}`, b.includes(answer), b.join(', ')); await press(c, answer); await c.until(TR, id, {'Status': 'Done'}, 90); };
+await T.step(1, async c => {
+  S.names = S.names || {block: T.name('block'), clip: T.name('clip'), screw: T.name('screw'), bulk: T.name('Bulk'), route: T.name('Refill shelf A'), refill: T.name('Bulk to shelf A'), tidy: T.name('tidy up')}; const N = S.names; await product(c, 'block', {'Cost': 8}); await product(c, 'clip', {'Cost': 2.5});
+  for (const [k, key, place, q] of [['qBA', 'block', 'shelfA', 100], ['qC1', 'clip', 'bin1', 12]]) { const id = await stockLine(c, k, {'Product': N[key], 'Location': shelf(place)}); if (!S[k + 'done']) { await typed(c, id, q); await applied(c, id, q); S[k + 'done'] = true; } }
+  if (!S.I1) S.I1 = await internal(c, [[N.block, 30]]); await toDo(c, T.need('I1'));
+  if ((await status(S.I1)) !== 'Done') { await reservedIs(c, S.I1, N.block, 30); await ems.open(TR, S.I1); await editLine(c, DET, LINE, N.block, {'From': shelf('shelfA'), 'To': shelf('shelfB')}); await ems.reload(); await done(c, S.I1); }
+  await lineIs(c, N.block, shelf('shelfA'), 70); await lineIs(c, N.block, shelf('shelfB'), 30); await inAll(c, 'block', 100, 800); const m = (await opOf(S.I1, N.block))._rowid; await c.rec(MOVE, m, {'Status': 'Done', 'Quantity': 30, 'Value': zero});
 }, {limit: 540});
+await T.step(2, async c => {
+  const N = S.names; if (!S.I2) S.I2 = await internal(c, [[N.block, 5]], {'Source Location': shelf('shelfA'), 'Destination Location': shelf('shelfA')}); const id = T.need('I2');
+  if ((await status(id)) !== 'Cancelled') { await toDo(c, id); await c.rec(TR, id, {'Source Location': shelf('shelfA'), 'Destination Location': shelf('shelfA')}); await sleep(3000); await ems.open(TR, id); await press(c, 'Validate'); const e = await poll(() => errOf(id), v => !!v && v !== 'OK', 60); c.eq('Validate is refused with a reason', e, /same|stay|differ/i); c.eq('status', await status(id), 'Ready'); await lineIs(c, N.block, shelf('shelfA'), 70, 5); await cancel(c, id); }
+  await lineIs(c, N.block, shelf('shelfA'), 70, 0);
+}, {limit: 360});
+await T.step(3, async c => {
+  const N = S.names, b = await lineAt(N.block, shelf('shelfB')); if (b && b.hand === 30) await relocate(c, b.id, shelf('bin1'), N.tidy); await lineIs(c, N.block, shelf('shelfB'), 0); await lineIs(c, N.block, shelf('bin1'), 30);
+  await ems.list(LINE, 'Moves History'); const h = (await search(N.block)).filter(x => x.Product === N.block && x.From === shelf('shelfB') && x.To === shelf('bin1')); c.eq('lines from Shelf B to Bin 1', h.map(x => `${num(x.Quantity)} ${x.Status} ${short(x.Reason)}`).join(', '), '30 Done tidy up'); await inAll(c, 'block', 100, 800);
+}, {limit: 300});
+await T.step(4, async c => {
+  const N = S.names, b = await lineAt(N.block, shelf('bin1')), k = await lineAt(N.clip, shelf('bin1'));
+  if (b && b.hand === 30) { await ems.list(SQ, 'On Hand'); await search(B.bin1); c.eq('rows ticked', await tick([b.id, k.id]), 2); await above('Relocate'); await ems.fill({'Relocate To': shelf('shelfB')}); const r = await ems.submit(); c.saw(`answer: ${JSON.stringify(r).slice(0, 160)}`); }
+  await lineIs(c, N.block, shelf('shelfB'), 30); await lineIs(c, N.clip, shelf('shelfB'), 12); await lineIs(c, N.block, shelf('bin1'), 0); await lineIs(c, N.clip, shelf('bin1'), 0); await inAll(c, 'clip', 12, 30);
+}, {limit: 300});

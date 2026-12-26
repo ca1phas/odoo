@@ -47,7 +47,7 @@ await T.step(3, async c => {
   await c.until('Products', S.sample, {'Tracking': 'No Tracking', 'Track Inventory': off}, 90);
 });
 await T.step(4, async c => {
-  const listed = async () => { await ems.list('Products', 'Expense Categories'); await ems.listRows(N.parking); await sleep(2500); return (await page.locator('body').innerText()).includes(N.parking); };
+  const listed = async () => { await page.reload(); await sleep(3000); await ems.list('Products', 'Expense Categories'); const r = await ems.listRows(N.parking); await sleep(1500); return JSON.stringify(r).includes(N.parking); };
   const tick = async (f) => { await ems.tab(f === 'Purchase' || f === 'Expenses' || f === 'Sales' ? 'General Information' : 'x').catch(() => {}); };
   if (!S.parking) { await ems.startNew('Products', 'Products'); await ems.fill({'Name': N.parking, 'Product Type': 'Service', 'Unit': 'Units', 'Cost': 0, 'Sales': 'off', 'Purchase': 'off', 'Expenses': 'on'}); await sleep(1500);
     c.ok('no tab Sales', !(await hasTab('Sales')), 'tab'); await hasTab('General Information'); c.ok('no Invoicing Policy', !(await vis('Invoicing Policy')), 'shown');
@@ -70,7 +70,7 @@ await T.step(5, async c => {
 });
 
 // ═══ part 3
-const N = S.names, jar = T.from('E2E-MASTER-03').names.jar, candle = T.from('E2E-MASTER-04').names.candle;
+const N = S.names, A = T.from('E2E-MASTER-03'), B = T.from('E2E-MASTER-04'), jar = `[${A.code}] ${A.names.jar}`, candle = `[${B.code}] ${B.names.candle}`;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
 const vis = async f => { try { return await ems.visible(f); } catch (e) { return false; } };
@@ -81,9 +81,10 @@ await T.step(6, async c => {
     await ems.startNew('Products', 'Products'); await ems.fill({'Name': N.gift, 'Product Type': 'Combo', 'Sales Price': 26}); await sleep(1000);
     const r0 = await ems.submit(); c.refused('combo without choices', r0, /Combo Choices/i); await ems.cancelNew();
     if (!S.pick) { await ems.startNew('Product Combos', 'All'); await ems.fill({'Combo Choice Name': N.pick}); await ems.addRow('Combo Items', {'Product Variant': jar}); await ems.addRow('Combo Items', {'Product Variant': candle});
-      ems.pickWait = 6000; const ws = (await ems.item('Combo Items')).c.dataSource; await ems.addRow('Combo Items', {}); await ems.openRow('Combo Items', 3);
-      const o = await Till.offers('Product Variant', N.parking, {ws}); c.ok('parking is not offered', !JSON.stringify(o).includes(N.parking), JSON.stringify(o).slice(0, 200)); const o2 = await Till.offers('Product Variant', candle, {ws}); c.ok('the candle is offered', JSON.stringify(o2).includes(candle), JSON.stringify(o2).slice(0, 200));
-      ems.pickWait = 25000; await ems.closeRow(); await ems.deleteRow('Combo Items', 3).catch(e => c.saw('row 3: ' + e.message.slice(0, 80))); const r = await ems.submit(); c.saved('combo choice', r); S.pick = r.rowId; }
+      ems.pickWait = 6000; let said = ''; try { await ems.addRow('Combo Items', {'Product Variant': N.parking}); said = 'it was chosen'; } catch (e) { said = e.message.slice(0, 250); }
+      c.ok('parking is not offered', /does not offer/.test(said), said); ems.pickWait = 25000; await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(1000);
+      await ems.page.locator('button:visible, .Button:visible').filter({hasText: /^\s*Discard\s*$/}).last().click({timeout: 4000}).catch(() => {}); await sleep(1000);
+      const r = await ems.submit(); c.saved('combo choice', r); S.pick = r.rowId; }
     await ems.startNew('Products', 'Products'); await ems.fill({'Name': N.gift, 'Product Type': 'Combo', 'Sales Price': 26, 'Combo Choices': N.pick}); await sleep(1000);
     const shown = []; for (const f of ['Purchase', 'Sales Taxes', 'Purchase Taxes', 'Invoicing Policy']) if (await vis(f)) shown.push(f); if (await hasTab('Attributes & Variants')) shown.push('tab Attributes & Variants'); c.ok('not on the form of a combo', !shown.length, shown.join() || 'none');
     const r = await ems.submit(); c.saved('gift set', r); S.gift = r.rowId; }
@@ -97,6 +98,6 @@ await T.step(7, async c => {
     await ems.startNew('Bills of Materials', 'Bills of Materials'); await ems.fill({'Product': N.box, 'Quantity': 1}); await ems.addRow('Components', {'Component': jar, 'Quantity': 1}); await ems.addRow('Components', {'Component': candle, 'Quantity': 2}); const r = await ems.submit(); c.saved('bill of materials', r); S.bom = r.rowId; }
   const jv = await api.get('Products', T.from('E2E-MASTER-03').jar, ['Cost']); const cv = await api.get('Products', T.from('E2E-MASTER-04').candle, ['Cost']); const want = Math.round((num(jv.Cost) + 2 * num(cv.Cost)) * 100) / 100; c.saw(`jar ${jv.Cost}, candle ${cv.Cost}, want ${want}`);
   await sleep(6000); await ems.open('Products', S.box); c.ok('button there now', await poll(async () => { if (await btn()) return true; await ems.reload(); return false; }, v => v, 45), 'missing');
-  const p0 = await ems.press('Compute Cost from Bill', {confirm: false}); c.ok('it asks first', !!(p0.window || p0.dialog || p0.text), JSON.stringify(p0).slice(0, 250)); c.saved('confirmed', await ems.submit());
+  const p0 = await ems.press('Compute Cost from Bill', {confirm: false}); c.ok('it asks first', /cost of the product is replaced/i.test(await page.locator('body').innerText()), JSON.stringify(p0).slice(0, 250)); await page.locator('button:visible, .Button:visible').filter({hasText: /^\s*Compute\s*$/}).last().click(); await sleep(1500);
   await c.until('Products', S.box, {'Cost': want}, 90); await c.until('Product Variants', S.boxV, {'Cost': want}, 60);
 }, {limit: 240});

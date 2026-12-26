@@ -51,12 +51,19 @@ for key,kind,wf,m,after,W,A,CO,Q in (('stage','stage','6b2abd98e4b29d3f7db4e98d'
     mail(key,wf,m,after,'The look of the email','applicant.js',kind=kind,body=o(W,'content'),subject=o(W,'subject'),job=v(A,'Applicants','Job name'),company=v(A,'Applicants','Company name'),
          place='$6b2ac36cffa867db9197b3df-6ab2102be43d174ab375482c$' if Q else '',link='$6b2ac36cffa867db9197b3df-6ab2102be43d174ab375482e$' if Q else '',        # read from the interview that was made: the fields of the window are empty again by then
          when=o(Q,'when') if Q else '',start=o(Q,'start') if Q else '',end=o(Q,'end') if Q else '',**f)
+# an interview that was moved (26 Dec 2026, evening): the words step writes its own sentences, with {ask} where the shared question goes
+W,A,CO,Q='6b2fb551becccd95cf01df84','6b2fb545e4b29d3f7d28cd09','6b2fb549e4b29d3f7d28cdf6','6b2fb516becccd95cf01d2d5'; f=firm(CO); f['anycompany']=f.pop('company')
+mail('moved','6b2fb511becccd95cf01d1e8','6b2fb5adfde3866cd815bb72','6b2fb559fde3866cd815b56a','The look of the email','applicant.js',kind='interview',body=o(W,'content'),subject=o(W,'subject'),job=v(A,'Applicants','Job name'),company=v(A,'Applicants','Company name'),
+     place=o(Q,'place'),link=o(Q,'link'),when=o(Q,'when'),start=o(Q,'start'),end=o(Q,'end'),**f)
+M['moved']['ask']=True
 Q='6ab0aac1789584ded3230fe1'       # live since 26 Dec, 16:05 (apply_quotation.py); here only its code is kept up to date
 M['quotation']=dict(wf=Q,mail='6ab0ababa2c872a5c12c567c',step='The look of the quotation email',own='quotation.js',kind='quotation')
 M['order']=dict(wf=Q,mail='6ab2619194093ab76bd9e09e',step='The look of the order email',own='quotation.js',kind='order')
 def code(m):
     own=open(f'{U}/mail/{m["own"]}',encoding='utf8').read()
     if m.get('kind'): own=own.replace("text(input.kind) === 'order'","'"+m['kind']+"' === 'order'")
+    if m.get('ask'):
+        x='words = text(input.body)'; assert own.count(x)==1; own=own.replace(x,x+".replace('{ask}', ASK)")
     return open(f'{U}/mail/design.js',encoding='utf8').read()+'\n'+own
 if __name__=='__main__':
     for k,m in M.items():

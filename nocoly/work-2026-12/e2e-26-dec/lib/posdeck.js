@@ -19,7 +19,7 @@ module.exports = (ems, api, L) => {
       const f = Deck.frame(); if (await f.locator('.pos-over:visible').count()) await D.leave(); await f.locator('button.dk-nav-b', { hasText: new RegExp('^\\s*' + esc(menu) + '\\s*$') }).first().click(); await sleep(400);
       if (item) { await f.locator('.dk-navmenu button.dk-item', { hasText: new RegExp('^\\s*' + esc(item) + '\\s*$') }).first().click(); } await Deck.quiet();
     },
-    async search(word) { const i = Deck.frame().locator('input[placeholder^="Search"]:visible').first(); await i.waitFor({ timeout: 20000 }); await i.click(); /* the pointer must leave the menu: the list of suggestions takes the one under it */ await i.fill(word); await sleep(700); await i.press('Enter'); await sleep(700); await Deck.quiet(); return Deck.rows(); },
+    async search(word) { const i = Deck.frame().locator('input[placeholder^="Search"]:visible').first(); await i.waitFor({ timeout: 20000 }); await i.click(); /* the pointer must leave the menu: the list of suggestions takes the one under it */ await i.fill(word); await sleep(700); const came = ems.page.waitForResponse(r => /GetFilterRows/.test(r.url()), { timeout: 8000 }).catch(() => null); await i.press('Enter'); await came; await sleep(700); await Deck.quiet(); return Deck.rows(); },
     // takes off the filters and groups that stand in the search box (Payments comes grouped by method, Deliveries with To Process)
     async clear() { const x = Deck.frame().locator('.dk-facet button:visible, [class*=facet] button:visible').filter({ has: Deck.frame().locator('svg') }); for (let i = 0; i < 8 && (await x.count()); i++) { await x.last().click(); await sleep(500); } await Deck.quiet(); },
     // the rows of the list on the page, once they have come and stand still; [] when the page says that there is nothing
@@ -58,6 +58,7 @@ module.exports = (ems, api, L) => {
     async ready(secs = 60) { await D.wait(async () => { const t = await D.say(); return t.length > 40 && !/^Loading/.test(t); }, secs, 'the till on the page'); await sleep(700); return D.say(); },
     async head() { const h = await text('header'), m = h.match(/(POS\/\d+\/\d+) · (\d+) · RM (-?[\d,.]+)/); return { says: h, open: !!m, session: m ? m[1] : '', orders: m ? +m[2] : null, total: m ? D.num(m[3]) : null }; },
     async screen() { const t = await D.say(); return (await over('#pos-receipt').count()) || /New Order/.test(t) ? 'receipt' : /← Back to (order|Orders)/.test(t) ? 'payment' : (await over('input[placeholder^="Search products"]').count()) ? 'products' : 'other'; },
+    async sums() { return Deck.frame().evaluate(() => { const o = {}, n = s => parseFloat(s.replace(/[^\d.-]/g, '')); let col = [...document.querySelectorAll('.pos-over button')].find(b => b.innerText.trim() === 'Clear'); while (col && !/border-r/.test(col.className)) col = col.parentElement; if (col) col.children[1].querySelectorAll('.flex.justify-between').forEach(d => { const [a, b] = d.children; if (b) o[a.innerText.trim()] = n(b.innerText); }); return o; }); },      // {Taxes, Total} or {Taxes, Refund}
     async tiles() { return Deck.frame().evaluate(() => [...document.querySelectorAll('.pos-over button.h-24')].map(b => { const f = b.lastElementChild, s = f ? [...f.children].map(x => x.innerText.replace(/\s+/g, ' ').trim()) : []; return { name: b.title, price: s[0] || '', mark: s[1] || '' }; })); },
     async tap(name, times = 1) { const b = over(`button.h-24[title="${name}"]`).first(); await b.waitFor({ state: 'visible', timeout: 8000 }).catch(() => { throw new Error(`The till shows no tile "${name}"`); }); for (let i = 0; i < times; i++) { await b.click(); await sleep(300); } return D.window(); },
     async parked() { return Number(norm(await over('header button').filter({ hasText: '🗂' }).first().innerText()).replace(/\D/g, '')); },
@@ -67,6 +68,8 @@ module.exports = (ems, api, L) => {
       return { ok: !!receipt && !bad, order: (receipt.match(/(?:Order|Ticket|REFUND|Refund) (POS\/\S+)/) || [])[1] || '', change: D.num((receipt.match(/CHANGE\D*([\d.,]+)/i) || [])[1] || 0), said: said.slice(0, 300), receipt, error: bad ? all.slice(0, 500) : '' };
     },
     validate: (secs = 90) => D.done('Validate', secs), validateRefund: (secs = 90) => D.done('Validate refund', secs),
+    // the big button of the order; the bar at the top has a "↩ Refund" too, which looks for an earlier order
+    async toRefund() { const b = D.btn('Refund').last(); if (await b.isDisabled()) throw new Error('The till\'s button "Refund" is greyed out'); await b.click(); await sleep(400); return (await D.screen()) === 'payment' ? D.due() : { refused: (await D.toast()) || (await D.window()) || 'the till stays on the order' }; },
     // ← Terminals: back to the dashboard of the page
     async leave() { await over('header button[title="Back to terminals"]').click(); await D.wait(async () => !(await Deck.frame().locator('.pos-over:visible').count()), 15, 'the page behind the till'); await Deck.quiet(); },
   });

@@ -73,6 +73,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-08",
+   "verdict": "satisfied",
+   "why": "All 7 steps pass on a full fresh run: service, expiry goods, expense product, landed cost, combo and cost from bill of materials. The flow's Delivery Status 'Nothing to Deliver' is wrong: by the owner's decision services count, so it shows Not Delivered.",
+   "records": [
+    "Products: TEST 26DEC MASTER r2 gift box"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

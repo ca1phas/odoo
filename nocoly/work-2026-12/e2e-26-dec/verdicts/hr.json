@@ -110,6 +110,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-HR-11",
+   "verdict": "satisfied",
+   "why": "Leave table by years of service, carry-over with expiry, weekly hours with a yearly cap and twice-a-month / twice-a-year plans all gave the expected figures; no failed run. The month/day and weekday fields are prefilled as in Odoo and are refused when emptied.",
+   "records": [
+    "Employees: TEST 26DEC HR r2 Lina Yusof",
+    "Time Off Types: TEST 26DEC HR r2 Statutory Leave"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

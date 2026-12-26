@@ -85,11 +85,33 @@
    ]
   },
   {
+   "id": "E2E-SALES-08",
+   "verdict": "satisfied",
+   "why": "Variants and their prices, the price rule, the combo with its messages when a choice is missing, changes of quantity, discount and choice, delivery and invoice all gave the expected figures. A combo product has no Sales Taxes field, as in Odoo; the flow text is wrong there.",
+   "records": [
+    "Products: TEST SALES lamp, Desk set",
+    "Orders S01095 and the orders of later runs"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-SALES-09",
    "verdict": "satisfied",
    "why": "Methods of both providers were set up, wrong set-ups and unfit orders were refused with their reason, and archive and unarchive work. The reasons come as cards, seen in the run history.",
    "records": [
     "Delivery Methods: TEST SALES Van, Courier, Parcel locker (six archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-10",
+   "verdict": "satisfied",
+   "why": "The charge was added, updated, made free, carried to the print, delivery and invoice, refused after invoicing, removed again, and the real cost arrived after delivery. No failed run.",
+   "records": [
+    "Orders: S01141, S01146",
+    "Delivery Methods: TEST SALES Own truck (archived)"
    ],
    "not_tested": [],
    "findings": []
