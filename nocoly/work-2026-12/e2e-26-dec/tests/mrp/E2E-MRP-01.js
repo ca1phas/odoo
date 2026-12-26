@@ -25,6 +25,7 @@ await T.step(2, async c => {
 await T.step(3, async c => {
   if (!S.press) { const r = await ems.create(WC, {'Work Center': N.press, 'Active': 'off'}, WC); c.saved('Old Press', r); S.press = r.rowId; }
   const back = await poll(async () => (await api.get(WC, S.press, ['Active'])).Active, v => v === 'on', 20); c.eq('Active 20 s after saving the form with the box unticked', back, 'off');
+  const turned = (await api.log(WC, S.press)).some(x => /"name":"Active"[^}]*"oldValue":"0"[^}]*"newValue":"1"/.test(x.what || JSON.stringify(x))); c.ok('nobody ticked Active again behind the user', !turned, 'the log of the record says Active 0 to 1, by the automation for records made without the form');
   if (back === 'on') { c.saw('unticked once more on the saved record, so that the rest can be looked at'); c.saved('unticked again', await ems.edit(WC, S.press, {'Active': 'off'}, WC)); await c.until(WC, S.press, {'Active': 'off'}, 30); await sleep(8000); await c.rec(WC, S.press, {'Active': 'off'}); }
   c.eq('in the view Archived', (await found(WC, 'Archived', N.press)).length, 1); c.eq('in the view Work Centers', (await found(WC, WC, N.press)).length, 0);
   await ems.startNew('Operations', 'Operations'); for (const n of [N.cutting, N.assembly]) c.ok(`a new operation offers ${n}`, (await Till.offers('Work Center', n)).includes(n)); const o = await Till.offers('Work Center', N.press); c.ok('a new operation does not offer Old Press', !o.includes(N.press), o.join(' ; ')); await ems.cancelNew();
@@ -33,9 +34,9 @@ await T.step(3, async c => {
 await T.step(4, async c => {
   if (!S.category) { const r = await ems.create('Product Categories', {'Name': N.category, 'Costing Method': 'Average Cost (AVCO)', 'Inventory Valuation': 'Periodic (at closing)'}, 'Categories'); c.saved('category', r); S.category = r.rowId; }
   await c.rec('Product Categories', T.need('category'), {'Name': N.category, 'Costing Method': 'Average Cost (AVCO)', 'Inventory Valuation': 'Periodic (at closing)'});
-  const goods = [['top', {'Cost': 50}], ['leg', {'Cost': 8}], ['screw', {'Cost': 0.1}], ['varnish', {'Unit': 'L', 'Cost': 20}], ['pad', {'Cost': 0.5}], ['offcut', {}], ['table', {'Sales Price': 250}]];
+  const goods = [['top', {'Cost': 50, 'Purchase': 'on'}], ['leg', {'Cost': 8, 'Purchase': 'on'}], ['screw', {'Cost': 0.1, 'Purchase': 'on'}], ['varnish', {'Unit': 'L', 'Cost': 20, 'Purchase': 'on'}], ['pad', {'Cost': 0.5, 'Purchase': 'on'}], ['offcut', {}], ['table', {'Sales Price': 250}]]; c.saw('parts that are bought need the box Purchase, the form leaves it empty');
   for (const [k, v] of goods) if (!S[k]) { const r = await ems.create('Products', {'Name': N[k], 'Category': N.category, 'Track Inventory': 'on', ...v}, 'Products'); c.saved(N[k], r); S[k] = r.rowId; }
-  for (const [k, v] of goods) { const l = await c.lines('Products', T.need(k), 'Variants', [{'Product': N[k], 'Cost': v.Cost || zero}], {secs: 90}); if (l[0]) S[k + 'V'] = l[0]._rowid; await c.rec('Products', S[k], {'Cost': v.Cost || zero, 'Unit': v.Unit || 'Units', 'Category': N.category, 'Track Inventory': 'on'}); }
+  for (const [k, v] of goods) { const l = await c.lines('Products', T.need(k), 'Variants', [{'Product': N[k], 'Cost': v.Cost || zero}], {secs: 90}); if (l[0]) S[k + 'V'] = l[0]._rowid; await c.rec('Products', S[k], {'Cost': v.Cost || zero, 'Unit': v.Unit || 'Units', 'Category': N.category, 'Track Inventory': 'on', 'Purchase': v.Purchase || 'off'}); }
 }, {limit: 400});
 await T.step(5, async c => {
   if (!S.bom) {

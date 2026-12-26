@@ -27,7 +27,7 @@ const bill = async (c, po, key) => {
 };
 // a workflow that still writes the record redraws the open form under the typing: wait until nothing has changed for a few seconds
 const calm = async (ws, id, still = 6, secs = 60) => { let last = '', since = Date.now(); for (const t0 = Date.now(); Date.now() - t0 < secs * 1000; await sleep(1500)) { const u = (await api.get(ws, id, ['Last Modified Time']))['Last Modified Time']; if (u !== last) { last = u; since = Date.now(); } else if (Date.now() - since >= still * 1000) return; } };
-const post = async (c, id, ref, total) => { if (total !== undefined) await c.until(INV, id, {'Total': total}, 90); if ((await api.get(INV, id, ['Status']))['Status'] === 'Draft') { await calm(INV, id); await open(INV, id); const r = await ems.edit(null, null, ref ? {'Invoice Date': today, 'Customer Reference': ref} : {'Invoice Date': today}); c.saved('date and reference', r); clean(c, 'Confirm', await ems.press('Confirm')); await twice(c, INV, id, 'Confirm', is(INV, id, 'Status', /^Posted/)); } await c.until(INV, id, {'Status': 'Posted'}, 90); };
+const post = async (c, id, ref, total) => { if (total !== undefined) await c.until(INV, id, {'Total': total}, 90); if ((await api.get(INV, id, ['Status']))['Status'] === 'Draft') { await calm(INV, id); await open(INV, id); const g = await api.get(INV, id, ['Invoice Date', 'Customer Reference']); if (String(g['Invoice Date']).slice(0, 10) !== today || (ref && g['Customer Reference'] !== ref)) c.saved('date and reference', await ems.edit(null, null, ref ? {'Invoice Date': today, 'Customer Reference': ref} : {'Invoice Date': today})); clean(c, 'Confirm', await ems.press('Confirm')); await twice(c, INV, id, 'Confirm', is(INV, id, 'Status', /^Posted/)); } await c.until(INV, id, {'Status': 'Posted'}, 90); };
 // On Hand of a product with its finished moves: other people move the same product at the same time, their moves are counted out
 const OUT = /Vendors|Customers|Virtual|Partner|Adjust|Scrap|Production|Transit/i;
 const stock = async product => { const v = (await api.related('Products', product, 'Variants', []))[0]._rowid; const m = await api.find('Stock Moves', '', ['Quantity', 'Source Location', 'Destination Location', 'Transfer'], {where: {'Product': v, 'Status': 'Done'}, pageSize: 200});
@@ -100,7 +100,9 @@ await T.step(2, async c => {
 }, {limit: 200});
 await T.step(3, async c => {
   const y = T.need('y'), z = T.need('z'), no = await poNo(y), since = clock(); await calm(INV, T.need('typed')); await match(c, S.typed, no); S.matchedY = 1;
-  await lineOf(c, y, 6, 6, 'Fully Billed'); await lineOf(c, z, 4, 0, 'Waiting Bills'); const m = await said(MATCH, since, new RegExp('Matched with ' + no)); c.saw(m); c.ok('the message names what is not matched', /Not matched, because it has no line or nothing left to bill/.test(m) && /office chair/.test(m), m);
+  await lineOf(c, y, 6, 6, 'Fully Billed'); await lineOf(c, z, 4, 0, 'Waiting Bills'); const m = await said(MATCH, since, new RegExp('Matched with ' + no)); const label = (await api.related(INV, S.typed, 'Lines', ['Label', 'Quantity'])).find(x => Number(x['Quantity']) === 4)['Label'].split('\n').pop();
+  // the line is named by its Label; on a bill typed by hand that is the purchase description of the product (workflow 6b2bca73becccd95cf851c49), not its name
+  c.ok('the message names the line that is left', /Not matched, because it has no line or nothing left to bill for: /.test(m) && m.includes(label), m);
 }, {limit: 240});
 await T.step(4, async c => {
   const y = T.need('y'), z = T.need('z'), no = await poNo(z), since = clock(); T.need('matchedY'); await calm(INV, S.typed); await match(c, S.typed, no); S.matchedZ = 1;

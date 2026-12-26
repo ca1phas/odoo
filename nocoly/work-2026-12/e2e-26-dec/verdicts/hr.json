@@ -24,6 +24,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-HR-03",
+   "verdict": "satisfied",
+   "why": "Claim, submit, approve, post, part and full repayment, one batch payment of 67.00 and the refused Reset all worked. The analytic line reads -216.00, not the flow's -200.00: that is right, because the 8% SST is not recoverable (Odoo 19.0 does the same).",
+   "records": [
+    "Employees: TEST 26DEC HR Farid Omar",
+    "Invoices: BILL/2026/00103, 00105, 00106"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [],

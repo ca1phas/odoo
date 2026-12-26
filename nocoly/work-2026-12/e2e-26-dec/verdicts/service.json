@@ -162,6 +162,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-SVC-19",
+   "verdict": "satisfied",
+   "why": "A sold car that is put away leaves the lists with its contract and visit, costs nothing more, cannot be chosen, keeps its cost, and comes back whole. All ten steps passed at the first run, no failed run. The repair SVC-B6 holds.",
+   "records": [
+    "Vehicles: SLD car of run 1"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

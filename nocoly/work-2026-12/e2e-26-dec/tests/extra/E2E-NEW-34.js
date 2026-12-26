@@ -101,3 +101,41 @@ await T.step(8, async c => {
   c.eq('its Name', v.Name, new RegExp('^' + S.cnNo)); c.eq('its Type', v.Type, 'Customer Credit Note'); c.eq('its Total', num(v.Total), 100); const f = String(v['MyInvois File'] || ''); c.ok('MyInvois File names the invoice', f.includes(S.no), f.includes(S.no) ? 'number found' : f.slice(0, 120)); c.ok('MyInvois File holds the MyInvois ID of the invoice', f.includes(T.need('uuid')), f.includes(S.uuid) ? 'ID found' : 'not found');
   const i = f.indexOf('BillingReference'); c.saw('file: ' + f.slice(i, i + 190).replace(/\s+/g, ' ')); await c.until('Invoices', S.inv, {'Amount Due': 400}, 60);
 }, {limit: 330});
+
+// ═══ part 6
+const N = S.names, today = T.day(0), num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')); const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; }; const stamp = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
+const born = async (ws, id, table, had = []) => { for (const t0 = Date.now(); Date.now() - t0 < 90000; await sleep(1500)) { const r = (await api.related(ws, id, table, []).catch(() => [])).filter(x => !had.includes(x._rowid)); if (r.length) return r[0]._rowid; } };
+const trial = async c => { const m = (await api.find('Companies', '', ['MyInvois mode'], {pageSize: 5})).map(x => x['MyInvois mode']).join(); c.eq('system before sending', m, 'Pre-Production'); if (m !== 'Pre-Production') throw new Error('Not the trial system: nothing was sent'); };
+// wait for LHDN's answer; asks for it with the button when it is still being checked after two minutes
+const answer = async (c, id, secs = 120) => { const st = async () => (await api.get('Invoices', id, ['MyInvois State']))['MyInvois State'] || ''; for (const t0 = Date.now(); Date.now() - t0 < secs * 1000 && !/Invalid|^Valid$|Cancelled|Rejected/.test(await st()); ) await sleep(3000); if (await st() === 'Validation In Progress') { await ems.open('Invoices', id); await press(c, 'Update MyInvois Status'); c.saw('Update MyInvois Status was needed'); await sleep(8000); } return st(); };
+// Foreign Trade takes 0% NA off a new line 15 to 20 seconds after it was saved (as the tenant's Odoo, TEST-RUN-2026-12.md: saas-19.4 map_tax): wait for that, choose it again, see that it stays
+const taxed = async (c, id, tax, secs = 45) => { const now = async () => ((await api.related('Invoices', id, 'Lines', ['Taxes']))[0] || {}).Taxes || ''; const t0 = Date.now(); while (Date.now() - t0 < secs * 1000 && await now()) await sleep(2000); const l = await now(); c.saw(l ? `Taxes on the line after ${secs} s: ${l}` : `the tax was taken off the line after ${Math.round((Date.now() - t0) / 1000)} s`); if (l !== tax) { await ems.open('Invoices', id); await ems.editRow('Lines', 1, {'Taxes': tax}); c.saved('tax chosen again', await ems.save()); await sleep(25000); } await c.lines('Invoices', id, 'Lines', [{'Taxes': tax}], {secs: 5}); };
+await T.step(9, async c => {
+  const st = async () => (await api.get('Invoices', S.inv2, ['Status'])).Status, docs = async () => api.related('Invoices', S.inv2, 'MyInvois Documents', ['MyInvois State']);
+  if (!S.inv2) { await ems.startNew('Invoices', 'Invoices'); await ems.fill({'Customer / Vendor': N.cafe, 'Invoice Date': today}); await ems.addRow('Lines', {'Product': N.advice, 'Quantity': 1}); const r = await ems.submit(); c.saved('second invoice', r); S.inv2 = r.rowId; }
+  if (!(await docs()).length) {
+    await c.until('Invoices', T.need('inv2'), {'Type': 'Customer Invoice', 'Total': 500}, 60); if (await st() === 'Posted') { await ems.open('Invoices', S.inv2); await press(c, 'Reset to Draft'); await c.until('Invoices', S.inv2, {'Status': 'Draft'}, 60); } await taxed(c, S.inv2, '0% NA'); await ems.open('Invoices', S.inv2); await press(c, 'Confirm');
+    const g = await c.until('Invoices', S.inv2, {'Status': 'Posted', 'Number': /^INV/, 'Total': 500}, 90); S.no2 = g.Number; await trial(c); await ems.open('Invoices', S.inv2); S.sent9 = stamp(); await press(c, 'Send To MyInvois');
+  }
+  if (!S.cancel9) {
+    c.eq('MyInvois State before', await answer(c, S.inv2), 'Valid'); await ems.open('Invoices', S.inv2); const r0 = await ems.press('Request Cancel'); c.refused('no reason', r0, /MyInvois Cancel Reason|fill in|required/i); await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(600);
+    await c.rec('Invoices', S.inv2, {'MyInvois State': 'Valid', 'Status': 'Posted'}); await ems.open('Invoices', S.inv2); S.cancel9 = stamp(); await press(c, 'Request Cancel', {fill: {'MyInvois Cancel Reason': N.twice}});
+  }
+  await c.until('Invoices', S.inv2, {'MyInvois State': 'Cancelled', 'Status': 'Cancelled'}, 120); await c.lines('Invoices', S.inv2, 'MyInvois Documents', [{'MyInvois State': 'Cancelled', 'Name': S.no2}], {secs: 30}); c.saw('MyInvois Messages: ' + String((await api.get('Invoices', S.inv2, ['MyInvois Messages']))['MyInvois Messages'] || 'empty').replace(/\s+/g, ' ').slice(0, 200));
+}, {limit: 330});
+
+// ═══ part 7
+const today = T.day(0), num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+await T.step(10, async c => {
+  if (num((await api.get('Invoices', T.need('inv'), ['Amount Due']))['Amount Due']) > 0) { await ems.open('Invoices', S.inv); await ems.press('Pay', {confirm: false}); c.eq('amount offered', await ems.value('Payment Amount'), 400); await ems.fill({'Payment Method': 'Manual Payment (Bank)', 'Payment Date': today}); c.saved('Pay', await ems.submit()); }
+  await c.until('Invoices', S.inv, {'Payment Status': 'Paid', 'Amount Due': 0, 'MyInvois State': 'Valid', 'Status': 'Posted'}, 120);
+}, {limit: 200});
+
+// ═══ part 8
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const ran = (wf, title, since) => process.getBuiltinModule('child_process').execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--title', title], {encoding: 'utf8', timeout: 60000}).split('\n').filter(l => / \| /.test(l) && l.includes(title));
+await T.step(11, async c => {
+  const all = []; for (const n of [S.no, S.cnNo, S.no2]) for (const d of await api.find('MyInvois Documents', n, ['Name', 'Type', 'Total', 'MyInvois State', 'MyInvois ID', 'Validation Time'], {pageSize: 10})) if (d.Name === n) all.push(d);
+  const want = [[S.no, 'Customer Invoice', 500, 'Valid'], [S.cnNo, 'Customer Credit Note', 100, 'Valid'], [S.no2, 'Customer Invoice', 500, 'Cancelled']]; c.eq('documents', all.length, 3); for (const [n, ty, to, st] of want) { const d = all.find(x => x.Name === n) || {}; c.eq(n, `${d.Type} ${num(d.Total)} ${d['MyInvois State']}`, `${ty} ${to} ${st}`); c.ok(n + ' has a MyInvois ID', /^[A-Z0-9]{20,}$/.test(d['MyInvois ID'] || ''), `${d['MyInvois ID']} ${String(d['Validation Time']).slice(11, 16)}`); }
+  const since = S.began, press = [], sent = []; for (const n of [S.no, S.cnNo, S.no2]) { press.push(...ran('6adad07bc097d7e1213817dc', n, since)); sent.push(...ran('6aec59f81dea6a7784fce3a9', n, since)); } const bad = [...press, ...sent].filter(l => !/\| done \|/.test(l)); c.ok('presses of Send To MyInvois answered', press.length >= 5, press.length); c.eq('sendings to LHDN', sent.length, 4); c.eq('failed or stopped runs', bad.length, 0); c.saw('sent at ' + sent.map(l => l.slice(11, 16)).join(', '));
+}, {limit: 150});

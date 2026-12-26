@@ -19,6 +19,18 @@
    ]
   },
   {
+   "id": "E2E-FIN-02",
+   "verdict": "satisfied",
+   "why": "The invoice with 8% S, 5% G, both and no tax was booked to the sen (1,060.05 + 78.30 = 1,138.35), was closed for changes once posted, and was paid in two parts with two payments, two entries and one Matching #. A payment of 0.00 was refused, and Send and Send Receipt ask before they send.",
+   "records": [
+    "Invoices: KZWSQ/2026/00006 of TEST 26DEC FIN Kedai Aman (reference TEST 26DEC FIN r2 job December)",
+    "Payments: PHJWFW/2026/00011 of 500.00 and PHJWFW/2026/00012 of 638.35",
+    "the older draft TEST 26DEC FIN job December of the first try stays as it is"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-FIN-03",
    "verdict": "satisfied",
    "why": "The bill was entered once, its double was pointed out, reviewed, corrected with a credit note that matched by itself, and paid from the bank; the small receipt without a vendor was paid from the cash box under the cash journal's own number.",
@@ -101,6 +113,7 @@
   "E2E-FIN-01 step 10 asked for the packaging Dozens; this unit is archived by design (worksheets/02-units-and-packagings.md). The flow makes an own unit of twelve instead: names.dozen in state/E2E-FIN-01.json. E2E-FIN-13 step 10 must use it.",
   "The notice of Archive on an account shows its name with brackets and quotes in the run history: [\"944083 TEST …\"] is still in use (workflow 6aaa942487707da9d612e86a, step Cannot archive this account).",
   "Bank Transactions: the message of a refused Validate (\"The lines take 100.00, more than the 77.00 left …\") stays on the transaction after the wrong line is taken off with Remove Line and after Propose Again, and keeps it in the view Needs Attention (E2E-FIN-04 step 8). It goes only with the next Validate.",
-  "E2E-FIN-05 step 8: a bill that only a vendor credit note settles reads Reversed, not Paid as the flow said. Odoo 19.0 does the same (account_move.py:1328-1335), so the script checks for Reversed."
+  "E2E-FIN-05 step 8: a bill that only a vendor credit note settles reads Reversed, not Paid as the flow said. Odoo 19.0 does the same (account_move.py:1328-1335), so the script checks for Reversed.",
+  "E2E-FIN-02 step 11: the preview of a print (online Word viewer) goes on turning in the test browser, so the prints were judged from the downloaded Word files."
  ]
 }
