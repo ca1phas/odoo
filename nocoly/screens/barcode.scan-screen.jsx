@@ -48,7 +48,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     pUnit: '6aa8ea304720c515252be609',
     lotName: '6ac322ae6f62fbbb4fe6e61f', lotProduct: '6ac327550e590eb436fe2f76', lotActive: '6ac322ae6f62fbbb4fe6e623', lotExp: '6ac322ae6f62fbbb4fe6e625',
     pkName: '6ac3240d896787ba363049a6', pkLocation: '6ac3275a0e590eb436fe2f98', pkType: '6ac3275a0e590eb436fe2fa2',
-    ptName: '6ac32407896787ba36304975', ptBarcode: '6ac32407896787ba36304979',
+    ptName: '6ac32407896787ba36304975', ptBarcode: '6ac32407896787ba36304979', ptActive: '6ac32407896787ba36304981',
     qProduct: '6ac3276091143e1169ecc22d', qLocation: '6ac3276091143e1169ecc225', qLot: '6ac3276091143e1169ecc227',
     qPackage: '6ac3276091143e1169ecc22b', qQty: '6ac323b70e590eb436fe2e28', qReserved: '6ac323b70e590eb436fe2e29',
     qFree: '6ac323b70e590eb436fe2e2a', qCounted: '6ac323b70e590eb436fe2e2c', qDue: '6ac323b70e590eb436fe2e2d',
@@ -79,6 +79,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     validate: '6ac5a9a7896787ba36308321', pack: '6ac627430e590eb436fe7b14', backorder: '6ac5bd7a0e590eb436fe673f',
     noBackorder: '6ac5bd9d6f62fbbb4fe71e19', todo: '6ac628e091143e1169ed160f', check: '6ac5afa80e590eb436fe6394',
     batchValidate: '6ac5be396f62fbbb4fe71e36', batchBackorder: '6b2d54d860452c88e559fa84', batchNoBackorder: '6b2d54dbee32e0febcf4c7a7', applyCounts: '6ac5b6cd5e337edf2bf1f593',
+    packTyped: '6b2efc8bbb0a1fd6d9c7202e',       // Put In Pack of the operation types with Set Package Type
   };
   const TRANSFER_VIEW = '6ac303825e337edf2bf1b7b8';
   // Move Lines' first view only shows done lines, so line reads go through this hidden, unfiltered view
@@ -201,6 +202,16 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     if (!r) throw new Error('The button did not run: the record does not meet its condition.');
     return r;
   }
+  // a button that asks something first runs when its answer is saved with the button's id, as its own window does
+  async function pressWith(btnId, rowId, controls, ws) {
+    const cfg = PAGE.md && PAGE.md.global && PAGE.md.global.Config;
+    const r = await api('UpdateWorksheetRow', { appId: appIdOf(), worksheetId: ws || WS.transfer, rowId, newOldControl: controls, btnId, hasFilters: true,
+      btnWorksheetId: ws || WS.transfer, btnRowId: rowId, pushUniqueId: (cfg && cfg.pushUniqueId) || '' });
+    if (!r || r.resultCode !== 1) throw new Error('The button did not run (code ' + (r && r.resultCode) + ').');
+    return r.data;
+  }
+  // the app's id in the address: /app/<id>/… in the browser, /mobile/recordList/<id>/… on a phone
+  function appIdOf() { return ((PAGE.location.pathname || '').match(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/) || [''])[0]; }
   const relEq = (controlId, id) => ({ controlId, dataType: 29, spliceType: 1, filterType: 24, values: [id] });
   const optIn = (controlId, keyList) => ({ controlId, dataType: 11, spliceType: 1, filterType: 2, values: keyList });
   const textEq = (controlId, v) => ({ controlId, dataType: 2, spliceType: 1, filterType: 2, values: [v] });
@@ -266,7 +277,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     ops.forEach((d) => { const o = parseOp(d, true); m.ops[o.id] = o; });
     locs.map(parseLoc).forEach((l) => { m.locs[l.id] = l; });
     vars.map(parseVariant).forEach((v) => { m.vars[v.id] = v; });
-    pts.forEach((p) => { m.pts[p.rowid] = { id: p.rowid, name: p[F.ptName] || '', barcode: (p[F.ptBarcode] || '').trim() }; });
+    pts.forEach((p) => { m.pts[p.rowid] = { id: p.rowid, name: p[F.ptName] || '', barcode: (p[F.ptBarcode] || '').trim(), active: p[F.ptActive] !== '0' }; });
     masterRef.current = m;
     setMaster(m);
     return m;
@@ -372,7 +383,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
         try { if (window.BarcodeDetector) det = new window.BarcodeDetector(); } catch (e) { det = null; }
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        let seen = '', seenAt = 0;
+        let seen = '', seenAt = 0, gone = 0;
         const tick = async () => {
           if (!alive) return;
           if (!cam.current.busy && v.readyState >= 2 && v.videoWidth) {
@@ -386,17 +397,21 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
                 ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
                 text = bcDecodeGray(bcGray(ctx, canvas.width, canvas.height), canvas.width, canvas.height, true) || '';
               }
+              // the same barcode counts again only after four looks without it and 1.2 s: one look can miss it, and on a slow phone it takes long
               if (text && alive) {
-                if (text !== seen || Date.now() - seenAt > 1200) submitRef.current(text);
-                seen = text; seenAt = Date.now();
-              }
+                if (text !== seen || (gone > 3 && Date.now() - seenAt > 1200)) submitRef.current(text);
+                seen = text; seenAt = Date.now(); gone = 0;
+              } else gone += 1;
             } catch (e) {}
             cam.current.busy = false;
           }
           cam.current.timer = setTimeout(tick, det ? 150 : 280);
         };
         tick();
-      } catch (e) { if (alive) setModal({ kind: 'camera', live: false, error: 'Camera not available: ' + words(e) + '. Take a photo instead.' }); }
+      } catch (e) {
+        const no = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+        if (alive) setModal({ kind: 'camera', live: false, error: no ? 'The camera is not allowed here. Allow it for this site (the icon beside the web address, or the settings of the phone), then press Start camera. Or take a photo.' : 'Camera not available: ' + words(e) + '. Take a photo instead.' });
+      }
     })();
     return () => { alive = false; stopCam(); };
   }, [modal && modal.kind, modal && modal.live]);
@@ -1137,20 +1152,30 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     if (inDest && o.dest === 'no') return fail('This operation type does not scan destinations (Destination Location = No).');
     return fail('Location ' + loc.path + ' is not part of this transfer (' + t.srcName + ' → ' + t.destName + ').');
   }
+  // does one transfer take everything that is in the package? Only then the package itself moves, as in Odoo
+  async function allOfPackage(pkgId, lines) {
+    if (new Set(lines.map((l) => l.pickingId || '')).size > 1) return false;
+    const left = {}, key = (p, lot) => p + '|' + (lot || '');
+    (await stockRows([relEq(F.qPackage, pkgId)])).forEach((q) => { const k = key(q.productId, q.lot); left[k] = r6((left[k] || 0) + q.qty); });
+    lines.forEach((l) => { const k = key(l.productId, l.lotName); left[k] = r6((left[k] || 0) - Math.max(l.qty, l.scanned) * unitRatio(l.unitId, pinfo(l.productId).unitId)); });
+    return Object.values(left).every((n) => n <= 0);
+  }
   async function scanPackage(pk) {
     const t = trRef.current, s = ssRef.current, o = t.op ? t.op.o : {};
     const name = pk[F.pkName] || '';
     const inside = t.lines.filter((l) => l.srcPkgId === pk.rowid && openLine(l));
     if (inside.length) {
+      const whole = o.entire && await allOfPackage(pk.rowid, inside);
       for (const l of inside) {
         const ch = { scanned: Math.max(l.qty, l.scanned), picked: true };
-        if (o.entire && !l.resPkgId) ch.resPkgId = pk.rowid;
+        if (whole && !l.resPkgId) { ch.resPkgId = pk.rowid; ch.resPkgName = name; }
         await saveLine(l, ch);
       }
       const ids = inside.map((l) => l.id);
       setSs({ ...s, last: ids[ids.length - 1], pendDest: o.dest !== 'no' ? Array.from(new Set(s.pendDest.concat(ids))) : s.pendDest,
-        pendPack: o.entire ? s.pendPack : (o.pack !== 'no' ? Array.from(new Set(s.pendPack.concat(ids))) : s.pendPack) });
-      return ok('Package ' + name + ': ' + inside.length + ' line' + (inside.length > 1 ? 's' : '') + (o.entire ? ' moved as a whole package.' : ' picked.'));
+        pendPack: whole ? s.pendPack : (o.pack !== 'no' ? Array.from(new Set(s.pendPack.concat(ids))) : s.pendPack) });
+      return ok('Package ' + name + ': ' + inside.length + ' line' + (inside.length > 1 ? 's' : '') + (whole ? ' moved as a whole package.' : ' picked.') +
+        (o.entire && !whole ? ' The package stays here: there is more in it than this transfer takes.' : ''));
     }
     if (o.pack === 'no') return fail('This operation type does not put products in packs (Put in Pack = No).');
     const pend = s.pendPack.map((id) => trRef.current.lines.find((l) => l.id === id)).filter((l) => l && !l.resPkgId);
@@ -1465,11 +1490,11 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     }
     return { d: null, r: 'timeout' };
   }
-  async function runButton(btn, label, done, rowId) {
+  async function runButton(btn, label, done, rowId, answer) {
     const id = rowId || trRef.current.id;
     const before = await detail(WS.transfer, id);
     before.at = Date.now(); before.fresh = !errText(before[F.tError]); before.unasked = num(before[F.tBoPending]) <= 0;
-    await press(btn, id);
+    await (answer ? pressWith(btn, id, answer) : press(btn, id));
     setBusy(label);
     return pollTransfer(before, done, 150, id);
   }
@@ -1599,12 +1624,15 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     } catch (e) { await notRun(e); }
     finally { holdBusy(''); refocus(); }
   }
-  async function doPack() {
+  async function doPack(pick) {
     const t = trRef.current;
     if (!t || busy) return;
     const o = t.op ? t.op.o : {};
     const todo = t.lines.filter((l) => openLine(l) && l.scanned > 0 && !l.resPkgId);
     if (!todo.length) return fail('Nothing to pack: scan the products first.');
+    // Set Package Type: the type was scanned, or it is asked now, as on the Transfer
+    const typeId = pick !== undefined ? pick : ssRef.current.ptype || t.pkgType || '';
+    if (o.setType && pick === undefined && !typeId && Object.values(masterRef.current.pts).some((p) => p.active)) return setModal({ kind: 'ptype' });
     holdBusy('Putting in pack…');
     try {
       for (const l of t.lines.filter(openLine)) {
@@ -1622,18 +1650,18 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
       const ids = t.kind === 'batch' ? Array.from(new Set(todo.map((l) => l.pickingId))) : [t.id];
       const packed = [], errors = [];
       for (const tid of ids) {
-        if (o.setType && ssRef.current.ptype) await update(WS.transfer, tid, [ctl(F.tPkgType, 29, JSON.stringify([{ sid: ssRef.current.ptype }]))]);
-        const res = await runButton(BTN.pack, 'Putting in pack…', (d, before) => {
-          if (relId(d[F.tPackPkg]) && relId(d[F.tPackPkg]) !== relId(before[F.tPackPkg])) return 'done';
-          if (d.utime !== before.utime && (d[F.tPackMsg] || '') && !/success|packed/i.test(d[F.tPackMsg] || '') && !/started/i.test(d[F.tPackMsg] || '')) return 'error';
+        const res = await runButton(o.setType ? BTN.packTyped : BTN.pack, 'Putting in pack…', (d, before) => {
+          // its last step empties the package type again: wait for it, or it would empty the next choice
+          if (relId(d[F.tPackPkg]) && relId(d[F.tPackPkg]) !== relId(before[F.tPackPkg])) return relId(d[F.tPkgType]) ? '' : 'done';
+          if (d.utime !== before.utime && (d[F.tPackMsg] || '') && !/^ok\b|success|packed/i.test(d[F.tPackMsg] || '') && !/started/i.test(d[F.tPackMsg] || '')) return 'error';
           return '';
-        }, tid);
+        }, tid, o.setType ? [ctl(F.tPkgType, 29, typeId ? JSON.stringify([{ sid: typeId }]) : '[]')] : null);
         if (res.r === 'done') packed.push(relName(res.d[F.tPackPkg]));
         else if (res.r === 'error') errors.push(res.d[F.tPackMsg]);
         else errors.push('Put in Pack is still running.');
       }
       await reload();
-      if (packed.length) setSs({ ...ssRef.current, pendPack: [] });
+      if (packed.length) setSs({ ...ssRef.current, pendPack: [], ptype: null });
       if (errors.length) fail(errors.join(' '));
       else ok('Packed into ' + packed.join(', ') + '.');
     } catch (e) { fail(words(e)); }
@@ -1675,16 +1703,20 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     const v = Math.max(0, n);
     const ch = { scanned: v, picked: v > 0 };
     if (v > line.qty) ch.qty = v;
+    else if (v < line.scanned) {
+      // a scan above the plan raises the line with it: taken back, the line is for as many as planned again
+      const mv = t.moves.find((x) => x.id === line.moveId);
+      const over = mv ? r6(t.lines.filter((x) => x.moveId === line.moveId).reduce((a, x) => a + x.qty, 0) - mv.demand) : 0;
+      if (over > 0) ch.qty = Math.max(v, r6(line.qty - over));
+    }
     await saveLine(line, ch);
     if (v > 0) afterUnit(line, pinfo(line.productId), !!(line.lotId || line.lotName));
-    ok(pname(line.productId) + ': ' + fmt(v) + ' / ' + fmt(Math.max(line.qty, v)));
+    ok(pname(line.productId) + ': ' + fmt(v) + ' / ' + fmt('qty' in ch ? ch.qty : line.qty));
   }
   function openForm() {
     const t = trRef.current;
     if (!t) return;
-    const parts = (PAGE.location.pathname || '').split('/');
-    const app = parts[2] || '';
-    try { PAGE.open('/app/' + app + '/' + WS.transfer + '/' + TRANSFER_VIEW + '/row/' + t.id, '_blank'); } catch (e) {}
+    try { PAGE.open('/app/' + appIdOf() + '/' + WS.transfer + '/' + TRANSFER_VIEW + '/row/' + t.id, '_blank'); } catch (e) {}
   }
 
   // ---------- render ----------
@@ -1825,13 +1857,15 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
         {list.rows.map((r) => (
           <button key={r.id} className={tile + ' text-left p-3 hover:border-teal-500 flex items-center gap-3'} onClick={(e) => { e.stopPropagation(); openTransfer(r.id); }}>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2"><span className="font-semibold">{r.name}</span>{stateChip(r.state)}</div>
+              <div className="flex items-center gap-2"><span className="font-semibold">{r.name}</span>{stateChip(r.state)}
+                {mobile && r.label ? <span className={'ml-auto text-[12px] ' + (/ago|Yesterday/.test(r.label) ? 'text-rose-600' : 'text-slate-500')}>{r.label}</span> : null}</div>
               <div className="text-[12px] text-slate-500 truncate">{[r.partner, r.origin].filter(Boolean).join(' · ') || '—'}</div>
+              {mobile ? <div className="text-[12px] text-slate-500">{sayMoment(r.sched)}</div> : null}
             </div>
-            <div className="text-right text-[12px] text-slate-500">
+            {mobile ? null : <div className="text-right text-[12px] text-slate-500">
               <div>{sayMoment(r.sched)}</div>
               {r.label ? <div className={/ago|Yesterday/.test(r.label) ? 'text-rose-600' : 'text-slate-500'}>{r.label}</div> : null}
-            </div>
+            </div>}
           </button>))}
       </div>);
   }
@@ -2052,39 +2086,44 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
       </div>);
   }
 
+  // on a phone the platform shows its two arrows (record before / after) over the bottom right corner: nothing to press stands there
+  const foot = 'flex items-center gap-2 py-2.5 bg-white border-t border-slate-200 ' + (mobile ? 'pl-3 pr-[92px] flex-wrap' : 'px-3');
   function footer() {
     if (route.name === 'count' && cv && !cv.loading) {
       const all = cv.lines, n = all.filter((l) => l.counted !== null).length, rest = cv.locId ? all.filter((l) => l.counted === null && l.qty !== 0).length : 0;
       if (!n) return null;
       return (
-        <div className="flex items-center gap-2 px-3 py-2.5 bg-white border-t border-slate-200">
+        <div className={foot}>
           {rest ? <button className={btn + ' border border-slate-300 bg-white hover:bg-slate-50'} disabled={!!busy}
             onClick={(e) => { e.stopPropagation(); setModal({ kind: 'rest', n: rest }); }}>The other {rest} {rest > 1 ? 'are' : 'is'} missing</button> : null}
-          <div className="flex-1" />
-          <button className={btn + ' bg-emerald-600 text-white hover:bg-emerald-700 px-5 py-2.5 text-[15px]'} disabled={!!busy}
+          {mobile ? null : <div className="flex-1" />}
+          <button className={btn + ' bg-emerald-600 text-white hover:bg-emerald-700 py-2.5 text-[15px] ' + (mobile ? 'px-4' : 'px-5')} disabled={!!busy}
             onClick={(e) => { e.stopPropagation(); applyCounts(); }}><LucideIcon name="Check" size="18" />Apply {n} count{n > 1 ? 's' : ''}</button>
         </div>);
     }
     if (route.name !== 'transfer' || !t || isDone(t) || t.state === K.tDraft) return null;
     return (
-      <div className="flex items-center gap-2 px-3 py-2.5 bg-white border-t border-slate-200">
+      <div className={foot}>
         {o.pack !== 'no' && <button className={btn + ' border border-slate-300 bg-white hover:bg-slate-50'} disabled={!!busy || readOnly}
-          onClick={(e) => { e.stopPropagation(); doPack(); }}><LucideIcon name="Package" size="16" />Put in Pack</button>}
-        <div className="flex-1" />
-        <button className={btn + ' bg-emerald-600 text-white hover:bg-emerald-700 px-5 py-2.5 text-[15px]'} disabled={!!busy || readOnly || !t.lines.length}
-          onClick={(e) => { e.stopPropagation(); queue.current.then(doValidate); }}><LucideIcon name="Check" size="18" />Validate</button>
+          onClick={(e) => { e.stopPropagation(); doPack(); }}>{mobile ? null : <LucideIcon name="Package" size="16" />}Put in Pack</button>}
+        {mobile ? null : <div className="flex-1" />}
+        <button className={btn + ' bg-emerald-600 text-white hover:bg-emerald-700 py-2.5 text-[15px] ' + (mobile ? 'px-4' : 'px-5')} disabled={!!busy || readOnly || !t.lines.length}
+          onClick={(e) => { e.stopPropagation(); queue.current.then(doValidate); }}>{mobile ? null : <LucideIcon name="Check" size="18" />}Validate</button>
       </div>);
   }
 
   function modalView() {
     if (!modal) return null;
     const wrap = (children) => (
-      <div className="absolute inset-0 bg-slate-900/40 flex items-center justify-center p-4 z-40" onClick={(e) => { e.stopPropagation(); setModal(null); refocus(); }}>
-        <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-4" onClick={(e) => e.stopPropagation()}>{children}</div>
+      <div className={'absolute inset-0 bg-slate-900/40 flex justify-center p-4 z-40 ' + (mobile ? 'items-start' : 'items-center')} onClick={(e) => { e.stopPropagation(); setModal(null); refocus(); }}>
+        <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-full overflow-auto p-4" onClick={(e) => e.stopPropagation()}>{children}</div>
       </div>);
     if (modal.kind === 'camera') {
       return wrap(<div className="flex flex-col gap-3">
-        <div className="font-semibold text-[16px]">Scan with the camera</div>
+        <div className="flex items-center gap-2">
+          <div className="font-semibold text-[16px] flex-1">Scan with the camera</div>
+          <button className={btn + ' border border-slate-300'} onClick={() => { setModal(null); refocus(); }}><LucideIcon name="X" size="16" />Close</button>
+        </div>
         {modal.error ? <div className="text-sm text-rose-700">{modal.error}</div> : null}
         {modal.live ? <div className="relative rounded-xl overflow-hidden bg-black aspect-[4/3]">
             <video ref={videoRef} className="w-full h-full object-cover" playsInline muted />
@@ -2095,10 +2134,9 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
         {modal.live && msg ? <div className={'text-[13px] rounded-lg px-3 py-2 ' + msgCls[msg.kind]}>{msg.text}</div> : null}
         <div className="text-[12px] text-slate-500">Hold the barcode flat inside the frame. The camera stays open: go on with the next one. Or take a photo:</div>
         <label className={btn + ' border border-slate-300 bg-white hover:bg-slate-50 self-start cursor-pointer'}>
-          <LucideIcon name="Image" size="16" />Take or choose a photo
+          <LucideIcon name="Image" size="16" />{mobile ? 'Take a photo' : 'Choose a photo'}
           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => photoScan(e.target.files && e.target.files[0])} />
         </label>
-        <div className="flex justify-end"><button className={btn + ' border border-slate-300'} onClick={() => { setModal(null); refocus(); }}>Close</button></div>
       </div>);
     }
     if (modal.kind === 'newlot') {
@@ -2134,6 +2172,18 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
           <button type="button" className={btn + ' border border-slate-300'} onClick={() => { setModal(null); refocus(); }}>Cancel</button>
           <button type="submit" className={btn + ' bg-teal-700 text-white'} disabled={typed === ''}>Save</button>
         </div></form>);
+    }
+    if (modal.kind === 'ptype') {
+      return wrap(<div className="flex flex-col gap-3">
+        <div className="font-semibold text-[16px]">Which package type?</div>
+        <div className="flex flex-col gap-1.5 max-h-[50vh] overflow-auto">
+          {Object.values(master.pts).filter((p) => p.active).sort((a, b) => a.name.localeCompare(b.name)).map((p) => (
+            <button key={p.id} className={btn + ' border border-slate-300 bg-white hover:bg-slate-50 justify-start text-left'} onClick={() => { setModal(null); doPack(p.id); }}>{p.name}</button>))}
+        </div>
+        <div className="flex gap-2 justify-end">
+          <button className={btn + ' border border-slate-300'} onClick={() => { setModal(null); refocus(); }}>Cancel</button>
+          <button className={btn + ' bg-teal-700 text-white'} onClick={() => { setModal(null); doPack(''); }}>No package type</button>
+        </div></div>);
     }
     if (modal.kind === 'backorder') {
       return wrap(<div className="flex flex-col gap-3">
@@ -2209,6 +2259,8 @@ function rel(v) {
 // an error in words: the page answers a refused call with an object of its own
 function words(e) {
   const t = e && typeof e === 'object' ? e.message || e.errorMessage || e.msg || '' : e;
+  // the platform refuses a button in Chinese, whatever the language of the person
+  if (typeof t === 'string' && /[\u4e00-\u9fff]/.test(t)) return /\u4e0d\u6ee1\u8db3/.test(t) ? 'This button cannot be used on this transfer as it stands now. Open the transfer again to see how it stands.' : 'It did not work. Open the transfer again to see how it stands.';
   return typeof t === 'string' && t && t !== '[object Object]' ? t : 'It did not work. Open the transfer again to see how it stands.';
 }
 function errText(v) { const s = String(v || '').trim(); return /^ok\.?$/i.test(s) ? '' : s; }
