@@ -154,6 +154,21 @@
     "E2E-SALES-B2",
     "E2E-SALES-B3"
    ]
+  },
+  {
+   "id": "E2E-SALES-15",
+   "verdict": "bug",
+   "why": "Warnings, duplicate notice, change of customer, expiry, activity plan and prepayment work. A call marked Done stays in My Activities, and the Send window does not show who the mail goes to.",
+   "records": [
+    "Orders: S01214, S01217"
+   ],
+   "not_tested": [
+    "step 9: nothing was sent (window only read)"
+   ],
+   "findings": [
+    "E2E-SALES-B4",
+    "E2E-SALES-B5"
+   ]
   }
  ],
  "findings": [
@@ -217,6 +232,45 @@
    "old": "",
    "flow": "E2E-SALES-14",
    "id": "E2E-SALES-B3"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Activities marked Done stay in My Activities",
+   "happens": "After Mark Done the call reads Done on the quotation but is still listed in My Activities.",
+   "should": "My Activities lists only what is still to do, as in Odoo.",
+   "repeat": "Activities > My Activities: search a call that was marked Done.",
+   "cause": "View My Activities 6ab0d3afe43d174ab3753767 of worksheet Activities 6ab0cfb1805aef703286d929 filters only Assigned To = current user, with no filter on Status or Active; Mark Done leaves Active on.",
+   "where": "Activities, view My Activities",
+   "owner": "not known",
+   "effect": "The personal to-do list fills with finished work.",
+   "evidence": [
+    "TEST 26DEC SALES ask for an answer: Status Done, still listed",
+    "an older Done activity of S00741 is listed the same way"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SALES-15",
+   "id": "E2E-SALES-B4"
+  },
+  {
+   "step": 9,
+   "kind": "gap",
+   "title": "The Send window of an order does not show who the mail goes to",
+   "happens": "The window has only Message and Copy To. No recipient, no customer name, no subject.",
+   "should": "The salesperson sees the recipient (and subject) before sending, as in Odoo's composer.",
+   "repeat": "A quotation, button Send; read the window and close it.",
+   "cause": "not proved: the button's form was read on screen only and holds Message and Copy To",
+   "where": "Orders, button Send",
+   "owner": "not known",
+   "effect": "A mail can go to a wrong or missing address without the sender seeing it.",
+   "evidence": [
+    "picture and text of the window on S01217"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SALES-15",
+   "id": "E2E-SALES-B5"
   }
  ],
  "noticed": [

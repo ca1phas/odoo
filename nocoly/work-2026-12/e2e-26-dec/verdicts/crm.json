@@ -106,6 +106,19 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-CRM-11",
+   "verdict": "partly",
+   "why": "The lists, the four analysis tables, the Created filter, the list filters and archive/unarchive all work. On CRM Pipeline the Sales Team filter narrows only the board; the five number tiles go on counting every team.",
+   "records": [
+    "Leads: TEST 26DEC CRM r2 fair deal small and big (lost)",
+    "Campaigns/Mediums/Sources/Recurring Plans/Sales Teams: TEST 26DEC CRM r2 … (archived)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-CRM-B2"
+   ]
   }
  ],
  "findings": [
@@ -130,6 +143,25 @@
    "times_seen": 4,
    "old": "",
    "flow": "E2E-CRM-02"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "The Sales Team filter on CRM Pipeline does not limit the number tiles",
+   "happens": "With a team chosen the board shows only that team's two deals, but the tiles keep the figures of all teams (Open Opportunities 80, New 67, New Opportunities 75, Proposition 2, Won 17).",
+   "should": "A manager can read the tiles for one team: Open Opportunities 2, New 2, New Opportunities 2, Proposition 0, Won 0.",
+   "repeat": "Dashboards > CRM Pipeline > tab Pipeline; choose a team in the filter Sales Team above the board; read the five tiles.",
+   "cause": "The only Sales Team filter on the page is the quick filter of the embedded board view (component Pipelines). The page 6ab3ab4e2606f8c886a7e811 shows no page filter linked to the tiles; after choosing a team no tile asks for its data again (no report/getData call).",
+   "where": "Custom page CRM Pipeline 6ab3ab4e2606f8c886a7e811",
+   "owner": "not known",
+   "effect": "A sales manager cannot read one team's figures on this page and could take the all-team tiles for the team's own.",
+   "evidence": [
+    "run 1 and run 2 of E2E-CRM-11 step 8",
+    "shots/crmb/E2E-CRM-11-r2-8.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-CRM-11",
+   "id": "E2E-CRM-B2"
   }
  ],
  "noticed": [

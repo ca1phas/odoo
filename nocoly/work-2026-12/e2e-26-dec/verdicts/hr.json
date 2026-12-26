@@ -179,6 +179,17 @@
    "findings": []
   },
   {
+   "id": "E2E-HR-17",
+   "verdict": "satisfied",
+   "why": "All 7 steps gave the expected results on fresh records (run 2): re-invoice at cost and at sales price, cancel takes the line to 0, invoice 1,296.00 posted. The taxi costs 216.00 on the analytic account (SST is cost), which is right.",
+   "records": [
+    "Contacts: TEST 26DEC HR r2 Fit-out Customer",
+    "Expenses: TEST 26DEC HR r2 taxi to the customer, drive to the site"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-HR-18",
    "verdict": "satisfied",
    "why": "Departure planned, taken back and carried out: leave after the last day cancelled or cut to 21-24 Dec, timesheet lines of 28-31 Dec went by themselves, team links cleared, two offboarding activities, last claim posted, Unarchive worked. A departure dated today archives at once, as Odoo 19.0 does, although the Archive hint says the day after.",
@@ -218,6 +229,7 @@
   "Employee Versions, rule 'One active version per employee and day' (6b2df900bb0a1fd6d9c6bfd9): in the first run of E2E-HR-06 a second active version of 15 December was saved on the form (TEST 26DEC HR Grace Tan, record 724a801f). Refused in 15 later tries, so seen once and not proved. The check reads a query filled in the browser (field 6b2df8fa4c38d63d3e83c989).",
   "The employee's tab Employee Versions has no New button; a version is made in System Tables > Employee Versions (recorded difference, 32-employees.md).",
   "On an expense category, deleting a line of Expense Limits asks 'Unlink Only' or 'Delete Record'; unlinking would leave a limit without a category (not tried).",
-  "Invoicing > Invoices, view Bills > New starts as Type 'Customer Invoice'; the user has to change it to Vendor Bill (finance)."
+  "Invoicing > Invoices, view Bills > New starts as Type 'Customer Invoice'; the user has to change it to Vendor Bill (finance).",
+  "Failed run on another tester's record: Projects, 'Project Sub - What a project has still to invoice' (wf 6b2b7e6cfde3866cd8093728, run 6b2fdd5bcc1a9786e847ef35), 'too much source data for a batch step', record TEST 26DEC PRJ r4 Emergency repair, 23:29:31."
  ]
 }

@@ -1,5 +1,5 @@
 await T.step(4, async c => {
-  if (!(await one(N.haf)).length) { const r = await imp('Contacts', 'Contacts', csv('contact-hafiz.csv', [['Name', 'Phone', 'Company'], [N.haf, '0123456789', N.co]]), 'imp-h'); c.saw('mapping: ' + (r.map.match(/.{0,80}Company .{0,40}/) || [''])[0]); }
+  if (!(await one(N.haf)).length) { const r = await imp('Contacts', 'Contacts', csv('contact-hafiz.csv', [['Name', 'Phone', 'Company'], [N.haf, '0123456789', N.co]]), 'imp-h', false, byName('Company')); c.saw('Company is proposed to be matched by Company ID; changed to: ' + S.map); }
   const h = await wait(N.haf); c.eq('one Hafiz', h.length, 1); S.haf = h[0]._rowid;
   await c.until('Contacts', S.haf, {'Company': N.co, 'Display Name': N.co + ', ' + N.haf, 'Phone': '+60123456789'}, 60);
   await c.lines('Contacts', T.need('co2'), 'Contacts', [{'Name': N.haf}], {secs: 45, exact: false});
