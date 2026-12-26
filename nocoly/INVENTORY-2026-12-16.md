@@ -348,7 +348,8 @@ again afterwards. Everything can be restored from the recycle bins for 60 days.
 
 ### Platform limits we ran into
 
-- A code step reads at most 100 records of a set; a write or delete step on a set takes at most 100 (by condition: no limit).
+- A code step reads at most 100 records of a set; a write or delete step on a set takes at most 100 (by condition: 1,000, and the
+  run still says done when there were more; corrected 26 Dec).
 - A change of a record is dropped while a run of the same workflow still works on that record, also while that run only
   waits for a sub-process at its end. Switch *wait* off on a last step that nobody needs.
 - Two runs over the same records write twice. Let each run mark its records first and then read them by the mark.

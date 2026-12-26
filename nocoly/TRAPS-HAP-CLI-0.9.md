@@ -28,6 +28,10 @@ silent: the build, the publish and the run all report success.
 | **16 Dec:** a *get related records* step on an empty relation, or a find step whose condition value is empty, stops the run | Check the value first (branch), or set `ignoreEmpty` on the find |
 | **16 Dec:** the inner flow of a sub-process, built with `batch-add`, starts at `trigger` (not `sub_trigger`); outer values arrive as process parameters | Publish the inner flow before the parent |
 | **16 Dec:** a create step that names a deleted field drops it without a warning | After deleting fields, search every flow for them first |
+| **26 Dec:** the CLI lets a sub-process step call a workflow started by an event or a button. The help page does not allow it, and a waiting caller hangs for ever when the called workflow's start condition is not met (tested) | Put the shared steps in a real sub-process and let both workflows call it; until then check the same condition in the caller first |
+| **26 Dec:** in a waited sub-process where no branch path matches, the inner run ends and the caller fails (status 4). Tested with run mode *Parallel* | Give the branch an empty last path, or use the mode *Execute one by one, continue to the next one when interrupted*: with either one the caller went on |
+| **26 Dec:** `batch-add` drops a branch that has only one path, with its condition, and reports success; the steps inside then always run | Give at least two paths and read the branch back |
+| **26 Dec:** *Batch update* by condition (action 412) changes at most 1,000 records and the run still says done: of 1,155 matching records 1,000 were changed. The help page gives the same limit for batch delete (413; not tested) | More than 1,000: pass the records to a sub-process |
 
 ## Fields and records
 
