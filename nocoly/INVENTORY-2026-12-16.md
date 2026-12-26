@@ -199,7 +199,7 @@ operation type or a warehouse that is still in use.
 
 ### Night of 26 to 27 Dec: scan settings, camera, phone, role *Inventory User*
 
-The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:00. Everything repaired here is in Inventory's own workflows, views and scan screen.
+The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:20. Everything repaired here is in Inventory's own workflows, views and scan screen.
 
 **Found and repaired**
 
@@ -214,7 +214,7 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:00. Everythin
   - Eleven situations seen. On 27 Dec, 01:45, none of the 45 packages with goods stood in two places.
 - **A *Container* chosen for a package that has no goods of its own** (23:45) stopped the workflow. Both packages show the right place now.
 - **A pallet with a full and an empty box** (23:51) lost its place, and *Refresh Contents* did not bring it back. It does now.
-- **Scan screen** (26 Dec, 21:52 to 23:02; source: `screens/barcode.scan-screen.jsx`):
+- **Scan screen** (26 Dec, 21:52 to 23:02, and 27 Dec, 02:08 to 02:18; source: `screens/barcode.scan-screen.jsx`):
   - *Put in Pack* failed on operation types with *Set Package Type*. This was our own mistake: on 26 Dec at 10:29 the button was split in two, and the
     scan screen still pressed the old one. It presses the right one now and asks "Which package type?" when none was scanned.
   - *Move Entire Packages* took a package as a whole although the transfer needs only a part of it.
@@ -224,6 +224,9 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 02:00. Everythin
   - After a refused camera permission the window says how to allow it again. Refusals that the platform gives in Chinese are shown in English (not
     seen in use yet).
   - A number counted too high and taken back no longer leaves the plan too high.
+  - A product, lot or package scanned to see its stock: a package did not say which products are in it, and on a phone the answer stood below the tiles, out of
+    sight. The message line answers now, also in the camera window (for example "2 × … at KUA/Stock", or "50 here, 47 in other warehouses"). The card with
+    products, lots, places and owners stands on top, on the start screen and in the lists, with the places of the station's own warehouse first.
 - **Lists on a phone** (27 Dec, 00:29 and 01:56): on the page *Forecast* the open moves showed only an internal key, and 13 more lists had no or too few
   fields on their cards (*On Hand history*, *Valuation*, *Expired*, *Delivery Methods*, *Delivery Price Rules*, *Reordering Rules*, *Routes*, *Package
   History* …). The cards show product, quantity, date, place and transfer now, two fields a row. The columns on a computer are the same as before.
@@ -480,7 +483,7 @@ workflows, given before, left out those that have such a step inside a branch be
 
 | Our workflow | Step | Calls | If HAP stops it |
 |---|---|---|---|
-| *Put In Pack, the package type is asked first* `6b2efc8bfde3866cd8fdb9c0` | `6b2efc8ef628c04aa32e6fed` | *Put In Pack* `6ac62743c95312eaa177af95` | On operation types with *Set Package Type*, nothing is packed. Until it is repaired: take the tick off, then *Put In Pack* packs at once |
+| *Put In Pack, the package type is asked first* `6b2efc8bfde3866cd8fdb9c0` | `6b2efc8ef628c04aa32e6fed` | *Put In Pack* `6ac62743c95312eaa177af95` | On operation types with *Set Package Type*, nothing is packed, not from the scan screen either. Until it is repaired: take the tick off, then *Put In Pack* packs at once |
 | *A reordering rule with no route takes its product's route* `6b283752becccd95cfd2b1ac` | `6b2e4ca2ffa867db9186f801` | *Refresh Replenishment* `6ac5bab8f43c1c6efbf466d8` | The rule gets its route, but *To Order* stays old until *Refresh Replenishment* is pressed on the rule |
 | *A cancelled operation works out its suggested line again* `6b2f49f1ffa867db91a0fdb5` | `6b2f49f5ffa867db91a11c18` | the same | A suggested line keeps its old quantity |
 | *Suggest what is missing at a replenishment location* `6b2f470ffde3866cd8014545` | `6b2f475ff628c04aa33255bb` | the same | A suggested line is made without a quantity |
