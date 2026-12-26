@@ -154,6 +154,19 @@
    "findings": [
     "E2E-MASTER-B4"
    ]
+  },
+  {
+   "id": "E2E-MASTER-15",
+   "verdict": "satisfied",
+   "why": "All 9 steps pass: every counter agrees with the list it opens, the pages and the app show the same records, and archive, cancel and untick take the records off their pages.",
+   "records": [
+    "Purchase Orders: P00585",
+    "Transfers: WH/IN/05050",
+    "Maintenance Teams: TEST 26DEC MASTER deck team",
+    "Vehicles: own plate, archived"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -246,6 +259,8 @@
   "Import Excel on Contacts: the column Company is matched by Company ID by default; the user must change Map to Name, else the contact comes in without a company and nothing says why (flow 13 step 4).",
   "Imported tags, units and attributes get their defaults from workflows, so they appear a short while after the import.",
   "Operation Deck views took 13 to 28 seconds each to draw in this browser at night (machine short of memory; not judged).",
-  "Sales > Reporting > Sales has no search suggestion for Customer; 'Search everything for' finds the customer."
+  "Sales > Reporting > Sales has no search suggestion for Customer; 'Search everything for' finds the customer.",
+  "On the Operation Deck, New Manufacturing Order is in the gear menu of the Overview, not a button on the page.",
+  "A maintenance team card with nothing to do shows a button To Do without the number 0."
  ]
 }

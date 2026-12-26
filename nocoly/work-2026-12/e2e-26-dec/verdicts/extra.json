@@ -29,6 +29,17 @@
    ]
   },
   {
+   "id": "E2E-NEW-10",
+   "verdict": "satisfied",
+   "why": "Three pairs of invoices confirmed within a millisecond got six different numbers in a row, three pairs of payments too. A document put back to draft and confirmed again while another one was confirmed kept its number, the new ones got 7 and 8. The books balance: 864.00 and 540.00. No run failed.",
+   "records": [
+    "Invoices: UVCV/2026/00001 to 00008",
+    "Payments: PPTLN/2026/00001 to 00006"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-NEW-31",
    "verdict": "bug",
    "why": "Making, sharing and mailing the quotation works: one mail left at 15:20, to the own address, Copy To empty. The customer reads the offer without a login and cannot accept it with empty fields. But the signing page stays open for an offer that has expired, has been cancelled or is confirmed already. The signing itself (steps 6 and 7) is not tested here: the owner signs on his phone.",

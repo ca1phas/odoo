@@ -133,6 +133,20 @@
     "E2E-CRM-B3",
     "E2E-CRM-B4"
    ]
+  },
+  {
+   "id": "E2E-CRM-13",
+   "verdict": "satisfied",
+   "why": "Three rows were imported with the right defaults, amounts, dates, source, team and phone numbers; the bad row was not. Batch edit, Lost, the double, delete and clean-up all work. The on-screen count message and the error report could not be seen.",
+   "records": [
+    "Leads: 12 desks / meeting pod / lamps (Lost), meeting pod again (deleted)",
+    "Sources, Campaigns, Lost Reasons: own entries archived"
+   ],
+   "not_tested": [
+    "step 2: the message with the added/skipped counts and the error report are pushed to the screen and are not seen in this browser",
+    "step 5: Contact With This Email stays empty because the import had already linked Contact to Pod Buyer (by design of workflow 6b2ac0cbbecccd95cfb495da)"
+   ],
+   "findings": []
   }
  ],
  "findings": [

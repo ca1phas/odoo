@@ -206,7 +206,8 @@
    "times_seen": 3,
    "old": "",
    "flow": "E2E-SVC-14",
-   "id": "E2E-SVC-B1"
+   "id": "E2E-SVC-B1",
+   "closed": "A limit of HAP: a column of a board cannot be folded by a field. The help text no longer promises it."
   },
   {
    "step": 7,

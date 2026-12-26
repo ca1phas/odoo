@@ -218,7 +218,7 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
 
       const allowed = ids(cfg[F.cfgMethods]), offered = ids(cfg[F.cfgLists]);
       const lists = listRows.filter((l) => l[F.liActive] === '1' && keys(l[F.liStatus])[0] !== K.liLoop && (!l[F.liCurrency] || l[F.liCurrency] === 'MYR'))
-        .sort((a, b) => num(a[F.liSeq]) - num(b[F.liSeq])).map((l) => ({ id: l.rowid, name: l[F.liName] || '' }));
+        .sort(inOrder(F.liSeq)).map((l) => ({ id: l.rowid, name: l[F.liName] || '' }));
       const moment = (v, end) => (!v ? '' : v.length > 16 ? v.slice(0, 19) : v.length > 10 ? v + (end ? ':59' : ':00') : v + (end ? ' 23:59:59' : ' 00:00:00'));
       const rules = rls.map((r) => {
         const how = keys(r[F.rCompute])[0], from = keys(r[F.rBase])[0], other = one(r[F.rBasePl]), up = how === K.rSurcharge;
@@ -233,8 +233,8 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
         id: configId, name: cfg[F.cfgName], manager, companyId: one(cfg[F.cfgCompany]), header: cfg[F.cfgHeader] || '', footer: cfg[F.cfgFooter] || '',
         company: { name: company[F.coName] || '', address: company[F.coAddress] || '', phone: company[F.coPhone] || '', email: company[F.coEmail] || '', website: company[F.coWebsite] || '',
           vat: company[F.coVat] || '', sst: company[F.coSst] || '', registration: company[F.coRegistration] || '', logo: picture(company[F.coLogo]), page: company[F.coSelf] === '1' ? company[F.coPage] || '' : '' },
-        methods: pms.filter((m) => allowed.includes(m.rowid) && m[F.pmActive] === '1')
-          .map((m) => ({ id: m.rowid, name: m[F.pmName], isCash: keys(m[F.pmType])[0] === K.pmCash, onAccount: keys(m[F.pmType])[0] === K.pmAccount, seq: num(m[F.pmSeq]) })).sort((a, b) => a.seq - b.seq),
+        methods: pms.filter((m) => allowed.includes(m.rowid) && m[F.pmActive] === '1').sort(inOrder(F.pmSeq))
+          .map((m) => ({ id: m.rowid, name: m[F.pmName], isCash: keys(m[F.pmType])[0] === K.pmCash, onAccount: keys(m[F.pmType])[0] === K.pmAccount, seq: num(m[F.pmSeq]) })),
         products, catalog, packs, combos, taxes, rules, tabs: Object.values(tabs).sort((a, b) => a.seq - b.seq || a.name.localeCompare(b.name)), tabUp,
         lists: offered.length ? lists.filter((l) => offered.includes(l.id) || l.id === one(cfg[F.cfgList])) : lists, list: one(cfg[F.cfgList]), position: one(cfg[F.cfgPosition]),
         rounding: rounding ? { step: num(rounding[F.rmStep]), how: how === K.rmUp ? 'UP' : how === K.rmDown ? 'DOWN' : 'HALF-UP', cashOnly: on(F.cfgRoundCash), name: rounding[F.rmName] } : null,

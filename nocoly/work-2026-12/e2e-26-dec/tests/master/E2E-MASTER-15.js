@@ -97,3 +97,115 @@ await T.step(5, async c => {
   await c.until('Manufacturing Orders', S.mo, {'State': 'Cancelled'}, 90);
   f = await view('Manufacturing'); await Deck.go('Overview'); await f.locator('.dk-motiles button').filter({hasText: 'Draft'}).first().click(); await sleep(2500); await Deck.search(S.moNo); const r = await Deck.rows(); c.ok('no longer behind Draft', !r.some(x => Object.values(x).includes(S.moNo)), r.length + ' rows');
 }, {limit: 235});
+
+// ═══ part 5
+const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
+const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;
+  for (let t = 0; t < 3; t++) { if (t) await ems.page.goto('about:blank'); await ems.page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000}).catch(() => {});
+    for (let i = 0; i < 40; i++) { await sleep(600); const f = ems.page.frames().find(x => /widgetview/.test(x.url())); if (f && await f.locator('button.dk-nav-b').count().catch(() => 0)) { await sleep(1200); await Deck.quiet().catch(() => {}); return Deck.frame(); } } }
+  throw new Error('The page ' + name + ' of the Operation Deck did not come'); };
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const B = T.from('E2E-MASTER-02').names, G = T.from('E2E-MASTER-08').names, H = T.from('E2E-MASTER-01').names.co;
+const btn = (f, re) => f.locator('button:visible', {hasText: re}).first();
+const newOn = async (f, ws, fields, table, line, label = /^\s*New\s*$/) => { await btn(f, label).click(); await ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta(ws); await ems.fill(fields, {ws}); if (table) await ems.addRow(table, line); await sleep(1500); const r = await ems.submit(); await sleep(3000); return r; };
+const listCount = async f => { await Deck.quiet(); const rows = await Deck.rows(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const m = t.match(/\d+-\d+ \/ (\d+)/); return {n: m ? Number(m[1]) : rows.length, rows}; };
+const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show], {where: {[col]: value}});
+const N = S.names;
+await T.step(6, async c => {
+  const all = () => api.find('Repair Orders', '', ['Repair Reference', 'Status', 'Customer', 'Product to Repair', 'Creation Time'], {pageSize: 1000});
+  let f = await view('Repairs'); await Deck.go('Orders').catch(() => {}); await sleep(1500);
+  if (!S.repair || (await api.get('Repair Orders', S.repair, ['Status'])).Status !== 'New') { const had = (await all()).map(x => x._rowid); c.saved('repair', await newOn(f, 'Repair Orders', {'Product to Repair': B.glass, 'Customer': H}, null, null)); let m = []; for (let i = 0; i < 20 && !m.length; i++) { m = (await all()).filter(x => !had.includes(x._rowid) && String(x['Product to Repair']).endsWith(B.glass)); if (!m.length) await sleep(2000); } c.eq('one new repair', m.length, 1); S.repair = m[0]._rowid; }
+  await c.until('Repair Orders', T.need('repair'), {'Status': 'New', 'Customer': H}, 60); S.repNo = (await api.get('Repair Orders', S.repair, ['Repair Reference']))['Repair Reference'];
+  f = await view('Repairs'); await Deck.go('Orders').catch(() => {}); await Deck.clear(); const l = await listCount(f); c.eq('page and app: number of repair orders', l.n, (await all()).length);
+  await Deck.search(S.repNo); const r = await Deck.rows(); c.ok('on the page with Status New', r.some(x => Object.values(x).includes(S.repNo) && Object.values(x).includes('New')), JSON.stringify(r[0]).slice(0, 200));
+  await Deck.openRow(S.repNo); await Deck.press('Cancel Repair'); await sleep(1500); const d = await Deck.dialog(); if (d) { c.saw('window: ' + d.slice(0, 120)); await f.locator('.dk-dialog button:visible').filter({hasText: /Cancel Repair|Confirm|OK|Yes/}).first().click(); }
+  await c.until('Repair Orders', S.repair, {'Status': 'Cancelled'}, 90); const t0 = Date.now(); let on = ''; while (Date.now() - t0 < 45000) { on = (await Deck.form()).on; if (on === 'Cancelled') break; await sleep(1500); } c.eq('status on the page, without a reload', on, 'Cancelled'); c.saw(`the page showed it ${Math.round((Date.now() - t0) / 1000)} s after the stored status`);
+}, {limit: 235});
+await T.step(7, async c => {
+  let f = await view('Maintenance');
+  if (!(await one('Maintenance Teams', 'Team Name', N.team)).length) { await Deck.go('Configuration', 'Maintenance Teams'); c.saved('team', await newOn(f, 'Maintenance Teams', {'Team Name': N.team}, null, null)); }
+  S.team = (await one('Maintenance Teams', 'Team Name', N.team))[0]._rowid;
+  if (!(await one('Maintenance Requests', 'Subjects', N.tap)).length) { await Deck.go('Maintenance', 'Maintenance Requests'); c.saved('request', await newOn(f, 'Maintenance Requests', {'Subjects': N.tap, 'Team': N.team, 'Priority': 'High'}, null, null)); }
+  S.req = (await one('Maintenance Requests', 'Subjects', N.tap))[0]._rowid;
+  await c.until('Maintenance Teams', S.team, {'To Do': 1, 'High Priority': 1, 'Unscheduled': 1}, 90);
+  f = await view('Maintenance'); await Deck.go('Dashboard'); const card = f.locator('.dk-bcard').filter({hasText: N.team}).first(); await card.waitFor({timeout: 30000}); await sleep(2500);
+  const t = (await card.innerText()).replace(/\s+/g, ' '); c.eq('card', t, /1 To Do/); c.ok('Top Priorities 1 and Unscheduled 1', /\b1 Top Priorities/.test(t) && /\b1 Unscheduled/.test(t), t); c.ok('nothing Scheduled or Blocked', /\b0 Scheduled/.test(t) && /\b0 Blocked/.test(t), t);
+  await card.locator('.dk-bmain button', {hasText: /To Do/}).first().click(); await f.locator('.dk-card:not(.ghost)').first().waitFor({timeout: 30000}); await sleep(2000); const cards = await f.locator('.dk-card:not(.ghost)').allInnerTexts(); c.eq('one request behind To Do', cards.length, 1); c.ok('it is this one', cards.some(x => x.includes(N.tap)), cards.join(' | ').slice(0, 150));
+}, {limit: 235});
+
+// ═══ part 6
+const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
+const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;
+  for (let t = 0; t < 3; t++) { if (t) await ems.page.goto('about:blank'); await ems.page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000}).catch(() => {});
+    for (let i = 0; i < 40; i++) { await sleep(600); const f = ems.page.frames().find(x => /widgetview/.test(x.url())); if (f && await f.locator('button.dk-nav-b').count().catch(() => 0)) { await sleep(1200); await Deck.quiet().catch(() => {}); return Deck.frame(); } } }
+  throw new Error('The page ' + name + ' of the Operation Deck did not come'); };
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const B = T.from('E2E-MASTER-02').names, G = T.from('E2E-MASTER-08').names, H = T.from('E2E-MASTER-01').names.co;
+const btn = (f, re) => f.locator('button:visible', {hasText: re}).first();
+const newOn = async (f, ws, fields, table, line, label = /^\s*New\s*$/) => { await btn(f, label).click(); await ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta(ws); await ems.fill(fields, {ws}); if (table) await ems.addRow(table, line); await sleep(1500); const r = await ems.submit(); await sleep(3000); return r; };
+const listCount = async f => { await Deck.quiet(); const rows = await Deck.rows(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const m = t.match(/\d+-\d+ \/ (\d+)/); return {n: m ? Number(m[1]) : rows.length, rows}; };
+const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show], {where: {[col]: value}});
+const N = S.names;
+await T.step(7, async c => {
+  let f = await view('Maintenance');
+  if (!(await one('Maintenance Teams', 'Team Name', N.team)).length) { await Deck.go('Configuration', 'Maintenance Teams'); c.saved('team', await newOn(f, 'Maintenance Teams', {'Team Name': N.team}, null, null)); }
+  S.team = (await one('Maintenance Teams', 'Team Name', N.team))[0]._rowid;
+  if (!(await one('Maintenance Requests', 'Subjects', N.tap)).length) { await Deck.go('Maintenance', 'Maintenance Requests'); c.saved('request', await newOn(f, 'Maintenance Requests', {'Subjects': N.tap, 'Team': N.team, 'Priority': 'High'}, null, null)); }
+  S.req = (await one('Maintenance Requests', 'Subjects', N.tap))[0]._rowid;
+  await c.until('Maintenance Teams', S.team, {'To Do': 1, 'High Priority': 1, 'Unscheduled': 1}, 90);
+  f = await view('Maintenance'); await Deck.go('Dashboard'); const card = f.locator('.dk-bcard').filter({hasText: N.team}).first(); await card.waitFor({timeout: 30000}); await sleep(2500);
+  const t = (await card.innerText()).replace(/\s+/g, ' '); c.eq('card', t, /1 To Do/); c.ok('Top Priorities 1 and Unscheduled 1', /\b1 Top Priorities/.test(t) && /\b1 Unscheduled/.test(t), t); c.ok('nothing Scheduled or Blocked', /\b0 Scheduled/.test(t) && /\b0 Blocked/.test(t), t);
+  await card.locator('.dk-bmain button', {hasText: /To Do/}).first().click(); await f.locator('.dk-kanban:not(.bones) .dk-card:not(.ghost)').filter({hasText: /\w/}).first().waitFor({timeout: 30000}); await Deck.quiet(); await sleep(2500); const cards = (await f.locator('.dk-kanban:not(.bones) .dk-card:not(.ghost)').allInnerTexts()).filter(x => x.trim()); c.eq('one request behind To Do', cards.length, 1); c.ok('it is this one', cards.some(x => x.includes(N.tap)), cards.join(' | ').slice(0, 150));
+}, {limit: 235});
+
+// ═══ part 7
+const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
+const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;
+  for (let t = 0; t < 3; t++) { if (t) await ems.page.goto('about:blank'); await ems.page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000}).catch(() => {});
+    for (let i = 0; i < 40; i++) { await sleep(600); const f = ems.page.frames().find(x => /widgetview/.test(x.url())); if (f && await f.locator('button.dk-nav-b').count().catch(() => 0)) { await sleep(1200); await Deck.quiet().catch(() => {}); return Deck.frame(); } } }
+  throw new Error('The page ' + name + ' of the Operation Deck did not come'); };
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const B = T.from('E2E-MASTER-02').names, G = T.from('E2E-MASTER-08').names, H = T.from('E2E-MASTER-01').names.co;
+const btn = (f, re) => f.locator('button:visible', {hasText: re}).first();
+const newOn = async (f, ws, fields, table, line, label = /^\s*New\s*$/) => { await btn(f, label).click(); await ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta(ws); await ems.fill(fields, {ws}); if (table) await ems.addRow(table, line); await sleep(1500); const r = await ems.submit(); await sleep(3000); return r; };
+const listCount = async f => { await Deck.quiet(); const rows = await Deck.rows(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const m = t.match(/\d+-\d+ \/ (\d+)/); return {n: m ? Number(m[1]) : rows.length, rows}; };
+const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show], {where: {[col]: value}});
+const N = S.names;
+await T.step(8, async c => {
+  let f = await view('Maintenance'); await Deck.go('Maintenance', 'Maintenance Requests'); await Deck.clear();
+  if ((await api.get('Maintenance Requests', T.need('req'), ['State'])).State !== 'Cancelled') { await Deck.search(N.tap); const card = f.locator('.dk-card:not(.ghost), .dk-row').filter({hasText: N.tap}).first(); await card.click(); await f.locator('.dk-form').first().waitFor({timeout: 30000}); await Deck.quiet(); await Deck.press('Cancel'); await sleep(1500); const d = await Deck.dialog(); if (d) { c.saw('window: ' + d.slice(0, 120)); await f.locator('.dk-dialog button:visible').filter({hasNotText: /^\s*(Discard|Close|Back|No)\s*$/}).filter({hasText: /Confirm|OK|Yes|Cancel/}).first().click(); } }
+  await c.until('Maintenance Requests', S.req, {'State': 'Cancelled'}, 60); await c.until('Maintenance Teams', T.need('team'), {'To Do': 0}, 90);
+  f = await view('Maintenance'); await Deck.go('Dashboard'); const card = f.locator('.dk-bcard').filter({hasText: N.team}).first(); await card.waitFor({timeout: 30000}); await sleep(2500); const t = (await card.innerText()).replace(/\s+/g, ' '); c.ok('no request To Do on the card', !/[1-9]\d* To Do/.test(t) && /0 Scheduled/.test(t) && /0 Unscheduled/.test(t), t);
+  if ((await api.get('Maintenance Teams', S.team, ['Active'])).Active !== 'off') { await Deck.go('Configuration', 'Maintenance Teams'); await Deck.search(N.team); await Deck.openRow(N.team); if (!(await Deck.form()).buttons.includes('Archive')) { await f.locator('.dk-acts button:visible', {hasText: /^\s*More\s*$/}).click(); await sleep(700); await f.locator('button:visible, [role=menuitem]:visible').filter({hasText: /^\s*Archive\s*$/}).last().click(); } else await Deck.press('Archive'); await sleep(1500); const d = await Deck.dialog(); if (d) { c.saw('window: ' + d.slice(0, 120)); await f.locator('.dk-dialog button:visible').filter({hasText: /Archive|Confirm|OK|Yes/}).first().click(); } }
+  await c.until('Maintenance Teams', S.team, {'Active': 'off'}, 60);
+  f = await view('Maintenance'); await Deck.go('Dashboard'); await f.locator('.dk-bcard').first().waitFor({timeout: 30000}); await sleep(3000); c.eq('team cards left with this name', await f.locator('.dk-bcard').filter({hasText: N.team}).count(), 0);
+}, {limit: 235});
+
+// ═══ part 8
+const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
+const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;
+  for (let t = 0; t < 3; t++) { if (t) await ems.page.goto('about:blank'); await ems.page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000}).catch(() => {});
+    for (let i = 0; i < 40; i++) { await sleep(600); const f = ems.page.frames().find(x => /widgetview/.test(x.url())); if (f && await f.locator('button.dk-nav-b').count().catch(() => 0)) { await sleep(1200); await Deck.quiet().catch(() => {}); return Deck.frame(); } } }
+  throw new Error('The page ' + name + ' of the Operation Deck did not come'); };
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const B = T.from('E2E-MASTER-02').names, G = T.from('E2E-MASTER-08').names, H = T.from('E2E-MASTER-01').names.co;
+const btn = (f, re) => f.locator('button:visible', {hasText: re}).first();
+const newOn = async (f, ws, fields, table, line, label = /^\s*New\s*$/) => { await btn(f, label).click(); await ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta(ws); await ems.fill(fields, {ws}); if (table) await ems.addRow(table, line); await sleep(1500); const r = await ems.submit(); await sleep(3000); return r; };
+const listCount = async f => { await Deck.quiet(); const rows = await Deck.rows(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const m = t.match(/\d+-\d+ \/ (\d+)/); return {n: m ? Number(m[1]) : rows.length, rows}; };
+const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show], {where: {[col]: value}});
+S.plate = S.plate || T.code('plate', 8, '0123456789');
+await T.step(9, async c => {
+  const active = async () => (await api.find('Vehicles', '', ['License Plate', 'Active'], {pageSize: 1000})).filter(x => x.Active !== 'off').length;
+  const F = async () => { const g = await view('Fleet'); await Deck.go('Fleet', 'Fleet').catch(() => {}); await g.locator('.dk-card:not(.ghost), .dk-row').first().waitFor({timeout: 30000}); await Deck.clear(); return g; };
+  let f = await F();
+  if (!S.car) { const model = (await api.find('Models', '', ['Model Name'], {pageSize: 5}).catch(() => []))[0]; const m = (await api.find('Vehicles', '', ['Model'], {pageSize: 20})).map(x => x.Model).filter(Boolean).pop(); c.saw('model ' + m); c.saved('vehicle', await newOn(f, 'Vehicles', {'Model': m, 'License Plate': S.plate}, null, null)); }
+  const l = await api.find('Vehicles', '', ['License Plate', 'State', 'Name'], {where: {'License Plate': S.plate}}); c.eq('one vehicle', l.length, 1); S.car = l[0]._rowid;
+  const onBoard = async () => { f = await F(); await Deck.search(S.plate); await sleep(2000); return f.evaluate(plate => [...document.querySelectorAll('.dk-col')].filter(col => col.innerText.includes(plate)).map(col => (col.querySelector('h3') || col).innerText.split('\n')[0]), S.plate); };
+  const state = (await api.get('Vehicles', S.car, ['State'])).State; if ((await api.get('Vehicles', S.car, ['State'])) && !S.off) {
+    f = await F(); const said = (await listCount(f)).n, n = num(((await f.locator('.dk').first().innerText()).match(/([\d,]+)\s+records/) || [])[1]); c.eq('vehicles on the page = active vehicles in the app', n || said, await active());
+    const col = await onBoard(); c.ok('stands in the column of its State', col.length === 1 && (col[0] === (state || 'None') || (!state && /None|Undefined/.test(col[0]))), `column ${col.join()} / State "${state}"`);
+    await ems.list('Vehicles', 'Vehicles'); await ems.listRows(S.plate); await sleep(2500); c.has('in Fleet > Vehicles', await ems.page.locator('body').innerText(), S.plate);
+    f = await F(); await Deck.search(S.plate); await f.locator('.dk-card:not(.ghost), .dk-row').filter({hasText: S.plate}).first().click(); await f.locator('.dk-form').first().waitFor({timeout: 30000}); await Deck.quiet(); await f.locator('button', {hasText: /^\s*Edit\s*$/}).first().click(); await ems.page.locator('.hap-modal:visible .customFormItem, .mdModal:visible .customFormItem').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta('Vehicles'); await ems.fill({'Active': 'off'}, {ws: 'Vehicles'}); c.saved('unticked', await ems.save()); S.off = 1; }
+  await c.until('Vehicles', S.car, {'Active': 'off'}, 60);
+  c.eq('left the board', (await onBoard()).join(), '');
+}, {limit: 235});
