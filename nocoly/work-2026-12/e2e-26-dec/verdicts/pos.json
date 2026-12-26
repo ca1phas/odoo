@@ -136,6 +136,39 @@
    "findings": [
     "E2E-POS-B6"
    ]
+  },
+  {
+   "id": "E2E-POS-12",
+   "verdict": "satisfied",
+   "why": "A card payment corrected to cash moves the drawer and the card count, everything else of a paid order, its lines and its payment is fixed and cannot be deleted, a paid order still takes its customer and a note, an order typed in the back office gets prices and tax by itself and is paid through Take Payment on the Point of Sale page, a cancelled one delivers nothing and counts nowhere, and the session of 87.12 closes without a difference.",
+   "records": [
+    "Sessions: POS/2026/00149 and POS/2026/00152",
+    "POS Orders: POS/2026/12/00565 (typed, paid by card)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-13",
+   "verdict": "satisfied",
+   "why": "Three ways of payment, a refund, 50.00 to the bank and 20.00 from the safe add up at the till and on the session, wrong cash moves and an open order are refused with a clear reason, the sales report prints while the shop is open, the count of -0.50 and +1.00 is asked about and booked, and the books show one invoice of 151.39 and one credit note of 4.60 with each tax, each way of payment and the two differences on the right accounts.",
+   "records": [
+    "Sessions: POS/2026/00153",
+    "Invoices: closing invoice 151.39 and credit note 4.60 of that session"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-POS-14",
+   "verdict": "satisfied",
+   "why": "A drawer opened 5.00 short is booked at once and told, a drawer 20.00 short leaves the session waiting in Closing Control with nothing posted, the till then takes no payment and moves no cash, the card count of 30.00 is taken, the manager's acceptance closes the session, and drawer and card bank end at what was counted (+2.50 and +30.00) with nothing open on the walk-in customer.",
+   "records": [
+    "Sessions: POS/2026/00154",
+    "Invoices: closing invoice 60.50 of that session"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

@@ -80,6 +80,36 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-HR-08",
+   "verdict": "satisfied",
+   "why": "Half days, hours, sick leave with certificate, two approvals, negative cap and worked time all gave the expected results (run 2 from new records: 14 of 14, no failed run). A Half-Day type has no Half-Day tick box: the form asks the two periods at once; an hours type also asks the end date.",
+   "records": [
+    "Employees: TEST 26DEC HR r2 Jamal Osman; the five r2 time off types"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-09",
+   "verdict": "satisfied",
+   "why": "Six-day week counting, public holiday added and deleted, mandatory day, approver set later and the change to a 40-hour week all recounted requests, balance, timesheet and Who Is Away as expected (11 of 11, no failed run).",
+   "records": [
+    "Employees: TEST 26DEC HR Chong Wei, TEST 26DEC HR Devi Raj"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-HR-10",
+   "verdict": "satisfied",
+   "why": "Accrual plan and milestones with their refusals, 16.00 earned days with carry-over text, two allocations, the split of 15 days into two parts and the refusal beyond the balance all gave the expected results, no failed run. First Day of a milestone is 1 by default, and its 'fill in' message comes only after the rate message.",
+   "records": [
+    "Employees: TEST 26DEC HR r4 Kavita Nair; Accrual Plans: TEST 26DEC HR r4 one day a month"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

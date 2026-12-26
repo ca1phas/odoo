@@ -83,6 +83,16 @@
    "findings": [
     "E2E-SALES-B1"
    ]
+  },
+  {
+   "id": "E2E-SALES-09",
+   "verdict": "satisfied",
+   "why": "Methods of both providers were set up, wrong set-ups and unfit orders were refused with their reason, and archive and unarchive work. The reasons come as cards, seen in the run history.",
+   "records": [
+    "Delivery Methods: TEST SALES Van, Courier, Parcel locker (six archived)"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

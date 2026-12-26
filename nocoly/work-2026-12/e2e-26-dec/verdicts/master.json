@@ -53,6 +53,26 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-06",
+   "verdict": "satisfied",
+   "why": "All 10 steps work: new size, updated extra prices, archived sizes with a stock message, dropping the colour line, archive and unarchive of variants, attribute and product, and moving the stock to the new variant.",
+   "records": [
+    "Products: TEST 26DEC MASTER t-shirt"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-07",
+   "verdict": "satisfied",
+   "why": "All 9 steps pass on a fresh run: default accounts, the two refusals, AVCO cost 5.00 then 6.00, accounts taken from product, category and parent category, ledger entries and # Products.",
+   "records": [
+    "Product Categories: TEST 26DEC MASTER r5 homeware / candleware"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

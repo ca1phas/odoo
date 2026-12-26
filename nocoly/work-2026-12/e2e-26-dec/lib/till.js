@@ -8,7 +8,7 @@
 //   await Till.validate();                                    → {ok, order: 'POS/…', change, said, receipt}
 //   await Till.next();                                        New Order
 //   await Till.sale([['tea', 2], ['mug', 1]], [['cash', 50]]) all of it in one go, for a plain sale; ends on an empty order
-//   await Till.box(); await Till.closeSession({cash: 276.35, counts: {'card name': 47.5}}); await Till.shut(shopId) closes what a failed test left open
+//   await Till.box(); await Till.closeSession({cash: 276.35, counts: {'card name': 47.5}}); await Till.shut(shopId) closes what a failed test left open; await Till.free(shopId) at the start of a test: waits for a session somebody else works in
 module.exports = (ems, api, L) => {
   const sleep = L.sleep, norm = L.norm, esc = L.esc, num = s => { const m = String(s ?? '').replace(/,/g, '').match(/-?\s*(?:RM\s*)?-?\s*\d+(?:\.\d+)?/); return m ? parseFloat(m[0].replace(/RM|\s/g, '')) : NaN; };
   if (Object.prototype.hasOwnProperty.call(ems, 'pickRelation')) delete ems.pickRelation;      // an earlier version of this file set its own picker for lists; lib/ems.js does it right now
@@ -182,6 +182,14 @@ module.exports = (ems, api, L) => {
       const window = await Till.box(), before = await Till.figures(); if (cash !== undefined) await Till.countCash(cash); for (const [k, v] of Object.entries(counts)) await Till.countOf(k, v); if (note) await Till.note(note); const figures = await Till.figures(); await Till.press('Close the session'); await sleep(500);
       let w = await Till.window(), asked = ''; if (/Want to log the difference/.test(w)) { asked = (w.match(/The money counted.*?books\?/) || [''])[0]; if (!sure) return { window, before, figures, asked, closed: false, said: w }; await Till.press('Proceed anyway'); }
       await Till.wait(async () => { w = await Till.window(); return /Session \S+ is closed\./.test(w) || /The maximum difference|was not closed|cannot|refused|error/i.test(w.replace(window, '')) || !w; }, 90, 'the end of closing'); return { window, before, figures, asked, closed: /is closed\./.test(w), said: w };
+    },
+    // for the start of a test: the shop has no open session. One that somebody works in right now (another tester, a replay: changed or sold in during the last 4 minutes) is waited for, up to 8 minutes; one that nobody touches any more is closed → what was done, '' = the shop was free
+    async free(shopId, minutes = 8) {
+      let said = ''; for (const t0 = Date.now(); ; await sleep(10000)) {
+        const name = (await api.get('POS Configs', shopId, ['Current Session']))['Current Session']; if (!name) return said; const s = (await api.find('Sessions', '', ['Session ID', 'Last Modified Time'], { where: { 'POS Configuration': shopId } })).find(x => x['Session ID'] === name);
+        const o = s ? await api.find('POS Orders', '', ['Last Modified Time'], { where: { 'Session': s._rowid } }) : [], at = [s, ...o].filter(Boolean).map(x => Date.parse(String(x['Last Modified Time']).replace(' ', 'T') + '+08:00')).filter(Boolean), idle = Date.now() - Math.max(0, ...at);
+        if (idle > 240000 || Date.now() - t0 > minutes * 60000) { said += `${name} was still open: `; return said + await Till.shut(shopId); } if (!said) said = `waited for the session ${name} of another test; `;
+      }
     },
     // for the end of a test, also after a failed check: no session of this shop stays open. Works on the till of Till.id
     async shut(shopId, counts = {}) {

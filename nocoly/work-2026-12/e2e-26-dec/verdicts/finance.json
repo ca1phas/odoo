@@ -113,6 +113,20 @@
    "findings": []
   },
   {
+   "id": "E2E-FIN-10",
+   "verdict": "partly",
+   "why": "The receipt over the counter was rounded to 5 sen up and down by itself, booked and paid into the box, the stamps and the cash deposit left it, and the box agreed with the count to the sen. A count difference typed with the minus of the transaction on the write-off line is booked the wrong way round; left empty, the line is right.",
+   "records": [
+    "Invoices: KZWSQ/2026/00023, YPLYU/2026/00016",
+    "Payments: UMLVJ/2026/00003",
+    "Bank Transactions: TEST 26DEC FIN Cash count"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-FIN-B5"
+   ]
+  },
+  {
    "id": "E2E-FIN-11",
    "verdict": "partly",
    "why": "Instalments, the early discount with all three ways of treating the tax, the small rest, the rounding to 5 sen and the payment run with discount are all booked to the sen. The Pay window goes on proposing the discounted amount for a day after the discount is over, and does not ask about the difference then.",
@@ -126,6 +140,20 @@
    "findings": [
     "E2E-FIN-B3",
     "E2E-FIN-B4"
+   ]
+  },
+  {
+   "id": "E2E-FIN-12",
+   "verdict": "bug",
+   "why": "Dollar invoices, bills and payments are booked in ringgit, matched, and their exchange gains and losses are booked, reversed and booked again by themselves. But since 25 December 07:53 a document or payment takes the last rate BEFORE its own date, not the rate of its date: a payment of 23 December was booked at the rate of 22 December, so ringgit amounts and exchange differences are wrong.",
+   "records": [
+    "Invoices: KZWSQ/2026/00024, KZWSQ/2026/00025, YPLYU/2026/00017",
+    "Payments: PHJWFW/2026/00031, PHJWFW/2026/00032, PHJWFW/2026/00033",
+    "Journal entries: EXCH/2026/00023, EXCH/2026/00024"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-FIN-B6"
    ]
   }
  ],
@@ -208,6 +236,50 @@
    "old": "",
    "flow": "E2E-FIN-11",
    "id": "E2E-FIN-B4"
+  },
+  {
+   "step": 10,
+   "kind": "gap",
+   "title": "A write-off typed with a minus on money that went out is booked the wrong way round",
+   "happens": "Cash count of -0.10 in the cash journal, reconciliation line Write-off on 999002 with Amount -0.10 (the sign of the transaction, as this flow itself told the user). Validate books it: cash box credit 0.10, 999002 credit 0.10 (an income instead of a cost), bank suspense debit 0.20. Residual Amount goes from -0.10 to -0.20. The message only says: Nothing was reconciled. Left alone: Cash count (part of it is booked). The field Message stays empty.",
+   "should": "Say before booking that these lines leave more open than the transaction itself has, so the sign must be wrong. Or say in the help text of Amount that a line that goes the same way as the transaction is typed without a minus.",
+   "repeat": "Bank Transactions > + New: a cash or bank journal, today, Amount -0.10. Open it, + Line: Kind Write-off, Account 999002, Amount -0.10, save. Press Validate and read Residual Amount and the items of its journal entry. (With Amount left empty it is right.)",
+   "cause": "The amount of a line counts in the direction of its transaction (the app's own proposal for a charge of -5.50 reads 5.50). The step Plan the reconciliation reckons a typed write-off as sign of the transaction x amount, so -0.10 on -0.10 counts as +0.10. It refuses lines that take more than the transaction has (rest has the other sign), but not lines that make the rest larger than it was. On document and payment lines a minus is ignored.",
+   "where": "workflow Bank Transactions: Validate 6b20d6d9663670b2ce527c24, code step Plan the reconciliation; help text of Reconciliation Lines > Amount",
+   "owner": "Travis",
+   "effect": "A cashier who copies the minus of the transaction books a loss as a gain and has to undo it with Unreconcile and Remove Line.",
+   "evidence": [
+    "Bank Transactions TEST 26DEC FIN Cash count, 26 Dec 19:37: Residual Amount -0.20, message of workflow 6b2b268df628c04aa3249994 at 19:37:22",
+    "picture shots/financec/E2E-FIN-10-r1-10.jpg (first try)"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "flow": "E2E-FIN-10",
+   "id": "E2E-FIN-B5"
+  },
+  {
+   "step": 6,
+   "also": "7, 10, 12",
+   "kind": "bug",
+   "title": "A document or payment in dollars takes the exchange rate of the day before its date",
+   "happens": "USD rates: 22 Dec 4.1835, 23 Dec 4.1745. A payment of USD 600.00 dated 23 Dec is booked at RM 2,510.10 (4.1835), so no exchange difference is booked. A payment of USD 500.00 to a vendor dated 23 Dec is booked at RM 2,091.75. A draft invoice dated 23 Dec gets Currency Rate 4.1835, and a typed rate of 4.20 is replaced by 4.1835 when the date is moved to 23 Dec.",
+   "should": "The rate of the date itself, or the last one before it when that day has none (Odoo: rate date up to and including the document's date): RM 2,504.70 with an exchange loss of 5.40, RM 2,087.25 with a gain of 4.50, Currency Rate 4.1745. On 24 December, 22:43, the same payment was still right (PTFB/2026/00022: 2,504.70).",
+   "repeat": "Invoicing > Invoices > + New: Customer Invoice, a customer in Singapore, Invoice Date 2026-12-23, Currency USD, save. A few seconds later Currency Rate reads 4.1835; Currencies > USD > Rates says 4.1745 for 23/12/2026. The same on Pay with Payment Date 2026-12-23: read Amount (MYR) on the payment.",
+   "cause": "Proved by the published versions. The step The last rate up to its date searches Currency Rates with Date earlier than (condition 17) the document's date. The version before used on or before (condition 42). It was changed on 25 December, 07:53, in four workflows within half a minute: Invoicing Sub - Book one payment 6b1613c4406cffbe8ad9d1f5 (right version 6b2c873de4b29d3f7d1760db, wrong version 6b2db061ffa867db9133c576), Invoicing - A document's Currency Rate follows its currency and date 6b2aac63fde3866cd8623852 (right 6b2aac76f628c04aa3c0d00f, wrong 6b2db07fffa867db9133cdcd), Sales Sub - An order's exchange rate 6b2ad773ffa867db91ad8ada, Purchase Sub - An order's exchange rate 6b2b40c1fde3866cd8e16d86. On the two orders the date has a time, so the rate of the day is still found there (not tested).",
+   "where": "workflows 6b1613c4406cffbe8ad9d1f5 and 6b2aac63fde3866cd8623852, step The last rate up to its date, condition on Currency Rates > Date: 42 instead of 17",
+   "owner": "Casimir",
+   "effect": "Every invoice, bill and payment in dollars or Singapore dollars dated on a day with a rate of its own is booked at yesterday's rate. Sales, costs, bank and exchange gains are wrong in ringgit, and the SST return and e-invoice carry the wrong rate.",
+   "evidence": [
+    "PHJWFW/2026/00032 of 23 Dec: USD 600.00 = RM 2,510.10",
+    "payment of YPLYU/2026/00017 of 23 Dec: USD 500.00 = RM 2,091.75",
+    "two drafts of 23 Dec with Currency Rate 4.183500, made 26 Dec 19:55 and 20:12",
+    "PTFB/2026/00022, made 24 Dec 22:43: USD 600.00 of 23 Dec = RM 2,504.70",
+    "shots/financec/E2E-FIN-12-r1-6.jpg, -12.jpg"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-FIN-12",
+   "id": "E2E-FIN-B6"
   }
  ],
  "noticed": [
@@ -216,6 +288,7 @@
   "Bank Transactions: the message of a refused Validate (\"The lines take 100.00, more than the 77.00 left …\") stays on the transaction after the wrong line is taken off with Remove Line and after Propose Again, and keeps it in the view Needs Attention (E2E-FIN-04 step 8). It goes only with the next Validate.",
   "E2E-FIN-05 step 8: a bill that only a vendor credit note settles reads Reversed, not Paid as the flow said. Odoo 19.0 does the same (account_move.py:1328-1335), so the script checks for Reversed.",
   "E2E-FIN-02 step 11: the preview of a print (online Word viewer) goes on turning in the test browser, so the prints were judged from the downloaded Word files.",
-  "E2E-FIN-11 step 10 makes its own rounding method TEST … 5 sen, because E2E-FIN-10 had not run yet."
+  "E2E-FIN-11 step 10 makes its own rounding method TEST … 5 sen, because E2E-FIN-10 had not run yet.",
+  "Invoicing: + New starts every document as Customer Invoice, also in the views Bills, Journal Entries, Credit Notes and Purchase Receipts (seen 26 Dec 19:50). The user has to choose the Type first."
  ]
 }

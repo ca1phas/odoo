@@ -9,12 +9,12 @@ const quote = async (c, ref, buyer, rows) => { await ems.startNew('Orders', 'Quo
 const setRow = () => rowAt(r => r.Product === P.set), lamp = r => /lamp/.test(r.Product) , chair = r => r.Product === N.chair;
 const wait = async (label, c, ok) => { let l = []; for (let i = 0; i < 40; i++) { l = await lines(S.o); if (ok(l)) break; await sleep(1500); } c.ok(label, ok(l), brief(l)); await calm('Orders', S.o); };
 // a user changes the choice in the open line: a click in the list takes the old one off and puts the new one on
-const choose = async (c, off, on) => { await calm('Orders', S.o); await ems.open('Orders', S.o); await ems.openRow('Order Lines', await setRow()); const it = await ems.item('Combo Choices', {ws: 'Order Lines'}); const box = it.loc.locator('.hap-select').first(), w0 = (await box.boundingBox()).width; await box.click({position: {x: w0 - 14, y: 10}});   // the arrow: a click on a name opens that record await sleep(1500);
-  const drop = ems.page.locator('.hap-select-dropdown:visible').last(); for (const w of [off, on]) { const o = drop.getByText('Choose an extra: ' + w, {exact: false}).first(); await o.waitFor({timeout: 15000}); await o.click(); await sleep(800); }
-  await ems.page.locator('.hap-modal:visible').getByText('Sequence', {exact: true}).last().click().catch(() => {}); await sleep(600); await ems.closeRow(); c.saved('save', await ems.save()); await sleep(8000); };
+const choose = async (c, off, on) => { await calm('Orders', S.o); await ems.open('Orders', S.o); await ems.openRow('Order Lines', await setRow()); const it = await ems.item('Combo Choices', {ws: 'Order Lines'}); await it.loc.locator('input').first().focus(); await ems.page.keyboard.press('ArrowDown'); await sleep(2000);
+  const drop = ems.page.locator('.hap-select-dropdown:visible').last(); for (const w of [off, on]) { await drop.getByText(new RegExp('Choose an extra: .*' + w.replace(/[()]/g, '\\$&'))).first().click(); await sleep(900); }
+  await ems.page.keyboard.press('Tab'); await ems.page.locator('.hap-modal:visible, .childTableRowDetailDialog:visible').last().getByText('Sequence', {exact: true}).last().click().catch(() => {}); await sleep(800); await ems.closeRow(); c.saved('save', await ems.save()); await sleep(8000); };
 await T.step(7, async c => {
   T.need('o'); await calm('Orders', S.o); if (!(await lines(S.o)).some(lamp)) { await choose(c, N.chair, S.brass); await wait('start: the set holds desk and lamp', c, l => l.length === 3 && l.some(lamp)); } await ems.open('Orders', S.o); const n = await rowAt(lamp); await ems.deleteRow('Order Lines', n); c.saved('delete the lamp line', await ems.save()); await sleep(8000);
-  await wait('the deleted line comes back', c, l => l.length === 3 && l.some(lamp));
+  await wait('the deleted line comes back with its price', c, l => l.length === 3 && l.some(r => lamp(r) && num(r['Unit Price']) === 78.04 && num(r.Subtotal) > 0));
   await choose(c, S.brass, N.chair); await wait('chair instead of lamp at 73.04', c, l => l.length === 3 && l.some(r => chair(r) && num(r['Unit Price']) === 73.04) && !l.some(lamp));
   await choose(c, N.chair, S.brass); await wait('lamp again at 78.04', c, l => l.length === 3 && l.some(r => lamp(r) && num(r['Unit Price']) === 78.04) && !l.some(chair));
 }, {limit: 290});

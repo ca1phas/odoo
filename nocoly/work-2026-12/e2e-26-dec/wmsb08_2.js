@@ -5,7 +5,7 @@ await T.step(6, async c => {
   await c.until(PO, T.need('po2'), {'Status': /RFQ/, 'Untaxed Amount': 144}, 90); await c.lines(PO, S.po2, 'Order Lines', [{'Product': N.filter, 'Quantity': 24, 'Unit Price': 6}], {secs: 60}); await c.until(RR, rule(), {'Forecast': 45, 'To Order': zero}, 120);
 }, {limit: 540});
 await T.step(7, async c => {
-  c.saved('7 by hand', await ems.edit(RR, rule(), {'Quantity To Order Override': 7})); await c.until(RR, rule(), {'To Order': 7, 'Quantity To Order Override': 7}, 60); await sleep(4000); await onRule(c, rule(), 'Undo Manual Quantity', {'To Order': zero, 'Quantity To Order Override': ''}, 60);
+  c.saved('7 by hand', await ems.edit(RR, rule(), {'Quantity To Order Override': 7})); await c.until(RR, rule(), {'To Order': 7, 'Quantity To Order Override': 7}, 60); await sleep(4000); await onRule(c, rule(), 'Undo Manual Quantity', {'To Order': zero, 'Quantity To Order Override': zero}, 60); c.saw('0 in Quantity To Order Override means no quantity by hand, as in Odoo (qty_to_order_manual = 0); step 8 shows that To Order is reckoned again');
 }, {limit: 240});
 await T.step(8, async c => {
   const N = S.names; c.saved('Min 60, Max 80', await ems.edit(RR, rule(), {'Min': 60, 'Max': 80})); await c.until(RR, rule(), {'To Order': 36, 'Forecast': 45}, 90); await sleep(3000);

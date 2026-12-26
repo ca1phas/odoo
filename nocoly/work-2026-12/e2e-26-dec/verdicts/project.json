@@ -76,6 +76,14 @@
    "records": [],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PRJ-08",
+   "verdict": "satisfied",
+   "why": "All eleven steps work: tasks and sub-tasks, milestones and their inheritance, Reached and the percentage, and the status updates with their effect on the project status. No failed workflow run.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -153,5 +161,7 @@
    "id": "E2E-PRJ-B4"
   }
  ],
- "noticed": []
+ "noticed": [
+  "E2E-PRJ-08 step 7: the New Update text has the heading Milestones with no milestone listed under it, although the project had one reached and one open milestone."
+ ]
 }
