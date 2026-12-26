@@ -109,18 +109,21 @@ def wanted(ws, b): return None if b['name'].startswith('ZZ obsolete') else ONLY.
 
 def layout(ws, B):
     """(record page, bar above ticked rows) as HAP keeps them in a view, and the names that have no place yet"""
-    live = {}; [live.setdefault(b['name'], b['btnId']) for b in B if not b['name'].startswith('ZZ obsolete') and on_record(b)]; every = {b['name']: b['btnId'] for b in B if not dead(b)}
+    live, every = {}, {}                         # two buttons may carry one name, each for its own records (Transfers > Put In Pack): they stand side by side
+    for b in B:
+        if not b['name'].startswith('ZZ obsolete') and on_record(b): live.setdefault(b['name'], []).append(b['btnId'])
+        if not dead(b): every.setdefault(b['name'], []).append(b['btnId'])
     rank = [GO, OK, TOOL, PLAN, CARE, STOP]; plan = ORDER.get(ws) or sorted(live, key=lambda n: rank.index((ONLY.get((ws, n)) or LOOK.get(n) or (TOOL,))[0]))
     L, used, n = [], set(), 0
     for x in plan:
         if isinstance(x, str):
-            if x in live: L.append({'type': 'btn', 'id': live[x]}); used.add(x)
+            if x in live: L += [{'type': 'btn', 'id': i} for i in live[x]]; used.add(x)
             continue
-        ids = [live[y] for y in x[2] if y in live]; used |= set(x[2])
+        ids = [i for y in x[2] for i in live.get(y, [])]; used |= set(x[2])
         if ids: n += 1; L.append({'type': 'group', 'id': str(uuid.uuid5(uuid.NAMESPACE_URL, ws + x[0])), 'sort': n, 'name': x[0], 'btns': ids, 'icon': x[1], 'iconUrl': f'https://www.nocoly.com/file/mdpub/customIcon/{x[1]}.svg', 'iconColor': '#757575'})
     bar = copy.deepcopy(L)
     for name, after in AFTER.get(ws, []):
-        if name in every: bar.insert(0 if after is None else 1 + next((i for i, x in enumerate(bar) if x['id'] == every.get(after)), -1), {'type': 'btn', 'id': every[name]})
+        for b in every.get(name, []): bar.insert(0 if after is None else 1 + next((i for i, x in enumerate(bar) if x['id'] in every.get(after, [])), -1), {'type': 'btn', 'id': b})
     return json.dumps(L, ensure_ascii=False), json.dumps(bar, ensure_ascii=False), [x for x in live if x not in used]
 
 

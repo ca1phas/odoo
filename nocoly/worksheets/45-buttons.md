@@ -44,6 +44,9 @@ Fourteen worksheets have menus:
 | Contacts | 6 → 4 | Activities |
 | Stock · Bank Transactions · Employees · Applicants · Tasks | at most 5 | Set Quantity · Book the Rest · Activities · Activities and Other Jobs · Activities |
 
+**Two buttons with one name** may stand on one worksheet when each has its own records (26 Dec): *Transfers* › Put In Pack asks for the package type where the
+operation type says so, and starts at once everywhere else. `buttons.py` puts them side by side; both are closed for the same roles.
+
 **Only above ticked rows, no longer on a single record:** *Invoices* › Register Payments, *POS Orders* › Create Invoices, *Purchase Orders* and *Batch
 Transfers* › Merge, *Contacts* › Merge Contacts.
 
