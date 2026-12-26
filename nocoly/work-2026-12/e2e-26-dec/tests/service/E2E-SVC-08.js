@@ -14,7 +14,7 @@ await T.step(1, async c => {
   T.need('quote'); await quote(c, 1, 1, 200, 18.4, 218.4);
   await go(c, S.repair, 'New', 'Confirm Repair', /Confirmed|Cancelled/);
   await c.until('Stock', B.pumpQ, {'On Hand': S.before.h, 'Reserved': S.before.r + 1}, 60);
-  S.rep = S.rep || (await poll(() => api.find('Transfers', '', ['Reference'], {where: {'Source Document': (await api.get(RO, S.repair, ['Repair Reference']))['Repair Reference']}})))?.[0]?._rowid;
+  const ref = (await api.get(RO, S.repair, ['Repair Reference']))['Repair Reference']; S.rep = S.rep || (await poll(() => api.find('Transfers', '', ['Reference'], {where: {'Source Document': ref}})))?.[0]?._rowid;
 }, {limit: 290});
 await T.step(2, async c => {
   await ems.open(RO, T.need('repair'));
@@ -34,12 +34,12 @@ await T.step(4, async c => {
   await c.until(RO, S.repair, {'Parts Transfer': ''}, 60); await quote(c, 1, 1, 200, 18.4, 218.4);
 }, {limit: 240});
 await T.step(5, async c => {
-  await ems.open(RO, T.need('repair')); c.saved('labour 2', await ems.editRow('Services', 1, {'Quantity': 2}));
+  await ems.open(RO, T.need('repair')); c.saved('labour 2', await ems.editRow('Services', 1, {'Quantity': 2})); c.saved('save the repair', await ems.save()); await c.lines(RO, S.repair, 'Services', [{'Service': M.labour, 'Quantity': 2}], {exact: true, secs: 30});
   await quote(c, 1, 2, 280, 24.8, 304.8);
 }, {limit: 200});
 await T.step(6, async c => {
   await go(c, T.need('repair'), 'New', 'Confirm Repair', /Confirmed|Under Repair|Repaired/); await go(c, S.repair, 'Confirmed', 'Start Repair', /Under Repair|Repaired/); await go(c, S.repair, 'Under Repair', 'End Repair', 'Repaired');
-  const tr = await poll(() => api.find('Transfers', '', ['Status'], {where: {'Source Document': (await api.get(RO, S.repair, ['Repair Reference']))['Repair Reference']}}), v => v && v.some(x => x.Status === 'Done'), 60);
+  const ref = (await api.get(RO, S.repair, ['Repair Reference']))['Repair Reference']; const tr = await poll(() => api.find('Transfers', '', ['Status'], {where: {'Source Document': ref}}), v => v && v.some(x => x.Status === 'Done'), 60);
   c.eq('transfers, one cancelled and a new one done', tr.map(x => x.Status).sort().join(), 'Cancelled,Done');
   await c.until('Stock', B.pumpQ, {'On Hand': S.before.h - 1, 'Reserved': S.before.r}, 60);
 }, {limit: 290});
@@ -53,6 +53,23 @@ await T.step(7, async c => {
   const bar = p.locator('[class*=batch]:visible, [class*=Batch]:visible').first(); const t = (await bar.innerText().catch(() => '')).replace(/\s+/g, ' '); c.saw('bar: ' + t.slice(0, 200)); await ems.shot('svc08-ticked');
   c.ok('no Delete above the ticked row', t.length > 0 && !/\bDelete\b/.test(t), t.slice(0, 200));
 }, {limit: 200});
+await T.step(8, async c => {
+  await ems.open(O, T.need('quote')); if ((await api.get(O, S.quote, ['Status'])).Status === 'Quotation') await press(c, 'Confirm');
+  await c.until(O, S.quote, {'Status': 'Sales Order'}, 90); await sleep(8000);
+  if (!S.inv) { await ems.open(O, S.quote); await press(c, 'Create Invoice', {fill: {'One Invoice For': 'Each order'}}); S.inv = (await poll(() => api.related(O, S.quote, 'Invoices', [])))?.[0]?._rowid; }
+  await c.until('Invoices', T.need('inv'), {'Status': /Draft|Posted/, 'Total': 304.8}, 90);
+  await ems.open('Invoices', S.inv); if ((await api.get('Invoices', S.inv, ['Status'])).Status === 'Draft') await press(c, 'Confirm');
+  await c.until('Invoices', S.inv, {'Status': 'Posted', 'Total': 304.8}, 90);
+  await c.lines('Invoices', S.inv, 'Lines', [{'Product': M.pump, 'Quantity': 1, 'Unit Price': 120}, {'Product': M.labour, 'Quantity': 2, 'Unit Price': 80}], {exact: true, secs: 60});
+  await c.until(O, S.quote, {'Invoice Status': 'Fully Invoiced'}, 90); c.eq('invoices', (await api.related(O, S.quote, 'Invoices', [])).length, 1);
+}, {limit: 290});
+await T.step(9, async c => {
+  if (!S.r2) { await ems.startNew(RO, 'Repair Orders'); await ems.fill({'Customer': M.customer, 'Product to Repair': M.machine, 'Repair Description': T.name('takes it back')}); await ems.addRow('Parts', {'Type': 'Add', 'Product': M.pump, 'Demand': 1}); const r = await ems.submit(); c.saved('repair 2', r); S.r2 = r.rowId; S.p9 = await pump(); }
+  await go(c, T.need('r2'), 'New', 'Confirm Repair', /Confirmed|Under Repair|Cancelled/); await go(c, S.r2, 'Confirmed', 'Start Repair', /Under Repair|Cancelled/); await go(c, S.r2, 'Under Repair', 'Cancel Repair', 'Cancelled');
+  const ref = (await api.get(RO, S.r2, ['Repair Reference']))['Repair Reference']; const tr = await poll(() => api.find('Transfers', '', ['Status'], {where: {'Source Document': ref}}), v => v && v.length && v.every(x => x.Status === 'Cancelled'), 60);
+  c.eq('its transfer', (tr || []).map(x => x.Status).join(), 'Cancelled');
+  await c.until('Stock', B.pumpQ, {'On Hand': S.p9.h, 'Reserved': S.p9.r}, 60);
+}, {limit: 290});
 
 // ═══ part 2
 const B = T.from('E2E-SVC-01'), M = B.names, RO = 'Repair Orders', O = 'Orders';

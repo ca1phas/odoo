@@ -164,6 +164,18 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PRJ-17",
+   "verdict": "bug",
+   "why": "Late Tasks, the deltas, templates, the date filter and archiving work. But a private task that is then given a project stands in New and is never written into the stage log, so Burndown and Days in each stage do not count it.",
+   "records": [
+    "Projects: Reporting and Burndown check of this run (archived)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B8"
+   ]
   }
  ],
  "findings": [
@@ -301,6 +313,25 @@
    "old": "PRJ-B13 (repaired for the project record, not for this page)",
    "flow": "E2E-PRJ-15",
    "id": "E2E-PRJ-B7"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "Burndown misses tasks: the stage a workflow gives is not noted",
+   "happens": "A private task given a project gets stage New, but no line in Task Stage Changes and no run of the noting workflow. The Burndown does not count it. In one of four runs a new task (Late one, run 1) was missed too and only logged when it was moved to Done.",
+   "should": "Every task standing in a stage is in the Burndown, as in Odoo.",
+   "repeat": "Tasks > New with only a title (no project), then set its Project and save. After a minute open System Tables > Task Stage Changes: nothing for this task, although its Stage is New.",
+   "cause": "Partly proved: run history has no run of 'Project - A task's change of stage is noted' (6b2b7d89fde3866cd806b66e) for such a task. Its start asks for a Stage, which is empty at the user's save; New is written a few seconds later by another workflow and that write does not start it (why it does not is not proved).",
+   "where": "Workflow 6b2b7d89fde3866cd806b66e (Tasks)",
+   "owner": "Casimir",
+   "effect": "Burndown and Days in each stage are too low, and disagree with Tasks by stage.",
+   "evidence": [
+    "E2E-PRJ-17 step 1, runs 1 to 4, each time a fresh private task",
+    "run 1 step 2: Burndown New +2 for three new tasks"
+   ],
+   "times_seen": 5,
+   "flow": "E2E-PRJ-17",
+   "id": "E2E-PRJ-B8"
   }
  ],
  "noticed": [
@@ -310,6 +341,9 @@
   "./t: ems.state() calls the closed text field Task Name of Task Stage Changes open (hidden textarea); it is disabled on the screen.",
   "Project Margins, By kind and month: there is a row with an empty Billable Type (all RM 0.00 in the months seen; not from my lines).",
   "api.related on Projects > Revenue and Costs returns lines of other records too (49 rows instead of 6): read that table on the screen.",
-  "Timesheet Analysis, Against working hours: an employee with several Employee sheets for one month gets the working hours added once per sheet (TEST UAT PROJECT Engineer shows 528.00 = 3 x 176 for December; record of others, not tested)."
+  "Timesheet Analysis, Against working hours: an employee with several Employee sheets for one month gets the working hours added once per sheet (TEST UAT PROJECT Engineer shows 528.00 = 3 x 176 for December; record of others, not tested).",
+  "Task Analysis: Tasks of each project shows open tasks only (its own description), so the flow text 'three tasks' in step 6 is wrong after step 4; the script expects 2.",
+  "E2E-PRJ-17 run 1 left a project and a task named 'undefined' by a script slip; renamed to 'TEST 26DEC PRJC leftover project' / '... undefined-name leftover'; project archived.",
+  "A template project is read-only when opened through the view Projects; open it through Templates."
  ]
 }

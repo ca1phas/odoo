@@ -167,6 +167,19 @@
     "E2E-WMS-B6",
     "E2E-WMS-B7"
    ]
+  },
+  {
+   "id": "E2E-WMS-15",
+   "verdict": "partly",
+   "why": "Goods are held as the business wants: by hand, some days before, urgent customers first, only full cartons, and arriving goods go to the deliveries that wait, from one receipt or from a batch of two. Only the list Allocation shows the urgent delivery below the normal one, although the urgent one gets its goods first.",
+   "records": [
+    "Transfers: XVQ/OUT/05124 (Normal), XVQ/OUT/05126 (Urgent), XVQ/IN/05127",
+    "Batch Transfers: BATCH/00183"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B8"
+   ]
   }
  ],
  "findings": [
@@ -316,6 +329,27 @@
    "old": "",
    "flow": "E2E-WMS-14",
    "id": "E2E-WMS-B7"
+  },
+  {
+   "step": 7,
+   "also": "8, 9",
+   "kind": "gap",
+   "title": "The list Allocation of a receipt shows the older delivery first, not the urgent one",
+   "happens": "Two deliveries wait for the same product: first one with Priority Normal (6), a minute later one with Priority Urgent (10). Allocation on the receipt of 12 gives the urgent one its 10 and the other one 2, which is right, but it lists the normal one on top and the urgent one below it. After Assign, Unassign and Assign All the order is the same.",
+   "should": "The urgent delivery stands on top, in the order in which the goods are given, as in Odoo (reservation date, then priority, then date).",
+   "repeat": "Transfers: a delivery with Priority Normal and after it one with Priority Urgent for a product without stock, both Mark as To Do. A receipt of fewer pieces than both want, Mark as To Do, press Allocation and read the tab Allocation from the top.",
+   "cause": "The list (field 6b25390f3c113f17705cfaa2) is sorted by Reservation Date, then by the hidden field Priority of the operation, then by Scheduled Date. That Priority is empty on every operation, also when its transfer is Urgent: read on the operations of XVQ/OUT/05126, of a delivery made as Urgent (step 5) and of one made Urgent afterwards (step 3). So the Scheduled Date decides. The share of each delivery is right because it is worked out from the Priority of the transfer.",
+   "where": "Transfers › tab Allocation, field Allocation 6b25390f3c113f17705cfaa2; Stock Moves › Priority (hidden) 6ac322a60e590eb436fe2d99; the same field on Batch Transfers",
+   "owner": "Teh Li Wei",
+   "effect": "Whoever assigns line by line from the top serves the normal customer first. With many waiting deliveries the urgent ones have to be searched for.",
+   "evidence": [
+    "picture shots/wmsc/E2E-WMS-15-r1-7.jpg (XVQ/IN/05127)",
+    "operation f64f9de6-17e5-44f0-aeec-22d1f6f5c7b1 of XVQ/OUT/05126: Priority empty"
+   ],
+   "times_seen": 1,
+   "old": "WMSD-B3 (the shares were repaired, the order on the screen is what is left)",
+   "flow": "E2E-WMS-15",
+   "id": "E2E-WMS-B8"
   }
  ],
  "noticed": [

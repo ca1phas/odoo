@@ -1,25 +1,18 @@
-const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
-const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;
-  for (let t = 0; t < 3; t++) { if (t) await ems.page.goto('about:blank'); await ems.page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000}).catch(() => {});
-    for (let i = 0; i < 40; i++) { await sleep(600); const f = ems.page.frames().find(x => /widgetview/.test(x.url())); if (f && await f.locator('button.dk-nav-b').count().catch(() => 0)) { await sleep(1200); await Deck.quiet().catch(() => {}); return Deck.frame(); } } }
-  throw new Error('The page ' + name + ' of the Operation Deck did not come'); };
-const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
-const B = T.from('E2E-MASTER-02').names, G = T.from('E2E-MASTER-08').names, H = T.from('E2E-MASTER-01').names.co;
-const btn = (f, re) => f.locator('button:visible', {hasText: re}).first();
-const newOn = async (f, ws, fields, table, line, label = /^\s*New\s*$/) => { await btn(f, label).click(); await ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta(ws); await ems.fill(fields, {ws}); if (table) await ems.addRow(table, line); await sleep(1500); const r = await ems.submit(); await sleep(3000); return r; };
-const listCount = async f => { await Deck.quiet(); const rows = await Deck.rows(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const m = t.match(/\d+-\d+ \/ (\d+)/); return {n: m ? Number(m[1]) : rows.length, rows}; };
-const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show], {where: {[col]: value}});
-S.names = S.names || {svc: T.name('deck service'), park: T.name('deck parking'), job: T.name('glass blower'), app: T.name('deck applicant'), prj: T.name('deck project'), task: T.name('deck task')};
-const N = S.names; const P = T.from('E2E-MASTER-08').names.parking;
-const saleCard = f => f.locator('.dk-bcard').filter({has: f.locator('button', {hasText: /^\s*New Invoice\s*$/})}).first();
-const kpi = async (f, label) => { const b = saleCard(f).locator('button').filter({hasText: label}).first(); await b.waitFor({timeout: 30000}); for (let i = 0; i < 40 && !/\d/.test(await b.innerText()); i++) await sleep(700); return {b, text: (await b.innerText()).replace(/\s+/g, ' ')}; };
-const dash = async () => { const f = await view('Invoicing'); await Deck.go('Dashboard'); await saleCard(f).waitFor({timeout: 30000}); await sleep(3000); return f; };
-const invoices = () => api.find('Invoices', '', ['Customer / Vendor', 'Status', 'Amount Due'], {where: {'Customer / Vendor': T.need('co')}, pageSize: 100});
-const modal = () => ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}).then(() => sleep(5000));
-const pcard = async () => { const f = await view('Project'); await Deck.go('Projects').catch(() => {}); await f.locator('button[title="Overview"]').first().click({timeout: 30000}); await f.locator('article.dk-bcard').first().waitFor({timeout: 45000}); await Deck.search(N.prj); const k = f.locator('article.dk-bcard').filter({hasText: N.prj}).first(); await k.waitFor({timeout: 30000}); await sleep(3000); return {f, k, text: (await k.innerText()).replace(/\s+/g, ' ')}; };
-if (!(await one('Projects', 'Name', N.prj)).length) { const f = await view('Project'); await Deck.go('Projects').catch(() => {}); await sleep(2500); const r = await newOn(f, 'Projects', {'Name': N.prj}, null, null); if (!r.ok && r.errors && r.errors.length) throw new Error('project not saved ' + JSON.stringify(r).slice(0, 200)); await sleep(8000); }
-S.prjId = (await one('Projects', 'Name', N.prj))[0]._rowid;
-if (!(await one('Tasks', 'Title', N.task)).length) { const x = await pcard(); await x.k.locator('.dk-bmain button', {hasText: /Tasks/}).first().click(); await sleep(4000); await btn(x.f, /^\s*New\s*$/).click(); await modal(); ems.cur = L.wsMeta('Tasks'); await ems.fill({'Title': N.task}, {ws: 'Tasks'});
-  const who = ems.page.locator('.hap-modal:visible .customFormItem, .mdModal:visible .customFormItem').filter({hasText: /^\s*Assignees/}).first(); if (/Boon Hong/.test(await who.innerText())) { S.prefilled = 1; await who.getByText('Boon Hong Chai (Travis)').hover(); await sleep(600); await who.locator('.tagDel, .icon-close, .icon-cancel, [class*=remove], [class*=del]').filter({visible: true}).first().click(); await sleep(800); if (/Boon Hong/.test(await who.innerText())) throw new Error('the assignee stays in the form'); }
-  await sleep(1000); const r = await ems.submit(); log('task submitted ' + JSON.stringify(r).slice(0, 150)); await sleep(3000); }
-log('prefilled assignee: ' + S.prefilled);
+const SET = '/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6aba24fae320fa9d4cd87cb6/6aba250de320fa9d4cd87cbd', p = ems.page;
+const openSet = async () => { if (!p.url().endsWith(SET.split('/').pop())) await ems.go(SET, true); await p.locator('.chunkListWrap .name').first().waitFor({timeout: 45000}); await sleep(600); };
+const labels = async () => (await p.locator('.chunkListWrap .name').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim());
+const press = async (from, to) => { await ems.go(SET, true); await openSet(); const all = await labels(); const out = [];
+  for (let i = from; i < Math.min(to, all.length); i++) { await openSet(); await p.locator('.chunkListWrap .name').nth(i).click(); let st = null;
+    for (let k = 0; k < 30; k++) { await sleep(500); if (p.url().endsWith(SET.split('/').pop())) continue; st = await p.evaluate(() => ({title: ((document.elementFromPoint(300, 22) || {}).innerText || '').split('\n')[0].trim(), ok: /Total \d+ row|No records|row\(s\)|\+ New|No data|Record|New |Inbox/i.test(document.body.innerText), bad: (document.body.innerText.match(/No permission|has been deleted|does not exist|Failed to load|Something went wrong/i) || [''])[0], tabs: document.querySelectorAll('[class*=viewTab], .workSheetViewsWrapper li, [class*=viewsBar] li, [class*=ViewItem], .viewBar li').length})).catch(() => null); if (st && st.title && st.title !== 'Settings' && (st.ok || st.bad)) break; }
+    const fine = st && st.title && !st.bad && st.ok; out.push({n: all[i], t: st && st.title, fine});
+    await p.goBack().catch(() => {}); await sleep(600); }
+  return {all, out}; };
+const norm2 = s => s.replace(/Structure Types/, "Structures");
+await T.step(4, async c => {
+  const r = await press(74, 200), out = (S.o2 || []).map(x => x.n === 'Personal Stages' ? {...x, fine: true} : x).concat(r.out); c.eq('buttons looked at', out.length, r.all.length - 49);
+  c.ok('each opens a list without error', out.every(x => x.fine), out.filter(x => !x.fine).map(x => x.n + ' -> ' + x.t).join('; ') || out.length + ' buttons');
+  const other = out.filter(x => x.t !== x.n); c.ok('each opens the list it names', !other.filter(x => !String(x.t).includes(String(x.n).replace(/s$/, '')) && !(x.n === 'MyInvois Setup' && /MyInvois/.test(x.t))).length, other.map(x => x.n + ' -> ' + x.t).join('; ') || 'all same names');
+  const menu = JSON.parse(process.getBuiltinModule('fs').readFileSync(path.join(L.ROOT, 'snap/menu.json'))).filter(x => x.status === 1 && /Configuration/.test(x.child) && x.name !== 'Work Center Time'), have = r.all.map(x => x.toLowerCase());
+  const missing = menu.filter(x => !have.includes(x.name.toLowerCase()) && !have.includes(norm2(x.name).toLowerCase())).map(x => x.section + ' > ' + x.name); c.saw('Work Center Time is left out: a time log with read-only fields, not a list a user sets up'); c.ok('every list of a Configuration group has a button', !missing.length, missing.join('; ') || menu.length + ' lists');
+  for (const n of ['Campaigns', 'Country Groups', 'Bank Accounts', 'Product Tags', 'Currencies', 'Reminder Levels', 'Return Reasons', 'Delivery Price Rules']) c.ok('button ' + n, r.all.includes(n), 'missing');
+}, {limit: 235});

@@ -167,6 +167,24 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-16",
+   "verdict": "partly",
+   "why": "Invoicing, Expenses, Employees, Time Off, Recruitment and Project agree with their records and no workflow failed. Two gaps: an open expense on the deck offers no way to delete it, and a new task from a project's board already carries the current user as Assignee.",
+   "records": [
+    "Invoices: own customer invoice of 100.00, posted (to Kedai Harmoni r3)",
+    "Tasks: TEST 26DEC MASTER deck task (tries B, C, D)",
+    "Projects: TEST 26DEC MASTER deck project, B, C (C archived)",
+    "Job Positions: TEST 26DEC MASTER glass blower (archived)"
+   ],
+   "not_tested": [
+    "step 4: the Waiting Approval path (Submitted): the employee of the current user has no approver, so Submit approves at once (worksheets/37-expenses.md)"
+   ],
+   "findings": [
+    "E2E-MASTER-B5",
+    "E2E-MASTER-B6"
+   ]
   }
  ],
  "findings": [
@@ -245,6 +263,42 @@
    "times_seen": 2,
    "flow": "E2E-MASTER-14",
    "id": "E2E-MASTER-B4"
+  },
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "An open expense on the Operation Deck has no way to delete it",
+   "happens": "On a draft expense opened on the Expenses page the buttons are Submit and More (Split); the gear menu has Edit, Refresh, Submit, Split. Delete Expense is only in the Actions menu of the list after ticking the row.",
+   "should": "Delete Expense can be pressed on the open draft expense, as in Odoo and on the app's record.",
+   "repeat": "Operation Deck > Expenses > My Expenses > New, Description and Category, Unit Price 12, save; open the draft.",
+   "cause": "nocoly/deck/src/modules/expenses.js line 22: buttons hide: ['Delete Expense'] takes the button off the form.",
+   "where": "nocoly/deck/src/modules/expenses.js, form buttons",
+   "owner": "not known",
+   "effect": "A user who wants to throw away a wrong claim has to go back to the list and tick it.",
+   "evidence": [
+    "run 1 step 4, record e7dd2d22-e563-4d3c-a5ec-a47bd9258712"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-16",
+   "id": "E2E-MASTER-B5"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "A new task from a project's board is assigned to the current user",
+   "happens": "Project card > Tasks > New: the form already shows Assignees = Boon Hong Chai (Travis). Saved as it is, the task counts for him and not under Unassigned.",
+   "should": "As in Odoo, a task made from a project's board starts without an assignee; only My Tasks fills the current user.",
+   "repeat": "Operation Deck > Project > a project > Tasks > New; look at Assignees.",
+   "cause": "Worksheet Tasks 6b201cbb7b41a95eb722c2a8, field Assignees: form default is Current user (advancedSetting.defsource 'user-self'). Odoo's _default_user_ids gives it only in My Tasks (addons/project/models/project_task.py:128).",
+   "where": "worksheet Tasks, field Assignees, default value",
+   "owner": "not known",
+   "effect": "Unassigned work looks taken by whoever typed it in.",
+   "evidence": [
+    "run 1 step 8, task 'deck task' saved with the default; screenshot shots/masterc/newtask.jpg"
+   ],
+   "times_seen": 4,
+   "flow": "E2E-MASTER-16",
+   "id": "E2E-MASTER-B6"
   }
  ],
  "noticed": [
@@ -261,6 +315,8 @@
   "Operation Deck views took 13 to 28 seconds each to draw in this browser at night (machine short of memory; not judged).",
   "Sales > Reporting > Sales has no search suggestion for Customer; 'Search everything for' finds the customer.",
   "On the Operation Deck, New Manufacturing Order is in the gear menu of the Overview, not a button on the page.",
-  "A maintenance team card with nothing to do shows a button To Do without the number 0."
+  "A maintenance team card with nothing to do shows a button To Do without the number 0.",
+  "No employee is named Boon Hong Chai (Travis): the current user's employee record is 'TEST Expense 37 - Mona (manager)', so his expenses and time off are booked on a test person.",
+  "Project's Tasks / Unassigned counters are on the Projects view called Overview, not on the default kanban cards."
  ]
 }

@@ -93,6 +93,16 @@
    "findings": []
   },
   {
+   "id": "E2E-SVC-08",
+   "verdict": "satisfied",
+   "why": "Cancel frees the pump and sets the quotation to nought, Set to Draft brings it back, the raised hours reach the quotation, the repair is done and invoiced once at 304.80, and a repair under way can be cancelled without touching stock.",
+   "records": [
+    "Repair Orders: the run 2 repair of E2E-SVC-08"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-SVC-10",
    "verdict": "satisfied",
    "why": "Team, own stage, categories, employee and department are saved; the technician follows the category at once, the owner follows who uses the machine, a used serial number is refused, and an archived machine is no longer offered until it is brought back.",

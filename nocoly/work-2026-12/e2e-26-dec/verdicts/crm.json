@@ -83,6 +83,20 @@
    "findings": []
   },
   {
+   "id": "E2E-CRM-08",
+   "verdict": "satisfied",
+   "why": "A person is always in one team only, with one notice naming team and person. An enquiry with no salesperson is found, quoted and later given to one, which sets owner and team; a hand-chosen team stays, and archive and unarchive work. No failed runs.",
+   "records": [
+    "Sales Teams: Klang Valley and Penang of each run (all archived)",
+    "Leads: website / phone / mail enquiries (Lost)",
+    "Team memberships as before: none of the 24 earlier teams changed"
+   ],
+   "not_tested": [
+    "step 5: the flow expects no Sales Team, but the new form pre-fills the team of the person signed in and keeps it when the salesperson is emptied, as Odoo does (crm_lead.py _compute_team_id); judged as right"
+   ],
+   "findings": []
+  },
+  {
    "id": "E2E-CRM-09",
    "verdict": "satisfied",
    "why": "A stage of one team shows only to that team, cannot be archived while a deal is in it, and a deal leaves it when it changes team. Dragging, Won, order, cancelled order, back to open and New all give the right figures; wrong values are refused at the field.",

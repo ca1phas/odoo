@@ -40,6 +40,35 @@
    "findings": []
   },
   {
+   "id": "E2E-NEW-11",
+   "verdict": "bug",
+   "why": "Two people can change the same quotation: other fields, the same line, other lines in the same millisecond, a line added or deleted meanwhile, and a change just after Confirm. Nothing got lost and the totals always fitted. Only Cancel on the order against Validate on its delivery at the same moment leaves a mixture, as in E2E-NEW-09.",
+   "records": [
+    "Orders: S01242",
+    "Transfers: WH/OUT/05069"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B10"
+   ]
+  },
+  {
+   "id": "E2E-NEW-12",
+   "verdict": "bug",
+   "why": "A real double click is safe everywhere: the screen sends one request only, from Submit to Create Bill. When two windows press at the same moment, Confirm, Validate and Create Bill still make one document. But Create Invoice then made two invoices in 4 of 7 tries, one of them with every line twice, and Pay booked the payment twice in 4 of 13 tries.",
+   "records": [
+    "Orders: S01253, S01260, S01262, S01264",
+    "Invoices: INV/2026/00179, INV/2026/00182, INV/2026/00183, INV/2026/00187"
+   ],
+   "not_tested": [
+    "What the second window is told: messages of a workflow cannot be seen in this browser. After a reload the button is gone."
+   ],
+   "findings": [
+    "E2E-NEW-B11",
+    "E2E-NEW-B12"
+   ]
+  },
+  {
    "id": "E2E-NEW-31",
    "verdict": "bug",
    "why": "Making, sharing and mailing the quotation works: one mail left at 15:20, to the own address, Copy To empty. The customer reads the offer without a login and cannot accept it with empty fields. But the signing page stays open for an offer that has expired, has been cancelled or is confirmed already. The signing itself (steps 6 and 7) is not tested here: the owner signs on his phone.",
@@ -357,6 +386,70 @@
    "old": "",
    "flow": "E2E-NEW-09",
    "id": "E2E-NEW-B9"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Same fault as E2E-NEW-B9: Cancel of an order and Validate of its delivery at the same moment leave a delivery that is Done with cancelled operations",
+   "happens": "The delivery WH/OUT/05069 is Done, but both of its operations read Cancelled (6 chairs, 1 table), and the cancelled order S01242 says Quantity Delivered 0 for both. Here with goods that are not tracked in stock.",
+   "should": "One clear end: the delivery Done, its operations Done and the order lines say 6 and 1 delivered, or everything Cancelled with nothing delivered.",
+   "repeat": "An order of 6 chairs and 1 table, confirmed. Open the order in one window and its delivery in another. Press Cancel and Validate at the same moment, then read the delivery's Operations and the order lines.",
+   "cause": "The same as E2E-NEW-B9, proved there with the logs: Validate works about 6 seconds and looks at the status only at its start, and the workflow that cancels the deliveries of a cancelled order does not look whether a validation has begun.",
+   "where": "Workflows Transfers > Validate 6ac5a9a7a7d67805999c1b2e and Inventory Sub - Cancel one transfer of a cancelled sales order 6b10ae707550ca82e6bcfe8b",
+   "owner": "Teh Li Wei",
+   "effect": "Goods have left, but the order says that nothing was delivered: not invoiced, not returned.",
+   "evidence": [
+    "S01242 with WH/OUT/05069",
+    "shots/extrab/E2E-NEW-11-r1-7.jpg",
+    "two more cases in E2E-NEW-B9"
+   ],
+   "times_seen": 3,
+   "old": "E2E-NEW-B9",
+   "flow": "E2E-NEW-11",
+   "id": "E2E-NEW-B10"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Create Invoice pressed in two windows at the same moment bills the customer twice",
+   "happens": "The order gets two draft invoices: an empty one without lines, and one that has every line twice. For an order of 440.00 the second one says 880.00, can be confirmed (INV/2026/00183) and paid, and the order line says 4 of 2 invoiced. This came in 4 of 7 tries; in the other 3 there was one right invoice.",
+   "should": "One invoice of 440.00. The second press finds nothing left to invoice and makes nothing. The buttons Confirm and Create Bill do it right.",
+   "repeat": "A confirmed order with something to invoice, open in two windows. Press Create Invoice in both, choose Each order, press OK in both at the same moment. Read the order's Invoices and their lines after 20 seconds. Try it two or three times.",
+   "cause": "Proved with the two runs of S01253, both at 01:35:39. Both ask 'How many lines are there to invoice?' before the other one has written anything, and both go through 'Make the invoice'. Then 'Find the invoice just made' looks for a draft with this order as Source Document: both runs find the same one of the two, and 'One invoice line per order line' fills that one twice. Create Invoice has no guard against a second press on the same record, as Invoices > Confirm and 17 other buttons have (E2E-SVC-B4).",
+   "where": "Workflows Orders > Create Invoice 6ab2d6a0a2c872a5c1408ae6 and its sub-process Invoice one order 6aed2d6aba9d708102891429",
+   "owner": "Casimir",
+   "effect": "The customer is billed and may pay twice on one invoice; sales and tax are booked twice; an empty draft stays behind.",
+   "evidence": [
+    "runs 6b2ffaebbecccd95cf0ba5a5 and 6b2ffaebbecccd95cf0ba5b0 (S01253)",
+    "S01260, S01262, S01264",
+    "INV/2026/00183 of 880.00"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-NEW-12",
+   "id": "E2E-NEW-B11"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Pay pressed in two windows at the same moment can book the payment twice",
+   "happens": "Two payments of 440.00 stand on an invoice of 440.00 (INV/2026/00179: PBNK1/2026/00133 and 00134). The invoice says Paid with Amount Due -440.00, the bank account is 440.00 too high and the customer seems to have 440.00 to his credit. 4 of 13 tries.",
+   "should": "One payment of 440.00. The second press is dropped. If the second person presses OK a few seconds later, the app does refuse it already (it says 'Insufficient permissions').",
+   "repeat": "A posted invoice open in two windows. Press Pay in both, take the proposed amount, press OK in both at the same moment. Look at Payments and Amount Due after 20 seconds. It comes only sometimes: repeat it with part amounts on one invoice.",
+   "cause": "Proved with the two runs of INV/2026/00179, both at 01:20:35 and both through 'Record the customer's payment'. Register Payment has no guard against a second press on the same record, as Invoices > Confirm and 17 other buttons have (E2E-SVC-B4). Both runs see the whole amount open, and an amount above what is open is not refused (a surplus is kept as a credit, as in Odoo). In the tries with one payment the platform had started only one run.",
+   "where": "Workflow Invoices > Register Payment 6ab3581aa2c872a5c145b333 (button Pay)",
+   "owner": "Casimir",
+   "effect": "Money is booked twice; the bank reconciliation does not fit, and the customer may be paid back money that never came.",
+   "evidence": [
+    "runs 6b2ff763becccd95cf09b5de and 6b2ff763becccd95cf09b5fd",
+    "INV/2026/00179",
+    "INV/2026/00182 at 01:30:32",
+    "INV/2026/00183 and INV/2026/00187, one part each"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-NEW-12",
+   "id": "E2E-NEW-B12"
   }
  ],
  "noticed": [

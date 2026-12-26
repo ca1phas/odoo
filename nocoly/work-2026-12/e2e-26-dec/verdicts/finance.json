@@ -207,6 +207,18 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-FIN-17",
+   "verdict": "satisfied",
+   "why": "Each tax of July and August stood in its box of the SST-02 and SST-02A to the sen, the credit note, the export and the tax that came over the bank included. The closing entry moved box 14 from 470200 to SST Payable as a draft, a second one was refused with the reason, and the cancelled entry was in no total.",
+   "records": [
+    "Accounting Reports: SST-02 01/07/2026 - 31/08/2026",
+    "Invoices: TFWWL/2026/00006, RTFWWL/2026/00002, TFWWL/2026/00007, UUASC/2026/00004",
+    "Taxes: TEST 26DEC FIN imported service 8% (archived)"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
