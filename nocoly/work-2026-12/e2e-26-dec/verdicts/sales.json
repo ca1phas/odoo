@@ -1,0 +1,20 @@
+{
+ "module": "sales",
+ "flows": [
+  {
+   "id": "E2E-SALES-01",
+   "verdict": "satisfied",
+   "why": "Five customers and addresses, a category, two goods, three services and 300 of each good on the shelf were made as a user would. The invoice and the delivery contact were saved without a refusal (SALES-B1 is gone), each product got its variant with price, cost and weight by itself, and the services ask for no stock.",
+   "records": [
+    "Contacts: TEST 26DEC SALES Kilang Maju, Maju accounts, Maju store, Johor Office Dealer, Lion City Trading",
+    "Products: TEST 26DEC SALES oak desk, office chair, assembly, site visit, delivery charge",
+    "Product Categories: TEST 26DEC SALES furniture",
+    "Stock: 300 oak desk and 300 office chair at WH/Stock"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [],
+ "noticed": []
+}

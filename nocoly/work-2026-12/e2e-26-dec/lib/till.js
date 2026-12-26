@@ -11,6 +11,17 @@
 //   await Till.box(); await Till.closeSession({cash: 276.35, counts: {'card name': 47.5}}); await Till.shut(shopId) closes what a failed test left open
 module.exports = (ems, api, L) => {
   const sleep = L.sleep, norm = L.norm, esc = L.esc, num = s => { const m = String(s ?? '').replace(/,/g, '').match(/-?\s*(?:RM\s*)?-?\s*\d+(?:\.\d+)?/); return m ? parseFloat(m[0].replace(/RM|\s/g, '')) : NaN; };
+  // ems.fill with a list of records clicks on the middle of the box: on a chip that is chosen already, which opens that record. Here the list is opened at its corner
+  const pick0 = Object.getPrototypeOf(ems).pickRelation;
+  ems.pickRelation = async function (box, c, val) {
+    const sel = box.locator('.hap-select').first(); if (!Array.isArray(val) || !(await sel.count())) return pick0.call(this, box, c, val);
+    for (const w of val) for (let i = 0; ; i++) {
+      await this.closePop(); await sel.click({ position: { x: 4, y: 4 } }); await sleep(300); await sel.locator('input').first().fill(String(w)); await this.idle(700, 7000); await sleep(300 + i * 700);
+      const o = this.menuPop().locator('.RelateRecordListItem, .hap-select-item-option'), t = await o.evaluateAll(es => es.map(e => ((e.querySelector('.title') || e).getAttribute('title') || (e.querySelector('.title') || e).innerText || '').replace(/\s+/g, ' ').trim())).catch(() => []), k = t.findIndex(x => x === norm(w));
+      if (k >= 0) { await o.nth(k).click(); await sleep(450); break; } if (i >= 4) { await this.closePop(); throw new Error(`"${c.controlName}" does not offer "${w}". It offers: ${t.slice(0, 10).join(' | ') || 'nothing'}`); }
+    }
+    await this.closePop(); await this.idle(500, 4000);
+  };
   const Till = {
     id: '', num,
     /* ───── set-up helpers (worksheets) ───── */
@@ -32,15 +43,20 @@ module.exports = (ems, api, L) => {
     },
     // what is chosen in a relation, '' when nothing is (ems.value gives the help text of the field when it is empty)
     async chosen(field, opts) { const { loc } = await ems.item(field, opts); if (!(await loc.count())) return undefined; return [...new Set(await loc.locator('.recordCoverCard, .hap-select-copyable-single-label, .hap-select-selection-item, .hap-select-content-item').evaluateAll(es => es.filter(e => e.offsetWidth > 0).map(e => { const k = e.querySelector('.titleText, .recordCoverTitle, [class*=itle]'); return ((k || e).getAttribute('title') || (k || e).innerText || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean)))].join(' ; '); },
-    // choose several records in a drop-down, one after the other (ems.fill with a list clicks on a chip that is chosen already and opens that record)
-    async choose(field, names, opts) {
-      const { loc, c } = await ems.item(field, opts); if (!(await loc.count())) throw new Error(`"${c.controlName}" is not on this form now`); await loc.scrollIntoViewIfNeeded().catch(() => {}); const sel = loc.locator('.hap-select').first(); if (!(await sel.count())) return ems.fill({ [field]: names }, opts);
-      for (const w of [].concat(names)) for (let i = 0; ; i++) {
-        await ems.closePop(); await sel.click({ position: { x: 4, y: 4 } }); await sleep(300); await sel.locator('input').first().fill(String(w)); await ems.idle(700, 7000); await sleep(300 + i * 700);
-        const o = ems.menuPop().locator('.RelateRecordListItem, .hap-select-item-option'), t = await o.evaluateAll(es => es.map(e => ((e.querySelector('.title') || e).getAttribute('title') || (e.querySelector('.title') || e).innerText || '').replace(/\s+/g, ' ').trim())).catch(() => []), k = t.findIndex(x => x === norm(w));
-        if (k >= 0) { await o.nth(k).click(); await sleep(450); break; } if (i >= 4) { await ems.closePop(); throw new Error(`"${c.controlName}" does not offer "${w}". It offers: ${t.slice(0, 10).join(' | ') || 'nothing'}`); }
+    // choose several records in a drop-down, one after the other → what is chosen then
+    async choose(field, names, opts) { const { loc, c } = await ems.item(field, opts); if (!(await loc.count())) throw new Error(`"${c.controlName}" is not on this form now`); await loc.scrollIntoViewIfNeeded().catch(() => {}); await ems.closePop(); await ems.pickRelation(loc.locator('.customFormItemControl').first(), c, [].concat(names)); return Till.chosen(field, opts); },
+    // a table of related records draws itself a moment after its tab is opened: wait for its "+", then add the row → as ems.addRow
+    async addRow(table, values) { const { loc } = await ems.item(table); await loc.scrollIntoViewIfNeeded().catch(() => {}); await loc.locator('.icon-plus, .icon-add').first().waitFor({ state: 'visible', timeout: 25000 }).catch(() => {}); await ems.idle(500, 5000); return ems.addRow(table, values); },
+    // count a stock line and apply the count, as Inventory does it: Count, the number, Apply → '' or what was refused
+    async count(stockId, qty) {
+      await ems.open('Stock', stockId); let bad = [];
+      for (let i = 0; i < 3; i++) {
+        await ems.press('Count', { confirm: false }); await ems.page.locator('.fillRecordControls .customFormItem, .hap-modal .customFormItem').first().waitFor({ timeout: 15000 }); await ems.idle(700, 5000); await ems.fill({ 'Counted': qty }); await sleep(300); if (Number(await ems.value('Counted')) !== qty) await ems.fill({ 'Counted': qty });
+        const w = ems.page.locator('.hap-modal:visible, .mdModal:visible, .hap-drawer-content:visible').last(); await w.locator('button, .Button').filter({ hasNotText: /^\s*(Cancel|Close)\s*$/ }).filter({ hasText: /\S/ }).last().click(); await sleep(1500); bad = await ems.formErrors().catch(() => []); if (!bad.length) break;
+        await w.locator('button', { hasText: /^\s*Cancel\s*$/ }).last().click().catch(() => {}); await sleep(800);
       }
-      await ems.closePop(); await ems.idle(500, 4000); return Till.chosen(field, opts);
+      if (bad.length) return 'Count: ' + bad.join(' · '); const got = await api.wait('Stock', stockId, 'Counted', v => v !== '' && Number(v) === qty, 40); if (!got.ok) return `Count: ${got.value} is stored, not ${qty}`;
+      await ems.reload(); const a = await ems.press('Apply'); return (a.errors || []).length ? 'Apply: ' + a.errors.join(' · ') : '';
     },
     // the record whose title is exactly this
     async byName(ws, name, show = []) { const m = L.wsMeta(ws), t = (m.controls.find(c => c.attribute === 1) || {}).controlName; return (await api.find(ws, name, [...new Set([t, ...show])])).find(r => norm(r[t]) === norm(name)) || null; },

@@ -2,6 +2,33 @@
  "module": "service",
  "flows": [
   {
+   "id": "E2E-SVC-01",
+   "verdict": "bug",
+   "why": "Customer, goods, labour, first stock and tag are made and refused as they should be, and a new repair order comes with the right defaults. But a line of Parts offers services too, and a service taken as a part is put into the parts transfer as if it were goods.",
+   "records": [
+    "Contacts: TEST 26DEC SVC Kopi Corner",
+    "Products: TEST 26DEC SVC Espresso machine, Water pump, Gasket, Valve, Repair labour",
+    "Repair Tags: TEST 26DEC SVC Coffee machines",
+    "Repair Orders: WH/RO/00082 (trial of the bug, cancelled)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SVC-B2"
+   ]
+  },
+  {
+   "id": "E2E-SVC-10",
+   "verdict": "satisfied",
+   "why": "Team, own stage, categories, employee and department are saved; the technician follows the category at once, the owner follows who uses the machine, a used serial number is refused, and an archived machine is no longer offered until it is brought back.",
+   "records": [
+    "Equipment: TEST 26DEC SVC r3 Grinder G1 (G1-977458)",
+    "Equipment: TEST 26DEC SVC r3 Milk frother F1 (F1-667616)",
+    "Maintenance Teams: TEST 26DEC SVC r3 Cafe team"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-SVC-14",
    "verdict": "partly",
    "why": "The whole job works: the lists, the refusals, the three models, a car from order to the road with its details taken from the model, typed values kept, and the bike form. Only the tick box Folded in Kanban of a vehicle state does nothing on the board.",
@@ -37,6 +64,26 @@
    "old": "",
    "flow": "E2E-SVC-14",
    "id": "E2E-SVC-B1"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "A service can be chosen as a part of a repair and is put into the stock transfer",
+   "happens": "In a new line of Parts the list Product offers Repair labour (a service). Saved with it and confirmed, the repair WH/RO/00082 got the parts transfer WH/REP/04389 with 1 Repair labour, Ready, Parts Availability Available, as if hours lay on the shelf.",
+   "should": "Parts offers goods only, as Product to Repair does and as Odoo does: stock.move product_id has the domain type = consu (addons/stock/models/stock_move.py:42). Labour belongs under Services.",
+   "repeat": "Repairs > Repair Orders > New: any customer and machine; Parts > Add a row > Product: type the name of a service product. It is offered. Save, press Confirm Repair, open Parts Transfer.",
+   "cause": "The picker of Repair Parts › Product (field 6b2017596833155b66a63dac) filters on Active = 1 only. The picker of Repair Orders › Product to Repair also asks for Product Type = Goods. Rule N47 of BUSINESS-RULES.md set this for Product to Repair and left Repair Parts out.",
+   "where": "Repair Parts 6b201759050e3b2a11d0d64e › Product 6b2017596833155b66a63dac",
+   "owner": "Travis",
+   "effect": "Whoever types the parts can put labour under Parts by mistake: it goes into a warehouse transfer that nobody can pick, and Parts Availability says it is there.",
+   "evidence": [
+    "WH/RO/00082 (row 1661b2fb-6daf-45cb-8589-6878268695ee), WH/REP/04389",
+    "shots/service/E2E-SVC-01-r1-7.jpg"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-SVC-01",
+   "id": "E2E-SVC-B2"
   }
  ],
  "noticed": []

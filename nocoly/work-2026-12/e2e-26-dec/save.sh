@@ -10,6 +10,7 @@ import os,shutil,sys
 U,D=sys.argv[1:3]
 import re
 OK=re.compile(r'@(([\w-]+\.)*example\.(com|org|net|test)|test\.|nocoly-test)',re.I)
+def firm(t): return re.sub(r'\b20\d{10}\b','<registration no.>',re.sub(r'\b(?:C|IG)\d{9,13}\b','<tax no.>',t))      # company numbers read from prints
 def mask(t):
     t=re.sub(r'[A-Za-z0-9._%+-]{2,}@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}',lambda m:m[0] if OK.search(m[0]) else '<e-mail>',t)
     t=re.sub(r'(?<![\d.])\+?60[ -]?\d{1,2}[ -]?\d{3,4}[ -]?\d{4}(?!\d)',lambda m:m[0] if '123456789' in re.sub(r'\D','',m[0]) or '2287654' in re.sub(r'\D','',m[0]) else '<phone>',t)
@@ -19,11 +20,17 @@ def copy(sub,ends,skip=()):
         ds[:]=[d for d in ds if d not in('dev','state','shots') and not d.startswith('try')]
         for f in fs:
             if not f.endswith(ends) or f in skip or f.startswith('E2E-DEV') or 'E2E-MASTER-99' in f: continue
-            p=os.path.join(r,f); q=os.path.join(D,os.path.relpath(p,U)); os.makedirs(os.path.dirname(q),exist_ok=True); open(q,'w',encoding='utf-8').write(mask(open(p,encoding='utf-8',errors='replace').read()))
+            p=os.path.join(r,f); q=os.path.join(D,os.path.relpath(p,U)); os.makedirs(os.path.dirname(q),exist_ok=True); t=mask(open(p,encoding='utf-8',errors='replace').read()); open(q,'w',encoding='utf-8').write(firm(t) if sub in('results','rounds','verdicts') else t)
+A=os.path.join(D,'../../artifacts/ems-e2e-test'); os.makedirs(A,exist_ok=True); os.makedirs(f'{D}/page',exist_ok=True)
+for f in ('report.py','index.html','SPEC.md'):
+    if os.path.exists(f'{U}/page/{f}'): shutil.copyfile(f'{U}/page/{f}',f'{D}/page/{f}')
+if os.path.exists(f'{U}/page/standalone.html'): shutil.copyfile(f'{U}/page/standalone.html',f'{A}/index.html')      # opens from disk; private data is masked by report.py
+if os.path.exists(f'{U}/COOKBOOK.md'): shutil.copyfile(f'{U}/COOKBOOK.md',f'{D}/COOKBOOK.md')
 copy('flows',('.json',),('dev.json',)); copy('tests',('.js',)); copy('results',('.jsonl',),('dev.jsonl',)); copy('verdicts',('.json',)); copy('rounds',('.jsonl','.json'),('dev.jsonl',)); copy('sweep',('.jsonl',))
 P
 # private data must not leave: e-mail addresses, phone numbers, keys, share links
-python3 - $D <<'P'
+for X in $D $G/nocoly/artifacts/ems-e2e-test; do
+python3 - $X <<'P'
 import os,re,sys
 bad=[]; ok=re.compile(r'@(([\w-]+\.)*example\.(com|org|net|test)|test\.|nocoly-test|users\.noreply|anthropic\.com)',re.I)
 for r,_,fs in os.walk(sys.argv[1]):
@@ -41,6 +48,7 @@ if bad:
     print('NOT SAVED, private data?'); [print('  ',*b) for b in sorted(set(bad))[:20]]; sys.exit(9)
 print('no private data found')
 P
+done
 cd $G; git add nocoly; if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
 git commit -q -m "${1:-nocoly: user-flow test of 26 to 28 December, results so far}
 

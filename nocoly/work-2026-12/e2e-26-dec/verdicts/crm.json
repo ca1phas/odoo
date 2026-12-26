@@ -1,0 +1,18 @@
+{
+ "module": "crm",
+ "flows": [
+  {
+   "id": "E2E-CRM-01",
+   "verdict": "satisfied",
+   "why": "A known customer's enquiry goes from New to Won with every figure right: contact details filled in, stage percentages, one quotation, the order total without tax as the new expected revenue. Seen in three runs with new records (two of them only with slips of the script in steps 6 and 7).",
+   "records": [
+    "Leads: TEST 26DEC CRM r3 office chairs for Seri Ampang",
+    "Orders: S00976"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [],
+ "noticed": []
+}

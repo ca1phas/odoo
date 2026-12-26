@@ -12,6 +12,19 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-PUR-02",
+   "verdict": "satisfied",
+   "why": "Ten chairs were asked for, printed, ordered, received, billed and paid in two parts. Stock, the journal entries, the order and the vendor's counters agree at the end; the bill without a date was refused. Seen twice with fresh records, no failed run.",
+   "records": [
+    "Purchase Orders: P00444, P00446",
+    "Invoices: BILL/2026/00083, BILL/2026/00084"
+   ],
+   "not_tested": [
+    "step 2: the download itself cannot be seen in the test browser; the run ended well and the PDF kept on the request was opened and read"
+   ],
+   "findings": []
   }
  ],
  "findings": [],

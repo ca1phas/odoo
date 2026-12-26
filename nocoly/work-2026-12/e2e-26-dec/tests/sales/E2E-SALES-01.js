@@ -51,9 +51,12 @@ await T.step(4, async c => {
   const goods = {'Sales': 'on', 'Product Type': 'Goods', 'Unit': 'Units', 'Category': /furniture/, 'Sales Taxes': '10% G', 'Track Inventory': 'on'};
   await c.rec('Products', T.need('desk'), {'Name': N.desk, ...goods, 'Sales Price': 500, 'Cost': 300, 'Invoicing Policy': 'Ordered quantities', 'Weight': 20, 'Delivery Time': 3, 'Sales Description': 'Oak top, 160 x 80 cm'});
   await c.rec('Products', T.need('chair'), {'Name': N.chair, ...goods, 'Sales Price': 120, 'Cost': 70, 'Invoicing Policy': 'Delivered quantities', 'Weight': 5, 'Packagings': 'Pack of 6', 'Sales Description': ''});
-  await c.lines('Products', S.desk, 'Variants', [{'Product': N.desk, 'Sales Price': 500, 'Cost': 300, 'Weight': 20}], {secs: 60});
-  await c.lines('Products', S.chair, 'Variants', [{'Product': N.chair, 'Sales Price': 120, 'Cost': 70, 'Weight': 5}], {secs: 60});
-  for (const k of ['desk', 'chair']) { await ems.open('Products', S[k]); await c.form({'On Hand': zero}); }
+  // the table does not hand out the weight of a variant: read it on the variant itself
+  for (const [k, price, cost, kg] of [['desk', 500, 300, 20], ['chair', 120, 70, 5]]) {
+    const v = await c.lines('Products', S[k], 'Variants', [{'Product': N[k], 'Sales Price': price, 'Cost': cost}], {secs: 60});
+    if (v[0]) { S[k + 'Variant'] = v[0]._rowid; await c.until('Product Variants', v[0]._rowid, {'Weight': kg, 'Sales Price': price}, 60); }
+  }
+  for (const k of ['desk', 'chair']) { await ems.open('Products', S[k]); await c.form({'On Hand': S[k + 'Counted'] ? 300 : zero}); }
 }, {limit: 260});
 await T.step(5, async c => {
   const N = S.names, service = {'Sales': 'on', 'Product Type': 'Service', 'Unit': 'Units'};

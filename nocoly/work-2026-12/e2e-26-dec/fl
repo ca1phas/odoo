@@ -5,7 +5,8 @@
   ./fl drop <module> <flow id>           take one flow out
   ./fl cover <module>                    what no flow covers yet: worksheets, pages, buttons, earlier findings
   ./fl list <module>                     the flows, with steps done and verdict
-  ./fl show <module> <flow id> [...]     the work list of one or more flows"""
+  ./fl show <module> <flow id> [...]     the work list of one or more flows
+  ./fl forms <module> <flow id> [...]    the forms these flows need: views, fields by tab, buttons (names exactly as on the screen)"""
 import json, os, re, signal, sys
 signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 R=os.path.dirname(os.path.abspath(__file__)); M=json.load(open(f'{R}/modules.json'))['modules']
@@ -80,4 +81,27 @@ elif cmd=='show':
         print(f"\n### {f['id']} {f['name']} | {f['who']} | {f['goal']}\nSTART: {' ; '.join(f['start'])}\nOTHER MODULES: {' '.join(f['modules'])}")
         for s in f['steps']: print(f"{s['no']} [{s['type']}] {s['do']} | AT {s['where']} | EXPECT {s['expect']}{' | PROVES '+' '.join(s['covers']) if s.get('covers') else ''}")
         print('BASIS:',f['basis'][:900])
+elif cmd=='forms':
+    # the forms a flow needs: views, fields by tab, buttons, of every worksheet its steps name
+    T={1:'text',2:'text',3:'phone',4:'phone',5:'email',6:'number',7:'id card',8:'money',9:'choice',10:'choices',11:'choice',14:'file',15:'date',16:'date-time',19:'region',21:'link',26:'person',27:'department',28:'stars',29:'relation',30:'lookup',31:'formula',32:'text formula',33:'auto number',34:'table',35:'cascade',36:'tick box',37:'total',38:'date formula',40:'place',41:'rich text',42:'signature',46:'time',49:'search',51:'list',53:'formula',54:'embedded'}
+    SYS={'Record ID','Owner','Creator','Creation Time','Last Modified Time','Last modified by','Workflow Name','Node Owner','Initiator','Initiation Time','Node Start Time','Approved Time','Rejected Time','Remaining Time','Node Due Time','Process Status','Status of Process','ownerid'}
+    byid={r['id']:r['name'] for r in menu}; seen=set()
+    for i in sys.argv[3:]:
+        f=next((x for x in D['flows'] if x['id']==i),None)
+        if not f: print('no flow',i); continue
+        txt=' '.join(s['do']+' '+s['where']+' '+s['expect'] for s in f['steps'])+' '+' '.join(f['covers'])
+        for w,wid in sorted(wsid.items(),key=lambda x:-len(x[0])):
+            if w in seen or not re.search(r'(?<![\w])'+re.escape(w)+r'(?=\s*(›|>|\.|,|;|\||$|\)))',txt): continue
+            seen.add(w); d=json.load(open(f"{R}/snap/ws/{wid}.json")); cs=d['info']['template']['controls']; tabs={c['controlId']:c['controlName'] for c in cs if c['type']==52}; out={}; ro=[]
+            for c in cs:
+                q=c.get('fieldPermission') or '111'
+                if c['type'] in(22,52,10010) or q[0]=='0' or c['controlName'] in SYS or c['controlName'].startswith('ZZ '): continue
+                n=c['controlName']+('*' if c.get('required') else '')
+                if len(q)>1 and q[1]=='0' or c['type'] in(30,31,32,33,37,38,51,53): out.setdefault(tabs.get(c.get('sectionId'),'Form'),[[],[]])[1].append(n); continue
+                t=T.get(c['type'],'')
+                if c['type'] in(9,10,11): o=[x['value'] for x in c.get('options') or [] if not x.get('isDeleted')]; t+=': '+' / '.join(o[:9])+(' …' if len(o)>9 else '')
+                if c['type'] in(29,34): t+=' → '+byid.get(c.get('dataSource'),'?')+(' (several)' if c.get('enumDefault')==2 else '')
+                out.setdefault(tabs.get(c.get('sectionId'),'Form'),[[],[]])[0].append(f'{n} ({t})' if t!='text' else n)
+            print(f"\n## {w} | views: {', '.join(v['name'] for v in d['info'].get('views') or [])}"+(f" | buttons: {', '.join(b['name'] for b in d['btns'] or [] if not b['name'].startswith('ZZ'))}" if d['btns'] else ''))
+            for t,(e,r) in out.items(): print((f'{t}: '+' · '.join(e)+(' | only shown: '+', '.join(r) if r else ''))[:1500])
 else: sys.exit(__doc__)

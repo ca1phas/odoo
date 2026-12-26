@@ -111,7 +111,7 @@ await T.step(6, async c => {
   await ems.fill({'Product to Repair': S.names.machine}); c.eq('Unit after the machine is chosen', await ems.value('Unit'), 'Units');
 }, {limit: 150});
 await T.step(7, async c => {
-  const N = S.names; if (await formOpen() && !(await ems.value('Operation Type'))) await ems.cancelNew(); await newRepair();
+  const N = S.names; if (await formOpen()) await ems.cancelNew(); await newRepair();
   const types = (await api.find('Operation Types', '', ['Operation Type', 'Type of Operation'], {where: {'Type of Operation': 'Repair'}})).map(x => x['Operation Type']);
   const seen = await offers('Operation Type', ''); c.ok('Operation Type offers the repair types only', seen.length > 0 && seen.every(x => types.includes(x)), `${seen.join(' | ')} (repair types: ${types.join(' | ')})`);
   c.eq('Operation Type, looking for a receipt type', (await offers('Operation Type', 'Shah Alam: Receipts')).length, 0);
@@ -123,11 +123,17 @@ await T.step(7, async c => {
     await ems.closeRow(); await ems.deleteRow(table, 1);
   }
 }, {limit: 200});
+// what a choice box holds (ems.value gives the field's hint when the box is empty)
+const picked = async f => ((await (await ems.item(f)).loc.locator('.hap-select').first().innerText()) || '').replace(/\s+/g, ' ').trim();
 await T.step(8, async c => {
-  if (await formOpen()) await ems.cancelNew(); await newRepair(); await ems.fill({'Operation Type': '', 'Location': ''});
-  c.eq('Operation Type is empty now', await ems.value('Operation Type'), ''); c.eq('Location is empty now', await ems.value('Location'), '');
+  const count = async () => (await api.find('Repair Orders', '', ['Repair Reference'], {where: {'Product to Repair': T.need('machineV')}})).length, before = await count();
+  if (await formOpen()) await ems.cancelNew(); await newRepair();
+  c.eq('Location before', await picked('Location'), 'WH/Stock');
+  await ems.fill({'Operation Type': ''}); await ems.idle(1200, 6000); await sleep(1500);                     // emptying the type empties the location too, a moment later
+  if (await picked('Location')) await ems.fill({'Location': ''});
+  c.eq('Operation Type is empty now', await picked('Operation Type'), ''); c.eq('Location is empty now', await picked('Location'), '');
   const r = await ems.submit(); const said = [...(r.errors || []), ...(r.messages || [])].join(' · ');
   c.refused('without operation type and location', r, /Operation Type/i); c.has('Location is asked for too', said, 'Location');
   await ems.cancelNew(); c.eq('the form is closed', await formOpen(), false);
-  c.eq('repair orders of this machine', (await api.find('Repair Orders', '', ['Repair Reference'], {where: {'Product to Repair': T.need('machineV')}})).length, 0);
-}, {limit: 120});
+  c.eq('repair orders of this machine, before and after', await count(), before);
+}, {limit: 150});

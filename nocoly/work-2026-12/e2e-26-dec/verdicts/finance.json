@@ -1,0 +1,68 @@
+{
+ "module": "finance",
+ "flows": [
+  {
+   "id": "E2E-FIN-01",
+   "verdict": "partly",
+   "why": "The branch gets its accounts, journals, payment methods, bank accounts, contacts and products, and every wrong set-up is refused. On a new bank journal the company's own bank account cannot be chosen until the Company is filled in by hand.",
+   "records": [
+    "Chart of Accounts: 9 accounts TEST 26DEC FIN …",
+    "Journals: TEST 26DEC FIN sales / purchase / bank / cash / entries journal",
+    "Contacts: TEST 26DEC FIN Kedai Aman, Kertas Supplies",
+    "Products: TEST 26DEC FIN advice hour, machine part",
+    "Units & Packagings: TEST 26DEC FIN Dozen"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-FIN-B1",
+    "E2E-FIN-B2"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "A new bank journal offers no bank account until the Company is chosen by hand",
+   "happens": "On a new journal of Type Bank the list of the field Bank Account says \"No records available\", although the company has an active account that no journal uses. The Company field is empty on the form and nothing says that it must be filled first. After Company NOCOLY SDN. BHD. is chosen by hand, the account is offered.",
+   "should": "The account of the company is offered at once, as in Odoo, where a new journal starts with the current company. Either Company is filled in from the start, or an empty Company counts as the first one, as the workflow does after saving.",
+   "repeat": "Contacts › Bank Accounts: add an account of NOCOLY SDN. BHD. Invoicing › Configuration › Journals › New Journal: Type Bank, open the list of Bank Account: nothing. Choose Company NOCOLY SDN. BHD. and open it again: the account is there.",
+   "cause": "Proved: the picker of Journals › Bank Account (6b2a8e9fbb0a1fd6d9c22086) keeps only accounts whose Commercial key equals the journal's Company's contact key (6b2c94de4c38d63d3e833188), a look-up through Company. Company (6b2a82ad4c38d63d3e7f4188) has no default; the workflow Invoicing - Company of a new journal (6b2a84c6f628c04aa39f726a) fills it only after saving.",
+   "where": "Journals › Company 6b2a82ad4c38d63d3e7f4188 (no default) and Bank Account 6b2a8e9fbb0a1fd6d9c22086 (filter)",
+   "owner": "Casimir",
+   "effect": "The accounting administrator thinks the account is missing, leaves it empty or types it a second time with New Bank Account.",
+   "evidence": [
+    "shots/finance/fin-bankpick.jpg",
+    "step 4 of run 1",
+    "seen three times on new forms"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-FIN-01",
+   "id": "E2E-FIN-B1"
+  },
+  {
+   "step": 6,
+   "kind": "gap",
+   "title": "The list of payment methods shows \"Manual Payment\" twice, without saying which one is for money in or out",
+   "happens": "When a payment method is added to a journal, the list of Payment Method shows Manual Payment, Manual Payment, Stripe. The direction (Payment Type) is seen only after one is picked.",
+   "should": "The direction stands beside the name in the list, for example Manual Payment (Outbound). Odoo has a tab for incoming and one for outgoing payments, each with its own methods.",
+   "repeat": "Journals › any bank journal › tab Incoming / Outgoing Payments › Add a row › open the list of Payment Method.",
+   "cause": "Proved: the relation Payment Method Lines › Payment Method (6ac473756f62fbbb4fe70085) shows only the title Name (6ac4735191143e1169ecd97a) and no further field in its list (showControls is empty).",
+   "where": "Payment Method Lines › Payment Method 6ac473756f62fbbb4fe70085",
+   "owner": "Casimir",
+   "effect": "Half of the picks are wrong the first time; a cheque method set up as money in is not offered when a vendor is paid.",
+   "evidence": [
+    "shots/finance/fin-pml.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-FIN-01",
+   "id": "E2E-FIN-B2"
+  }
+ ],
+ "noticed": [
+  "E2E-FIN-01 step 10 asked for the packaging Dozens; this unit is archived by design (worksheets/02-units-and-packagings.md). The flow makes an own unit of twelve instead: names.dozen in state/E2E-FIN-01.json. E2E-FIN-13 step 10 must use it.",
+  "The notice of Archive on an account shows its name with brackets and quotes in the run history: [\"944083 TEST …\"] is still in use (workflow 6aaa942487707da9d612e86a, step Cannot archive this account)."
+ ]
+}

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EMS user-flow test</title>
+<meta name="claude:search" content="The result of the user-flow test of EMS, a business app that Nocoly builds after Odoo, from 26 to 28 December 2026. It says how many jobs are tested, which ones work, which have a bug or miss something, and whether they come out the same when they are done again. Filter the findings, search the jobs and open one to read its steps. The first screen is deep green with one bar for each module, below it stand plain lists.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#06150f);--ink:light-dark(#0b211b,#e9f2e6);--sub:light-dark(#4a5f58,#a2b8ae);--line:light-dark(#d3dfd9,#1f3b31);--field:light-dark(#f0f5ec,#0e271f);--edge:light-dark(#7d928a,#5f7a6f);
+--top:light-dark(#00463c,#00332b);--rest:light-dark(#1f6356,#1a5447);--lime:#e6f5c8;--pale:#bcd8c8;--amber:#ffc872;--coral:#ff6f59;--deep:#00231c;
+--link:light-dark(#005a4c,#cfe8a5);--on:light-dark(#00463c,#e6f5c8);--onink:light-dark(#e6f5c8,#00352d);--bad:light-dark(#b8321e,#ff8f7d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
+h1,h2,.figs b{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.015em}
+h1,h2,h3,p,dl,dd,ol{margin:0;padding:0}
+h1{font-size:clamp(34px,4.3vw,52px);line-height:1.08;word-spacing:.05em;text-wrap:balance}
+h1 em{font-style:normal;color:var(--coral)}
+h2{font-size:clamp(32px,3.3vw,40px);line-height:1.1;text-wrap:balance}
+h3{font-size:17px;font-weight:600;margin:36px 0 8px}
+h3+.sub{margin-bottom:12px}
+a{color:var(--link)}
+i{font-style:normal}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1168px;margin:0 auto;padding:0 20px}
+
+header{background:var(--top);color:var(--lime)}
+header :focus-visible{outline-color:var(--lime)}
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding-top:26px;padding-bottom:28px}
+.top p{color:var(--pale);font-size:16px}
+.top h1{margin:10px 0 14px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:8px}
+.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.m{display:block;padding:4px 0 6px;color:inherit;text-decoration:none}
+.m>span:first-child{display:block;font-size:16px;line-height:22px;font-weight:500}
+.m:hover>span:first-child{text-decoration:underline}
+.bar{display:flex;gap:2px}
+.bar i{flex:1 1 0;min-width:14px;height:22px;text-align:center;font-size:14px;line-height:22px;font-weight:600;font-variant-numeric:tabular-nums}
+header .ok{background:var(--lime);color:var(--deep)}
+header .part{background:var(--amber);color:var(--deep)}
+header .bug{background:var(--coral);color:var(--deep)}
+header .rest{background:var(--rest);color:var(--lime)}
+nav a{display:block;padding:10px 0;border-top:1px solid var(--rest);color:inherit;text-decoration:none;font-size:16px}
+nav a:hover b{text-decoration:underline}
+nav b{display:block;font-weight:600}
+nav span{color:var(--pale)}
+
+section{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:52px 0;border-top:1px solid var(--line)}
+section:first-child{border-top:0}
+.t p,.sub,.why{color:var(--sub)}
+.t p{margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+button{min-height:44px;padding:8px 14px;border:0;border-radius:6px;background:var(--field);color:var(--ink);font:500 16px/1.25 Inter,system-ui,sans-serif;cursor:pointer}
+button span{font-weight:400;font-variant-numeric:tabular-nums}
+button[aria-pressed=true]{background:var(--on);color:var(--onink)}
+.more{margin-top:16px}
+input,select{display:block;width:100%;min-height:44px;margin-bottom:12px;padding:8px 12px;border:1px solid var(--edge);border-radius:6px;background:var(--bg);color:var(--ink);font:400 16px/1.25 Inter,system-ui,sans-serif}
+
+details{border-top:1px solid var(--line);scroll-margin-top:12px}
+details:last-of-type{border-bottom:1px solid var(--line)}
+.in details:last-of-type{border-bottom:0}
+summary{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:0 12px;align-items:start;min-height:52px;padding:14px 0;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary>*{grid-column:1}
+summary>*+*{margin-top:4px}
+summary::after{content:"";grid-column:2;grid-row:1;width:10px;height:10px;margin:5px 4px 0 auto;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open]>summary::after{margin-top:10px;transform:rotate(225deg)}
+summary b{font-weight:600;line-height:1.4}
+summary:hover b{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+summary .big{font-size:20px}
+.why{font-size:16px}
+.by{font-size:14px;line-height:24px;color:var(--sub)}
+.tag{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:4px;font-size:14px;line-height:20px;font-weight:600}
+.tag.ok{background:light-dark(#e0f2bd,#24502f);color:light-dark(#003b32,#e6f5c8)}
+.tag.part{background:light-dark(#ffdfa6,#57400f);color:light-dark(#452b00,#ffdc9f)}
+.tag.bug{background:var(--coral);color:#2a0500}
+.tag.rest{background:light-dark(#e3ebe7,#1c3a30);color:light-dark(#3c514a,#bccfc6)}
+.in{padding-bottom:22px}
+.in>p+*{margin-top:12px}
+.in>.in{padding:0}
+dl{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 12px}
+dt{margin-top:10px;font-size:14px;font-weight:600;color:var(--sub)}
+dd a,.pair a{display:inline-block;margin:-10px 0;padding:10px 0}
+strong{font-weight:600;color:var(--bad)}
+.steps{list-style:none;margin-top:16px}
+.steps li{margin-top:8px;padding:12px 14px 14px;border-radius:6px;background:var(--field)}
+.steps p+p{margin-top:4px}
+
+p+table{margin-top:14px}
+table{width:100%;border-collapse:collapse;overflow-wrap:normal;font-size:16px;font-variant-numeric:tabular-nums}
+th{padding:0 0 8px 8px;font-size:14px;font-weight:600;color:var(--sub);text-align:right;vertical-align:bottom}
+td{padding:12px 0 12px 8px;border-top:1px solid var(--line);text-align:right;vertical-align:top}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+th:first-child,td:first-child{padding-left:0}
+.sq{display:flex;flex-wrap:wrap;align-items:center;gap:2px 9px;font-size:14px;color:var(--sub)}
+.sq>span:first-child{display:flex;flex-wrap:wrap;gap:3px}
+.sq i{width:14px;height:14px;background:light-dark(#8fc39a,#7fb58a)}
+.sq i.no{background:var(--coral)}
+.h{padding:14px 0;border-top:1px solid var(--line)}
+.h>span{display:grid;grid-template-columns:64px minmax(0,1fr);margin-top:4px}
+.h>span::before{content:attr(data-l);font-size:14px;line-height:25px;color:var(--sub)}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
+.figs b{display:block;font-size:36px;line-height:1.1}
+.figs .no b{color:var(--bad)}
+.slow{list-style:none}
+.slow li{padding:8px 0}
+.slow small,.head2 small{font-size:14px;color:var(--sub)}
+.len{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:10px;align-items:center;font-variant-numeric:tabular-nums;text-align:right}
+.len i{height:12px;background:light-dark(#00463c,#9fcb9d)}
+.mean{padding:8px 0}
+.mean .tag{margin-bottom:4px}
+.mean span+span{display:block}
+.pair{padding:10px 0;border-top:1px solid var(--line)}
+.pair:first-child{border-top:0;padding-top:0}
+.pair b{font-weight:600}
+
+@media(min-width:900px){
+.wrap{padding:0 40px}
+.top{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 72px;padding-top:52px;padding-bottom:60px}
+#bars{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;justify-content:space-between}
+nav{align-self:end}
+nav a{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px}
+.m{display:grid;grid-template-columns:214px minmax(0,1fr);align-items:center;min-height:44px;padding:0}
+.bar i{height:28px;line-height:28px}
+section{grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:0 72px;padding:72px 0}
+summary{grid-template-columns:168px minmax(0,1fr) 20px}
+summary>*{grid-column:2}
+summary::after{grid-column:3}
+summary>.by{display:flex;flex-direction:column;align-items:flex-start;gap:4px;grid-column:1;grid-row:1/span 4}
+summary>.by+b{margin-top:0}
+summary>.big{grid-column:1/3}
+summary>.big+.why{grid-column:1/3}
+dl{grid-template-columns:168px minmax(0,1fr);gap:10px 12px}
+.steps dl{grid-template-columns:84px minmax(0,1fr);margin-top:10px}
+dt{margin:0;padding-top:2px}
+.h{display:grid;grid-template-columns:168px minmax(0,1fr) minmax(0,1fr);gap:0 24px}
+.h>span{display:block;margin:0}
+.h>span::before{display:block}
+.figs{grid-template-columns:repeat(5,minmax(0,1fr))}
+.slow li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+select{max-width:320px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div><p>EMS user-flow test, 26 to 28 December 2026</p><h1 id="head">The results are loading</h1><p id="update"></p></div>
+<div id="bars"></div>
+<nav id="parts" aria-label="The parts of this page"></nav>
+</div></header>
+<main class="wrap"></main>
+<script type="application/json" id="data"></script>
+<script>
+{
+  const $ = s => document.querySelector(s), E = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`), N = x => x.toLocaleString('en'), sum = (l, f) => l.reduce((a, x) => a + f(x), 0);
+  const PARTS = [['attention', 'What needs attention'], ['flows', 'Every flow'], ['stable', 'Is it stable?'], ['new', 'Never tested before'], ['screens', 'Every screen opened'], ['not-tested', 'Not tested, and why']];
+  // word and colour of every state
+  const WORD = { satisfied: ['Satisfied', 'ok'], partly: ['Partly', 'part'], bug: ['Bug', 'bug'], wait: ['Not yet', 'rest'], gap: ['Missing', 'part'], repaired: ['Repaired', 'ok'], pass: ['Right', 'ok'], fail: ['Wrong', 'bug'], error: ['Stopped', 'rest'], blocked: ['Blocked', 'rest'], skip: ['Not tested', 'rest'],
+    broken: ['Does not work now', 'bug'], unstable: ['Not every time', 'part'], works: ['Works now', 'ok'] };
+  const STATES = ['satisfied', 'partly', 'bug', 'wait'], tag = (k, text) => `<span class="tag ${WORD[k][1]}">${E(text || WORD[k][0])}</span>`;
+  const facts = l => `<dl>${l.map(([k, v]) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '').join('')}</dl>`, lines = l => l.map(E).join('<br>');
+  const S = { kind: '', mod: '', v: 'all', q: '' };
+  try { Object.assign(S, JSON.parse(localStorage.getItem('ems-uft') || '{}'), { q: '' }); } catch (e) { }
+  const keep = () => { try { localStorage.setItem('ems-uft', JSON.stringify({ kind: S.kind, mod: S.mod, v: S.v })); } catch (e) { } };
+
+  const start = data => {
+    const by = t => data.filter(r => r.t === t), index = l => Object.fromEntries(l.map(r => [r.id, r]));
+    const meta = by('meta')[0], mods = by('module'), flows = by('flow'), finds = by('finding'), topics = by('topic'), differ = by('differ'), untested = by('untested'), M = index(mods), F = index(flows), B = index(finds), T = index(topics), D = index(differ);
+    const state = f => f.v || 'wait', toFlow = id => F[id] ? `<a href="#flows" data-go="flow ${id}">${E(F[id].name)}</a>` : E(id);
+    const KINDS = [['open', 'Open bugs', f => f.kind === 'bug' && !f.repaired], ['gap', 'Missing things', f => f.kind === 'gap' && !f.repaired], ['repaired', 'Repaired', f => f.repaired], ['all', 'All', () => true]];
+    if (!KINDS.some(k => k[0] === S.kind)) S.kind = finds.some(KINDS[0][2]) ? 'open' : 'all';
+    if (!finds.some(f => f.m === S.mod)) S.mod = '';
+    if (!STATES.includes(S.v)) S.v = 'all';
+    let hits = flows;                                                                          // the flows that fit the search and the filter
+
+    // a row that opens: its inside is drawn when it is opened, so that 240 flows do not make a phone slow
+    const row = (kind, id, head, open) => `<details data-row="${kind} ${id}"${open ? ' open' : ''}><summary>${head}</summary><div class="in">${open ? inside[kind](id) : ''}</div></details>`;
+    const fill = d => { const b = d.lastElementChild; if (d.open && !b.innerHTML) { const [kind, id] = d.dataset.row.split(' '); b.innerHTML = inside[kind](id); } };
+    const step = s => `<li><p class="by">${tag(s.r || 'wait')}Step ${s.no}</p><p>${E(s.do)}</p><p class="sub">${E(s.where)}</p>` + facts([['Expected', E(s.expect)], ['Seen', [...(s.wrong || []).map(w => `<strong>${E(w)}</strong>`), E(s.seen), E(s.note)].filter(Boolean).join('<br>')]]) + '</li>';
+    const inside = {
+      finding(id) {
+        const f = B[id], now = f.repaired ? `Repaired ${E(f.repaired)}. ${E(f.repair)}${f.retest ? `<br>Seen after the repair: ${E(f.retest)}` : ''}` : `Open${f.times ? `, seen ${f.times} times` : ''}.`;
+        return facts([['What happens', E(f.happens)], ['What should happen', E(f.should)], ['How to see it again', E(f.repeat)], ['Cause', E(f.cause)], ['Where it sits', E(f.where)], ['Whose part', E(f.owner)], ['Evidence', lines([].concat(f.evidence))],
+          ['State', now + (f.old ? ` It was found before as ${E(f.old)}.` : '')], ['Flow', `${toFlow(f.flow)}, step ${E(f.step)}`]]);
+      },
+      module: id => hits.filter(f => f.m === id).map(f => row('flow', f.id, `<span class="by">${tag(state(f), f.v ? '' : f.wait)}${f.fixed ? tag('repaired') : ''}<span>${f.id}</span></span><b>${E(f.name)}</b>${f.why ? `<span class="why">${E(f.why)}</span>` : ''}`)).join(''),
+      flow(id) {
+        const f = F[id], doubt = !f.v && f.steps.some(s => s.r && s.r !== 'pass');
+        return `<p>${E(f.who)}. ${E(f.goal)}</p>${doubt ? '<p class="sub">This flow is not finished. A step that is wrong here can still be a slip of the test itself.</p>' : ''}`
+          + facts([['Findings', f.findings.map(i => B[i] ? `<a href="#attention" data-go="finding ${i}">${E(B[i].title)}</a>` : i).join('<br>')], ['Not tested', lines(f.skipped)], ['Records made', lines(f.records)]]) + `<ol class="steps">${f.steps.map(step).join('')}</ol>`;
+      },
+      differ(id) { const d = D[id], s = F[d.flow].steps.find(s => s.no === d.no); return `<p>${E(s.do)}</p>` + facts([['Expected', E(s.expect)], ...d.tries.map(t => [t.n, t.ok ? 'Right' : `<strong>Wrong.</strong> ${E(t.seen)}`]), ['Flow', toFlow(d.flow)]]); },
+      failed: () => by('failed').map(x => `<p class="pair"><b>Round ${E(x.round)}, ${toFlow(x.flow)}</b><br>${E(x.text)}</p>`).join(''),
+      topic(id) { const t = T[id], l = t.flows.map(i => F[i]); return facts([['What is checked', E(t.checks)], ['Result', l.filter(f => f.why).map(f => E(f.why)).join('<br>')], [l.length > 1 ? 'Flows' : 'Flow', l.map(f => toFlow(f.id)).join('<br>')]]); },
+      untested: id => untested.filter(x => x.m === id).map(x => `<p class="pair"><b>${E(x.item)}</b><br>${E(x.why)}</p>`).join('')
+    };
+
+    const part = (id, html) => { $(`#${id} .c`).innerHTML = html; }, full = new Set();
+    const some = (id, l) => full.has(id) || l.length < 16 ? l.join('') : l.slice(0, 12).join('') + `<button type="button" class="more" data-all="${id}">Show all ${N(l.length)}</button>`;
+    const chips = (name, label, l) => `<div class="chips" role="group" aria-label="${label}">${l.map(([k, text, n]) => `<button type="button" data-set="${name} ${k}" aria-pressed="${S[name] === k}">${text} <span>${N(n)}</span></button>`).join('')}</div>`;
+    const tally = m => { const all = sum(STATES, s => m[s]), done = all - m.wait; return !all ? 'The flows are being written' : `${N(all)} flows, ` + (done ? [m.satisfied && `${m.satisfied}&nbsp;satisfied`, m.partly && `${m.partly}&nbsp;partly`, m.bug && `${m.bug}&nbsp;bug`, m.wait && `${m.wait}&nbsp;not&nbsp;yet`].filter(Boolean).join(', ') : 'none tested yet'); };
+    const draw = {
+      attention() {
+        const mine = finds.filter(f => !S.mod || f.m === S.mod), l = mine.filter(KINDS.find(k => k[0] === S.kind)[2]);
+        part('attention', !finds.length ? '<p>Nothing wrong has been found yet.</p>' : `<div class="tools">${chips('kind', 'Which findings', KINDS.map(([k, text, fits]) => [k, text, mine.filter(fits).length]))}<select id="mod" aria-label="Module"><option value="">All modules</option>${mods.filter(m => finds.some(f => f.m === m.id)).map(m => `<option value="${m.id}"${S.mod === m.id ? ' selected' : ''}>${E(m.name)}</option>`).join('')}</select></div>`
+          + (l.map(f => row('finding', f.id, `<span class="by">${f.repaired ? tag('repaired') : tag(f.kind)}<span>${E(M[f.m].name)}</span></span><b>${E(f.title)}</b><span class="why">${E(f.effect)}</span>`)).join('') || '<p>None at the moment.</p>'));
+      },
+      flows() {
+        if (!$('#q')) { part('flows', '<input id="q" type="search" placeholder="Search, for example credit note" aria-label="Search the flows"><div id="fv"></div><div id="fl"></div>'); $('#q').addEventListener('input', e => { S.q = e.target.value; draw.flows(); }); }
+        const words = S.q.toLowerCase().split(/\s+/).filter(Boolean), found = flows.filter(f => words.every(w => (f.text ??= [f.id, f.name, f.who, f.goal, f.why, ...f.steps.map(s => `${s.do} ${s.where} ${s.expect}`)].join(' ').toLowerCase()).includes(w))), on = words.length > 0 || S.v !== 'all';
+        hits = found.filter(f => S.v === 'all' || state(f) === S.v);
+        $('#fv').innerHTML = chips('v', 'Verdict', [['all', 'All', found.length], ...STATES.map(s => [s, WORD[s][0], found.filter(f => state(f) === s).length])]);
+        $('#fl').innerHTML = mods.map(m => { const n = hits.filter(f => f.m === m.id).length; return on && !n ? '' : row('module', m.id, `<b class="big">${E(m.name)}</b><span class="why">${on ? `${n === 1 ? '1 flow fits' : `${n} flows fit`}` : tally(m)}</span>`, on); }).join('') || '<p>No flow fits. Try another word.</p>';
+      },
+      stable() {
+        const R = by('round'), X = by('failed'), H = by('health');
+        part('stable', (R.length ? `<p class="sub">How many steps came out the same as in the first test, and how many differ.</p><table><thead><tr><th>Round</th><th>When</th><th>Flows</th><th>Same</th><th>Differ</th></tr></thead><tbody>${R.map(r => `<tr><td>${E(r.n)}</td><td>${E(r.when)}</td><td>${N(r.flows)}</td><td>${N(r.same)}</td><td>${N(r.other)}</td></tr>`).join('')}</tbody></table>`
+          : '<p>When the flows of a tester have their verdicts, a machine does them all again with new records, again and again until Monday. What comes out differently will stand here.</p>')
+          + (differ.length ? '<h3>Steps that did not come out the same</h3><p class="sub">One square for each time the step was done: green is right, coral is wrong.</p>' + '<div class="list">' + some('stable', differ.map(d => row('differ', d.id, `<span class="by">${tag(d.state)}<span>${E(M[F[d.flow].m].name)}</span></span><b>${E(F[d.flow].name)}, step&nbsp;${d.no}</b><span class="sq"><span>${d.tries.map(t => `<i${t.ok ? '' : ' class="no"'}></i>`).join('')}</span><span>right ${d.right} of ${d.of} times${d.after ? `; because of it ${d.after} could not start` : ''}</span></span>`))) + '</div>' : R.length ? '<p>Every step came out the same each time.</p>' : '')
+          + (X.length ? `<h3>Automations that failed while a round ran</h3><p class="sub">Also those of other users of the same modules.</p><div>${row('failed', 'all', `<b>${X.length === 1 ? '1 failed run' : `${N(X.length)} failed runs`}</b>`)}</div>` : '')
+          + (H.length ? `<h3>The books and the stock</h3>${H.map(h => `<div class="h"><b>${E(h.what)}${h.worse ? `<br>${tag('bug', 'New problem')}` : ''}</b><span data-l="Before">${E(h.before)}</span>${h.now ? `<span data-l="Now">${E(h.now)}</span>` : ''}</div>`).join('')}<p class="sub">Before the test: read on ${E(meta.before)}. ${meta.now ? `Now: read on ${E(meta.now)}.` : 'The books and the stock have not been read again since.'}</p>` : ''));
+      },
+      new() { part('new', topics.map(t => row('topic', t.id, `<span class="by">${tag(t.v || 'wait', t.v ? '' : t.wait)}<span>${E(t.short)}</span></span><b>${E(t.title)}</b>`)).join('') || '<p>The list is not there yet.</p>'); },
+      screens() {
+        const L = by('slow'), X = by('error'), most = Math.max(1, ...L.map(x => x.secs));
+        part('screens', `<div class="figs">${by('screens').map(x => `<p${x.name === 'errors' && x.n ? ' class="no"' : ''}><b>${N(x.n)}</b>${x.of ? `of ${N(x.of)} ` : ''}${x.name}</p>`).join('')}</div>`
+          + (X.length ? '<h3>Screens with an error</h3><div>' + some('screens', X.map(x => `<p class="pair"><b>${E(x.name)}</b> <span class="sub">${x.kind}</span><br>${E(x.what)}</p>`)) + '</div>' : '')
+          + (L.length ? `<h3>The ten slowest</h3><p class="sub">Seconds until the screen was ready, on the test computer, which runs other tests at the same time.</p><ol class="slow">${L.map(x => `<li><span>${E(x.name)} <small>${x.kind}</small></span><span class="len"><i style="width:${x.secs / most * 100}%"></i>${x.secs.toFixed(1)} s</span></li>`).join('')}</ol>` : ''));
+      },
+      'not-tested'() { part('not-tested', mods.map(m => [m, untested.filter(x => x.m === m.id).length]).filter(x => x[1]).map(([m, n]) => row('untested', m.id, `<b class="big">${E(m.name)}</b><span class="why">${n === 1 ? '1 thing' : `${n} things`}</span>`)).join('') || '<p>Nothing was left out.</p>'); }
+    };
+
+    // first screen
+    $('#head').innerHTML = !meta.tested ? `No flow is tested yet, ${N(meta.all)} are planned` : `${meta.tested < meta.all ? `${N(meta.tested)} of ${N(meta.all)}` : `All ${N(meta.all)}`} flows tested: ${N(meta.satisfied)}&nbsp;satisfied, ${N(meta.partly)}&nbsp;partly, ${meta.bug ? `<em>${N(meta.bug)}&nbsp;with a bug</em>` : 'none with a bug'}`;
+    $('#update').textContent = [`Last update ${meta.at}.`, `The test ${meta.ended ? 'ended on' : 'runs until'} ${meta.until}.`, meta.begun ? `${meta.begun === 1 ? '1 more flow is' : `${N(meta.begun)} more flows are`} ${meta.ended ? 'not finished' : 'being tested'}.` : '', meta.fixed ? `${N(meta.fixed)} of the ${N(meta.bug)} flows with a bug ${meta.fixed === 1 ? 'has' : 'have'} been repaired since.` : ''].filter(Boolean).join(' ');
+    $('#bars').innerHTML = `<p class="key">${STATES.map(s => `<span><i class="${WORD[s][1]}"></i>${WORD[s][0]}</span>`).join('')}</p>` + mods.map(m => `<a class="m" href="#flows" data-go="module ${m.id}" aria-label="${E(m.name)}: ${tally(m)}"><span>${E(m.name)}</span><span class="bar">${STATES.map(s => m[s] ? `<i class="${WORD[s][1]}" style="flex-grow:${m[s]}">${m[s]}</i>` : '').join('')}</span></a>`).join('');
+    $('#parts').innerHTML = PARTS.map(([id, title]) => `<a href="#${id}"><b>${title}</b><span>${E(meta.lead[id])}</span></a>`).join('');
+    $('main').innerHTML = PARTS.map(([id, title]) => `<section id="${id}"><div class="t"><h2>${title}</h2><p>${E(meta.lead[id])}</p></div><div class="c"></div></section>`).join('')
+      + `<section><div class="t"><h2>What the words mean</h2></div><div class="c">${[['satisfied', 'Every step gives the result a business needs. No way round is needed and no automation fails.'], ['partly', 'The job can be finished, but something is missing or needs a way round, or a part of it could not be tested here.'], ['bug', 'A step gives a wrong result or an error, an automation fails, or the job stops.']].map(([k, text]) => `<p class="mean">${tag(k)}<span>${text}</span></p>`).join('')}${meta.unread.length ? `<p class="mean sub">Could not be read at the last update and is missing on this page: ${lines(meta.unread)}</p>` : ''}</div></section>`;
+    PARTS.forEach(([id]) => draw[id]());
+
+    document.addEventListener('toggle', e => { if (e.target.dataset.row) fill(e.target); }, true);
+    document.addEventListener('change', e => { if (e.target.id === 'mod') { S.mod = e.target.value; keep(); draw.attention(); $('#mod').focus({ preventScroll: true }); } });
+    document.addEventListener('click', e => {
+      const a = e.target.closest('[data-go],[data-set],[data-all]'), { go, set, all } = a ? a.dataset : {};
+      if (all) { full.add(all); draw[all](); }
+      if (set) { const [k, v] = set.split(' '); S[k] = v; keep(); draw[k === 'kind' ? 'attention' : 'flows'](); $(`[data-set="${set}"]`).focus({ preventScroll: true }); }
+      if (go) {                                                                                 // to a module, a flow or a finding, whatever the filters say
+        const [kind, id] = go.split(' '), open = (k, i) => { const d = $(`[data-row="${k} ${i}"]`); d.open = true; fill(d); return d; };
+        if (kind === 'finding') { S.kind = 'all'; S.mod = ''; draw.attention(); } else { S.v = 'all'; $('#q').value = S.q = ''; draw.flows(); if (kind === 'flow') open('module', F[id].m); }
+        const d = open(kind, id); setTimeout(() => { d.scrollIntoView(); d.firstElementChild.focus({ preventScroll: true }); });
+      }
+    });
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  };
+
+  const here = $('#data').textContent.trim();
+  if (here) start(JSON.parse(here));
+  else fetch('data.json').then(r => r.ok ? r.json() : Promise.reject(new Error(`data.json: ${r.status}`))).then(start).catch(e => { $('#head').textContent = 'The results could not be loaded'; $('#update').textContent = e.message; });
+}
+</script>
+</body>
+</html>

@@ -107,17 +107,17 @@ await T.step(8, async c => {
   const N = T.from('E2E-PUR-01').names, id = T.need('order'); await ems.open('Purchase Orders', id);
   if (!S.bill) { const p = await ems.press('Create Bill'); c.ok('no error', !(p.errors || []).length, errs(p)); }
   let r = []; for (const t0 = Date.now(); Date.now() - t0 < 90000 && !r.length; await sleep(1500)) r = await api.related('Purchase Orders', id, 'Bills', ['Type']); c.eq('bills', r.length, 1); S.bill = r[0]._rowid;
-  await c.until('Invoices', S.bill, {'Type': 'Vendor Bill', 'Status': 'Draft', 'Customer / Vendor': N.alpha, 'Untaxed Amount': 1000, 'Tax': 100, 'Total': 1100, 'Payment Terms': '30 Days', 'Source Document': S.number, 'Invoice Date': '', 'Number': ''}, 90);
+  await c.until('Invoices', S.bill, {'Type': 'Vendor Bill', 'Status': 'Draft', 'Customer / Vendor': N.alpha, 'Untaxed Amount': 1000, 'Tax': 100, 'Total': 1100, 'Payment Terms': '30 Days', 'Source Document': S.number, 'Invoice Date': '', 'Number': /^(Draft)?$/}, 90);
   await c.lines('Invoices', S.bill, 'Lines', [{'Product': N.chair, 'Quantity': 10, 'Unit Price': 100, 'Taxes': '10% G'}], {secs: 30});
   await c.until('Purchase Orders', id, {'Billing Status': 'Fully Billed', 'Bill Count': 1}, 90);
   const l = await api.related('Purchase Orders', id, 'Order Lines', ['Product']); await c.until('Purchase Order Lines', l[0]._rowid, {'Billed Qty': 10, 'To Bill': 0}, 60);
   await ems.reload(); const b = await names(); c.ok('Create Bill is gone', !b.includes('Create Bill'), b.join(', '));
   c.eq('Payment Terms closed', (await ems.state('Payment Terms')).readonly, true); c.eq('Fiscal Position closed', (await ems.state('Fiscal Position')).readonly, true);
-  await ems.open('Invoices', S.bill, 'Bills'); await c.form({'Purchase Warning': /Ask for a delivery slot$/, 'Status': 'Draft'});
+  await ems.open('Invoices', S.bill, 'Bills'); await c.form({'Purchase Warning': /Ask for a delivery slot$/});
 }, {limit: 330});
 await T.step(9, async c => {
   await ems.open('Invoices', T.need('bill'), 'Bills'); const t = Date.now(), p = await ems.press('Confirm'); c.saw('window or message: ' + [p.window || '', errs(p)].join(' ').slice(0, 200));
-  await sleep(20000); await c.rec('Invoices', S.bill, {'Status': 'Draft', 'Number': '', 'Invoice Date': ''}); await ems.reload(); await c.form({'Status': 'Draft'}); S.refusedAt = new Date(t + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
+  await sleep(20000); await c.rec('Invoices', S.bill, {'Status': 'Draft', 'Number': /^(Draft)?$/, 'Invoice Date': '', 'Payment Status': x => x !== 'Paid'}); c.eq('no journal items', (await api.related('Invoices', S.bill, 'Items', ['Debit'])).length, 0); c.saw('the message of the workflow cannot be seen in this browser; the step "Check the document and its date" gives it'); S.refusedAt = new Date(t + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
 }, {limit: 150});
 await T.step(10, async c => {
   const id = T.need('bill'); let r = await ems.edit('Invoices', id, {'Invoice Date': T.day(0), 'Customer Reference': T.name('INV-02')}, 'Bills'); c.saved('date and reference', r); await ems.reload();

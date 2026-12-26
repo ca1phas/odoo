@@ -1,0 +1,44 @@
+{
+ "module": "wms",
+ "flows": [
+  {
+   "id": "E2E-WMS-01",
+   "verdict": "partly",
+   "why": "Both warehouses open by themselves with places, operation types, routes, rules, station and the resupply route, and every refusal works. After the short name was corrected everything follows except the barcodes of the places, which keep the wrong short name.",
+   "records": [
+    "Warehouses: TEST 26DEC WMS Main (XVQ, first LHZ) and TEST 26DEC WMS Branch (CRQ)",
+    "Contacts: TEST 26DEC WMS Supplier, Customer, Owner, Branch address",
+    "Unit TEST 26DEC WMS Carton of 12, category TEST 26DEC WMS Hardware",
+    "Locations: Shelf A, Shelf B, Bin 1, Bin 2, Rack North, Level 1, Branch shelf"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B1"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "step": 3,
+   "kind": "gap",
+   "title": "The places of a warehouse with a corrected short name keep barcodes with the old short name",
+   "happens": "The short name was changed from LHZ to XVQ. The five places read XVQ/Stock, XVQ/Input and so on within seconds, and the operation types got the barcodes XVQIN, XVQOUT. The barcodes of the places stay LHZSTOCK, LHZINPUT, LHZQUALITY, LHZOUTPUT, LHZPACKING. A search for LHZ in Locations still finds XVQ/Stock.",
+   "should": "The barcodes follow the new short name, as nocoly/INVENTORY-2026-12-16.md says (\"The barcodes and names follow a new short name\"). Odoo itself leaves the barcodes of the places as they were (stock_warehouse.py, _update_name_and_code), but a new place there never takes a barcode that is in use (_valid_barcode).",
+   "repeat": "Warehouses > New Warehouse with a free short name. Wait a minute. Change the Short Name, wait a minute, open Locations and read Barcode Value of <short name>/Stock.",
+   "cause": "Workflow 6b2bd5e8becccd95cf97885e (A renamed warehouse takes its locations, operation types, rules and routes along) writes the root place, the operation types, the rules, the routes and the station. It has no step for the Barcode Value of the places.",
+   "where": "Locations › Barcode Value; workflow 6b2bd5e8becccd95cf97885e",
+   "owner": "Teh Li Wei",
+   "effect": "Labels of the places go on showing the wrong short name. A warehouse that is opened later with the short name that became free would make the same barcodes again (workflow 6adad257c097d7e121383549 writes <short name>STOCK without a look whether it is in use); this second part was not tried.",
+   "evidence": [
+    "Warehouse TEST 26DEC WMS Main: XVQ/Stock has LHZSTOCK, 26 Dec 13:47",
+    "older renamed warehouses: URD/Stock has URCSTOCK, UWA/Stock has UWXSTOCK",
+    "shots/wms/E2E-WMS-01-r1-3.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-WMS-01",
+   "id": "E2E-WMS-B1"
+  }
+ ],
+ "noticed": []
+}

@@ -16,6 +16,8 @@ Watch the weekly and 5-hour usage; run without a break until the weekly reset on
 | `GUIDE-FLOWS.md`, `GUIDE-TEST.md` | what the flow writers and the testers follow |
 | `flows/ tests/ results/ verdicts/ rounds/ state/ made/ sweep/ health/` | flows, scripts, every step, verdicts, replays, ids of what was made |
 
+**Result page (private to Travis):** https://claude.ai/artifact/BvaGEhDXuoXz7wJuiWx7PR, slug `58764e26-495a-4cca-849f-9b21ac7a4174`; refresh: `python3 page/report.py`, then publish_files index.html + data.json with slug and base_version. The same page to open from disk: `nocoly/artifacts/ems-e2e-test/index.html`.
+
 **Limits:** testers stop by themselves at 92 % of the 5-hour allowance, 97 % of the week, 1,350,000 HAP workflow runs (`limits.json`). 1 % of the 5 hours = about 3.40 dollars list price, 1 % of the week = about 20. Page loads use a whole core each: 5-6 testers at once and nothing else heavy.
 **Agents:** type `ecc:e2e-runner`, model opus; a tester gets about five flows. A POS till can have only one session, so POS testers run one after the other.
 
@@ -36,3 +38,4 @@ extra: 01-07 evening half today 16:00-23:00, morning half tomorrow after 09:00, 
 - 13:36 all flows written: 213 in 11 modules (about 2,200 steps) and 30 of the new set (254 steps). Testers running: purchase, purchaseb, crm, pos, service, serviceb, sales, finance, wms. An agent builds the result page in `page/`.
 - First verdicts: PUR-01 and POS-01 satisfied, SVC-14 partly (*Folded in Kanban* of a vehicle state does nothing).
 - To look at (from the writers, not proved): Public Holidays has no 1 January 2027; *Price to Compare (MYR)* is 0.00 for quantity 0 and so ranks as cheapest; a journal's *Communication Standard* seems to have no effect; *Repair - Create Invoice* seems to ignore only cancelled invoices, not credited ones; about 600 shown texts have no Chinese in the dictionary file.
+- 14:05 result page made. A tested flow costs about 3.80 dollars so far (target 2): each tester looked everything up again. Since then `./fl forms <module> <FLOW>` prints the forms of a flow, and an agent writes `COOKBOOK.md` from the proven scripts; next testers get both.
