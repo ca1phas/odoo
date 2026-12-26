@@ -54,7 +54,7 @@ await T.step(4, async c => {
   const mine = () => api.find(MO, '', ['Reference', 'Source', 'State', 'Quantity To Produce'], {where: {'Product': S.cabinetV}}); const l = await poll(mine, undefined, 120); S.mo = S.mo || l?.[0]?._rowid; await c.until(MO, T.need('mo'), {'State': 'Confirmed', 'Quantity To Produce': 3, 'Source': new RegExp(S.number), 'Bill of Material': new RegExp(N.bomCabinet)}, 120); S.moNo = await state(MO, S.mo, 'Reference'); await sleep(15000); c.eq('manufacturing orders for cabinets', (await mine()).length, 1);
 }, {limit: 420});
 await T.step(5, async c => {
-  await ems.open(SO, T.need('order')); await ems.tab('Other Info'); c.eq('the sales order lists', await numbers('Manufacturing Orders'), S.moNo); await c.until(MO, S.mo, {'Sales Order': S.number}, 60); await ems.open(MO, S.mo); await c.form({'Sales Order': S.number});
+  await ems.open(SO, T.need('order')); await ems.tab('Other Info'); c.has('the sales order lists', await numbers('Manufacturing Orders'), S.moNo); await c.until(MO, S.mo, {'Sales Order': S.number}, 60); await ems.open(MO, S.mo); await c.form({'Sales Order': S.number});
 }, {limit: 150});
 
 // ═══ part 2

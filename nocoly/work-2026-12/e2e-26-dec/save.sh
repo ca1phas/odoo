@@ -3,7 +3,7 @@
 set -e
 U=/tmp/claude-0/s/540252497051/scratchpad/uft; G=/home/user/odoo; D=$G/nocoly/work-2026-12/e2e-26-dec
 cd $U; mkdir -p $D/{lib,flows,tests,results,verdicts,rounds,sweep,extra-topics}
-cp fl t vd *.py *.js save.sh GUIDE-FLOWS.md GUIDE-TEST.md RUNLOG.md limits.json modules.json $D/
+cp fl t vd *.py *.js save.sh GUIDE-FLOWS.md GUIDE-TEST.md RUNLOG.md limits.json modules.json requests.json $D/; python3 requests.py >/dev/null
 cp lib/*.js $D/lib/; cp sheets/extra.md $D/extra-topics/how.md; cp old/extra.md $D/extra-topics/topics.md
 python3 - $U $D <<'P'
 import os,shutil,sys
@@ -57,7 +57,7 @@ if bad:
 print('no private data found')
 P
 done
-cd $G; git add nocoly; if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
+cd $G; git add nocoly CLAUDE.md; if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
 git commit -q -m "${1:-nocoly: user-flow test of 26 to 28 December, results so far}
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
