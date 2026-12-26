@@ -1,0 +1,2215 @@
+{
+ "module": "service",
+ "flows": [
+  {
+   "id": "E2E-SVC-01",
+   "name": "Open the workshop: customer, parts, labour and first stock",
+   "who": "Workshop manager",
+   "goal": "Everything a repair needs is there: the customer, machines and parts on the shelf, the labour and a tag.",
+   "kind": "setup",
+   "modules": [
+    "master",
+    "wms"
+   ],
+   "old": [
+    "SVC-01"
+   ],
+   "start": [
+    "nothing",
+    "existing set-up, used as it is: taxes 10% G and 8% S, units Units and Hours, payment terms 30 Days, location WH/Stock, operation type Shah Alam: Repairs"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the contact [Kopi Corner]: a company, Country Malaysia, Customer Payment Terms 30 Days. Leave the e-mail empty.",
+     "where": "Contacts > Contacts > New",
+     "expect": "Saved and active. On a new repair order [Kopi Corner] is offered under Customer.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make four goods, each Product Type Goods, unit Units, Sales Taxes 10% G. [Espresso machine]: price 2,500.00, cost 1,500.00. [Water pump]: price 120.00, cost 70.00. [Gasket]: price 15.00, cost 5.00. [Valve]: price 45.00, cost 20.00.",
+     "where": "Products > Products > New",
+     "expect": "Four products are saved. Each has one active variant with the same price, cost and tax.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make the service [Repair labour]: Product Type Service, price 80.00, unit Hours, Sales Taxes 8% S, Create on Order Nothing.",
+     "where": "Products > Products > New",
+     "expect": "Saved as a service with the unit Hours and the price 80.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Put the goods on the shelf by a first count: a new stock line in WH/Stock for each, Count 20 for [Espresso machine], 40 for [Water pump], 100 for [Gasket], 40 for [Valve]. Press Apply on each.",
+     "where": "Inventory > Stock > New",
+     "expect": "On hand in WH/Stock: machine 20, water pump 40, gasket 100, valve 40. Nothing of them is reserved.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Make the repair tag [Coffee machines]. Then make a second tag with exactly the same name.",
+     "where": "Repairs > Configuration > Repair Tags > New",
+     "expect": "The first tag is saved. The second is refused, because a tag name is used once.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open a new repair order and read what is filled in. Choose [Espresso machine] under Product to Repair. Do not save yet.",
+     "where": "Repairs > Repair Orders > New",
+     "expect": "Status New, Product Quantity 1.00, Scheduled Date now, Responsible Boon Hong Chai, Priority Normal, Operation Type Shah Alam: Repairs, Location WH/Stock. After the machine is chosen, Unit reads Units.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "On the same form open the choices of Operation Type, of Product to Repair, of Product in a new line of Parts, and of Service in a new line of Services.",
+     "where": "the open form",
+     "expect": "Operation Type offers repair types only. Product to Repair and Parts offer [Valve] and not [Repair labour]. Services offers [Repair labour] and not [Valve].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Empty Operation Type and Location and press save. Then close the form without saving.",
+     "where": "the open form",
+     "expect": "Refused: both fields are required. No repair order is made.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Repair Orders",
+    "Repair Tags",
+    "Repair Parts",
+    "Repair Services",
+    "Unique tag name"
+   ],
+   "basis": "old flow SVC-01; addons/repair/models/repair.py:792-795 (tag name once); BUSINESS-RULES.md N47, N48 (only goods are repaired, only repair operation types). The large first count lets every later flow and every repeat find its parts."
+  },
+  {
+   "id": "E2E-SVC-02",
+   "name": "A customer's machine: taken in, repaired, invoiced, paid, handed back",
+   "who": "Service desk, technician, accountant",
+   "goal": "The whole life of a walk-in repair, from the receipt of the machine to the money and the machine given back.",
+   "kind": "main",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SVC-02"
+   ],
+   "start": [
+    "made in E2E-SVC-01: [Kopi Corner], [Espresso machine], [Water pump], [Gasket], [Repair labour], the tag [Coffee machines]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Take the machine in. New transfer: Operation Type Shah Alam: Receipts, Contact [Kopi Corner], Assign Owner [Kopi Corner], one line [Espresso machine] with demand 1. Press Mark as To Do, then Validate.",
+     "where": "Inventory > Transfers > New",
+     "expect": "The transfer is Done. Inventory > Stock has a line of 1 [Espresso machine] in WH/Stock with Owner [Kopi Corner], apart from our own machines.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Create Repair on this receipt. In the form choose Product to Repair [Espresso machine], Repair Description [leaks at the group head], Tags [Coffee machines]. Parts: Add [Water pump] 1 and Add [Gasket] 2. Services: [Repair labour] 1.5. Save.",
+     "where": "the receipt > Create Repair",
+     "expect": "The form comes with Customer [Kopi Corner], Transfer = this receipt, Operation Type Shah Alam: Repairs and Location WH/Stock. Saved with a reference WH/RO/ and five digits, Status New, no Parts Transfer. The receipt lists the repair under Repairs on the tab Traceability.",
+     "type": "cross-module",
+     "covers": [
+      "SVC-G2"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Note On Hand and Reserved of [Water pump] and [Gasket] in WH/Stock. Press Confirm Repair.",
+     "where": "the repair; Inventory > Stock",
+     "expect": "Status Confirmed. Parts Transfer WH/REP/… is Ready: 1 water pump and 2 gaskets from WH/Stock to Production, Source Document the repair reference. Reserved goes up by 1 and 2, On Hand stays. Parts Availability reads Available.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Start Repair. Then look at the board By Status.",
+     "where": "the repair; Repairs > Repair Orders > By Status",
+     "expect": "Status Under Repair. The card stands in the column Under Repair and says Available.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press End Repair.",
+     "where": "the repair; Inventory > Stock",
+     "expect": "Status Repaired and Parts Transfer Done. On Hand is 1 water pump and 2 gaskets lower than in step 3. The customer's machine is still in WH/Stock, 1. Parts Availability is no longer shown.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Create Invoice. Open the invoice under Invoices.",
+     "where": "the repair > Create Invoice; the invoice",
+     "expect": "A notice says that a draft invoice was made. Draft customer invoice for [Kopi Corner], Source Document the repair reference, Payment Terms 30 Days. Lines: water pump 1 x 120.00, gasket 2 x 15.00, labour 1.5 x 80.00. Untaxed 270.00, tax 24.60 (15.00 + 9.60), total 294.60.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Confirm the invoice. Do not send it.",
+     "where": "Invoicing > Invoices > the invoice > Confirm",
+     "expect": "Status Posted with a number INV/2026/…. Due Date is 30 days after the Invoice Date. Journal items: receivable debit 294.60, sales credit 270.00, tax credit 15.00 and 9.60; both sides 294.60.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The customer pays at once: press Pay, take the bank journal that is offered and Payment Method Manual Payment, amount 294.60, date today.",
+     "where": "the invoice > Pay",
+     "expect": "Amount Due 0.00 and Payment Status Paid. A payment of 294.60 is linked to the invoice.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Hand the machine back. New transfer: Operation Type Shah Alam: Deliveries, Contact [Kopi Corner], Assign Owner [Kopi Corner], one line [Espresso machine] with demand 1. Press Mark as To Do, then Validate.",
+     "where": "Inventory > Transfers > New",
+     "expect": "The transfer is Done. WH/Stock holds no [Espresso machine] owned by [Kopi Corner] any more. The number of our own machines has not changed.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "More than five minutes after step 5, open the repair and try to change Repair Description and the quantity of a part.",
+     "where": "the repair",
+     "expect": "Nothing can be typed: the repair is closed. It still shows its parts, its receipt and its invoice.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Repair Orders › Confirm Repair",
+    "Repair Orders › Start Repair",
+    "Repair Orders › End Repair",
+    "Repair Orders › Create Invoice",
+    "Transfer › Create Repair",
+    "Repair - An ended repair is closed (automation)",
+    "Repair Orders: Confirm Repair (automation)",
+    "Repair Orders: End Repair (automation)"
+   ],
+   "basis": "old flow SVC-02 (figures seen on 24 December); repair SVC-G2 (Create Repair on a done receipt); addons/repair/models/stock_picking.py"
+  },
+  {
+   "id": "E2E-SVC-03",
+   "name": "The customer wants a price first: quotation, order, repair, invoice",
+   "who": "Service desk, customer, technician",
+   "goal": "A repair is quoted, agreed, done and invoiced through the sales order.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SVC-03"
+   ],
+   "start": [
+    "made in E2E-SVC-01: [Kopi Corner], [Espresso machine], [Valve], [Gasket], [Repair labour]",
+    "the work is done at the customer's place: the machine stays there, so it is not received and not handed back"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New repair order: Customer [Kopi Corner], Product to Repair [Espresso machine], Repair Description [no steam]. Parts: Add [Valve] 1, Add [Gasket] 1. Services: [Repair labour] 1. Save.",
+     "where": "Repairs > Repair Orders > New",
+     "expect": "Saved with Status New. The buttons Confirm Repair, Cancel Repair and Create Quotation are offered; Start Repair, End Repair and Create Invoice are not.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Create Quotation and open the order under Sales Order.",
+     "where": "the repair > Create Quotation; Sales > Orders",
+     "expect": "A notice names the quotation. Status Quotation, Customer [Kopi Corner], Source Document the repair reference, Payment Terms 30 Days. Lines: valve 1 x 45.00, gasket 1 x 15.00, labour 1 x 80.00. Untaxed 140.00, tax 12.40 (6.00 + 6.40), total 152.40.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "On the repair try to change the Customer. Look for Create Quotation and Create Invoice.",
+     "where": "the repair",
+     "expect": "Customer is read-only once the repair is quoted. Neither button is offered.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The customer agrees: press Confirm on the quotation.",
+     "where": "Sales > Orders > the quotation",
+     "expect": "Status Sales Order. No delivery is made for the parts or the labour. The order lists the repair under Repairs.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Note On Hand of [Valve] and [Gasket]. Press Confirm Repair, Start Repair and End Repair, one after the other.",
+     "where": "the repair; Inventory > Stock",
+     "expect": "Status Repaired. On Hand falls by exactly 1 valve and 1 gasket: each part leaves the shelf once, not again for the order.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open the order again.",
+     "where": "Sales > Orders > the order",
+     "expect": "Quantity Delivered is 1.00 on each of the three lines. Delivery Status Fully Delivered, Invoice Status To Invoice.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Create Invoice on the order, regular invoice, and confirm the draft.",
+     "where": "Sales > Orders > Create Invoice; Invoicing > Invoices > Confirm",
+     "expect": "One posted invoice with the three lines, untaxed 140.00, tax 12.40, total 152.40. The order reads Fully Invoiced, Quantity Invoiced 1.00 on each line.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Open the list of repairs. Filter by Customer [Kopi Corner], then also by Status Repaired.",
+     "where": "Repairs > Repair Orders",
+     "expect": "This repair is in the list with both filters. Every row shown is of [Kopi Corner] and reads Repaired.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Repair Orders › Create Quotation",
+    "Repair Orders › Confirm Repair",
+    "Repair - A quotation follows the warranty and the status of its repair (automation)",
+    "Repair - A part of a quoted repair goes to its quotation (automation)"
+   ],
+   "basis": "old flow SVC-03 (all steps seen on 24 December); addons/repair/models/repair.py action_create_sale_order"
+  },
+  {
+   "id": "E2E-SVC-04",
+   "name": "A repair sold on a sales order, and an order that changes its mind",
+   "who": "Salesperson and technician",
+   "goal": "Selling a repair makes the repair order by itself; what the technician uses is charged on the same order; cancelling and reopening the order moves the repair along.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SVC-01"
+   ],
+   "start": [
+    "made in E2E-SVC-01: [Kopi Corner], [Espresso machine], [Gasket]",
+    "the work is done at the customer's place: the machine stays there, so it is not received and not handed back"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the service [On-site repair]: Product Type Service, price 150.00, unit Units, Sales Taxes 8% S, Invoicing Policy Ordered quantities. Open the choices of Create on Order and take Repair Order. Save.",
+     "where": "Products > Products > New",
+     "expect": "Create on Order offers Nothing, Task, Project & Task, Project and Repair Order. Saved with Repair Order.",
+     "type": "normal",
+     "covers": [
+      "SVC-G1"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "New quotation for [Kopi Corner] with one line [On-site repair] quantity 1. Press Confirm.",
+     "where": "Sales > Orders > New",
+     "expect": "Untaxed 150.00, tax 12.00, total 162.00. Status Sales Order. No delivery is made for the service.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Wait up to a minute and open the repair that the order lists under Repairs.",
+     "where": "the order > Repairs; the repair",
+     "expect": "Exactly one repair: Status Confirmed, Customer [Kopi Corner], Sales Order this order, Operation Type Shah Alam: Repairs, Location WH/Stock, Responsible the salesperson. Product to Repair is still empty.",
+     "type": "automation",
+     "covers": [
+      "SVC-G1"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "The technician is at the cafe and fills in what he works on: Product to Repair [Espresso machine]. In Parts he adds Add [Gasket] 2. Save.",
+     "where": "the repair",
+     "expect": "Within a minute the repair has a Parts Transfer with 2 gaskets reserved, Parts Availability Available. The order gets a second line, gasket 2 x 15.00: untaxed 180.00, tax 15.00 (12.00 + 3.00), total 195.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Start Repair, then End Repair.",
+     "where": "the repair; the order; Inventory > Stock",
+     "expect": "Status Repaired. On Hand of the gasket falls by 2. On the order the gasket line reads Quantity Delivered 2.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Create Invoice on the order, regular invoice, and confirm the draft.",
+     "where": "Sales > Orders > Create Invoice; Invoicing > Invoices > Confirm",
+     "expect": "One posted invoice: repair 1 x 150.00, gasket 2 x 15.00, untaxed 180.00, tax 15.00, total 195.00. The order reads Fully Invoiced.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Another order for [Kopi Corner]: one line [On-site repair] 1. Confirm it. Then add a second line [On-site repair] 1 to the confirmed order and save.",
+     "where": "Sales > Orders",
+     "expect": "The order lists two repairs under Repairs, both Confirmed: one from the confirmation, one from the added line.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The customer cancels: press Cancel on the order.",
+     "where": "Sales > Orders > the order > Cancel",
+     "expect": "The order is Cancelled. Both repairs become Cancelled by themselves within a minute.",
+     "type": "automation",
+     "covers": [
+      "SVC-G1"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "He comes back: press Set to Quotation, then Confirm. Wait up to two minutes.",
+     "where": "the order",
+     "expect": "The same two repairs are Confirmed again. There is no third repair.",
+     "type": "automation",
+     "covers": [
+      "SVC-G1"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Only one machine needs work: set the quantity of the second line to 0 and save.",
+     "where": "the order",
+     "expect": "The repair of the second line becomes Cancelled. The repair of the first line stays Confirmed.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Clear up: press Cancel on this order.",
+     "where": "the order",
+     "expect": "The order is Cancelled and both of its repairs are Cancelled. The repair of step 5 is not touched: it stays Repaired.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Products › Create on Order = Repair Order",
+    "Sales Sub - A service makes its repair order (automation)",
+    "Sales - A cancelled order cancels its draft invoices (automation)",
+    "Repair - Stock follows the parts of a confirmed repair (automation)",
+    "Repair - A changed part of a confirmed repair is marked (automation)",
+    "Repair Orders › Start Repair",
+    "Repair Orders › End Repair"
+   ],
+   "basis": "repair SVC-G1 (seen on 25 December: one repair per line, cancel, quantity 0, opened again in about 40 seconds); workflow 6b2aee50f628c04aa310e356 hands a part of any repair with a Sales Order to that order, as addons/repair/models/stock_move.py _create_repair_sale_order_line does. The tester settles: that a part added to a sold repair reaches the order (step 4) was not walked before."
+  },
+  {
+   "id": "E2E-SVC-05",
+   "name": "The work turns out different: parts and hours change on the bench",
+   "who": "Technician and service desk",
+   "goal": "Every change of a repair under way reaches the stock, the quotation and the invoice; what was really used is charged.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SVC-04"
+   ],
+   "start": [
+    "made in E2E-SVC-01: [Kopi Corner], [Espresso machine], [Water pump], [Gasket], [Valve], [Repair labour]",
+    "the work is done at the customer's place: the machine stays there, so it is not received and not handed back"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Note On Hand of [Water pump], [Gasket] and [Valve]. New repair for [Kopi Corner], [Espresso machine], description [pressure too low]: Add [Water pump] 1, Add [Gasket] 2, Services [Repair labour] 1. Press Create Quotation, confirm the order, then press Confirm Repair and Start Repair.",
+     "where": "Repairs > Repair Orders; Sales > Orders",
+     "expect": "Order: untaxed 230.00, tax 21.40, total 251.40, Status Sales Order. Repair: Status Under Repair, 1 pump and 2 gaskets reserved on its Parts Transfer.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Change the gaskets from 2 to 4 and save.",
+     "where": "the repair > Parts",
+     "expect": "The gasket move of the same Parts Transfer asks for 4 and has 4 reserved. The order line reads gasket 4 x 15.00 = 60.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Add a part: Add [Valve] 1, save.",
+     "where": "the repair > Parts",
+     "expect": "The valve joins the same Parts Transfer, no second transfer, and is reserved. The order gets a line valve 1 x 45.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The pump is fine after all: delete its line and save.",
+     "where": "the repair > Parts",
+     "expect": "The pump's move is cancelled and no pump is reserved for this repair. Its order line goes to quantity 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Raise the labour from 1 to 2 hours, save. Add a second line [Repair labour] 0.5, save, and delete it again.",
+     "where": "the repair > Services",
+     "expect": "The order line reads labour 2 x 80.00 = 160.00. The second line came with 0.5 and is at quantity 0 now. Order: untaxed 265.00, tax 23.30 (6.00 + 4.50 + 12.80), total 288.30.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Type -1 as Demand of the gaskets and save. Then put 4 back.",
+     "where": "the repair > Parts",
+     "expect": "Refused: \"You can not enter negative quantities.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "On the gasket line try to change Product and Unit.",
+     "where": "the repair > Parts",
+     "expect": "Both are read-only, because the part is already on a stock move. Demand can still be changed.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Change the gaskets from 4 to 3, save, and press End Repair at once. If a notice asks to wait, press End Repair again after a minute.",
+     "where": "the repair",
+     "expect": "It never ends with the old quantity. Either the notice says a changed part is still being handed over to stock, or it ends with 3. In the end Status is Repaired.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Compare On Hand with step 1 and count the transfers of this repair.",
+     "where": "Inventory > Stock; Inventory > Transfers",
+     "expect": "Gasket 3 lower, valve 1 lower, water pump unchanged. The repair has one Parts Transfer, Done.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Try to add a part and to change the hours.",
+     "where": "the repair > Parts, Services",
+     "expect": "Both tables are read-only once the repair is Repaired.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Create Invoice on the order, regular invoice, and confirm it.",
+     "where": "Sales > Orders > Create Invoice; Invoicing > Invoices",
+     "expect": "Lines gasket 3 x 15.00, valve 1 x 45.00, labour 2 x 80.00 and no water pump. Untaxed 250.00, tax 21.80 (4.50 + 4.50 + 12.80), total 271.80, posted.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Repair Parts",
+    "Repair Services",
+    "Repair - A confirmed repair's list of parts changes (automation)",
+    "Repair - A deleted part leaves the quotation (automation)",
+    "Repair - A service of a quoted repair goes to its quotation (automation)",
+    "Repair - A deleted service leaves the quotation (automation)"
+   ],
+   "basis": "old flow SVC-04 (all steps and figures seen on 24 December); BUSINESS-RULES.md D6-06; addons/repair/models/repair.py:571-574"
+  },
+  {
+   "id": "E2E-SVC-06",
+   "name": "A part is missing: order it, receive it in two lots, finish the repair",
+   "who": "Technician, buyer and storekeeper",
+   "goal": "The repair says which part is missing and when it comes, cannot be ended without it, and goes on by itself when the part arrives.",
+   "kind": "exception",
+   "modules": [
+    "purchase",
+    "wms"
+   ],
+   "old": [
+    "SVC-06"
+   ],
+   "start": [
+    "made in E2E-SVC-01: [Espresso machine], [Repair labour]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the vendor [Klang Parts] (a company). Make two goods with Sales Taxes 10% G: [Heating element], price 90.00, cost 50.00; [Control board], price 300.00, cost 180.00, Track Inventory on with Tracking By Unique Serial Number. Count 1 [Control board] with the serial number [CB-001] into WH/Stock and press Apply. Do not count the heating element.",
+     "where": "Contacts > Contacts; Products > Products; Inventory > Stock",
+     "expect": "On hand in WH/Stock: control board [CB-001] 1. There is no stock of the heating element.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Our own demo machine is cold. New repair without a customer: Product to Repair [Espresso machine], description [demo machine is cold], Scheduled Date today, Add [Heating element] 3, Add [Control board] 1. Save.",
+     "where": "Repairs > Repair Orders > New",
+     "expect": "Saved without a customer, Status New. Create Quotation is not offered.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Confirm Repair.",
+     "where": "the repair",
+     "expect": "Status Confirmed. Parts Availability reads Not available. In Parts the heating element reads Not available and the control board Available. Missing Parts names the heating element with 3 missing. The Parts Transfer is not Ready.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Start Repair, then End Repair.",
+     "where": "the repair",
+     "expect": "The repair starts but does not end: it stays Under Repair. The notice says that it was not ended because its parts could not be taken out of stock, and gives Inventory's reason. Nothing has left the stock.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Order the part: new purchase order, Vendor [Klang Parts], line [Heating element] 3 x 50.00, Expected Arrival today + 4 days. Press Confirm Order. Look at the repair again.",
+     "where": "Purchase > Purchase Orders > New; the repair",
+     "expect": "The purchase order has a receipt for 3. On the repair Missing Parts now says that the part is expected on today + 4 days, after the scheduled date, and names heating element 3.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Only one piece comes: on the receipt set the done quantity to 1, press Validate and choose Create Backorder.",
+     "where": "Inventory > Transfers > the receipt",
+     "expect": "The receipt is Done with 1, a backorder for 2 is open. Within a minute the heating element on the repair reads Only 1 of 3 available. The repair itself still reads Not available.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "The other two come: open the backorder and press Validate. Nobody touches the repair.",
+     "where": "Inventory > Transfers > the backorder",
+     "expect": "Within a minute the part and the repair read Available, Missing Parts is gone and the Parts Transfer is Ready with 3 heating elements and 1 control board.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press End Repair again.",
+     "where": "the repair; its Parts Transfer; Inventory > Stock",
+     "expect": "Status Repaired, Parts Transfer Done. WH/Stock holds no heating element and no [CB-001] any more. The done move names the serial number [CB-001].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "An inspection without any part: new repair for [Espresso machine] with Services [Repair labour] 0.5 only. Press Confirm Repair, Start Repair, End Repair.",
+     "where": "Repairs > Repair Orders",
+     "expect": "Goes from New to Confirmed, Under Repair and Repaired. No Parts Transfer is made and Parts Availability stays empty.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Repair Orders › Confirm Repair",
+    "Repair Orders › Start Repair",
+    "Repair Orders › End Repair",
+    "SVC-G11 Parts Availability and Missing Parts",
+    "Inventory: waiting parts reserve when goods come in (automation)"
+   ],
+   "basis": "old flow SVC-06; repair SVC-G11 (words seen: Not available, Only 1 of 3 available, \"Expected 30/12/2026, after the scheduled date\", Available about 25 seconds after receiving). Recorded difference, 28-repair.md §5.3: Odoo would end the repair with what there is, EMS needs the parts reserved."
+  },
+  {
+   "id": "E2E-SVC-07",
+   "name": "Sold machine comes back under warranty: returned, repaired free of charge, given back",
+   "who": "Technician and service desk",
+   "goal": "A machine that was sold comes back, warranty work costs the customer nothing, the parts taken out go to scrap or back on the shelf, and the machine returns to the customer.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SVC-05"
+   ],
+   "start": [
+    "made in E2E-SVC-01: [Kopi Corner], [Espresso machine], [Water pump], [Valve], [Gasket], [Repair labour]"
+   ],
+   "steps": [
+    {
+     "do": "New order for [Kopi Corner]: 1 [Espresso machine] at 2,500.00. Press Confirm. Open its delivery and press Validate.",
+     "where": "Sales > Orders > New; Inventory > Transfers",
+     "expect": "Order: untaxed 2,500.00, tax 250.00, total 2,750.00. The delivery is Done and On Hand of our machines is 1 lower.",
+     "type": "cross-module",
+     "covers": [],
+     "no": 1
+    },
+    {
+     "do": "The machine loses pressure and comes back. On the done delivery look for Create Repair, then press Create Return. On the return press Mark as To Do and Validate.",
+     "where": "the delivery > Create Return; the return",
+     "expect": "The delivery does not offer Create Repair. The return names the delivery under Return Of and is Done: the machine is back in WH/Stock.",
+     "type": "cross-module",
+     "covers": [],
+     "no": 2
+    },
+    {
+     "do": "On the done return press Create Repair: Product to Repair [Espresso machine], Repair Description [no pressure, under warranty], Under Warranty ticked. Parts: Add [Water pump] 1, Remove [Water pump] 1 (the broken one), Recycle [Valve] 1. Services: [Repair labour] 1. Save.",
+     "where": "the return > Create Repair",
+     "expect": "The form comes with Customer [Kopi Corner] and Transfer = the return. Saved with Under Warranty on, three part lines (Add, Remove, Recycle) and one service.",
+     "type": "cross-module",
+     "covers": [
+      "SVC-G2"
+     ],
+     "no": 3
+    },
+    {
+     "no": 4,
+     "do": "Press Create Quotation and open the order.",
+     "where": "the repair; Sales > Orders",
+     "expect": "Two lines only, water pump 1 and labour 1, both at 0.00. Total 0.00. The removed and the recycled part are not on it.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "It turns out to be water damage: untick Under Warranty and save.",
+     "where": "the repair; the order",
+     "expect": "The prices come back on the quotation: 120.00 and 80.00. Untaxed 200.00, tax 18.40, total 218.40.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The customer shows an extended warranty: tick Under Warranty again and save.",
+     "where": "the repair; the order",
+     "expect": "Both lines are at 0.00 again, total 0.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Confirm Repair.",
+     "where": "the repair",
+     "expect": "The Parts Transfer holds only the water pump to add, reserved. The lines Remove and Recycle have no stock move yet and no Availability.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Note On Hand of [Water pump] and [Valve] in WH/Stock, and of [Water pump] in the scrap location. Press Start Repair and End Repair.",
+     "where": "the repair; Inventory > Stock",
+     "expect": "Status Repaired with three transfers, all Done within a minute: Parts Transfer from WH/Stock to Production (pump 1), Removed Parts Transfer from Production to Scrap (pump 1), Recycled Parts Transfer from Production to WH/Stock (valve 1).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Compare the stock with step 8.",
+     "where": "Inventory > Stock",
+     "expect": "WH/Stock: water pump 1 lower, valve 1 higher. The scrap location holds 1 water pump more.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Confirm the quotation.",
+     "where": "Sales > Orders > the order > Confirm",
+     "expect": "Status Sales Order with total 0.00. Pump and labour read Quantity Delivered 1.00. The customer owes nothing.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "do": "Give the machine back: on the return press Create Return, then Mark as To Do and Validate.",
+     "where": "Inventory > Transfers > the return; Sales > Orders > the order of step 1",
+     "expect": "A transfer from WH/Stock to the customer is Done, with the return under Return Of. The order of step 1 reads Quantity Delivered 1.00 for the machine again.",
+     "type": "cross-module",
+     "covers": [],
+     "no": 11
+    },
+    {
+     "no": 12,
+     "do": "A second warranty repair without a quotation: Customer [Kopi Corner], Product to Repair [Espresso machine], Under Warranty ticked, Add [Gasket] 1, Services [Repair labour] 0.5. Press Confirm Repair, Start Repair, End Repair, then Create Invoice. Read the draft, then press Cancel on it.",
+     "where": "Repairs > Repair Orders; Invoicing > Invoices",
+     "expect": "The draft invoice has gasket 1 and labour 0.5, both at 0.00, total 0.00. After Cancel it is Cancelled and the repair stays Repaired.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Print the first repair from the printer sign and read the preview. Close it.",
+     "where": "the first repair > print",
+     "expect": "The paper names the customer, the machine, the warranty, the description and the parts, and is easy to read. Nothing is sent.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Repair Orders › Create Quotation",
+    "Repair Orders › Create Invoice",
+    "Repair Orders: removed parts go to scrap when the repair ends (automation)",
+    "Repair Orders: recycled parts go back to stock when the repair ends (automation)",
+    "Repair - A quotation follows the warranty and the status of its repair (automation)",
+    "Transfer › Create Repair"
+   ],
+   "basis": "old flow SVC-05 (steps 4 to 10 seen on 24 December); repair SVC-G2 (a done return offers Create Repair, a done delivery does not). Step 11: Odoo gives a repaired product back by a return of the return; the tester settles that Create Return on a return leads back to the customer and to the order. Step 12 is new: the button Create Invoice says \"under warranty they are free\"."
+  },
+  {
+   "id": "E2E-SVC-08",
+   "name": "The customer says no, and comes back a week later",
+   "who": "Service desk",
+   "goal": "A cancelled repair frees its parts and charges nothing; taken up again it is quoted, done and invoiced as if nothing had happened.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "SVC-07"
+   ],
+   "start": [
+    "made in E2E-SVC-01: [Kopi Corner], [Espresso machine], [Water pump], [Repair labour]",
+    "the work is done at the customer's place: the machine stays there, so it is not received and not handed back"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New repair for [Kopi Corner], [Espresso machine], description [too expensive]: Add [Water pump] 1, Services [Repair labour] 1. Press Create Quotation, then Confirm Repair. Note On Hand and Reserved of the pump.",
+     "where": "Repairs > Repair Orders; Inventory > Stock",
+     "expect": "Quotation: untaxed 200.00, tax 18.40, total 218.40. 1 pump is reserved for this repair.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "The customer says no: press Cancel Repair and answer yes.",
+     "where": "the repair; its order; Inventory > Stock",
+     "expect": "It asks \"Cancel this repair? Its parts that are not taken yet are let go.\" Then Status Cancelled, the Parts Transfer is Cancelled and the pump is free again. On the quotation both lines, the pump and the labour, go to quantity 0 and the total to 0.00.",
+     "type": "automation",
+     "covers": [
+      "SVC-B1"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Look at the buttons and try to change Parts and Services.",
+     "where": "the cancelled repair",
+     "expect": "Only Set to Draft is offered. Parts and Services are read-only.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "A week later he agrees: press Set to Draft.",
+     "where": "the repair; its order",
+     "expect": "Status New, no Parts Transfer is named any more. The quotation charges both lines again: total 218.40.",
+     "type": "automation",
+     "covers": [
+      "SVC-B1"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "He wants a full service: raise the labour from 1 to 2 hours and save.",
+     "where": "the repair > Services; its order",
+     "expect": "Quotation: labour 2 x 80.00 = 160.00, untaxed 280.00, tax 24.80 (12.00 + 12.80), total 304.80.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Confirm Repair, Start Repair, End Repair.",
+     "where": "the repair; Inventory > Stock",
+     "expect": "Status Repaired. A new Parts Transfer is made and Done. On Hand of the pump is 1 lower than in step 1, not 2.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Look for Cancel Repair. Look for Delete in the menu of the record and above the ticked row in the list.",
+     "where": "the repair; Repairs > Repair Orders",
+     "expect": "Cancel Repair is not offered on a repaired order. Delete is not offered at all: a repair is cancelled, not deleted.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Confirm the quotation, press Create Invoice, regular invoice, and confirm it.",
+     "where": "Sales > Orders; Invoicing > Invoices",
+     "expect": "One posted invoice: pump 1 x 120.00, labour 2 x 80.00, total 304.80. The order reads Fully Invoiced.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Another repair without a quotation: Add [Water pump] 1. Press Confirm Repair, Start Repair, and then Cancel Repair, because the customer takes his machine back.",
+     "where": "Repairs > Repair Orders; Inventory > Stock",
+     "expect": "It goes from Under Repair to Cancelled. Its Parts Transfer is Cancelled, On Hand of the pump does not change and nothing of it stays reserved.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Repair Orders › Cancel Repair",
+    "Repair Orders › Set to Draft",
+    "Repair Orders: Cancel Repair (automation)",
+    "Repair Orders: Set to Draft (automation)"
+   ],
+   "basis": "old flow SVC-07; repair SVC-B1 (218.40, 0.00, 304.80 seen on 25 December); BUSINESS-RULES.md DEL-01 (documents are cancelled, not deleted)"
+  },
+  {
+   "id": "E2E-SVC-09",
+   "name": "Invoice straight from the repair: what is refused, a wrong draft, a credit, a late quotation",
+   "who": "Service desk and accountant",
+   "goal": "A repair without a quotation is invoiced once and only once, and mistakes on the way can be put right.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "SVC-08"
+   ],
+   "start": [
+    "made in E2E-SVC-01: [Kopi Corner], [Espresso machine], [Gasket], [Repair labour]",
+    "the work is done at the customer's place: the machine stays there, so it is not received and not handed back"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New repair for [Kopi Corner], [Espresso machine], description [dripping]: Add [Gasket] 1, Services [Repair labour] 1. No quotation. Press Confirm Repair and Start Repair and look for Create Invoice. Then press End Repair and look again.",
+     "where": "Repairs > Repair Orders",
+     "expect": "Create Invoice is not offered while the repair is Confirmed or Under Repair. It is offered once the repair is Repaired.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Come back more than five minutes later, when the repair is closed, and press Create Invoice.",
+     "where": "the repair",
+     "expect": "A draft invoice is made although the repair is closed: gasket 1 x 15.00, labour 1 x 80.00, untaxed 95.00, tax 7.90 (1.50 + 6.40), total 102.90. It stands under Invoices on the repair.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Create Invoice again.",
+     "where": "the repair",
+     "expect": "Refused with a notice: the repair has a draft invoice already. No second invoice is made.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The draft is wrong: press Cancel on it. Then press Create Invoice on the repair again.",
+     "where": "Invoicing > Invoices > Cancel; the repair",
+     "expect": "The first invoice is Cancelled. A new draft has the same two lines, total 102.90.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Create Quotation on this repair.",
+     "where": "the repair",
+     "expect": "Refused with a notice: it is invoiced already, see Invoices. No order is made.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Confirm the new invoice. Press Create Invoice on the repair once more.",
+     "where": "Invoicing > Invoices > Confirm; the repair",
+     "expect": "The invoice is Posted. The button is refused: everything on this repair is invoiced already.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "The price was wrong. On the posted invoice press Credit Note: Reason displayed on Credit Note [wrong price], Reversal date today, tick Make a new draft to correct.",
+     "where": "Invoicing > Invoices > the invoice > Credit Note",
+     "expect": "A credit note of 102.90 is confirmed at once. The invoice reads Reversed with Amount Due 0.00. A new draft invoice with the same two lines and no number stands ready.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "In the new draft change the Unit Price of the labour from 80.00 to 60.00 and press Confirm. Then press Create Invoice on the repair once more.",
+     "where": "Invoicing > Invoices > the new draft; the repair",
+     "expect": "The new invoice is Posted: untaxed 75.00, tax 6.30 (1.50 + 4.80), total 81.30. Create Invoice is still refused, so the customer is charged once: he owes 81.30.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "A repair where nothing was found: Customer [Kopi Corner], [Espresso machine], no part, no service. Press Confirm Repair, Start Repair, End Repair and Create Invoice.",
+     "where": "Repairs > Repair Orders",
+     "expect": "The repair ends. Create Invoice is refused with a notice: there is nothing to invoice.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Another repair for [Kopi Corner] with Add [Gasket] 1, ended. More than five minutes later press Create Quotation.",
+     "where": "Repairs > Repair Orders; Sales > Orders",
+     "expect": "A quotation is made although the repair is closed: gasket 1 x 15.00, total 16.50, Quantity Delivered 1.00 already. The repair names it under Sales Order.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Repair Orders › Create Invoice",
+    "Repair Orders › Create Quotation",
+    "Repair - An ended repair is closed (automation)",
+    "Invoices › Credit Note"
+   ],
+   "basis": "old flow SVC-08 (steps 1 to 6, 9 and 10 seen on 24 December); the window Credit Note with Make a new draft to correct as in old flow SALES step \"Credit Note and tick Make a new draft to correct\". A plain credit note without that tick is not tried: the live step \"What is left to invoice?\" of workflow 6b2b1b8bffa867db91d9c9dc leaves out cancelled invoices only."
+  },
+  {
+   "id": "E2E-SVC-10",
+   "name": "Set up the machine park: team, stage, categories, machines and who uses them",
+   "who": "Maintenance manager",
+   "goal": "Every machine has a team, a technician and a user, and a machine that is put away is no longer offered.",
+   "kind": "setup",
+   "modules": [
+    "hr"
+   ],
+   "old": [
+    "SVC-09"
+   ],
+   "start": [
+    "nothing",
+    "existing employee, used as it is: TEST Expense 37 - Mona (manager), the employee record of Boon Hong Chai"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the team [Cafe team] with Team Members Boon Hong Chai. Make the stage [Waiting for a part]: Sequence 2, Maintenance Teams [Cafe team] only.",
+     "where": "Maintenance > Configuration > Maintenance Teams > New; Maintenance Stages > New",
+     "expect": "Both are saved. The team is Active and shows 0 for To Do, Scheduled, Unscheduled, High Priority and Blocked.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the category [Coffee equipment] with Responsible Boon Hong Chai, and the category [Furniture] with Responsible left empty.",
+     "where": "Maintenance > Configuration > Equipment Categories > New",
+     "expect": "Both are saved. [Furniture] has no Responsible.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make the employee [Barista Chong] without a Related User, and the department [Cafe bar] without a Manager.",
+     "where": "Employees > Employees > New; Employees > Departments > New",
+     "expect": "Both are saved. The department has no Manager.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "New equipment [Grinder G1]. Choose Equipment Category [Furniture], then [Coffee equipment], and watch Technician. Do not save yet.",
+     "where": "Maintenance > Equipment > New",
+     "expect": "With [Furniture] Technician is empty. With [Coffee equipment] it becomes Boon Hong Chai at once, the person responsible for that category.",
+     "type": "automation",
+     "covers": [
+      "SVC-G3"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Go on: Maintenance Team [Cafe team], Serial Number [G1-0001], Cost 1,800.00, Warranty Expiration Date 31/12/2027, Used By Employee, Assigned Employee [Barista Chong]. Save.",
+     "where": "the same form",
+     "expect": "Saved and Active, Technician Boon Hong Chai, Assigned Date today. Owner stays empty, because this employee has no user. The employee's page lists the grinder under Equipment.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Give the grinder to a person with a user: Assigned Employee TEST Expense 37 - Mona (manager). Save.",
+     "where": "Maintenance > Equipment > [Grinder G1]",
+     "expect": "Owner becomes Boon Hong Chai within some seconds, Assigned Date is today. [Barista Chong] no longer lists the grinder.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Give it to a department: Used By Department, Assigned Department [Cafe bar]. Save.",
+     "where": "the equipment",
+     "expect": "Assigned Employee is hidden and emptied. Owner is empty, because the department has no manager. The former user does not stay as Owner.",
+     "type": "automation",
+     "covers": [
+      "SVC-B2"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Make a second machine [Milk frother F1], category [Coffee equipment], team [Cafe team], first with the serial number of the grinder [G1-0001]. Then correct it to [F1-0001], take the Technician out by hand and save.",
+     "where": "Maintenance > Equipment > New",
+     "expect": "The used serial number is refused. With its own number the machine is saved, and Technician stays empty.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Archive on the frother and answer yes. Look for it in the list and under Equipment on a new maintenance request (do not save that request).",
+     "where": "Maintenance > Equipment > Archive; Maintenance Requests > New",
+     "expect": "It asks whether you are sure. The frother leaves the view Equipment, stands in the view Archived and is not offered on a request.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Unarchive on the frother.",
+     "where": "Maintenance > Equipment > Archived > Unarchive",
+     "expect": "It is back in the view Equipment and is offered on a new request. Its team, category and serial number are as before.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Maintenance Teams",
+    "Maintenance Stages",
+    "Equipment Categories",
+    "Equipment",
+    "Equipment › Archive",
+    "Equipment › Unarchive",
+    "Equipment: who uses it, and its owner (automation)"
+   ],
+   "basis": "old flow SVC-09; repairs SVC-B2 and SVC-G3 (seen on 25 December); BUSINESS-RULES.md N09 (serial number once), N56; addons/maintenance/models/maintenance.py:148-150"
+  },
+  {
+   "id": "E2E-SVC-11",
+   "name": "A machine breaks down: report, plan, wait for a part, repair, close",
+   "who": "Barista, maintenance manager, technician",
+   "goal": "A breakdown goes from the report to the end, and the technician always has the right to-do for it.",
+   "kind": "main",
+   "modules": [
+    "crm"
+   ],
+   "old": [
+    "SVC-10"
+   ],
+   "start": [
+    "made in E2E-SVC-10: [Grinder G1] and [Milk frother F1] with [Cafe team], the stage [Waiting for a part], the category [Coffee equipment]",
+    "existing team, used as it is: Internal Maintenance"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Report: new request, Subjects [grinder makes a loud noise], Equipment [Grinder G1], Request Date today - 6 days, no Scheduled Date. Read what is filled in and save.",
+     "where": "Maintenance > Maintenance Requests > New",
+     "expect": "Team [Cafe team] and Technicians Boon Hong Chai come from the grinder, Equipment Category shows [Coffee equipment], Maintenance Type Corrective, State In Progress. After saving, Stage is New Request and the card is on the board. The tab Activities is empty.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Try to save a request without equipment and without a team. Then close it without saving.",
+     "where": "Maintenance > Maintenance Requests > New",
+     "expect": "Refused: Team is required.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Report [frother leaks] for [Milk frother F1], which has no technician of its own. Save.",
+     "where": "Maintenance > Maintenance Requests > New",
+     "expect": "Within some seconds Technicians is Boon Hong Chai, the person responsible for the category of the machine.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Plan the grinder: Scheduled Date today + 2 days 09:00. Look at Scheduled End, then change it to 11:30 and save.",
+     "where": "the request of step 1; the view Calendar",
+     "expect": "Scheduled End is first filled with 10:00, one hour later. Then Duration reads 2.50. The request stands on that day in Calendar.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Open the tab Activities of the request, and Activities > My Activities.",
+     "where": "the request > Activities; Activities > My Activities",
+     "expect": "One activity Maintenance Request, Status Scheduled, Assigned To Boon Hong Chai, due today + 2 days. Its Document names the request [grinder makes a loud noise].",
+     "type": "automation",
+     "covers": [
+      "SVC-G4"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Move the job: Scheduled Date today + 3 days 14:00, Scheduled End 15:00. Save.",
+     "where": "the request",
+     "expect": "The same activity is due today + 3 days. There is still only one open activity for the request.",
+     "type": "automation",
+     "covers": [
+      "SVC-G4"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Type a Scheduled End one hour before the start and save. Then empty Scheduled End, keep the start and save. Put 15:00 back.",
+     "where": "the request",
+     "expect": "Both are refused: \"The end cannot be earlier than the start.\" and \"Fill in both the Scheduled Date and the Scheduled End, or neither.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The technician starts: Stage In Progress. He finds a part missing: State Changes Requested, save. Then Stage [Waiting for a part], save.",
+     "where": "the request",
+     "expect": "The own stage is offered for this team. After the move to it, State is In Progress again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Give the request to the team Internal Maintenance and save. Then give it back to [Cafe team].",
+     "where": "the request",
+     "expect": "Internal Maintenance does not use the own stage, so the request goes to the first stage, New Request.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Move it to Stage Repaired and save. Read Close Date. Then set State Done and save.",
+     "where": "the request; the board, Calendar and All Requests",
+     "expect": "In Repaired it is still open without a Close Date. With Done, Close Date is today. It leaves the board and the calendar, stays in All Requests, and its activity is Done.",
+     "type": "automation",
+     "covers": [
+      "SVC-G4"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "The noise is back: set State In Progress and save. Read the request. Then set State Done again.",
+     "where": "All Requests > the request",
+     "expect": "First Close Date is empty, the card is back on the board and an open activity is there again. After Done, Close Date is today again and no activity is open.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Open the grinder and read its list Maintenance.",
+     "where": "Maintenance > Equipment > [Grinder G1]",
+     "expect": "The request is listed with its Request Date (today - 6 days), Corrective, Stage Repaired and State Done.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Maintenance Requests",
+    "Maintenance Requests: a request made without the form gets the form's defaults (automation)",
+    "Maintenance Requests: a done request gets a close date; any other state clears it (automation)",
+    "Maintenance - The team changes (automation)",
+    "Maintenance - The stage changes (automation)",
+    "Maintenance - The technician's to-do follows the planned job (automation)"
+   ],
+   "basis": "old flow SVC-10; repair SVC-G4 (one open activity per request, about 14 seconds after saving); recorded decision: only State Done closes a request, not the stage; addons/maintenance/models/maintenance.py:373-388"
+  },
+  {
+   "id": "E2E-SVC-12",
+   "name": "Preventive maintenance that repeats, until its end date or until it is cancelled",
+   "who": "Maintenance manager and technician",
+   "goal": "A regular service plans its own next date each time it is done, and stops when it should.",
+   "kind": "main",
+   "modules": [
+    "crm"
+   ],
+   "old": [
+    "SVC-11"
+   ],
+   "start": [
+    "made in E2E-SVC-10: [Milk frother F1] with [Cafe team]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New request [monthly descaling] for [Milk frother F1]. Look for Recurrent while Maintenance Type is Corrective. Choose Preventive and tick Recurrent.",
+     "where": "Maintenance > Maintenance Requests > New",
+     "expect": "Recurrent shows only for Preventive. After ticking: Repeat Every 1, Repeat Unit Weeks, Until Forever, all required.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Type Repeat Every 0 and save.",
+     "where": "the open form",
+     "expect": "Refused: \"The repeat interval cannot be less than 1.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Set Repeat Every 1, Repeat Unit Months, Until: Until, End Date empty, and save.",
+     "where": "the open form",
+     "expect": "Refused: End Date is required when it repeats until a date.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Fill in End Date 28/02/2027, Scheduled Date 30/12/2026 09:00, Scheduled End 11:00, Priority High, Instructions [Flush with descaler]. Save.",
+     "where": "the open form",
+     "expect": "Saved, Duration 2.00, State In Progress. Its activity is due on 30/12/2026.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The job is done: set State Done and save.",
+     "where": "the request; All Requests",
+     "expect": "Close Date is today. A new request has the same subject, equipment, team, technician, Priority High, instructions and repeat settings, State In Progress, Stage New Request, planned 30/01/2027 09:00 to 11:00, with its own activity.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Set this second request Done.",
+     "where": "the second request; All Requests",
+     "expect": "A third one is planned for 28/02/2027 09:00 to 11:00: the last day of February, and the End Date itself still counts.",
+     "type": "automation",
+     "covers": [
+      "SVC-B3"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Set the third request Done.",
+     "where": "the third request; All Requests",
+     "expect": "No fourth request comes: 28/03/2027 is after the End Date.",
+     "type": "automation",
+     "covers": [
+      "SVC-B3"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "New preventive request [wipe the steam wand] for [Milk frother F1]: Recurrent, Repeat Every 1 Weeks, Forever, no Scheduled Date. Save it, then set State Done and note the time.",
+     "where": "Maintenance > Maintenance Requests > New; the request",
+     "expect": "The next request is planned exactly 7 days after the moment it was done, at the same hour, for one hour.",
+     "type": "automation",
+     "covers": [
+      "SVC-B4"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "The machine is given up: press Cancel on that next request and answer yes.",
+     "where": "the next request > Cancel",
+     "expect": "It asks \"Cancel this request? It then no longer repeats.\" State Cancelled, Recurrent is off, its activity is Cancelled and no further request is made.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Open All Requests and search for [monthly descaling] and for [wipe the steam wand].",
+     "where": "Maintenance > Maintenance Requests > All Requests",
+     "expect": "Three requests of the first subject, all Done. Two of the second: one Done, one Cancelled.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Maintenance Requests › Cancel",
+    "Maintenance Requests: a recurrent preventive request, once done, plans the next one (automation)",
+    "The repeat interval cannot be less than 1",
+    "Recurrence is for preventive maintenance"
+   ],
+   "basis": "old flow SVC-11; repairs SVC-B3 and SVC-B4 (seen on 25 December, the next request came in 4 seconds); addons/maintenance/models/maintenance.py (recurrence)"
+  },
+  {
+   "id": "E2E-SVC-13",
+   "name": "The month of a maintenance team: open work, doubles, a machine beyond repair",
+   "who": "Maintenance manager",
+   "goal": "The team page tells how much work is open; reports made by mistake, reopened or written off are counted right.",
+   "kind": "reporting",
+   "modules": [
+    "crm"
+   ],
+   "old": [
+    "SVC-12",
+    "SVC-09"
+   ],
+   "start": [
+    "made in E2E-SVC-10: the category [Coffee equipment]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the team [Bakery team] with member Boon Hong Chai, and the equipment [Oven O1] with category [Coffee equipment] and this team.",
+     "where": "Maintenance > Configuration > Maintenance Teams > New; Maintenance > Equipment > New",
+     "expect": "The team shows 0 for To Do, Scheduled, Unscheduled, High Priority and Blocked. Its tab Requests is empty.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make three requests for [Oven O1]: [thermostat broken], Scheduled Date tomorrow 10:00, Scheduled End 12:00; [door does not close], no date, Priority High; [yearly check], no date, Maintenance Type Preventive.",
+     "where": "Maintenance > Maintenance Requests > New",
+     "expect": "The page of the team and the list of teams both read To Do 3, Scheduled 1, Unscheduled 2, High Priority 1, Blocked 0. The tab Requests lists the three.",
+     "type": "automation",
+     "covers": [
+      "SVC-G6"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "The yearly check cannot go on: set its State to Changes Requested.",
+     "where": "the request [yearly check]; the team",
+     "expect": "Blocked becomes 1. To Do stays 3.",
+     "type": "automation",
+     "covers": [
+      "SVC-G6"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "The door was reported twice, it seems: press Cancel on [door does not close] and answer yes.",
+     "where": "the request > Cancel; the team",
+     "expect": "State Cancelled, Stage is hidden. It leaves the board and stays in All Requests. The team reads To Do 2, Unscheduled 1, High Priority 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "It was a real one after all: press Reopen Request.",
+     "where": "All Requests > the request > Reopen Request; the team",
+     "expect": "State In Progress in the first stage, back on the board. Reopen Request is no longer offered, Cancel is. The team reads To Do 3, Unscheduled 2, High Priority 1 again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The thermostat is repaired: set State Done on [thermostat broken].",
+     "where": "the request; the team",
+     "expect": "The team reads To Do 2, Scheduled 0. The tab Requests still lists all three, this one with State Done.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Filter All Requests, the board and the Calendar by Team [Bakery team] and compare.",
+     "where": "Maintenance > Maintenance Requests > All Requests, Maintenance Requests, Calendar",
+     "expect": "All Requests: 3. Board: 2 cards, the open ones, as many as To Do. Calendar: none, because no open request has a date.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The oven cannot be repaired: move [door does not close] to Stage Scrap and set State Done. On the oven set Scrap Date today and press Archive.",
+     "where": "the request; Maintenance > Equipment > [Oven O1]",
+     "expect": "The request has Close Date today. The oven stands in the view Archived with its Scrap Date and its three requests, and is not offered on a new request.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Cancel [yearly check]. Then press Archive on the team, answer yes, and look for the team on a new request.",
+     "where": "the request > Cancel; Maintenance Teams > Archive; Maintenance Requests > New",
+     "expect": "The team reads To Do 0. After Archive it leaves the view Maintenance Teams, stands in Archived and is not offered under Team.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Unarchive on the team.",
+     "where": "Maintenance Teams > Archived > Unarchive",
+     "expect": "The team is back in the view Maintenance Teams and is offered on a new request.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Maintenance Teams › Archive",
+    "Maintenance Teams › Unarchive",
+    "Maintenance Requests › Cancel",
+    "Maintenance Requests › Reopen Request",
+    "Equipment › Archive"
+   ],
+   "basis": "old flow SVC-12; repair SVC-G6 (five counts, Blocked = State Changes Requested; a cancelled request is not counted); addons/maintenance/models/maintenance.py (team counts)"
+  },
+  {
+   "id": "E2E-SVC-14",
+   "name": "Build the car list: models, states, tags, and a car from order to the road",
+   "who": "Fleet manager",
+   "goal": "A car is ordered, arrives and is registered; its details come from its model, and what is typed by hand stays.",
+   "kind": "setup",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "SVC-13"
+   ],
+   "start": [
+    "nothing",
+    "existing vehicle states, used as they are: To Order, Registered"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the manufacturer [Motors], the model category [City cars], the vehicle tag [Pool car], the vehicle state [In the workshop] (Sequence 90, Folded in Kanban ticked), and the service types [Oil change] (Category Service) and [Road assistance] (Category Contract).",
+     "where": "Fleet > Configuration > Manufacturers, Model Categories, Vehicle Tags, Vehicle States, Service Types",
+     "expect": "All six are saved. The new state is a choice under State on a vehicle.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the tag [Pool car] a second time, and the state [In the workshop] a second time.",
+     "where": "Fleet > Configuration > Vehicle Tags, Vehicle States",
+     "expect": "Both are refused, because the name is used already.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make three models of [Motors]. [Citra]: Car, category [City cars], Model Year 2026, Color White, Seating Capacity 5, Number of Doors 5, Fuel Type Gasoline, Transmission Automatic, Power 75 kW, CO2 Emissions 120. [Citra Van]: Car, Seating Capacity 3, Fuel Type Diesel, nothing else. [City bike]: Bike, Electric Assistance ticked.",
+     "where": "Fleet > Configuration > Models > New",
+     "expect": "Display Name of the first is [Motors]/[Citra]. With Vehicle Type Bike the form hides Seating Capacity, Number of Doors and Trailer Hitch.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Try to save a vehicle without a model. Close it without saving.",
+     "where": "Fleet > Vehicles > New",
+     "expect": "Refused: Model is required.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Order a car: Model [Citra], no License Plate yet, State To Order, Order Date 01/12/2026, Purchase Value 68,000.00, Fleet Manager Boon Hong Chai, Tags [Pool car]. Save and wait some seconds.",
+     "where": "Fleet > Vehicles > New",
+     "expect": "Named [Motors]/[Citra]/No Plate, Active, Odometer Unit km. From the model come 5 seats, 5 doors, Gasoline, Automatic and White. Its card is in the column To Order.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The dealer changes the plan: type Color Red and save. Then change Model to [Citra Van] and save.",
+     "where": "the vehicle",
+     "expect": "Color stays Red and the doors stay 5, because the van says nothing about doors. Seats become 3, fuel Diesel, and the name follows: [Motors]/[Citra Van]/No Plate.",
+     "type": "automation",
+     "covers": [
+      "SVC-B5"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Back to the first plan: change Model to [Citra] and save.",
+     "where": "the vehicle",
+     "expect": "Seats 5 and Gasoline again. Color is still Red, as typed by hand.",
+     "type": "automation",
+     "covers": [
+      "SVC-B5"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "The car arrives: License Plate [TUS 1201], State Registered, Registration Date today, Chassis Number [CH-1201]. Save.",
+     "where": "the vehicle; Fleet > Vehicles, view Vehicles",
+     "expect": "Named [Motors]/[Citra]/[TUS 1201]. The card stands in the column Registered.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "It needs a new battery: set State [In the workshop] and save. Then set State Registered again.",
+     "where": "the vehicle; the board",
+     "expect": "The card moves to the own column [In the workshop] and back to Registered.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Add the delivery bike: new vehicle, Model [City bike], no License Plate.",
+     "where": "Fleet > Vehicles > New",
+     "expect": "Vehicle Type Bike. Bike Frame Type and Frame Size are shown, Seating Capacity and Number of Doors are not. Named [Motors]/[City bike]/No Plate, Electric Assistance ticked.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Manufacturers",
+    "Models",
+    "Model Categories",
+    "Vehicle States",
+    "Vehicle Tags",
+    "Service Types",
+    "Vehicles",
+    "Vehicles: name and defaults (automation)",
+    "Fleet - A vehicle takes the details of its model (automation)",
+    "Models: display name (automation)",
+    "A bike has a frame",
+    "Only a car has seats and doors"
+   ],
+   "basis": "old flow SVC-13; repair SVC-B5 (Red and 5 doors stay, seats and fuel follow, details come some seconds after saving). The board can be folded for the own state: its column is then narrow at the right."
+  },
+  {
+   "id": "E2E-SVC-15",
+   "name": "Who drives what: hand over, planned change, car handed in",
+   "who": "Fleet manager",
+   "goal": "Every car knows its driver, a planned change is carried out with one button, and the history tells who drove when.",
+   "kind": "main",
+   "modules": [
+    "hr"
+   ],
+   "old": [
+    "SVC-14"
+   ],
+   "start": [
+    "made in E2E-SVC-14: the model [Citra]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the employees [Driver Aina] and [Driver Badrul]. Make two vehicles of the model [Citra]: License Plate [DRV 1] and [DRV 2], both State Registered, no driver.",
+     "where": "Employees > Employees > New; Fleet > Vehicles > New",
+     "expect": "Each employee gets a Work Contact of the same name by itself. Both vehicles are saved; Driver History has no line for them.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Set Driver of [DRV 1] to [Driver Aina] and Driver of [DRV 2] to [Driver Badrul]. Save each.",
+     "where": "the vehicles; Fleet > Driver History; Employees > the employee",
+     "expect": "Driver (Employee) shows the employee. Each vehicle has one Driver History line with Start Date today and no End Date. The page of each employee lists his car under Vehicles.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Plan a change: on [DRV 1] set Future Driver to [Driver Badrul] and save.",
+     "where": "[DRV 1]; [DRV 2]",
+     "expect": "Future Driver (Employee) shows [Driver Badrul]. On [DRV 2], which he drives now, Plan To Change Car is ticked. [DRV 1] offers the button Apply New Driver.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "On the day press Apply New Driver on [DRV 1] and answer yes.",
+     "where": "[DRV 1] > Apply New Driver",
+     "expect": "It asks \"Give this vehicle to its future driver now?\". Then Driver of [DRV 1] is [Driver Badrul] and Future Driver is empty. [DRV 2] has no driver and is no longer to change. [DRV 1] no longer offers the button.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Read the history of both cars, on Driver History and under Assignment Logs on each car.",
+     "where": "Fleet > Driver History; the vehicles",
+     "expect": "[DRV 1]: Aina from today to today, Badrul from today without an end. [DRV 2]: Badrul from today to today. Three lines, none twice.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Give [DRV 2] to [Driver Aina] at once, without a plan: set Driver and save.",
+     "where": "[DRV 2]; Employees > [Driver Aina]",
+     "expect": "A new history line for Aina on [DRV 2], from today without an end. Her page lists [DRV 2] and not [DRV 1].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "On that history line type End Date yesterday and save.",
+     "where": "Fleet > Driver History",
+     "expect": "Refused: \"The end date cannot be before the start date.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Aina hands in the car: empty Driver on [DRV 2] and save.",
+     "where": "[DRV 2]; Fleet > Driver History",
+     "expect": "Her line on [DRV 2] ends today and no new line is made. Driver (Employee) is empty and her page lists no car.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "In the list tick [DRV 1] and press Email the Drivers. Read the window and close it without sending.",
+     "where": "Fleet > Vehicles > All Vehicles > tick the row > Email the Drivers",
+     "expect": "The window asks for Email Subject, Email Text and Email Attachments. After closing it nothing is sent.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Driver History",
+    "Vehicles › Apply New Driver",
+    "Vehicles › Email the Drivers",
+    "Vehicles: a new driver writes Driver History (automation)",
+    "Fleet - The employee of a driver (automation)",
+    "Fleet - The next driver of a vehicle (automation)",
+    "A driver's period ends after it starts"
+   ],
+   "basis": "old flow SVC-14 (steps 1 to 7 and 9 seen on 24 December); workflow 6b2039c8a7d279fdd1c029de ends the line of the driver before also when no driver follows (step 8 is new)"
+  },
+  {
+   "id": "E2E-SVC-16",
+   "name": "On the road: odometer, visits to the garage, cost per kilometre",
+   "who": "Driver and fleet manager",
+   "goal": "Readings and visits give the right distance, cost and cost per kilometre, also after typing mistakes.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "SVC-15"
+   ],
+   "start": [
+    "made in E2E-SVC-14: the model [Citra], the service type [Oil change]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the contacts [Klang Garage] (a company) and [Driver Devi] (a person). Make a vehicle: Model [Citra], License Plate [ODO 3], State Registered, Driver [Driver Devi]. Add the first reading: Date 01/12/2026, Odometer Value 12,000.",
+     "where": "Contacts > Contacts; Fleet > Vehicles > New; Fleet > Odometer Readings > New",
+     "expect": "The reading is named after the car, Driver [Driver Devi] is filled in, Distance (km) 0.00. The car reads Last Odometer 12,000.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add today's reading: 12,640.",
+     "where": "Fleet > Odometer Readings > New",
+     "expect": "Distance (km) 640.00. The car: Last Odometer 12,640, Distance this Year (km) 640.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Try a reading of today with 12,500. Close it without saving.",
+     "where": "Fleet > Odometer Readings > New",
+     "expect": "Refused: \"The odometer value cannot be lower than the previous one.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Add a forgotten reading: Date 10/12/2026, 12,300.",
+     "where": "Fleet > Odometer Readings > New",
+     "expect": "Saved with Distance 300.00. The reading of today becomes 340.00. Distance this Year stays 640.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Oil change today: Service Type [Oil change], Vehicle [ODO 3], Cost 350.00, Vendor [Klang Garage], Vendor Reference [KG-88], Odometer Value 12,700. Save.",
+     "where": "Fleet > Services > New",
+     "expect": "Stage New, Driver [Driver Devi]. A reading of 12,700 is made and linked under Odometer. The car: Services 1, Last Odometer 12,700, Cost this Year 350.00, Distance this Year 700.00, Cost per km 0.50.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Move the visit to Running, then to Done. The garage charges more: change Cost to 378.00.",
+     "where": "the visit; Fleet > Vehicle Costs",
+     "expect": "Stage Done. Vehicle Costs has one line for this visit, now 378.00, and the car has no second reading of 12,700. Cost this Year 378.00, Cost per km 0.54.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Try a visit of today with Odometer Value 12,600. Then one with End of Service yesterday. Close both without saving.",
+     "where": "Fleet > Services > New",
+     "expect": "Both are refused: \"The odometer value cannot be lower than the previous one.\" and \"The end must be on or after the date.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "New wiper blades: make the service type [Small parts] (Category Service), then a visit of today for [ODO 3] with this type, Cost 80.00. Read the car. Then the visit is called off: set Stage Cancelled.",
+     "where": "Fleet > Configuration > Service Types; Fleet > Services; the vehicle",
+     "expect": "Cost this Year 458.00 first, 378.00 after Cancelled. The cost line of the cancelled visit is gone.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "A typing mistake: add a reading of today with 21,700 and read the car. Then delete this reading.",
+     "where": "Fleet > Odometer Readings; the vehicle",
+     "expect": "First Last Odometer 21,700 and Distance this Year 9,700.00. After deleting 12,700 and 700.00 again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "A car that counts miles: new vehicle, Model [Citra], License Plate [MIL 4], Odometer Unit mi. Readings: 01/12/2026 10,000 and today 10,100.",
+     "where": "Fleet > Vehicles > New; Fleet > Odometer Readings > New",
+     "expect": "Distance (km) of the second reading is 160.93: 100 miles in kilometres.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Odometer Readings",
+    "Services",
+    "Vehicle Costs",
+    "Odometer Readings: name, date and driver (automation)",
+    "Fleet - The distance of a reading (automation)",
+    "Fleet - A reading is deleted (automation)",
+    "Services: a service's odometer value adds a reading (automation)",
+    "Fleet - What a service costs (automation)",
+    "Fleet - What a vehicle costs this year (automation)"
+   ],
+   "basis": "old flow SVC-15 (figures seen on 24 December; the changed cost of step 6 is new: 378 / 700 = 0.54); BUSINESS-RULES.md N55; addons/fleet/report/fleet_report.py"
+  },
+  {
+   "id": "E2E-SVC-17",
+   "name": "The life of a contract: insurance, road tax, lease; renew, close, take up again",
+   "who": "Fleet manager",
+   "goal": "Contracts follow their dates, warn in time, and are renewed or closed without double cost.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "SVC-16"
+   ],
+   "start": [
+    "made in E2E-SVC-14: the model [Citra], the service types [Oil change] and [Road assistance]",
+    "existing contract types, used as they are: Insurance, Road Tax, Leasing"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the contact [Safe Insurance] (a company) and a vehicle: Model [Citra], License Plate [CON 5], State Registered. Open a new contract and read what is filled in and which types are offered. Close it.",
+     "where": "Contacts > Contacts; Fleet > Vehicles; Fleet > Contracts > New",
+     "expect": "Contract Start Date today, Recurring Cost Frequency Monthly. Type offers Insurance, Leasing, Road Tax and [Road assistance], not [Oil change].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Enter the road tax that lapsed: Road Tax, [CON 5], 01/12/2025 to 30/11/2026, Cost 90.00, Recurring Cost Frequency No.",
+     "where": "Fleet > Contracts > New",
+     "expect": "Status Expired. The name is made of the type and the vehicle. The car is ticked Has Contracts Overdue.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Set its Contract Expiration Date to 30/11/2027 and save. Then set it back to 30/11/2026.",
+     "where": "the contract; the vehicle",
+     "expect": "First Running and the car is no longer overdue. Then Expired and overdue again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The new road tax is paid elsewhere: press Mark as Done.",
+     "where": "the contract > Mark as Done",
+     "expect": "Status Done. The car is no longer ticked Has Contracts Overdue.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Enter the insurance: Insurance, [CON 5], Vendor [Safe Insurance], Policy Number [POL-5], 14/01/2026 to 13/01/2027, Recurring Cost 1,200.00 Yearly, Responsible Boon Hong Chai.",
+     "where": "Fleet > Contracts > New; view Expiring Soon",
+     "expect": "Status Running, Cost per Month 100.00, Expiring Soon ticked, listed in the view Expiring Soon. The car is ticked Has Contracts to renew. The responsible gets one notice that the contract ends.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Set the end to today + 30 days, save and read. Then today + 29 days, save and read. Then back to 13/01/2027.",
+     "where": "the contract; the vehicle",
+     "expect": "With 30 days: Expiring Soon is off and the car is not ticked. With 29 days: Expiring Soon is on and the car is ticked.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Renew and answer yes.",
+     "where": "the insurance > Renew",
+     "expect": "It asks \"Renew this contract?\". A new contract runs from 14/01/2027 to 14/01/2028 with the same type, vendor, responsible and 1,200.00 Yearly, Status New. The old one stays Running. The car is no longer ticked Has Contracts to renew.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "We change the insurer: press Close on the renewal and answer yes. Then it stays after all: press Reactivate.",
+     "where": "the renewal > Close, Reactivate; the vehicle",
+     "expect": "It asks \"Close this contract?\". Status Closed, Contract Count of the car one less, and the car is ticked to renew again. After Reactivate Status is New and the tick is gone.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Lease the car from today: Leasing, [CON 5], Cost 500.00, Recurring Cost 950.00 Monthly, no Contract Expiration Date.",
+     "where": "Fleet > Contracts > New; Fleet > Vehicle Costs",
+     "expect": "Status Running, the end is filled with the same day next year, Cost per Month 950.00. One cost line for December 2026 of 1,450.00. Cost this Year of the car 2,650.00 (with the insurance of January).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "The lease costs more: change Recurring Cost to 990.00.",
+     "where": "the lease; Fleet > Vehicle Costs; the vehicle",
+     "expect": "The December line becomes 1,490.00 and is still the only one of this contract. Cost this Year 2,690.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "End the lease early: press Close and answer yes.",
+     "where": "the lease > Close; the vehicle",
+     "expect": "Status Closed. The 1,490.00 of December stays. Contract Count of the car is one less.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Try a contract with a start today and an end yesterday. Close it without saving.",
+     "where": "Fleet > Contracts > New",
+     "expect": "Refused: \"The end date cannot be before the start date.\"",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Contracts",
+    "Contracts › Close",
+    "Contracts › Renew",
+    "Contracts › Mark as Done",
+    "Contracts › Reactivate",
+    "Contracts: name, expiry and status from the dates (automation)",
+    "Contracts: the vehicle's renewal flags (automation)",
+    "Fleet - A contract about to end (automation)",
+    "Fleet - What a contract costs each month (automation)"
+   ],
+   "basis": "old flow SVC-16 (all steps seen on 24 December); 35-fleet.md §6; the dates of the insurance are inside the 30 days until 12 January 2027; addons/fleet/models/fleet_vehicle.py:297-328"
+  },
+  {
+   "id": "E2E-SVC-18",
+   "name": "What does a car really cost: one year of a car on the page Fleet Costs",
+   "who": "Controller and fleet manager",
+   "goal": "All kinds of contracts, visits and kilometres of a car add up to the right yearly figures and show on the page.",
+   "kind": "reporting",
+   "modules": [],
+   "old": [
+    "SVC-17"
+   ],
+   "start": [
+    "made in E2E-SVC-14: the model [Citra], the service types [Oil change] and [Road assistance]",
+    "existing contract types, used as they are: Leasing, Insurance, Road Tax"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make a vehicle: Model [Citra], License Plate [COS 6], State Registered. Open the page and note the cost of the last twelve months, the months March, October, November and December 2026, the costs by type, and the distance of December.",
+     "where": "Fleet > Vehicles > New; Fleet > Fleet Costs",
+     "expect": "The page opens with all its figures and charts. [COS 6] is not on it yet.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Leasing for [COS 6]: 15/10/2026 to 14/10/2027, Cost 500.00, Recurring Cost 1,000.00 Monthly.",
+     "where": "Fleet > Contracts > New; Fleet > Vehicle Costs",
+     "expect": "Three cost lines: October 1,500.00, November 1,000.00, December 1,000.00. Cost per Month 1,000.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "[Road assistance] for [COS 6]: 16/11/2026 to 15/11/2027, Recurring Cost 10.00 Daily.",
+     "where": "Fleet > Contracts > New; Fleet > Vehicle Costs",
+     "expect": "November 150.00 (15 days), December 310.00 (31 days). Cost per Month 304.38.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "A second [Road assistance] for [COS 6]: 07/12/2026 to 06/12/2027, Recurring Cost 35.00 Weekly.",
+     "where": "Fleet > Contracts > New; Fleet > Vehicle Costs",
+     "expect": "December 140.00 (four weeks begun). Cost per Month 152.19.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Insurance for [COS 6]: 10/03/2025 to 09/03/2027, Recurring Cost 1,200.00 Yearly. Road Tax for [COS 6]: from today, Cost 250.00, Recurring Cost Frequency No.",
+     "where": "Fleet > Contracts > New; Fleet > Vehicle Costs",
+     "expect": "Insurance: March 2025 and March 2026, 1,200.00 each, Cost per Month 100.00. Road tax: one line in December of 250.00, Cost per Month 0.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Visits today for [COS 6], both with Service Type [Oil change]: one of 180.00, and one of 99.00 with Stage Cancelled.",
+     "where": "Fleet > Services > New; Fleet > Vehicle Costs",
+     "expect": "One cost line of 180.00. Nothing for the cancelled visit.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Readings of [COS 6]: 30/11/2026 20,000, 15/12/2026 20,450, today 21,000.",
+     "where": "Fleet > Odometer Readings > New",
+     "expect": "Distances 0.00, 450.00 and 550.00 km.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Read the figures of the car.",
+     "where": "Fleet > Vehicles > [COS 6]",
+     "expect": "Cost this Year 5,730.00: March 1,200.00, October 1,500.00, November 1,150.00, December 1,880.00. March 2025 is not counted. Distance this Year 1,000.00 km, Cost per km 5.73.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "do": "The lease was typed wrong, it costs more: change its Recurring Cost from 1,000.00 to 1,100.00. Read its cost lines and the car.",
+     "where": "Fleet > Contracts > the leasing; Fleet > Vehicle Costs; the vehicle",
+     "expect": "All its months follow, still three lines: October 1,600.00, November 1,100.00, December 1,100.00. Cost this Year 6,030.00, Cost per km 6.03.",
+     "type": "automation",
+     "covers": [],
+     "no": 9
+    },
+    {
+     "no": 10,
+     "do": "Read the page again.",
+     "where": "Fleet > Fleet Costs",
+     "expect": "Against step 1 the twelve months are up by 6,030.00: March by 1,200.00, October by 1,600.00, November by 1,250.00, December by 1,980.00. [COS 6] stands there with 6,030.00. The distance of December is up by 1,000 km.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "The weekly contract was entered by mistake: delete it. Read the car.",
+     "where": "Fleet > Contracts > Delete; the vehicle",
+     "expect": "Its cost line is gone. Cost this Year 5,890.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "The visit of 180.00 belongs to another car: delete it. Read the car and the page.",
+     "where": "Fleet > Services > Delete; the vehicle; Fleet > Fleet Costs",
+     "expect": "Its cost line is gone. Cost this Year 5,710.00, Cost per km 5.71. The page is 5,710.00 above step 1.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Look at the page as a manager would.",
+     "where": "Fleet > Fleet Costs",
+     "expect": "Names of vehicles and types and all amounts can be read, nothing is cut off, and each chart has a title that says what it shows.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Fleet Costs",
+    "Vehicle Costs",
+    "Fleet - What a contract costs each month (automation)",
+    "Fleet - One month of a contract (automation)",
+    "Fleet - A contract is deleted (automation)",
+    "Fleet - A service is deleted (automation)"
+   ],
+   "basis": "old flow SVC-17 (steps 2 to 8 seen on 24 December): 5,730 = 1,200 + 1,500 + 1,150 + 1,880. Step 9 is new: workflow 6b2ab7a4becccd95cfa3d873 makes all months again when an amount changes, as Odoo's cost report does; 6,030 = 1,200 + 1,600 + 1,250 + 1,980. If somebody else works in Fleet between step 1 and 10, judge by the line of [COS 6]."
+  },
+  {
+   "id": "E2E-SVC-19",
+   "name": "A car is sold, and the wrong car is brought back",
+   "who": "Fleet manager",
+   "goal": "A sold car leaves the lists with its contracts and visits, costs nothing more, keeps its history, and comes back whole when it was a mistake.",
+   "kind": "exception",
+   "modules": [],
+   "old": [
+    "SVC-18"
+   ],
+   "start": [
+    "made in E2E-SVC-14: the model [Citra], the service type [Oil change]",
+    "existing, used as they are: the contract type Leasing, the vehicle state Downgraded"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make a vehicle: Model [Citra], License Plate [SLD 7], State Registered, Purchase Value 68,000.00. Give it a contract: Leasing, 01/12/2026 to today + 15 days, Recurring Cost 100.00 Monthly, Responsible Boon Hong Chai. Give it a visit today: [Oil change], Cost 60.00.",
+     "where": "Fleet > Vehicles, Contracts, Services > New",
+     "expect": "The contract is Running and stands in the view Expiring Soon. The visit stands in the view Services. Cost this Year of the car 160.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Record the sale: State Downgraded, Cancellation Date today, Residual Value 40,000.00. Save.",
+     "where": "the vehicle; the board Vehicles",
+     "expect": "Saved. The card stands in the column Downgraded.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Put the car away: untick Active and save.",
+     "where": "the vehicle; views Vehicles, All Vehicles, All",
+     "expect": "The car leaves the board Vehicles and the list All Vehicles. It is still found in the view All.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Look for its contract and its visit.",
+     "where": "Fleet > Contracts: views Contracts, Expiring Soon, All; Fleet > Services: views Services, All",
+     "expect": "The contract is gone from Contracts and Expiring Soon, the visit from Services. Both are still in the view All. The contract still reads Running, as in Odoo.",
+     "type": "automation",
+     "covers": [
+      "SVC-B6"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Open the contract from the view All, change Recurring Cost to 120.00 and save. Wait a minute.",
+     "where": "the contract; Fleet > Vehicle Costs",
+     "expect": "Its December line stays 100.00 and no new line comes. A car that was put away costs nothing more.",
+     "type": "automation",
+     "covers": [
+      "SVC-B6"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Try to choose [SLD 7] under Vehicle on a new contract, a new visit and a new reading. Close each without saving.",
+     "where": "Fleet > Contracts, Services, Odometer Readings > New",
+     "expect": "The car is not offered on any of the three.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Read what the car cost.",
+     "where": "the vehicle in the view All; Fleet > Fleet Costs",
+     "expect": "Cost this Year is still 160.00, and the page still counts the car with 160.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "It was the wrong car: tick Active again and save. Set State Registered and empty Cancellation Date.",
+     "where": "the vehicle in the view All",
+     "expect": "The car is back on the board and in All Vehicles. Its contract is in Contracts and in Expiring Soon again, its visit in Services.",
+     "type": "automation",
+     "covers": [
+      "SVC-B6"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Change Recurring Cost of the contract to 130.00.",
+     "where": "the contract; Fleet > Vehicle Costs; the vehicle",
+     "expect": "The December line becomes 130.00, still one line. Cost this Year 190.00 (130.00 + 60.00): the car counts again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Clear up: press Close on the contract.",
+     "where": "the contract > Close",
+     "expect": "Status Closed. The car is no longer ticked Has Contracts to renew, and what it cost stays 190.00.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Vehicles",
+    "Contracts",
+    "Services",
+    "Contracts › Close",
+    "Fleet - What a contract costs each month (automation)"
+   ],
+   "basis": "old flow SVC-18; repair SVC-B6 (lists, reminder and cost look at the car; the Status stays Running; seen on 25 December); addons/fleet/models/fleet_vehicle.py:431-433"
+  }
+ ],
+ "not_covered": [
+  {
+   "item": "SVC-G5",
+   "why": "A written decision: 29-maintenance.md §4 lists Current Maintenance, Mean Time Between Failures and Mean Time To Repair as not built. The request list on the machine (E2E-SVC-11, step 12) gives the dates."
+  },
+  {
+   "item": "SVC-G7",
+   "why": "A written decision: 35-fleet.md §5.6, a vendor bill does not name a vehicle. The visit is typed in Fleet > Services (E2E-SVC-16), the bill in Invoicing (module finance)."
+  },
+  {
+   "item": "Contracts: expiring and expired each night",
+   "why": "A nightly schedule; it may not be started by hand. The same rules are proved when a contract is saved (E2E-SVC-17, E2E-SVC-19). Its last night can be read in the run history."
+  },
+  {
+   "item": "Fleet - Look for contracts that end each night",
+   "why": "A nightly schedule; it may not be started by hand. The warning itself is proved on saving in E2E-SVC-17, steps 5 and 6."
+  },
+  {
+   "item": "Fleet - The costs of a new month",
+   "why": "Runs when a month begins. The first of January comes after the test; past months of a contract are proved in E2E-SVC-18."
+  },
+  {
+   "item": "Contracts Sub - flag a contract expiring soon",
+   "why": "Started only by the nightly schedule."
+  },
+  {
+   "item": "Contracts Sub - expire a contract",
+   "why": "Started only by the nightly schedule."
+  },
+  {
+   "item": "Email the Drivers: the sending",
+   "why": "It would send an e-mail out of the app. The window is opened, read and closed in E2E-SVC-15, step 9."
+  },
+  {
+   "item": "Repair - An open repair that is deleted gives up its transfers",
+   "why": "Nobody can delete a repair on the screen: Delete is off (BUSINESS-RULES.md DEL-01). E2E-SVC-08, step 7, checks that it is not offered."
+  },
+  {
+   "item": "Repair - A deleted repair leaves its quotation",
+   "why": "Same reason: Delete is off for repairs (BUSINESS-RULES.md DEL-01)."
+  },
+  {
+   "item": "Defaults of records made without the form (Repair Orders, Repair Parts, Equipment, Models)",
+   "why": "These automations serve imports and the API. A user works on the form. They run on every new record, so a fault shows as a failed run in the history."
+  },
+  {
+   "item": "Contacts Sub - A vehicle model's vendor was merged",
+   "why": "Merging contacts belongs to the module master."
+  },
+  {
+   "item": "Serial number of the repaired machine, the warning when the machine is not in stock, Check Availability and Unreserve on the repair",
+   "why": "Recorded as not built (28-repair.md §4). Whether parts are there is proved in E2E-SVC-06."
+  },
+  {
+   "item": "Value of the parts used, and the ledger behind a repair invoice in depth",
+   "why": "Belongs to the modules wms and finance. E2E-SVC-02 reads the invoice, its journal items and its payment."
+  },
+  {
+   "item": "Rights of Maintenance Manager, Fleet Manager and Inventory User",
+   "why": "Role rights belong to the module master, and Select Role is not used in this test."
+  },
+  {
+   "item": "Deleting tags, states, stages and service types",
+   "why": "Delete is off for lists that records point to (BUSINESS-RULES.md N02)."
+  }
+ ]
+}

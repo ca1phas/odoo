@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""bad.py <module> <FLOW> [more modules]   failed (and stopped) workflow runs since the present run of a flow began"""
+"""bad.py <module> <FLOW> [more modules] [--round N]   failed (and stopped) workflow runs since the present run of a flow began"""
 import concurrent.futures as cf, collections, json, os, re, sys, time
 from hap_cli.core.session import Session
 from hap_cli.core.instance import _history_moment as moment
-R=os.path.dirname(os.path.abspath(__file__)); k,flow=sys.argv[1:3]
-F=next((f for f in json.load(open(f'{R}/flows/{k}.json'))['flows'] if f['id']==flow),None) or sys.exit('no flow '+flow); run=json.load(open(f'{R}/state/{flow}.json'))['run']
+R=os.path.dirname(os.path.abspath(__file__)); rnd=''
+if '--round' in sys.argv: i=sys.argv.index('--round'); rnd=sys.argv[i+1]; del sys.argv[i:i+2]
+k,flow=sys.argv[1:3]; RES=f'{R}/rounds/{rnd}' if rnd else f'{R}/results'; ST=f'{R}/rounds/{rnd}/state' if rnd else f'{R}/state'
+F=next((f for f in json.load(open(f'{R}/flows/{k}.json'))['flows'] if f['id']==flow),None) or sys.exit('no flow '+flow); run=json.load(open(f'{ST}/{flow}.json'))['run']
 first=None
-for f in os.listdir(f'{R}/results'):
-    for l in open(f'{R}/results/{f}'):
+for f in [x for x in os.listdir(RES) if x.endswith('.jsonl')]:
+    for l in open(f'{RES}/{f}'):
         r=json.loads(l)
         if r['flow']==flow and r['run']==run:
             t=time.mktime(time.strptime(r['at'],'%Y-%m-%d %H:%M:%S'))-r.get('secs',0)-20; first=min(first or t,t)

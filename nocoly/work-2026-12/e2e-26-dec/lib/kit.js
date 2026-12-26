@@ -1,7 +1,7 @@
 // One flow, run as numbered steps that check themselves.
 // results/<tag>.jsonl: every step with what was seen · state/<flow>.json: what the steps made (S) · made/<tag>.jsonl: every record the browser added
 const fs = require('fs'), path = require('path');
-const LABEL = { crm: 'CRM', sales: 'SALES', pos: 'POS', purchase: 'PURCHASE', wms: 'WMS', mrp: 'MRP', service: 'SVC', finance: 'FIN', hr: 'HR', project: 'PRJ', master: 'MASTER' };
+const LABEL = { crm: 'CRM', sales: 'SALES', pos: 'POS', purchase: 'PURCHASE', wms: 'WMS', mrp: 'MRP', service: 'SVC', finance: 'FIN', hr: 'HR', project: 'PRJ', master: 'MASTER', extra: 'NEW', dev: 'DEV' };
 module.exports = (L, getApi) => {
   const R = L.ROOT, norm = L.norm, short = (v, n = 160) => { const s = typeof v === 'string' ? v : v instanceof RegExp ? String(v) : JSON.stringify(v) ?? String(v); return norm(s).slice(0, n); };
   const numbers = v => (String(v ?? '').replace(/\u00a0/g, ' ').replace(/(\d),(?=\d{3})/g, '$1').match(/-?\s?\d+(\.\d+)?/g) || []).map(x => parseFloat(x.replace(/\s/g, '')));
@@ -50,18 +50,21 @@ module.exports = (L, getApi) => {
     }
   }
   class Flow {
-    constructor(tag, id, run, ems, log) {
-      const mod = tag.replace(/\d*[a-z]?$/, '') in LABEL ? tag.replace(/\d*[a-z]?$/, '') : tag; this.tag = tag; this.mod = mod; this.id = id; this.ems = ems; this.log = log; this.file = path.join(R, 'state', id + '.json');
+    constructor(tag, id, run, ems, log, round = 0) {
+      const mod = tag.replace(/\d*[a-z]?$/, '') in LABEL ? tag.replace(/\d*[a-z]?$/, '') : tag; this.tag = tag; this.mod = mod; this.id = id; this.ems = ems; this.log = log; this.round = round; const dir = round ? path.join(R, 'rounds', String(round)) : R; if (round) fs.mkdirSync(path.join(dir, 'state'), { recursive: true });
+      this.res = round ? path.join(dir, mod + '.jsonl') : ems.resFile; this.file = path.join(dir, 'state', id + '.json');
       const F = JSON.parse(fs.readFileSync(path.join(R, 'flows', mod + '.json'))).flows.find(f => f.id === id); if (!F) throw new Error(`No flow ${id} in flows/${mod}.json`); this.flow = F;
       this.st = fs.existsSync(this.file) ? JSON.parse(fs.readFileSync(this.file)) : { run: 0, runs: {} }; if (!this.st.run) this.st.run = 1; if (run === 'new') this.st.run = Math.max(this.st.run, ...Object.keys(this.st.runs).map(Number)) + (Object.keys(this.st.runs).length ? 1 : 0);
       this.run = this.st.run; const store = this.st.runs[this.run] = this.st.runs[this.run] || {}; const keep = () => this.keep();
       this.S = new Proxy(store, { set(o, k, v) { o[k] = v; keep(); return true; }, deleteProperty(o, k) { delete o[k]; keep(); return true; } }); this.keep();
-      this.done = {}; if (fs.existsSync(ems.resFile)) for (const l of fs.readFileSync(ems.resFile, 'utf8').split('\n')) if (l) { const r = JSON.parse(l); if (r.flow === id && r.run === this.run) this.done[r.no] = r.result; }
+      this.done = {}; if (fs.existsSync(this.res)) for (const l of fs.readFileSync(this.res, 'utf8').split('\n')) if (l) { const r = JSON.parse(l); if (r.flow === id && r.run === this.run) this.done[r.no] = r.result; }
       this.count = {};
     }
     keep() { fs.writeFileSync(this.file, JSON.stringify(this.st, null, 1)); }
-    // the name of a record of this run:  T.name('office chairs') → "TEST 26DEC CRM office chairs"
-    name(s) { return `TEST 26DEC ${LABEL[this.mod]} ${s}${this.run > 1 ? ' r' + this.run : ''}`; }
+    // the mark of this run: '' in the first, 'r2' when the tester runs a flow again, 'x3' in round 3 of the machine ('x3b' the second time)
+    get mark() { return this.round ? 'x' + this.round + (this.run > 1 ? String.fromCharCode(96 + Math.min(this.run, 26)) : '') : this.run > 1 ? 'r' + this.run : ''; }
+    // the name of a record of this run:  T.name('office chairs') → "TEST 26DEC CRM office chairs", in round 3 "TEST 26DEC CRM x3 office chairs"
+    name(s) { return `TEST 26DEC ${LABEL[this.mod]} ${this.mark ? this.mark + ' ' : ''}${s}`; }
     // a short unique code that stays the same in this run:  T.code('barcode', 13, '0123456789')
     code(key, n = 5, set = 'ABCDEFGHJKLMNPQRSTUVWXYZ') { const k = 'code_' + key; if (!this.S[k]) { let s = ''; while (s.length < n) s += set[Math.floor(Math.random() * set.length)]; this.S[k] = s; } return this.S[k]; }
     // a day in app time:  T.day(7) → '2027-01-02'
@@ -69,11 +72,11 @@ module.exports = (L, getApi) => {
     // something an earlier step had to make
     need(k) { if (this.S[k] === undefined || this.S[k] === '' || this.S[k] === null) { const e = new Error(`"${k}" is missing: the step that makes it did not work`); e.blocked = true; throw e; } return this.S[k]; }
     // what another flow made (its last run)
-    from(id) { const f = path.join(R, 'state', id + '.json'); if (!fs.existsSync(f)) { const e = new Error(`${id} has not been run yet`); e.blocked = true; throw e; } const o = JSON.parse(fs.readFileSync(f)); return o.runs[o.run] || {}; }
+    from(id) { const g = path.join(R, 'rounds', String(this.round), 'state', id + '.json'), f = this.round && fs.existsSync(g) ? g : path.join(R, 'state', id + '.json'); if (!fs.existsSync(f)) { const e = new Error(`${id} has not been run yet`); e.blocked = true; throw e; } const o = JSON.parse(fs.readFileSync(f)); return o.runs[o.run] || {}; }
     write(no, result, x = {}) {
       const s = this.flow.steps.find(q => q.no === no); if (!s) throw new Error(`${this.id} has no step ${no}`);
       const at = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
-      fs.appendFileSync(this.ems.resFile, JSON.stringify({ at, tag: this.tag, flow: this.id, run: this.run, no, result, seen: x.seen || '', checks: x.checks || [], note: x.note || '', shot: x.shot || '', secs: x.secs || 0 }) + '\n');
+      fs.appendFileSync(this.res, JSON.stringify({ at, tag: this.tag, flow: this.id, run: this.run, no, result, seen: x.seen || '', checks: x.checks || [], note: x.note || '', shot: x.shot || '', secs: x.secs || 0 }) + '\n');
       this.done[no] = result; this.count[result] = (this.count[result] || 0) + 1;
     }
     // one step of the flow.  await T.step(3, async c => { … c.eq('Total', …, 830) … }, {limit:120, again:true})
@@ -94,7 +97,10 @@ module.exports = (L, getApi) => {
     // a step that cannot be done here, with the reason
     skip(no, why) { this.write(no, 'skip', { note: why }); this.log(`${no} skipped: ${why}`); }
     // a step judged by looking (a picture, a print): T.judge(5, true, 'what I saw')
-    judge(no, good, seen) { this.write(no, good ? 'pass' : 'fail', { seen, note: 'judged by looking' }); this.log(`${no} ${good ? 'pass' : 'FAIL'} (looked) | ${short(seen)}`); }
+    judge(no, good, seen) {
+      if (this.round) { this.write(no, 'looked', { note: 'judged by the eye in the first test, not repeated' }); return; }
+      this.write(no, good ? 'pass' : 'fail', { seen, note: 'judged by looking' }); this.log(`${no} ${good ? 'pass' : 'FAIL'} (looked) | ${short(seen)}`);
+    }
     summary() { const n = this.flow.steps.map(s => s.no), c = {}; n.forEach(k => { const r = this.done[k] || 'open'; (c[r] = c[r] || []).push(k); }); return `${this.id} run ${this.run}: ` + Object.entries(c).map(([k, v]) => `${v.length} ${k}${k === 'pass' ? '' : ' (' + v.join(',') + ')'}`).join(', '); }
   }
   return { Flow, same, num, day };

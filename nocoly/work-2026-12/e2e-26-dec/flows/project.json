@@ -1,0 +1,2096 @@
+{
+ "module": "project",
+ "flows": [
+  {
+   "id": "E2E-PRJ-01",
+   "name": "Get ready to sell, plan and record project work",
+   "who": "Project administrator",
+   "goal": "The people with their cost, the customer, the services and the small lists are there, so that a project can be sold, planned and billed.",
+   "kind": "setup",
+   "modules": [
+    "hr",
+    "master",
+    "crm"
+   ],
+   "old": [
+    "PRJ-01"
+   ],
+   "start": [
+    "nothing of our own",
+    "existing set-up used as it is: tax `8% S`, units `Hours` and `Units`, the task stages New, In Progress, Done and Cancelled, and the task stage `TEST UAT PROJECT Review` of the test of 24 December (only linked, never changed)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New employee `[Engineer]`: Company NOCOLY SDN. BHD., Employee Type Employee, Hourly Cost 40, Related User empty. Then `[Consultant]` the same way with Hourly Cost 60.",
+     "where": "Employees › Employees › New",
+     "expect": "Both stand in the list Employees, with Hourly Cost 40.00 and 60.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Open `[Engineer]`, type -5 as Hourly Cost and save. Then discard the change.",
+     "where": "Employees › `[Engineer]`",
+     "expect": "Refused: a cost cannot be below 0. After a reload the Hourly Cost is still 40.00.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New contacts `[Customer]` and `[Subcontractor]`, both with Country Malaysia and without an e-mail address.",
+     "where": "Contacts › Contacts › New",
+     "expect": "Both stand in the list Contacts with Country Malaysia.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "New project tag `[rollout]`, save. Then make a second new tag with exactly the same name.",
+     "where": "Project › Configuration › Project Tags › New",
+     "expect": "The first is saved. The second is refused because this name exists already; the list shows `[rollout]` once.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "New project role `[Designer]` with Boon Hong Chai (Travis) as its only Team Member.",
+     "where": "Project › Configuration › Project Roles › New",
+     "expect": "Saved; Active is ticked by itself. (The role is used in E2E-PRJ-06.)",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Read the list of task stages. Do not change one and do not make a new one: every stage is a column on everybody's task board.",
+     "where": "Project › Configuration › Task Stages",
+     "expect": "In the order of Sequence, `TEST UAT PROJECT Review` (12) stands between In Progress (10) and Done (15). For New Projects is ticked for New, In Progress, Done and Cancelled, and not for Review.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "New product `[Consulting hour]`, Sales ticked. Choose Product Type Goods first, then Service, and look whether Track Service and Create on Order are there. For the Service try every choice of Create on Order and look which fields appear. End with: Unit Hours, Sales Price 150, Sales Taxes only 8% S, Invoicing Policy Delivered quantities, Track Service From timesheets, Create on Order Project & Task, Project Template empty. Save.",
+     "where": "Products › Products › New, tab General Information",
+     "expect": "Track Service and Create on Order are there for a Service and not for Goods. Project and Project & Task ask for a Project Template; Task asks for a Project and a Task Template; Nothing asks for none of them. Saved with Sales Price 150.00.",
+     "type": "normal",
+     "covers": [
+      "PRJ-B1"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Three more services, each with Sales ticked and Sales Taxes only 8% S: `[Support hours prepaid]` (Unit Hours, 120, Ordered quantities, From timesheets, Create on Order Project & Task); `[Fixed installation]` (Unit Units, 2,000, Ordered quantities, By hand, Create on Order Task, Project and Task Template empty); `[Extra hours]` (Unit Hours, 100, Delivered quantities, From timesheets, Create on Order Nothing).",
+     "where": "Products › Products › New",
+     "expect": "All three are saved with exactly these settings: Sales Price 120.00, 2,000.00 and 100.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "New service `[Subcontract work]`: Purchase ticked, Sales not ticked, Unit Units, Cost 300, Purchase Taxes empty, Control Policy On ordered quantities.",
+     "where": "Products › Products › New",
+     "expect": "Saved with Cost 300.00. Because it is not sold, there is no Invoicing Policy, no Track Service and no Create on Order.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "New activity plan `[Kick-off plan]`, Model Task. In its table Activities To Create add two lines, both with Assignment Default User and Assigned To Travis: Summary `[read the brief]`, a to-do type, Interval 0 Days After Plan Date; Summary `[call the customer]`, type Call, Interval 3 Days After Plan Date.",
+     "where": "Activities › Configuration › Activity Plans › New",
+     "expect": "Saved; the plan stands in the list Activity Plans with its two activities. (It is used and archived in E2E-PRJ-09.)",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Project Tags",
+    "Project Roles",
+    "Task Stages",
+    "Employees",
+    "Contacts",
+    "Products",
+    "Activity Plans"
+   ],
+   "basis": "old flow PRJ-01; finding PRJ-B1; sheet project › Project Tags (Name is unique), Task Stages; no own task stage is made, because a stage cannot be deleted and the board Tasks shows every stage (30-project.md §4)"
+  },
+  {
+   "id": "E2E-PRJ-02",
+   "name": "Plan a project and bring its tasks across the board",
+   "who": "Project manager",
+   "goal": "A new project gets its dates, stages, account and tasks, and everybody sees on the boards how far it is.",
+   "kind": "main",
+   "modules": [
+    "finance"
+   ],
+   "old": [
+    "PRJ-02"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: contact `[Customer]`, tag `[rollout]`",
+    "existing: task stage `TEST UAT PROJECT Review` (only linked)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New project `[Office refit]`: Customer `[Customer]`, Tags `[rollout]`, Allocated Time 40, Start Date today, Expiration Date today - 5 days. Submit.",
+     "where": "Project › Projects › New",
+     "expect": "Refused: “The project's start date must be before its end date.” No project is made.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "In the same form change the Expiration Date to today + 40 days and submit. Wait up to a minute and reload.",
+     "where": "Project › Projects › New",
+     "expect": "Saved. It has Project Manager Travis, Visibility All internal users, Stage To Do, Status Set Status, Timesheets ticked and the Tasks Stages New, In Progress, Done and Cancelled. Its Analytic Account is a new one with the name of the project, in the plan Projects, with `[Customer]` as its partner.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Add the existing stage `TEST UAT PROJECT Review` to Tasks Stages of the project and save.",
+     "where": "Projects › `[Office refit]`",
+     "expect": "The project has five task stages: New, In Progress, Review, Done, Cancelled.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "New task: Title `[Design the layout]`, Project `[Office refit]`. Type nothing else and submit. Reload after a minute.",
+     "where": "Project › Tasks › New",
+     "expect": "The form fills Customer `[Customer]`, State In Progress, Priority Low priority and Travis as the assignee. After the save the task stands in the stage New, the first one of the project.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Two more tasks in this project: `[Order the furniture]` (Allocated Time 8, High priority, Tags `[rollout]`, Deadline today + 20 days 17:00) and `[Paint the walls]` (Allocated Time 6).",
+     "where": "Project › Tasks › New",
+     "expect": "Both stand in the stage New. The project lists its three tasks and shows Task Count 3 and Closed Task Count 0.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open the Stage picker of `[Design the layout]`, choose In Progress and save. Look at the board Tasks and at the log of stages of this task.",
+     "where": "Tasks › `[Design the layout]`; Tasks › Tasks; Project › System Tables › Task Stage Changes (a system table: open it by its address if the menu does not show it)",
+     "expect": "The picker offers only the five stages of this project. The card is in the column In Progress. The log has three lines for the task: New (Change 1), New (Change -1, with Days in the Stage) and In Progress (Change 1).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Rename the project to `[Office refit 2027]` and save. After a minute open its analytic account.",
+     "where": "Projects › the project › Analytic Account",
+     "expect": "The analytic account has the new name `[Office refit 2027]` too.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B2"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Read the list Project Stages, then change the Stage of the project from To Do to In Progress.",
+     "where": "Project › Configuration › Project Stages; Projects › the project; Projects › Projects by Stage",
+     "expect": "The columns of the board are the stages of the list Project Stages. The card of the project stands in In Progress; its Status, dates and tasks did not change.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Add to Favourites on the project and open the list My Favourites. Then press Remove from Favourites and look again.",
+     "where": "Projects › the project; Projects › My Favourites",
+     "expect": "After the first press the project is in My Favourites and the button is now Remove from Favourites. After the second press it has left the list and Add to Favourites is back.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Set Visibility to Team members only and empty Project Manager; save and look for the project in the two lists. Open the project again by its address, add Travis to Team Members, save and look again. At the end set Visibility back to All internal users and Project Manager to Travis.",
+     "where": "Projects › the project; Projects › Projects; Projects › Projects by Stage",
+     "expect": "Without manager and team the project is in neither list for me. As a team member I see it in both again. At the end it is in both lists as before.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Projects",
+    "Tasks",
+    "Task Stage Changes",
+    "Project Stages",
+    "Projects › Add to Favourites",
+    "Projects › Remove from Favourites",
+    "Projects: a project that tracks timesheets gets its analytic account (automation)",
+    "Projects: a new project starts in the first stage (automation)",
+    "Project - A new project gets its task stages (automation)",
+    "Project - A task's change of stage is noted (automation)",
+    "Project - The analytic account of a renamed project is renamed (automation)"
+   ],
+   "basis": "old flow PRJ-02 with the results seen; finding PRJ-B2; rule A project starts before it ends (addons/project/models/project_project.py, constraint on the dates)"
+  },
+  {
+   "id": "E2E-PRJ-03",
+   "name": "The hours of the week: recorded, corrected, deleted",
+   "who": "Team member",
+   "goal": "Everybody's hours are booked on the right project and task at the right cost, and a mistake can be put right.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "hr"
+   ],
+   "old": [
+    "PRJ-05"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`, `[Consultant]` (Hourly Cost 60)",
+    "existing: the employee whose Related User is Travis"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New employee `[Cable fitter]` with Hourly Cost 40, Related User empty. New project `[Site services]` for `[Customer]`, Allocated Time 20. In it the tasks `[Cabling]` (Allocated Time 6) and `[Testing]` (Allocated Time 4); under `[Testing]` the sub-task `[Label the cables]`.",
+     "where": "Employees › New; Projects › New; Tasks › New; the table Sub-tasks of `[Testing]`",
+     "expect": "Within a minute the project has an analytic account of its own name and Task Count 3. All three tasks stand in New.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "On `[Cabling]` add hours: Date today - 2 days, Employee `[Cable fitter]`, Description `[pulling cable]`, Quantity 3.",
+     "where": "Tasks › `[Cabling]` › Timesheets",
+     "expect": "Within a minute the line has the project, its analytic account, Unit Hours, Hourly Cost 40.00 and Amount -120.00. The task: Time Spent 3.00, Time Remaining 3.00, Progress 50 %.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New hours from the list: Date today - 1 day, Project `[Site services]`, Task `[Cabling]`, Employee `[Consultant]`, Description `[second floor]`, Quantity 4.5.",
+     "where": "Analytic Accounting › Analytic Lines › My Timesheets › New",
+     "expect": "Amount -270.00 (4.5 x 60). The task: Time Spent 7.50, Time Remaining -1.50, Extra Time 1.50, Progress 125 %.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "New hours: today - 1 day, `[Cable fitter]`, 2 hours `[labels]` on the sub-task `[Label the cables]`.",
+     "where": "Analytic Lines › Timesheets › New",
+     "expect": "Amount -80.00. The main task `[Testing]` shows Time Spent on Sub-tasks 2.00, Total Time Spent 2.00, Time Remaining 2.00 and Progress 50 %.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "New hours: today, `[Consultant]`, 1 hour `[site meeting]` on the project, without a task.",
+     "where": "Analytic Lines › Timesheets › New",
+     "expect": "Amount -60.00. The project: Time Spent 10.50, Time Remaining 9.50, Costs 530.00, Margin -530.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "New hours: today, `[Testing]`, 1 hour `[line test]`, Employee left empty. Save, wait for the employee, then change the Employee to `[Cable fitter]`.",
+     "where": "Analytic Lines › My Timesheets › New",
+     "expect": "The employee whose Related User is Travis is filled in by itself. After the change: Hourly Cost 40.00, Amount -40.00. The project: Time Spent 11.50, Costs 570.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Try two wrong entries for `[Cable fitter]` and discard each: first on `[Cabling]` without a quantity and without an amount; then 1 hour with neither a project nor a task.",
+     "where": "Analytic Lines › Timesheets › New",
+     "expect": "The first is refused: “Enter an amount or a quantity.” The second is refused: hours are always booked on a project. Time Spent of the project is still 11.50.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Correct the entry `[pulling cable]` from 3 to 4 hours.",
+     "where": "Analytic Lines › Timesheets › the entry",
+     "expect": "Within a minute its Amount is -160.00. `[Cabling]` shows Time Spent 8.50; the project 12.50 hours and Costs 610.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Raise the Hourly Cost of `[Cable fitter]` to 45. Log today 1 hour `[overtime]` for him on `[Cabling]`. Then put his Hourly Cost back to 40.",
+     "where": "Employees › `[Cable fitter]`; Analytic Lines › Timesheets › New",
+     "expect": "The new hour costs -45.00 and keeps this amount. The earlier entries keep Hourly Cost 40.00 and their amounts. The project: 13.50 hours, Costs 655.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Delete the entry `[overtime]` through its row menu in the list Not Billed, and confirm the question.",
+     "where": "Analytic Lines › Not Billed",
+     "expect": "Within a minute `[Cabling]` is back at 8.50 hours, the project at 12.50 hours and Costs 610.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Log today 0.5 hour `[by mistake]` on `[Testing]` with Employee left empty, so that it is my own hour. Open it in My Timesheets and press Delete Hours; confirm.",
+     "where": "Analytic Lines › My Timesheets",
+     "expect": "The button Delete Hours is there because the hour is mine and not billed. After it the entry is gone; the project is back at 12.50 hours and Costs 610.00.",
+     "type": "normal",
+     "covers": [
+      "PRJ-B14"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "New project `[Internal notes]` with Timesheets unticked, with one task `[Write the notes]`. Look for the project when making new hours. Then try to add 1 hour in the table Timesheets of the task (if the table is there), and to give an existing entry this project.",
+     "where": "Projects › New; Analytic Lines › Timesheets › New; Tasks › `[Write the notes]`",
+     "expect": "The project gets no analytic account and is not offered for new hours. Hours on its task are refused: “This project does not record time. Choose another project, or tick Timesheets on it.”",
+     "type": "refusal",
+     "covers": [
+      "PRJ-B5"
+     ]
+    },
+    {
+     "no": 13,
+     "do": "Do what the message says: tick Timesheets on `[Internal notes]` and save. After a minute add today 1 hour of `[Cable fitter]`, `[minutes]`, on its task.",
+     "where": "Projects › `[Internal notes]`; Tasks › `[Write the notes]` › Timesheets",
+     "expect": "The project has an analytic account of its own name now. The hour is saved with Amount -40.00; the project shows Time Spent 1.00 and Costs 40.00.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B5"
+     ]
+    }
+   ],
+   "covers": [
+    "Analytic Lines",
+    "Analytic Lines › Delete Hours",
+    "Analytic Lines: a timesheet's cost from the employee's hourly cost (automation)",
+    "Analytic Lines: a timesheet's employee from its user (automation)",
+    "Timesheets - New hours with only a task take the task's project (automation)"
+   ],
+   "basis": "old flow PRJ-05 with the figures worked out again; findings PRJ-B5, PRJ-B14 (Delete Hours shows when Billed On is empty and the hour is the user's own; other unbilled lines are deleted in Not Billed); messages from the rules of Analytic Lines"
+  },
+  {
+   "id": "E2E-PRJ-04",
+   "name": "Consulting sold by the hour: from the quotation to the paid invoice",
+   "who": "Salesperson, then team member, then accountant",
+   "goal": "An order makes its project and task, the hours worked are billed per period, and the project shows what it earns.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "finance"
+   ],
+   "old": [
+    "PRJ-08"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`, `[Engineer]` (40.00 an hour), `[Consultant]` (60.00 an hour), `[Consulting hour]` (150.00, 8% S, Delivered quantities, From timesheets, Project & Task)",
+    "existing: a bank journal of NOCOLY SDN. BHD. with the method Manual Payment"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New quotation: Customer `[Customer]`, Customer Reference `[Consulting]`, Project empty, one line 20 x `[Consulting hour]`. Save.",
+     "where": "Sales › Orders › New",
+     "expect": "The line has Unit Price 150.00 and 8% S. Untaxed Amount 3,000.00, Tax 240.00, Total 3,240.00, Status Quotation. No Projects and no Tasks are shown on it yet.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Confirm. Reload after a minute and open the project and the task the order lists.",
+     "where": "Orders › the quotation",
+     "expect": "Status Sales Order. One project, named `[Consulting]` - order number - `[Customer]` - `[Consulting hour]`: Allocated Time 20.00, Timesheets ticked, an analytic account of its own, Stage To Do, Status Set Status, Sales Order Item this line. In it one task `[Consulting hour]`: Allocated Time 20.00, nobody assigned, the same Sales Order Item.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B10"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Make Travis the Project Manager and the assignee of the task. On the task add hours: today - 3 days, `[Engineer]`, `[workshop]`, 4; today - 2 days, `[Consultant]`, `[interviews]`, 3. From the list add: today - 2 days, `[Engineer]`, `[travel and set-up]`, 2 on the project without a task.",
+     "where": "Projects; Tasks › Timesheets; Analytic Lines › Timesheets › New",
+     "expect": "Within a minute all three entries have the Sales Order Item of the order and Billable Type Timesheets (Time & Materials), and stand in Hours to Bill. Amounts -160.00, -180.00 and -80.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Read the order and the project.",
+     "where": "Orders › the order; Projects › the project",
+     "expect": "The order: Hours Recorded 9.00, Quantity Delivered 9.00, Invoice Status To Invoice. The project: Time Spent 9.00, Time Remaining 11.00, Costs 420.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Try to type 12 as Quantity Delivered of the order line.",
+     "where": "Orders › the order › Order Lines",
+     "expect": "The field is closed: the hours worked are the delivered quantity. It stays 9.00.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Create Invoice, One Invoice For Each order. As Timesheets Period take Start Date today - 3 days and End Date today - 4 days, press OK. Then empty the End Date and press OK again. Close the window.",
+     "where": "Orders › the order › Create Invoice",
+     "expect": "First refused: “The end date must be on or after the start date.” Then refused too: when one of the two dates is filled, the other is required. No invoice is made.",
+     "type": "refusal",
+     "covers": [
+      "PRJ-B11"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Press Create Invoice, One Invoice For Each order, Start Date and End Date both today - 3 days.",
+     "where": "Orders › the order › Create Invoice; the invoice it lists",
+     "expect": "One draft customer invoice: 4.00 x 150.00 = 600.00, tax 48.00, total 648.00. Only the entry `[workshop]` names it under Billed On; the other two are still in Hours to Bill.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B11"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Confirm this invoice with Invoice Date today and read its journal items. After two minutes read the project.",
+     "where": "Invoicing › Invoices › the draft; Projects › the project",
+     "expect": "Posted: receivable debit 648.00, income credit 600.00 on the analytic account of the project, tax credit 48.00. The project: Revenue 600.00, Costs 420.00, Margin 180.00, Still to Invoice 2,592.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Pay on this invoice: a bank journal, Manual Payment, the amount offered (648.00), date today.",
+     "where": "Invoices › the invoice",
+     "expect": "Payment Status Paid, Amount Due 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Create Invoice on the order again with both dates empty (empty them if the window still shows the first period). Confirm the new invoice with Invoice Date today.",
+     "where": "Orders › the order; Invoices › the draft",
+     "expect": "Only the hours not billed before: 5.00 x 150.00 = 750.00, tax 60.00, total 810.00. The order line has Quantity Invoiced 9.00, the order Invoice Status Nothing to Invoice. None of its hours is left in Hours to Bill.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Read the project after two minutes.",
+     "where": "Projects › the project",
+     "expect": "Revenue 1,350.00, Costs 420.00, Margin 930.00, Still to Invoice 1,782.00 (3,240.00 less 648.00 and 810.00).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Open the billed entry `[workshop]`. Try to change its Quantity from 4 to 6. Look for Delete in its menu and for the button Delete Hours.",
+     "where": "Analytic Lines › Timesheets › the entry",
+     "expect": "The fields are closed: billed hours are fixed. There is neither Delete nor Delete Hours. The entry still has 4.00 hours.",
+     "type": "refusal",
+     "covers": [
+      "PRJ-B14"
+     ]
+    }
+   ],
+   "covers": [
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Invoices › Pay",
+    "Sales - The services of a confirmed order make their projects and tasks (automation)",
+    "Timesheets - Hours find the order line they are billed on (automation)",
+    "Sales - An order line's hours are its delivered quantity (automation)",
+    "Project - What a project has still to invoice (automation)"
+   ],
+   "basis": "old flow PRJ-08; findings PRJ-B10, B11, B14; name of project and task: workflow 6b2b4168ffa867db91f36f7f, step What does it make?; period rules on Orders; Still to Invoice counts with tax (seen in PRJ-08 step 9: 972.00)"
+  },
+  {
+   "id": "E2E-PRJ-05",
+   "name": "Fixed price and prepaid hours: billed before the work",
+   "who": "Salesperson, project manager, accountant",
+   "goal": "A fixed job and a block of prepaid hours are billed at once; the tasks tell what to do, and extra hours lead to more sales.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "finance",
+    "crm"
+   ],
+   "old": [
+    "PRJ-10"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`, `[Engineer]`, `[Fixed installation]` (2,000.00, Create on Order Task, no project), `[Support hours prepaid]` (120.00 an hour, Ordered quantities, Project & Task)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New quotation: `[Customer]`, Customer Reference `[Fixed job]`, 1 x `[Fixed installation]`, Project empty. Save and press Confirm.",
+     "where": "Sales › Orders › New",
+     "expect": "Not confirmed: the order stays a Quotation and has no task. The message says: “A service on this order needs a project to put its task in. Choose a Project on the order, or on the product, save, and confirm again.”",
+     "type": "refusal",
+     "covers": [
+      "PRJ-B15"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "New project `[Warehouse refit]` for `[Customer]`. Choose it as Project on the quotation, save and press Confirm.",
+     "where": "Projects › New; Orders › the quotation › Other Info",
+     "expect": "Status Sales Order. Within a minute there is one new task in `[Warehouse refit]`, named order number - `[Fixed installation]`, with Allocated Time 1.00, the customer and this order line. No other project is made.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B15"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Create the invoice of this order before any work is done and confirm it. Read the project after two minutes.",
+     "where": "Orders › the order › Create Invoice; Invoices; Projects › `[Warehouse refit]`",
+     "expect": "The window asks for no Timesheets Period. Invoice: 2,000.00 + 160.00 = 2,160.00. The order is Fully Invoiced. The project: Revenue 2,000.00, no costs, Margin 2,000.00, Still to Invoice 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "New quotation: `[Customer]`, Customer Reference `[Fixed and prepaid]`, first line 1 x `[Fixed installation]`, second line 10 x `[Support hours prepaid]`, Project empty. Press Confirm.",
+     "where": "Sales › Orders › New",
+     "expect": "3,200.00 + 256.00 = 3,456.00. Within a minute there is one project, made by the support hours, with Allocated Time 10.00. Both tasks are in it: `[Fixed installation]` and `[Support hours prepaid]` (10.00 hours), each with its own order line.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B16"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Create and confirm the invoice of this order.",
+     "where": "Orders › the order; Invoices › the draft",
+     "expect": "Everything is billed at once: 3,200.00 + 256.00 = 3,456.00. Fully Invoiced. The project: Revenue 3,200.00, Still to Invoice 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Log today - 1 day `[Engineer]` 12 hours `[helpdesk]` on the task `[Support hours prepaid]`.",
+     "where": "Tasks › the task › Timesheets",
+     "expect": "Billable Type Timesheets (Fixed Price), on no invoice. The task: Extra Time 2.00. The order line: Quantity Delivered 12.00. The project: Costs 480.00, Margin 2,720.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Read the order after a minute.",
+     "where": "Orders › the order",
+     "expect": "Invoice Status Upselling Opportunity, and under Activities a to-do for its salesperson: more was delivered (12) than ordered (10).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "The customer buys more: raise the support hours from 10 to 15 and save.",
+     "where": "Orders › the order › Order Lines",
+     "expect": "Within a minute the task has Allocated Time 15.00. The order: 3,800.00 + 304.00 = 4,104.00, Invoice Status To Invoice.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Create and confirm the next invoice. Read the project after two minutes.",
+     "where": "Orders › the order; Invoices › the draft; Projects › the project",
+     "expect": "Only the 5 added hours: 600.00 + 48.00 = 648.00. Fully Invoiced again. The project: Revenue 3,800.00, Costs 480.00, Margin 3,320.00.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders › Confirm",
+    "Orders › Create Invoice",
+    "Sales - Another quantity of a service changes its task's hours (automation)",
+    "Sales - The lines of an order take its project's analytic account (automation)"
+   ],
+   "basis": "old flow PRJ-10; findings PRJ-B15 (message from workflow Confirm 6ab10707886e6e7c8b386eb3), PRJ-B16; task name in a project without an order line: order number - service (workflow 6b2b4168ffa867db91f36f7f)"
+  },
+  {
+   "id": "E2E-PRJ-06",
+   "name": "A standard project from a template, and a copy of a project",
+   "who": "Project manager",
+   "goal": "The same kind of project is planned once and started again in a minute, with moved dates, people by role and its own account.",
+   "kind": "main",
+   "modules": [
+    "finance"
+   ],
+   "old": [
+    "PRJ-11"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`, `[Consultant]`, role `[Designer]` with Travis"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New project `[Fit-out template]`: Is Template ticked, no customer, Start Date today - 20 days, Expiration Date today - 6 days, Allocated Time 30, Use Milestones and Task Dependencies ticked. Look at it again after a minute.",
+     "where": "Project › Projects › New",
+     "expect": "It is in the list Templates and not in Projects or Projects by Stage. It has no Analytic Account.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B17"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Open it from the list Templates. In the table Milestones add `[Design ready]` (today - 13 days) and `[Keys handed over]` (today - 6 days). In the table Tasks use + Task twice: `[Survey]` (assignee Travis, Allocated Time 4, Deadline today - 18 days 09:00) and `[Design]` (take the assignee off, Project Roles `[Designer]`, Blocked By `[Survey]`, Milestone `[Design ready]`).",
+     "where": "Projects › Templates › `[Fit-out template]`",
+     "expect": "Both milestones and both tasks are saved in the template. Project Roles can be chosen on the tasks because the project is a template.",
+     "type": "normal",
+     "covers": [
+      "PRJ-B18"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Add the sub-task `[Draw the plan]` in the table Sub-tasks of `[Design]`. Then look for the three tasks in the lists and on my own board.",
+     "where": "Tasks › Template Tasks, Tasks, My Tasks, All Tasks; Personal Stages › My Tasks",
+     "expect": "All three are in Template Tasks. None of them is in Tasks, My Tasks or All Tasks, nor on my own board.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Look for the template as Project in a new quotation (Other Info), in new hours, in a new project update and in a new milestone. Discard each form.",
+     "where": "Orders › New; Analytic Lines › Timesheets › New; Project Updates › New; Milestones › New",
+     "expect": "`[Fit-out template]` is not offered in any of the four pickers.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Create Project on the template: New project `[Shop fit-out]`, New start date today + 10 days, New expiration date today + 8 days.",
+     "where": "Projects › Templates › the template",
+     "expect": "Refused: “The project's start date must be before its end date.” No project is made.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Create Project again: New project `[Shop fit-out]`, New customer `[Customer]`, New start date today + 10 days, New expiration date empty. Open the new project after a minute.",
+     "where": "Projects › Templates › the template; Projects › `[Shop fit-out]`",
+     "expect": "An ordinary project from today + 10 to today + 24 days: Allocated Time 30.00, Status Set Status, an analytic account of its own, the milestones `[Design ready]` due today + 17 and `[Keys handed over]` due today + 24 days, both not reached. The template lists it under Projects Made.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B10",
+      "PRJ-B17",
+      "PRJ-B18"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Read the tasks of the new project.",
+     "where": "Projects › `[Shop fit-out]` › Tasks",
+     "expect": "Three tasks for `[Customer]`: `[Survey]` (Travis, 4.00 hours, due today + 12 days 09:00); `[Design]`, Waiting for the new `[Survey]`, given to Travis through the role, with the new milestone `[Design ready]`; `[Draw the plan]` under the new `[Design]`. The tasks of the template did not change.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Create Project once more: New project `[Kiosk fit-out]`, all other fields empty.",
+     "where": "Projects › Templates › the template",
+     "expect": "It starts today and is as long as the template: Expiration Date today + 14 days. Milestones due today + 7 and today + 14 days, three tasks.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Log today 1 hour of `[Consultant]` on the `[Survey]` of `[Shop fit-out]`. Then tick only `[Shop fit-out]` in the list Projects, press Copy above the list and confirm. Open the new project after a minute.",
+     "where": "Analytic Lines › Timesheets › New; Projects › Projects",
+     "expect": "A new project with (copy) in its name: same customer, Allocated Time 30.00 and task stages, an analytic account of its own, copies of the two milestones (not reached) and of the three tasks (none done). It has no dates, no order, no hours and no costs.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B19"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Look at `[Shop fit-out]` again.",
+     "where": "Projects › `[Shop fit-out]`",
+     "expect": "It keeps its three tasks, its two milestones, Time Spent 1.00 and Costs 60.00.",
+     "type": "normal",
+     "covers": [
+      "PRJ-B19"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Tick Is Template on `[Kiosk fit-out]` and look at the lists; then untick it and look again.",
+     "where": "Projects › `[Kiosk fit-out]`; Projects › Projects, Templates; Tasks › Tasks, Template Tasks",
+     "expect": "As a template it is in Templates, and its tasks are only in Template Tasks. Afterwards the project and its three tasks are back in Projects and Tasks, the tasks with their dates.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Projects › Create Project",
+    "Project Roles",
+    "Personal Stages",
+    "Milestones",
+    "Project Updates",
+    "Project - A project made from a template gets its tasks (automation)",
+    "Project - A copied project stands on its own (automation)",
+    "Project Sub - Somebody of the role gets the task (automation)"
+   ],
+   "basis": "old flow PRJ-11; findings PRJ-B10, B17, B18, B19 as repaired; the length of a template project: Expiration Date minus Start Date (14 days)"
+  },
+  {
+   "id": "E2E-PRJ-07",
+   "name": "A package invoiced by milestones",
+   "who": "Salesperson, project manager, accountant",
+   "goal": "A package is sold once, its project comes from the template, and every reached milestone can be billed with its share.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "finance",
+    "master"
+   ],
+   "old": [
+    "PRJ-12"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`, `[Engineer]` (40.00 an hour)",
+    "made in E2E-PRJ-06: project template `[Fit-out template]` with 30 hours, the milestones `[Design ready]` and `[Keys handed over]` and the tasks `[Survey]`, `[Design]` and `[Draw the plan]`"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New service `[Go-live package]`: Unit Units, Sales Price 5,000, Sales Taxes only 8% S, Invoicing Policy Ordered quantities, Track Service Project Milestones, Create on Order Project, Project Template `[Fit-out template]`. Save.",
+     "where": "Products › Products › New",
+     "expect": "Refused: “A service tracked by Project Milestones is invoiced by what is delivered: choose Delivered quantities.”",
+     "type": "refusal",
+     "covers": [
+      "PRJ-B21"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Change the Invoicing Policy to Delivered quantities and save.",
+     "where": "Products › the form of step 1",
+     "expect": "Saved with Track Service Project Milestones and the Project Template.",
+     "type": "normal",
+     "covers": [
+      "PRJ-B21"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "New quotation: `[Customer]`, Customer Reference `[Package]`, 1 x `[Go-live package]`. Press Confirm and look at the project after a minute.",
+     "where": "Sales › Orders › New; Projects › the new project",
+     "expect": "5,000.00 + 400.00 = 5,400.00. One project from the template: 30.00 hours, Start Date today, its two milestones and three tasks, `[Customer]` and this order line on the project and its tasks. Each milestone has this Sales Order Item and Quantity (%) 50.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B10",
+      "PRJ-B21"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Tick Reached on the milestone `[Design ready]` of this project.",
+     "where": "Projects › the project › Milestones",
+     "expect": "Reached Date is today. Within a minute the order line has Quantity Delivered 0.50 and the order is To Invoice. The project shows Milestones Reached 50 %.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B21"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Create the invoice of the order and confirm it. Read the project after two minutes.",
+     "where": "Orders › the order › Create Invoice; Invoices; Projects",
+     "expect": "0.50 x 5,000.00 = 2,500.00, tax 200.00, total 2,700.00. The project: Revenue 2,500.00, Still to Invoice 2,700.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Log today 2 hours of `[Engineer]`, `[survey on site]`, on the task `[Survey]` of this project.",
+     "where": "Tasks › `[Survey]` › Timesheets",
+     "expect": "Amount -80.00, on no invoice. Quantity Delivered of the order line is still 0.50: the hours are a cost only. The project: Costs 80.00, Margin 2,420.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "On the milestone `[Keys handed over]` type 120 as Quantity (%) and save. Then discard.",
+     "where": "Milestones › the milestone",
+     "expect": "Refused: “Quantity (%) must be from 0 to 100.” It is still 50.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "A wrong milestone: new milestone `[Extra visit]` in this project, Sales Order Item the package, Quantity (%) 10, Reached ticked. Wait a minute and read the order line. Then delete this milestone and read the order line again.",
+     "where": "Milestones › New; Orders › the order",
+     "expect": "The new milestone has Quantity 0.10 and the order line goes to Quantity Delivered 0.60. After the deletion it is 0.50 again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Tick Reached on `[Keys handed over]`. Create and confirm the next invoice. Read order and project after two minutes.",
+     "where": "Milestones; Orders › the order; Invoices; Projects",
+     "expect": "Again 2,500.00 + 200.00 = 2,700.00. The order is Fully Invoiced. The project: Milestones Reached 100 %, Revenue 5,000.00, Costs 80.00, Margin 4,920.00, Still to Invoice 0.00.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B21"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Without a template: new service `[Acceptance test]` (Unit Units, 1,000, 8% S, Delivered quantities, Project Milestones, Create on Order Project & Task). New quotation for `[Customer]`, Customer Reference `[Acceptance]`, 1 x it; press Confirm.",
+     "where": "Products › New; Orders › New; Projects",
+     "expect": "Within a minute there is one project with Use Milestones ticked, one task `[Acceptance test]` and one milestone `[Acceptance test]` with Quantity (%) 100 for this order line. The task names this milestone.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B21"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Tick Reached on this milestone and read the order. The customer does not accept: untick it and read again. Then tick it once more.",
+     "where": "Milestones › `[Acceptance test]`; Orders › the order",
+     "expect": "Quantity Delivered is 1.00, then 0.00, then 1.00; the Reached Date is today, empty, today. The order is To Invoice, Nothing to Invoice, To Invoice.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Create and confirm the invoice.",
+     "where": "Orders › the order; Invoices › the draft",
+     "expect": "1,000.00 + 80.00 = 1,080.00; the order is Fully Invoiced.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Milestones",
+    "Milestones: Reached sets the Reached Date (automation)",
+    "Project - A milestone tells its order line (automation)",
+    "Project - A deleted milestone tells its order line (automation)",
+    "Sales - The milestones reached are the delivered quantity of an order line (automation)"
+   ],
+   "basis": "old flow PRJ-12; finding PRJ-B21 as built (template milestones in equal shares, otherwise one milestone of 100 % named after the line); addons/sale_project/models/project_milestone.py and sale_order_line.py; Milestones can be deleted (switches of the worksheet)"
+  },
+  {
+   "id": "E2E-PRJ-08",
+   "name": "Milestones and the weekly status report",
+   "who": "Project manager",
+   "goal": "Management sees each week how a project stands, from its milestones and the last update.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "PRJ-06"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New project `[Shop opening]` for `[Customer]`: Allocated Time 40, Use Milestones ticked. In it the tasks `[Permit]` and `[Shelves]`; under `[Shelves]` the sub-tasks `[Compare three offers]` and `[Place the order]`.",
+     "where": "Projects › New; Tasks › New; the table Sub-tasks of `[Shelves]`",
+     "expect": "Within a minute all four tasks belong to the project and stand in New; Task Count 4, Closed Task Count 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "In the table Milestones of the project add first `[Opening day]` (Deadline today + 30 days), then `[Permit granted]` (today + 5 days). Open the list Milestones.",
+     "where": "Projects › `[Shop opening]` › Milestones; Project › Milestones › Milestones",
+     "expect": "The project shows Milestone Count 2 and Milestones Reached 0 %. In the list `[Permit granted]` stands before `[Opening day]`: the earliest deadline first.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New milestone for this project without a Name; then one named `[No project]` without a Project. Discard both.",
+     "where": "Milestones › New",
+     "expect": "Neither is saved: Name and Project are required.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Give `[Permit]` the milestone `[Permit granted]` and `[Shelves]` the milestone `[Opening day]`.",
+     "where": "Tasks › the task › Milestone",
+     "expect": "The picker offers only the two milestones of this project. Within a minute both sub-tasks of `[Shelves]` have the milestone `[Opening day]` too.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B6"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Give the sub-task `[Compare three offers]` its own milestone `[Permit granted]`. Then empty the Milestone of `[Shelves]`, wait a minute, and choose `[Opening day]` there again.",
+     "where": "Tasks › the sub-task; Tasks › `[Shelves]`",
+     "expect": "`[Place the order]` loses the milestone together with `[Shelves]` and gets `[Opening day]` back with it. `[Compare three offers]` keeps `[Permit granted]` all the time.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B6"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Set `[Permit]` to State Done and Stage Done. Tick Reached on `[Permit granted]`, untick it and tick it again; read the project each time.",
+     "where": "Tasks › `[Permit]`; Milestones › `[Permit granted]`; the project",
+     "expect": "Reached Date is today, then empty, then today. The project shows Milestones Reached 50 %, 0 %, 50 %.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press New Update on the project. Read the form, then enter Title `[week 1]`, Status At Risk, Progress 40 and submit.",
+     "where": "Projects › `[Shop opening]` › New Update",
+     "expect": "The form starts with Travis as Author, today, Status On Track (there is no update yet) and a text with Summary, Activities and Milestones. Saved with Task Count 4, Closed Task Count 1, 25 %. The Status of the project is At Risk.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B7"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Type 150 as Progress of `[week 1]` and save. Then discard.",
+     "where": "Project Updates › `[week 1]`",
+     "expect": "Refused: only 0 to 100. Progress is still 40.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press New Update again. Read the form, then enter Title `[week 2]`, Status On Track, Progress 55 and submit.",
+     "where": "Projects › `[Shop opening]` › New Update",
+     "expect": "The form starts from the last update: Status At Risk, Progress 40. After the save the project is On Track.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B7"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Change the Status of `[week 2]` to Off Track and look at the lists.",
+     "where": "Project Updates › `[week 2]`; By Status; My Updates",
+     "expect": "The project is Off Track. In By Status the card `[week 2]` is in the column Off Track. My Updates lists both, `[week 2]` before `[week 1]`.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Delete `[week 2]` and read the project; then delete `[week 1]` and read it again.",
+     "where": "Project Updates › the row menu; the project",
+     "expect": "After the first deletion the project is At Risk again. After the second its Status is Set Status.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Milestones",
+    "Project Updates",
+    "Projects › New Update",
+    "Project - The milestone of a task goes to its sub-tasks (automation)",
+    "Project - A sub-task takes the milestone of its main task (automation)",
+    "Project - An update is made (automation)",
+    "Project - The last update changed (automation)",
+    "Project - An update is deleted (automation)"
+   ],
+   "basis": "old flow PRJ-06; findings PRJ-B6 (a sub-task with a milestone of its own keeps it) and PRJ-B7; Progress 0-100 is the limit of the field"
+  },
+  {
+   "id": "E2E-PRJ-09",
+   "name": "Working together on tasks: sub-tasks, waiting, approval, activities",
+   "who": "Team member",
+   "goal": "A team splits its work, sees what can start, gets work approved and plans its own day.",
+   "kind": "main",
+   "modules": [
+    "crm"
+   ],
+   "old": [
+    "PRJ-03"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`, activity plan `[Kick-off plan]` with the activities `[read the brief]` (day 0) and `[call the customer]` (day 3)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New project `[Office move]` for `[Customer]` with Task Dependencies ticked. In it the tasks `[Design the rooms]`, `[Paint the rooms]` and `[Order the desks]`. Add two sub-tasks in the table Sub-tasks of `[Order the desks]`: `[Ask for offers]` and `[Place the desk order]`.",
+     "where": "Projects › New; Tasks › New; Tasks › `[Order the desks]` › Sub-tasks",
+     "expect": "Within a minute both sub-tasks have the project and the customer of their main task, the stage New and State In Progress. The project shows Task Count 5.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Empty the Project of `[Order the desks]` and save. Then discard.",
+     "where": "Tasks › `[Order the desks]`",
+     "expect": "Refused: “This task has sub-tasks, so it can't be private.”",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Choose the sub-task `[Ask for offers]` as Parent Task of `[Order the desks]` and save. Reload after a minute.",
+     "where": "Tasks › `[Order the desks]`",
+     "expect": "The Parent Task is empty again: a task is no sub-task of its own sub-task. I, who chose it, am told so.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "New task `[Call the landlord]` without a project and with nobody assigned; submit. Then choose Travis as assignee and submit. Then try to log 1 hour on it.",
+     "where": "Tasks › New; Analytic Lines › Timesheets › New",
+     "expect": "The first try is refused: an assignee is needed. With Travis it is saved as a private task, without a stage. The hour is refused: hours are always booked on a project.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Later this private task becomes work of the project: choose the Project `[Office move]` on `[Call the landlord]` and save.",
+     "where": "Tasks › `[Call the landlord]`; Projects › `[Office move]`",
+     "expect": "Within a minute it stands in New, the first stage of the project, with Customer `[Customer]`. The project shows Task Count 6.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Set Blocked By of `[Paint the rooms]` to `[Design the rooms]`.",
+     "where": "Tasks › `[Paint the rooms]`",
+     "expect": "Within a minute `[Paint the rooms]` is Waiting, and `[Design the rooms]` shows it under Blocks.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Set Blocked By of `[Design the rooms]` to `[Paint the rooms]`. Reload after a minute.",
+     "where": "Tasks › `[Design the rooms]`",
+     "expect": "Its Blocked By is empty again and I am told “Two tasks cannot depend on each other.” `[Design the rooms]` is still In Progress, `[Paint the rooms]` still Waiting.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Set `[Design the rooms]` to State Done. Later the customer wants a change: set it back to In Progress.",
+     "where": "Tasks › `[Design the rooms]`",
+     "expect": "Within a minute of Done `[Paint the rooms]` goes to In Progress by itself, and Travis, its assignee, is told that it can go on. After the change it is Waiting again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Untick Task Dependencies on the project and wait a minute; tick it again and wait; then set `[Design the rooms]` to Done.",
+     "where": "Projects › `[Office move]`; Tasks",
+     "expect": "While the switch is off `[Paint the rooms]` is In Progress and shows no Blocked By. When it is on again the task is Waiting, and when the design is done it is In Progress.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Set `[Ask for offers]` to State Approved and save. Then move it to the stage In Progress. After a minute choose State Approved and the stage Done together and save.",
+     "where": "Tasks › `[Ask for offers]`",
+     "expect": "After the first move the State is In Progress again: an approval counts for the stage it was given in. After the second change the State stays Approved, because it was chosen together with the stage.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B3"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Open my own board and move the card of `[Paint the rooms]` from Inbox to Today.",
+     "where": "Project › Configuration › Personal Stages › My Tasks",
+     "expect": "Each open task of mine is there once, new ones in Inbox; the finished design is not. The card stays in Today; Stage and State of the task do not change.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Take Travis off the assignees of `[Place the desk order]`.",
+     "where": "Tasks › the sub-task; Personal Stages › My Tasks",
+     "expect": "Within a minute it has left my board. The task itself stays in the project, with nobody assigned.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Press Schedule Activity on `[Paint the rooms]`: a to-do, Summary `[buy the paint]`, Due Date today + 2 days, Assigned To Travis.",
+     "where": "Tasks › `[Paint the rooms]`",
+     "expect": "The activity stands under Activities of the task, Scheduled, due today + 2 days, and in Activities › My Activities.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 14,
+     "do": "Press Launch Plan on `[Paint the rooms]`: plan `[Kick-off plan]`, plan date today. Afterwards open the plan and press Archive on it.",
+     "where": "Tasks › `[Paint the rooms]`; Activities › System Tables › Activity Plan Launches; Activities › Configuration › Activity Plans",
+     "expect": "Within a minute the task has two more activities for Travis: `[read the brief]` due today and `[call the customer]` due today + 3 days. The launch is Completed and lists both. The archived plan has left the list Activity Plans.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Tasks › Schedule Activity",
+    "Tasks › Launch Plan",
+    "Personal Stages",
+    "Project - A task goes with its project (automation)",
+    "Project - A task is no sub-task of its own sub-task (automation)",
+    "Project - A task waits for those it is blocked by (automation)",
+    "Project - Task dependencies are switched on or off (automation)",
+    "Project - A new stage takes back the approval of a task (automation)",
+    "Project - Each assignee has the task on their board (automation)",
+    "Project Sub - A task leaves the board of who is off it (automation)"
+   ],
+   "basis": "old flow PRJ-03; finding PRJ-B3 (a State chosen together with the new stage stays); the parent loop: workflow 6b2db828ffa867db91371bea, not tested before; MASTER-B4: a launch has no Created Count any more, it shows its Status and its activities"
+  },
+  {
+   "id": "E2E-PRJ-10",
+   "name": "Changes after the order is confirmed: credit, corrections, more work, a cancelled order",
+   "who": "Accountant, project manager, salesperson",
+   "goal": "When something changes after billing, hours, order, invoice and project margin still agree.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "finance"
+   ],
+   "old": [
+    "PRJ-09"
+   ],
+   "start": [
+    "made in E2E-PRJ-04: the order `[Consulting]` (20 x 150.00) with its project and its task; the billed entries `[workshop]` (`[Engineer]`, 4 hours) on the paid invoice of 648.00, and `[interviews]` (`[Consultant]`, 3 hours) and `[travel and set-up]` (`[Engineer]`, 2 hours) on the unpaid invoice of 810.00",
+    "made in E2E-PRJ-01: `[Customer]`, `[Engineer]`, `[Consultant]`, `[Consulting hour]`"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Press Credit Note on the invoice of 810.00, reason `[wrong month]`, date today, and confirm the credit note. After two minutes read the hours, the order and the project.",
+     "where": "Invoicing › Invoices › the second invoice; Analytic Lines › Hours to Bill; Orders; Projects",
+     "expect": "Credit note 750.00 + 60.00 = 810.00. Its two entries (3 and 2 hours) have an empty Billed On and are back in Hours to Bill. The order: Quantity Invoiced 4.00, To Invoice. The project: Revenue 600.00, Costs 420.00, Margin 180.00, Still to Invoice 2,592.00.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B13"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Correct `[interviews]` from 3 to 2 hours. Log today 1 hour of `[Engineer]`, `[goodwill]`, on the task, and empty its Sales Order Item.",
+     "where": "Analytic Lines › Hours to Bill; Analytic Lines › Timesheets › New",
+     "expect": "The goodwill hour is Timesheets (Non-Billable) and is not in Hours to Bill. The order line: Quantity Delivered 8.00. The project: Time Spent 9.00, Costs 400.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Create the invoice of the order. Delete its line from the draft and save. Look at the hours, then cancel this empty draft.",
+     "where": "Orders › the order › Create Invoice; Invoices › the draft; Analytic Lines › Hours to Bill",
+     "expect": "The draft had 4.00 x 150.00 = 600.00 + 48.00 = 648.00. Without the line the two entries (2 and 2 hours) are in Hours to Bill again. The draft is Cancelled.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Create the invoice again and cancel this draft with its line in it.",
+     "where": "Orders › the order › Create Invoice; Invoices › the draft › Cancel",
+     "expect": "The new draft was 648.00 again. After the cancellation the two entries are free, and the order is To Invoice.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Create the invoice once more and confirm it. Read the project after two minutes.",
+     "where": "Orders › the order; Invoices › the draft; Projects",
+     "expect": "648.00, Posted. The project: Revenue 1,200.00, Costs 400.00, Margin 800.00, Still to Invoice 1,944.00.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B13"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "The accountant wants to look at it again: press Reset to Draft on this invoice and read the project after two minutes. Then confirm the invoice again and read the project once more.",
+     "where": "Invoices › the invoice; Projects › the project",
+     "expect": "While it is a draft it does not count: Revenue 600.00, Margin 200.00; its hours stay on it and are not in Hours to Bill. After confirming: Revenue 1,200.00 and Margin 800.00 again, nothing is counted twice.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "The customer wants a senior: add a line to the confirmed order: `[Consulting hour]`, Quantity 5, Unit Price 200, Description `[senior consultant]`.",
+     "where": "Orders › the order › Order Lines",
+     "expect": "The order is 4,000.00 + 320.00 = 4,320.00. Within a minute the same project has a second task `[senior consultant]` with 5.00 hours and the new order line. No second project is made.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Log today 2 hours of `[Consultant]`, `[review]`, on the first task and choose the line of 200.00 as Sales Order Item of the entry.",
+     "where": "Analytic Lines › Timesheets › New",
+     "expect": "The hours count on the line that was chosen: Quantity Delivered 2.00 there and still 8.00 on the first line. The project: Costs 520.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Raise the first line from 20 to 25 hours. Then create and confirm the invoice. Read the project after two minutes.",
+     "where": "Orders › the order › Order Lines; Invoices; Projects",
+     "expect": "The first task has Allocated Time 25.00. The invoice bills only the senior hours: 2.00 x 200.00 = 400.00 + 32.00 = 432.00. The project: Revenue 1,600.00, Costs 520.00, Margin 1,080.00, Still to Invoice 3,402.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "New order for `[Customer]`, Customer Reference `[Cancelled job]`, 5 x `[Consulting hour]`; confirm. Make Travis the manager of its project and log today 1 hour of `[Engineer]` on its task. Then press Cancel on the order.",
+     "where": "Orders › New; Projects; Tasks › Timesheets; Orders › Cancel",
+     "expect": "The order is Cancelled and has nothing to invoice. The project has no Sales Order Item any more, and Travis, its manager, gets a message. Project, task and hour are kept (Costs 40.00).",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "The customer changes his mind: press Set to Quotation on this order and Confirm it again.",
+     "where": "Orders › the order `[Cancelled job]`",
+     "expect": "Status Sales Order. The order uses the same project and the same task again: nothing is made twice.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Orders › Cancel",
+    "Orders › Set to Quotation",
+    "Invoices › Credit Note",
+    "Invoices › Cancel",
+    "Sales - A service added to a confirmed order makes its project and its task (automation)",
+    "Sales - A cancelled order is told to its projects' managers (automation)",
+    "Sales - Another quantity of a service changes its task's hours (automation)",
+    "Invoices › Reset to Draft"
+   ],
+   "basis": "old flow PRJ-09 with the figures worked out for this order: delivered 4 + 2 + 2 = 8; Still to Invoice 5,130.00 less 648.00, 648.00 and 432.00 = 3,402.00; finding PRJ-B13; step 6 is new: posting makes the analytic lines, a draft has none (addons/account/models/account_move.py, button_draft)"
+  },
+  {
+   "id": "E2E-PRJ-11",
+   "name": "Man-days and standard tasks: support sold in days, a site visit from a task template",
+   "who": "Salesperson, project manager, accountant",
+   "goal": "A service sold in days is worked in hours, and standard jobs are made from a task template with their checklist, and billed.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "finance",
+    "master"
+   ],
+   "old": [
+    "PRJ-01",
+    "PRJ-11"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`, `[Engineer]`, `[Consultant]`, `[Consulting hour]` (150.00), tag `[rollout]`",
+    "existing: the unit `Days` (8 hours)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New service `[Support day]`: Unit Days, Sales Price 1,000, Sales Taxes only 8% S, Delivered quantities, Track Service From timesheets, Create on Order Project & Task. Then a quotation for `[Customer]`, Customer Reference `[Support days]`: first line 3 x `[Support day]`, second line 4 x `[Consulting hour]`; press Confirm.",
+     "where": "Products › New; Orders › New",
+     "expect": "3,600.00 + 288.00 = 3,888.00. Within a minute there is one project for both services, named `[Support days]` - order number - `[Customer]`, with Allocated Time 28.00 (3 days of 8 hours and 4 hours). It has two tasks: `[Support day]` 24.00 hours and `[Consulting hour]` 4.00 hours.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "In this project make the task `[Site visit checklist]`: Description `[wear a helmet]`, Tags `[rollout]`, assignee Travis, Allocated Time 3, with the sub-task `[Take photos]`. Then tick Is Template on it.",
+     "where": "Tasks › New; Tasks › Template Tasks",
+     "expect": "The task and its sub-task are in Template Tasks and not in Tasks, My Tasks or on my own board.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Create Task on the template.",
+     "where": "Tasks › Template Tasks › `[Site visit checklist]`",
+     "expect": "Within a minute there is an ordinary task `[Site visit checklist]` with its sub-task `[Take photos]` in the same project, State In Progress. Both have `[Customer]` and the Sales Order Item of the project (the line of `[Support day]`). The template stays in Template Tasks.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B20"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Log today - 1 day 6 hours of `[Engineer]` on this new task, and today 6 hours of `[Consultant]` on the task `[Support day]`.",
+     "where": "Tasks › the task › Timesheets",
+     "expect": "Both entries are Timesheets (Time & Materials) on the line of `[Support day]`. It has Quantity Delivered 1.50 (12 hours are one and a half days). The order: Hours Recorded 12.00, To Invoice. The project: Costs 600.00.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B20"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Create the invoice of the order with both dates empty and confirm it. Read the project after two minutes.",
+     "where": "Orders › the order; Invoices; Projects",
+     "expect": "Only the days: 1.50 x 1,000.00 = 1,500.00 + 120.00 = 1,620.00. The project: Revenue 1,500.00, Costs 600.00, Margin 900.00, Still to Invoice 2,268.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "New service `[Site visit]`: Unit Units, Sales Price 450, 8% S, Ordered quantities, Track Service By hand, Create on Order Task, Project the project of step 1, Task Template `[Site visit checklist]`.",
+     "where": "Products › New",
+     "expect": "The picker Task Template offers the task templates of this project only. Saved with project and template.",
+     "type": "normal",
+     "covers": [
+      "PRJ-B1"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "New quotation for `[Customer]`, Customer Reference `[One more visit]`, 1 x `[Site visit]`, Project empty; press Confirm. Look at the project after a minute.",
+     "where": "Orders › New; Projects › the project › Tasks",
+     "expect": "No project is made. The project of step 1 has one more task, named order number - `[Site visit checklist]`: 3.00 hours, Travis, the description, the tag and a sub-task `[Take photos]`, with the order line of this order.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B1"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Create and confirm the invoice of this second order. Read the project after two minutes.",
+     "where": "Orders › the order; Invoices; Projects",
+     "expect": "450.00 + 36.00 = 486.00, Fully Invoiced. The income belongs to the project of the task: Revenue 1,950.00, Margin 1,350.00.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Tasks › Create Task",
+    "Sales - An order line's hours are its delivered quantity (automation)",
+    "Project - The order line of a task goes to its hours and sub-tasks (automation)"
+   ],
+   "basis": "findings PRJ-B1 and PRJ-B20 as repaired; days: workflow 6b2b2babe4b29d3f7d08eb90 divides the hours by the hours in one unit; new, not tested before; step 8: addons/sale_project/models/sale_order_line.py _compute_analytic_distribution (the product's project) - the tester settles whether the app books it on the project"
+  },
+  {
+   "id": "E2E-PRJ-12",
+   "name": "Work done before there was an order",
+   "who": "Project manager, salesperson, accountant",
+   "goal": "An emergency job is started without an order; later the order is linked and all hours are billed, also at a second price.",
+   "kind": "exception",
+   "modules": [
+    "sales",
+    "finance"
+   ],
+   "old": [
+    "PRJ-08"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`, `[Engineer]` (40.00 an hour), `[Extra hours]` (100.00, 8% S, Delivered quantities, Create on Order Nothing)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New project `[Emergency repair]` for `[Customer]` with the tasks `[Fix the leak]` and `[Dry the floor]`. Log `[Engineer]` 4 hours on the first (today - 2 days) and 2 hours on the second (today - 1 day). Set `[Fix the leak]` to Done.",
+     "where": "Projects › New; Tasks; Tasks › Timesheets",
+     "expect": "Both entries are Timesheets (Non-Billable): there is no order. The project: Time Spent 6.00, Costs 240.00, Margin -240.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New order for `[Customer]`, Customer Reference `[Late order]`, 10 x `[Extra hours]`; press Confirm.",
+     "where": "Orders › New",
+     "expect": "1,000.00 + 80.00 = 1,080.00, Status Sales Order. It makes no project and no task; nothing is delivered yet.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Choose the line of this order as Sales Order Item of the project `[Emergency repair]` and save.",
+     "where": "Projects › `[Emergency repair]`",
+     "expect": "Within a minute both tasks, the finished one too, and both entries have this order line, and the entries are Timesheets (Time & Materials). The order line: Quantity Delivered 6.00; the order is To Invoice.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B12"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Create and confirm the invoice of this order. Read the project after two minutes.",
+     "where": "Orders › the order; Invoices; Projects",
+     "expect": "6.00 x 100.00 = 600.00 + 48.00 = 648.00. The project: Revenue 600.00, Costs 240.00, Margin 360.00, Still to Invoice 432.00.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B12"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Night work has another price: add a line to the order: 2 x `[Extra hours]`, Unit Price 150, Description `[night rate]`. Choose this line as Sales Order Item of the task `[Dry the floor]`. Then log today 1 hour of `[Engineer]`, `[night shift]`, on this task.",
+     "where": "Orders › Order Lines; Tasks › `[Dry the floor]`; Tasks › Timesheets",
+     "expect": "The new hour goes to the night line: Quantity Delivered 1.00 there. The 2 billed hours of this task keep the first line, which still has 6.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Create and confirm the invoice of the order. Read the project after two minutes.",
+     "where": "Orders › the order; Invoices; Projects",
+     "expect": "1.00 x 150.00 = 150.00 + 12.00 = 162.00. The project: Revenue 750.00, Costs 280.00, Margin 470.00, Still to Invoice 594.00.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Project - The order line of a project goes to its tasks and hours (automation)",
+    "Project - The order line of a task goes to its hours and sub-tasks (automation)"
+   ],
+   "basis": "old flow PRJ-08 steps 10-11; finding PRJ-B12 as repaired; steps 5-6 are new: only hours not billed yet follow another order line of their task (addons/sale_timesheet/models/hr_timesheet.py, _compute_so_line); the tester settles whether the income of a line that only a task names reaches the project"
+  },
+  {
+   "id": "E2E-PRJ-13",
+   "name": "Tasks that repeat: the weekly check and the monthly report",
+   "who": "Team member",
+   "goal": "Regular work comes back by itself, on the right date, until it is stopped.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "PRJ-04"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New project `[Cleaning contract]` for `[Customer]` with Recurring Tasks ticked. In it the task `[Cupboards]` and the task `[Weekly check]`: Deadline today + 2 days 09:00, High priority, Allocated Time 2, with the sub-task `[Take pictures]`, Deadline today + 2 days 12:00. Tick Recurrent on `[Weekly check]`.",
+     "where": "Projects › New; Tasks › New",
+     "expect": "Recurrent is there because the project repeats tasks. After the tick Repeat Every 1, Repeat Unit Weeks and Until Forever are filled in, and all three are required.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Type 0 as Repeat Every and save.",
+     "where": "Tasks › `[Weekly check]`",
+     "expect": "Refused: “The interval should be greater than 0”.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Set Repeat Every back to 1, choose Until with End Date today - 1 day and save.",
+     "where": "Tasks › `[Weekly check]`",
+     "expect": "Refused: “The end date should be in the future”.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Set the End Date to today + 12 days and save. Then choose the task `[Cupboards]` as Parent Task and save; discard that change.",
+     "where": "Tasks › `[Weekly check]`",
+     "expect": "The End Date is saved. The Parent Task is refused: “You cannot convert this task into a sub-task because it is recurrent.”",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Move `[Weekly check]` to the stage In Progress, then set its State to Done.",
+     "where": "Tasks › `[Weekly check]`",
+     "expect": "Within a minute there is a new `[Weekly check]`: due today + 9 days 09:00, 2.00 hours, stage New, State In Progress, Low priority, no hours, with its own `[Take pictures]` due today + 9 days 12:00. The finished task names it under Next Task.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Set the new one to Done too. Wait a minute.",
+     "where": "Tasks › the new `[Weekly check]`",
+     "expect": "No third one is made: it would be due today + 16 days, after the End Date.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "New task `[Monthly report]` in this project: Deadline 2027-01-31 09:00, Recurrent, every 1 Months, Forever. Set it to Cancelled.",
+     "where": "Tasks › New",
+     "expect": "Within a minute the next one is there, due 2027-02-28 09:00, the last day of February.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Set the cancelled `[Monthly report]` back to In Progress and cancel it a second time.",
+     "where": "Tasks › the cancelled task",
+     "expect": "No second copy: there is still one `[Monthly report]` due 2027-02-28, because only the newest task of a series makes the next one.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "The contract ends: untick Recurring Tasks on the project. Look at the February report, then set it to Done and wait a minute.",
+     "where": "Projects › `[Cleaning contract]`; Tasks",
+     "expect": "Recurrent is off on the February report. No report for March is made: the tasks of this project do not repeat any more.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B4"
+     ]
+    }
+   ],
+   "covers": [
+    "Tasks",
+    "Project - A finished task that repeats makes the next one (automation)",
+    "Project - Recurring Tasks is switched off (automation)",
+    "Project Sub - A sub-task goes along with the next task (automation)"
+   ],
+   "basis": "old flow PRJ-04; finding PRJ-B4; messages from the rules of Tasks; dates: next deadline = deadline + 7 days, shown against the End Date"
+  },
+  {
+   "id": "E2E-PRJ-14",
+   "name": "Work moves to another project",
+   "who": "Project manager",
+   "goal": "Tasks and hours booked on the wrong project go to the right one, with their people, customer and cost.",
+   "kind": "exception",
+   "modules": [
+    "finance"
+   ],
+   "old": [
+    "PRJ-07"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`, `[Engineer]` (40.00 an hour), `[Consultant]` (60.00 an hour)",
+    "existing: task stage `TEST UAT PROJECT Review` (only linked)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New project `[Old site]` for `[Customer]`: Use Milestones ticked, the stage `TEST UAT PROJECT Review` added to Tasks Stages, milestone `[Handover]` (today + 20 days). New project `[New site]` without a customer. In `[Old site]`: task `[Order the racks]` (Milestone `[Handover]`, Stage Review) with the sub-task `[Place the rack order]`, and task `[Paint the hall]`.",
+     "where": "Projects › New; Tasks › New",
+     "expect": "`[Old site]` has Task Count 3. The sub-task has the milestone `[Handover]` as well. The two projects have two different analytic accounts.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Log today - 1 day: `[Engineer]` 2 hours on `[Place the rack order]` and `[Consultant]` 4.5 hours on `[Paint the hall]`; today: `[Engineer]` 4 hours on `[Paint the hall]`.",
+     "where": "Tasks › the task › Timesheets",
+     "expect": "Amounts -80.00, -270.00 and -160.00. `[Old site]`: Time Spent 10.50, Costs 510.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Change the Project of `[Order the racks]` to `[New site]` and save. Reload after a minute.",
+     "where": "Tasks › `[Order the racks]` and its sub-task",
+     "expect": "Both tasks are in `[New site]`. `[Order the racks]` is in New, because `[New site]` has no stage Review. Neither has a milestone any more. Both keep the Customer `[Customer]`.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B8",
+      "PRJ-B9"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Read both projects.",
+     "where": "Projects › `[Old site]`, `[New site]`",
+     "expect": "The 2 hours went along. `[New site]`: Task Count 2, Time Spent 2.00, Costs 80.00 on its own analytic account. `[Old site]`: Task Count 1, Time Spent 8.50, Costs 430.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Empty the Project of `[Paint the hall]`, which has hours, and save. Then discard.",
+     "where": "Tasks › `[Paint the hall]`",
+     "expect": "Refused: “This task cannot be private because there are some timesheets linked to it.”",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "New task `[Paint the stairs]` in `[Old site]`. Change the Task of the 4.50 hours of `[Consultant]` to it.",
+     "where": "Tasks › New; Analytic Lines › Timesheets › the entry",
+     "expect": "`[Paint the hall]` shows Time Spent 4.00, `[Paint the stairs]` 4.50. The project is unchanged: 8.50 hours, Costs 430.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Change only the Project of the same 4.50 hours to `[New site]`.",
+     "where": "Analytic Lines › Timesheets › the entry",
+     "expect": "The Task of the entry is emptied and its Analytic Account is that of `[New site]`. `[New site]`: 6.50 hours, Costs 350.00. `[Old site]`: 4.00 hours, Costs 160.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "New task `[Sweep the yard]` in `[New site]`; its Customer is empty. Change its Project to `[Old site]`.",
+     "where": "Tasks › New; Tasks › `[Sweep the yard]`",
+     "expect": "Within a minute its Customer is `[Customer]`, the customer of `[Old site]`.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B8"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Read the log of stages of `[Order the racks]`.",
+     "where": "Project › System Tables › Task Stage Changes (a system table: open it by its address if the menu does not show it)",
+     "expect": "It left Review in `[Old site]` (Change -1, with Days in the Stage) and entered New in `[New site]` (Change 1).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Try to add a line to this log, and to change one.",
+     "where": "Project › System Tables › Task Stage Changes",
+     "expect": "There is no New button and the fields are closed: the log is written by the system.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Task Stage Changes",
+    "Project - A sub-task goes along with its main task (automation)",
+    "Timesheets - Hours follow their task (automation)",
+    "Timesheets - Hours given to another project leave their task (automation)"
+   ],
+   "basis": "old flow PRJ-07; findings PRJ-B8, PRJ-B9; costs 80 + 270 + 160 = 510, then 430 / 80, then 160 / 350"
+  },
+  {
+   "id": "E2E-PRJ-15",
+   "name": "What a project really earns: subcontractor, refund, own hours, invoice",
+   "who": "Project manager, accountant, management",
+   "goal": "Every cost and every income of a project is on it once, and the reports show the same margin.",
+   "kind": "reporting",
+   "modules": [
+    "sales",
+    "purchase",
+    "finance"
+   ],
+   "old": [
+    "PRJ-13",
+    "PRJ-09"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`, `[Subcontractor]`, `[Engineer]` (40.00 an hour), `[Consulting hour]` (150.00), `[Subcontract work]` (cost 300.00, no tax, Control Policy On ordered quantities)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New order for `[Customer]`, Customer Reference `[Profit check]`, 10 x `[Consulting hour]`; confirm. Log `[Engineer]` 4 hours (today - 1 day) on its task, and today 1 hour `[own mistake]` with the Sales Order Item emptied. Create and confirm the invoice.",
+     "where": "Orders › New; Tasks › Timesheets; Invoices",
+     "expect": "Invoice 4.00 x 150.00 = 600.00 + 48.00 = 648.00. After two minutes the project shows Revenue 600.00, Costs 200.00, Margin 400.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New purchase order: Vendor `[Subcontractor]`, Project the project of step 1, 3 x `[Subcontract work]` at 300.00, no tax. Press Confirm Order.",
+     "where": "Purchase › Purchase Orders › New",
+     "expect": "Total 900.00, Status Purchase Order. The project lists it under Purchase Orders. Its Costs are still 200.00, because nothing is billed yet.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Create Bill, set the date of the bill to today and confirm the bill.",
+     "where": "Purchase Orders › the order; Invoicing › Invoices › Bills",
+     "expect": "The bill of 900.00 is Posted and the order is Fully Billed. The project: Costs 1,100.00, Margin -500.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The subcontractor came only twice and pays one visit back: press Credit Note on the bill, reason `[one visit less]`, date today. In the draft set the Quantity from 3 to 1 and confirm it.",
+     "where": "Invoices › the bill › Credit Note; the draft credit note",
+     "expect": "A vendor credit note of 300.00 is Posted. The project: Costs 800.00, Margin -200.00, Revenue still 600.00: a refund lowers the costs and is no income.",
+     "type": "cross-module",
+     "covers": [
+      "PRJ-B13"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "A bill without a purchase order: new bill of `[Subcontractor]`, date today, one line `[skip hire]`, 1 x 100.00, no tax, Analytic Distributions 100 % the analytic account of the project. Confirm it.",
+     "where": "Invoicing › Invoices › Bills › New",
+     "expect": "Posted, 100.00. The project: Costs 900.00, Margin -300.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Add up the project's own table Revenue and Costs.",
+     "where": "Projects › the project › Revenue and Costs",
+     "expect": "Six lines: 600.00, -160.00, -40.00, -900.00, 300.00 and -100.00. Together -300.00, the Margin of the project. Nothing is there twice.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Look for the project in the list Margins and on the page Project Margins, in Margin by project.",
+     "where": "Projects › Margins; Project › Project Margins",
+     "expect": "Both show Revenue 600.00, Costs 900.00 and Margin -300.00 for this project.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Read this project in the table Each project by kind.",
+     "where": "Project › Project Margins",
+     "expect": "Service Revenue (Time & Materials) 600.00, Timesheets (Time & Materials) -160.00, Timesheets (Non-Billable) -40.00, Purchase Orders -600.00 (the refund taken off), Vendor Bills -100.00. No line is without a kind.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Set the Date filter of the page to last month, then to this month.",
+     "where": "Project › Project Margins",
+     "expect": "Last month does not show this project. This month shows it again with -300.00.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Project Margins",
+    "Purchase Orders › Confirm Order",
+    "Purchase Orders › Create Bill",
+    "Invoices › Credit Note",
+    "Analytic - What a line is for its project (automation)"
+   ],
+   "basis": "old flow PRJ-13; finding PRJ-B13 (vendor refunds were set up to lower the costs but never tried with a real bill: step 4); step 8: if the refund has another kind than Purchase Orders, the sum -600.00 over both kinds decides"
+  },
+  {
+   "id": "E2E-PRJ-16",
+   "name": "The month's hours: monthly timesheets and the hours report",
+   "who": "Timesheet officer",
+   "goal": "At the end of the month the officer knows who recorded how much, on which project, against the working hours.",
+   "kind": "reporting",
+   "modules": [
+    "finance",
+    "hr"
+   ],
+   "old": [
+    "PRJ-14",
+    "PRJ-13"
+   ],
+   "start": [
+    "made in E2E-PRJ-01: `[Customer]`",
+    "the month is December 2026: 22 working days of 8 hours, Christmas Day is a holiday"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "New employee `[Month engineer]`: Company NOCOLY SDN. BHD., Hourly Cost 50. New project `[Month project]` for `[Customer]`. Log for him on this project: 6 hours on the 1st of this month, 4 hours on the 16th of this month and 5 hours today.",
+     "where": "Employees › New; Projects › New; Analytic Lines › Timesheets › New",
+     "expect": "Amounts -300.00, -200.00 and -250.00. The project: Time Spent 15.00, Costs 750.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New monthly timesheet: For Employee, Employee `[Month engineer]`. Leave From and To as they are filled in.",
+     "where": "Project › Monthly Timesheets › Employees › New",
+     "expect": "From and To are the first and the last day of this month. Within a minute it is named `[Month engineer]` - December 2026: Hours Recorded 15.00, Working Hours 176.00, Difference -161.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "New monthly timesheet: For Project, Project `[Month project]`, From and To as filled in.",
+     "where": "Project › Monthly Timesheets › Projects › New",
+     "expect": "Within a minute: Hours Recorded 15.00, and its table Hours lists the three entries.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Try two wrong ones and discard each: For Project with To one day before From; For Employee without an Employee.",
+     "where": "Project › Monthly Timesheets › New",
+     "expect": "The first is refused: “The end date cannot be before the start date.” The second is refused: Employee is required.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Log today 1 more hour of `[Month engineer]` on `[Month project]`. Read both sheets, then press Work Out Again on each.",
+     "where": "Analytic Lines › Timesheets › New; Monthly Timesheets › the two sheets",
+     "expect": "Before the button both sheets still say 15.00. After it the employee has 16.00 and Difference -160.00; the project has 16.00 and lists four entries.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "A second sheet for the same project: For Project, `[Month project]`, From the 16th of this month, To the last day of this month. Then open the first project sheet again.",
+     "where": "Monthly Timesheets › Projects › New",
+     "expect": "The new sheet has 10.00 hours and lists three entries. The first sheet still has 16.00 hours and still lists its four entries.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B23"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Delete the second sheet and confirm the question.",
+     "where": "Monthly Timesheets › Projects › the row menu",
+     "expect": "Only the sheet is gone. The project still has Time Spent 16.00, and the first sheet still lists its four entries.",
+     "type": "normal",
+     "covers": [
+      "PRJ-B23"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Open the page Timesheet Analysis with this month as Date. Look for `[Month engineer]` and `[Month project]` in the hours by employee and by project, and for `[Month engineer]` in the table Against working hours.",
+     "where": "Project › Timesheet Analysis",
+     "expect": "16.00 hours for the employee and for the project. Against working hours: recorded 16.00, working hours 176.00, difference -160.00, shown as plain numbers without RM.",
+     "type": "normal",
+     "covers": [
+      "PRJ-B24"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Set the Date filter to last month, then to this month again.",
+     "where": "Project › Timesheet Analysis",
+     "expect": "Last month shows neither the employee nor the project. This month shows both again with 16.00 hours.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Monthly Timesheets",
+    "Monthly Timesheets › Work Out Again",
+    "Timesheet Analysis",
+    "Timesheets - Work out a monthly timesheet (automation)"
+   ],
+   "basis": "old flow PRJ-14 and PRJ-13 step 6; findings PRJ-B23, PRJ-B24; working hours as seen on 25 December: 22 x 8 = 176; approving a month is not built (Odoo Enterprise; 31-timesheet.md §3)"
+  },
+  {
+   "id": "E2E-PRJ-17",
+   "name": "What is late and where does the work pile up",
+   "who": "Project manager",
+   "goal": "The list Late Tasks and the page Task Analysis show the true state of the work.",
+   "kind": "reporting",
+   "modules": [],
+   "old": [
+    "PRJ-13",
+    "PRJ-11"
+   ],
+   "start": [
+    "nothing; when somebody else changes tasks at the same moment, read the numbers directly before and after your change"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the page Task Analysis and write down: open, late and done tasks; the stages New and In Progress; the last points of New and In Progress in Burndown.",
+     "where": "Project › Task Analysis",
+     "expect": "The page shows open, late and done tasks, tasks by stage, assignee, deadline, age and project, the Burndown and Days in each stage. In Burndown the last point of New is the number of tasks standing in New.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "New project `[Reporting]` with three tasks for Travis: `[Late one]` (Deadline yesterday 17:00), `[On time]` (Deadline today + 7 days 17:00) and `[No date]`. After a minute look at Late Tasks and reload the page.",
+     "where": "Projects › New; Tasks › New; Tasks › Late Tasks; Task Analysis",
+     "expect": "Of these three only `[Late one]` is in Late Tasks. Against step 1: open + 3, late + 1, New + 3. By project `[Reporting]` has 3 tasks.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Move `[On time]` to the stage In Progress and reload the page after a minute.",
+     "where": "Tasks › `[On time]`; Task Analysis",
+     "expect": "By stage and at the end of Burndown: New one less, In Progress one more than in step 2.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Finish `[Late one]`: State Done and Stage Done. Reload the page.",
+     "where": "Tasks › `[Late one]`; Tasks › Late Tasks; Task Analysis",
+     "expect": "It has left Late Tasks. Against step 3: open one less, late one less, done one more.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Tick Is Template on the project `[Reporting]`, wait a minute and reload the page. Then untick it, wait and reload.",
+     "where": "Projects › `[Reporting]`; Task Analysis",
+     "expect": "As a template its three tasks are in no number: open two less, done one less, and New and In Progress one less each, also at the end of Burndown and in Days in each stage. Afterwards all numbers are back as in step 4.",
+     "type": "automation",
+     "covers": [
+      "PRJ-B22"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Set the Date filter of the page to last month, then to this month.",
+     "where": "Project › Task Analysis",
+     "expect": "Last month does not show the project `[Reporting]`. This month shows it again with its three tasks.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Untick Active on the project `[Reporting]`, so that nothing of it stays behind. Reload the page after a minute.",
+     "where": "Projects › `[Reporting]`; Task Analysis",
+     "expect": "Archived tasks are not counted: open, late and done are back to the numbers of step 1, as far as nobody else changed tasks.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Task Analysis",
+    "Tasks",
+    "Project - A task's change of stage is noted (automation)",
+    "Project - An archived project takes its tasks along (automation)"
+   ],
+   "basis": "old flow PRJ-13 steps 7-10; finding PRJ-B22; the page as described in the old test: open, late, done, by stage, assignee, deadline, age and project, Burndown, Days in each stage"
+  },
+  {
+   "id": "E2E-PRJ-18",
+   "name": "Finish a project, take it up again, put it away",
+   "who": "Project manager",
+   "goal": "A finished project is closed and archived with all its tasks, keeps its hours and costs, and can come back.",
+   "kind": "exception",
+   "modules": [
+    "finance"
+   ],
+   "old": [
+    "PRJ-15"
+   ],
+   "start": [
+    "made in E2E-PRJ-02: project `[Office refit 2027]` in the stage In Progress, with the tasks `[Design the layout]`, `[Order the furniture]` and `[Paint the walls]`, all assigned to Travis",
+    "made in E2E-PRJ-01: `[Engineer]` (40.00 an hour)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Log today 2 hours of `[Engineer]` on `[Paint the walls]`. Then finish the three tasks: State Done and Stage Done on each.",
+     "where": "Tasks › the task; Projects › `[Office refit 2027]`; Personal Stages › My Tasks",
+     "expect": "The project shows Task Count 3, Closed Task Count 3, Time Spent 2.00 and Costs 80.00. None of the three is on my own board any more.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press New Update: Title `[handed over]`, Status Complete, Progress 100. Then set the Stage of the project to Done.",
+     "where": "Projects › the project; Projects › Projects by Stage",
+     "expect": "The project has Status Complete and stands in the column Done.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "The customer comes back: set `[Paint the walls]` to State In Progress and Stage In Progress, and the project to the stage In Progress.",
+     "where": "Tasks › `[Paint the walls]`; Projects › the project; Personal Stages › My Tasks",
+     "expect": "Closed Task Count is 2. The task is on my own board again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Give `[Paint the walls]` the sub-task `[Second coat]`, and that one the sub-task `[Window frames]`. After a minute press Archive on `[Paint the walls]`.",
+     "where": "Tasks › `[Paint the walls]`; Tasks › Tasks, All Tasks, Archived; Projects › the project",
+     "expect": "Within a minute all three leave Tasks, All Tasks and my board and stand in Archived. The project shows Task Count 2, but still Time Spent 2.00 and Costs 80.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Unarchive on `[Paint the walls]`.",
+     "where": "Tasks › Archived",
+     "expect": "The task is back in Tasks; Task Count 3. `[Second coat]` and `[Window frames]` stay in Archived until each is brought back, as in Odoo.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Look for Delete on the project and on one of its tasks: in the row menu, and in the bar above the list with only this record ticked. Untick it again.",
+     "where": "Projects › Projects; Tasks › Tasks",
+     "expect": "Delete is not offered: projects and tasks are archived, not deleted.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Untick Active on the project and save.",
+     "where": "Projects › the project; Projects › Archived; Tasks › Archived",
+     "expect": "Within a minute the project is in Archived and not in Projects, and all its tasks are in Tasks › Archived. Time Spent 2.00 and Costs 80.00 are unchanged.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Look for the archived project as Project in new hours, in a new task and in a new quotation (Other Info). Discard each form.",
+     "where": "Analytic Lines › Timesheets › New; Tasks › New; Orders › New",
+     "expect": "It is not offered in any of the three pickers.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Tick Active again and save.",
+     "where": "Projects › Archived › the project",
+     "expect": "Within a minute the project is back in Projects and all five tasks are back in Tasks, also the two sub-tasks that were in Archived before.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Tasks › Archive",
+    "Tasks › Unarchive",
+    "Projects › New Update",
+    "Project - An archived project takes its tasks along (automation)",
+    "Project Sub - A sub-task's own sub-tasks are archived (automation)"
+   ],
+   "basis": "old flow PRJ-15; addons/project/models/project_project.py (write of active takes all tasks along, archived ones too); workflow 6b2b9388ffa867db911c0172; third level: 6b2b92f4fde3866cd818a08f, not tested before"
+  }
+ ],
+ "not_covered": [
+  {
+   "item": "Messages to other people: Project - A new project manager is told, a task given to a colleague, a colleague's task that can go on",
+   "why": "Only Travis may be put into a person field. The flows see the messages to himself in the run history (E2E-PRJ-09, E2E-PRJ-10)."
+  },
+  {
+   "item": "What a colleague without rights sees: Visibility for others, the roles of Project and Timesheets",
+   "why": "There is one account and no Select Role. The lists are tested with Travis's own membership (E2E-PRJ-02 step 10); role rights belong to master."
+  },
+  {
+   "item": "Schedules: Timesheets - Monthly timesheets on the first of the month; Project - What projects have still to invoice, each night; Project - Time spent on projects with many timesheets",
+   "why": "A schedule is not started by hand and the test ends before the first of the month. The same results are proved without them: Work Out Again, and Still to Invoice after each invoice."
+  },
+  {
+   "item": "Project Sub - Time spent on one project with many timesheets",
+   "why": "It starts only for a project with about 700 entries; the run limit forbids that."
+  },
+  {
+   "item": "Project - A project made without the form gets what the form fills in",
+   "why": "Only an import or the API starts it; testers make records in the forms."
+  },
+  {
+   "item": "Project - A task others wait for is deleted; Project - A deleted task leaves its stage",
+   "why": "Tasks cannot be deleted since 24 December (BUSINESS-RULES.md, N03), so no user can start them. E2E-PRJ-18 step 6 proves that Delete is not offered."
+  },
+  {
+   "item": "An own task stage or project stage",
+   "why": "A stage cannot be deleted and is a column on everybody's board; every round would leave one more. The flows link an existing stage and read both lists."
+  },
+  {
+   "item": "Approval of a monthly timesheet",
+   "why": "Not built: validation of timesheets belongs to Odoo Enterprise (31-timesheet.md §3)."
+  },
+  {
+   "item": "Hours of approved leave on the project Internal, and expenses of a project",
+   "why": "They start in Time Off and Expenses and belong to hr."
+  },
+  {
+   "item": "Customer portal, sharing a project, customer ratings, the e-mail address of a project",
+   "why": "They would send something out of the app and are not built (30-project.md §4)."
+  },
+  {
+   "item": "A price per employee on a project",
+   "why": "Not built. The way round is tested: another order line is chosen for an entry (E2E-PRJ-10 step 8) or a task (E2E-PRJ-12 step 5)."
+  },
+  {
+   "item": "Down payments and one invoice for several orders",
+   "why": "They belong to sales and finance."
+  },
+  {
+   "item": "Timer, timesheet grid, planning, and printing, import and export of projects and tasks",
+   "why": "The first three are Odoo Enterprise and not in the app; the others are the platform's own functions, not a job of this module."
+  }
+ ]
+}

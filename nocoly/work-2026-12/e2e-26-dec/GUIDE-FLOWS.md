@@ -5,6 +5,11 @@ later in a real browser from your text alone, so every step must be doable and e
 
 **You only read the app. Write nothing in it, press nothing, start no browser, no git, no sub-agents, write no file yourself except through `./fl`.**
 
+## Your budget: about 40 calls
+- Read in few, large calls. `sheets/<module>.md` and `old/<module>.md` hold most of what you need: the old test has exact steps and figures that were really seen, and its last part says how the app behaves since each repair.
+- **Store your first two or three flows before your 15th call**, then go on, two or three flows at a time. Look into a workflow, a decision or Odoo's source only for the one fact that the step you are writing needs.
+- A fact you cannot settle in two calls: write what the business needs (Odoo's behaviour) and note in `basis` "the tester settles: …". Do not study the app for its own sake.
+
 ## Read, in this order (sections and greps, not whole big files twice)
 1. `sheets/<module>.md`: the module as it is live today: worksheets, fields (`*` required), views, buttons, rules, automations with ids.
 2. `old/<module>.md`: the test of 24-25 December: its flows with exact steps and results, then every finding and **how the app behaves since the repair**. All findings were repaired or built after that test, step by step, but the jobs
@@ -13,6 +18,7 @@ later in a real browser from your text alone, so every step must be doable and e
    and how an automation works: `./wf.py <workflow id> | head -60` (`--detail` only with grep). A recorded decision wins over Odoo.
 
 ## What a good set is
+- **The owner's rule: every test follows the real business process**, end to end, with the operation types, parts, places, documents and statuses a real user would use. No shortcut, no stand-in. Where the business needs a set-up first, the flow makes it.
 - A flow is a real job as one person (or two in turn) does it from start to end, 5 to 14 steps, in business order. Think first: what does a company do with this module in a normal month, what goes wrong, what is undone, what is reported?
 - Use the old flows as raw material, do not copy them one by one: join small ones that belong to one job, correct expected results to the repaired behaviour, drop what is trivial, add what is new (the things *built* on 25 December) and what the old
   test left out although it can be tested.
@@ -22,6 +28,12 @@ later in a real browser from your text alone, so every step must be doable and e
 - Cross-module chains have one owner, so nothing is tested twice: lead to quotation = crm; quotation to delivery to invoice to payment = sales; purchase order to receipt to bill to payment = purchase; stock moves, returns, counts, reordering, lots, packages,
   valuation = wms; invoices, payments, bank, tax, ledger, reports in depth = finance; till to closing entry = pos; bill of materials to finished goods = mrp; repair, maintenance, vehicles = service; hire, leave, expense claim to reimbursement = hr;
   project, task, timesheet to invoice = project; contacts, products, variants, units, companies, menu, Operation Deck, role rights = master. Walk your chain to its real end (money booked, goods counted), even when the last steps are in another module.
+
+## Every flow is repeated by a machine
+After the first test every flow is replayed again and again until Monday, each time with new records (the names get r2, r3 …), several modules at the same time. So:
+- No step may lean on a state that exists only once ("the list is empty", "the number is S00702", "the dashboard shows 5"). For dashboards, reports and shared accounts write the change: "goes up by 330.00 against step 1"; narrow it to the flow's own contact, product, project or date where the page allows it.
+- A flow leaves nothing behind that stops the next round: tills closed, own rules and schedules archived, shared goods released, switches as they were.
+- What only the eye can judge (the layout of a print) is a step of its own, so that all the others can be replayed.
 
 ## How a step is written
 - `do`: exact and complete: which record, which fields with which values, which button, which tab. A tester with no other knowledge must be able to do it. Values are concrete (names, quantities, prices, taxes, dates as "today + 7 days").

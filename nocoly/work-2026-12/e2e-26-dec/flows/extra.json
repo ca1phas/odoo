@@ -1,0 +1,834 @@
+{
+ "module": "extra",
+ "flows": [
+  {
+   "id": "E2E-NEW-01",
+   "name": "Night: activities, team figure, credit customer and sold quantity after midnight",
+   "who": "Salesperson and sales manager",
+   "goal": "What a salesperson sees in the morning is right for the new day, without anybody touching a record.",
+   "kind": "main",
+   "modules": [
+    "crm",
+    "sales",
+    "finance",
+    "master"
+   ],
+   "old": [
+    "CRM-09",
+    "CRM-14",
+    "MASTER-13"
+   ],
+   "start": [
+    "Steps 1 to 4 are done in the evening between 16:00 and 23:00, steps 5 to 9 the next morning after 09:00",
+    "Existing tax 8% S"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the customer [Night Buyer]: Company, Country Malaysia, tick Partner Limit, Credit Limit 100. Make the product [night service]: Product Type Service, Sales ticked, Sales Price 250.00, Sales Taxes 8% S, Invoicing Policy Ordered quantities. Make the sales team [night team]: Invoicing Target 5000. Leave Members of the team empty, because whoever is put into a team leaves his other team.",
+     "where": "Contacts; Products › New; CRM › Configuration › Sales Teams › New",
+     "expect": "All three are saved. The team shows Invoicing Target 5,000.00 and Invoiced This Month 0.00 or empty. Within a minute the product has one variant and Sold 0.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make a quotation for [Night Buyer] with the Sales Team [night team] and 2 x [night service]. Press Confirm, then Create Invoice (Each order). Confirm the invoice, press Pay and take what is proposed.",
+     "where": "Sales › Orders › New; the invoice",
+     "expect": "Order and invoice: untaxed 500.00, tax 40.00, total 540.00. The invoice names the Sales Team [night team]. After Pay it is Paid with Amount Due 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make a second quotation for [Night Buyer] with 1 x [night service] and the same Sales Team. Confirm it, create the invoice and confirm it. Do not pay.",
+     "where": "Sales › Orders › New; the invoice",
+     "expect": "Untaxed 250.00, tax 20.00, total 270.00. The invoice is Posted, Not Paid, Amount Due 270.00. Sold of the product reads 3.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make three opportunities for [Night Buyer], Expected Revenue 1000 each: [visit tomorrow], [call tonight], [letter next week]. On each press Schedule Activity, Activity Type To-Do, Assigned To Boon Hong Chai (Travis), Due Date: tomorrow 18:00, today 23:50 and today + 7 days 10:00.",
+     "where": "CRM › Leads (Pipeline) › New; the opportunity › Schedule Activity",
+     "expect": "Within a minute Activity State reads Planned, Today and Planned. Next Activity Deadline of each is the due date that was typed.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "(morning) Read the run history since midnight of the four jobs: CRM - The state of planned activities each night (6b2e2aeaf628c04aa300bb43, 00:05), CRM - What the sales teams invoiced this month (6b2e306bfde3866cd8df6e2c, 00:10), Contacts - What customers with a credit limit owe, each night (6b2ad3f7ffa867db91ab4278, 01:40), Products - Count what was sold, every night (6b2ba7ecbecccd95cf4c44ef, 02:20).",
+     "where": "Run history (./hist.py with --wf and --status all)",
+     "expect": "Each job ran once at its hour and ended well. No run that they started failed or stopped with an error.",
+     "type": "automation",
+     "covers": [
+      "NEW-G1"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "(morning) Open the three opportunities and look at their cards in Pipeline. Change nothing.",
+     "where": "CRM › Leads, view Pipeline",
+     "expect": "Activity State: [visit tomorrow] Today, [call tonight] Overdue, [letter next week] still Planned. Next Activity Deadline is the same as in the evening on all three.",
+     "type": "automation",
+     "covers": [
+      "NEW-G1"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "(morning) Open the sales team.",
+     "where": "CRM › Configuration › Sales Teams › [night team]",
+     "expect": "Invoiced This Month 500.00 beside Invoicing Target 5,000.00: the paid invoice without its tax. The unpaid 250.00 is not in it.",
+     "type": "automation",
+     "covers": [
+      "NEW-G1"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "(morning) Read what the customer owes. The fields are out of sight on the form while the company's Sales Credit Limit is off, so read the stored values Total Receivable and Still to Invoice.",
+     "where": "Contacts › [Night Buyer] (stored values)",
+     "expect": "Total Receivable 270.00 (the paid 540.00 is not in it). Still to Invoice 0.00.",
+     "type": "automation",
+     "covers": [
+      "NEW-G1"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "(morning) Open the product.",
+     "where": "Products › [night service]",
+     "expect": "Sold 3: the 2 and the 1 of the evening, counted once.",
+     "type": "automation",
+     "covers": [
+      "NEW-G1"
+     ]
+    }
+   ],
+   "covers": [
+    "Sales Teams",
+    "Leads",
+    "Activities",
+    "Contacts",
+    "Products",
+    "CRM - The state of planned activities each night (automation)",
+    "CRM - What the sales teams invoiced this month (automation)",
+    "Contacts - What customers with a credit limit owe, each night (automation)",
+    "Products - Count what was sold, every night (automation)"
+   ],
+   "basis": "old CRM-G10, CRM-G15 (paid invoices of the month without tax, as in Odoo), MASTER-13 step 9; sheets/extra.md › Night jobs; addons/sale/models/crm_team.py _compute_invoiced"
+  },
+  {
+   "id": "E2E-NEW-02",
+   "name": "Night: a last day, a raise, a leave and earned days that begin with the new day",
+   "who": "HR officer",
+   "goal": "Changes that were entered for a date take effect on that date by themselves.",
+   "kind": "main",
+   "modules": [
+    "hr"
+   ],
+   "old": [
+    "HR-06",
+    "HR-12",
+    "HR-17"
+   ],
+   "start": [
+    "Steps 1 to 5 are done in the evening between 16:00 and 23:00, steps 6 to 10 the next morning after 09:00",
+    "Existing working schedule of the company, Monday to Friday"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make four employees with only a name: [Night Aini], [Night Bala], [Night Chen], [Night Dara].",
+     "where": "Employees › Employees › New",
+     "expect": "All four are saved and Active. Within a minute each has a Current Version that starts today.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "[Night Aini]: press Archive, any Departure Reason of the list, Departure Date today. [Night Dara]: press Archive, the same reason, Departure Date today + 10 days.",
+     "where": "Employees › the employee › Archive; view Leaving",
+     "expect": "Both stay Active today. Archive Employee On reads tomorrow for Aini and today + 11 days for Dara. Both stand in the view Leaving and offer Cancel Departure.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "[Night Bala]: type Wage 3800 on the version of today. Then add a version with Effective Date tomorrow and Wage 4200.",
+     "where": "Employees › [Night Bala] › Employee Versions",
+     "expect": "Both versions are saved. Bala still shows the Current Version of today and Wage 3,800.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the time off type [yearly rest]: Day, Requires allocation on, no validation for requests and none for allocations. Give [Night Chen] two regular allocations of it: 5 days with Start Date today - 30 days, and 3 days with Start Date tomorrow, both without an end. Then enter time off for Chen from tomorrow to tomorrow + 2 days.",
+     "where": "Time Off › Time Off Types, Allocations, Time Off › New",
+     "expect": "Both allocations and the request are Approved at once. The request counts the working days, Monday to Friday, of these three days: 2 when tomorrow is a Sunday, 3 when tomorrow is a Monday. The balance of Chen for [yearly rest] counts only the 5 days that can be used today. Presence of Chen does not read On Time Off yet.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Make the type [earned rest] with the same settings and the accrual plan [a day a day]: time is added at the end of the period, one milestone, at allocation creation, Rate 1 Day(s), Frequency Daily, unused time carried over without a limit. Give [Night Chen] an accrual allocation of [earned rest] with this plan and Start Date today - 5 days.",
+     "where": "Time Off › Time Off Types, Accrual Plans, Allocations › New",
+     "expect": "Approved at once. Within two minutes Number of Days reads 5.00, Date of the last accrual allocation today, Date of the next accrual allocation tomorrow.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "(morning) Open [Night Aini] and [Night Dara].",
+     "where": "Employees, views Archived and Leaving",
+     "expect": "Aini is archived: not in the list Employees, but in Archived with her reason and yesterday as Departure Date. Dara is still Active and still in Leaving.",
+     "type": "automation",
+     "covers": [
+      "NEW-G2"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "(morning) Open [Night Bala].",
+     "where": "Employees › [Night Bala]",
+     "expect": "The Current Version is the one that starts today and Wage reads 4,200.00.",
+     "type": "automation",
+     "covers": [
+      "NEW-G2"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "(morning) Open [Night Chen], the page Who Is Away and the balance of Chen.",
+     "where": "Employees › [Night Chen]; Time Off › Who Is Away; Time Off Balances",
+     "expect": "Presence reads On Time Off. Who Is Away shows Chen today. The balance of [yearly rest] now counts 5 + 3 = 8 days allocated; Left is 8 less the days of the request (6 or 5).",
+     "type": "automation",
+     "covers": [
+      "NEW-G2"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "(morning) Open the accrual allocation of [earned rest].",
+     "where": "Time Off › Allocations",
+     "expect": "Number of Days 6.00, one more than in the evening. Date of the last accrual allocation today, next tomorrow.",
+     "type": "automation",
+     "covers": [
+      "NEW-G2"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "(morning) Read the run history since midnight of: Time Off - Balances that change today (6b2aa43ee4b29d3f7d954e52, 00:10), Employees - Look where everybody is each night (6b2bb20fbecccd95cf641ec1, 00:10), Employees - Who has left is archived each night (6b2bb222ffa867db913e2b44, 00:15), Employees: update the current version each day (6b202d77a7d279fdd1bf57a7, 00:20), Time Off - Accrual allocations due tonight (6b2aaa03f628c04aa3be1ef1, 00:40).",
+     "where": "Run history (./hist.py with --wf and --status all)",
+     "expect": "Each job ran once at its hour and ended well. No run that they started failed or stopped with an error.",
+     "type": "automation",
+     "covers": [
+      "NEW-G2"
+     ]
+    }
+   ],
+   "covers": [
+    "Employees",
+    "Employees › Archive",
+    "Employee Versions",
+    "Time Off",
+    "Allocations",
+    "Accrual Plans",
+    "Time Off Balances",
+    "Who Is Away",
+    "Employees - Who has left is archived each night (automation)",
+    "Employees: update the current version each day (automation)",
+    "Employees - Look where everybody is each night (automation)",
+    "Time Off - Balances that change today (automation)",
+    "Time Off - Accrual allocations due tonight (automation)"
+   ],
+   "basis": "old HR-06, HR-12, HR-17; workflows named in step 10; addons/hr_holidays/models/hr_leave_allocation.py _process_accrual_plans"
+  },
+  {
+   "id": "E2E-NEW-03",
+   "name": "Night: an entry dated tomorrow, a discount that ends today, rates and stock closing",
+   "who": "Accountant",
+   "goal": "Entries and amounts that depend on the day are right the next morning.",
+   "kind": "main",
+   "modules": [
+    "finance"
+   ],
+   "old": [
+    "FIN-04",
+    "FIN-05",
+    "FIN-10"
+   ],
+   "start": [
+    "Steps 1 to 4 are done in the evening between 16:00 and 23:00, steps 5 to 8 the next morning after 09:00",
+    "Existing journals, accounts and the tax 8% S"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Book the entry [accrued rent] dated today: debit an expense account 300.00, credit an accrued liability account 300.00. Confirm it. Press Reverse Entry with the date tomorrow.",
+     "where": "Invoicing › Accounting › Journal Entries › New; the entry › Reverse Entry",
+     "expect": "The entry is Posted. The reversal is a Draft dated tomorrow with the two amounts exchanged and Auto-post At Date, and a message says that it is confirmed on that day.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Book a second entry [accrued power] of 120.00 in the same way, confirm it and press Reverse Entry with the date today + 2 days.",
+     "where": "the same",
+     "expect": "Its reversal is a Draft dated today + 2 days.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make the customer [Early Payer] and the payment terms [2 percent 10 days]: Early Discount 2 %, 10 days, reduced tax On early payment, one line 100 percent after 30 days. Make two customer invoices with these terms, each one line of 1,000.00 with 8% S: the first [old invoice] with Invoice Date today - 10 days, the second [new invoice] with Invoice Date today. Confirm both.",
+     "where": "Contacts; Invoicing › Configuration › Payment Terms; Invoicing › Invoices › New",
+     "expect": "Both are Posted at 1,080.00. The discount of the first can be taken until today, that of the second until today + 10 days.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Pay on each of the two invoices, read the proposed amount and close the window without paying.",
+     "where": "the invoice › Pay",
+     "expect": "1,058.40 is proposed on both (980.00 + 78.40). Nothing is booked.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "(morning) Open the two reversals of steps 1 and 2.",
+     "where": "Invoicing › Accounting › Journal Entries",
+     "expect": "The reversal of [accrued rent] is Posted, dated today, with a number and both items of 300.00. The reversal of [accrued power] is still a Draft. The job Invoicing - Journal entries dated later are confirmed on their day (6b2abce8ffa867db918ac8bc) ran once at 01:20 and ended well.",
+     "type": "automation",
+     "covers": [
+      "NEW-G3"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "(morning) Press Pay on both invoices again, read the proposed amount and close the window without paying.",
+     "where": "the invoice › Pay",
+     "expect": "[old invoice]: 1,080.00, because the discount ended yesterday. [new invoice]: still 1,058.40. The job Invoicing - Amount to pay, as of today (6b162f1a7550ca82e6f634b1) ran once at 00:10 and ended well.",
+     "type": "automation",
+     "covers": [
+      "NEW-G3"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "(morning) Read the run of Invoicing - Exchange rates come from Bank Negara Malaysia (6b2ae8f8e4b29d3f7de2ddab) of yesterday 18:00 and the newest line of Currency Rates for US dollars. Change nothing.",
+     "where": "Run history; Invoicing › Configuration › Currency Rates",
+     "expect": "The run ended well. The newest rate of the US dollar has the date of the last day on which Bank Negara Malaysia published (not a weekend, not a holiday), and there is one rate per currency and day.",
+     "type": "automation",
+     "covers": [
+      "NEW-G3"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "(morning) Read the run of Invoicing - Close the stock valuation each night (6b17a5b57550ca82e68ef9a6) of yesterday 23:45, the company's Inventory Period and the newest Inventory Valuation report. Change nothing.",
+     "where": "Run history; Contacts › Companies › NOCOLY SDN. BHD. (read only); Invoicing › Accounting Reports",
+     "expect": "The run ended well. With Inventory Period Daily there is one report and one posted closing entry dated yesterday, debit equal to credit. With Manual, or with Monthly on a day that is not the last of the month, there is no entry of that night.",
+     "type": "automation",
+     "covers": [
+      "NEW-G3"
+     ]
+    }
+   ],
+   "covers": [
+    "Invoices",
+    "Invoices › Reverse Entry",
+    "Invoices › Pay",
+    "Payment Terms",
+    "Currency Rates",
+    "Accounting Reports",
+    "Invoicing - Journal entries dated later are confirmed on their day (automation)",
+    "Invoicing - Amount to pay, as of today (automation)",
+    "Invoicing - Exchange rates come from Bank Negara Malaysia (automation)",
+    "Invoicing - Close the stock valuation each night (automation)"
+   ],
+   "basis": "old FIN-05 steps 2-3 (1,058.40 proposed), FIN-10 step 5 (reversal At Date); addons/account/models/account_payment_term.py; the tester settles: the value of Inventory Period decides which half of step 8 applies"
+  },
+  {
+   "id": "E2E-NEW-04",
+   "name": "Night: a road tax that ends today and an insurance that comes within the alert",
+   "who": "Fleet manager",
+   "goal": "The fleet manager is told in time, and a contract that ended is shown as expired the next morning.",
+   "kind": "main",
+   "modules": [
+    "service"
+   ],
+   "old": [
+    "SVC-16"
+   ],
+   "start": [
+    "Steps 1 to 3 are done in the evening between 16:00 and 23:00, steps 4 to 8 the next morning after 09:00",
+    "An existing vehicle model and the existing service types"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the vehicle [night van] with any existing model and a licence plate of your own.",
+     "where": "Fleet › Vehicles › New",
+     "expect": "Saved. Has Contracts to renew and Has Contracts Overdue are both off.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Record the road tax of [night van]: Type Road Tax, Contract Start Date today - 364 days, Contract Expiration Date today, Cost 90, Recurring Cost Frequency No, Responsible Boon Hong Chai (Travis), Reference [road tax].",
+     "where": "Fleet › Contracts › New",
+     "expect": "Status Running, because today is its last day. Expiring Soon is on and the van is ticked Has Contracts to renew, not Has Contracts Overdue.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Record two more contracts of [night van], both with Contract Start Date today - 300 days, Recurring Cost 1200 Yearly, Responsible Boon Hong Chai (Travis): Insurance, Reference [insurance], Contract Expiration Date today + 30 days; and Leasing, Reference [lease], Contract Expiration Date today + 31 days.",
+     "where": "Fleet › Contracts › New",
+     "expect": "Both are Running with Cost per Month 100.00. Expiring Soon is off on both: 30 days and more is not soon yet.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "(morning) Open the road tax and the van.",
+     "where": "Fleet › Contracts, view All; Fleet › Vehicles",
+     "expect": "The road tax is Expired. The van is ticked Has Contracts Overdue.",
+     "type": "automation",
+     "covers": [
+      "NEW-G4"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "(morning) Open the insurance, which now has 29 days left.",
+     "where": "Fleet › Contracts, view Expiring Soon",
+     "expect": "Still Running, Expiring Soon is on, it stands in the view Expiring Soon, and the van is ticked Has Contracts to renew. Its responsible was told once that it ends.",
+     "type": "automation",
+     "covers": [
+      "NEW-G4"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "(morning) Open the lease, which now has 30 days left.",
+     "where": "Fleet › Contracts",
+     "expect": "Running, Expiring Soon still off, nobody was told: nothing changed.",
+     "type": "automation",
+     "covers": [
+      "NEW-G4"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "(morning) Read the run history since midnight of Contracts: expiring and expired each night (6b203a51a7d279fdd1c03310, 00:50) and Fleet - Look for contracts that end each night (6b2ab5dae4b29d3f7da50a80, 00:55).",
+     "where": "Run history (./hist.py with --wf and --status all)",
+     "expect": "Each ran once at its hour and ended well. No run that they started failed or stopped with an error.",
+     "type": "automation",
+     "covers": [
+      "NEW-G4"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "(morning) The new road tax was bought: press Renew on the road tax, then Mark as Done on the old one.",
+     "where": "Fleet › Contracts › the road tax",
+     "expect": "A new Road Tax contract of the van starts the day after the old one ended and runs for one year. The old one is Done and the van is no longer ticked Has Contracts Overdue.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Contracts",
+    "Contracts › Renew",
+    "Contracts › Mark as Done",
+    "Vehicles",
+    "Contracts: expiring and expired each night (automation)",
+    "Fleet - Look for contracts that end each night (automation)"
+   ],
+   "basis": "old SVC-16 steps 2-6 (29 days is soon, 30 days is not); addons/fleet/models/fleet_vehicle_log_contract.py scheduler_manage_contract_expiration"
+  },
+  {
+   "id": "E2E-NEW-05",
+   "name": "Night: what a project has still to invoice",
+   "who": "Project manager and accountant",
+   "goal": "The figure Still to Invoice of a project is right in the morning after a day of hours, an invoice and a changed order.",
+   "kind": "main",
+   "modules": [
+    "project",
+    "sales",
+    "finance"
+   ],
+   "old": [
+    "PRJ-08"
+   ],
+   "start": [
+    "Steps 1 to 4 are done in the evening between 16:00 and 23:00, steps 5 to 6 the next morning after 09:00",
+    "Existing tax 8% S"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the customer [Night Client] and the service [night consulting] that is billed by the hour: Product Type Service, Unit Hours, Sales Price 150.00, Sales Taxes 8% S, invoiced on timesheets, makes a project and a task on the order. Make a quotation with Customer Reference [night project] and 10 Hours of it, and confirm it.",
+     "where": "Contacts; Products › New; Sales › Orders › New",
+     "expect": "Untaxed 1,500.00, tax 120.00, total 1,620.00. Within two minutes there is one project for the customer with one task of 10.00 hours. Still to Invoice of the project reads 1,620.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Log 4 hours of today on the task (any own or existing employee of Boon Hong Chai). Press Create Invoice on the order (Each order) and confirm the invoice.",
+     "where": "Project › the task › Timesheets; the order; the invoice",
+     "expect": "Invoice: 4.00 hours, untaxed 600.00, tax 48.00, total 648.00. Within two minutes Still to Invoice reads 972.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "The customer wants two hours more: change the quantity of the order line from 10 to 12.",
+     "where": "Sales › Orders › the order › Order Lines",
+     "expect": "Untaxed 1,800.00, tax 144.00, total 1,944.00. Still to Invoice of the project: write down what it reads after two minutes (1,296.00 is right).",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make a second project [project without order] for the same customer, by hand.",
+     "where": "Project › Projects › New",
+     "expect": "Saved. Still to Invoice is 0.00 or empty.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "(morning) Open both projects.",
+     "where": "Project › Projects",
+     "expect": "The project of the order: Still to Invoice 1,296.00 = 1,944.00 less 648.00. [project without order]: still 0.00 or empty.",
+     "type": "automation",
+     "covers": [
+      "NEW-G5"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "(morning) Read the run history since midnight of Project - What projects have still to invoice, each night (6b2b7e67fde3866cd80928ec, 02:50).",
+     "where": "Run history (./hist.py with --wf and --status all)",
+     "expect": "It ran once at 02:50 and ended well. No run that it started failed or stopped with an error.",
+     "type": "automation",
+     "covers": [
+      "NEW-G5"
+     ]
+    }
+   ],
+   "covers": [
+    "Projects",
+    "Tasks",
+    "Orders",
+    "Project - What projects have still to invoice, each night (automation)"
+   ],
+   "basis": "old PRJ-08 step 7 (20 hours sold, 10 invoiced: Still to Invoice 1,620.00, tax included)"
+  },
+  {
+   "id": "E2E-NEW-06",
+   "name": "Night: reordering, reserving and expiry before the warehouse opens",
+   "who": "Warehouse manager",
+   "goal": "When the first clerk comes in, goods are ordered, deliveries that are due have their goods and lots that run out are named.",
+   "kind": "main",
+   "modules": [
+    "wms",
+    "purchase"
+   ],
+   "old": [
+    "WMS-10",
+    "WMS-13"
+   ],
+   "start": [
+    "Steps 1 to 5 are done in the evening between 16:00 and 23:00, steps 6 to 9 the next morning after 09:00",
+    "An existing warehouse, used as it is"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the vendor [Night Supplies] and three products, Goods, Track Inventory on, no taxes needed: [night gloves] with the vendor at 2.00 and a lead time of 2 days; [night boots]; [night cream] tracked by lots with Expiration Date on. Count in 2 gloves at the stock location of the warehouse.",
+     "where": "Contacts; Products › New; Inventory › Physical Inventory",
+     "expect": "On Hand of the gloves reads 2.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make a reordering rule for the gloves at this stock location: Min 5, Max 20, Trigger Auto, Route Buy, Vendor [Night Supplies].",
+     "where": "Inventory › Configuration › Reordering Rules › New",
+     "expect": "Saved with On Hand 2, Forecast 2, To Order 18. Write down whether a request for quotation is made at once or not.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make the delivery [first] of 4 [night boots] to a customer from this warehouse, scheduled today, and confirm it while there are none in stock. Then count in 10 boots.",
+     "where": "Inventory › Transfers › New (Delivery Orders of the warehouse); Physical Inventory",
+     "expect": "Before the count the delivery is Waiting with nothing reserved.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the operation type [slow deliveries]: Delivery, prefix of your own, this warehouse, Reservation Method Before scheduled date, Days Before Scheduled Date 1. Make and confirm two deliveries with it: [second] of 2 boots, scheduled today + 2 days, and [third] of 1 boot, scheduled today + 10 days.",
+     "where": "Inventory › Configuration › Operation Types › New; Transfers › New",
+     "expect": "Both are Waiting and reserve nothing, although boots are free: their reservation day is tomorrow and today + 9 days.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Count in 5 pieces each of three lots of [night cream]. Set on lot [A] the Alert Date tomorrow 01:00 and the Expiration Date today + 40 days; on lot [B] the Expiration Date tomorrow 02:00; on lot [C] the Expiration Date today + 60 days with the Alert Date today + 20 days.",
+     "where": "Physical Inventory; Inventory › Lots & Serial Numbers",
+     "expect": "The three lots keep the dates that were typed, each with 5 on hand. None of them stands in the view Expired.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "(morning) Look at the rule of the gloves and at the purchase orders of [Night Supplies].",
+     "where": "Reordering Rules; Purchase › Purchase Orders",
+     "expect": "There is exactly one request for quotation with 18 gloves at 2.00 = 36.00 for this warehouse; Last Purchase Order of the rule names it. To Order reads 0.",
+     "type": "automation",
+     "covers": [
+      "NEW-G6"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "(morning) Open the three deliveries.",
+     "where": "Inventory › Transfers",
+     "expect": "[first] is Ready with 4 reserved and [second] is Ready with 2 reserved. [third] is still Waiting with 0 reserved, although 4 boots are free.",
+     "type": "automation",
+     "covers": [
+      "NEW-G6"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "(morning) Open the lots of [night cream] and the views Expired Lots and Expiration Alerts.",
+     "where": "Inventory › Lots & Serial Numbers",
+     "expect": "Lot [A] stands in Expiration Alerts and its owner was told once. Lot [B] stands in Expired Lots. Lot [C] stands in neither.",
+     "type": "automation",
+     "covers": [
+      "NEW-G6"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "(morning) Read the run history since midnight of Inventory - daily replenishment run (6afc01e0189060084722438b, 05:30), Inventory - daily reservation run (6afbd2a418773a258146e446, 06:00) and Inventory - lot expiry alerts (6afc4c78714186313dd53d82, 06:15). Then cancel the three deliveries and the request for quotation, and archive the rule and the operation type [slow deliveries].",
+     "where": "Run history; the records",
+     "expect": "Each job ran once at its hour and ended well, and no run about our records failed. The cancelled deliveries give their boots back: Reserved 0.",
+     "type": "automation",
+     "covers": [
+      "NEW-G6"
+     ]
+    }
+   ],
+   "covers": [
+    "Reordering Rules",
+    "Transfers",
+    "Operation Types",
+    "Lots & Serial Numbers",
+    "Purchase Orders",
+    "Inventory - daily replenishment run (automation)",
+    "Inventory - daily reservation run (automation)",
+    "Inventory - lot expiry alerts (automation)"
+   ],
+   "basis": "workflows named in step 9; addons/stock/models/stock_move.py reservation_date; addons/product_expiry/models/production_lot.py _alert_date_exceeded; the tester settles: whether an Auto rule orders at once when it is saved"
+  },
+  {
+   "id": "E2E-NEW-07",
+   "name": "Night: a till that was closed and a machine that stood still",
+   "who": "Shop manager and production manager",
+   "goal": "The night job posts a till session once and only once, and the figures of a work center are right in the morning.",
+   "kind": "main",
+   "modules": [
+    "pos",
+    "mrp",
+    "finance"
+   ],
+   "old": [
+    "POS-01",
+    "POS-13",
+    "MRP-14"
+   ],
+   "start": [
+    "Steps 1 to 4 are done in the evening between 16:00 and 23:00, steps 5 to 8 the next morning after 09:00",
+    "Existing journals Sales and Point of Sale Closing, tax 10% G"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make an own till: the cash journal [night till cash] with a prefix of its own, the cash payment method [night cash] on it, the contact [Night Walk-in], the product [night candy] (Goods, Track Inventory off, Sales Price 10.00, Sales Taxes 10% G, available in the Point of Sale), the shop [night shop] (Sales Journal Sales, Closing Journal Point of Sale Closing, the method, Default Customer [Night Walk-in], an existing warehouse) and a terminal for it.",
+     "where": "Invoicing › Configuration › Journals; Point of Sale › Configuration; POS System › Point of Sale tab",
+     "expect": "All are saved. The terminal stands as a card, Closed, 0 orders.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Open a session with 100.00 opening cash, sell 3 x [night candy] for cash, exact amount.",
+     "where": "POS System › Register",
+     "expect": "One paid order: untaxed 30.00, tax 3.00, total 33.00. The session is In Progress.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Close the session with 133.00 counted cash.",
+     "where": "POS System or Sessions › Close & Reconcile",
+     "expect": "Status Closed & Posted, difference 0.00, Orders to Post 0. Write down the closing entries the session names and their amounts: together sales 30.00, tax 3.00, cash 33.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the work center [night bench] (Cost per hour 60, OEE Target 90). Press Block with a loss reason of the kind equipment failure, wait three minutes and press Unblock. Press Block again and leave it blocked: the machine stands still over the night.",
+     "where": "Manufacturing › Configuration › Work Centers › New, Block, Unblock",
+     "expect": "After Unblock, Lost Time (hours) is the minutes of the first block ÷ 60 and OEE is 0. After the second Block the Status is Blocked and Lost Time has not changed.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "(morning) Open the session and its entries.",
+     "where": "Point of Sale › Sessions; Journal Entries of the session",
+     "expect": "The same entries as in the evening, with the same numbers and amounts: nothing was posted a second time. Orders to Post 0. The job POS - Post the sessions each night (6b175b417550ca82e60bb2b0) ran once at 04:00 and ended well.",
+     "type": "automation",
+     "covers": [
+      "NEW-G7"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "(morning) Open the work center before touching it.",
+     "where": "Manufacturing › Work Centers › [night bench]",
+     "expect": "Still Blocked. Lost Time (hours) is still that of the first block only, because the second has no end yet. The job Manufacturing - Every work center's last month, each night (6b2b887affa867db9118c36f) ran once at 05:50 and ended well.",
+     "type": "automation",
+     "covers": [
+      "NEW-G7"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "(morning) The machine is repaired: press Unblock.",
+     "where": "Work Centers › [night bench] › Unblock",
+     "expect": "Status Normal. The second line has an end and a duration from yesterday evening until now. Lost Time (hours) is the minutes of both lines ÷ 60 (more than 9 hours), OEE 0.",
+     "type": "automation",
+     "covers": [
+      "NEW-G7"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "(morning) Archive the shop [night shop] and the product [night candy].",
+     "where": "POS Configs; Products",
+     "expect": "Both leave their lists. Nothing refuses it, because the session is closed.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Sessions",
+    "POS Configs",
+    "POS Payment Methods",
+    "Work Centers",
+    "Work Centers › Block",
+    "Work Centers › Unblock",
+    "Work Center Time",
+    "POS - Post the sessions each night (automation)",
+    "Manufacturing - Every work center's last month, each night (automation)"
+   ],
+   "basis": "old POS-01, POS-13, MRP-01 step 6 (Lost Time), MRP-14 step 7; workflow 6b2b887fbecccd95cf29d3cd: only lines with an end that started within the last month are counted"
+  },
+  {
+   "id": "E2E-NEW-08",
+   "name": "A meeting reminds in time, once, and follows when it is moved",
+   "who": "Salesperson",
+   "goal": "The reminder of a meeting comes at the right minute, only once, and never for a meeting that was moved away or cancelled.",
+   "kind": "main",
+   "modules": [
+    "crm"
+   ],
+   "old": [
+    "CRM-10"
+   ],
+   "start": [
+    "nothing; the flow takes about 45 minutes in one sitting"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the opportunity [showroom] with Expected Revenue 5000.",
+     "where": "CRM › Leads (Pipeline) › New",
+     "expect": "Saved in the first stage.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Schedule Activity, Activity Type Meeting, Summary [meeting one], Meeting Start in 25 minutes (full minute), Meeting End 30 minutes later, Location 'Showroom Shah Alam', Reminder 15, Assigned To Boon Hong Chai (Travis).",
+     "where": "the opportunity › Schedule Activity",
+     "expect": "Saved, Scheduled. Due Date is the start of the meeting. It stands in the view Meetings Calendar at its time.",
+     "type": "automation",
+     "covers": [
+      "NEW-G8"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Plan [meeting two] in the same way with the same start, then open it and move it 20 minutes later (Meeting Start in 45 minutes, Meeting End in 75 minutes). Plan [meeting three] in the same way with the first start and cancel it.",
+     "where": "the opportunity › Schedule Activity; CRM › Activities",
+     "expect": "The Due Date of [meeting two] is its new start. [meeting three] has the Status Cancelled.",
+     "type": "automation",
+     "covers": [
+      "NEW-G8"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Wait until two minutes after the first reminder time (start of [meeting one] less 15 minutes). Read the run history of Activity Due Reminder (6ab10ee694093ab76bcccf21) since step 2.",
+     "where": "Run history (./hist.py with --wf and --status all)",
+     "expect": "Exactly one notice was sent: for [meeting one], in the minute 15 minutes before its start, to Boon Hong Chai, with the subject, the day and time, the opportunity and the place. None for [meeting two] and none for [meeting three].",
+     "type": "automation",
+     "covers": [
+      "NEW-G8"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Wait until two minutes after the reminder time of the moved meeting (its new start less 15 minutes) and read the run history again.",
+     "where": "Run history",
+     "expect": "Now exactly one notice for [meeting two], in the minute 15 minutes before its new start, with the new time. Still none for [meeting three] and no second one for [meeting one].",
+     "type": "automation",
+     "covers": [
+      "NEW-G8"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Mark [meeting one] and [meeting two] as done with a short feedback.",
+     "where": "CRM › Activities",
+     "expect": "Both are Done and leave the planned activities; the opportunity has no planned activity any more, so Activity State is empty.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Activities",
+    "Leads",
+    "Activity Due Reminder (automation)"
+   ],
+   "basis": "old CRM-B8 (a meeting has one reminder and it follows the meeting), CRM-B14"
+  }
+ ],
+ "not_covered": []
+}

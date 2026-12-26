@@ -1,0 +1,428 @@
+{
+ "read": "2026-12-26 12:40",
+ "modules": {
+  "crm": {
+   "name": "CRM",
+   "cls": "CRM - customer relationship management",
+   "sections": [
+    "CRM",
+    "Activities"
+   ],
+   "worksheets": [
+    "Leads",
+    "Sales Teams",
+    "Stages",
+    "CRM Tags",
+    "Lost Reasons",
+    "Sources",
+    "Mediums",
+    "Campaigns",
+    "Activities",
+    "Recurring Plans",
+    "Activity Plan Steps",
+    "Activity Plan Launches",
+    "Activity Types",
+    "Activity Plans"
+   ],
+   "pages": [
+    "CRM Pipeline",
+    "Pipeline Analysis"
+   ],
+   "buttons": 30,
+   "rules": 36,
+   "workflows": 57,
+   "workflows_on": 53
+  },
+  "sales": {
+   "name": "Sales",
+   "cls": "OMS - quotations, sales orders, price lists, delivery charges",
+   "sections": [
+    "Sales"
+   ],
+   "worksheets": [
+    "Orders",
+    "Order Lines",
+    "Delivery Methods",
+    "Delivery Price Rules",
+    "Pricelists",
+    "Price Rules"
+   ],
+   "pages": [
+    "Sales Operations",
+    "Sales Performance",
+    "Sales Manager",
+    "Sales Analysis"
+   ],
+   "buttons": 18,
+   "rules": 79,
+   "workflows": 121,
+   "workflows_on": 117
+  },
+  "pos": {
+   "name": "Point of Sale",
+   "cls": "POS - shop till",
+   "sections": [
+    "Point of Sale"
+   ],
+   "worksheets": [
+    "POS Order Lines",
+    "Pack Operation Lots",
+    "Combo Items",
+    "POS Terminals",
+    "Sessions",
+    "POS Orders",
+    "POS Payments",
+    "Cash Moves",
+    "Counted by Method",
+    "Sales Details",
+    "E-Invoice Requests",
+    "POS Configs",
+    "POS Payment Methods",
+    "POS Categories",
+    "Product Combos",
+    "Coins & Bills",
+    "POS Notes",
+    "POS Presets",
+    "POS Printers"
+   ],
+   "pages": [
+    "POS Analysis"
+   ],
+   "buttons": 15,
+   "rules": 42,
+   "workflows": 57,
+   "workflows_on": 56
+  },
+  "purchase": {
+   "name": "Procurement",
+   "cls": "SRM - requests for quotation, purchase orders, vendor prices",
+   "sections": [
+    "Purchase"
+   ],
+   "worksheets": [
+    "Purchase Orders",
+    "Vendor Pricelists",
+    "Purchase Order Lines"
+   ],
+   "pages": [
+    "Purchase Dashboard",
+    "Purchase Matching"
+   ],
+   "buttons": 16,
+   "rules": 40,
+   "workflows": 77,
+   "workflows_on": 74
+  },
+  "wms": {
+   "name": "Inventory and Warehouse",
+   "cls": "WMS - stock, transfers, counting, replenishment, traceability",
+   "sections": [
+    "Inventory"
+   ],
+   "worksheets": [
+    "Stock Moves",
+    "Stock Move Lines",
+    "Stock Rules",
+    "Storage Capacity Lines",
+    "Package History",
+    "Stock References",
+    "Stock Ledger",
+    "Landed Cost Lines",
+    "Landed Cost Adjustments",
+    "Routes",
+    "Reordering Rules",
+    "Putaway Rules",
+    "Warehouses",
+    "Locations",
+    "Operation Types",
+    "Package Types",
+    "Storage Categories",
+    "Scrap Reasons",
+    "Return Reasons",
+    "Stock",
+    "Lots & Serial Numbers",
+    "Packages",
+    "Transfers",
+    "Batch Transfers",
+    "Scrap",
+    "Barcode",
+    "Label Prints",
+    "Label Sheet Rows",
+    "Landed Costs"
+   ],
+   "pages": [
+    "Inventory Operations",
+    "Inventory Reporting",
+    "Inventory at Date",
+    "Forecast"
+   ],
+   "buttons": 93,
+   "rules": 117,
+   "workflows": 306,
+   "workflows_on": 303
+  },
+  "mrp": {
+   "name": "Manufacturing",
+   "cls": "MRP - bills of materials, manufacturing and work orders",
+   "sections": [
+    "Manufacturing"
+   ],
+   "worksheets": [
+    "Manufacturing Orders",
+    "Work Orders",
+    "Unbuild Orders",
+    "Bills of Materials",
+    "BoM Lines",
+    "By-products",
+    "Work Center Capacities",
+    "Manufacturing Components",
+    "Bill Overview Lines",
+    "Work Centers",
+    "Operations",
+    "Work Center Time",
+    "Work Center Tags",
+    "Productivity Losses"
+   ],
+   "pages": [
+    "Production Dashboard"
+   ],
+   "buttons": 19,
+   "rules": 48,
+   "workflows": 78,
+   "workflows_on": 76
+  },
+  "service": {
+   "name": "Service and Assets",
+   "cls": "EAM - repair, equipment maintenance, fleet",
+   "sections": [
+    "Repairs",
+    "Maintenance",
+    "Fleet"
+   ],
+   "worksheets": [
+    "Repair Orders",
+    "Repair Parts",
+    "Repair Services",
+    "Repair Tags",
+    "Maintenance Requests",
+    "Equipment",
+    "Maintenance Teams",
+    "Equipment Categories",
+    "Maintenance Stages",
+    "Vehicles",
+    "Contracts",
+    "Services",
+    "Odometer Readings",
+    "Driver History",
+    "Vehicle Costs",
+    "Manufacturers",
+    "Models",
+    "Model Categories",
+    "Vehicle States",
+    "Vehicle Tags",
+    "Service Types"
+   ],
+   "pages": [
+    "Fleet Costs"
+   ],
+   "buttons": 19,
+   "rules": 33,
+   "workflows": 85,
+   "workflows_on": 83
+  },
+  "finance": {
+   "name": "Finance and Accounting",
+   "cls": "FMS - invoicing, payments, bank, tax, ledger, reports, e-invoice",
+   "sections": [
+    "Invoicing",
+    "Analytic Accounting"
+   ],
+   "worksheets": [
+    "Invoices",
+    "Payments",
+    "Statements of Account",
+    "Accounting Reports",
+    "Invoice Lines",
+    "Payment Term Lines",
+    "Fiscal Position Accounts",
+    "Payment Methods",
+    "Payment Method Lines",
+    "Statement Lines",
+    "MyInvois Documents",
+    "Number Sequences",
+    "Number Tickets",
+    "Journal Items",
+    "Reconciliations",
+    "Valuation Adjustments",
+    "Report Lines",
+    "Chart of Accounts",
+    "Taxes",
+    "Journals",
+    "Fiscal Positions",
+    "Payment Terms",
+    "Reminder Levels",
+    "Reconciliation Models",
+    "Bank File Layouts",
+    "Rounding Methods",
+    "Currencies",
+    "Currency Rates",
+    "Incoterms",
+    "Bank Statements",
+    "Bank Transactions",
+    "Reconciliation Lines",
+    "Analytic Lines",
+    "Analytic Accounts",
+    "Analytic Distributions",
+    "Bank Accounts"
+   ],
+   "pages": [
+    "Accounting Dashboard",
+    "Invoice Analysis",
+    "Cash Flow",
+    "MyInvois Setup"
+   ],
+   "buttons": 67,
+   "rules": 182,
+   "workflows": 288,
+   "workflows_on": 278
+  },
+  "hr": {
+   "name": "Human Resources",
+   "cls": "HRM - employees, time off, recruitment, expenses",
+   "sections": [
+    "Employees",
+    "Time Off",
+    "Recruitment",
+    "Expenses"
+   ],
+   "worksheets": [
+    "Expenses",
+    "Expense Limits",
+    "Employees",
+    "Departments",
+    "Job Positions",
+    "Employee Versions",
+    "Work Details",
+    "Work Locations",
+    "Working Schedules",
+    "Employment Types",
+    "Salary Structure Types",
+    "Employee Tags",
+    "Departure Reasons",
+    "Time Off",
+    "Allocations",
+    "Time Off Balances",
+    "Who Is Away",
+    "Multiple Requests",
+    "Time Off Types",
+    "Accrual Plans",
+    "Public Holidays",
+    "Mandatory Days",
+    "Accrual Milestones",
+    "Employees Left Out",
+    "Applicants",
+    "Talent Pools",
+    "Recruitment Stages",
+    "Recruitment Sources",
+    "Job Boards",
+    "Applicant Tags",
+    "Job Tags",
+    "Refuse Reasons",
+    "Degrees"
+   ],
+   "pages": [
+    "Time Off Overview",
+    "Recruitment Analysis",
+    "Expenses Analysis"
+   ],
+   "buttons": 30,
+   "rules": 88,
+   "workflows": 128,
+   "workflows_on": 123
+  },
+  "project": {
+   "name": "Projects and Timesheets",
+   "cls": "PSA - projects, tasks, milestones, timesheets",
+   "sections": [
+    "Project"
+   ],
+   "worksheets": [
+    "Projects",
+    "Tasks",
+    "Milestones",
+    "Project Updates",
+    "Monthly Timesheets",
+    "Project Stages",
+    "Task Stages",
+    "Personal Stages",
+    "Project Tags",
+    "Project Roles",
+    "Task Stage Changes"
+   ],
+   "pages": [
+    "Task Analysis",
+    "Timesheet Analysis",
+    "Project Margins"
+   ],
+   "buttons": 10,
+   "rules": 27,
+   "workflows": 62,
+   "workflows_on": 58
+  },
+  "master": {
+   "name": "Master Data and Platform",
+   "cls": "MDM - contacts, companies, products, units, roles, menu, Operation Deck",
+   "sections": [
+    "Contacts",
+    "Products"
+   ],
+   "worksheets": [
+    "Operation Deck",
+    "Products",
+    "Product Variants",
+    "Product Categories",
+    "Attributes",
+    "Product Tags",
+    "Units & Packagings",
+    "Packaging Barcodes",
+    "Attribute Values",
+    "Product Attribute Lines",
+    "Template Attribute Values",
+    "Contacts",
+    "Companies",
+    "Contact Tags",
+    "Industries",
+    "Countries",
+    "States",
+    "Country Groups",
+    "MSIC Codes"
+   ],
+   "pages": [
+    "Settings"
+   ],
+   "buttons": 21,
+   "rules": 74,
+   "workflows": 78,
+   "workflows_on": 76
+  },
+  "extra": {
+   "name": "Never tested before",
+   "cls": "Across all modules - night jobs, two at once, the new year, imports, phone, Chinese, big and odd input, company switches, a whole month",
+   "sections": [],
+   "worksheets": [],
+   "pages": [],
+   "buttons": 0,
+   "rules": 0,
+   "workflows": 0,
+   "workflows_on": 0
+  }
+ },
+ "left_out": [
+  "TEST IL Defaults",
+  "TEST IL Firm",
+  "TEST PT formulas",
+  "ZZ obsolete – TEST AF buttons",
+  "ZZ obsolete – TEST PR Trial Lines",
+  "ZZ obsolete – TEST PR Trial Orders"
+ ]
+}

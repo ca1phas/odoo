@@ -9,7 +9,7 @@
 import json, os, re, signal, sys
 signal.signal(signal.SIGPIPE, signal.SIG_DFL)
 R=os.path.dirname(os.path.abspath(__file__)); M=json.load(open(f'{R}/modules.json'))['modules']
-PRE=dict(crm='CRM',sales='SALES',pos='POS',purchase='PUR',wms='WMS',mrp='MRP',service='SVC',finance='FIN',hr='HR',project='PRJ',master='MASTER')
+PRE=dict(crm='CRM',sales='SALES',pos='POS',purchase='PUR',wms='WMS',mrp='MRP',service='SVC',finance='FIN',hr='HR',project='PRJ',master='MASTER',extra='NEW')
 if len(sys.argv)<3 or sys.argv[2] not in M: sys.exit(__doc__+'\nmodules: '+' '.join(M))
 cmd,k=sys.argv[1:3]; P=f'{R}/flows/{k}.json'; D=json.load(open(P)) if os.path.exists(P) else dict(module=k,flows=[],not_covered=[])
 menu=json.load(open(f'{R}/snap/menu.json')); wsid={r['name']:r['id'] for r in menu if r['type']==0}

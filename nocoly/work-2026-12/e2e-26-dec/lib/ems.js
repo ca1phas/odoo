@@ -56,6 +56,10 @@ class Ems {
     await e.newPage();
     return e;
   }
+  // a second window of the same user, to do two things at the same moment:  const two = await ems.twin(); await Promise.all([ems.press('Confirm'), two.press('Confirm')]); … await two.page.close();
+  async twin() {
+    const e = new Ems(); e.tag = this.tag; e.browser = this.browser; e.ctx = this.ctx; e.net = []; e.dir = this.dir; e.resFile = this.resFile; e.onWrite = this.onWrite; await e.newPage(); return e;
+  }
   async newPage() {
     if (this.page) await this.page.close().catch(() => {});
     this.page = await this.ctx.newPage();
@@ -262,7 +266,7 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
       if (norm(await box.innerText()).toLowerCase().includes(norm(w).toLowerCase())) continue;          // already there (the picker leaves out who is chosen)
       await box.locator('.controlAddButton, .addBtn, .icon-plus').first().click(); await sleep(700);
       const b = this.page.locator('.selectUserBox:visible').last(); await b.locator('input').first().fill(String(w)); await this.idle(700, 6000);
-      const hit = b.getByText(w, { exact: false }).last();
+      let hit = b.getByText(w, { exact: false }).last(); if (/^(Boon Hong Chai|Myself|Travis|HK1)/i.test(norm(w)) && !(await hit.count())) hit = b.getByText(/^\s*Myself\s*$/).last();     // the picker calls the user "Myself"
       if (!(await hit.count())) { const seen = norm(await b.innerText()); await this.page.mouse.click(700, 12); throw new Error(`"${c.controlName}": nobody found for "${w}": ${seen.slice(0, 200)}`); }
       await hit.click(); await sleep(500);
       if (await b.isVisible().catch(() => false)) { const ok = b.getByText(/^(OK|Confirm|确定|確定)$/).last(); if (await ok.count()) await ok.click(); else await this.page.mouse.click(700, 12); await sleep(300); }
@@ -275,10 +279,15 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
       if (val === '' || val === null) { await sel.hover(); await sel.locator('.hap-select-clear').click(); await sleep(400); return; }
       for (const w of want) {
         await sel.click(); await sleep(200);
-        const inp = sel.locator('input').first(); await inp.fill(String(w)); await this.idle(600, 6000); await sleep(200);
-        const pop = this.menuPop(), opts = pop.locator('.RelateRecordListItem, .hap-select-item-option');
-        const texts = (await opts.evaluateAll(es => es.map(e => ((e.querySelector('.title') || e).getAttribute('title') || (e.querySelector('.title') || e).innerText || '').replace(/\s+/g, ' ').trim())));
-        let k = texts.findIndex(t => t === norm(w)); if (k < 0) k = texts.findIndex(t => t.startsWith(norm(w) + ' ')); if (k < 0 && texts.length === 1 && texts[0].includes(norm(w))) k = 0;
+        const inp = sel.locator('input').first(), pop = this.menuPop(), opts = pop.locator('.RelateRecordListItem, .hap-select-item-option'), t0 = Date.now(); let k = -1, texts = [];
+        for (let turn = 0; ; turn++) {
+          if (turn) { await inp.fill(''); await sleep(700); }
+          await inp.fill(String(w)); await this.idle(600, 6000); await sleep(200);
+          texts = (await opts.evaluateAll(es => es.map(e => ((e.querySelector('.title') || e).getAttribute('title') || (e.querySelector('.title') || e).innerText || '').replace(/\s+/g, ' ').trim())));
+          k = texts.findIndex(t => t === norm(w)); if (k < 0) k = texts.findIndex(t => t.startsWith(norm(w) + ' ')); if (k < 0 && texts.length === 1 && texts[0].includes(norm(w))) k = 0;
+          if (k >= 0 || Date.now() - t0 > (this.pickWait ?? 12000)) break;
+        }
+        if (k >= 0 && Date.now() - t0 > 4500) (this.slow = this.slow || []).push({ what: 'picker', field: c.controlName, want: String(w), secs: Math.round((Date.now() - t0) / 1000) });
         if (k < 0) { const seen = texts.slice(0, 12).join(' | ') || norm(await pop.innerText().catch(() => '')) || 'nothing'; await this.closePop(); throw new Error(`"${c.controlName}" does not offer "${w}". It offers: ${seen}`); }
         await opts.nth(k).click(); await sleep(350);
       }
@@ -356,7 +365,8 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
   // press the worksheet's own "+ …" button and wait for the empty form
   async startNew(ws, view) {
     if (ws) await this.list(ws, view);
-    const b = this.page.locator('.addRecord, .addRecordBtn, .addNewRecord, [class*=addRecord]').first();
+    const b = this.page.locator('.addRecord, .addRecordBtn, .addNewRecord, [class*=addRecord]').first(), head = this.page.locator('.workSheetHeader, .worksheetHeader, .sheetHeader').first();
+    for (let t0 = Date.now(), stood = 0; Date.now() - t0 < 25000; await sleep(150)) { if (await b.isVisible().catch(() => false)) break; if (await head.isVisible().catch(() => false)) { stood = stood || Date.now(); if (Date.now() - stood > 4000) break; } }
     if (await b.count() && await b.isVisible()) await b.click();
     else {
       const lab = norm((this.cur.entityLabel || ''));

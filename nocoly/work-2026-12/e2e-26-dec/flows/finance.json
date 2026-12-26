@@ -1,0 +1,1738 @@
+{
+ "module": "finance",
+ "flows": [
+  {
+   "id": "E2E-FIN-01",
+   "name": "A new branch gets its accounts, journals and bank account",
+   "who": "Accounting administrator",
+   "goal": "A new branch has its own accounts, journals and ways to pay, and a wrong set-up is refused.",
+   "kind": "setup",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-01",
+    "FIN-02"
+   ],
+   "start": [
+    "nothing (standing set-up used as it is: taxes 8% S and 10% G, payment terms 30 Days, the contact NOCOLY SDN. BHD.)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add nine accounts, each with a free code of six digits of its own. [sales]: Type Income. [office costs]: Expenses. [bad debts]: Expenses. [bank]: Bank and Cash. [cash box]: Bank and Cash. [bank suspense]: Current Assets, Payment Reconciliation ticked. [cheques sent]: Current Assets, Payment Reconciliation ticked. [prepaid costs]: Prepayments. [accruals]: Current Liabilities, Payment Reconciliation ticked.",
+     "where": "Invoicing > Configuration > Chart of Accounts > + New",
+     "expect": "Nine accounts are saved. Display Name reads the code and the name. Internal Group is Income for [sales], Expense for [office costs] and [bad debts], Liability for [accruals], Asset for the other five. Debit, Credit and Balance are 0.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Try three wrong accounts and close the form each time without saving: (a) the code of [sales] once more, under the name [twice]; (b) the code 5119/00 with Type Income; (c) a free code with Type Receivable and Payment Reconciliation not ticked.",
+     "where": "Chart of Accounts > + New",
+     "expect": "All three are refused. (a) The code is there already. (b) \"The account code can only contain alphanumeric characters, dots and dashes.\" (c) \"You cannot have a receivable/payable account that is not reconcilable.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Add the company's new bank account: Account Holder NOCOLY SDN. BHD., a free Account Number of 12 digits, Bank Maybank, Trust Bank Account off.",
+     "where": "Contacts > Bank Accounts > + New",
+     "expect": "Saved and active, Holder Name NOCOLY SDN. BHD., Trust Bank Account off (so no invoice of others proposes it).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Add five journals, each with a free Sequence Prefix of up to five letters and digits. [sales journal]: Type Sales, Default Account [sales], Dedicated Credit Note Sequence on, Dedicated Debit Note Sequence on. [purchase journal]: Purchase, Default Account [office costs], both dedicated sequences on. [bank journal]: Bank, Default Account [bank], Suspense Account [bank suspense], Bank Account the number of step 3; leave Dedicated Payment Sequence as the form gives it. [cash journal]: Cash, Default Account [cash box], Suspense Account [bank suspense], Dedicated Payment Sequence taken off. [entries journal]: Miscellaneous. Wait a minute and open the tab Incoming / Outgoing Payments of the bank and the cash journal.",
+     "where": "Invoicing > Configuration > Journals > + New",
+     "expect": "Five journals are saved, Company NOCOLY SDN. BHD. On the form of the bank and of the cash journal Dedicated Payment Sequence was ticked from the start. By themselves both get two payment methods named Manual Payment: one for money in (Inbound), one for money out (Outbound).",
+     "type": "automation",
+     "covers": [
+      "FIN-B5"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Try three wrong journals and close the form each time without saving: (a) Type Sales without a Default Account; (b) Type Bank with Default Account [bank] but without a Suspense Account; (c) Type Miscellaneous with the Sequence Prefix of [sales journal].",
+     "where": "Journals > + New",
+     "expect": "All three are refused: Default Account is required, Suspense Account is required, the prefix is there already.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open [bank journal] and add a payment method: Payment Method Manual Payment (Outbound), Name Cheque, Outstanding Account [cheques sent].",
+     "where": "Journals > [bank journal] > tab Incoming / Outgoing Payments",
+     "expect": "The journal has three payment methods. Cheque pays out and stands on the account [cheques sent].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Open the saved [sales journal] and try to change its Type. Then open the account [bank] and press Archive.",
+     "where": "Journals; Chart of Accounts > Archive",
+     "expect": "Type is closed for editing. [bank] stays active: the message counts where it is still set, 1 journal and its payment methods.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Add the customer [Kedai Aman]: Country Malaysia, Customer Payment Terms 30 Days, Customer Payment Method Manual Payment (money in) of [bank journal]. Add the vendor [Kertas Supplies]: Country Malaysia, Vendor Payment Terms 30 Days, Vendor Payment Method Manual Payment (money out) of [bank journal]. No email address, no tax number.",
+     "where": "Contacts > + New",
+     "expect": "Both contacts are saved. The tab Invoicing shows Account Receivable 220100 and Account Payable 440100.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Add a bank account for [Kertas Supplies] with a free Account Number of 12 digits, Bank Maybank, Trust Bank Account off. Then try to add the same number for [Kertas Supplies] once more.",
+     "where": "Contacts > Bank Accounts > + New",
+     "expect": "The first is saved. The second is refused: \"This holder already has an account with this number.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Add two products. [advice hour]: Product Type Service, Sales Price 100.00, Sales Taxes 8% S, Income Account [sales], Expense Account [office costs]. [machine part]: Goods, not tracked in the inventory, Sales Price 418.35, Sales Taxes 10% G, Purchase Taxes 10% G, Packagings Dozens, Income Account [sales], Expense Account [office costs].",
+     "where": "Products > + New",
+     "expect": "Both products are saved with one variant each.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Chart of Accounts",
+    "Chart of Accounts › Archive",
+    "Journals",
+    "Payment Method Lines",
+    "Payment Methods",
+    "Bank Accounts",
+    "Contacts",
+    "Products",
+    "Journals: a new bank, cash or card journal gets its Manual lines (automation)",
+    "A journal keeps its type (rule)",
+    "The account is there already (rule)"
+   ],
+   "basis": "old flows FIN-01 and FIN-02; finding FIN-B5; addons/account/models/account_account.py and account_journal.py"
+  },
+  {
+   "id": "E2E-FIN-02",
+   "name": "Invoice a customer and collect the money in two parts",
+   "who": "Invoicing clerk",
+   "goal": "A customer invoice with several taxes is booked to the sen, paid in two parts and closed.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "FIN-03"
+   ],
+   "start": [
+    "accounts, journals, [Kedai Aman] and [advice hour] made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Start an invoice: Type Customer Invoice, Customer [Kedai Aman], Invoice Date today, Journal [sales journal], Customer Reference [job December]. Save it.",
+     "where": "Invoicing > Invoices > view Invoices > + New",
+     "expect": "Status Draft, Number reads Draft, Payment Status Not Paid. Within a minute, by themselves: Payment Terms 30 Days, Due Date today + 30 days, Accounting Date today, Delivery Address [Kedai Aman], Fiscal Position MY Domestic, Preferred Payment Method Manual Payment of [bank journal].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add the lines: a section Advice in December; [advice hour], Quantity 10, Unit Price 100.00, Discount 10, tax 8% S as proposed; a line without product, Label Set-up fee, Quantity 3, Unit Price 33.33, tax 5% G; a line without product, Label Kit, Quantity 1, Unit Price 10.06, both taxes 5% G and 8% S; a line without product, Label Returnable box, Quantity 1, Unit Price 50.00, tax 0% NA; a note Thank you.",
+     "where": "Invoice > tab Invoice Lines > Lines",
+     "expect": "Subtotals 900.00, 99.99, 10.06 and 50.00. Untaxed Amount 1,060.05, Tax 78.30, Total 1,138.35. Every tax is rounded on its own: 72.00 + 5.00 + 0.50 + 0.80 + 0.00. The section and the note carry no figures.",
+     "type": "normal",
+     "covers": [
+      "FIN-B1"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Add one more line: product [advice hour], Quantity 1, and in the same go choose 0% NA in Taxes yourself. Save, wait a minute and read the line. Then remove the line and save.",
+     "where": "Invoice > tab Invoice Lines > Lines",
+     "expect": "The line keeps 0% NA; the product's 8% S does not replace it. Untaxed Amount 1,160.05, Tax 78.30, Total 1,238.35. Once the line is removed the Total is 1,138.35 again.",
+     "type": "automation",
+     "covers": [
+      "FINB-B3"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Press Confirm.",
+     "where": "Invoice > Confirm",
+     "expect": "Status Posted. The Number is the prefix of [sales journal], /2026/ and five digits, and the Payment Reference is the same number. Amount Due 1,138.35, Payment Status Not Paid.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Read the journal items of the invoice.",
+     "where": "Invoice > tab Journal Items",
+     "expect": "Credit [sales] 1,060.05 in all. Credit 470200 72.80 for 8% S and 5.50 for 5% G. Debit 220100 1,138.35, due today + 30 days. Debit and credit are both 1,138.35.",
+     "type": "automation",
+     "covers": [
+      "FIN-B1"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Try to change the customer, the Invoice Date and the quantity of a line, and to add a line.",
+     "where": "The posted invoice",
+     "expect": "Everything is closed: the fields cannot be edited and no line can be added.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Pay and read what is proposed. Change Payment Amount to 0 and confirm the window. Then close the window.",
+     "where": "Invoice > Pay",
+     "expect": "Proposed: Payment Amount 1,138.35, Payment Date today, Manual Payment of [bank journal]. With 0 it is refused: \"Enter a payment amount greater than zero.\" No payment is made.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Pay again: Payment Amount 500.00, Payment Date today, Manual Payment of [bank journal], keep the difference open.",
+     "where": "Invoice > Pay",
+     "expect": "The invoice is Partially Paid, Amount Paid 500.00, Amount Due 638.35. Under Payments stands a payment, Status Paid, whose number starts with P and the prefix of [bank journal]. Its journal entry: debit [bank] 500.00, credit 220100 500.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Pay once more and take what is proposed.",
+     "where": "Invoice > Pay",
+     "expect": "638.35 is proposed. After it the invoice is Paid, Amount Due 0.00, Last Payment Date today, and Pay is no longer offered. The two payments have numbers one after the other. All three items on 220100 carry the same Matching #.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Send, read the question and close it without confirming. Open the first payment, press Send Receipt, read the question and close it the same way.",
+     "where": "Invoice > Send; Payment > Send Receipt",
+     "expect": "The app asks before it sends anything (\"Email this document to the customer, with the PDF attached?\" and the same for the receipt). Nothing is sent: Sent and Receipt Sent stay off.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Look at the print of the invoice and of the first payment's receipt (preview only).",
+     "where": "Invoice > Print > Invoice; Payment > Print > Payment Receipt",
+     "expect": "The invoice shows the company, the number, the section, five kinds of lines in order, the SST lines, Total 1,138.35 and what was paid. The receipt shows RM 500.00 and the number of the invoice.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Invoices",
+    "Invoice Lines",
+    "Payments",
+    "Invoices › Confirm",
+    "Invoices › Pay",
+    "Invoices › Send",
+    "Payments › Send Receipt",
+    "Roll the lines up into the invoice (automation)",
+    "Payments: number it, and the invoice follows (automation)",
+    "Invoicing Sub - Book one document (automation)"
+   ],
+   "basis": "old flow FIN-03; findings FIN-B1 and FINB-B3; addons/account/models/account_move.py"
+  },
+  {
+   "id": "E2E-FIN-03",
+   "name": "Enter, check and pay a vendor's bill",
+   "who": "Accounts payable clerk, then the chief accountant",
+   "goal": "A bill is entered once, checked, corrected for damaged goods and paid from the bank; a small receipt is paid from the cash box.",
+   "kind": "main",
+   "modules": [
+    "purchase"
+   ],
+   "old": [
+    "FIN-08"
+   ],
+   "start": [
+    "accounts, journals and [Kertas Supplies] with a bank account that is not trusted, made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Start a bill: Type Vendor Bill, Vendor [Kertas Supplies], Journal [purchase journal], Customer Reference [PS-1001], Review To Review, no Invoice Date. One line without product: Label Paper and toner, Quantity 10, Unit Price 20.00, Account [office costs], tax 10% G (the purchase tax). Save.",
+     "where": "Invoicing > Invoices > view Bills > + New",
+     "expect": "Refused: a vendor document must carry its date. Nothing is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Enter the Invoice Date today - 6 days and save.",
+     "where": "The same form",
+     "expect": "Saved as a draft: Untaxed Amount 200.00, Tax 20.00, Total 220.00. Payment Terms 30 Days, Due Date today + 24 days, Accounting Date today. Recipient Bank is the account of [Kertas Supplies], with a notice that it is not trusted.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Enter the same bill a second time: same vendor, same Customer Reference, same date and line. Save it and open the first bill as well. Then press Cancel on the second one.",
+     "where": "Bills > + New; the second bill > Cancel",
+     "expect": "On both bills a notice names the other one as a possible duplicate. It warns and does not block, as in Odoo. The second bill ends as Cancelled.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Confirm on the first bill and read its journal items.",
+     "where": "Bill > Confirm; tab Journal Items",
+     "expect": "Posted under the next number of [purchase journal]. Debit [office costs] 200.00 and 20.00 (SST on a purchase is a cost here), credit 440100 220.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The chief accountant opens the list To Review, opens the bill and presses Review.",
+     "where": "Invoices > view To Review; Bill > Review",
+     "expect": "The bill stands in the list. After Review the field reads Reviewed and the bill has left the list.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Two packs were damaged. Press Credit Note with the reason Two packs damaged and the date today, set the quantity on the draft to 2 and confirm it.",
+     "where": "Bill > Credit Note; the new credit note > Confirm",
+     "expect": "A Vendor Credit Note of 44.00 whose number starts with R and the prefix of [purchase journal]. It is matched with the bill by itself: the bill is Partially Paid with Amount Due 176.00, the credit note is Paid.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Pay on the bill and take what is proposed.",
+     "where": "Bill > Pay",
+     "expect": "176.00 from [bank journal] is proposed. A vendor payment (Send) is made, with the vendor's bank account. Entry: debit 440100 176.00, credit [bank] 176.00. The bill is Paid, Amount Due 0.00, and has left the view To Pay.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Enter a Purchase Receipt without a vendor: Journal [purchase journal], Invoice Date today, one line Label Stationery, Quantity 1, Unit Price 45.90, Account [office costs], no tax. Confirm it. Press Pay with Manual Payment of [cash journal].",
+     "where": "Invoices > view Purchase Receipts > + New; Pay",
+     "expect": "It is posted without a vendor. After Pay it is Paid. The payment's entry: debit 440100 45.90, credit [cash box] 45.90.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Start another Vendor Bill in [purchase journal] without a vendor: Invoice Date today, one line of 10.00 on [office costs]. Save and press Confirm. Then press Cancel on it. On a new bill look for [sales journal] in the field Journal.",
+     "where": "Bills > + New > Confirm, Cancel",
+     "expect": "Not confirmed, it stays a draft: \"The field 'Vendor' is required, please complete it to validate the Vendor Bill.\" After Cancel it reads Cancelled. A sales journal is not offered for a bill.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Invoices › Review",
+    "Invoices › Credit Note",
+    "Invoices › Cancel",
+    "Invoicing - A document that is there already is pointed out (automation)",
+    "Invoicing - Recipient bank of a document (automation)",
+    "A vendor document must carry its date (rule)",
+    "A purchase document must be in a purchase journal (rule)",
+    "The bank account is not trusted (rule)"
+   ],
+   "basis": "old flow FIN-08; addons/account/models/account_move.py (_get_accounting_date, _post)"
+  },
+  {
+   "id": "E2E-FIN-04",
+   "name": "Reconcile the bank statement of the month",
+   "who": "Bookkeeper",
+   "goal": "Every line of the bank statement ends on the right invoice, bill, charge or income, and the books agree with the bank.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-12"
+   ],
+   "start": [
+    "accounts, journals and [advice hour] made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Prepare what is open. Add the customer [Langkah Mesra] and the vendor [Cuci Bersih] (Malaysia, no payment terms). Confirm four customer invoices of [Langkah Mesra] in [sales journal], dated today: K1 [advice hour] 1 x 100.00 with 8% S; K2 2 x 100.00 with 8% S; K3 4 x 100.00 with 8% S; K4 one line without product of 100.00 with 0% NA. Confirm a vendor bill of [Cuci Bersih] in [purchase journal], dated today, 250.00 on [office costs] without tax, and pay it with Pay from [bank journal]. Add a payment of 500.00 received from [Langkah Mesra] into [bank journal], Memo Advance, and confirm it.",
+     "where": "Contacts; Invoicing > Invoices; Invoicing > Payments",
+     "expect": "K1 108.00, K2 216.00, K3 432.00 and K4 100.00 are Posted and Not Paid. The bill is Paid. Both payments read Paid; At the Bank does not read Yes on either.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add the model [commission]: Type Other, Direction Money In, Words to Find KOMISEN and a free code of five letters, Account [sales], Tax 8% S, Amount Type Percentage. Try Amount 0 first, then 120, then save it with 100.",
+     "where": "Invoicing > Configuration > Reconciliation Models > + New",
+     "expect": "0 is refused: \"Give an amount above zero.\" 120 is refused: \"Give a percentage up to 100.\" With 100 it is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Start a statement: Reference [statement 1], Date today, Journal [bank journal]. Save it. Add nine statement lines dated today, each with Label, Amount and, where given, Partner: TRF ADVANCE +500.00 [Langkah Mesra]; PAYMENT and the number of K3 +300.00, no partner; TRF INVOICES +324.00 [Langkah Mesra]; GIRO -250.00 [Cuci Bersih]; SERVICE CHARGE DEC -12.00; HIBAH DEC +3.45; TRF +99.50 [Langkah Mesra]; UNKNOWN DEPOSIT 7788 +77.00; the words of [commission] +530.00.",
+     "where": "Invoicing > Bank > Bank Statements > + New > Statement lines",
+     "expect": "Starting Balance is the Ending Balance of the journal's statement before (0.00 when there is none). Computed Balance is Starting Balance + 1,571.95. Every line has a posted journal entry of [bank journal] between [bank] and [bank suspense]; for the first one: debit [bank] 500.00, credit [bank suspense] 500.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Wait a minute and read the Proposal and the reconciliation lines of each transaction, without touching anything.",
+     "where": "Bank Transactions > view To Reconcile",
+     "expect": "+500.00: the payment Advance. +300.00: K3, 300.00 of the 432.00 still to pay. +324.00: K1 and K2 together. -250.00: the payment of the bill. -12.00: Bank Charges on 631300. +3.45: Interest Received on 520300. +530.00: [commission]. +99.50: nothing of this partner has this amount. +77.00: the partner is not known.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Open the +500.00 and press Validate. Then tick the +300.00, +324.00, -250.00, -12.00, +3.45 and +530.00 in the list and press Validate once.",
+     "where": "Bank Transactions > Validate",
+     "expect": "All seven read Is Reconciled, Residual Amount 0.00. Both payments read At the Bank Yes. K1 and K2 are Paid. K3 is Partially Paid with 132.00 left. 12.00 stands on 631300 and 3.45 on 520300. The message of the list counts 6 bank transactions reconciled.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open the journal entry of the +530.00 and read the two items beside the bank.",
+     "where": "Bank Transaction > Journal Entry > tab Journal Items",
+     "expect": "Credit [sales] 490.74 with Taxes 8% S and Tax Grids filled. Credit 470200 39.26 with Originator Tax 8% S, Base Amount 490.74 and Tax Grids filled, as on an invoice. Together 530.00.",
+     "type": "automation",
+     "covers": [
+      "FIN-B11"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "The customer's bank kept 0.50 of K4. On the +99.50 add two reconciliation lines: Kind Document, Document K4, Amount 100.00; Kind Write-off, Account 631300, Amount -0.50, Label Fee kept by the bank. Press Validate.",
+     "where": "Bank Transaction > Bank Reconciliation Lines",
+     "expect": "K4 is Paid. 0.50 is booked as debit on 631300. Residual Amount of the transaction 0.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "On the +77.00 try in turn: (a) Validate with no line; (b) a line Kind Write-off without an Account; (c) a line Kind Document for K3 with Amount 100.00, then Validate. Take the wrong line off with Remove Line. Press Propose Again.",
+     "where": "Bank Transaction > Validate, Propose Again; Reconciliation Lines > Remove Line",
+     "expect": "(a) Not validated: \"Add the lines this transaction pays, then press Validate.\" (b) Not saved: the Account is required. (c) Not validated: the lines take 100.00, more than the 77.00 left. Remove Line takes the line off. Propose Again finds nothing; the transaction stays in To Reconcile.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Open the reconciled +500.00 and try to change Amount, Date, Label and Partner.",
+     "where": "Bank Transaction",
+     "expect": "All four are closed for editing.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "On the +324.00 press Unreconcile and confirm. Look at K1 and K2. Then press Validate again.",
+     "where": "Bank Transaction > Unreconcile, Validate",
+     "expect": "After Unreconcile K1 is Not Paid with 108.00 and K2 Not Paid with 216.00; the reconciliation lines read To Apply. After Validate both are Paid again and nothing is left on the transaction.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Add three more statement lines dated today to [statement 1], without telling words: LINE A -4.00, LINE B +1.00, LINE C +21.60. On LINE A press Bank Charges, on LINE B Interest, on LINE C Write Off with the model [commission].",
+     "where": "Bank Transactions > Bank Charges, Interest, Write Off",
+     "expect": "Each is reconciled with one press. 4.00 on 631300; 1.00 on 520300; for LINE C credit [sales] 20.00 and credit 470200 1.60.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Type the Ending Balance: Starting Balance + 1,590.55. Then compare [bank suspense] with its balance before step 3.",
+     "where": "Bank Statements > [statement 1]; Chart of Accounts > [bank suspense]",
+     "expect": "Computed Balance is Starting Balance + 1,590.55. Is Complete Yes, no Problem, and the statement is not in the view With a Problem. [bank suspense] holds 77.00 more on the credit side: only the unknown deposit is open.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Take the tick Active off the model [commission].",
+     "where": "Reconciliation Models > [commission]",
+     "expect": "It leaves the view Reconciliation Models and stands in Archived, so it proposes nothing in later statements.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Bank Statements",
+    "Bank Transactions",
+    "Reconciliation Lines",
+    "Reconciliation Models",
+    "Bank Transactions › Validate",
+    "Bank Transactions › Unreconcile",
+    "Bank Transactions › Bank Charges",
+    "Bank Transactions › Interest",
+    "Bank Transactions › Write Off",
+    "Bank Transactions › Propose Again",
+    "Reconciliation Lines › Remove Line",
+    "Bank Transactions: a transaction keeps its journal entry (automation)"
+   ],
+   "basis": "old flow FIN-12; finding FIN-B11; nocoly/worksheets/39-bank-reconciliation.md"
+  },
+  {
+   "id": "E2E-FIN-05",
+   "name": "Weekly payment run: many bills, one press",
+   "who": "Accounts payable clerk",
+   "goal": "Several bills are paid with one payment for each vendor, a customer's credit note is netted, and the payment numbers run on without a gap.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-09"
+   ],
+   "start": [
+    "accounts and journals made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add the vendors [Kertas Bunga] and [Air Minum] and the customer [Bina Jaya] (Malaysia, no payment terms). Give [Kertas Bunga] a bank account with a free number of 12 digits, Trust Bank Account off. Confirm three vendor bills in [purchase journal], Invoice Date today, on [office costs] without tax: [Kertas Bunga] 150.00 with Customer Reference [KB-1] and 100.00 with [KB-2]; [Air Minum] 80.00 with [AM-1].",
+     "where": "Contacts; Contacts > Bank Accounts; Invoicing > Invoices > Bills",
+     "expect": "Three bills are Posted and stand in the view To Pay. The bills of [Kertas Bunga] carry its bank account with the notice that it is not trusted.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "The clerk has called [Kertas Bunga] and checked the number. Tick Trust Bank Account on its bank account and save. Then try to change the Account Number.",
+     "where": "Contacts > Bank Accounts",
+     "expect": "Trust Bank Account is on and the notice on the bills of [Kertas Bunga] is gone. The Account Number is now closed: a trusted account keeps its number.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Tick the three bills in the list and press Register Payments: Payment Date today, Payment Journal [bank journal], Method in that Journal Manual Payment, One Payment For each customer or vendor.",
+     "where": "Invoices > view To Pay > Register Payments",
+     "expect": "Two payments (Send) are made: 250.00 to [Kertas Bunga], whose Memo names both bills, and 80.00 to [Air Minum]. Their numbers follow each other. All three bills are Paid. The message says 2 payments for 3 documents, MYR 330.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Read the journal entry of the payment of 250.00.",
+     "where": "Payments > Journal Entry",
+     "expect": "Debit 440100 250.00 for [Kertas Bunga], credit [bank] 250.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Confirm two more bills of [Air Minum] dated today, 60.00 and 45.00 without tax. Tick both and press Register Payments with One Payment For each document. Then confirm a bill of 30.00 of [Air Minum] and pay it with Pay from [bank journal].",
+     "where": "Invoices > view To Pay > Register Payments; Bill > Pay",
+     "expect": "Two payments, 60.00 and 45.00, then one of 30.00. The three numbers follow the one of step 3 without a gap and without a double. All bills are Paid.",
+     "type": "automation",
+     "covers": [
+      "FIN-B9"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Confirm an invoice of [Bina Jaya] of 300.00 (one line, 0% NA, [sales journal]) and a vendor bill of [Air Minum] of 20.00. Tick both and press Register Payments.",
+     "where": "Invoices > view Open Documents > Register Payments",
+     "expect": "No payment is made; both stay Not Paid. The message says that customer documents and vendor documents cannot be paid together.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Type a separate Customer Credit Note for [Bina Jaya] of 50.00 (0% NA, [sales journal]) and confirm it. Tick it together with the invoice of 300.00 and press Register Payments: today, [bank journal], One Payment For each customer or vendor.",
+     "where": "Invoices > view Open Documents > Register Payments",
+     "expect": "One payment only: Receive 250.00. The invoice and the credit note are both Paid. Entry: debit [bank] 250.00, credit 220100 250.00.",
+     "type": "normal",
+     "covers": [
+      "FIN-B8"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "[Air Minum] gives money back: type a Vendor Credit Note of 20.00 on [office costs] without tax and confirm it. The open bill of 20.00 of step 6 is still there: on the bill press Add and choose the credit note.",
+     "where": "Invoices > view Bills > Vendor Credit Note; Bill > Add",
+     "expect": "The bill says that there are outstanding debits for this vendor. After Add the bill and the credit note are both Paid, no money has moved.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Type one more Vendor Credit Note of [Air Minum] of 25.00 without tax, confirm it and press Pay: today, Manual Payment of [bank journal].",
+     "where": "Vendor Credit Note > Pay",
+     "expect": "25.00 is proposed. A payment Receive from the vendor is made: debit [bank] 25.00, credit 440100 25.00. The credit note is Paid.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Invoices › Register Payments",
+    "Invoices › Add",
+    "Bank Accounts",
+    "A trusted account keeps its number (rule)",
+    "Invoicing Sub - Match an invoice with a credit note (automation)"
+   ],
+   "basis": "old flow FIN-09; findings FIN-B8 and FIN-B9; addons/account/wizard/account_payment_register.py"
+  },
+  {
+   "id": "E2E-FIN-06",
+   "name": "The invoice was wrong: credit notes and a refund",
+   "who": "Invoicing clerk",
+   "goal": "A wrong invoice is corrected in part or in full, the customer gets money back, and every match can be undone.",
+   "kind": "exception",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-07"
+   ],
+   "start": [
+    "accounts, journals and [advice hour] made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add the customer [Restoran Damai] (Malaysia, no payment terms). Confirm invoice A dated today in [sales journal]: [advice hour] 10 x 100.00 with 8% S. Press Credit Note: reason Two hours too many, Reversal date today, Make a new draft to correct off.",
+     "where": "Invoices > + New; Invoice A > Credit Note",
+     "expect": "A draft Customer Credit Note of 1,080.00 with the same line. Reversal of is A, the Customer Reference reads \"Reversal of: (number of A), Two hours too many\". A is unchanged: Not Paid, 1,080.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Set the quantity of the credit note to 2 and press Confirm. Read its journal items.",
+     "where": "Credit note > Confirm; tab Journal Items",
+     "expect": "Total 216.00, number R and the prefix of [sales journal]. Debit [sales] 200.00, debit 470200 16.00, credit 220100 216.00. It is matched with A by itself: A is Partially Paid with 864.00 left, the credit note is Paid.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Confirm invoice B: [advice hour] 5 x 100.00 with 8% S. Press Credit Note: reason Wrong customer order, Reversal date today, Make a new draft to correct ticked.",
+     "where": "Invoice B > Credit Note",
+     "expect": "The credit note of 540.00 is confirmed at once. B reads Reversed with 0.00 left. A new draft invoice of 540.00 with the same line stands ready, without a number.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Confirm invoice C: [advice hour] 1 x 100.00 with 8% S, and pay its 108.00 from [bank journal]. Then press Credit Note (reason Service not given, today) and confirm the draft credit note.",
+     "where": "Invoice C > Pay, Credit Note; Credit note > Confirm",
+     "expect": "C stays Paid. The credit note is Not Paid with 108.00 open: the customer has money to get back.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Pay on this credit note: today, Manual Payment of [bank journal].",
+     "where": "Credit note > Pay",
+     "expect": "108.00 is proposed. A payment out (Send) to the customer: debit 220100 108.00, credit [bank] 108.00. The credit note is Paid.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Type a Customer Credit Note by hand for [Restoran Damai], with no invoice behind it: [advice hour] 2 x 100.00 with 8% S. Confirm it. On A press Add and choose this credit note.",
+     "where": "Invoices > view Credit Notes > + New; Invoice A > Add",
+     "expect": "A says that the customer has outstanding credits. After Add A has 648.00 left and the credit note is Paid.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Open the match of A with that credit note and press Unreconcile, confirm the question. Look at both documents. Then press Add on A once more and choose the credit note again.",
+     "where": "Invoicing > Accounting > Reconciliations > Unreconcile; Invoice A > Add",
+     "expect": "Taken off: A 864.00 open and the credit note Not Paid with 216.00. Added again: A 648.00 and the credit note 0.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Draft an invoice of [Restoran Damai] with one line without product of -50.00, 0% NA, and press Confirm. Then press Switch into invoice/credit note and Confirm.",
+     "where": "Invoice > Confirm, Switch into invoice/credit note",
+     "expect": "It stays a draft: \"You cannot validate an invoice with a negative total amount. You should create a credit note instead.\" After the switch it is a Customer Credit Note of +50.00; confirmed, its number starts with R.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Invoices › Credit Note",
+    "Invoices › Switch into invoice/credit note",
+    "Reconciliations",
+    "Reconciliations › Unreconcile",
+    "Credit Note: one line (automation)",
+    "Invoicing - An item whose matches are gone has no matching number (automation)"
+   ],
+   "basis": "old flow FIN-07; addons/account/wizard/account_move_reversal.py"
+  },
+  {
+   "id": "E2E-FIN-07",
+   "name": "The customer was charged too little: debit notes",
+   "who": "Invoicing clerk",
+   "goal": "What was forgotten is charged on a debit note that stays linked to its invoice, credit note or bill, and all is paid at once.",
+   "kind": "exception",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-07"
+   ],
+   "start": [
+    "accounts, [advice hour] and the journals with Dedicated Debit Note Sequence on, made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add the customer [Pasar Rakyat] and the vendor [Lori Cepat] (Malaysia, no payment terms). Confirm invoice C dated today in [sales journal]: [advice hour] 3 x 100.00 with 8% S. Press Debit Note: Reason One hour forgotten, Debit Note Date today, Copy Lines off.",
+     "where": "Invoices > + New; Invoice C > Debit Note",
+     "expect": "A new draft Customer Invoice without lines: Original Invoice Debited is C, Customer Reference reads \"(number of C), One hour forgotten\", Invoice Date and Due Date today. C lists it under Debit Notes and is unchanged: Not Paid, 324.00.",
+     "type": "automation",
+     "covers": [
+      "FIN-B7"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Add the line [advice hour] 1 x 100.00 with 8% S to the draft and press Confirm. Read its journal items.",
+     "where": "Debit note > Confirm; tab Journal Items",
+     "expect": "Total 108.00. The number starts with D and the prefix of [sales journal], a series of its own. Debit 220100 108.00, credit [sales] 100.00, credit 470200 8.00.",
+     "type": "automation",
+     "covers": [
+      "FIN-B7"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Press Debit Note on C once more: Reason Price too low, today, Copy Lines ticked. On the draft set the Unit Price of the copied line to 5.00 and confirm.",
+     "where": "Invoice C > Debit Note",
+     "expect": "The draft came with the line of C, 3 x 100.00 with 8% S. After the change 15.00 + 1.20 = 16.20. Confirmed, it takes the next D number. C lists two debit notes.",
+     "type": "normal",
+     "covers": [
+      "FIN-B7"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Open the first debit note and look for the button Debit Note.",
+     "where": "Debit note of step 2",
+     "expect": "The button is not offered: a debit note is not debited again.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Credit Note on C (reason One hour too many, today), set the quantity to 1 and confirm: 108.00. It turns out that the hour was worked. On this credit note press Debit Note: Reason Credit given by mistake, today, Copy Lines ticked. Add the line [advice hour] 1 x 100.00 with 8% S and confirm.",
+     "where": "Invoice C > Credit Note; Credit note > Debit Note",
+     "expect": "C has 216.00 left after the credit note. The debit note is a draft Customer Invoice linked to the credit note; no lines are copied from a credit note, as in Odoo. Confirmed: 108.00 under a D number.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Confirm a vendor bill of [Lori Cepat] dated today in [purchase journal]: 200.00 on [office costs] without tax. Later the vendor charges the toll: press Debit Note, Reason Toll charged later, today, Copy Lines off. Add a line of 20.00 on [office costs] without tax and confirm.",
+     "where": "Invoices > view Bills > + New; Bill > Debit Note",
+     "expect": "A Vendor Bill of 20.00 linked to the first bill, number D and the prefix of [purchase journal]. Debit [office costs] 20.00, credit 440100 20.00.",
+     "type": "normal",
+     "covers": [
+      "FIN-B7"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "[Pasar Rakyat] pays everything at once: tick C and its three debit notes and press Register Payments: today, [bank journal], One Payment For each customer or vendor.",
+     "where": "Invoices > view To Collect > Register Payments",
+     "expect": "One payment Receive of 448.20 (216.00 + 108.00 + 16.20 + 108.00). All four documents are Paid and nothing of [Pasar Rakyat] is left in To Collect.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Invoices › Debit Note",
+    "Debit Notes only when there are some (rule)",
+    "Original Invoice Debited only on a debit note (rule)"
+   ],
+   "basis": "finding FIN-B7; workflow Debit Note 6b2e29d6ffa867db91768ca8; addons/account_debit_note/wizard/account_debit_note.py"
+  },
+  {
+   "id": "E2E-FIN-08",
+   "name": "A deposit, an overpayment and a payment that fails",
+   "who": "Cashier",
+   "goal": "Money that comes before the invoice, or too much of it, is kept for the customer, and a payment that failed opens the invoice again.",
+   "kind": "exception",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-09"
+   ],
+   "start": [
+    "accounts, journals and [advice hour] made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add the customer [Taman Hijau] (Malaysia, no payment terms). Start a payment: Partner Type Customer, Payment Type Receive, Journal [bank journal], Customer [Taman Hijau], Payment Method Manual Payment, Date today, Memo Deposit, Amount -5.00. Save.",
+     "where": "Contacts; Invoicing > Payments > + New",
+     "expect": "Refused: \"The payment amount cannot be negative.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Set the Amount to 300.00, save and press Confirm.",
+     "where": "Payment > Confirm",
+     "expect": "Status Paid under the next P number of [bank journal]. Journal entry: debit [bank] 300.00, credit 220100 300.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Enter the same payment once more (same customer, date and 300.00) and save it, but do not confirm it. Read the notice, then press Cancel.",
+     "where": "Payments > + New; Payment > Cancel",
+     "expect": "The notice says that it might be a duplicate and names the first payment. After Cancel: Canceled, no Journal Entry, and the number of step 2 is still the last one.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Confirm invoice 1 of [Taman Hijau] dated today in [sales journal]: [advice hour] 2 x 100.00 with 8% S. Press Add and choose the deposit.",
+     "where": "Invoices > + New; Invoice 1 > Add",
+     "expect": "Invoice 1 (216.00) says that the customer has outstanding credits. After Add it is Paid. 84.00 of the deposit is left: the item on 220100 of the payment has a Residual Amount of 84.00 on the credit side.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Confirm invoice 2: [advice hour] 1 x 100.00 with 8% S. Press Add and choose the deposit again.",
+     "where": "Invoice 2 > Add",
+     "expect": "Invoice 2 is Partially Paid with 24.00 left. The deposit is used up.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "The customer sends 30.00 for the 24.00. Press Pay on invoice 2: Payment Amount 30.00, today, Manual Payment of [bank journal], keep the difference open.",
+     "where": "Invoice 2 > Pay",
+     "expect": "Invoice 2 is Paid, Amount Due 0.00. The payment is 30.00; the 6.00 too much stay open as a credit of the customer.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Confirm invoice 3: [advice hour] 1 x 100.00 with 8% S, and pay its 108.00 with Pay from [bank journal]. Open that payment: press Mark as Sent, Unmark as Sent, Mark as Sent again, then Reject.",
+     "where": "Invoice 3 > Pay; Payment > Mark as Sent, Unmark as Sent, Reject",
+     "expect": "Mark as Sent brings the buttons Unmark as Sent and Reject; Unmark as Sent takes them away. In the end the Status is Rejected. The journal entry stands and invoice 3 still reads Paid, as in Odoo.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Reset to Draft on the rejected payment, then Cancel.",
+     "where": "Payment > Reset to Draft, Cancel",
+     "expect": "The payment is Canceled and has no Journal Entry any more. Invoice 3 is Not Paid again with 108.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Pay invoice 3 again with 108.00 from [bank journal]. The bank shows only 100.00: open the payment, press Reset to Draft, change the Amount to 100.00 and press Confirm.",
+     "where": "Invoice 3 > Pay; Payment > Reset to Draft, Confirm",
+     "expect": "The payment keeps its number. Its entry reads debit [bank] 100.00, credit 220100 100.00. Invoice 3 is Partially Paid with 8.00 left.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Add on invoice 3 and choose the credit left from step 6.",
+     "where": "Invoice 3 > Add",
+     "expect": "6.00 are taken: invoice 3 has 2.00 left. Nothing else of [Taman Hijau] is open.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Payments › Confirm",
+    "Payments › Reject",
+    "Payments › Reset to Draft",
+    "Payments › Mark as Sent",
+    "Payments › Unmark as Sent",
+    "Payments › Cancel",
+    "The payment amount cannot be negative (rule)",
+    "Invoicing - A payment that is there already is pointed out (automation)"
+   ],
+   "basis": "old flow FIN-09; step 6 is Odoo's behaviour (account_payment_register.py: more than is due stays open as a credit), the tester settles what the window offers"
+  },
+  {
+   "id": "E2E-FIN-09",
+   "name": "Money on its way: cheque, cash drawn and the file of the bank",
+   "who": "Bookkeeper",
+   "goal": "A cheque and a cash withdrawal are followed until the bank shows them, and the bank's file is loaded once and only once.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-13",
+    "FIN-14"
+   ],
+   "start": [
+    "accounts, journals and the method Cheque made in E2E-FIN-01",
+    "[statement 1] of [bank journal] made in E2E-FIN-04; S below is the Ending Balance of the last statement of this journal"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Press Transfer Money: Transfer to [cash journal], Amount 200.00, today, memo Petty cash.",
+     "where": "Invoicing > Configuration > Journals > [bank journal] > Transfer Money",
+     "expect": "Two payments of 200.00 are made and matched with each other over 210700 Funds in Transit: one out of [bank journal], one into [cash journal]. [bank] goes down and [cash box] goes up by 200.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Transfer Money again. Look for [bank journal] in Transfer to. Then try [cash journal] with the amount 0.00.",
+     "where": "Journals > [bank journal] > Transfer Money",
+     "expect": "The journal itself is not offered. With 0.00 no payment is made: \"The amount must be above zero.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Add the vendor [Cat Rumah]. Confirm a bill dated today in [purchase journal]: 150.00 on [office costs] without tax. Press Pay with the Payment Method Cheque of [bank journal], today.",
+     "where": "Contacts; Invoices > view Bills; Bill > Pay",
+     "expect": "The bill is Paid. The entry reads debit 440100 150.00, credit [cheques sent] 150.00, so [bank] does not move yet.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Look for both payments in the lists of what the bank has not shown.",
+     "where": "Payments > view Not at the Bank Yet - Vendors; view Waiting for the Bank",
+     "expect": "The cheque of 150.00 and the 200.00 drawn stand there; At the Bank reads Not yet.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Add the layout [bank CSV] for [bank journal]: Date Format DD/MM/YYYY, Text Columns Narrative, Money Out Column Out, Money In Column In, Balance Column Bal, Separator Comma. Save it first without a Date Column, then with the Date Column Posted but with the Out and In columns empty, then with everything filled.",
+     "where": "Invoicing > Configuration > Bank File Layouts > + New",
+     "expect": "Refused: \"Give the column of the date.\" Then: \"Give the columns of money out and money in, or the column of the amount.\" With everything filled it is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Add the customer [Syarikat Usaha] and confirm invoice F1 dated today in [sales journal]: one line of 132.00 with 0% NA. Make a text file bank1.csv with the headings Posted,Narrative,Out,In,Bal and five lines, all with the date of today as DD/MM/YYYY: CHQ 000123, out 150.00; CASH DRAWN, out 200.00; PAYMENT and the number of F1, in 132.00; SERVICE CHARGE, out 5.50; HIBAH, in 1.25. Bal runs on from S: S - 150.00, S - 350.00, S - 218.00, S - 223.50, S - 222.25. Start [statement 2] for [bank journal], today, attach the file under Bank File, save and press Load File.",
+     "where": "Bank Statements > + New > Load File",
+     "expect": "Load Result says 5 transactions added, 133.25 in and 355.50 out. Starting Balance S, Ending Balance S - 222.25, Is Complete and Is Valid Yes, Previous Statement is the one before.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Read what the five transactions propose, then tick all five and press Validate.",
+     "where": "Bank Transactions > view To Reconcile > Validate",
+     "expect": "Proposed: the cheque of 150.00, the transfer of 200.00, F1, Bank Charges, Interest Received. After Validate all five are reconciled, F1 is Paid, both payments read At the Bank Yes, and [cheques sent] is back at its balance before step 3.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Load File on [statement 2] once more with the same file.",
+     "where": "Bank Statements > Load File",
+     "expect": "Nothing is added: Load Result says that its 5 transactions are in this journal already. The statement still has five lines.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Attach a longer file bank2.csv: the same five lines and two new ones of today, DEPOSIT 8800, in 88.00, and STAMP, out 1.00, with Bal S - 134.25 and S - 135.25. Press Load File.",
+     "where": "Bank Statements > Load File",
+     "expect": "Only the two new lines are added, 5 were left out. Seven lines, Ending Balance S - 135.25, Is Complete Yes.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Attach a file with other headings (Name,City and one line with two words) and press Load File.",
+     "where": "Bank Statements > Load File",
+     "expect": "Nothing is loaded; the reason says that the columns of the layout are not in the file. Seven lines as before.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Raise the Ending Balance by 10.00 and save. Look at the view With a Problem. Then put it right.",
+     "where": "Bank Statements > [statement 2]",
+     "expect": "Is Complete No, Problem \"Incorrect ending balance, expected RM ...\" with S - 135.25, and the statement stands in With a Problem. After the correction Is Complete Yes, no Problem, and it has left the view.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Start [statement 3] for [bank journal], today, with a Starting Balance 1.00 higher than the Ending Balance of [statement 2]. Read it, then put the Starting Balance right.",
+     "where": "Bank Statements > + New",
+     "expect": "Is Valid No: the starting balance does not match the statement before, and Previous Statement is [statement 2]. After the correction Is Valid Yes.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Add a bank transaction outside a statement by mistake: Label WRONG LINE, today, Amount -9.99, Journal [bank journal]. Find it in the view Not on a Statement, open its journal entry, then press Delete Transaction and confirm.",
+     "where": "Bank Transactions > + New; view Not on a Statement; Delete Transaction",
+     "expect": "It had a posted entry of 9.99. After Delete Transaction it is gone from the list and its journal entry is Cancelled, so [bank] shows no trace of it.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 14,
+     "do": "Try to change the Journal of [statement 2]. Then take the tick Active off the layout [bank CSV].",
+     "where": "Bank Statements; Bank File Layouts",
+     "expect": "The Journal of a statement with transactions is closed. The layout stands in Archived.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Bank File Layouts",
+    "Bank Statements › Load File",
+    "Bank Transactions › Delete Transaction",
+    "Journals › Transfer Money",
+    "A statement with transactions keeps its journal (rule)",
+    "Bank Transactions: a deleted transaction cancels its journal entry (automation)",
+    "Bank Statements: a statement takes its place in the journal (automation)"
+   ],
+   "basis": "old flows FIN-13 and FIN-14; nocoly/worksheets/38-bank-statements.md"
+  },
+  {
+   "id": "E2E-FIN-10",
+   "name": "The cash box of the day: receipts rounded to 5 sen, small costs, the count",
+   "who": "Cashier",
+   "goal": "Cash sales are rounded as the law asks, small costs and the deposit at the bank leave the box, and the box agrees with the count.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-04",
+    "FIN-13"
+   ],
+   "start": [
+    "accounts, journals and [advice hour] made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add the rounding method [5 sen]: Rounding Method Nearest, Profit Account 999003, Loss Account 999004. Save it first with Rounding Precision 0, then with 0.05. Note the Balance of [cash box].",
+     "where": "Invoicing > Configuration > Rounding Methods > + New; Chart of Accounts",
+     "expect": "0 is refused: \"Please set a strictly positive rounding value.\" With 0.05 it is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Start a sale over the counter: Type Sales Receipt, no customer, Invoice Date today, Journal [sales journal], Tax mode Tax Included. Lines: [advice hour] 2 x 54.00, Discount 10, tax 8% S; a line without product, Label Folder, 1 x 99.98, tax 8% S.",
+     "where": "Invoicing > Invoices > + New",
+     "expect": "The prices hold the tax: Subtotals 90.00 and 92.57, Tax 14.61 (7.20 + 7.41), Total 197.18.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Choose the Cash Rounding Method [5 sen] and save.",
+     "where": "Receipt > tab Other Info",
+     "expect": "Within a minute, by itself: Rounding 0.02, Untaxed Amount 182.59, Tax 14.61, Total 197.20.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Change the price of the folder to 99.92 and save.",
+     "where": "Receipt > tab Invoice Lines",
+     "expect": "The rounding follows: Rounding -0.02, Untaxed Amount 182.50, Tax 14.60, Total 197.10. There is one rounding only.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Confirm and read the journal items. Look at the Cash Rounding Method again.",
+     "where": "Receipt > Confirm; tab Journal Items",
+     "expect": "Posted without a customer. Credit [sales] 182.52, credit 470200 14.60, debit 999004 0.02, debit 220100 197.10. The rounding method is closed now.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Pay: 197.10, today, Manual Payment of [cash journal].",
+     "where": "Receipt > Pay",
+     "expect": "The receipt is Paid. Entry: debit [cash box] 197.10, credit 220100 197.10. The payment takes the next number of the journal itself: the prefix of [cash journal] without a P, because its Dedicated Payment Sequence is off.",
+     "type": "normal",
+     "covers": [
+      "FIN-B5"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "A colleague bought stamps from the box. Enter a Purchase Receipt without a vendor: [purchase journal], today, Label Stamps, 1 x 12.50 on [office costs], no tax. Look for a Cash Rounding Method on it. Confirm it and pay it from [cash journal].",
+     "where": "Invoices > view Purchase Receipts > + New; Confirm, Pay",
+     "expect": "No Cash Rounding Method is offered on what the company pays. The receipt is Paid: debit 440100 12.50, credit [cash box] 12.50.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Bring cash to the bank: on [cash journal] press Transfer Money: Transfer to [bank journal], Amount 150.00, today, memo Cash deposit.",
+     "where": "Journals > [cash journal] > Transfer Money",
+     "expect": "Two payments of 150.00, matched over 210700 Funds in Transit. [cash box] goes down and [bank] goes up by 150.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Compare [cash box] with its balance of step 1.",
+     "where": "Chart of Accounts > [cash box]",
+     "expect": "34.60 more than at the start: + 197.10 - 12.50 - 150.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "The count shows 0.10 less than the books. Add a bank transaction for [cash journal]: today, Label Cash count, Amount -0.10. Add a reconciliation line Kind Write-off, Account 999002 Cash Difference Loss, Amount -0.10, and press Validate.",
+     "where": "Invoicing > Bank > Bank Transactions > + New",
+     "expect": "The transaction is reconciled, 0.10 is a cost on 999002, and [cash box] is 34.50 above the start, as counted.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Rounding Methods",
+    "Journals › Transfer Money",
+    "Invoicing - The total is rounded for cash (automation)",
+    "Cash rounding on what customers pay (rule)",
+    "Cash rounding is chosen on a draft (rule)"
+   ],
+   "basis": "old flows FIN-04 and FIN-13; finding FIN-B5; addons/account/models/account_cash_rounding.py; step 10: Odoo books a count difference as a cash transaction, the tester settles whether a cash journal is offered"
+  },
+  {
+   "id": "E2E-FIN-11",
+   "name": "Instalments and a discount for paying early",
+   "who": "Invoicing clerk",
+   "goal": "Invoices fall due in parts or give a discount for early payment, and the discount, its tax and small rests are booked right.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-02",
+    "FIN-05"
+   ],
+   "start": [
+    "accounts, journals and [advice hour] made in E2E-FIN-01",
+    "rounding method [5 sen] made in E2E-FIN-10"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add four payment terms. [30 now 70 later]: 30 percent after 0 days and 70 percent after 30 days (Days after invoice date). [2 in 10 net 30]: Early Discount 2 %, Discount Days 10, Reduced tax On early payment, 100 percent after 30 days. [2 in 10 always]: the same with Reduced tax Always (upon invoice). [2 in 10 never]: the same with Never.",
+     "where": "Invoicing > Configuration > Payment Terms > + New",
+     "expect": "The Example for 1,000.00 is written by itself. First: 300.00 due today and 700.00 due today + 30 days. Second: 980.00 if paid by today + 10 days, 1,000.00 due today + 30 days. None is ticked Does not add up to 100%.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add the customer [Rumah Idaman] (Malaysia, no terms). Confirm an invoice dated today in [sales journal]: [advice hour] 10 x 100.00 with 8% S, Payment Terms [30 now 70 later]. Read the journal items.",
+     "where": "Invoices > + New > Confirm; tab Journal Items",
+     "expect": "Total 1,080.00, Due Date today + 30 days. Two items on 220100: debit 324.00 due today and debit 756.00 due today + 30 days.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Pay today from [bank journal] and take the amount proposed. Then press Pay once more.",
+     "where": "Invoice > Pay",
+     "expect": "First 324.00 is proposed, not 1,080.00: the invoice is Partially Paid with 756.00 left. Then 756.00 is proposed and the invoice is Paid.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Confirm the same invoice (10 x 100.00, 8% S, today) with the terms [2 in 10 net 30]. Press Pay today from [bank journal] and take the amount proposed. Read the payment's entry.",
+     "where": "Invoice > Pay; Payment > Journal Entry",
+     "expect": "1,058.40 is proposed and the invoice is Paid in full. Entry: debit [bank] 1,058.40, debit 680700 20.00, debit 470200 1.60, credit 220100 1,080.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Confirm the same invoice again with [2 in 10 net 30]. The customer pays 1,058.40 too late: Pay with Payment Date today + 12 days, Payment Amount 1,058.40, keep the difference open.",
+     "where": "Invoice > Pay",
+     "expect": "No discount is given: the invoice is Partially Paid with 21.60 left.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "On this invoice 20.00 come in, also on today + 12 days. Press Pay: Payment Amount 20.00, Payment Difference Handling Mark as fully paid. Try it without an account first, then with Post Difference In [office costs] and the Label Small balance.",
+     "where": "Invoice > Pay",
+     "expect": "Without an account it is refused. With it the invoice is Paid. The payment's entry: debit [bank] 20.00, debit [office costs] 1.60 with the label Small balance, credit 220100 21.60.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Confirm the same invoice (10 x 100.00, 8% S, today) with [2 in 10 always]. Read the amounts and the journal items, then pay it today with the amount proposed.",
+     "where": "Invoices > + New > Confirm; Pay",
+     "expect": "The tax is reduced at once: 8 % of 980.00. Untaxed Amount 1,000.00, Tax 78.40, Total 1,078.40. The items show two Early Payment Discount lines of 20.00, one debit and one credit. 1,058.40 is proposed. Payment entry: debit [bank] 1,058.40, debit 680700 20.00, credit 220100 1,078.40.",
+     "type": "automation",
+     "covers": [
+      "FIN-B6"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Confirm the same invoice with [2 in 10 never] and pay it today with the amount proposed.",
+     "where": "Invoices > + New > Confirm; Pay",
+     "expect": "Total 1,080.00 and 1,060.00 is proposed. The invoice is Paid. The entry has 680700 debit 20.00 and nothing on 470200: the tax stays 80.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Add the vendor [Cetak Cepat]. Confirm a bill dated today in [purchase journal]: 500.00 on [office costs] with the purchase tax 8% S, Payment Terms [2 in 10 net 30]. Press Pay today from [bank journal] with the amount proposed.",
+     "where": "Contacts; Invoices > view Bills > + New; Bill > Pay",
+     "expect": "Total 540.00, 529.20 is proposed, the bill is Paid. Entry: debit 440100 540.00, credit [bank] 529.20, credit 520600 10.00, credit [office costs] 0.80 (the tax on the discount, a cost here).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Confirm an invoice of [Rumah Idaman] dated today: one line of 123.45 with 0% NA, Payment Terms [30 now 70 later], Cash Rounding Method [5 sen]. Read the two items on 220100.",
+     "where": "Invoices > + New > Confirm; tab Journal Items",
+     "expect": "37.05 due today and 86.40 due today + 30 days: every instalment can be paid in cash. Together 123.45.",
+     "type": "automation",
+     "covers": [
+      "FIN-B4"
+     ]
+    }
+   ],
+   "covers": [
+    "Payment Terms",
+    "Payment Term Lines",
+    "Invoicing - The example of payment terms (automation)",
+    "An account for the difference when the document is marked as fully paid (rule)",
+    "A payment difference is asked for only when there is one (rule)"
+   ],
+   "basis": "old flows FIN-02, FIN-04 and FIN-05; findings FIN-B4 and FIN-B6; addons/account/models/account_payment_term.py"
+  },
+  {
+   "id": "E2E-FIN-12",
+   "name": "Sell and buy in US dollars",
+   "who": "Accountant",
+   "goal": "Dollar documents are booked in ringgit at the rate of their day, and every exchange gain or loss is booked by itself and undone by itself.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-06",
+    "FIN-12"
+   ],
+   "start": [
+    "accounts, journals and [machine part] made in E2E-FIN-01",
+    "standing rates of Bank Negara Malaysia for USD: 4.1835 on 22 Dec 2026 and 4.1745 on 23 Dec 2026"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open USD and read Current Rate, Last Rate Update and the tab Rates. Change nothing.",
+     "where": "Invoicing > Configuration > Currencies > USD",
+     "expect": "Last Rate Update is the date of the newest rate up to and including today, and Current Rate is the Unit per MYR of that rate (4.1515 of 24 Dec 2026 gives 0.240877).",
+     "type": "automation",
+     "covers": [
+      "FIN-B10"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Add the customer [Merlion Trading], Country Singapore. Start an invoice in [sales journal]: Invoice Date 2026-12-22, Currency USD, Incoterm FOB, Incoterm Location Port Klang. Look which currencies are offered. Save.",
+     "where": "Contacts > + New; Invoicing > Invoices > + New",
+     "expect": "Only currencies in use are offered, and not the ringgit. Currency Rate 4.1835 and Fiscal Position Foreign Trade come by themselves.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Add the line [machine part], Quantity 10. Do not type a price or a tax.",
+     "where": "Invoice > tab Invoice Lines",
+     "expect": "Unit Price 100.00 (418.35 at 4.1835). The tax 10% G is replaced by EX. Untaxed Amount and Total USD 1,000.00, Tax 0.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Confirm and read the journal items.",
+     "where": "Invoice > Confirm; tab Journal Items",
+     "expect": "Debit 220100 4,183.50 with In Currency 1,000.00 USD; credit [sales] 4,183.50. Total (MYR) and Amount Due (MYR) 4,183.50.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Pay: 400.00, Payment Date 2026-12-22, from [bank journal]. Press Pay again: 600.00, Payment Date 2026-12-23.",
+     "where": "Invoice > Pay",
+     "expect": "The payments are RM 1,673.40 and RM 2,504.70. After the first the invoice is Partially Paid with USD 600.00 left; after the second it is Paid, nothing open in dollars or ringgit.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open the match of the second payment and its Exchange Entry.",
+     "where": "Invoicing > Accounting > Reconciliations; Invoices > view Journal Entries",
+     "expect": "An entry in the journal Exchange Difference: debit 680200 5.40, credit 220100 5.40 (600 x 0.009).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Reset to Draft on the exchange entry.",
+     "where": "Exchange entry > Reset to Draft",
+     "expect": "Refused, it stays Posted: \"You cannot reset to draft an exchange difference journal entry.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Unreconcile on the match of the second payment. Look at the invoice and at the exchange entry. Then press Add on the invoice and choose the payment again.",
+     "where": "Reconciliations > Unreconcile; Invoice > Add",
+     "expect": "Taken off: the exchange entry is reversed by itself and the invoice is Partially Paid with USD 600.00 left. Put back: Paid, with a new exchange entry of 5.40.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Add the vendor [Jurong Tools], Country Singapore. Confirm a bill in [purchase journal]: Invoice Date 2026-12-22, Currency USD, [machine part] 5 x 100.00 without tax. Pay it from [bank journal] with Payment Date 2026-12-23.",
+     "where": "Contacts > + New; Invoices > view Bills > + New; Bill > Pay",
+     "expect": "Booked at RM 2,091.75 and paid with RM 2,087.25. The gain of 4.50 stands on 520400 in an entry of the journal Exchange Difference. The bill is Paid.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "The dollars of the customer reach the bank as ringgit. Add a bank transaction: Journal [bank journal], Date 2026-12-23, Label TT INWARD, Partner [Merlion Trading], Amount 4,170.00. Reconciliation lines: Kind Payment, the payment of 1,673.40; Kind Payment, the payment of 2,504.70; Kind Write-off, Account 680200, Amount -8.10. Take off any other line and press Validate.",
+     "where": "Bank Transactions > + New > Validate",
+     "expect": "Residual Amount 0.00. Both payments read At the Bank Yes. 8.10 is booked as debit on 680200.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Draft an invoice of [Merlion Trading] in USD, Invoice Date 2026-12-22, one line of 10.00. Type the Currency Rate 4.20 and save. Then change the Invoice Date to 2026-12-23 and save. Press Cancel on the draft.",
+     "where": "Invoices > + New > Cancel",
+     "expect": "4.20 stays until the date changes; then 4.1745 comes back. The draft ends as Cancelled.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Currencies",
+    "Currency Rates",
+    "Incoterms",
+    "Invoicing - A document's Currency Rate follows its currency and date (automation)",
+    "Invoicing - An exchange difference goes with its match (automation)"
+   ],
+   "basis": "old flows FIN-06 and FIN-12; finding FIN-B10; addons/account/models/account_move_line.py (exchange difference)"
+  },
+  {
+   "id": "E2E-FIN-13",
+   "name": "What is refused, what can be corrected, and numbers without gaps",
+   "who": "Invoicing clerk",
+   "goal": "Incomplete documents are not booked, a booked one can be corrected under its own number, and no number is lost.",
+   "kind": "exception",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-04",
+    "FIN-10"
+   ],
+   "start": [
+    "accounts, journals, [Kertas Supplies], [machine part] and the company's untrusted bank account made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add the customer [Kilang Padi] (Malaysia, no terms). Save two drafts in [sales journal] dated today and press Confirm on each: (a) for [Kilang Padi] without any line; (b) without a customer, with one line of 10.00, 0% NA. Then press Cancel on both.",
+     "where": "Invoicing > Invoices > + New > Confirm, Cancel",
+     "expect": "Neither is booked. (a) \"Even magicians can't post nothing!\" (b) \"The 'Customer' field is required to validate the invoice.\" Both end as Cancelled.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Start an invoice for [Kilang Padi] dated today without Payment Terms, one line of 15.00, 0% NA. Type the Due Date today - 1 day and save. Then set the Due Date to today and save.",
+     "where": "Invoices > + New",
+     "expect": "The first save is refused: \"The due date cannot be before the invoice date.\" The second is saved, Total 15.00.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "On this draft choose as Recipient Bank the company's bank account of E2E-FIN-01, which nobody has trusted. Press Confirm. Then empty Recipient Bank and press Confirm again.",
+     "where": "Invoice > tab Other Info; Confirm",
+     "expect": "First it stays a draft: the company bank account linked to this invoice is not trusted. Without that account it is Posted.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Add the account [old cost] (Type Expenses, free code). Draft a bill of [Kertas Supplies] in [purchase journal], today, 10.00 on [old cost] without tax. Archive the account, then press Confirm on the bill. Unarchive the account and press Confirm again.",
+     "where": "Chart of Accounts > Archive, Unarchive; Bill > Confirm",
+     "expect": "While the account is archived the bill stays a draft: \"The account [old cost] (its code) is archived.\" After Unarchive it is Posted.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Save five drafts for [Kilang Padi] in [sales journal], today, one line each with 0% NA: 10.00, 20.00, 30.00, 40.00 and 50.00. Tick the five in the list and press Confirm once.",
+     "where": "Invoices > view Drafts > Confirm",
+     "expect": "All five are Posted. Their numbers follow each other in the series of [sales journal]: no gap, no double, none waiting.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Reset to Draft on the invoice of 10.00. Look at Number, Journal, Type and at the buttons.",
+     "where": "Invoice > Reset to Draft",
+     "expect": "Status Draft, the number stays. Journal and Type are closed and Switch into invoice/credit note is not offered.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Change the price to 12.00 and save. Add a line of 5.00, 0% NA, save, and take it off again. Press Confirm and read the journal items.",
+     "where": "Invoice > tab Invoice Lines; Confirm",
+     "expect": "The Total goes to 12.00, 17.00 and back to 12.00. Posted under the same number. Items: debit 220100 12.00, credit [sales] 12.00, nothing left of the old 10.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Pay the invoice of 20.00 from [bank journal]. Press Reset to Draft and then Confirm without any change.",
+     "where": "Invoice > Pay, Reset to Draft, Confirm",
+     "expect": "The invoice is Paid again, Amount Due 0.00, matched with the same payment.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Reset to Draft on it once more, change the price to 25.00 and press Confirm. Then press Add and choose the payment.",
+     "where": "Invoice > Reset to Draft, Confirm, Add",
+     "expect": "After Confirm the old match is gone: 25.00 open, and the payment of 20.00 is an outstanding credit. After Add 5.00 are left.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Draft an invoice for [Kilang Padi]: [machine part], Quantity 1, tax 10% G as proposed. Then change the Unit of the line from Units to Dozens and save.",
+     "where": "Invoice > tab Invoice Lines",
+     "expect": "The Unit Price goes from 418.35 to 5,020.20 by itself. Tax 502.02, Total 5,522.22.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Cancel on this draft. Look for it in the views Drafts and To Collect. Press Reset to Draft, look in Drafts again, then press Cancel once more.",
+     "where": "Invoice > Cancel, Reset to Draft",
+     "expect": "Cancelled: it stands in neither list. After Reset to Draft it is back in Drafts with 5,522.22. It ends as Cancelled.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Look for Cancel and for Delete on a posted invoice and on a draft, in the buttons and in the menu of the record.",
+     "where": "Invoice",
+     "expect": "Cancel is offered only on a draft, as in Odoo. Delete is offered nowhere: documents are cancelled, not deleted (recorded decision).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Open the system tables Number Sequences and Number Tickets by their address (an administrator can) and try to change Starts After of a sequence and the Prefix of a ticket.",
+     "where": "Number Sequences > view All; Number Tickets > view All",
+     "expect": "Both are closed for editing: nobody can shift the next number by hand.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Invoices › Reset to Draft",
+    "Invoices › Cancel",
+    "Invoices › Confirm",
+    "Chart of Accounts › Archive",
+    "Chart of Accounts › Unarchive",
+    "Number Sequences",
+    "Number Tickets",
+    "The due date is not before the invoice date (rule)",
+    "A numbered document keeps its journal and type (rule)",
+    "Invoice Lines: the price follows the Unit (automation)"
+   ],
+   "basis": "old flows FIN-04 and FIN-10; nocoly/DECISIONS.md (documents are cancelled, not deleted); addons/account/models/account_move.py (_post)"
+  },
+  {
+   "id": "E2E-FIN-14",
+   "name": "Chase a late customer until the debt is paid or written off",
+   "who": "Credit controller",
+   "goal": "Late invoices are found, listed for the customer, followed up with calls, and at the end paid or written off.",
+   "kind": "main",
+   "modules": [
+    "master",
+    "crm"
+   ],
+   "old": [
+    "FIN-15",
+    "FIN-18"
+   ],
+   "start": [
+    "accounts, journals and [advice hour] made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Add the customer [Lambat Bayar] (Malaysia, Customer Payment Terms 30 Days). Confirm three invoices in [sales journal]: S1 with Invoice Date today - 80 days, one line of 1,000.00, 0% NA; S2 with Invoice Date today - 51 days, [advice hour] 5 x 100.00, 8% S; S3 dated today, [advice hour] 3 x 100.00, 8% S. Add a payment of 200.00 received today into [bank journal], Memo On account, and confirm it.",
+     "where": "Contacts; Invoicing > Invoices; Invoicing > Payments",
+     "expect": "S1 1,000.00 is due today - 50 days, S2 540.00 today - 21 days, S3 324.00 today + 30 days. All three are Not Paid.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Look for the three invoices in the lists To Collect and Overdue.",
+     "where": "Invoices > view To Collect; view Overdue",
+     "expect": "To Collect holds S1, S2 and S3. Overdue holds S1 and S2 only.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make an Aged Receivable with Date To today and one with Date To the last day of last month. Read the line of [Lambat Bayar] in both.",
+     "where": "Invoicing > Accounting Reports > view Aged Receivable > + New",
+     "expect": "Today: At Date 124.00 (324.00 less the free 200.00), 1-30 540.00, 31-60 1,000.00, Total 1,664.00. Last month: S1 with 1,000.00 under 1-30, S2 with 540.00 At Date, Total 1,540.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The customer disputes S2: tick Disputed on it and save. Then read the Reminder Levels (change nothing).",
+     "where": "Invoice S2 > tab Invoice Lines; Invoicing > Configuration > Reminder Levels",
+     "expect": "Disputed can be ticked although the invoice is posted. Each active level has a Name and its Days (15, 30 and 45 when this was written): S1, 50 days late, is past the last one.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Statement of Account on the card of [Lambat Bayar] and open the new statement.",
+     "where": "Contacts > [Lambat Bayar] > Statement of Account; Statements of Account",
+     "expect": "Total Due RM 1,664.00, Overdue RM 1,540.00. Not Due 124.00, 1 to 30 Days 540.00, 31 to 60 Days 1,000.00. Four lines: S1, S2 marked as disputed, S3, and the payment with -200.00. It stands in Not Sent.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Send Statement, read the question and close it without confirming.",
+     "where": "Statements of Account > Send Statement",
+     "expect": "\"Email this statement to the customer, with the PDF attached?\" Nothing is sent, Sent stays off.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Look at the print of the statement (preview only).",
+     "where": "Statements of Account > Print",
+     "expect": "The customer, the four lines, the totals RM 1,664.00 and RM 1,540.00 and the ages 124.00, 540.00 and 1,000.00 can be read.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Schedule Activity on S1: Activity Type Call, Summary [call about S1], Due Date tomorrow 10:00, Assigned To Boon Hong Chai (Travis).",
+     "where": "Invoice S1 > Schedule Activity",
+     "expect": "The call stands under Activities of S1 for Travis, due tomorrow 10:00: the date typed is kept.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Make an activity plan [late payer plan], Model Invoice, with two steps for Default User Boon Hong Chai (Travis): Call the customer (Call, 1 day after the plan date) and Write a letter (To-Do, 7 days after the plan date). Press Launch Plan on S1, choose the plan and the plan date today. Afterwards press Archive on the plan.",
+     "where": "Activities > Configuration > Activity Plans > + New; Invoice S1 > Launch Plan",
+     "expect": "S1 has two more activities for Travis: one due tomorrow, one due today + 7 days. The archived plan is no longer offered.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "S1 is paid: press Pay, 1,000.00, today, from [bank journal]. Look at Overdue again.",
+     "where": "Invoice S1 > Pay; view Overdue",
+     "expect": "S1 is Paid and has left Overdue. S2 is still there.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "S2 is lost. Add a journal entry in [entries journal], today: debit [bad debts] 540.00, credit 220100 540.00 with the Partner [Lambat Bayar]. Confirm it. On S2 press Add at once and choose this entry.",
+     "where": "Invoices > view Journal Entries > + New > Confirm; Invoice S2 > Add",
+     "expect": "The entry is offered on S2 without resetting S2. After Add S2 is Paid, 0.00 open, and has left Overdue.",
+     "type": "normal",
+     "covers": [
+      "FIN-B12"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Press Statement of Account on [Lambat Bayar] once more.",
+     "where": "Contacts > Statement of Account",
+     "expect": "A new statement: Total Due RM 124.00, Overdue RM 0.00, two lines: S3 with 324.00 and the payment with -200.00.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Statements of Account",
+    "Statement Lines",
+    "Reminder Levels",
+    "Statements of Account › Send Statement",
+    "Invoices › Schedule Activity",
+    "Invoices › Launch Plan",
+    "Invoices › Add",
+    "Contacts › Statement of Account",
+    "Disputed, on a posted customer document (rule)",
+    "Invoicing Sub - Open documents take note of an item of an entry (automation)"
+   ],
+   "basis": "old flows FIN-15 and FIN-18; finding FIN-B12; MASTER-B2 (typed due date of an activity)"
+  },
+  {
+   "id": "E2E-FIN-15",
+   "name": "Month-end entries: accruals, reversals, costs of another month",
+   "who": "Accountant",
+   "goal": "Only balanced entries are booked, a wrong one is turned round, a cost counts in the month it belongs to, and open items are settled with each other.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "FIN-11"
+   ],
+   "start": [
+    "accounts and journals made in E2E-FIN-01"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Type an entry in [entries journal], Accounting Date today, Customer Reference [accrual cleaning]: debit [office costs] 500.00, credit [accruals] 400.00. Save and press Confirm.",
+     "where": "Invoicing > Invoices > view Journal Entries > + New > Confirm",
+     "expect": "It stays a draft: \"The entry is not balanced.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "On this draft try an item with a debit and a credit of 10.00, then an item without an account. Take both off again.",
+     "where": "Entry > tab Journal Items",
+     "expect": "Neither is saved: \"Wrong credit or debit value in accounting entry!\"; the Account is required.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Put 500.00 on the credit side and press Confirm. Look at the form and at the entry in the list.",
+     "where": "Entry > Confirm",
+     "expect": "Posted under the next number of [entries journal]. The list shows Total 500.00. The form shows no Amount Due and no Payment Status: nobody owes an entry.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "The accrual was booked twice. Press Reverse Entry: Reversal date today, Reason Booked twice. Then press Reverse Entry on the first entry again.",
+     "where": "Entry > Reverse Entry",
+     "expect": "A posted entry with the sides turned: debit [accruals] 500.00, credit [office costs] 500.00, reference \"Reversal of: (number), Booked twice\". The two items on [accruals] have one Matching # and nothing left. The second press makes nothing: it already has a reversal.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Book a true accrual: debit [office costs] 300.00, credit [accruals] 300.00, today, and confirm it. Press Reverse Entry with the first day of next month.",
+     "where": "Entry > Reverse Entry",
+     "expect": "The reversal is a draft dated the first day of next month with Auto-post At Date: it waits for its day.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Add the vendor [Insurans Kita]. Confirm a bill dated today in [purchase journal]: Insurance for next year, 1,200.00 on [office costs], no tax. Open its cost item and press Move to Another Period: Counts on the first day of next month, Percentage to move 100, Account in between [prepaid costs].",
+     "where": "Bill > tab Journal Items > Move to Another Period",
+     "expect": "Two entries. Today, posted: debit [prepaid costs] 1,200.00, credit [office costs] 1,200.00. The first day of next month, a draft that waits: debit [office costs], credit [prepaid costs] 1,200.00. So this month carries no insurance cost.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Confirm one more bill of [Insurans Kita], today, 90.00 on [office costs]. On its cost item try Move to Another Period with 120 percent, then with the item's own day; then on the item on 440100 with the first day of next month.",
+     "where": "Journal Items > Move to Another Period",
+     "expect": "Nothing is moved, each time with its reason: at most 100 percent; it is booked on that day already; only a cost or an income can be moved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Correct the entry of step 5: press Reset to Draft, change both sides to 320.00 and press Confirm.",
+     "where": "Entry > Reset to Draft, Confirm",
+     "expect": "While posted it was closed. Now Total 320.00, both sides 320.00, the same number as before.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Add the customer [Buku Lama], who owes 250.00 from the old books. Type and confirm an entry in [entries journal], today: debit 220100 250.00 with the Partner [Buku Lama], credit [sales] 250.00. Then confirm two payments received from [Buku Lama] into [bank journal], today: 100.00 and 150.00. Open the item on 220100 of the payment of 100.00, press Reconcile and choose the item of 250.00.",
+     "where": "Journal Entries > + New; Payments > + New; Journal Items > view Receivables > Reconcile",
+     "expect": "The window offers the open item of the same customer on the other side. After it the payment's item has nothing left and the item of the entry has 150.00 left.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Do the same with the payment of 150.00. Look for the three items in the view Unreconciled.",
+     "where": "Journal Items > Reconcile; view Unreconciled",
+     "expect": "All three items on 220100 have 0.00 left and share one Matching #. None of them stands in Unreconciled.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Undo the last match: open it in Reconciliations and press Unreconcile. Then reconcile the two items again.",
+     "where": "Invoicing > Accounting > Reconciliations > Unreconcile; Journal Items > Reconcile",
+     "expect": "Taken off: the entry's item and the payment's item have 150.00 left each. Afterwards both are 0.00 again.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Journal Items",
+    "Invoices › Reverse Entry",
+    "Journal Items › Move to Another Period",
+    "Journal Items › Reconcile",
+    "Reconciliations › Unreconcile",
+    "Invoicing - A reversal is matched with the entry it reverses (automation)",
+    "A journal item has a debit or a credit, not both (rule)"
+   ],
+   "basis": "old flow FIN-11; POS-B15 (button Reconcile, workflow 6b2e17b9e4b29d3f7ddcb4f2); addons/account/models/account_move.py"
+  }
+ ],
+ "not_covered": []
+}

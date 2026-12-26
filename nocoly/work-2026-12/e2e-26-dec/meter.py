@@ -29,6 +29,21 @@ def my(t): return time.strftime('%a %d %b %H:%M',time.gmtime(t+8*3600))
 def say(o):
     if 'h5' not in o: return json.dumps(o)
     return f"{my(o['t'])} | 5-hour {o['h5']:.0%} (resets {my(o['h5_reset'])}) | weekly {o['wk']:.0%} (resets {my(o['wk_reset'])}) | HAP runs {o.get('runs',0):,} of {o.get('runs_limit',0):,}{' | '+o['error'] if o.get('error') else ''}"
+def guard(every=480):
+    """one reading every 8 minutes, whoever comes first; writes or removes the file STOP. Returns the reason to stop, or ''"""
+    import fcntl
+    o=last(); f=f'{R}/STOP'
+    with open(f'{R}/meter.lock','w') as l:
+        try: fcntl.flock(l,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except OSError: return open(f).read().strip() if os.path.exists(f) else ''
+        if not o or time.time()-o['t']>every: o=read()
+        why=''; H=json.load(open(f'{R}/limits.json'))
+        if o.get('h5',0)>=H['h5'] and time.time()<o['h5_reset']: why=f"the 5-hour allowance of the plan is nearly used ({o['h5']:.0%}); it starts again at {my(o['h5_reset'])}."
+        if o.get('wk',0)>=H['wk'] and time.time()<o['wk_reset']: why=f"the weekly allowance of the plan is nearly used ({o['wk']:.0%}); it starts again at {my(o['wk_reset'])}."
+        if o.get('runs',0)>=H['runs']: why=f"the company's workflow runs of the month are nearly used ({o['runs']:,} of {o['runs_limit']:,}); they serve every app of the company."
+        if why: open(f,'w').write(why)
+        elif os.path.exists(f) and not open(f).read().startswith('HOLD'): os.remove(f)
+    return open(f).read().strip() if os.path.exists(f) else ''
 if __name__=='__main__':
     if '--last' in sys.argv: print(say(last() or {}))
     elif '--watch' in sys.argv:

@@ -1,0 +1,43 @@
+#!/bin/bash
+# Copy the work of the test into the repository, look for private data, commit and push.   ./save.sh "message"
+set -e
+U=/tmp/claude-0/s/540252497051/scratchpad/uft; G=/home/user/odoo; D=$G/nocoly/work-2026-12/e2e-26-dec
+cd $U; mkdir -p $D/{lib,flows,tests,results,verdicts,rounds,sweep,extra-topics}
+cp fl t vd *.py *.js save.sh GUIDE-FLOWS.md GUIDE-TEST.md RUNLOG.md limits.json modules.json $D/
+cp lib/*.js $D/lib/; cp sheets/extra.md $D/extra-topics/how.md; cp old/extra.md $D/extra-topics/topics.md
+python3 - $U $D <<'P'
+import os,shutil,sys
+U,D=sys.argv[1:3]
+def copy(sub,ends,skip=()):
+    for r,ds,fs in os.walk(f'{U}/{sub}'):
+        ds[:]=[d for d in ds if d not in('dev','state','shots') and not d.startswith('try')]
+        for f in fs:
+            if not f.endswith(ends) or f in skip or f.startswith('E2E-DEV') or 'E2E-MASTER-99' in f: continue
+            p=os.path.join(r,f); q=os.path.join(D,os.path.relpath(p,U)); os.makedirs(os.path.dirname(q),exist_ok=True); shutil.copyfile(p,q)
+copy('flows',('.json',),('dev.json',)); copy('tests',('.js',)); copy('results',('.jsonl',),('dev.jsonl',)); copy('verdicts',('.json',)); copy('rounds',('.jsonl','.json'),('dev.jsonl',)); copy('sweep',('.jsonl',))
+P
+# private data must not leave: e-mail addresses, phone numbers, keys, share links
+python3 - $D <<'P'
+import os,re,sys
+bad=[]; ok=re.compile(r'@(example\.(com|org|net|test)|test\.|nocoly-test|users\.noreply|anthropic\.com)',re.I)
+for r,_,fs in os.walk(sys.argv[1]):
+    for f in fs:
+        p=os.path.join(r,f)
+        try: s=open(p,encoding='utf-8').read()
+        except Exception: continue
+        n=p[len(sys.argv[1])+1:]
+        for m in re.finditer(r'[A-Za-z0-9._%+-]{2,}@[A-Za-z0-9-]+\.[A-Za-z.]{2,}',s):
+            if not ok.search(m[0]): bad.append((n,'e-mail',re.sub(r'(?<=^..).*(?=@)','…',m[0])))
+        for m in re.finditer(r'(pat_[A-Za-z0-9]{12,}|sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9._-]{20,}|/public/(record|form|print|view)/[0-9a-f]{16,}|/form/[0-9a-f]{24,})',s): bad.append((n,'key or link',m[0][:12]+'…'))
+        for m in re.finditer(r'(?<![\d.])(\+?60[ -]?1\d[ -]?\d{3,4}[ -]?\d{4})(?!\d)',s):
+            if '123456789' not in re.sub(r'\D','',m[0]): bad.append((n,'phone',m[0][:6]+'…'))      # 012-345 6789 is the invented number of the flows
+if bad:
+    print('NOT SAVED, private data?'); [print('  ',*b) for b in sorted(set(bad))[:20]]; sys.exit(9)
+print('no private data found')
+P
+cd $G; git add nocoly; if git diff --cached --quiet; then echo 'nothing new'; exit 0; fi
+git commit -q -m "${1:-nocoly: user-flow test of 26 to 28 December, results so far}
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01JA1QJWYhm6f6Z1hzdoqgMf"
+for i in 1 2 3 4; do if git push -q -u origin travis/lucid-carson-ty65lg; then echo "pushed $(git rev-parse --short HEAD)"; exit 0; fi; sleep $((2**i)); done; echo 'push failed'; exit 1

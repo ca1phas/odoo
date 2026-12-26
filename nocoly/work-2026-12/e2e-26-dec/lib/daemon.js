@@ -12,7 +12,7 @@ async function run(o, j) {
   const log = (...a) => { let t = text(a); if (t.length > 2600) t = t.slice(0, 2600) + ` … (${t.length} characters; print less)`; j.out.push(t); };
   let T = null;
   try {
-    if (o.flow) { T = new kit.Flow(tag, o.flow, o.run, ems, log); T.upto = o.upto || 0; if (o.look) T.step = async () => { throw new Error('--look does not log steps'); }; }
+    if (o.flow) { T = new kit.Flow(tag, o.flow, o.run, ems, log, o.round || 0); T.upto = o.upto || 0; if (o.look) T.step = async () => { throw new Error('--look does not log steps'); }; }
     ems.onWrite = (rec, body) => {
       const d = rec.json && rec.json.data; if (rec.call !== 'AddWorksheetRow' || !d || !d.data || !d.data.rowid) return; let ws = ''; try { ws = JSON.parse(body).worksheetId; } catch (e) {}
       fs.appendFileSync(path.join(R, 'made', tag + '.jsonl'), JSON.stringify({ at: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19), flow: o.flow || '', ws, rowId: d.data.rowid }) + '\n');

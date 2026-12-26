@@ -10,7 +10,7 @@
   -s <seconds>                            how long this call may watch (default 100)"""
 import fcntl, json, os, re, subprocess, sys, time, urllib.request, urllib.error
 R=os.path.dirname(os.path.abspath(__file__)); a=sys.argv[1:]; watch=100
-MODS='crm sales pos purchase wms mrp service finance hr project master'.split()
+MODS='crm sales pos purchase wms mrp service finance hr project master extra'.split()
 def opt(n,val=True):
     if n not in a: return None
     i=a.index(n)
@@ -46,20 +46,8 @@ if restart or quit_:
     if quit_: sys.exit()
     start(); print('fresh browser for',tag); sys.exit()
 if bad: os.execv(sys.executable,[sys.executable,f'{R}/bad.py',mod,*a])
-def guard():
-    """one reading of the meters every 8 minutes, whoever comes first; writes or removes the file STOP"""
-    import importlib; sys.path.insert(0,R); m=importlib.import_module('meter'); o=m.last()
-    with open(f'{R}/meter.lock','w') as l:
-        try: fcntl.flock(l,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        except OSError: return
-        if not o or time.time()-o['t']>480: o=m.read()
-        why=''; H=json.load(open(f'{R}/limits.json'))
-        if o.get('h5',0)>=H['h5'] and time.time()<o['h5_reset']: why=f"the 5-hour allowance of the plan is nearly used ({o['h5']:.0%}); it starts again at {m.my(o['h5_reset'])}."
-        if o.get('wk',0)>=H['wk'] and time.time()<o['wk_reset']: why=f"the weekly allowance of the plan is nearly used ({o['wk']:.0%}); it starts again at {m.my(o['wk_reset'])}."
-        if o.get('runs',0)>=H['runs']: why=f"the company's workflow runs of the month are nearly used ({o['runs']:,} of {o['runs_limit']:,}); they serve every app of the company."
-        f=f'{R}/STOP'
-        if why: open(f,'w').write(why)
-        elif os.path.exists(f) and not open(f).read().startswith('HOLD'): os.remove(f)
+sys.path.insert(0,R)
+from meter import guard
 def stop():
     p=f'{R}/STOP'
     if os.path.exists(p): print('STOP: '+open(p).read().strip()+'\nFinish what is needed to leave nothing half done, store your verdicts (./vd), close your browser (./t '+tag+' --quit) and end your turn with your report.'); sys.exit(3)

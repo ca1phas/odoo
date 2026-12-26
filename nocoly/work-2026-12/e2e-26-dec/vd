@@ -5,7 +5,7 @@
               "where":"worksheet / workflow / rule with id","owner":"Casimir|Teh Li Wei|Travis|platform|not known","effect":"who is hurt and how","evidence":["run id, record, picture"],"times_seen":2,"old":"CRM-B7 if an earlier finding is back, else ''"}]}
 A finding that is there already is replaced when its "id" (E2E-CRM-B1) is given; a new one gets the next number."""
 import fcntl, json, os, re, sys
-R=os.path.dirname(os.path.abspath(__file__)); M=json.load(open(f'{R}/modules.json'))['modules']; PRE=dict(crm='CRM',sales='SALES',pos='POS',purchase='PUR',wms='WMS',mrp='MRP',service='SVC',finance='FIN',hr='HR',project='PRJ',master='MASTER')
+R=os.path.dirname(os.path.abspath(__file__)); M=json.load(open(f'{R}/modules.json'))['modules']; PRE=dict(crm='CRM',sales='SALES',pos='POS',purchase='PUR',wms='WMS',mrp='MRP',service='SVC',finance='FIN',hr='HR',project='PRJ',master='MASTER',extra='NEW')
 if len(sys.argv)<2 or sys.argv[1] not in M: sys.exit(__doc__)
 k=sys.argv[1]; P=f'{R}/verdicts/{k}.json'; lock=open(f'{R}/verdicts/{k}.lock','w'); fcntl.flock(lock,fcntl.LOCK_EX)
 D=json.load(open(P)) if os.path.exists(P) else dict(module=k,flows=[],findings=[],noticed=[])

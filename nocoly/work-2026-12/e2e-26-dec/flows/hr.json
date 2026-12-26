@@ -1,0 +1,2324 @@
+{
+ "module": "hr",
+ "flows": [
+  {
+   "id": "E2E-HR-01",
+   "name": "From an open job to a new colleague at work",
+   "who": "Recruiter, then HR officer",
+   "goal": "A vacancy is opened, a candidate is interviewed and hired, and the new employee has a manager, a contract and an onboarding plan.",
+   "kind": "main",
+   "modules": [
+    "crm",
+    "master"
+   ],
+   "old": [
+    "HR-02",
+    "HR-05"
+   ],
+   "start": [
+    "Existing set-up, used as it is: source LinkedIn, degree Diploma, the recruitment stages from New to Contract Signed, the working schedule 40 hours/week, the activity plan Onboarding, the employee TEST Expense 37 - Mona (manager), who is the employee record of the tester",
+    "No applicant gets an e-mail address: the stage New would write to it"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the department [Workshop]. Make the applicant tag [shortlist]. Make the job position [Field Technician]: Department [Workshop], Target 2, Minimum Salary 3,000, Maximum Salary 4,500, Scheduled Pay Month, Expected Degree Diploma, Interviewers Boon Hong Chai (Travis), Job Description \"Installs and services machines at the customer.\"",
+     "where": "Employees > Departments > New; Recruitment > Applicant Tags > New; Employees > Job Positions > New",
+     "expect": "The job is saved with Recruiter Boon Hong Chai (Travis), filled in by the form. Current Number of Employees 0, Total Forecasted Employees 2, Application Count 0. It stands in the views Job Positions and Job Cards.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Record where the job is advertised: Source LinkedIn, Job [Field Technician]",
+     "where": "Recruitment > Recruitment Sources > New",
+     "expect": "The record names itself \"LinkedIn\" and is listed on the job under Recruitment Sources.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Enter the application of [Aisyah]: Phone 012 and seven digits made up for this run, Degree Diploma, Job Position [Field Technician], Source LinkedIn, Expected 4,000, a small file under CV and Attachments. Leave Email empty",
+     "where": "Recruitment > Applicants > New",
+     "expect": "Within a minute: Stage New, Application Status Ongoing, Kanban State In Progress, Recruiter Boon Hong Chai (Travis), Department [Workshop], Company NOCOLY SDN. BHD. The card stands in New on the board Applications. The job reads Application Count 1, Open Applications 1, New Applications 1.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Give her 2 stars and the tag [shortlist], set Kanban State to Ready for Next Stage and save. Then move her to First Interview (Stage on the record, or drag the card)",
+     "where": "Applicants > [Aisyah]; board Applications",
+     "expect": "Stars and tag stay. Stage First Interview, Kanban State is back to In Progress, Last Stage New, Last Stage Update is now. The job reads New Applications 0, Open Applications 1.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Meeting with the start today + 2 days 10:00, the end the same day 09:00, Interviewers Boon Hong Chai (Travis), Invite the Applicant off",
+     "where": "Applicants > [Aisyah] > Meeting",
+     "expect": "Nothing is planned: no new activity, Next Interview stays empty. The message says: \"No interview with [Aisyah] was planned: it has to end after it starts.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Meeting again: today + 2 days, 10:00 to 11:00, place \"Meeting room 1\", Interviewers Boon Hong Chai (Travis), Invite the Applicant off",
+     "where": "Applicants > [Aisyah] > Meeting",
+     "expect": "Under Activities stands \"Interview: [Aisyah]\", type Meeting, Scheduled, 10:00 to 11:00, Meeting room 1, assigned to Boon Hong Chai (Travis). Next Interview reads today + 2 days 10:00. No invitation is sent.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "The candidate asks for another time: open the activity \"Interview: [Aisyah]\" and press Reschedule with Meeting Start today + 3 days 14:00 and Meeting End 15:00",
+     "where": "Activities > \"Interview: [Aisyah]\" > Reschedule",
+     "expect": "The activity shows the new start and end. Within a minute Next Interview of [Aisyah] reads today + 3 days 14:00. There is still one interview, not two.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Press Schedule Activity: a To-Do \"[call the reference]\", due tomorrow 09:00, for Boon Hong Chai (Travis). Look at Next Interview. Then mark the interview (not the to-do) as done",
+     "where": "Applicants > [Aisyah] > Schedule Activity; Activities > Mark Done",
+     "expect": "The to-do is listed with the due date that was typed. Next Interview still reads the interview of today + 3 days 14:00, not the to-do. After the interview is done, Next Interview is empty although the to-do is still open.",
+     "type": "cross-module",
+     "covers": [
+      "HR-B2"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Move her to Contract Proposal, type Proposed 4,000 and Availability 2027-01-04 and save. Then move her to Contract Signed",
+     "where": "Applicants > [Aisyah]",
+     "expect": "In Contract Signed: Application Status Hired, Hire Date now, Days to Close 0. The job reads Target 1 (was 2), Hired 1 and Open Applications 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Create Employee",
+     "where": "Applicants > [Aisyah] > Create Employee",
+     "expect": "There is one employee [Aisyah]: Job Position and Job Title [Field Technician], Department [Workshop], Company NOCOLY SDN. BHD., Private Phone as on the application, the CV under CV and Other Files. Within a minute she has a Work Contact and a Current Version that starts today. The applicant names her under Employee. The job reads Current Number of Employees 1, Total Forecasted Employees 2.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Look for Create Employee on the same applicant once more",
+     "where": "Applicants > [Aisyah]",
+     "expect": "The button is not offered any more, so nobody becomes an employee twice.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Choose Manager TEST Expense 37 - Mona (manager) on the employee. Open her first version under Employee Versions and write the contract: Contract Start Date 2027-01-04, End of Trial Period 2027-04-03, Wage 4,000, Working Hours 40 hours/week",
+     "where": "Employees > [Aisyah]; Employees > Employee Versions > her version of today",
+     "expect": "Within a minute Coach is the manager, Time Off Approver and Expense Approver are Boon Hong Chai (Travis), the user of the manager. The employee shows Contract Start Date 4 January 2027, Wage 4,000.00 and Working Hours 40 hours/week.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Press Launch Plan: plan Onboarding, date today, Responsible Boon Hong Chai (Travis)",
+     "where": "Employees > [Aisyah] > Launch Plan",
+     "expect": "Three activities stand under Activities of the employee: Setup IT Materials, Plan Training and Training, all Scheduled and all assigned to Boon Hong Chai (Travis).",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Applicants",
+    "Recruitment Sources",
+    "Applicant Tags",
+    "Job Positions",
+    "Departments",
+    "Recruitment Stages",
+    "Degrees",
+    "Applicants › Meeting",
+    "Applicants › Schedule Activity",
+    "Applicants › Create Employee",
+    "Employees › Launch Plan",
+    "Applicants: a new applicant gets its stage, recruiter and department (automation)",
+    "Applicants: a stage change hires or un-hires (automation)",
+    "Employees: the coach, the time off approver and the expense approver follow the manager (automations)"
+   ],
+   "basis": "old flows HR-02 and HR-05 with the repair of HR-B2; worksheets/34-recruitment.md, 32-employees.md. New: moving the interview (button Reschedule of Activities)"
+  },
+  {
+   "id": "E2E-HR-02",
+   "name": "Annual leave: from the yearly days to the approved holiday",
+   "who": "Time off officer, employee, manager",
+   "goal": "An employee gets his yearly days, asks for a holiday, the manager approves it, and the balance, the calendar and the timesheet are right.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "HR-07",
+    "HR-08"
+   ],
+   "start": [
+    "Existing: the public holidays of 10 and 11 March 2027 under Time Off > Public Holidays; the project Internal with the task Time Off"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the department [Sales office] and the employee [Ben]: Department [Sales office], Time Off Approver Boon Hong Chai (Travis)",
+     "where": "Employees > Departments > New; Employees > Employees > New",
+     "expect": "Saved with Company NOCOLY SDN. BHD., Employee Type Employee, Active on and HR Responsible Boon Hong Chai (Travis). Within a minute he has a Current Version that starts today and a Work Contact of the same name. Total Employee of the department reads 1.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the time off type [Annual Leave]: Time Off Validation By Employee's Approver, Requires allocation on, Approval By Time Off Officer, Kind of Time Off Absence, Duration Type Day. Save it without Notify HR, then choose Boon Hong Chai (Travis) there and save again",
+     "where": "Time Off > Time Off Types > New",
+     "expect": "Without a name it is refused: Notify HR is asked for, because an officer approves the allocations. With the name it is saved and stands in the view Time Off Types.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Give [Ben] a Regular Allocation of [Annual Leave] with 0 days from 2026-12-01 to 2027-12-31 and save. Then type 14 days with the End Date 2026-11-30 and save",
+     "where": "Time Off > Allocations > New",
+     "expect": "Refused both times: \"The duration must be greater than 0.\", then \"The Start Date of the Validity Period must be anterior to the End Date.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Correct the End Date to 2027-12-31 and save",
+     "where": "Time Off > Allocations",
+     "expect": "Within a minute Description reads \"[Annual Leave] (14 days)\", Status To Approve, Approver Boon Hong Chai (Travis). No balance counts the days yet.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Approve on it",
+     "where": "Allocations > To Approve > Approve",
+     "expect": "It stays To Approve. The message says that a time off officer validates this type and that Validate is the button to use.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Validate",
+     "where": "Allocations > the same allocation > Validate",
+     "expect": "Status Approved. In Time Off Balances [Ben] has \"14 of 14 days left, to be taken by 31 Dec 2027\": Allocated 14, Taken 0, Waiting for approval 0, Left 14.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Ask for [Annual Leave] for [Ben] from Monday 2027-03-08 to Monday 2027-03-15, Description \"[home for Hari Raya]\". The form opens with the employee of the signed-in user: change it to [Ben]",
+     "where": "Time Off > Time Off > New",
+     "expect": "Within a minute: Status To Approve, Duration (Days) 4 (8, 9, 12 and 15 March: not the weekend, not the two holidays), Allocation his 14 days, Approver Boon Hong Chai (Travis). The balance reads \"10 of 14 days left, 4 waiting for approval, to be taken by 31 Dec 2027\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Look for him in Who Is Away",
+     "where": "Time Off > Who Is Away (views Who Is Away and List)",
+     "expect": "\"[Ben], 4 days\", 8 to 15 March 2027, Kind Asked for. Neither the type nor the description is shown.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Approve on the request",
+     "where": "Time Off > My Team > the request > Approve",
+     "expect": "Status Approved, First Approval TEST Expense 37 - Mona (manager), the employee record of the approver. On the allocation Time off Taken 4 and Remaining Time Off 10. Balance \"10 of 14 days left, to be taken by 31 Dec 2027\". Who Is Away reads Away.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Look at his timesheet",
+     "where": "Analytic Accounting > Analytic Lines > view Timesheets",
+     "expect": "Four lines of 8.00 hours for [Ben] on project Internal, task Time Off, on 8, 9, 12 and 15 March 2027: \"Time Off (1/4)\" to \"Time Off (4/4)\".",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Ask for one more day inside that holiday, Friday 2027-03-12",
+     "where": "Time Off > New",
+     "expect": "The request reads Refused. Refused because: \"An employee already booked time off which overlaps with this period: [Ben] from 2027-03-08 to 2027-03-15 - Approved\". No day is taken: still 10 of 14.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Ask for more than is left: 2027-04-05 to 2027-04-20, 12 working days against 10",
+     "where": "Time Off > New",
+     "expect": "Refused: \"[Ben] does not have a valid allocation for the leave type [Annual Leave] to cover that request.\" The balance stays at 10 of 14 with nothing waiting.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Correct that request: Request End Date 2027-04-08",
+     "where": "Time Off > the refused request",
+     "expect": "It is counted again: 4 days, To Approve, Refused because is empty. Within a minute the balance follows: \"6 of 14 days left, 4 waiting for approval, to be taken by 31 Dec 2027\".",
+     "type": "automation",
+     "covers": [
+      "HR-B5"
+     ]
+    }
+   ],
+   "covers": [
+    "Time Off",
+    "Time Off Types",
+    "Allocations",
+    "Time Off Balances",
+    "Who Is Away",
+    "Public Holidays",
+    "Allocations › Approve",
+    "Allocations › Validate",
+    "Time Off › Approve",
+    "Time Off: a new request is counted, checked and routed (automation)",
+    "Time Off - A line on the timesheet for each day (automation)"
+   ],
+   "basis": "old flows HR-07 and HR-08 with the repair of HR-B5; worksheets/33-time-off.md"
+  },
+  {
+   "id": "E2E-HR-03",
+   "name": "Expense claims: from the receipt to the money back",
+   "who": "Employee, manager, accountant",
+   "goal": "An employee claims a hotel, a drive and a lunch, the manager approves, the accountant books the claims and pays them back.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "HR-14"
+   ],
+   "start": [
+    "Existing: tax 8% S on purchases, account 660600, the ready-made expense category Meals, the payment method Manual Payment (Bank), the journal Purchases"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the employee [Farid] with Expense Approver Boon Hong Chai (Travis), the analytic account [training budget] and two expense categories. [Travel]: Product Type Service, Expenses on, no cost, Purchase Taxes 8% S, Expense Account 660600. [Mileage]: Service, Expenses on, Cost 0.80, no purchase tax, Expense Account 660600",
+     "where": "Employees > New; Analytic Accounting > Analytic Accounts > New; Products > New, view Expense Categories",
+     "expect": "Purchase is ticked by itself on both categories and both stand in the view Expense Categories. [Farid] gets a Work Contact within a minute.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Claim the hotel: Description \"[hotel, customer visit]\", Category [Travel], Employee [Farid], Quantity 2, Unit Price 108.00, a receipt file under Attachments, Analytic Distribution [training budget]",
+     "where": "Expenses > Expenses > New",
+     "expect": "Status Draft, Expense Date today, Paid By Employee (to reimburse). Tax 8% S and account 660600 come from the category. Total 216.00, Tax 16.00, Untaxed Amount 200.00. Currency reads MYR and is locked: claims are made in ringgit only.",
+     "type": "automation",
+     "covers": [
+      "HR-G4"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Claim the drive: \"[drive to Klang]\", Category [Mileage], Employee [Farid], Quantity 50",
+     "where": "Expenses > New",
+     "expect": "Unit Price 0.80 comes from the category. Total 40.00, Tax 0.00, Untaxed Amount 40.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Claim a lunch with the ready-made category: \"[lunch with customer]\", Category Meals, Employee [Farid], Quantity 1, Unit Price 27.00",
+     "where": "Expenses > New",
+     "expect": "Account 610200 Trade Costs is filled in from the product category, although Meals has no account of its own. Total 27.00.",
+     "type": "automation",
+     "covers": [
+      "HR-B7"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Press Submit on all three",
+     "where": "Expenses > each claim > Submit; view To Approve",
+     "expect": "Status Submitted, Manager Boon Hong Chai (Travis); all three stand in To Approve.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Approve on all three",
+     "where": "Expenses > To Approve > Approve",
+     "expect": "Status Approved with an Approval Date of now. They leave To Approve and stand in To Post.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Post Journal Entries on the hotel, Posting Date today",
+     "where": "Expenses > To Post > the hotel > Post Journal Entries; Invoicing > Invoices, view Purchase Receipts",
+     "expect": "Status Posted. Journal Entry is a Purchase Receipt (BILL/...) in the journal Purchases for the contact [Farid], Posted, Total 216.00, reference \"[hotel, customer visit]\", with the receipt file. Its items: debit 660600 200.00 and debit 660600 16.00 (8% S), credit 440100 216.00. The claim shows Amount Due 216.00 and stands in To Reimburse.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Look at the analytic account",
+     "where": "Analytic Accounting > Analytic Lines, account [training budget]",
+     "expect": "One line of -200.00 for the hotel.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Pay back a part: on the receipt press Pay, Manual Payment (Bank), 100.00, today",
+     "where": "Invoicing > Invoices, view Purchase Receipts > the receipt > Pay",
+     "expect": "The receipt reads Partially Paid, Amount Due 116.00. Within two minutes the claim reads In Payment with Amount Due 116.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Pay the other 116.00",
+     "where": "Invoicing > Invoices, view Purchase Receipts > the receipt > Pay",
+     "expect": "The receipt reads Paid. Within two minutes the claim reads Paid, Amount Due 0.00, and leaves To Reimburse.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Post the drive and the lunch. Tick both receipts in the list and press Register Payments: journal Bank, One Payment For \"Each customer or vendor\"",
+     "where": "Expenses > To Post > Post Journal Entries; Invoicing > Invoices, view Purchase Receipts (or Bills), Register Payments above the ticked rows",
+     "expect": "One payment of 67.00 to [Farid] (40.00 + 27.00). Both receipts read Paid, and within two minutes both claims read Paid.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Try to change the Unit Price of the paid hotel claim, then press Reset on it",
+     "where": "Expenses > the hotel claim",
+     "expect": "The fields are locked. Reset changes nothing and says: \"You cannot reset to draft an expense linked to a posted journal entry.\"",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Expenses",
+    "Expenses › Submit",
+    "Expenses › Approve",
+    "Expenses › Post Journal Entries",
+    "Expenses: the category fills the expense (automation)",
+    "Expenses Sub - One expense follows its journal entry (automation)"
+   ],
+   "basis": "old flow HR-14 with the repair of HR-B7; recorded decision: ringgit only (worksheets/37-expenses.md section 6 item 2)"
+  },
+  {
+   "id": "E2E-HR-04",
+   "name": "The company on paper: working week, departments, jobs and lists",
+   "who": "HR officer",
+   "goal": "The set-up that every employee, contract and vacancy needs is made once, and wrong or double entries are refused.",
+   "kind": "setup",
+   "modules": [],
+   "old": [
+    "HR-01",
+    "HR-02"
+   ],
+   "start": [
+    "Existing: the company and contact NOCOLY SDN. BHD."
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the working schedule [44 hours a week] with six lines: Monday to Friday, Hours 8, Work from 09:00, Work to 17:00; Saturday, Hours 4, 09:00 to 13:00",
+     "where": "Employees > Configuration > Working Schedules > New, table Working Hours (Work Details)",
+     "expect": "Hours per Week 44.00, Days per Week 6, Average Hour per Day 7.33.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add a line for Sunday with 25 hours. Then type 0 hours instead",
+     "where": "Working Schedules > [44 hours a week] > Working Hours",
+     "expect": "Refused both times: \"The attendance should have a duration between 0 and 24 hours\". The schedule still reads 44.00 hours.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Fill the small lists: employment type [Fixed term]; salary structure type [Monthly staff] with Working Hours [44 hours a week]; employee tag [Field staff]; work locations [Shah Alam office] (Cover Image Office) and [Home desk] (Cover Image Home), both with Work Address and Company NOCOLY SDN. BHD.; departure reason [moved away]; job tag [site work]; degree [Skills Certificate]",
+     "where": "Employees > Configuration > Employment Types, Salary Structure Types, Employee Tags, Work Locations, Departure Reasons; Recruitment > Configuration > Job Tags, Degrees",
+     "expect": "Eight records are saved and stand in their lists. The work locations are Active. The records are used in E2E-HR-05, E2E-HR-06 and E2E-HR-18.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the employee tag [Field staff] a second time",
+     "where": "Employees > Configuration > Employee Tags > New",
+     "expect": "Refused: a tag with this name exists already. The list holds it once.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Add the job board [job board] without an e-mail address. Then type an address of its own that ends in .example",
+     "where": "Recruitment > Configuration > Job Boards > New",
+     "expect": "Without the address it is refused: Email is asked for. With it the job board is saved and listed.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make the department [Operations], then the department [Packing] with Parent Department [Operations]",
+     "where": "Employees > Departments > New",
+     "expect": "Within a minute Complete Name reads \"[Operations]\" and \"[Operations] / [Packing]\". The view Department Chart shows [Packing] under [Operations].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Open [Operations] and look for [Operations] itself and for [Packing] in the list of Parent Department",
+     "where": "Departments > [Operations] > Parent Department",
+     "expect": "Neither is offered, so two departments cannot stand above each other. Both stay in the Department Chart.",
+     "type": "refusal",
+     "covers": [
+      "HR-B1"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Make the job position [Machine Operator]: Department [Packing], Employment Type [Fixed term], Target 2, Scheduled Pay Month, Expected Degree [Skills Certificate], Tags [site work], Minimum Salary 4,500, Maximum Salary 3,000. After the refusal correct it to 3,000 and 4,500",
+     "where": "Employees > Job Positions > New",
+     "expect": "First refused: \"The maximum salary cannot be below the minimum salary.\" Then saved with Current Number of Employees 0 and Total Forecasted Employees 2.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Make the job position [Team Leader] in [Packing] (Target 1, Scheduled Pay Month). Make a second [Team Leader] in [Packing]. After the refusal choose the department [Operations] for the second one",
+     "where": "Employees > Job Positions > New",
+     "expect": "The second [Team Leader] in the same department is refused, because one exists already. In the other department the same name is accepted.",
+     "type": "refusal",
+     "covers": [
+      "HR-G1"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "The job in [Operations] is not needed after all: untick Active on it. Then look for it in the list Job Position of a new application, and close that form without saving",
+     "where": "Job Positions > [Team Leader] of [Operations]; Recruitment > Applicants > New",
+     "expect": "It has left the view Job Positions and stands in Archived. A new application offers the [Team Leader] of [Packing] only.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Working Schedules",
+    "Work Details",
+    "Employment Types",
+    "Salary Structure Types",
+    "Employee Tags",
+    "Work Locations",
+    "Departure Reasons",
+    "Job Tags",
+    "Degrees",
+    "Job Boards",
+    "Departments",
+    "Job Positions",
+    "Departments: complete name (automation)"
+   ],
+   "basis": "old flow HR-01 with the repairs of HR-B1 and HR-G1 (the refusal of HR-G1 is the app's own message); BUSINESS-RULES.md"
+  },
+  {
+   "id": "E2E-HR-05",
+   "name": "A new employee by hand: place of work, contract and papers that expire",
+   "who": "HR officer",
+   "goal": "An employee is entered with all that the company needs to know, and HR is warned before a contract or a permit ends.",
+   "kind": "main",
+   "modules": [
+    "crm",
+    "master"
+   ],
+   "old": [
+    "HR-05",
+    "HR-06"
+   ],
+   "start": [
+    "Made in E2E-HR-04: the department [Packing], the job [Machine Operator], the locations [Shah Alam office] and [Home desk], the tag [Field staff], [Fixed term], [Monthly staff], [44 hours a week]",
+    "Existing: the employee TEST Expense 37 - Mona (manager), the employee record of the tester"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the employee [Daniel]: Job Position [Machine Operator], Department [Packing], Manager TEST Expense 37 - Mona (manager), Work Phone 03-5555 0202, Work Location [Shah Alam office] and the same location on all seven weekdays, Tags [Field staff], a Badge ID of its own, Hourly Cost 25",
+     "where": "Employees > Employees > New",
+     "expect": "Within a minute: Job Title [Machine Operator], Coach is the manager, Time Off Approver and Expense Approver are Boon Hong Chai (Travis), and there is a Work Contact [Daniel] with the phone number 03-5555 0202. Presence reads At Office.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Choose [Home desk] on the weekday of today and save. Look at Presence. Then put [Shah Alam office] back",
+     "where": "Employees > [Daniel]",
+     "expect": "Within a minute Presence reads At Home, and after the change back At Office.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make the employee [Erin] in [Packing] with the Badge ID of [Daniel]. After the refusal take the badge out and choose Related User Boon Hong Chai (Travis). After that refusal take the user out too and save",
+     "where": "Employees > Employees > New",
+     "expect": "Refused twice: the badge belongs to another employee, and this user is linked to another employee already. Without both she is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Look for [Daniel] in the list Manager on his own record",
+     "where": "Employees > [Daniel] > Manager",
+     "expect": "He is not offered: nobody is his own manager.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Open his first version. Type Contract End Date 2027-12-31 without a start date and save",
+     "where": "Employees > [Daniel] > Employee Versions > the version of today",
+     "expect": "Refused: \"The contract must have a start date, and it must be earlier than the contract end date.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Complete the contract on that version: Effective Date and Contract Start Date 2026-12-01, Contract End Date 2027-12-31, End of Trial Period 2027-02-28, Wage 3,800, Contract Type [Fixed term], Salary Structure Type [Monthly staff], Working Hours [44 hours a week]",
+     "where": "Employees > [Daniel] > Employee Versions",
+     "expect": "Within a minute the employee shows Contract Start Date 1 December 2026, Contract End Date 31 December 2027, Wage 3,800.00, Contract Type, Salary Structure Type and Working Hours as typed.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Choose Marital Status Married, type a Work Permit No of its own and a Work Permit Expiration Date of today + 30 days",
+     "where": "Employees > [Daniel] > tab Personal",
+     "expect": "Spouse Legal Name and Spouse Birthdate appear with Married, the expiration date with the permit number. Within a minute Ending Soon names the work permit and its date, and he stands in the view Ending Soon. HR Responsible is told once.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Change Contract End Date on his version to today + 5 days and look at him. Then prolong the contract again to 2027-12-31",
+     "where": "Employee Versions > his version; Employees > [Daniel]",
+     "expect": "First Ending Soon names the contract with that date as well. After the change back it names only the work permit, and Contract End Date reads 31 December 2027.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Change his Work Phone to 03-5555 0299 and type a Work Email of its own that ends in .example",
+     "where": "Employees > [Daniel]; Contacts > [Daniel]",
+     "expect": "Within a minute his Work Contact shows the new phone number and the e-mail address.",
+     "type": "cross-module",
+     "covers": [
+      "HR-G2"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Press Schedule Activity: a To-Do \"[hand over safety shoes]\", due tomorrow, for Boon Hong Chai (Travis). Then mark it done",
+     "where": "Employees > [Daniel] > Schedule Activity; Activities > Mark Done",
+     "expect": "The to-do stands under Activities of [Daniel] with the due date that was typed, and reads Done afterwards.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Look at him as a colleague sees him, then in the chart and by department",
+     "where": "Employees > views Employees (public), Organisation Chart, By Department",
+     "expect": "Employees (public) shows name, job, department, manager and work phone, but no wage, hourly cost, badge, private data or work permit. The chart shows him under his manager. By Department shows him and [Erin] in [Packing].",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Employees",
+    "Employee Versions",
+    "Employees › Schedule Activity",
+    "Employees: a new employee gets its first version (automation)",
+    "Employees: a new employee gets its work contact (automation)",
+    "Employees - The work contact follows the work email and phone (automation)",
+    "Employees - Where an employee is today (automation)",
+    "Employees - A contract or work permit about to end (automation)"
+   ],
+   "basis": "old flows HR-05 and HR-06 with the repair of HR-G2. All seven weekdays get a location, so that a weekend gives the same result"
+  },
+  {
+   "id": "E2E-HR-06",
+   "name": "Raise, next contract, promotion and a new head of department",
+   "who": "HR officer",
+   "goal": "The terms of an employee change over time without losing the older ones, and the team follows its new manager.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "HR-06"
+   ],
+   "start": [
+    "Made in E2E-HR-04: the department [Operations], the jobs [Machine Operator] and [Team Leader] of [Packing], [Fixed term], [Monthly staff], [44 hours a week]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the department [Assembly] with Parent Department [Operations]. Make the employees [Lim] (Department [Operations]), [Grace] (Job Position [Machine Operator], Department [Assembly]) and [Harun] (Department [Assembly]), all without a manager. On the first version of [Grace] write Effective Date and Contract Start Date 2026-12-01, Wage 4,000, Contract Type [Fixed term], Salary Structure Type [Monthly staff], Working Hours [44 hours a week]",
+     "where": "Employees > Departments, Employees > New; Employees > [Grace] > Employee Versions",
+     "expect": "[Grace] shows Current Version 1 December 2026, Wage 4,000.00 and the three terms. Total Employee of [Assembly] reads 2.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Give her a raise that has begun: a new version with Effective Date 2026-12-15 and only the Wage 4,300 typed",
+     "where": "Employees > [Grace] > Employee Versions > New",
+     "expect": "Within a minute her Current Version is 15 December 2026 with Wage 4,300.00. Contract Start Date 1 December 2026, Contract Type, Salary Structure Type and Working Hours are the same as before, on the new version and on the employee.",
+     "type": "automation",
+     "covers": [
+      "HR-B9"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Plan the next raise: a new version with Effective Date 2027-03-01 and only the Wage 4,500 typed",
+     "where": "Employees > [Grace] > Employee Versions > New",
+     "expect": "Saved with the same terms. Until 1 March the employee still shows Current Version 15 December 2026 and Wage 4,300.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Add one more active version of [Grace] with the Effective Date 2026-12-15",
+     "where": "Employees > [Grace] > Employee Versions > New",
+     "expect": "Refused: \"An employee cannot have multiple active versions sharing the same effective date.\"",
+     "type": "refusal",
+     "covers": [
+      "HR-B10"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Enter her next contract while the first one has no end: a version with Effective Date and Contract Start Date 2027-06-01, Wage 4,800",
+     "where": "Employees > [Grace] > Employee Versions > New",
+     "expect": "Refused: \"This employee already has a contract running during the selected period. Change the start date so that it doesn't overlap with the existing contract, or give the existing contract an end date first.\"",
+     "type": "refusal",
+     "covers": [
+      "HR-B10"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Type Contract End Date 2027-05-31 on the current version (15 December 2026). Then enter the contract from 2027-06-01 with Wage 4,800 again",
+     "where": "Employees > [Grace] > Employee Versions",
+     "expect": "The versions of 1 December, 15 December and 1 March all get the end 31 May 2027. The next contract is accepted now. The employee still shows Wage 4,300.00.",
+     "type": "automation",
+     "covers": [
+      "HR-B10"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "The raise of 15 December was a mistake: untick Active on that version and look at her. Then tick it again",
+     "where": "Employee Versions > 2026-12-15; Employees > [Grace]",
+     "expect": "Without it she goes back to Current Version 1 December 2026 and Wage 4,000.00. With it she shows 15 December 2026 and 4,300.00 again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Promote her: note Current Number of Employees of both jobs, then choose Job Position [Team Leader] on her",
+     "where": "Employees > [Grace]; Job Positions",
+     "expect": "Within a minute her Job Title reads [Team Leader]. Current Number of Employees goes down by one on [Machine Operator] and up by one on [Team Leader].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Choose [Lim] as Manager of the department [Assembly]. Look at [Grace] and [Harun]",
+     "where": "Employees > Departments > [Assembly]; Employees",
+     "expect": "Within a minute both, who had no manager, report to [Lim] and have him as Coach.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "[Grace] takes over: choose her as Manager of [Assembly]. Look at the two employees and at the chart",
+     "where": "Departments > [Assembly]; Employees > Organisation Chart",
+     "expect": "[Harun] reports to [Grace] and is coached by her. [Grace] does not report to herself, she stays under [Lim]. The chart shows [Lim], then [Grace], then [Harun].",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Employee Versions",
+    "Departments",
+    "Job Positions",
+    "Employee Versions: the employee's current version (automation)",
+    "Departments: a new manager takes over the department's employees (automation)",
+    "Employees: the job title follows the job position (automation)"
+   ],
+   "basis": "old flow HR-06 with the repairs of HR-B9 and HR-B10; addons/hr/models/hr_department.py (the new manager is left out when the team moves)"
+  },
+  {
+   "id": "E2E-HR-07",
+   "name": "Leave that is refused, moved, approved again and called off",
+   "who": "Manager, employee, time off officer",
+   "goal": "Whatever happens to a request after it was made, the balance, the calendar and the timesheet stay right, and days already taken are protected.",
+   "kind": "exception",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "HR-07",
+    "HR-09"
+   ],
+   "start": [
+    "Made in E2E-HR-02: the time off type [Annual Leave] and the department [Sales office]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the employee [Iris] (Department [Sales office], Time Off Approver Boon Hong Chai (Travis)). Give her 14 days of [Annual Leave] from 2026-12-01 to 2027-12-31 and press Validate. Ask for 2027-03-08 to 2027-03-15 and approve it. Ask for 2027-04-05 to 2027-04-08 and leave it waiting",
+     "where": "Employees > New; Time Off > Allocations > New, Validate; Time Off > New, Approve",
+     "expect": "4 days each (10 and 11 March are holidays). Balance \"6 of 14 days left, 4 waiting for approval, to be taken by 31 Dec 2027\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Refuse on the April request with the Reason \"[too many people away]\"",
+     "where": "Time Off > My Team > the April request > Refuse",
+     "expect": "After the question \"Refuse this time off?\" it reads Refused and Reason Given shows the reason. Balance \"10 of 14 days left, to be taken by 31 Dec 2027\". Who Is Away does not list her in April any more.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Back to Approval on it",
+     "where": "Time Off > the refused request > Back to Approval",
+     "expect": "Status To Approve; the reason and the names of the approvers are empty. Balance 6 of 14 with 4 waiting again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Change its dates to 2027-04-06 and 2027-04-07",
+     "where": "Time Off > the April request",
+     "expect": "Counted again: 2 days. Balance \"8 of 14 days left, 2 waiting for approval, to be taken by 31 Dec 2027\". Who Is Away shows 6 to 7 April.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Approve and look at her timesheet. Press Back to Approval and look again. Press Approve a second time",
+     "where": "Time Off > the April request; Analytic Accounting > Analytic Lines > Timesheets",
+     "expect": "After the first approval two lines of 8.00 hours (6 and 7 April), after Back to Approval none, after the second approval two again, not four.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Try to change the dates or the employee of the approved request",
+     "where": "Time Off > the April request",
+     "expect": "The fields are locked. Back to Approval has to come first.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Cancel on the March request with the Reason \"[trip called off]\"",
+     "where": "Time Off > the March request > Cancel",
+     "expect": "After the question \"Cancel this time off?\" it reads Cancelled with the reason. Its four timesheet lines are gone. On the allocation Time off Taken reads 2, the balance \"12 of 14 days left, to be taken by 31 Dec 2027\". It offers no button any more and no Delete.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Ask for 2027-03-08 and 2027-03-09 again. Then press Cancel while it still waits",
+     "where": "Time Off > New; Cancel",
+     "expect": "Accepted with 2 days, because the cancelled request is not in the way. After Cancel the balance is back at 12 of 14.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Give her 5 more days of [Annual Leave] (2026-12-01 to 2027-12-31) and press Refuse on that allocation",
+     "where": "Time Off > Allocations > New; Refuse",
+     "expect": "After the question \"Refuse this allocation?\" it reads Refused and offers no button. The balance stays 12 of 14.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "On the approved allocation of 14 days type 1 day and save. After the refusal type 16, save, look at the balance, and put 14 back",
+     "where": "Allocations > [Annual Leave] (14 days) of [Iris]",
+     "expect": "1 day is refused: \"You cannot reduce the duration below the duration of leaves already taken by the employee.\" With 16 the balance reads 14 of 16, with 14 again 12 of 14.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Refuse on the same approved allocation, of which 2 days are taken",
+     "where": "Allocations > [Annual Leave] (14 days) of [Iris] > Refuse",
+     "expect": "It stays Approved with 14 days, and the message says why: approved time off was taken from it. The balance stays 12 of 14.",
+     "type": "refusal",
+     "covers": [
+      "HR-B6"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Untick Requires allocation on the type [Annual Leave] and save",
+     "where": "Time Off > Time Off Types > [Annual Leave]",
+     "expect": "Within a minute the tick is back by itself. The message says: \"The allocation requirement of a time off type cannot be changed once leaves of that type have been taken.\"",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Time Off › Refuse",
+    "Time Off › Cancel",
+    "Time Off › Back to Approval",
+    "Time Off › Approve",
+    "Allocations › Refuse",
+    "Allocations › Validate",
+    "Time Off: time off no longer approved removes its time spent (automation)",
+    "Time Off - Who is away follows a request (automation)",
+    "Time Off - A used type keeps its allocation rule (automation)"
+   ],
+   "basis": "old flows HR-07 and HR-09 with the repair of HR-B6; BUSINESS-RULES.md N63"
+  },
+  {
+   "id": "E2E-HR-08",
+   "name": "Half days, hours, sick leave with a certificate and days beyond the balance",
+   "who": "Time off officer, employee, manager",
+   "goal": "The other kinds of leave of a Malaysian company work as well as annual leave: by the half day, by the hour, with a document, with two approvals and with an advance.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "HR-07",
+    "HR-10"
+   ],
+   "start": [
+    "Made in E2E-HR-02: the department [Sales office]",
+    "Existing: the public holiday of 25 December 2026 and two public holidays in the week of 17 May 2027"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make three time off types. [Emergency Leave]: Duration Type Half-Day, Requires allocation off, Time Off Validation By Employee's Approver and Time Off Officer. [Medical Leave]: Duration Type Day, Requires allocation off, Time Off Validation By Time Off Officer, Supporting Document Expected on. [Time in Lieu]: Duration Type Hours, Requires allocation on, Time Off Validation and Approval By Employee's Approver. Notify HR is Boon Hong Chai (Travis) on all, Kind of Time Off Absence",
+     "where": "Time Off > Configuration > Time Off Types > New",
+     "expect": "Three types are saved, and all three are offered on a new time off request.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the type [Replacement Leave]: Duration Type Day, Requires allocation on, Time Off Validation By Employee's Approver, Approval By Employee's Approver and Time Off Officer, Notify HR Boon Hong Chai (Travis), Allow Negative Cap on. Save it with an empty Maximum Excess Amount, then with 2",
+     "where": "Time Off Types > New",
+     "expect": "Empty is refused: \"The maximum excess amount should be greater than 0. If you want to set 0, disable the negative cap instead.\" With 2 it is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open a new allocation, look at the list Time Off Type, and close the form without saving",
+     "where": "Time Off > Allocations > New",
+     "expect": "[Time in Lieu] and [Replacement Leave] are offered. [Emergency Leave] and [Medical Leave] are not, because they need no allocation.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the employee [Jamal] (Department [Sales office], Time Off Approver Boon Hong Chai (Travis)). Ask for [Emergency Leave] with Half-Day on, from Thursday 2027-04-01 Afternoon to Friday 2027-04-02 Morning. Press Approve, then Validate",
+     "where": "Employees > New; Time Off > New, Approve, Validate",
+     "expect": "Duration 1.00 day (two halves), To Approve. After Approve: Second Approval with First Approval filled. After Validate: Approved with Second Approval filled. The timesheet has two lines of 4.00 hours, 1 and 2 April.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Ask for [Emergency Leave] for the morning of Monday 2027-04-05, and in a second request for the afternoon of the same day",
+     "where": "Time Off > New",
+     "expect": "0.50 day each, both To Approve: two halves of one day do not overlap.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Ask for [Emergency Leave] on 2027-04-09 from Afternoon to Morning. Close the form without saving",
+     "where": "Time Off > New",
+     "expect": "The form does not save: \"The time off must end after it starts.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Give [Jamal] 16 hours of [Time in Lieu] from 2026-12-01 without an end and press Approve",
+     "where": "Time Off > Allocations > New, Approve",
+     "expect": "The form asks for hours, not days. Approve alone is enough: Approved. Balance \"16 of 16 hours left\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Ask for [Time in Lieu] on Wednesday 2027-04-14 from 12:30 to 10:00. After the refusal type 10:00 to 12:30, save and press Approve",
+     "where": "Time Off > New, Approve",
+     "expect": "First refused: \"The time off must end after it starts.\" Then Duration (Hours) 2.50. After the approval the balance reads \"13.5 of 16 hours left\", and the timesheet has one line of 2.50 hours on 14 April.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Report [Jamal] sick from 2026-12-24 to 2026-12-28 with [Medical Leave], without a certificate",
+     "where": "Time Off > New; view Missing Document",
+     "expect": "2 days (24 and 28 December: the 25th is a holiday, 26 and 27 the weekend), To Approve. The form shows Supporting Document. The request stands in Missing Document.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Approve on it. Then attach a certificate (any small file) under Supporting Document and press Validate",
+     "where": "Time Off > the sick leave",
+     "expect": "Approve changes nothing: the message says that a time off officer validates this type. With the file it leaves Missing Document. After Validate it is Approved, and within a minute Presence of [Jamal] reads On Time Off (today lies in the sick leave).",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Give [Jamal] 1 day of [Replacement Leave] from 2026-12-01 without an end. Press Approve, then Validate. Then change Maximum Excess Amount on the type from 2 to 3, look at the balance, and put 2 back",
+     "where": "Allocations > New, Approve, Validate; Time Off Types > [Replacement Leave]; Time Off Balances",
+     "expect": "After Approve: Second Approval with First Approval filled. After Validate: Approved with Second Approval filled. Balance \"1 of 1 days left, up to 2 more than that can be asked for\". With 3 on the type it says \"up to 3 more\" within a minute, and with 2 again \"up to 2 more\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Ask for 3 days of [Replacement Leave], 2027-04-19 to 2027-04-21",
+     "where": "Time Off > New",
+     "expect": "Accepted, because the type allows 2 days more. Balance \"2 days more than the 1 given, 3 waiting for approval\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Ask for one more day of [Replacement Leave], 2027-04-22",
+     "where": "Time Off > New",
+     "expect": "Refused: \"[Jamal] does not have a valid allocation for the leave type [Replacement Leave] to cover that request.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 14,
+     "do": "Make the type [Study Leave]: Duration Type Day, Requires allocation off, Time Off Validation None needed, Ignore Public Holidays on, Kind of Time Off Worked Time. Ask for it for [Jamal] from Monday 2027-05-17 to Friday 2027-05-21",
+     "where": "Time Off Types > New; Time Off > New; Analytic Lines > Timesheets",
+     "expect": "Approved at once with 5 days: nobody has to approve it, and the two public holidays of that week count as well. Being worked time it puts no line on the timesheet of [Jamal].",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Time Off Types",
+    "Time Off › Validate",
+    "Time Off › Approve",
+    "Allocations › Approve",
+    "Allocations › Validate",
+    "Time Off Balances",
+    "Time Off - Count the days of a request (automation)",
+    "Time Off - An allocation's hours are kept as days (automation)",
+    "Time Off - How much more may be taken shows on the balances (automation)"
+   ],
+   "basis": "old flows HR-07 and HR-10; Worked Time: explanation of the automation 6b207c88a7d279fdd1c24930 (types counted as worked time are left out)"
+  },
+  {
+   "id": "E2E-HR-09",
+   "name": "Six-day week, a closing day and a stock count: leave is counted again",
+   "who": "HR officer",
+   "goal": "Leave that is already asked for follows the public holidays, the mandatory days and the working week of the employee.",
+   "kind": "exception",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "HR-11"
+   ],
+   "start": [
+    "Made in E2E-HR-04: the working schedule [44 hours a week], the departments [Operations] and [Packing] below it",
+    "Made in E2E-HR-02 and E2E-HR-08: the types [Annual Leave] and [Emergency Leave], the department [Sales office]",
+    "Existing: the working schedule 40 hours/week"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the employee [Chong] (Department [Packing], Time Off Approver Boon Hong Chai (Travis)). On his first version write Effective Date 2026-12-01 and Working Hours [44 hours a week]. Give him 14 days of [Annual Leave] from 2026-12-01 to 2027-12-31 and press Validate",
+     "where": "Employees > New, Employee Versions; Time Off > Allocations > New, Validate",
+     "expect": "He shows Working Hours [44 hours a week]. Balance \"14 of 14 days left, to be taken by 31 Dec 2027\".",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Ask for [Annual Leave] from Monday 2027-04-12 to Saturday 2027-04-17 and press Approve",
+     "where": "Time Off > New, Approve; Analytic Lines > Timesheets",
+     "expect": "6 days and 44.00 hours: Saturday is a working day for him. Balance 8 of 14. The timesheet has six lines, 44.00 hours together.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Ask for [Emergency Leave] from Monday 2027-05-03 to Saturday 2027-05-08, whole days",
+     "where": "Time Off > New",
+     "expect": "5.50 days: the 4 hours of Saturday are half a day here. It stays To Approve.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Add the public holiday [workshop closed] on Wednesday 2027-04-14 (start and end), Company NOCOLY SDN. BHD., Working Hours [44 hours a week]",
+     "where": "Time Off > Configuration > Public Holidays > New",
+     "expect": "Within a minute the April request reads 5 days and 36.00 hours, the balance 9 of 14, and the timesheet line of 14 April is gone. Who Is Away shows the holiday with Kind Public holiday.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Add a public holiday with Working Hours [44 hours a week] from 2027-04-22 to 2027-04-21. Close the form without saving",
+     "where": "Public Holidays > New",
+     "expect": "Refused: \"The start date of the time off must be earlier than the end date.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Delete the public holiday [workshop closed]",
+     "where": "Public Holidays > [workshop closed]",
+     "expect": "Within a minute the April request is back at 6 days and 44.00 hours, the balance at 8 of 14, the timesheet at six lines, and the holiday has left Who Is Away.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Add the mandatory day [stock count] for the department [Operations], Company NOCOLY SDN. BHD., first from 2027-06-30 to 2027-06-29, then on 2027-06-30 only",
+     "where": "Time Off > Configuration > Mandatory Days > New",
+     "expect": "The first is refused: \"The start date must be anterior than the end date.\" The second is saved and shown in Who Is Away with Kind Mandatory day.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Ask for [Emergency Leave] for [Chong] from 2027-06-29 to 2027-07-01. His department [Packing] belongs to [Operations]",
+     "where": "Time Off > New",
+     "expect": "The request reads Refused: \"You are not allowed to request time off on a Mandatory Day\".",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Make the employee [Devi] in [Sales office] without an approver and ask for [Emergency Leave] for her on 2027-06-30. Then choose Boon Hong Chai (Travis) as her Time Off Approver",
+     "where": "Employees > New; Time Off > New; Employees > [Devi]",
+     "expect": "Accepted with 1 day: the stock count is not for her department. Within a minute after the approver is set, the waiting request names him under Approver and stands in the view My Team.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Put [Chong] on the 40-hour week from April: a new version with Effective Date 2027-04-01 and Working Hours 40 hours/week",
+     "where": "Employees > [Chong] > Employee Versions > New",
+     "expect": "Today he still shows [44 hours a week]. Within a minute the April request reads 5 days and 40.00 hours, the May request 5 days, the balance 9 of 14.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Delete the mandatory day [stock count]. Ask for 2027-06-29 to 2027-07-01 for [Chong] again",
+     "where": "Mandatory Days > [stock count]; Time Off > New",
+     "expect": "The day has left Who Is Away. The new request is accepted: 3 days, To Approve.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Public Holidays",
+    "Mandatory Days",
+    "Working Schedules",
+    "Who Is Away",
+    "Time Off - A request is counted again (automation)",
+    "Time Off - A public holiday is added or moved (automation)",
+    "Time Off - A public holiday is removed (automation)",
+    "Time Off - Whom a mandatory day is for (automation)",
+    "Time Off - An employee's working schedule is changed (automation)",
+    "Time Off - An employee's user or approver is changed (automation)"
+   ],
+   "basis": "old flow HR-11. The holiday is limited to the flow's own working schedule and the mandatory day to its own department, so nobody else is touched"
+  },
+  {
+   "id": "E2E-HR-10",
+   "name": "Leave earned month by month, and one holiday from two allocations",
+   "who": "Time off officer, employee",
+   "goal": "Days that are earned every month add up by themselves, with carry-over and cap, and a long holiday may use more than one allocation.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "HR-12"
+   ],
+   "start": [
+    "Made in E2E-HR-02: the type [Annual Leave] and the department [Sales office]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the type [Earned Leave]: Duration Type Day, Requires allocation on, Time Off Validation By Employee's Approver, Approval None needed, Notify HR Boon Hong Chai (Travis). Make the accrual plan [one day a month] for it: accrued At the end of the accrual period, switch to the new level Immediately, Unused time is carried over on, Carry-Over Time At the start of the year",
+     "where": "Time Off > Configuration > Time Off Types, Accrual Plans > New",
+     "expect": "Both are saved and stand in their lists.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Add a milestone with Rate 0 Day(s), Frequency Monthly and no First Day. After the refusal change it to Rate 1, Twice a month, First Day 15 and Second Day 1",
+     "where": "Accrual Plans > [one day a month] > Milestones (Accrual Milestones)",
+     "expect": "First refused: the day of the month is asked for, and \"The rate, the start and the limits of a milestone must be greater than 0.\" Then refused: \"The first day must be lower than the second day.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Enter the two real milestones. First: reached At allocation creation, 1 Day(s), Monthly on day 1, unused time Carried over Up to 2. Second: reached After 12 Months, 1.5 Day(s), Monthly on day 1, Carried over Up to 2, balance cap on with Maximum Leave 16",
+     "where": "Accrual Plans > [one day a month] > Milestones",
+     "expect": "Two lines are saved. Each shows only the fields it needs: Maximum Carried Over with \"Up to\", Maximum Leave only on the second.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Make the employee [Kavita] (Department [Sales office], Time Off Approver Boon Hong Chai (Travis)). Give her an Accrual Allocation of [Earned Leave] with this plan and Start Date 2025-07-01",
+     "where": "Employees > New; Time Off > Allocations > New",
+     "expect": "Number of Days cannot be typed and the plan is asked for. The allocation is Approved at once. Within two minutes Number of Days reads 16.00 (5 days by 1 December 2025; 2 kept and 1 added on 1 January 2026; 9 on 1 July; then 1.5 a month up to the cap of 16). Carry-Over reads \"1 Jan 2026: 2 days carried over, 3 days lost.\" Last accrual 1 December 2026, next 1 January 2027.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Try to change the plan and the end date of the approved allocation",
+     "where": "Allocations > the accrual allocation of [Kavita]",
+     "expect": "Both fields are locked.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Ask for 3 days of [Earned Leave], 2027-01-18 to 2027-01-20, and press Approve",
+     "where": "Time Off > New, Approve; Time Off Balances",
+     "expect": "Approved with 3 days. Balance \"13 of 16 days left\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Give her two allocations of [Annual Leave] and validate both: 2 days left over from last year, valid 2026-12-01 to 2027-03-31, and 14 days, valid 2026-12-01 to 2027-12-31",
+     "where": "Allocations > New, Validate; Time Off Balances",
+     "expect": "Balance \"16 of 16 days left, 2 of them to be taken by 31 Mar 2027\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Ask for 2 days of [Annual Leave], 2027-03-22 and 2027-03-23, and look at Allocation on the request",
+     "where": "Time Off > New",
+     "expect": "The request is To Approve with 2 days and uses the allocation of 14 days. That is a recorded decision: a request that fits into one allocation takes the one with the most days left, although 2 days end on 31 March.",
+     "type": "automation",
+     "covers": [
+      "HR-G3"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Cancel that request. Ask for 15 days, Monday 2027-03-22 to Friday 2027-04-09, more than either allocation holds",
+     "where": "Time Off > Cancel; Time Off > New",
+     "expect": "Accepted in two parts: 22 and 23 March, 2 days from the allocation that ends on 31 March, and a request of its own from 24 March to 9 April, 13 days from the other. Taken in Parts says so on both. Balance \"1 of 16 days left, 15 waiting for approval, to be taken by 31 Dec 2027\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Ask for 2 more days of [Annual Leave], 2027-04-12 and 2027-04-13",
+     "where": "Time Off > New",
+     "expect": "The request reads Refused: she has 1 day left, not 2. The balance does not change.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Accrual Plans",
+    "Accrual Milestones",
+    "Allocations",
+    "Time Off Types",
+    "Time Off - An accrual allocation earns its time (automation)",
+    "Time Off - The rest of a request becomes a request of its own (automation)"
+   ],
+   "basis": "old flow HR-12; HR-G3 is by design: worksheets/33-time-off.md section 6 item 5; 16.00 days checked with the calculation of automation 6b2aa9caf628c04aa3bdd65e for 26 to 29 December 2026"
+  },
+  {
+   "id": "E2E-HR-11",
+   "name": "Yearly leave by years of service, and hours earned every week",
+   "who": "Time off officer, employee",
+   "goal": "The leave table of the company (8, 12 and 16 days by years of service, with carry-over for three months) and time earned by the hour are worked out by the app.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "HR-12"
+   ],
+   "start": [
+    "Made in E2E-HR-02: the department [Sales office]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the type [Statutory Leave]: Duration Type Day, Requires allocation on, Time Off Validation By Employee's Approver, Approval None needed, Notify HR Boon Hong Chai (Travis). Make the accrual plan [by years of service]: accrued At the start of the accrual period, switch Immediately, Unused time is carried over on, Carry-Over Time Custom date with month and day left empty. After the refusal choose At the start of the year",
+     "where": "Time Off > Configuration > Time Off Types, Accrual Plans > New",
+     "expect": "The custom date without its month and day is refused: both are asked for. With At the start of the year the plan is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Enter three milestones, all Yearly on January, day 1, unused time Carried over Up to 5, carry over validity on with 3 Months. First: At allocation creation, 8 Day(s). Second: After 2 Years, 12 Day(s). Third: After 5 Years, 16 Day(s)",
+     "where": "Accrual Plans > [by years of service] > Milestones",
+     "expect": "Three lines are saved with 8, 12 and 16 days.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make the employee [Lina] (Department [Sales office], Time Off Approver Boon Hong Chai (Travis)), with the company since 2021-01-01. Give her an Accrual Allocation of [Statutory Leave] with this plan, Start Date 2021-01-01",
+     "where": "Employees > New; Allocations > New",
+     "expect": "Within two minutes Number of Days reads 16.00: 12 days of 2025, 5 carried over, 16 added on 1 January 2026, the 5 lost on 1 April. The first two lines of Carry-Over read \"1 Apr 2026: 5 days carried over and not taken in time, lost.\" and \"1 Jan 2026: 5 days carried over, 7 days lost.\" Last accrual 1 April 2026, next 1 January 2027.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Do the same for a new employee [Marcus] (Department [Sales office], Time Off Approver Boon Hong Chai (Travis)), with the company since 2024-01-01: Start Date 2024-01-01",
+     "where": "Employees > New; Allocations > New; Time Off Balances",
+     "expect": "Number of Days reads 12.00, because he passed two years on 1 January 2026. Carry-Over names \"1 Jan 2026: 5 days carried over, 3 days lost.\" The balances read \"16 of 16 days left\" for [Lina] and \"12 of 12 days left\" for him.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Ask for [Statutory Leave] for [Lina] from Monday 2027-04-05 to Friday 2027-04-30, 20 working days",
+     "where": "Time Off > New",
+     "expect": "The request reads Refused: \"[Lina] does not have a valid allocation for the leave type [Statutory Leave] to cover that request.\" The balance stays at 16.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Make the type [Flexi Hours]: Duration Type Hours, Requires allocation on, Time Off Validation and Approval None needed. Make the plan [two hours a week] for it, accrued At the end of the accrual period, switch Immediately. Add a milestone: At allocation creation, Rate 2 Hour(s), Weekly without a weekday, unused time Lost after a year, yearly cap on with 10. After the refusal choose Wednesday under Allocation on",
+     "where": "Time Off Types > New; Accrual Plans > New > Milestones",
+     "expect": "Without the weekday the line is refused: Allocation on is asked for. With Wednesday it is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Give [Marcus] an Accrual Allocation of [Flexi Hours] with this plan, Start Date 2026-11-04 (a Wednesday)",
+     "where": "Allocations > New",
+     "expect": "Within two minutes Number of Hours reads 10.00: seven Wednesdays from 11 November to 23 December would give 14, the yearly cap stops at 10. Last accrual 23 December 2026, next 30 December 2026. Balance \"10 of 10 hours left\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Ask for [Flexi Hours] for [Marcus] on Wednesday 2027-01-13 from 09:00 to 12:00",
+     "where": "Time Off > New",
+     "expect": "Approved at once with 3.00 hours, because nobody has to approve this type. Balance \"7 of 10 hours left\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Make the type [Wellness Leave] (Day, Requires allocation on, validation and approval None needed) and two plans for it, both accrued At the start of the accrual period, switch Immediately, one milestone At allocation creation each, unused time Lost: [half a day twice a month] (0.5 Day(s), Twice a month, First Day 1, Second Day 15) and [a week twice a year] (7 Day(s), Twice a year, January day 1 and July day 1). Give [Lina] an accrual allocation with the first from 2026-10-01 and [Marcus] one with the second from 2026-01-01",
+     "where": "Time Off Types, Accrual Plans, Allocations > New",
+     "expect": "Within two minutes [Lina] has 3.00 days (six half days, 1 October to 15 December) and [Marcus] 14.00 days (January and July). Both name 1 January 2027 as the next accrual.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Accrual Plans",
+    "Accrual Milestones",
+    "Allocations",
+    "Time Off Balances",
+    "Time Off - An accrual allocation earns its time (automation)"
+   ],
+   "basis": "new: the earlier test had monthly plans only. The figures were worked out with the calculation of automation 6b2aa9caf628c04aa3bdd65e for 26 to 29 December 2026; 8, 12 and 16 days are the steps of the Malaysian Employment Act"
+  },
+  {
+   "id": "E2E-HR-12",
+   "name": "A shutdown and an extra day for a whole team",
+   "who": "HR officer, time off officer",
+   "goal": "Leave or extra days are given to several employees in one go, and whoever cannot get them is named.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "HR-13"
+   ],
+   "start": [
+    "Made in E2E-HR-08: the types [Emergency Leave] and [Replacement Leave]",
+    "Made in E2E-HR-02: the department [Sales office]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the department [Paint Shop] and in it the employees [Nora], [Omar] and [Peter]; make [Quinn] in [Sales office]. All have Time Off Approver Boon Hong Chai (Travis). Ask for [Emergency Leave] for [Nora] on Tuesday 2027-04-27, a whole day",
+     "where": "Employees > Departments, Employees > New; Time Off > New",
+     "expect": "[Nora] has 1.00 day waiting, To Approve.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Enter the shutdown [paint shop shutdown]: What to give Time off, Time Off Type [Emergency Leave], Start Date 2027-04-26, End Date 2027-04-25, Date Period Start Morning, Date Period End Afternoon, Company NOCOLY SDN. BHD., Employees [Nora], [Omar] and [Peter]",
+     "where": "Time Off > Multiple Requests > New",
+     "expect": "Refused: \"The end date is before the start date.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Correct the End Date to 2027-04-28, save, and press Generate",
+     "where": "Multiple Requests > [paint shop shutdown] > Generate",
+     "expect": "After the question \"Make a record for each of these employees now?\" Status goes to Done. Result: \"Time off was made for 2 employees. 1 employee was left out: see Left Out.\" [Omar] and [Peter] have 3 days each, approved at once and listed under Time Off.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Look at the list Left Out",
+     "where": "Multiple Requests > [paint shop shutdown] > Left Out (Employees Left Out)",
+     "expect": "[Nora] stands there with the reason: she has time off on 27 April already. Her own request is unchanged.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Try to change the dates of the finished request, and look for Generate",
+     "where": "Multiple Requests > [paint shop shutdown]",
+     "expect": "The fields are locked and Generate is not offered, so nobody gets the days twice.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Enter [day for the stock count]: What to give Allocation, Time Off Type [Replacement Leave], Allocation Type Regular Allocation, Start Date today, Number of Days 0, Company NOCOLY SDN. BHD., Departments [Paint Shop]",
+     "where": "Multiple Requests > New",
+     "expect": "Refused: \"The duration must be greater than 0.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Type 1 day, save, and press Generate",
+     "where": "Multiple Requests > [day for the stock count] > Generate",
+     "expect": "Result: \"An allocation was made for 3 employees.\" [Nora], [Omar] and [Peter] have 1 day each, Approved; [Quinn] has none. The balance of [Omar] reads \"1 of 1 days left, up to 2 more than that can be asked for\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Enter the same again as [day for nobody] with Employees [Quinn] and Departments [Paint Shop], where she does not work, and press Generate",
+     "where": "Multiple Requests > New, Generate",
+     "expect": "Nothing is made. Result: \"No employee fits what is asked for, so nothing was made.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Ask for [Emergency Leave] for [Omar] and for [Peter] on Monday 2027-06-21, a whole day each. Tick both rows in the list, press Approve once, then Validate once",
+     "where": "Time Off > New; Time Off > To Approve, the buttons above the ticked rows",
+     "expect": "Both read Second Approval after the first press and Approved after the second.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Multiple Requests",
+    "Employees Left Out",
+    "Multiple Requests › Generate",
+    "Time Off › Approve",
+    "Time Off › Validate",
+    "Time Off - One employee of a multiple request (automation)"
+   ],
+   "basis": "old flow HR-13. Leaving out who has leave already, instead of splitting it as Odoo does, was accepted in that test"
+  },
+  {
+   "id": "E2E-HR-13",
+   "name": "Candidates who apply twice, are refused, come back or withdraw",
+   "who": "Recruiter",
+   "goal": "The less straight ways through recruitment: double applications, a refusal with a reason, a second chance, a signature that is taken back and a walk-in without a job.",
+   "kind": "exception",
+   "modules": [],
+   "old": [
+    "HR-03"
+   ],
+   "start": [
+    "Made in E2E-HR-04: the jobs [Machine Operator] and [Team Leader] of [Packing]",
+    "Made in E2E-HR-01: the job [Field Technician] of [Workshop]",
+    "Email stays empty on every applicant: the stage New would write to it"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Enter [Badrul] for [Machine Operator] with a phone number made up for this run, written 012-345 6789 style, and [Badrul Hisham] for [Team Leader] with the same number written +60 12-345 6789 style. Note Open Applications of both jobs afterwards",
+     "where": "Recruitment > Applicants > New",
+     "expect": "Both stand in New on the board. Within a minute each one says that this person applied before and names the other under Other Applications.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Refuse on [Badrul] and confirm without a reason",
+     "where": "Applicants > [Badrul] > Refuse",
+     "expect": "The window asks for the Refuse Reason. The application stays Ongoing.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make the refuse reason [chose somebody else] without e-mail texts. Refuse [Badrul] with it: Send Email off, Refuse the Other Applications on",
+     "where": "Recruitment > Configuration > Refuse Reasons > New; Applicants > [Badrul] > Refuse",
+     "expect": "Both applications read Refused with the reason and a Refuse Date of now. They leave the board and stand in the view Refused and Archived. Open Applications goes down by one on both jobs.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Restore on [Badrul]",
+     "where": "Applicants > Refused and Archived > [Badrul] > Restore",
+     "expect": "After the question \"Restore this applicant?\" he is active and Ongoing, still in New, without reason and refuse date. [Badrul Hisham] stays Refused.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Look for Create Employee on [Badrul], who is not hired",
+     "where": "Applicants > [Badrul]",
+     "expect": "The button is not offered.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Note Target of [Machine Operator]. Move [Badrul] to Contract Signed. He changes his mind: move him back to Second Interview",
+     "where": "Applicants > [Badrul]; Job Positions > [Machine Operator]",
+     "expect": "In Contract Signed: Application Status Hired, Hire Date now, Target one lower than before. Back in Second Interview: Ongoing, Hire Date and Days to Close empty, Target as before.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Enter the walk-in [Dina] without a job (a phone number made up for this run) and save. Then choose the job [Machine Operator] and save. Then change it to [Field Technician]",
+     "where": "Applicants > New; Applicants > [Dina]",
+     "expect": "She is on the board at once. With the first job, Department [Packing], Recruiter Boon Hong Chai (Travis) and Company NOCOLY SDN. BHD. follow it. With the second job Department reads [Workshop].",
+     "type": "automation",
+     "covers": [
+      "HR-B3"
+     ]
+    }
+   ],
+   "covers": [
+    "Applicants",
+    "Refuse Reasons",
+    "Applicants › Refuse",
+    "Applicants › Restore",
+    "Recruitment - The other applications of a person are found (automation)",
+    "Applicants: a stage change hires or un-hires (automation)"
+   ],
+   "basis": "old flow HR-03 with the repair of HR-B3"
+  },
+  {
+   "id": "E2E-HR-14",
+   "name": "Good people for later: the talent pool",
+   "who": "Recruiter",
+   "goal": "A good candidate and a person met elsewhere are kept in a pool and brought into new vacancies from there.",
+   "kind": "main",
+   "modules": [],
+   "old": [
+    "HR-04"
+   ],
+   "start": [
+    "Made in E2E-HR-04: the jobs [Machine Operator] and [Team Leader] of [Packing]",
+    "Made in E2E-HR-01: the applicant tag [shortlist]",
+    "Email stays empty on every applicant"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the applicant tag [reserve] and the talent pool [Technicians 2027] with Pool Manager Boon Hong Chai (Travis)",
+     "where": "Recruitment > Configuration > Applicant Tags; Recruitment > Talent Pools > New",
+     "expect": "The pool is saved with # Talents 0 and Active ticked.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Enter the application of [Cindy] for [Machine Operator] (a phone number made up for this run) with 3 stars and the tag [shortlist]. Press Add to Pool: the pool [Technicians 2027], Tags to add [reserve]",
+     "where": "Applicants > New; Applicants > [Cindy] > Add to Pool",
+     "expect": "A talent [Cindy] is in the pool with her phone, 3 stars and both tags. # Talents 1. Her application goes on in its stage, names the talent, and does not offer Add to Pool again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Enter the application of [Eddy] for [Machine Operator]. Press Add to Pool and confirm without a pool",
+     "where": "Applicants > [Eddy] > Add to Pool",
+     "expect": "The window asks for the pool. No talent is made.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press New Talent on the pool: [Zahra], a phone number made up for this run, no e-mail address",
+     "where": "Talent Pools > [Technicians 2027] > New Talent",
+     "expect": "# Talents 2. [Zahra] stands in the view Talents, not on the hiring board, and has no job and no stage.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Note Application Count of both jobs. Press Apply to Jobs on [Zahra] and choose [Machine Operator] and [Team Leader]",
+     "where": "Applicants > Talents > [Zahra] > Apply to Jobs",
+     "expect": "Two applications of [Zahra] stand in New, one for each job, with Department [Packing] and Recruiter Boon Hong Chai (Travis). Both are listed under Applications of the talent. Application Count goes up by one on both jobs.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Empty Talent Pools on the talent [Zahra] and save",
+     "where": "Applicants > Talents > [Zahra]",
+     "expect": "Refused: \"Talent must belong to at least one Talent Pool.\" The field stays on the form, the pool can be put back, and she is still in Talents.",
+     "type": "refusal",
+     "covers": [
+      "HR-B4"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Untick Active on the pool. Then open Add to Pool on [Eddy], look at the list of pools and close the window",
+     "where": "Talent Pools > [Technicians 2027]; Applicants > [Eddy] > Add to Pool",
+     "expect": "The pool has moved to the view Archived and is not offered any more. Its two talents are kept.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Talent Pools",
+    "Applicants",
+    "Applicant Tags",
+    "Applicants › Add to Pool",
+    "Applicants › Apply to Jobs",
+    "Talent Pools › New Talent"
+   ],
+   "basis": "old flow HR-04 with the repair of HR-B4"
+  },
+  {
+   "id": "E2E-HR-15",
+   "name": "Claims over the limit, claimed twice, split, refused and corrected",
+   "who": "Employee and manager",
+   "goal": "The manager keeps to the travel policy, and a claim that is not right can be reduced, split, refused, corrected or deleted before it is booked.",
+   "kind": "exception",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "HR-15"
+   ],
+   "start": [
+    "Made in E2E-HR-04: the department [Packing] and the job [Machine Operator]",
+    "Existing: TEST Expense 37 - Mona (manager), the employee record of the tester; tax 8% S on purchases; account 660600"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make two expense categories. [Site Travel]: Service, Expenses on, no cost, Purchase Taxes 8% S, Expense Account 660600. [Own Car]: Service, Expenses on, Cost 0.80, no purchase tax, Expense Account 660600. Make the employees [Rizal] (Department [Packing], Job Position [Machine Operator]) and [Siva] (Department [Packing], no job), both with Expense Approver Boon Hong Chai (Travis)",
+     "where": "Products > New; Employees > New",
+     "expect": "Both categories stand in the view Expense Categories, both employees in [Packing].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Set two limits on [Site Travel]: 400 for everybody (Job Positions empty) and 250 for [Machine Operator]. Then add a second one for everybody, 300",
+     "where": "Products > [Site Travel] > Expense Limits",
+     "expect": "The first two are saved. The third is refused: \"This category has a limit for everybody already. Choose job positions here, or change that limit.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Claim 324.00 for [Rizal]: \"[hotel in Penang]\", Category [Site Travel], Quantity 1, Unit Price 324.00, and press Submit",
+     "where": "Expenses > New, Submit",
+     "expect": "Total 324.00, Tax 24.00, Untaxed Amount 300.00. The form warns: Job Position Limit 250.00, Over the Limit 74.00. It can be submitted all the same, and the manager sees the same warning.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Cap Reimbursement to Policy",
+     "where": "Expenses > To Approve > the claim > Cap Reimbursement to Policy",
+     "expect": "The claim is Approved with Total 250.00 (Tax 18.52). A second expense of 74.00 (Tax 5.48) is Refused with the reason \"Exceeds company limit\" and names the first under Split From. 250.00 + 74.00 = 324.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Claim 300.00 [Site Travel] for [Siva] and press Submit. Then give [Siva] the job [Machine Operator]",
+     "where": "Expenses > New, Submit; Employees > [Siva]",
+     "expect": "First no warning, because the limit for everybody is 400. Within a minute after the job is set, the open claim shows the limit 250.00 and 50.00 over it.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Delete the limit of 250 for the job and look at the open claim of [Siva]. Then change the limit for everybody from 400 to 280 and look again",
+     "where": "Products > [Site Travel] > Expense Limits",
+     "expect": "After the deletion the claim goes by the limit for everybody, 400.00, and the warning is gone. After the change it shows the limit 280.00 and 20.00 over it. Each within a minute.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Claim the same taxi twice for [Rizal]: [Site Travel], 108.00, both dated 2026-12-23. Then correct the second one to 54.00",
+     "where": "Expenses > New, twice",
+     "expect": "Within a minute both show the notice of possible duplicates and name each other. After the correction neither does.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Make a claim for [Rizal] in [Site Travel] without a price and press Submit",
+     "where": "Expenses > New, Submit",
+     "expect": "It stays Draft: \"Only draft expenses can have a total of 0. Enter the unit price and the quantity first.\"",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Type Unit Price 100.00 on that claim. Press Split with the amount 100.00. Then press Split with 40.00, category [Own Car], description \"[drive with own car]\"",
+     "where": "Expenses > the claim > Split",
+     "expect": "100.00 is refused: \"The amount to split off has to be more than 0 and less than the total of 100.00.\" With 40.00 the claim keeps 60.00, and a new draft \"[drive with own car]\" has 40.00, although [Own Car] has a fixed price of 0.80. Each names the other.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Submit the claim of 60.00. Press Refuse without a reason, then with \"[no receipt]\"",
+     "where": "Expenses > To Approve > the claim > Refuse",
+     "expect": "The window asks for the reason. Then: Refused, Refuse Reason is shown, the fields are locked.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Reset, add a receipt file, press Submit and Approve. Then press Refuse after all, with the reason \"[wrong month]\"",
+     "where": "Expenses > the claim > Reset, Submit, Approve, Refuse",
+     "expect": "After Reset: Draft without reason and Approval Date. Then Submitted, Approved, and Refused again: an approved claim can be refused until it is booked.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Claim your own lunch: Employee TEST Expense 37 - Mona (manager), \"[own lunch]\", [Site Travel], 54.00. Press Submit, then Refuse",
+     "where": "Expenses > New, Submit, Refuse",
+     "expect": "She has no approver, so it is Approved at once. Refuse is not done: \"You cannot refuse\" ... \"It is your own expense\".",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Press Reset on the own lunch, then Delete Expense. Look for Delete Expense on the approved claim of 250.00",
+     "where": "Expenses > the own lunch; Expenses > \"[hotel in Penang]\"",
+     "expect": "After the question \"The expense goes to the recycle bin.\" the draft is gone from the list. The approved claim offers no Delete Expense.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Expenses",
+    "Expense Limits",
+    "Expenses › Cap Reimbursement to Policy",
+    "Expenses › Split",
+    "Expenses › Refuse",
+    "Expenses › Reset",
+    "Expenses › Delete Expense",
+    "Expenses › Submit",
+    "Expenses › Approve",
+    "Expenses - The limit of an expense is noted (automation)",
+    "Expenses - An expense that is there already is pointed out (automation)",
+    "Expenses - An employee gets another job position (automation)",
+    "Expenses - A limit is deleted (automation)",
+    "Expenses - A limit is set or changed (automation)"
+   ],
+   "basis": "old flow HR-15; the button Delete Expense is new since that test"
+  },
+  {
+   "id": "E2E-HR-16",
+   "name": "Company card, a supplier's bill an employee paid, and a claim booked wrong",
+   "who": "Employee, manager, accountant",
+   "goal": "The other two ways an expense is paid are booked right, and a booked claim that was wrong can be taken back and booked again.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "HR-14",
+    "HR-16"
+   ],
+   "start": [
+    "Made in E2E-HR-03: the employee [Farid] and the expense category [Travel]",
+    "Existing: payment method Manual Payment (Bank), accounts 660600, 440100 and 210100, the journal Purchases"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Claim what was paid with the company card: \"[fuel, company card]\", Category [Travel], Employee [Farid], Paid By Company, Quantity 1, Unit Price 108.00. Press Submit, Approve and Post Journal Entries (Posting Date today)",
+     "where": "Expenses > New, Submit, Approve, Post Journal Entries",
+     "expect": "With Company the fields Payment Method (filled with Manual Payment (Bank)) and Vendor appear. After posting the claim is Paid at once, with a payment of 108.00. Its entry: debit 660600 100.00 and debit 660600 8.00, credit 210100 108.00. No Amount Due is shown: nothing is owed to [Farid].",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "The card payment was wrong: as accountant press Reset to Draft and then Cancel on that payment. Look at the claim. Then press Post Journal Entries on the claim again",
+     "where": "Invoicing > Payments > the payment; Expenses > the claim",
+     "expect": "The claim goes back to Approved without a journal entry and says: \"Its payment was cancelled. Post Journal Entries makes a new one.\" After posting again it is Paid with a new payment of 108.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make the contact [Training Centre]. Enter a vendor bill for it, dated today: one line \"[safety course]\", quantity 1, 500.00, no tax, account 660600. Press Confirm",
+     "where": "Contacts > New; Invoicing > Invoices, view Bills > New, Confirm",
+     "expect": "The bill is Posted, Not Paid, Amount Due 500.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "[Farid] paid this bill with his own money: claim \"[course fee]\", Category [Travel], Employee [Farid], Paid By Employee (to reimburse), Quantity 1, Unit Price 500.00, A bill is sent separately on, Existing Bill the one of step 3. Press Submit, Approve and Post Journal Entries",
+     "where": "Expenses > New, Submit, Approve, Post Journal Entries",
+     "expect": "Vendor is filled in from the bill. After posting the bill reads Paid. The journal entry moves 500.00 from the vendor to [Farid] (debit 440100 for [Training Centre], credit 440100 for [Farid]) and books no cost a second time. To Reimburse reads 500.00, and a payment of 500.00 to [Farid] waits as a draft.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Confirm on the draft payment to [Farid]",
+     "where": "Invoicing > Payments, view Vendor Payments > the draft > Confirm",
+     "expect": "Within two minutes the claim reads Paid and To Reimburse 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Claim \"[parking]\", Category [Travel], Employee [Farid], Paid By Employee (to reimburse), 54.00. Press Submit, Approve and Post Journal Entries. The amount was wrong: as accountant press Reset to Draft and Cancel on its receipt",
+     "where": "Expenses > New ...; Invoicing > Invoices, view Purchase Receipts > the receipt",
+     "expect": "First Posted with a receipt of 54.00 (50.00 + 4.00). After the cancel the claim reads Approved again and has no journal entry.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Reset on the claim, type Unit Price 43.20, and press Submit, Approve and Post Journal Entries",
+     "where": "Expenses > \"[parking]\"",
+     "expect": "Total 43.20, Tax 3.20, Untaxed Amount 40.00. A new receipt of 43.20 is Posted for [Farid]; the first one stays Cancelled.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Pay the new receipt: Pay, Manual Payment (Bank), 43.20, today",
+     "where": "Invoicing > Invoices, view Purchase Receipts > the receipt > Pay",
+     "expect": "The receipt reads Paid. Within two minutes the claim reads Paid with Amount Due 0.00.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Expenses",
+    "Expenses › Post Journal Entries",
+    "Expenses › Reset",
+    "Expenses - Payment method and vendor are filled in (automation)",
+    "Expenses Sub - One expense follows its journal entry (automation)"
+   ],
+   "basis": "old flow HR-16 steps 1 to 5 and 8; steps 6 to 8 are new (change after booking)"
+  },
+  {
+   "id": "E2E-HR-17",
+   "name": "Costs that the customer pays: from the claim to the customer's invoice",
+   "who": "Employee, manager, accountant, salesperson",
+   "goal": "Expenses made for a customer land on the order at cost or at the sales price and are invoiced; what is taken back is not charged.",
+   "kind": "main",
+   "modules": [
+    "sales",
+    "finance",
+    "project",
+    "master"
+   ],
+   "old": [
+    "HR-16"
+   ],
+   "start": [
+    "Made in E2E-HR-03: the employee [Farid]",
+    "Existing: tax 8% S for purchases and for sales, account 660600"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the contact [Fit-out Customer], the analytic account [fit-out], the project [Fit-out] with that analytic account, and the product [installation] (Service, Sales Price 1,000.00, Sales Taxes 8% S, Invoicing Policy Ordered quantities). Make an order for the customer with Customer Reference [fit-out order], Project [Fit-out] and 1 x [installation], and press Confirm. Make a second order for the customer with Customer Reference [fit-out quotation] and leave it as a quotation",
+     "where": "Contacts, Analytic Accounts, Projects, Products > New; Sales > Orders > New, Confirm",
+     "expect": "The first order is a Sales Order: Untaxed Amount 1,000.00, Taxes 80.00, Total 1,080.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make two expense categories. [Customer Visit]: Service, Expenses on, no cost, Purchase Taxes 8% S, Sales Taxes 8% S, Expense Account 660600, Re-Invoice Costs At cost. [Site Car]: Service, Expenses on, Cost 0.80, Sales Price 1.20, no purchase tax, Sales Taxes 8% S, Expense Account 660600, Re-Invoice Costs At Sales price. Start a claim with [Customer Visit] and look at the list Reinvoice to",
+     "where": "Products > New; Expenses > New",
+     "expect": "Reinvoice to appears with this category. It offers the confirmed order and not the quotation.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Finish that claim: \"[taxi to the customer]\", Employee [Farid], Quantity 2, Unit Price 108.00, Reinvoice to the confirmed order. Save it, then press Submit, Approve and Post Journal Entries",
+     "where": "Expenses > New, Submit, Approve, Post Journal Entries; Orders > the order",
+     "expect": "Analytic Distribution fills with [fit-out], the account of the project. Within a minute after posting the order has a line \"[Farid]: [taxi to the customer]\" with quantity 2, delivered 2, Unit Price 100.00 and 8% S. Untaxed Amount goes from 1,000.00 to 1,200.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Claim \"[drive to the site]\", Category [Site Car], Employee [Farid], Quantity 50, Reinvoice to the same order. Press Submit, Approve and Post Journal Entries",
+     "where": "Expenses > New ...; Orders > the order",
+     "expect": "The claim is 40.00 (50 x 0.80). The order gets a line with quantity 50 at the sales price 1.20, 60.00 before tax. Untaxed Amount reads 1,260.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "The drive belonged to another customer: as accountant press Reset to Draft and Cancel on the receipt of the drive",
+     "where": "Invoicing > Invoices, view Purchase Receipts > the receipt of 40.00",
+     "expect": "The claim is Approved again without a journal entry. Its line on the order goes to quantity 0, and Untaxed Amount is back at 1,200.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Look at the costs on the analytic account [fit-out]",
+     "where": "Analytic Accounting > Analytic Lines, account [fit-out]",
+     "expect": "The taxi stands there with -200.00. The cancelled drive leaves nothing: its -40.00 is gone or taken back.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Create Invoice on the order (One Invoice For: Each order) and press Confirm on the invoice",
+     "where": "Orders > the order > Create Invoice; Invoicing > the invoice > Confirm",
+     "expect": "The customer invoice has the installation 1,000.00 and the taxi 200.00: Untaxed Amount 1,200.00, tax 96.00, Total 1,296.00. The drive is not charged. The invoice is Posted and the order reads Fully Invoiced.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Expenses",
+    "Expenses - An expense for an order takes the account of its project (automation)",
+    "Expenses - A posted expense goes on the order it is charged on (automation)",
+    "Expenses - An expense that is taken back is not charged any more (automation)"
+   ],
+   "basis": "old flow HR-16 steps 6 to 8; price and quantity of the order line from the calculation in automation 6b2b777ffde3866cd8f836aa (at cost: untaxed divided by quantity; at the sales price: the price list); steps 4, 5 and 7 are new"
+  },
+  {
+   "id": "E2E-HR-18",
+   "name": "An employee leaves: last day, open leave, team and last claim",
+   "who": "HR officer, accountant",
+   "goal": "A departure is planned, taken back, and then carried out, and nothing of the person stays open by mistake.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "crm",
+    "master"
+   ],
+   "old": [
+    "HR-17"
+   ],
+   "start": [
+    "Made in E2E-HR-02: the type [Annual Leave]",
+    "Made in E2E-HR-03: the category [Travel]",
+    "Made in E2E-HR-04: the departure reason [moved away]",
+    "Existing: TEST Expense 37 - Mona (manager), the employee record of the tester; the activity plan Offboarding; the public holiday of 25 December 2026",
+    "The day counts hold when the flow is run on 26, 27 or 28 December 2026"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the department [Service Team] and the employee [Rashid] in it with Manager TEST Expense 37 - Mona (manager). On his first version write Effective Date and Contract Start Date 2026-01-01 and Wage 3,500. Make the employee [Siti] in the same department with Manager [Rashid]",
+     "where": "Employees > Departments, Employees > New; Employee Versions",
+     "expect": "[Siti] shows [Rashid] as Manager and Coach. Total Employee of [Service Team] reads 2.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Give [Rashid] 14 days of [Annual Leave] from 2026-12-01 to 2027-12-31 and press Validate. Ask for 2026-12-21 to 2026-12-31 and for 2027-05-10 to 2027-05-11 and approve both. Ask for 2027-05-24 and leave it waiting. Claim 54.00 [Travel], \"[last taxi]\", for him, and press Submit and Approve",
+     "where": "Allocations, Time Off, Expenses > New",
+     "expect": "8, 2 and 1 days. Balance \"3 of 14 days left, 1 waiting for approval, to be taken by 31 Dec 2027\". The claim is Approved.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Press Archive and confirm without a Departure Reason",
+     "where": "Employees > [Rashid] > Archive",
+     "expect": "The window asks for the Departure Reason. He stays active.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Archive with the reason [moved away] and Departure Date 2025-12-31, before his contract began",
+     "where": "Employees > [Rashid] > Archive",
+     "expect": "Not archived. The message says: \"departure date can't be earlier than the start date of current contract.\" No departure reason or date is kept.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Archive with the reason [moved away] and Departure Date 2027-04-30",
+     "where": "Employees > [Rashid] > Archive; view Leaving",
+     "expect": "He stays active until then. Contract End Date reads 30 April 2027, Archive Employee On 1 May 2027, and he stands in the view Leaving. Cancel Departure is offered instead of Archive.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Cancel Departure",
+     "where": "Employees > [Rashid] > Cancel Departure",
+     "expect": "After the question the departure reason and dates are empty, the contract has no end again, and he has left the view Leaving.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "He has left after all: press Archive with the reason [moved away], Departure Date yesterday and Offboarding Plan Offboarding",
+     "where": "Employees > [Rashid] > Archive; views Archived; Activities",
+     "expect": "He is archived at once and stands in Archived with reason and date; his contract ended yesterday. Total Employee of [Service Team] reads 1. [Siti] has no Manager and no Coach. Two offboarding activities go to Boon Hong Chai (Travis), the user of his manager.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Look at his leave after the last day",
+     "where": "Time Off > All; Allocations > All; Who Is Away > List; Analytic Lines > Timesheets",
+     "expect": "Within a minute: the leave of 10 and 11 May and the waiting day of 24 May read Cancelled. The leave from 21 December ends yesterday with 4 days (21 to 24 December), and the timesheet keeps no line after that. The allocation ends yesterday. Who Is Away does not show him after his last day.",
+     "type": "automation",
+     "covers": [
+      "HR-B8"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Look for him on a new time off request, on a new expense and as Manager of [Siti]. Close the forms without saving",
+     "where": "Time Off > New; Expenses > New; Employees > [Siti]",
+     "expect": "He is not offered in any of the three.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press Post Journal Entries on his approved claim of 54.00",
+     "where": "Expenses > To Post > \"[last taxi]\" > Post Journal Entries",
+     "expect": "It is booked as a purchase receipt of 54.00 for the contact [Rashid], so his last claim can still be paid.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "It was a mistake: press Unarchive",
+     "where": "Employees > Archived > [Rashid] > Unarchive",
+     "expect": "After the question \"Unarchive this employee?\" he is active, reason and dates are empty and his contract has no end again. The cancelled leave does not come back: it is asked for again, as in Odoo.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Employees",
+    "Departure Reasons",
+    "Employees › Archive",
+    "Employees › Cancel Departure",
+    "Employees › Unarchive",
+    "Time Off - An employee who leaves has no time off after the last day (automation)"
+   ],
+   "basis": "old flow HR-17 with the repair of HR-B8 (automation 6b2dec38f628c04aa3c18bbe); the leave across the last day is new. The tester settles: whether the timesheet lines of 28 to 31 December go by themselves"
+  },
+  {
+   "id": "E2E-HR-19",
+   "name": "Who is off, who waits, what is left: the time off figures",
+   "who": "HR manager",
+   "goal": "The overview page, the calendars and the balances agree with the requests.",
+   "kind": "reporting",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "HR-18"
+   ],
+   "start": [
+    "Made in E2E-HR-02: the department [Sales office]",
+    "Other testers may ask for leave at the same time: compare a figure for everybody with its list at the same moment"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the employee [Tan] (Department [Sales office], Time Off Approver Boon Hong Chai (Travis)) and two types, both Requires allocation on, Time Off Validation By Employee's Approver, Approval None needed: [Survey Leave] by the Day and [Survey Hours] by Hours. Give him 10 days and 16 hours, each from 2026-12-01 to 2027-12-31",
+     "where": "Employees > New; Time Off Types > New; Allocations > New",
+     "expect": "Both allocations are Approved at once. Balances \"10 of 10 days left, to be taken by 31 Dec 2027\" and \"16 of 16 hours left, to be taken by 31 Dec 2027\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Open the page. Note Waiting for approval, and the figure of September 2027 in the chart of time off by month",
+     "where": "Dashboards > HR > Time Off Overview; Time Off > To Approve",
+     "expect": "Waiting for approval equals the number of rows in the view To Approve at the same moment (To Approve and Second Approval together).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Ask for [Survey Leave] for [Tan] three times: 2027-09-06 to 2027-09-08 and approve it; 2027-09-20 to 2027-09-21 and leave it waiting; 2027-09-27 and refuse it",
+     "where": "Time Off > New, Approve, Refuse",
+     "expect": "3, 2 and 1 days. Balance \"5 of 10 days left, 2 waiting for approval, to be taken by 31 Dec 2027\".",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Open the page again and look at the charts of time off by type, by employee and by month",
+     "where": "Dashboards > HR > Time Off Overview",
+     "expect": "[Survey Leave] reads 3.00, [Tan] reads 3.00, and September 2027 is 3.00 higher than in step 2. The waiting and the refused days are not in it. Waiting for approval again equals the list To Approve.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Ask for [Survey Hours] for [Tan] on Thursday 2027-09-09 from 10:00 to 12:30 and approve it. Look at Days left by type and at Hours left by type",
+     "where": "Time Off > New, Approve; Time Off Overview",
+     "expect": "Hours left by type shows [Survey Hours] with 13.50. Days left by type shows [Survey Leave] with 5.00 and has no bar for [Survey Hours].",
+     "type": "normal",
+     "covers": [
+      "HR-G5"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Look at September 2027 in the calendars",
+     "where": "Time Off > Calendar, Team Calendar; Who Is Away",
+     "expect": "In Calendar and Team Calendar the leave of [Tan] stands on 6, 7 and 8 September and the waiting request on 20 and 21 September; the refused day of 27 September is in neither. Who Is Away shows 6 to 8 September as Away and 20 to 21 September as Asked for, and names neither the type nor a reason.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Look at his requests by status and at his balances",
+     "where": "Time Off > By Status; Time Off Balances > Balances",
+     "expect": "By Status shows [Survey Leave] once each under To Approve, Approved and Refused. The balance of [Survey Leave] reads Allocated 10, Taken 3, Waiting for approval 2, Left 5.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Time Off Overview",
+    "Time Off",
+    "Time Off Balances",
+    "Who Is Away",
+    "Allocations"
+   ],
+   "basis": "old flow HR-18 steps 1 to 4 with the change of HR-G5; September 2027 is used by no other flow"
+  },
+  {
+   "id": "E2E-HR-20",
+   "name": "Recruitment and expenses in figures",
+   "who": "HR manager, finance manager",
+   "goal": "The two analysis pages answer how a vacancy is doing and what was claimed, by whom, for what, and what is still to be paid back.",
+   "kind": "reporting",
+   "modules": [
+    "finance",
+    "master"
+   ],
+   "old": [
+    "HR-18"
+   ],
+   "start": [
+    "Made in E2E-HR-13: the refuse reason [chose somebody else]",
+    "Existing: source LinkedIn, tax 8% S on purchases, account 660600, payment method Manual Payment (Bank)",
+    "Email stays empty on every applicant",
+    "5 October 2026 is the expense date of this flow only"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Set the filter Applied on to today and note Applications, Going on, Hired applicants and Refused applicants",
+     "where": "Dashboards > HR > Recruitment Analysis; Applicants > All Applications",
+     "expect": "Applications equals the number of today's applications in the list at the same moment. People who are only in a talent pool are not counted.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the department [Reporting Team] and in it the job [Analyst] (Target 1, Scheduled Pay Month). Enter [Uma], [Victor] and [Wong] for it, each with Source LinkedIn and a phone number made up for this run. Move [Uma] to Contract Signed, press Refuse on [Victor] with the reason [chose somebody else] (Send Email off), move [Wong] to First Interview",
+     "where": "Employees > Departments, Job Positions > New; Applicants > New, Refuse",
+     "expect": "The job reads Application Count 3, Hired 1, Open Applications 1, New Applications 0, Target 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open the page again with Applied on today. Look at the figures and at the tables by job position, by source and by stage",
+     "where": "Dashboards > HR > Recruitment Analysis",
+     "expect": "Applications is 3 higher than in step 1; Going on, Hired applicants and Refused applicants are 1 higher each (higher still only when somebody else entered applications meanwhile). The row [Analyst] shows 3 applications, and the row LinkedIn and the stage First Interview have grown with them.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Set the filter Expense date to 5 October 2026 only and note To reimburse, Waiting for approval, Waiting to be posted and All expenses",
+     "where": "Dashboards > Expenses > Expenses Analysis",
+     "expect": "All four figures react to the filter: they show the expenses of that one day.",
+     "type": "normal",
+     "covers": [
+      "HR-G6"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Make the employee [Yusof] (Department [Reporting Team], Expense Approver Boon Hong Chai (Travis)) and the category [Report Travel] (Service, Expenses on, Purchase Taxes 8% S, Expense Account 660600). Make five claims for him, all with Expense Date 2026-10-05: 27.00 left as a draft; 108.00 submitted; 216.00 submitted and approved; 54.00 approved and posted (Posting Date today); 43.20 submitted and refused",
+     "where": "Employees, Products > New; Expenses > New, Submit, Approve, Post Journal Entries, Refuse",
+     "expect": "The view By Status shows one claim each under Draft, Submitted, Approved, Posted and Refused.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Look at the page again with the same filter",
+     "where": "Dashboards > Expenses > Expenses Analysis",
+     "expect": "Against step 4: Waiting for approval +108.00, Waiting to be posted +216.00, To reimburse +54.00, All expenses +405.00 (27.00 + 108.00 + 216.00 + 54.00; the refused 43.20 is left out). By category [Report Travel] and by employee [Yusof] read 405.00, and To reimburse by employee shows [Yusof] with 54.00. October 2026 is 405.00 higher in the chart by month.",
+     "type": "normal",
+     "covers": [
+      "HR-G6"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Pay the receipt of 54.00 (Pay, Manual Payment (Bank), today) and look at the page once more",
+     "where": "Invoicing > Invoices, view Purchase Receipts > the receipt > Pay; Expenses Analysis",
+     "expect": "Within two minutes the claim reads Paid. To reimburse is back at the figure of step 4, and [Yusof] is gone from To reimburse by employee. All expenses is unchanged.",
+     "type": "cross-module",
+     "covers": [
+      "HR-G6"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Look for the claims of [Yusof] in the working lists",
+     "where": "Expenses > To Approve, To Post, To Reimburse, Not Yet Approved, My Expenses",
+     "expect": "To Approve holds the 108.00, To Post the 216.00, To Reimburse none of them. Not Yet Approved holds three: the draft of 27.00, the submitted 108.00 and the refused 43.20. My Expenses holds none: they are not the claims of the signed-in user.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Recruitment Analysis",
+    "Expenses Analysis",
+    "Applicants",
+    "Expenses",
+    "Expenses › Post Journal Entries"
+   ],
+   "basis": "old flow HR-18 steps 5 to 8 with the new page of HR-G6 (what each figure counts: work-2026-12/user-flow-test/work_hr/g6.py; what each list holds: its filter, read 26 Dec)"
+  }
+ ],
+ "not_covered": [
+  {
+   "item": "E-mails to applicants: the e-mail of a stage, Send Email in the window Refuse, Invite the Applicant in the window Meeting",
+   "why": "They would leave the app. All flows keep Email empty and the switches off. So the applicant's address becoming the employee's private e-mail is not tested either."
+  },
+  {
+   "item": "Nightly and hourly schedules (current version, accruals due tonight, balances that change today, what ends each night, where everybody is, who has left is archived, statuses follow their journal entries)",
+   "why": "A schedule may not be started by hand. The same calculations are shown by the changes in E2E-HR-03, 05, 06, 10, 11 and 18. The archiving on the planned day itself stays untested."
+  },
+  {
+   "item": "Notices to other people: a new recruiter, new interviewers, an employee whose leave is approved or refused, a second officer",
+   "why": "Only the tester may stand in a person field, and the app does not tell somebody about what they did themselves."
+  },
+  {
+   "item": "What each role sees, an employee's own pages (My Time Off, My Allocations, My Balances) and the switch Allow Employee Requests",
+   "why": "This needs Select Role or another account. Role rights belong to master."
+  },
+  {
+   "item": "First and second approval by two different people",
+   "why": "One tester only: both approvals are pressed by the same user."
+  },
+  {
+   "item": "Generate for the whole company, and a public holiday or mandatory day for the whole company",
+   "why": "It would change the leave of colleagues' employees. The flows use their own departments and their own working schedule."
+  },
+  {
+   "item": "New or changed recruitment stages, also a stage for one job only",
+   "why": "Stages are shared configuration."
+  },
+  {
+   "item": "Accrual every hour or day, by worked time, and a carry-over on a custom date",
+   "why": "Six plans stand for the rest: monthly, yearly, weekly, twice a month, twice a year, with two levels, cap, yearly cap and expiry. The other frequencies use the same calculation."
+  },
+  {
+   "item": "Expenses - An approved expense its employee changes waits for approval again",
+   "why": "The form is locked for the employee after Submit, so the automation only guards changes that go round the form."
+  },
+  {
+   "item": "Deleting employees, time off types, requests and allocations",
+   "why": "Delete is switched off there (BUSINESS-RULES.md DEL-01, DEL-02, N03): a user cannot do it."
+  },
+  {
+   "item": "Applications from e-mail, job boards or a website, interview surveys, claims by e-mail, scanned receipts",
+   "why": "Not built: worksheets/34-recruitment.md section 5 and 37-expenses.md section 6."
+  },
+  {
+   "item": "Skills of employees, payroll, attendance, appraisals",
+   "why": "The app has no worksheet for them."
+  }
+ ]
+}
