@@ -41,6 +41,17 @@
    "findings": []
   },
   {
+   "id": "E2E-MRP-04",
+   "verdict": "satisfied",
+   "why": "The order without enough parts waits and Produce All is refused with the name of the part (10 needed, 8 available). After Unreserve the urgent order takes the parts and is made; the second receipt makes the first order ready, Kuantan takes nothing from Shah Alam, and 12 stools, 1 seat and 3 legs are left. Real cost RM 390.00 with 70 minutes.",
+   "records": [
+    "Bills of Materials: TEST 26DEC MRP BOM-STOOL",
+    "Manufacturing Orders: WH/MO/00321 (order A), WH/MO/00322 (order B urgent), TEST 26DEC MRP order Kuantan (cancelled)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-MRP-05",
    "verdict": "bug",
    "why": "One sales order starts the cabinets and by itself the drawers; everything is made, delivered and costed right (RM 300.00 and RM 150.00, RM 450.00 out of stock). But the order made for the rest does not name the sales order in the field Sales Order, so the sales order does not list it.",

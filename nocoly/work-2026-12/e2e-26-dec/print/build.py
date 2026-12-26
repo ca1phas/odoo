@@ -219,7 +219,7 @@ def packages():
             lines([('Package', [M('result_package_id'), '#{[barcode]move_line_ids.result_package_id$[46*11]$}'], 3000, 'l'), ('Product', M('product_id'), 0, 'l'), ('Lot/Serial Number', M('lot_id'), 1750, 'l'), ('Quantity', M('quantity') + ' ' + M('product_uom_id'), 1700, 'r', 'Cell big')], heading='Contents'), sign()], '#{Operation Type.Company footer[S]}'
 def count():
     Q = lambda f: f'#{{x_location_stock_query.{f}}}'
-    return [head(None), title('Inventory Count Sheet', '', 'Printed #{ptime$[yyyy-MM-dd HH:mm]$}'), facts([('Next inventory', '#{next_inventory_date}'), ('Location', '#{complete_name}'), ('Barcode', '#{barcode}')]),
+    return [head(None), title('Inventory Count Sheet', '', PRINTED), facts([('Next inventory', '#{next_inventory_date}'), ('Location', '#{complete_name}'), ('Barcode', '#{barcode}')]),
             lines([('Location', Q('location_id'), 2100, 'l'), ('Product', Q('product_id'), 0, 'l'), ('Lot/Serial Number', Q('lot_id'), 1750, 'l'), ('Package', Q('package_id'), 1400, 'l'), ('Counted', Q('product_uom_id'), 1900, 'r')], heading='Products', write=560), sign(name=('Counted by', ''))], ''
 def batch():
     T = lambda f: f'#{{picking_ids.{f}}}'; X = lambda f: f'#{{x_lines_qty.{f}}}'; B = lambda f, s: f'#{{[barcode]{f}$[{s}]$}}'
@@ -282,6 +282,8 @@ PAPERS = {
     '6b14e202580e128fc5f7d26c': till,
 }
 
+CHANGED = {'6b2a01d5241586ad3b568b95': (['#{ptime$[dd/MM/yyyy hh:mm tt]$}'], ['#{ptime$[yyyy-MM-dd HH:mm]$}'])}      # id: ([marks added], [marks left out]) when a paper gets or loses a field on purpose, for example a label that is a field
+
 # ───────────────────────── FILE ─────────────────────────
 def styles():
     fonts = f'<w:rFonts w:ascii="{FONT}" w:hAnsi="{FONT}" w:eastAsia="{FONT}" w:cs="{FONT}"/>'; out = []
@@ -313,6 +315,7 @@ def build(i, name, folder='new'):
     with zipfile.ZipFile(out + '.part', 'w', zipfile.ZIP_DEFLATED) as z:
         for n, x in files.items(): z.writestr(zipfile.ZipInfo(n, (2026, 12, 26, 0, 0, 0)), x, zipfile.ZIP_DEFLATED)
     a, b = marks(f'{HERE}/old/{i}.docx'), marks(out + '.part')
+    more, less = CHANGED.get(i, ([], [])); a = a + collections.Counter(more) - collections.Counter(less)
     if a != b: os.remove(out + '.part'); sys.exit(f'{name}: marks differ. Missing {list((a - b).elements())}, new {list((b - a).elements())}')
     os.replace(out + '.part', out); return sum(b.values())
 if __name__ == '__main__':
