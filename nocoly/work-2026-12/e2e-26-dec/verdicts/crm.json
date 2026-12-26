@@ -147,6 +147,17 @@
     "step 5: Contact With This Email stays empty because the import had already linked Contact to Pod Buyer (by design of workflow 6b2ac0cbbecccd95cfb495da)"
    ],
    "findings": []
+  },
+  {
+   "id": "E2E-CRM-14",
+   "verdict": "satisfied",
+   "why": "Order, invoice and payment counted for the team (3,000.00 without tax against 10,000.00), the chart showed it, and the paid credit note took 1,000.00 off. No failed runs.",
+   "records": [
+    "Sales Teams: Target team (archived)",
+    "Orders, invoice INV/2026/00176 and its credit note of the deal 'target deal'"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

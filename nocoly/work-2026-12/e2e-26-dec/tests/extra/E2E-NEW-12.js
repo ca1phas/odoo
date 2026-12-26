@@ -31,7 +31,7 @@ await T.step(1, async c => {
   await c.until('Stock', S.deskQ, {'On Hand': 10, 'Reserved': zero}, 90); await c.until('Products', S.desk, {'On Hand': 10}, 90);
 }, {limit: 600});
 await T.step(2, async c => {
-  const ref = T.name('click one'), of = () => api.find(O, '', ['Customer Reference'], {where: {'Customer': T.need('buyer')}});
+  const ref = T.name('click one'), of = async () => (await Promise.all((await api.find(O, '', ['Number'], {where: {'Customer': T.need('buyer')}})).map(x => api.get(O, x._rowid, ['Customer Reference']).then(y => ({...y, _rowid: x._rowid})))));      // the list leaves the reference out, the record has it
   if (!(await of()).length) { await fresh(ems, O, 'Quotations & Orders'); await ems.fill({'Customer': N.buyer, 'Customer Reference': ref}); await ems.addRow('Order Lines', {'Product': N.desk, 'Quantity': 2}); const w = ems.page.locator('.workSheetNewRecord:visible').last(), n0 = ems.sent || 0, ms = await dbl(w.locator('button, .Button').filter({hasText: /^\s*Submit\s*$/}).last()); await w.waitFor({state: 'hidden', timeout: 40000}).catch(() => {}); await sleep(5000); c.saw(`Submit: two clicks in ${ms} ms, ${asked(n0)}`); await ems.cancelNew().catch(() => {}); }
   const l = (await poll(of, v => v.length > 0, 40) || []).filter(x => x['Customer Reference'] === ref); c.eq('quotations with this reference', l.length, 1); if (l[0]) S.order = l[0]._rowid; await c.until(O, T.need('order'), {'Status': 'Quotation', 'Untaxed Amount': 400, 'Tax': 40, 'Total': 440}, 60); c.eq('lines', (await ids(O, S.order, 'Order Lines')).length, 1);
 }, {limit: 300});
