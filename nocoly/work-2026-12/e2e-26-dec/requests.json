@@ -178,12 +178,12 @@
   "at": "27 Dec, 17:15",
   "asked": "bug and partly please repair it",
   "title": "Repair the last bug and the two flows that are only partly right",
-  "state": "running",
-  "result": "Being repaired: the Excel import with an unknown product, the drawn signature on a delivery, the time on the stock report pages, and the total of a credit note.",
+  "state": "done",
+  "result": "Excel import: an unknown product is told in one message for each file, and its price is never used. Delivery signature: drawn, stored and shown, all 14 steps right. Stock reports: both pages say when their figures were made. Credit note: Confirm waits until all lines are there and posts the full amount.",
   "where": [
    "EMS",
    "result page"
   ],
-  "left": "All four."
+  "left": "Two things only HAP can change in its import window: a product is found only by \"[reference] name\", and Unit Price is also paired with Unit."
  }
 ]

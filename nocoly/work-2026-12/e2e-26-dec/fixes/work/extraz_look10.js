@@ -1,0 +1,4 @@
+const fs = process.getBuiltinModule('fs'), out = 'tmp/extraz/out.txt'; const put = (...a) => fs.appendFileSync(L.ROOT + '/' + out, a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n');
+const p = ems.page;
+await ems.list('Vendor Pricelists', 'All'); await sleep(2500); await p.mouse.click(1574, 249); await sleep(6000); const t = (await p.locator('body').innerText()).replace(/\s+/g, ' '); const n = t.split('has no product:').length - 1, i = t.indexOf('has no product:'); put('inbox', n, i > 0 ? t.slice(Math.max(0, i - 60), i + 330) : t.slice(-300));
+const b = p.getByText(/has no product:|have no product:/).first(); await b.scrollIntoViewIfNeeded().catch(() => {}); await p.screenshot({path: 'shots/extraz/inbox.jpg', type: 'jpeg', quality: 60, clip: {x: 740, y: 490, width: 860, height: 610}});

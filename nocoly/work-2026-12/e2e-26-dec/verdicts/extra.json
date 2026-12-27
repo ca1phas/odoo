@@ -920,7 +920,8 @@
    ],
    "times_seen": 2,
    "flow": "E2E-NEW-16",
-   "id": "E2E-NEW-B19"
+   "id": "E2E-NEW-B19",
+   "closed": "A limit of HAP: its import window pairs the columns by itself. Customer and vendor are found by name since 27 December."
   },
   {
    "step": 7,
@@ -976,7 +977,8 @@
    ],
    "times_seen": 2,
    "flow": "E2E-NEW-16",
-   "id": "E2E-NEW-B22"
+   "id": "E2E-NEW-B22",
+   "closed": "A limit of HAP: its import finds a product only by the name shown, [reference] name. The field now says so, and a line without a product is marked red."
   },
   {
    "step": 9,
