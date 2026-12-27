@@ -233,6 +233,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MRP-21",
+   "verdict": "satisfied",
+   "why": "Soap and glycerine were stocked by lot and costed 40.00 and 10.00, the by-product transfer waited for its lot, the order names all lots, and unbuild and traceability were right (run 3 ran all 7 steps).",
+   "records": [
+    "Manufacturing Orders: WH/MO/00394, WH/MO/00395, WH/MO/00397",
+    "Unbuild Orders: UB/00065, UB/00066"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -325,6 +336,9 @@
  ],
  "noticed": [
   "One run of 'Products - On Hand and Forecasted follow the stock moves' (6b10cb2537de72479dc8ce27) failed once on TEST 26DEC MRP r2 Screw, 26 Dec 23:46:26: ExhaustedRetryException at the code step 'Work out the two figures' (run 6b2fe152fde3866cd81b530e). It is the only failure of this workflow since 24 Dec, an error of the platform's code runner; the next stock move put the figures right (32 on hand, 32 forecasted, 32 in WH/Stock).",
-  "Production Dashboard: for about a minute after Produce All, Produced shows the finished goods at quantity x the old product cost (123.33) before the move is rewritten to the real cost (98.00); history of stock move 8ccfbcbc-9120-483d-8ecf-fc64729d2a20 at 12:30:32. It corrects itself."
+  "Production Dashboard: for about a minute after Produce All, Produced shows the finished goods at quantity x the old product cost (123.33) before the move is rewritten to the real cost (98.00); history of stock move 8ccfbcbc-9120-483d-8ecf-fc64729d2a20 at 12:30:32. It corrects itself.",
+  "E2E-MRP-21 step 4: the by-products transfer already has a line without lot; type the lot on that line. A second line makes 4 L and Validate rightly refuses.",
+  "Slow system, run 3: Validate pressed about 3 s after typing new lot numbers on a receipt answered that there is no such lot and the operation type makes no new ones (WH/IN/05543, Validate 13:42:31, lot workflow done 13:44:45); a later Validate worked.",
+  "Slow system, run 1: Produce All pressed about 50 s after Confirm, while component workflows still ran, said Palm Oil 10 L needed, 0 available although the order read Ready (WH/MO/00394, 12:46:18); pressed again later it worked."
  ]
 }

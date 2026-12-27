@@ -229,6 +229,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-WMS-22",
+   "verdict": "satisfied",
+   "why": "Five split methods, the refused Validate, posting with the entry for the perpetual category, a late and a negative landed cost, and the landed cost from the bill all give the expected figures to the sen. All eleven steps pass (run 1, after script corrections in steps 4 to 6).",
+   "records": [
+    "Landed Costs: LC/2026/0045 and the three after it",
+    "run 1: TEST 26DEC WMS desk lamp, lamp cable, ledger bolt"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
