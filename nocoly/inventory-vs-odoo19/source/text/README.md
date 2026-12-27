@@ -70,7 +70,8 @@ Not counted above, but part of the same work: records that a workflow finds by n
 ## Decisions for the Module Owner
 
 1. **Several companies in one app?** Proposal: no, one copy of the app for each company. Inventory's records do not carry a company, nobody is limited to the records of one, and the workflows of all modules take the first company. Several
-   companies in one app would mean work in every module.
+   companies in one app would mean work in every module. **Li Wei agreed on 28 Dec 2026:** one app for each company, in the same or in different organisations.
+   Casimir and hong (Travis) are asked in [`../CLAIMS.md`](../CLAIMS.md) whether they agree.
 2. **A hidden key on the routes *Buy*, *Manufacture* and *Dropship*?** Proposal: yes, as *Replenish on Order (MTO)* already has one (`mto`). Then no workflow needs their name or their id. Odoo does the same with fixed external ids
    (`purchase_stock.route_warehouse0_buy`, `mrp.route_warehouse0_manufacture`, `stock_dropshipping.route_drop_shipping`). The decision of 27 Dec, "no key", was about the places of a warehouse; those are linked by record now.
 3. **What is new in part 3A**, because it was found only now: rules on *Auto* order at once; the operation type *Cross Dock*; *Days to Purchase* and *Security Lead Time for Sales*; places of a contact; the usual warehouse; the order of routes and rules; a deadline that goes on along
