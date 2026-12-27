@@ -1,6 +1,6 @@
 # F. Products, Replenish and forecast
 
-[Back to the overview](README.md). 115 items: 44 same, 42 different, 21 missing, 8 in another module; 5 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 115 items: 46 same, 41 different, 20 missing, 8 in another module; 5 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -134,7 +134,7 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="f-107"></a>F-107 | Expired lots do not count as free to use or forecasted | [product_product.py:11](../../addons/product_expiry/models/product_product.py#L11) | Different | Products › Forecasted; Stock › Free To Use | Lots past their removal date are counted; Odoo takes them out of both numbers |   |
+| <a id="f-107"></a>F-107 | Expired lots do not count as free to use or forecasted | [product_product.py:11](../../addons/product_expiry/models/product_product.py#L11) | Same | Products › Forecasted; Stock › Free To Use |   | [S-849](tests.md#s-849) [S-850](tests.md#s-850) [S-851](tests.md#s-851) [S-852](tests.md#s-852) [S-853](tests.md#s-853) [S-856](tests.md#s-856) [S-859](tests.md#s-859) |
 | <a id="f-108"></a>F-108 | Free quantities, stock value and history at a chosen date | [product.py:163](../../addons/stock/models/product.py#L163) | Same | Inventory at Date (page) |   | [S-751](tests.md#s-751) UF:WMS-23.2 |
 
 ## Refusals and warnings
@@ -148,7 +148,7 @@
 | <a id="f-114"></a>F-114 | UserError(error_msg) | [product.py:1419](../../addons/stock/models/product.py#L1419) | Same | Units & Packagings | The size of a unit stays once it is saved | N36 |
 | <a id="f-115"></a>F-115 | UserError(error_msg) | [product.py:1424](../../addons/stock/models/product.py#L1424) | Same | Units & Packagings | The size of a unit stays once it is saved | N36 |
 | <a id="f-116"></a>F-116 | Warning!: You have product(s) in stock that have no lot/serial number. You can assign lot/serial numbers by doing an inventory adjustment. | [product.py:582](../../addons/stock/models/product.py#L582) | Missing | Products › Tracking | No warning when tracking is switched on while there is stock without numbers |   |
-| <a id="f-117"></a>F-117 | Invalid rule's configuration, the following rule causes an endless loop: %s | [product.py:747](../../addons/stock/models/product.py#L747) | Missing | Stock Rules | No workflow and no rule looks for stock rules that lead in a circle (all of them were searched); what happens then was not tried |   |
+| <a id="f-117"></a>F-117 | Invalid rule's configuration, the following rule causes an endless loop: %s | [product.py:747](../../addons/stock/models/product.py#L747) | Same | Reordering Rules › Order: the text stands in Replenishment Result |   | [A-2001](tests.md#a-2001) |
 | <a id="f-118"></a>F-118 | As other units of measure (ex : %(problem_uom)s) than %(uom)s have already been used for this product, the change of unit of measure can not be done.If you want to change it, please archive … | [product.py:812](../../addons/stock/models/product.py#L812) | Different | Products › Unit | The unit is locked while there is stock or a sale; Odoo refuses only when another unit was used | N35 |
 | <a id="f-119"></a>F-119 | As other units of measure (ex : %(problem_uom)s) than %(uom)s have already been used for this product, the change of unit of measure can not be done.If you want to change it, please archive … | [product.py:824](../../addons/stock/models/product.py#L824) | Different | Products › Unit | The unit is locked while there is stock or a sale; Odoo refuses only when another unit was used | N35 |
 

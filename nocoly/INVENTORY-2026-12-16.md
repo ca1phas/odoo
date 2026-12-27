@@ -1,4 +1,4 @@
-# Inventory: state and changes, 15–27 Dec 2026
+# Inventory: state and changes, 15–28 Dec 2026
 
 **Module Owner, Inventory.** Written for the builders of the other modules: what changed in Inventory since
 `STATE-2026-11-24.md`, what was removed, and what touches your module. Names only, no ids (`PARALLEL-BUILD.md`);
@@ -424,9 +424,53 @@ another*, *Invoicing Sub - A reversal's match takes its number*, *Manufacturing 
 **Activities:** the hidden member field *Auth Owner* had Li Wei as its default. No workflow, view, rule, button, print template, page, chart or code uses it. The default was cleared at 20:35; the field and the 180 old activities that hold Li Wei stay as
 they are. A new activity has it empty (seen at 20:37). The field has the setting *Member*, so the person in it counts as a member of the record; nobody but Li Wei, who is an administrator, was ever in it.
 
-### Written down for the next parts (not started)
+### 28 Dec: part 3A, quantities, dates and documents as in Odoo (running)
 
-Li Wei's list of 27 Dec. Nothing here is started. A is decided and belongs to part 3. B and C stand with a proposal in [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
+Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then done on the screen in EMS with test data (S-816 and later in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)).
+
+**A chain of rules makes all its transfers at once** (live since 03:09)
+
+- *Order* on a reordering rule, and *Confirm* of an order whose line has a route, make one transfer for each step at the same moment. The first is Ready or Waiting, the others are *Waiting Another Operation*. Each has its own date: the lead times of the
+  rules lie between them. *Next Transfers* shows the chain.
+- *Trigger Another Rule* and *Take From Stock, if unavailable, Trigger Another Rule* go on to the next rule, also into another route, a purchase or a manufacturing order. With "if unavailable" only what the stock lacks is ordered.
+- A partial transfer splits the ones behind it: what has arrived becomes Ready, the rest waits for the backorder. *Cancel* follows *Cancel Next Move* of the rules along the whole chain; a transfer that stays takes its goods from the stock.
+- The parts of a kit follow the route of the order line.
+- **Rules that lead in a circle are refused** before anything is made. *Replenishment Result* names the rules. Tried in the app "test" only, on purpose.
+- *Runs:* one for each later transfer when the chain is made. The push that made it before is saved later.
+- *Workflows:* new are *Inventory Sub - one later transfer of a chain of rules*, *Inventory - What the rule of a transfer takes from another rule is ordered*, *Inventory Sub - what waited for one cancelled operation*, *Inventory - What was ordered or
+  assigned does not come, along the chain*. Changed: *Inventory Reordering: Order*, *Inventory Sub - push one done move*, *Inventory Sub - goods for an operation arrived*, *Inventory - a cancelled operation cancels the next ones*, the sub-process
+  for the parts of a kit, *Inventory - A transfer that waits for another operation says so*.
+
+**A reordering rule on *Auto* orders at once** (live since 04:58)
+
+- An operation that waits for goods, or whose demand is changed, asks the rule on *Auto* of its place, or of the nearest place above it. The rule orders when its forecast is below *Min*, up to *Max*.
+- About 15 seconds later one run orders all rules of the warehouse that were asked, one after the other, so one vendor gets one request for quotation. From *Confirm* to the purchase line it took about 35 seconds. When the warehouse was looked at in the
+  same minute already, the next look comes at the start of the next minute, up to a minute later. The daily run at 05:30 stays as it was.
+- **The same shortage is ordered once.** Only one run can order a rule at a time; a second one, or a person who presses *Order* in that moment, is told so. Tried with three orders confirmed together, with *Order* pressed while the automatic run was on its way,
+  and by script with two runs in the same second, three times.
+- *Runs:* for each moment and warehouse one run of the look and one of *Order* for each rule that was asked. One order with two products and two rules used 3 runs more; three orders confirmed together also used 3.
+- As in Odoo, a transfer that a rule made does not ask by itself. EMS does a little more: when the place that such a transfer takes from has a rule that buys or manufactures, that rule is asked too.
+- *Workflows:* *Inventory - Goods an operation waits for are asked of the automatic reordering rule of their place* and its twin *Inventory - A changed demand is asked …* (change both when you change one), *Inventory - Automatic reordering rules that were
+  asked order a moment later*. Switched off: the old *Inventory - A reordering rule that was asked orders a minute later* (ZZ obsolete). Hidden service fields: two on Reordering Rules, two on Warehouses.
+
+**Goods past their removal date are not free** (live since 06:30)
+
+- *Stock › Free To Use* leaves out lots whose *Removal Date* is over, except what is already reserved. *On Hand* stays. *Forecasted* of the product and *Forecast* and *To Order* of its reordering rules leave them out too. It happens at the very minute of the
+  removal date, and within seconds when the date is changed.
+- Such a lot is never reserved by itself. A person can still choose or scan it; *Validate* then asks for *Accept Expired Lots*, as before.
+- The product must have a removal date on its lots; nothing changes for other goods. 18 old lots were past their date and were marked; all belong to test products.
+- *For your workflows:* read *Free To Use* when you promise goods. When a person may also take an expired lot, read the hidden field *Not Reserved (Service)* of the same worksheet: it is On Hand less Reserved, as *Free To Use* was before.
+- *Workflows:* new are *Inventory - A lot reaches its removal date* and *Inventory - The removal date of a lot was changed*. Changed: *Products - On Hand and Forecasted follow the stock moves*, *Inventory Reordering: Refresh Replenishment* and *: Order*,
+  both *Inventory - allocate stock*, *check posting availability*, *a line takes more from its own stock*, *refresh a posted line's stock balance*, and the scan screen (its copy in `screens/` is the live one).
+
+**Our mistakes on the way**
+
+- 03:04 to 03:28: *Inventory - a cancelled operation cancels the next ones* had a wrong filter. Three runs of hong (Travis)'s test failed at 03:27 because of it. Nothing was cancelled wrongly.
+- 04:58 to 05:38: a rule on *Auto* that was asked in the same minute as an earlier run waited for the next run. Only our own test rules were hit, nothing was ordered twice.
+
+### Written down for the next parts
+
+Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A, which is running; B stays as it is for now; C is part 3B. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
 missing or different, with its part: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
 **A. To be made as in Odoo**
@@ -436,7 +480,7 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 3. Decided on 27 Dec, 23:15: *Inventory - Location full path* no longer starts on *Full Location Path* (the older fault above). It saves runs as well.
 4. Decided on 27 Dec, 23:15: *Inventory Sub - one resupply route* no longer finds the transit places and the operation types *Pick* and *Pack* by name.
 
-**B. To be decided: fixed Malaysian time**
+**B. Fixed Malaysian time: left as it is for now (decided 28 Dec)**
 
 - *Now:* 78 workflows (87 code steps) add eight hours to find the local day: Casimir 48, Li Wei 24, hong (Travis) 6. Inventory has 23 of them: *Apply*, *Check Availability*, *Record Count*, *Inventory - count selected balances*, *- a count is
   applied*, *- a count found more: waiting transfers reserve*, *- a new balance gets its next count date*, *- next count date of a location*, *- a lot's expiry dates follow its product*, *- Relocate one stock line*, *- Replenish a product*,
@@ -449,7 +493,7 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 - *Effect:* right for Malaysia, and for Singapore, Hong Kong and China, which have the same time. In another time zone a day would begin at the wrong hour, for example for due dates, count dates and expiry dates.
 - *Proposal:* leave it while the customers are in UTC+8. For the first customer elsewhere: one *Time Zone* on the company, which the code steps read instead of the fixed eight hours, in all modules together.
 
-**C. To be decided: RM**
+**C. RM: to be changed in part 3B, as soon as *Companies* has a *Currency* (decided 28 Dec; asked of Casimir in `CLAIMS.md`)**
 
 - *Now:* 130 workflows (186 steps) write RM or MYR in a text or a code step: Casimir 115, hong (Travis) 11, Li Wei 4. Ours are *Inventory Sub - print labels* (prices on labels), *Add Shipping* and *Inventory - shipping cost of a validated delivery*; the
   fourth, *Inventory - Sales Order creates Delivery*, only has it in the description of a step. Of 81 money fields 41 are set to MYR, 38 have no currency and 2 are set to Hong Kong dollars, probably by mistake (Sales Teams › *Invoiced This Month*
@@ -594,9 +638,8 @@ From the click to the finished result, in seconds.
 The short list. Item by item, with the reason for each: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
 - A refusal is a card on the screen, not a dialog.
-- Routes: one route per sales order line (Odoo 19 allows several). The next transfer of a hand-made chain of pull rules appears when the goods of the one
-  before have arrived; Odoo makes all of them at once. *Take From Stock, if unavailable, Trigger Another Rule* ends such a chain. A kit line with a route of its
-  own is delivered the normal way. *Archive* on a route takes all its rules along; Odoo leaves out those whose destination is archived.
+- Routes: one route per sales order line (Odoo 19 allows several). Each order line with a route of its own gets its own transfer at every step; Odoo puts the lines
+  of one order on one transfer. *Archive* on a route takes all its rules along; Odoo leaves out those whose destination is archived.
 - When only part of what the route *Replenish on Order* ordered for a delivery has arrived, the rest of that delivery is served from the free stock. Goods assigned to it on a receipt
   are different: their rest waits for the backorder, and after *No Backorder* it is served from the stock (in Odoo it keeps waiting for the finished receipt).
 - An RFQ that a rule makes for a delivery is dated from today, not from the day of the delivery (request to Purchase in `CLAIMS.md`).

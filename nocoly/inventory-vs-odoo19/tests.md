@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-815**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-860**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -829,6 +829,51 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-813"></a>S-813 | 27 Dec | Reordering Rules | roles: Inventory User only reads the rules, in the form of Inventory Administrator the Location fills in and follows the Warehouse | right |
 | <a id="s-814"></a>S-814 | 27 Dec | Scrap | as Inventory User: a scrap with the proposed places, one with Scrap chosen by hand, one from another warehouse, all Done | right |
 | <a id="s-815"></a>S-815 | 27 Dec | Warehouses | Archive of three test warehouses after the change: places, types and rules are off | right |
+| <a id="s-816"></a>S-816 | 28 Dec | Reordering Rules | Order on a rule with a route of three pull rules: the three transfers stand there at once, the first Ready, the others Waiting Another Operation, each with its own date | right |
+| <a id="s-817"></a>S-817 | 28 Dec | Reordering Rules | Order on a rule whose chain starts with a purchase: the transfer to the shop and the request for quotation are made together | right |
+| <a id="s-818"></a>S-818 | 28 Dec | Reordering Rules | Order on a rule with Take From Stock, if unavailable: 3 of 8 are taken from stock, only the missing 5 are bought | right |
+| <a id="s-819"></a>S-819 | 28 Dec | Transfers | Traceability of the first transfer shows the next one of the chain | right |
+| <a id="s-820"></a>S-820 | 28 Dec | Transfers | first transfer of a chain 6 of 10 done, Create Backorder: the next transfer is split into 6 Ready and 4 that wait for the backorder, at the second step the link of the 6 was lost (repaired 03:27, seen again 04:17) | was wrong, repaired later or written down |
+| <a id="s-821"></a>S-821 | 28 Dec | Transfers | the backorders of the chain validated one after the other: the last transfer becomes Ready with all 10 and is Done | right |
+| <a id="s-822"></a>S-822 | 28 Dec | Transfers | Cancel Transfer on the first of a chain whose last rule does not cancel the next one: the second is cancelled too, the third stays and takes from stock | right |
+| <a id="s-823"></a>S-823 | 28 Dec | Transfers | Cancel Transfer on the first of a chain whose rules all cancel the next one: all three are cancelled | right |
+| <a id="s-824"></a>S-824 | 28 Dec | Transfers | receipt with goods for two chains validated: each waiting transfer gets its own pieces, 10 and 8 | right |
+| <a id="s-825"></a>S-825 | 28 Dec | Transfers | Confirm an order whose line has a route of three steps: three transfers at once, the delivery with the delivery method of the order, validated one after the other until Delivered | right |
+| <a id="s-826"></a>S-826 | 28 Dec | Transfers | Confirm an order with two kits and a route on the line: the parts follow the route (before they went the normal way), all validated until Delivered | right |
+| <a id="s-827"></a>S-827 | 28 Dec | Transfers | Confirm an order without a route: one normal delivery | right |
+| <a id="s-828"></a>S-828 | 28 Dec | Reordering Rules | Min and Max raised on the form: To Order follows, Order appears, the card says which transfer was made | right |
+| <a id="s-829"></a>S-829 | 28 Dec | Transfers | Cancel an order with a chain of three transfers: all three are cancelled | right |
+| <a id="s-830"></a>S-830 | 28 Dec | Transfers | three steps with two partial transfers in a row: every backorder waits for the one before it, what has arrived keeps its place in the chain | right |
+| <a id="s-831"></a>S-831 | 28 Dec | Transfers | delivery at the end of a chain: 3 of 5 sent, the backorder with 2 keeps the delivery method, Create Return takes 3 back | right |
+| <a id="s-832"></a>S-832 | 28 Dec | Reordering Rules | Confirm an order that takes two products below Min: the rules on Auto order both within 35 seconds, two lines on one request for quotation | right |
+| <a id="s-833"></a>S-833 | 28 Dec | Reordering Rules | three orders confirmed together from the list: the same rule orders once, exactly what is missing for all three | right |
+| <a id="s-834"></a>S-834 | 28 Dec | Reordering Rules | the same for a rule that manufactures: one manufacturing order for all | right |
+| <a id="s-835"></a>S-835 | 28 Dec | Reordering Rules | Order pressed by hand while the automatic run is on its way: the purchase line is raised once, the automatic run finds nothing left | right |
+| <a id="s-836"></a>S-836 | 28 Dec | Reordering Rules | goods leave a shop with a rule on Auto and a route of three steps: the whole chain is ordered at once | right |
+| <a id="s-837"></a>S-837 | 28 Dec | Transfers | a move inside the place of the rule asks no rule | right |
+| <a id="s-838"></a>S-838 | 28 Dec | Reordering Rules | a rule asked while the run of its warehouse is at work was left for later (repaired 05:26) | was wrong, repaired later or written down |
+| <a id="s-839"></a>S-839 | 28 Dec | Reordering Rules | goods leave a shelf: the rule of the place above orders | right |
+| <a id="s-840"></a>S-840 | 28 Dec | Reordering Rules | the chain of one rule asks the next rule: both order in the same run | right |
+| <a id="s-841"></a>S-841 | 28 Dec | Reordering Rules | the daily run after the orders: eleven rules on Auto, nothing is ordered a second time | right |
+| <a id="s-842"></a>S-842 | 28 Dec | Reordering Rules | a rule asked in the same minute as an earlier run was not ordered (repaired 05:38) | was wrong, repaired later or written down |
+| <a id="s-843"></a>S-843 | 28 Dec | Reordering Rules | a product that is manufactured and its component, both on Auto: the manufacturing order, then the purchase of the component | right |
+| <a id="s-844"></a>S-844 | 28 Dec | Reordering Rules | two orders confirmed in the same minute, the second just after the run: both are looked at, nothing twice | right |
+| <a id="s-845"></a>S-845 | 28 Dec | Transfers | one product twice on an order, 2 replenished on order and 3 from stock: the 2 are bought for this order, the 3 lower the forecast | right |
+| <a id="s-846"></a>S-846 | 28 Dec | Reordering Rules | quantity raised on a confirmed order: the forecast went below Min, no rule was asked (repaired 05:52, seen again 05:53: ordered up to Max) | was wrong, repaired later or written down |
+| <a id="s-847"></a>S-847 | 28 Dec | Reordering Rules | a rule on Auto without a vendor: Replenishment Result says what is missing, the other rules go on | right |
+| <a id="s-848"></a>S-848 | 28 Dec | Transfers | Unreserve on a delivery: Waiting again, the rules are asked and order nothing twice | right |
+| <a id="s-849"></a>S-849 | 28 Dec | Lots & Serial Numbers | Removal Date set to yesterday: within 8 seconds Free To Use of the lot is 0, Forecasted of the product and To Order of its rule follow | right |
+| <a id="s-850"></a>S-850 | 28 Dec | Stock | the lot past its removal date shows Free To Use 0, the two others 10 | right |
+| <a id="s-851"></a>S-851 | 28 Dec | Transfers | Confirm an order for a product with a lot past its removal date: another lot is reserved | right |
+| <a id="s-852"></a>S-852 | 28 Dec | Lots & Serial Numbers | Removal Date reached while 4 of 10 are reserved: at that very minute Free To Use becomes 0, the 4 stay reserved, Forecasted goes down by 6 | right |
+| <a id="s-853"></a>S-853 | 28 Dec | Lots & Serial Numbers | Removal Date set to a later day: the lot counts again | right |
+| <a id="s-854"></a>S-854 | 28 Dec | Stock Move Lines | a lot past its removal date is chosen by hand on a delivery and saved: it is reserved | right |
+| <a id="s-855"></a>S-855 | 28 Dec | Transfers | Validate with that lot is refused with the name of the lot, with Accept Expired Lots ticked it is posted | right |
+| <a id="s-856"></a>S-856 | 28 Dec | Reordering Rules | Order 22 with Take From Stock, if unavailable: 20 good pieces are taken, 2 are bought, the 6 past their removal date are left out | right |
+| <a id="s-857"></a>S-857 | 28 Dec | Transfers | Cancel Transfer frees the pieces, Check Availability on a waiting delivery then reserves 2 of a good lot | right |
+| <a id="s-858"></a>S-858 | 28 Dec | Barcode | scan screen: a lot past its removal date is scanned instead of the reserved one, 2 of 2, Validate says why it is not posted | right |
+| <a id="s-859"></a>S-859 | 28 Dec | Lots & Serial Numbers | Removal Date emptied: the lot counts again | right |
+| <a id="s-860"></a>S-860 | 28 Dec | Transfers | the two parts of a kit with a route on the line get a transfer of their own at every step, one transfer for both would do | was wrong, repaired later or written down |
 
 ## Through the API
 
@@ -885,3 +930,5 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-1054"></a>A-1054 | Create Landed Costs on a vendor bill | right |
 | <a id="a-1066"></a>A-1066 | Validate: a transfer where no operation has a quantity | right |
 | <a id="a-1069"></a>A-1069 | Delivery slip with a real signature | right |
+| <a id="a-2001"></a>A-2001 | App "test": the code that runs before Order makes anything gets rules that lead in a circle, of two and of three rules: refused, the rules are named; a good chain goes through. Not tried in EMS on purpose | right |
+| <a id="a-2002"></a>A-2002 | Two runs of Order on the same reordering rule in the same second, three times: ordered exactly once each time (by script, nobody can press that fast) | right |

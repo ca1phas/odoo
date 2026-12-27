@@ -813,3 +813,48 @@
 {"n": 813, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "roles: Inventory User only reads the rules, in the form of Inventory Administrator the Location fills in and follows the Warehouse"}
 {"n": 814, "day": "27 Dec", "sheet": "Scrap", "result": "ok", "what": "as Inventory User: a scrap with the proposed places, one with Scrap chosen by hand, one from another warehouse, all Done"}
 {"n": 815, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "Archive of three test warehouses after the change: places, types and rules are off"}
+{"n": 816, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order on a rule with a route of three pull rules: the three transfers stand there at once, the first Ready, the others Waiting Another Operation, each with its own date"}
+{"n": 817, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order on a rule whose chain starts with a purchase: the transfer to the shop and the request for quotation are made together"}
+{"n": 818, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order on a rule with Take From Stock, if unavailable: 3 of 8 are taken from stock, only the missing 5 are bought"}
+{"n": 819, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Traceability of the first transfer shows the next one of the chain"}
+{"n": 820, "day": "28 Dec", "sheet": "Transfers", "result": "bug", "what": "first transfer of a chain 6 of 10 done, Create Backorder: the next transfer is split into 6 Ready and 4 that wait for the backorder, at the second step the link of the 6 was lost (repaired 03:27, seen again 04:17)"}
+{"n": 821, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the backorders of the chain validated one after the other: the last transfer becomes Ready with all 10 and is Done"}
+{"n": 822, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel Transfer on the first of a chain whose last rule does not cancel the next one: the second is cancelled too, the third stays and takes from stock"}
+{"n": 823, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel Transfer on the first of a chain whose rules all cancel the next one: all three are cancelled"}
+{"n": 824, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt with goods for two chains validated: each waiting transfer gets its own pieces, 10 and 8"}
+{"n": 825, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Confirm an order whose line has a route of three steps: three transfers at once, the delivery with the delivery method of the order, validated one after the other until Delivered"}
+{"n": 826, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Confirm an order with two kits and a route on the line: the parts follow the route (before they went the normal way), all validated until Delivered"}
+{"n": 827, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Confirm an order without a route: one normal delivery"}
+{"n": 828, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Min and Max raised on the form: To Order follows, Order appears, the card says which transfer was made"}
+{"n": 829, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel an order with a chain of three transfers: all three are cancelled"}
+{"n": 830, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "three steps with two partial transfers in a row: every backorder waits for the one before it, what has arrived keeps its place in the chain"}
+{"n": 831, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "delivery at the end of a chain: 3 of 5 sent, the backorder with 2 keeps the delivery method, Create Return takes 3 back"}
+{"n": 832, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Confirm an order that takes two products below Min: the rules on Auto order both within 35 seconds, two lines on one request for quotation"}
+{"n": 833, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "three orders confirmed together from the list: the same rule orders once, exactly what is missing for all three"}
+{"n": 834, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "the same for a rule that manufactures: one manufacturing order for all"}
+{"n": 835, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order pressed by hand while the automatic run is on its way: the purchase line is raised once, the automatic run finds nothing left"}
+{"n": 836, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "goods leave a shop with a rule on Auto and a route of three steps: the whole chain is ordered at once"}
+{"n": 837, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "a move inside the place of the rule asks no rule"}
+{"n": 838, "day": "28 Dec", "sheet": "Reordering Rules", "result": "bug", "what": "a rule asked while the run of its warehouse is at work was left for later (repaired 05:26)"}
+{"n": 839, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "goods leave a shelf: the rule of the place above orders"}
+{"n": 840, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "the chain of one rule asks the next rule: both order in the same run"}
+{"n": 841, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "the daily run after the orders: eleven rules on Auto, nothing is ordered a second time"}
+{"n": 842, "day": "28 Dec", "sheet": "Reordering Rules", "result": "bug", "what": "a rule asked in the same minute as an earlier run was not ordered (repaired 05:38)"}
+{"n": 843, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "a product that is manufactured and its component, both on Auto: the manufacturing order, then the purchase of the component"}
+{"n": 844, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "two orders confirmed in the same minute, the second just after the run: both are looked at, nothing twice"}
+{"n": 845, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "one product twice on an order, 2 replenished on order and 3 from stock: the 2 are bought for this order, the 3 lower the forecast"}
+{"n": 846, "day": "28 Dec", "sheet": "Reordering Rules", "result": "bug", "what": "quantity raised on a confirmed order: the forecast went below Min, no rule was asked (repaired 05:52, seen again 05:53: ordered up to Max)"}
+{"n": 847, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "a rule on Auto without a vendor: Replenishment Result says what is missing, the other rules go on"}
+{"n": 848, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Unreserve on a delivery: Waiting again, the rules are asked and order nothing twice"}
+{"n": 849, "day": "28 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Removal Date set to yesterday: within 8 seconds Free To Use of the lot is 0, Forecasted of the product and To Order of its rule follow"}
+{"n": 850, "day": "28 Dec", "sheet": "Stock", "result": "ok", "what": "the lot past its removal date shows Free To Use 0, the two others 10"}
+{"n": 851, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Confirm an order for a product with a lot past its removal date: another lot is reserved"}
+{"n": 852, "day": "28 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Removal Date reached while 4 of 10 are reserved: at that very minute Free To Use becomes 0, the 4 stay reserved, Forecasted goes down by 6"}
+{"n": 853, "day": "28 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Removal Date set to a later day: the lot counts again"}
+{"n": 854, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "a lot past its removal date is chosen by hand on a delivery and saved: it is reserved"}
+{"n": 855, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate with that lot is refused with the name of the lot, with Accept Expired Lots ticked it is posted"}
+{"n": 856, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order 22 with Take From Stock, if unavailable: 20 good pieces are taken, 2 are bought, the 6 past their removal date are left out"}
+{"n": 857, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel Transfer frees the pieces, Check Availability on a waiting delivery then reserves 2 of a good lot"}
+{"n": 858, "day": "28 Dec", "sheet": "Barcode", "result": "ok", "what": "scan screen: a lot past its removal date is scanned instead of the reserved one, 2 of 2, Validate says why it is not posted"}
+{"n": 859, "day": "28 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Removal Date emptied: the lot counts again"}
+{"n": 860, "day": "28 Dec", "sheet": "Transfers", "result": "bug", "what": "the two parts of a kit with a route on the line get a transfer of their own at every step, one transfer for both would do"}

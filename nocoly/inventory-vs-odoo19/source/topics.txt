@@ -1,6 +1,6 @@
 # topic|title|importance (1 quantities, documents or a daily job; 2 slower work or information that is missing; 3 comfort; 4 no need)|decision (do, wait, decide, later, no)|part|what is different and why this recommendation|note for rows without one
 # --- 1: quantities, documents, or a daily job that cannot be done
-chains|A route of several steps made by hand|1|do|3A|Odoo makes all transfers of the chain when the order is confirmed; EMS makes the next one when the goods of the one before have arrived. "Trigger Another Rule" ends too early. Decided on 27 Dec|
+chains|The moves before and after a move|2|do|3A|The chain itself is made at once since 28 Dec. Left: a single move does not show the moves before and after it, only its transfer shows the next transfers|
 kitroute|A kit on an order line with a route of its own|1|do|3A|Belongs to the chain above: the parts are delivered the normal way instead of by that route|
 crossdock|Operation type Cross Dock for each warehouse|2|do|3A|Goods that go straight from the arrivals to the departures. Odoo makes this type for a warehouse that receives and delivers in several steps; in EMS it is added by hand. Goes well with the chain above|
 severalroutes|Several routes on one order line|1|wait|3A|Waits for Casimir's answer (asked in CLAIMS.md)|
@@ -107,3 +107,4 @@ rfid|RFID readers|4|no||A limit of the platform: the reader needs its driver in 
 iot|Scales and printers connected to the app|3|study|5|Decided on 28 Dec: first find out whether a cloud service can be connected, then Li Wei decides. Odoo needs a device box beside the computer|Needs a device box
 autoprint|Papers go to the printer by themselves|3|study|5|Decided on 28 Dec: first find out whether a cloud print service can be connected, then Li Wei decides. Today the files are kept on the transfer and printed by hand|
 email|Delivery e-mail|2|do|own task|Built and switched off on purpose; to be switched on later, see the open task in the Inventory report|
+oneperstep|One transfer at every step for all lines of an order|2|do|3A|Found on 28 Dec: with a route on the order lines, three lines make three picks, three packs and three deliveries; Odoo makes one of each|

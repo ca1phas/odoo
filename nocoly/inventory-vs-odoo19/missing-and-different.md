@@ -1,19 +1,8 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 765 items in 104 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 761 items in 102 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
-
-### <a id="chains"></a>A route of several steps made by hand
-
-Do, part 3A. 4 items: 4 different. Odoo makes all transfers of the chain when the order is confirmed; EMS makes the next one when the goods of the one before have arrived. "Trigger Another Rule" ends too early. Decided on 27 Dec.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-166](c-transfers.md#c-166) | Destination Moves `stock.move.move_dest_ids` | Transfers › Next Transfers | The chain is shown from transfer to transfer |
-| [C-168](c-transfers.md#c-168) | Origin Moves `stock.move.move_orig_ids` | Transfers › Next Transfers | Kept, hidden on the move: the chain is shown from transfer to transfer |
-| [C-177](c-transfers.md#c-177) | Supply Method `stock.move.procure_method` | Stock Moves | Kept, hidden: who made the move stands on the transfer |
-| [I-136](i-routes-and-replenishment.md#i-136) | Pull rules: a chain of transfers for an order | Stock Rules | One step after the other: a hand-made route of several steps is not made at once, and Trigger Another Rule stops early |
 
 ### <a id="leadtimes"></a>Days to Purchase, Security Lead Time for Sales
 
@@ -25,30 +14,6 @@ Do, part 3A. 4 items: 1 different, 3 missing. Two settings that move the dates o
 | [A-073](a-menus-and-settings.md#a-073) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `security_lead` | Companies | Deliveries are planned some days before the promised date |
 | [A-083](a-menus-and-settings.md#a-083) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `use_security_lead` | Companies | Deliveries are planned some days before the promised date |
 | [I-143](i-routes-and-replenishment.md#i-143) | Lead days: vendor, manufacturing, rules, days to purchase, horizon | Reordering Rules | Vendor, manufacturing, rules and horizon; the settings Days to Purchase and Security Lead Time are missing |
-
-### <a id="kitroute"></a>A kit on an order line with a route of its own
-
-Do, part 3A. 1 item: 1 different. Belongs to the chain above: the parts are delivered the normal way instead of by that route.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [I-138](i-routes-and-replenishment.md#i-138) | The parts of a kit follow the route of the order line | Order Lines › Route | A kit line with a route of its own is delivered the normal way |
-
-### <a id="autoorder"></a>Reordering rules on Auto order at once
-
-Do, part 3A. 1 item: 1 different. Odoo orders the moment a confirmed transfer takes the stock below the minimum; EMS does so only for goods that are manufactured, everything else is ordered the next morning at 05:30.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-285](c-transfers.md#c-285) | Rules on Auto order at once when a transfer is confirmed that takes the stock below the minimum | Reordering Rules › Trigger | Only rules that manufacture are asked, one minute later; the others order the next morning at 05:30 |
-
-### <a id="expiryfree"></a>Expired lots count as free
-
-Do, part 3A. 1 item: 1 different. Free To Use and Forecasted still count lots past their removal date. Decided on 27 Dec.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-107](f-products-and-forecast.md#f-107) | Expired lots do not count as free to use or forecasted | Products › Forecasted; Stock › Free To Use | Lots past their removal date are counted; Odoo takes them out of both numbers |
 
 ### <a id="opdates"></a>Dates of the operations of one transfer
 
@@ -239,7 +204,7 @@ Decided: stays different from Odoo. 56 items: 18 different, 38 missing. Decided 
 
 ### <a id="smallchecks"></a>Warnings and refusals that are missing
 
-Do, part 3A. 11 items: 3 different, 8 missing. For example: tracking switched on while there is stock without numbers, rules that lead in a circle, goods of two couriers in one package.
+Do, part 3A. 10 items: 3 different, 7 missing. For example: tracking switched on while there is stock without numbers, rules that lead in a circle, goods of two couriers in one package.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -247,13 +212,22 @@ Do, part 3A. 11 items: 3 different, 8 missing. For example: tracking switched on
 | [E-166](e-stock-and-counts.md#e-166) | Warning: | Stock › Count | No warning when a serial number that is counted stands in another place |
 | [E-168](e-stock-and-counts.md#e-168) | You cannot delete a scrap which is done. | Scrap | A done scrap is locked five minutes after it is done; until then the menu still offers Delete |
 | [F-116](f-products-and-forecast.md#f-116) | Warning!: You have product(s) in stock that have no lot/serial number. You can assign lot/serial numbers by doing an inventory adjustment. | Products › Tracking | No warning when tracking is switched on while there is stock without numbers |
-| [F-117](f-products-and-forecast.md#f-117) | Invalid rule's configuration, the following rule causes an endless loop: %s | Stock Rules | No workflow and no rule looks for stock rules that lead in a circle (all of them were searched); what happens then was not tried |
 | [G-051](g-lots-and-expiry.md#g-051) | You are not allowed to change the product linked to a serial or lot number if some stock moves have already been created with that number. This would lead to inconsistencies in your stock. | Lots & Serial Numbers › Product | Locked while there is stock of it; Odoo as soon as it was moved once |
 | [H-178](h-places-and-packages.md#h-178) | Warning: Selected storage category does not exist in the 'store to' location or any of its sublocations | Putaway Rules | No warning when no location below has the storage category |
 | [H-181](h-places-and-packages.md#h-181) | You cannot set a location as a scrap location when it is assigned as a destination location for a manufacturing type operation. | Locations › Location Type | A place where manufacturing puts its goods can be made a loss location |
 | [J-066](j-delivery-methods.md#j-066) | Carrier %s cannot have the same tag in both Must Have Tags and Excluded Tags. | Delivery Methods | The same tag can stand under Must Have Tags and Excluded Tags |
 | [J-080](j-delivery-methods.md#j-080) | You cannot pack products into the same package when they have different carriers (i.e. check that all of their transfers have a carrier assigned and are using the same carrier). | Batch Transfers › Put In Pack | Goods of two delivery methods can go into one package |
 | [L-063](l-sales-and-purchase.md#l-063) | Warning!: This product has the "Buy" route checked but is not purchasable. | Products › Routes | No warning when the route Buy stands on a product that cannot be bought |
+
+### <a id="chains"></a>The moves before and after a move
+
+Do, part 3A. 3 items: 3 different. The chain itself is made at once since 28 Dec. Left: a single move does not show the moves before and after it, only its transfer shows the next transfers.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-166](c-transfers.md#c-166) | Destination Moves `stock.move.move_dest_ids` | Transfers › Next Transfers | Shown from transfer to transfer, not on the single move |
+| [C-168](c-transfers.md#c-168) | Origin Moves `stock.move.move_orig_ids` | Transfers › Next Transfers | Kept, hidden on the move |
+| [C-177](c-transfers.md#c-177) | Supply Method `stock.move.procure_method` | Stock Moves | Kept, hidden on the move |
 
 ### <a id="contactplaces"></a>Places of a contact (Customer Location, Vendor Location)
 
@@ -309,6 +283,14 @@ Do, part 3A. 1 item: 1 missing. As soon as possible, or all at once: set once fo
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [B-057](b-operation-types.md#b-057) | Move Type `stock.picking.type.move_type` | Operation Types | Shipping Policy as usual setting of an operation type (EMS: from the order or the company) |
+
+### <a id="oneperstep"></a>One transfer at every step for all lines of an order
+
+Do, part 3A. 1 item: 1 different. Found on 28 Dec: with a route on the order lines, three lines make three picks, three packs and three deliveries; Odoo makes one of each.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-362](c-transfers.md#c-362) | Operations of one order with the same places share one transfer | Transfers | Each order line with a route of its own, and each part of a kit, gets a transfer of its own at every step |
 
 ### <a id="groupby"></a>Group the lists by a field
 
