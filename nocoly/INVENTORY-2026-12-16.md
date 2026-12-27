@@ -1,4 +1,4 @@
-# Inventory: state and changes, 15–25 Dec 2026
+# Inventory: state and changes, 15–27 Dec 2026
 
 **Module Owner, Inventory.** Written for the builders of the other modules: what changed in Inventory since
 `STATE-2026-11-24.md`, what was removed, and what touches your module. Names only, no ids (`PARALLEL-BUILD.md`);
@@ -60,9 +60,9 @@ were taken by Inventory on 25 Dec at 13:49 and were all seen working in the brow
 - **Returns** copy *Priority* and *Shipping Policy* of the transfer. A transfer made by a workflow without them gets
   *Normal* and *As soon as possible*, the values the form gives.
 - **Relocate** takes goods out of their package when anything else of that package stays, in the same place or
-  another (the rest in another place: not yet tried in the browser).
+  another. (Since 27 Dec a package cannot stand in two places any more, see below.)
 - **Counts:** a *Scheduled Count Date* typed on a new stock line is kept. *Apply* asks first when a product tracked by
-  lots is counted without a lot (*Apply All* has the same check, not yet tried in the browser). A line added for a
+  lots is counted without a lot; *Apply All* has the same check (seen on 27 Dec). A line added for a
   product and place that already has one joins it, and a message on the screen says so.
 - **Return for Exchange:** the message says that both transfers are being confirmed.
 - **Request a Count** (17:13; seen by hong (Travis), BAL/04181): on a product with more than 100 lots at one place the workflow stopped (20006, too many source records). The set of records and the write behind it are now one step *update records by condition*, which has no such limit. Tried from the form and from the list with 175 lots at KUA/Stock: date and person go onto all of them, and off again.
@@ -197,10 +197,86 @@ receipts with *Assign Owner*, automatic batches and waves in all their groupings
 reasons, *Return for Exchange*, *Accept Expired Lots*, *Manufacture to Resupply*, a route applied to a warehouse, and the refused archive of an
 operation type or a warehouse that is still in use.
 
+### Night of 26 to 27 Dec: scan settings, camera, phone, role *Inventory User*
+
+The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 03:48. Everything repaired here is in Inventory's own workflows, views and scan screen.
+
+**Found and repaired**
+
+- **A backorder of a receipt or a return with lots** (23:38) had lines with quantity 0 and stayed *Waiting*. Its lines carry the open quantity and the
+  lot now, and what the lines do not cover gets a line of its own. A delivery from our own stock works as before. Seen: a return, a backorder of that
+  backorder, a vendor receipt and a delivery.
+- **A package is in one place only** (27 Dec, 01:10). When a part of a package was delivered or returned, the other part kept the same package number in
+  another place, so the package stood in two places. *Validate* answers now, as Odoo does with an error:
+  - Only a part of a package goes: the package stays with the rest and the goods go without a package. A card says so and asks to press *Validate* again.
+  - The *Destination Package* still holds goods at another place, or would go to two places in one transfer: refused, and a card says why.
+  - A whole package, also one with several products, goes as before, without a question.
+  - Eleven situations seen. On 27 Dec, 01:45, none of the 45 packages with goods stood in two places.
+- **A *Container* chosen for a package that has no goods of its own** (23:45) stopped the workflow. Both packages show the right place now.
+- **A pallet with a full and an empty box** (23:51) lost its place, and *Refresh Contents* did not bring it back. It does now.
+- **Packages after a count** (27 Dec, 03:01 to 03:35). *Apply All* left a package with its old contents and place: a package counted to 0 still said "6 units at …".
+  *Apply* put it right only after five minutes. Both put it right at once now. Seen: a line in a package and a loose line in the same *Apply All*, a package
+  counted to 0 (empty, without a place), and both buttons on a line without a package. Packages counted or changed before kept their old words:
+  *Refresh Contents* was pressed on 49 of them. PACK/00122 belongs to another module's test and still says 6 for 3 units; the button puts it right. The same holds for PACK/00185 in the test
+  warehouse XVQ, which kept its place after a failed run of 26 Dec, 23:05.
+- ***Refresh Contents* on an empty box inside another box** (27 Dec, 03:46) left the outer box at its old place; the other buttons did it right. The outer box follows now, after
+  about three seconds (seen on PACK/00022 in PACK/00023); a package with goods stays as it was.
+- **Scan screen** (26 Dec, 21:52 to 23:02, and 27 Dec, 02:08 to 02:37; source: `screens/barcode.scan-screen.jsx`):
+  - *Put in Pack* failed on operation types with *Set Package Type*. This was our own mistake: on 26 Dec at 10:29 the button was split in two, and the
+    scan screen still pressed the old one. It presses the right one now and asks "Which package type?" when none was scanned.
+  - *Move Entire Packages* took a package as a whole although the transfer needs only a part of it.
+  - Camera: a barcode kept in view was counted again and again on a slow device. It counts again only after it was out of view.
+  - Phone: *Validate* and *Close* lay under the two arrows that HAP draws at the lower right. They stand clear of them now. In the list of an operation type
+    the state no longer lies over the date.
+  - After a refused camera permission the window says how to allow it again. Refusals that the platform gives in Chinese are shown in English (not
+    seen in use yet).
+  - A number counted too high and taken back no longer leaves the plan too high.
+  - A product, lot or package scanned to see its stock: a package did not say which products are in it, and on a phone the answer stood below the tiles, out of
+    sight. The message line answers now, also in the camera window (for example "2 × … at KUA/Stock", or "50 here, 47 in other warehouses"). The card stands on
+    top, on the start screen and in the lists. For a product or a lot it has one line with the total for each place of the station's warehouse and one line
+    for all other warehouses; packages, lots, owners and what is reserved open with a tap on a line.
+- **Lists on a phone** (27 Dec, 00:29 and 01:56): on the page *Forecast* the open moves showed only an internal key, and 13 more lists had no or too few
+  fields on their cards (*On Hand history*, *Valuation*, *Expired*, *Delivery Methods*, *Delivery Price Rules*, *Reordering Rules*, *Routes*, *Package
+  History* …). The cards show product, quantity, date, place and transfer now, two fields a row. The columns on a computer are the same as before.
+
+**Tried and right**
+
+- **The settings of *Barcode App***, each on and off: *Barcode* of the type, *Move Entire Packages*, *Show Reserved Lots/Serial Numbers*, *Require Product Scan*
+  (also in a batch), *Allow Extra Products*, *Group Batch Lines*, *Allow Full Picking Validation*, *Require All Products to Be Packed*, *Lot/Serial Number*
+  (mandatory, optional), *Put in Pack* (after each, after group, no), *Require Destination for All Products*.
+- **The camera, in the Android emulator** (Android 15, Chrome 124, a virtual room with printed barcodes): permission refused and allowed;
+  products, lots, a serial number, packages, transfers, a package type, an operation type and a location; an unknown barcode, a location that does not
+  belong; the same barcode twice; a photo. Both readers were tried: the one of the browser, and our own, which works where the browser has none (Safari on an
+  iPhone). The same transfer open on a phone and a computer and validated on one of them: the goods move once.
+- **With a real Android phone, in the HAP app** (27 Dec, 02:34, by the module's owner): a product and a package scanned on the start screen, both answers right.
+- **Phone layout, in the same emulator:** lists, both dashboards, *Inventory at Date*, *Forecast*, the scan station with count and batch, a new transfer from
+  the form to *Validate*, a signature drawn with the finger. Nothing has to be scrolled sideways.
+- **The role *Inventory User*** (with *Select Role*): new transfer, *Mark as To Do*, *Put In Pack* with its window, *Validate*, *Create Return*, *Return All*, the scan
+  station, a count, a scrap order, *Replenish*. It sees warehouses, locations, operation types and reordering rules without *New* and without *Archive*. No
+  role was changed.
+- ***Apply All*** with a counted line of a product with lots that has no lot: the other lines are applied, this one stays with its count, and a card says why.
+- ***Archive* of a warehouse with everything in it** (27 Dec, 03:24): three steps in, three steps out, resupply from another warehouse, six places below *Stock*. Its 8
+  operation types, 12 locations and 3 routes with their rules went off. *Buy*, *Manufacture* and *Replenish on Order (MTO)* stay on for the other warehouses. The
+  rule that takes the goods out of the supplying warehouse stays on, as in Odoo; its route is off, so nothing uses it.
+
+### Test data put back (27 Dec, 02:45 to 03:36)
+
+- **Cancelled with the app's own buttons:** 8 sales orders, 3 RFQs, 5 manufacturing orders, 32 transfers with their batches, and one vendor bill. Six to-dos that
+  cancelled test orders had made are done.
+- **Stock:** 69 lines of our test products are counted back to what they were before the test.
+- **Archived:** *TEST Warehouse 1223 B* with everything in it, two operation types, two routes, two locations in Kuantan, nine putaway rules, six reordering rules, three
+  bills of materials, two products, a contact and a courier. Settings and texts changed for the test are back.
+- **Nothing was deleted.** What stays: the cancelled and the finished documents, lots, packages, the landed costs LC/2026/0036 to 0042 with their journal entries, and seven
+  products named TEST for the next test (stock 0, one of them 3 in Shah Alam as before).
+- **Checked afterwards:** no failed or stopped run in the whole app from 26 Dec 23:47 to 27 Dec 03:49. Earlier that evening the workflow for a package's container failed twice (23:01 and
+  23:05, an empty package inside another one; repaired the same evening); the others were in workflows of Manufacturing, Project, Sales and Products while they were tested. The forecast is right for all 400 products checked; the on-hand number of a
+  product agrees with its stock lines (kits are calculated from their parts, one number is rounded); the stock report agrees with the stock for all products of this
+  test. Three products that are not tracked in stock (TEST SH Goods, UAT Meeting Chair, TEST IL Glue) still have old rows in the report, written before 24 Dec.
+
 ### What another builder needs to know
 
 1. **Workflow runs are limited.** On 25 Dec the organisation had used 866,190 of its 1,000,000 runs of
-   December at 07:46, and 908,250 at 16:49; the allowance is 1,500,000 since then. Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
+   December at 07:46, and 908,250 at 16:49; the allowance is 1,500,000 since then (1,107,312 used on 27 Dec at 03:26). Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
    starts in any app and nothing says so. Please hold automated tests, or ask the App Owner first.
 2. **What a person typed stays.** A quantity typed lower than the demand is no longer raised when another operation of
    the transfer is added or changed; the operation then says *Partially Available*. Sales, Purchase, Manufacturing and
@@ -222,9 +298,14 @@ operation type or a warehouse that is still in use.
 10. What each module should look at is in `CLAIMS.md` (25 Dec).
 11. **The view *Stock* of the worksheet Stock must stay without a filter on the quantity** (26 Dec). The scan screen looks there for the line of a product
     that has nothing on hand; with a filter it would make a second line. The views to work with are *On Hand* and *Physical Inventory*.
-12. Transfers has **two buttons named *Put In Pack***, each for its own records. The scan screen starts the older one.
+12. Transfers has **two buttons named *Put In Pack***, each for its own records. The scan screen presses the one that fits the operation type (since
+    26 Dec, 22:00).
 13. **A sub-process that has something to tell the person** adds a record to the hidden worksheet *Screen Messages* (title, message, person). The workflow
     *Inventory - A message of a sub-process is shown on the screen* shows it as a card. Every module may use it.
+14. **Own screens press buttons by their id.** Before you change the condition of a button, split it or replace it, look in `screens/*.jsx` for its id. The
+    split of *Put In Pack* on 26 Dec broke the scan screen for half a day, and no failed run showed it.
+15. **A package may only be in one place.** A workflow that writes *Destination Package* on a detailed line sends the whole package there, or leaves the field
+    empty. *Validate* refuses the rest with a card, and with the first refusal nothing is posted.
 
 ### New since 22 Dec
 
@@ -330,6 +411,10 @@ From the click to the finished result, in seconds.
 - An order line with *Dropship* ticked follows no other route, also when that one has a lower sequence. The routes of a package type count for received
   goods, not for a sales order.
 - *Push Applicability* is typed, not chosen in a condition builder.
+- When only a part of a package goes, *Validate* takes the package off the line and asks for a second press. In Odoo a delivery stops with an error and the
+  person takes the package off; a return leaves it off by itself. In a backorder the goods of such a line come without a package too.
+- On the scan station a new, empty transfer takes a product first; after that packages and locations can be scanned. *Allow Extra Products* off refuses a product
+  that is not on the transfer; more units of a planned product are still counted, and the line says "more than planned".
 - *Put In Pack* on a batch does not ask for the package type. Without a chosen type a new package has none; Odoo takes the type of the packaging when there is
   exactly one. Packages on shelves below the destination are offered too.
 - *Add Shipping* offers every delivery method and refuses the ones that do not fit; Odoo leaves them out of the list.
@@ -367,7 +452,8 @@ From the click to the finished result, in seconds.
 
 - The delivery e-mail with the company switch on: it is an open task, see *Open task: switch on the delivery e-mail* below. One e-mail was sent in a test
   on 23 Dec, and one with the same words and slip on 25 Dec.
-- The live camera scan on a real phone.
+- The camera on a real phone, apart from two scans (a product and a package) with an Android phone in the HAP app. Everything else about the camera was tested in
+  the Android emulator. An iPhone was not tried.
 
 ### Old ways still in use, left as they are (decided by Li Wei, 26 Dec 2026)
 
@@ -424,7 +510,7 @@ workflows, given before, left out those that have such a step inside a branch be
 
 | Our workflow | Step | Calls | If HAP stops it |
 |---|---|---|---|
-| *Put In Pack, the package type is asked first* `6b2efc8bfde3866cd8fdb9c0` | `6b2efc8ef628c04aa32e6fed` | *Put In Pack* `6ac62743c95312eaa177af95` | On operation types with *Set Package Type*, nothing is packed. Until it is repaired: take the tick off, then *Put In Pack* packs at once |
+| *Put In Pack, the package type is asked first* `6b2efc8bfde3866cd8fdb9c0` | `6b2efc8ef628c04aa32e6fed` | *Put In Pack* `6ac62743c95312eaa177af95` | On operation types with *Set Package Type*, nothing is packed, not from the scan screen either. Until it is repaired: take the tick off, then *Put In Pack* packs at once |
 | *A reordering rule with no route takes its product's route* `6b283752becccd95cfd2b1ac` | `6b2e4ca2ffa867db9186f801` | *Refresh Replenishment* `6ac5bab8f43c1c6efbf466d8` | The rule gets its route, but *To Order* stays old until *Refresh Replenishment* is pressed on the rule |
 | *A cancelled operation works out its suggested line again* `6b2f49f1ffa867db91a0fdb5` | `6b2f49f5ffa867db91a11c18` | the same | A suggested line keeps its old quantity |
 | *Suggest what is missing at a replenishment location* `6b2f470ffde3866cd8014545` | `6b2f475ff628c04aa33255bb` | the same | A suggested line is made without a quantity |
@@ -710,7 +796,7 @@ For the Purchase owner to review or fix (also in `CLAIMS.md`):
 - Other behaviour:
   - another lot than the reserved one is taken when it is free there;
   - phone camera or a photo can be used instead of a scanner.
-- The source code is kept by the Inventory owner and will be added here once the repo is private (it holds ids).
+- The source code is `screens/barcode.scan-screen.jsx`, a copy of the live one.
 
 **Functions for Odoo options that did nothing:**
 - transfer Deadline and the late flag (the sales order's delivery date reaches its delivery);

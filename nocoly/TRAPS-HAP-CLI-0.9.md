@@ -67,12 +67,13 @@ silent: the build, the publish and the run all report success.
 | **P37.** `role create-fine` creates the role with every app-wide switch off | As above |
 | **P43.** The role editor shows roles created through V3 as view / edit / delete **All**, though their stored rights are narrower; saving there would likely widen them | Do not save such roles in the editor. Change them with V3 `PATCH /v3/app/roles/{id}` and the role's complete body from `GET` (PUT gives 405; a partial PATCH is refused), then compare every key |
 | A role created without its custom pages in `pagePermissions` cannot see them | List the pages when creating the role |
-| Role Debug changes the account's API rights, not only the screen | Switch it off before running scripts |
+| Role Debug (*Select Role*) changes the account's API and CLI rights and the phone too, not only the screen; it is kept on the server until it is switched off (seen again on 27 Dec) | Switch it off before running scripts, also in another session of the same account |
 | **P38.** A *create related record* button made by the CLI is saved with no target and does nothing | Finish it in the button editor ("In the current record", "Always"), then press it |
 | A list view's order is `moreSort` (`[{controlId, isAsc}]`); `sortCid` / `sortType` alone do not change it | Write `moreSort`; `sortType` 1 = descending, 2 = ascending |
 | A board's column order is the view's `advancedSetting.navsorts` | Set it to the related worksheet's sequence field |
 | **16 Dec:** a new worksheet, or a new view on an existing one, starts **closed** for custom roles: records *own only* (20) and the new views unchecked, so the module's users cannot see it | Grant it in each role that needs it (role detail → `sheets[].readLevel`, `views[].canRead` → `AppManagement/EditAppRole` with the full model) and check in Role Debug; on 16 Dec this stored and read back correctly |
 | **16 Dec:** `advancedSetting.customdisplay` `"1"` on a table view shows an empty column list | Use the view's own `customDisplay: true` with `displayControls` |
+| **27 Dec:** on a phone a table view is a list of cards. The cards show the fields in `displayControls` and the field in `advancedSetting.viewtitle` as heading; without them only the title field, which may be an internal key ([help page](https://help.nocoly.com/view/grid/), *Display Configuration on Mobile*) | Set both for every new table view, and `advancedSetting.appshowtype` `"2"` (two fields a row): without it a card shows only the first three fields. Then look at it on a phone. A list inside a custom page uses the same settings. The columns on a computer come from `showControls` / `customShowControls` and do not change |
 
 ## Custom fields (type 54)
 
@@ -82,3 +83,6 @@ silent: the build, the publish and the run all report success.
 | It can press a custom button: `mdyAPI('Process', 'startProcess', {appId: <worksheet id>, triggerId: <button id>, sources: [rowId]}, {ajaxOptions: {url: md.global.Config.WorkFlowUrl + '/process/startProcess', type: 'POST'}})`. A falsy answer means it did not run (the button's condition) | Poll the record afterwards for the flow's result |
 | The camera works in that frame after the user's permission; `BarcodeDetector` exists on Android Chrome but not on Windows Chrome | Ship a fallback reader, and start the camera only on a press on computers |
 | The first declaration in the code becomes the component | Keep helpers after it |
+| **26 Dec:** `startProcess` does nothing for a button that opens a window (*click type* 3) | Send what the window saves: `UpdateWorksheetRow` with the fields in `newOldControl` and with `btnId`, `btnWorksheetId` and `btnRowId`; works for a role that may only read the worksheet too |
+| **26 Dec:** on a phone HAP draws two round arrows over the lower right corner of a record page (class `extraAction`), above everything in the frame | Keep about 90 px free at the right of a bar at the bottom, and put *Close* at the top of a window |
+| **26 Dec:** a camera loop that counts a barcode whenever it was gone for one look counts it again and again on a slow device | Count the same text again only after several looks without it and more than a second |

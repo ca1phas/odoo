@@ -117,6 +117,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
   const [busy, setBusy] = useState('');
   const [modal, setModal] = useState(null);
   const [info, setInfo] = useState(null);
+  const [infoOpen, setInfoOpen] = useState('');
   const listBox = useRef(null);
   const [code, setCode] = useState('');
   const [showDone, setShowDone] = useState(false);
@@ -456,7 +457,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     refocus();
   }
   async function openList(op, said) {
-    setRoute({ name: 'list', opId: op.id }); setTr(null); setSs(SS0); remember(null); if (!said) setMsg(null);
+    setRoute({ name: 'list', opId: op.id }); setTr(null); setSs(SS0); setInfo(null); remember(null); if (!said) setMsg(null);
     setList({ loading: true, rows: [], op, error: '' });
     try {
       const rs = await rows(WS.transfer, [relEq(F.tType, op.id), optIn(F.tState, OPEN)],
@@ -468,7 +469,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
   }
 
   async function openBatches(said) {
-    setRoute({ name: 'batches' }); setTr(null); setSs(SS0); remember(null); if (!said) setMsg(null);
+    setRoute({ name: 'batches' }); setTr(null); setSs(SS0); setInfo(null); remember(null); if (!said) setMsg(null);
     setBatches({ loading: true, rows: [], error: '' });
     try {
       const m = masterRef.current;
@@ -740,6 +741,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     const a = box.getBoundingClientRect(), b = el.getBoundingClientRect();
     if (b.top < a.top + 4 || b.bottom > a.bottom - 4) box.scrollTop += b.top - a.top - Math.max(8, (a.height - b.height) / 3);
   }, [shown, msg]);
+  useEffect(() => { setInfoOpen(''); if (info && listBox.current) listBox.current.scrollTop = 0; }, [info]);
 
   useEffect(() => { if (!modal && msg && /^Not counted: /.test(msg.text)) setMsg(null); }, [modal]);
 
@@ -1230,14 +1232,24 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     return fail('No transfer, operation type, product, location, lot or package with barcode ' + c + '.');
   }
   async function stockRows(filters) {
-    const rs = await rows(WS.quant, filters, { size: 200 });
+    const rs = await rows(WS.quant, filters, { size: 1000 });
+    // the places of this station's warehouse stand first
+    const roots = new Set(Object.values((masterRef.current || {}).ops || {}).filter((o) => station && o.whId === station.sid).flatMap((o) => [o.srcId, o.destId])
+      .filter((id) => (L(id) || {}).usage === K.locInternal).map((id) => locPath(id).split('/')[0]));
     return rs.map((q) => ({ product: relName(q[F.qProduct]), productId: relId(q[F.qProduct]), loc: locPath(relId(q[F.qLocation])) || relName(q[F.qLocation]),
-      locId: relId(q[F.qLocation]), lot: relName(q[F.qLot]), pack: relName(q[F.qPackage]), qty: num(q[F.qQty]), reserved: num(q[F.qReserved]) }))
-      .filter((q) => q.qty !== 0 && (L(q.locId) || {}).usage === K.locInternal);
+      locId: relId(q[F.qLocation]), lot: relName(q[F.qLot]), pack: relName(q[F.qPackage]), owner: relName(q[F.qOwner]), qty: num(q[F.qQty]), reserved: num(q[F.qReserved]) }))
+      .filter((q) => q.qty !== 0 && (L(q.locId) || {}).usage === K.locInternal)
+      .map((q) => ({ ...q, own: !roots.size || roots.has((q.loc || '').split('/')[0]) }))
+      .sort((a, b) => b.own - a.own || (a.loc || '').localeCompare(b.loc || '') || (a.product || '').localeCompare(b.product || '') || (a.lot || '').localeCompare(b.lot || ''));
+  }
+  // the answer in one line, so that it can be read in the camera window too
+  function inShort(rs) {
+    const sum = (own) => r6(rs.filter((r) => r.own === own).reduce((n, r) => n + r.qty, 0));
+    return ': ' + fmt(sum(true)) + ' here' + (sum(false) ? ', ' + fmt(sum(false)) + ' in other warehouses' : '');
   }
   async function showProduct(v) {
     setBusy('Looking up…');
-    try { setInfo({ kind: 'Product', title: v.display || v.name, sub: v.barcode, rows: await stockRows([relEq(F.qProduct, v.id)]) }); ok('Product ' + (v.display || v.name)); }
+    try { const rs = await stockRows([relEq(F.qProduct, v.id)]); setInfo({ kind: 'Product', title: v.display || v.name, sub: v.barcode, rows: rs }); ok('Product ' + (v.display || v.name) + inShort(rs)); }
     finally { holdBusy(''); }
   }
   async function showLocation(loc) {
@@ -1247,12 +1259,16 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
   }
   async function showLot(lot) {
     setBusy('Looking up…');
-    try { setInfo({ kind: 'Lot/Serial', title: lot[F.lotName], sub: relName(lot[F.lotProduct]), rows: await stockRows([relEq(F.qLot, lot.rowid)]) }); ok('Lot ' + lot[F.lotName]); }
+    try { const rs = await stockRows([relEq(F.qLot, lot.rowid)]); setInfo({ kind: 'Lot/Serial', title: lot[F.lotName], sub: relName(lot[F.lotProduct]), rows: rs }); ok('Lot ' + lot[F.lotName] + inShort(rs)); }
     finally { holdBusy(''); }
   }
   async function showPackage(pk) {
     setBusy('Looking up…');
-    try { setInfo({ kind: 'Package', title: pk[F.pkName], sub: relName(pk[F.pkType]), rows: await stockRows([relEq(F.qPackage, pk.rowid)]) }); ok('Package ' + pk[F.pkName]); }
+    try {
+      const rs = await stockRows([relEq(F.qPackage, pk.rowid)]), names = [...new Set(rs.map((r) => r.product))];
+      setInfo({ kind: 'Package', title: pk[F.pkName], sub: relName(pk[F.pkType]), rows: rs });
+      ok('Package ' + pk[F.pkName] + ': ' + (!rs.length ? 'no stock in our warehouses' : (names.length > 1 ? names.length + ' products' : fmt(r6(rs.reduce((n, r) => n + r.qty, 0))) + ' × ' + names[0]) + ' at ' + rs[0].loc));
+    }
     finally { holdBusy(''); }
   }
 
@@ -1782,11 +1798,71 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     return <div className={'px-3 py-2 text-[13px] ' + msgCls[m.kind]}>{m.text}{msg && hint && msg.kind !== 'info' ? <span className="opacity-80"> — {hint}</span> : null}</div>;
   }
 
+  // what a scan answers: one line with the total for each place (at a location: for each product); packages, lots, owners and what is reserved open with a tap
+  function infoLines() {
+    const sum = (rs, f) => r6(rs.reduce((n, r) => n + (r[f] || 0), 0));
+    const group = (rs, name) => {
+      const m = new Map();
+      rs.forEach((r) => { const k = name(r); m.set(k, (m.get(k) || []).concat([r])); });
+      return [...m].map(([k, v]) => ({ name: k, qty: sum(v, 'qty'), res: sum(v, 'reserved'), rows: v }));
+    };
+    const owned = (r) => (r.owner ? 'owned by ' + r.owner : '');
+    if (info.kind === 'Package') return info.rows.map((r) => ({ name: [r.product, r.lot, r.loc, owned(r)].filter(Boolean).join(' · '), qty: r.qty, parts: [] }));
+    const at = info.kind === 'Location';
+    const how = (r) => [info.kind === 'Lot/Serial' ? '' : r.lot, r.pack ? 'in ' + r.pack : '', owned(r)].filter(Boolean).join(' · ') || 'loose';
+    const here = info.rows.filter((r) => at || r.own), away = info.rows.filter((r) => !at && !r.own);
+    const lines = group(here, (r) => (at ? r.product : r.loc)).map((g) => {
+      const parts = group(g.rows, how);
+      return { name: g.name, qty: g.qty, parts: parts.length > 1 || parts[0].name !== 'loose' || g.res ? parts : [] };
+    });
+    if (away.length) lines.push({ name: 'Other warehouses', qty: sum(away, 'qty'), parts: group(away, (r) => r.loc).map((g) => ({ ...g, res: 0 })) });
+    return lines;
+  }
+  function infoCard() {
+    if (!info) return null;
+    const lines = infoLines();
+    return (
+          <div className={tile + ' p-3'}>
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <div className="text-[11px] uppercase tracking-wide text-slate-500">{info.kind}</div>
+                <div className="font-semibold">{info.title}</div>
+                {info.sub ? <div className="text-[12px] text-slate-500">{info.sub}</div> : null}
+              </div>
+              <button className="text-slate-400 hover:text-slate-700" onClick={(e) => { e.stopPropagation(); setInfo(null); refocus(); }}><LucideIcon name="X" size="16" /></button>
+            </div>
+            <div className="mt-2 divide-y divide-slate-100">
+              {lines.slice(0, 100).map((l, i) => {
+                const more = l.parts.length > 0, open = more && infoOpen === l.name;
+                return (
+                  <div key={i}>
+                    <button className={'w-full py-2 flex items-center gap-2 text-left text-[14px] ' + (more ? '' : 'cursor-default')}
+                      onClick={(e) => { e.stopPropagation(); if (more) setInfoOpen(open ? '' : l.name); refocus(); }}>
+                      <div className="min-w-0 flex-1 break-words">{l.name}</div>
+                      <div className="font-semibold">{fmt(l.qty)}</div>
+                      <div className="w-4 text-slate-400">{more ? <LucideIcon name={open ? 'ChevronDown' : 'ChevronRight'} size="16" /> : null}</div>
+                    </button>
+                    {open && <div className="pb-2 pl-3 pr-6">
+                      {l.parts.slice(0, 100).map((p, k) => (
+                        <div key={k} className="py-1 flex items-center gap-2 text-[12px] text-slate-600">
+                          <div className="min-w-0 flex-1 break-words">{p.name}{p.res ? <span className="text-amber-700">{' (' + fmt(p.res) + ' reserved)'}</span> : null}</div>
+                          <div>{fmt(p.qty)}</div>
+                        </div>))}
+                    </div>}
+                  </div>);
+              })}
+              {lines.length > 100 && <div className="py-2 text-[13px] text-slate-500">And {lines.length - 100} more lines.</div>}
+              {!lines.length && <div className="py-2 text-[13px] text-slate-500">No stock in our warehouses.</div>}
+            </div>
+          </div>);
+  }
+
   function home() {
     const ops = master ? Object.values(master.ops).filter((x) => x.active && (!station || x.whId === station.sid)) : [];
     ops.sort((a, b) => [K.receipt, K.internal, K.delivery, K.dropship].indexOf(a.code) - [K.receipt, K.internal, K.delivery, K.dropship].indexOf(b.code) || a.name.localeCompare(b.name));
     return (
       <div className="p-3 flex flex-col gap-3">
+        {infoCard()}
         <div className="text-[12px] uppercase tracking-wide text-slate-500 font-semibold">Operations</div>
         <div className={'grid gap-2.5 ' + (mobile ? 'grid-cols-1' : 'grid-cols-2 xl:grid-cols-3')}>
           {ops.map((op) => {
@@ -1820,26 +1896,6 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
             </div>
           </button>
         </div>
-        {info && (
-          <div className={tile + ' p-3'}>
-            <div className="flex items-start gap-2">
-              <div className="min-w-0 flex-1">
-                <div className="text-[11px] uppercase tracking-wide text-slate-500">{info.kind}</div>
-                <div className="font-semibold">{info.title}</div>
-                {info.sub ? <div className="text-[12px] text-slate-500">{info.sub}</div> : null}
-              </div>
-              <button className="text-slate-400 hover:text-slate-700" onClick={(e) => { e.stopPropagation(); setInfo(null); }}><LucideIcon name="X" size="16" /></button>
-            </div>
-            <div className="mt-2 divide-y divide-slate-100">
-              {info.rows.map((r, i) => (
-                <div key={i} className="py-1.5 flex items-center gap-2 text-[13px]">
-                  <div className="min-w-0 flex-1 truncate">{info.kind === 'Location' ? r.product : r.loc}{r.lot ? ' · ' + r.lot : ''}{r.pack ? ' · ' + r.pack : ''}</div>
-                  <div className="font-medium">{fmt(r.qty)}</div>
-                  {r.reserved ? <div className="text-[11px] text-amber-700">{fmt(r.reserved)} reserved</div> : null}
-                </div>))}
-              {!info.rows.length && <div className="py-2 text-[13px] text-slate-500">No stock in internal locations.</div>}
-            </div>
-          </div>)}
         <div className="text-[12px] text-slate-500 leading-relaxed">
           Scan a transfer or batch reference to open it, an operation type barcode to start a new transfer of that type, or a product, lot or package to see its stock. A location starts an internal transfer from it.
         </div>
@@ -1849,6 +1905,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
   function listView() {
     return (
       <div className="p-3 flex flex-col gap-2">
+        {infoCard()}
         {list.op && !readOnly && <div className="flex"><button className={btn + ' bg-teal-700 text-white hover:bg-teal-800'} disabled={!!busy}
           onClick={(e) => { e.stopPropagation(); newTransfer(list.op); }}><LucideIcon name="Plus" size="16" />New transfer</button></div>}
         {list.loading && <div className="text-sm text-slate-500">Loading…</div>}
@@ -1874,6 +1931,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     const lbl = (k) => (k === K.bDraft ? 'Draft' : k === K.bProgress ? 'In Progress' : '');
     return (
       <div className="p-3 flex flex-col gap-2">
+        {infoCard()}
         {batches.loading && <div className="text-sm text-slate-500">Loading…</div>}
         {batches.error && <div className="text-sm text-rose-700">{batches.error}</div>}
         {!batches.loading && !batches.rows.length && !batches.error && <div className="text-sm text-slate-500">No batch or wave to process.</div>}
