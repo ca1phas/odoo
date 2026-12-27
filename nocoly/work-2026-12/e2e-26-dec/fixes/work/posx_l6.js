@@ -1,0 +1,5 @@
+// what everybody gets now: without the build of my own
+const rq = process.mainModule.require, Deck = rq(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L), D = Deck.till; const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === 'Point of Sale'); const B = T.from('E2E-POS-01'), P = T.from('E2E-POS-02'), N = {...P.names, ...B.names};
+await Deck.open(); await ems.page.evaluate(k => localStorage.removeItem(k), 'customViewDebugUrl_' + v.viewId); await Deck.open(); log('own build:', await ems.page.evaluate(k => localStorage.getItem(k), 'customViewDebugUrl_' + v.viewId));
+const u = await Deck.frame().evaluate(async () => { const x = performance.getEntriesByType('resource').map(r => r.name).filter(x => /mdpub|3917/.test(x)); const t = await (await fetch(x[0])).text(); return [x.join(' '), t.length, /Need an e-invoice/.test(t)]; }); log('bundle', u.join(' | '));
+await Deck.go('Dashboard'); await sleep(1200); log('page', L.norm(await Deck.frame().evaluate(() => document.body.innerText)).slice(0, 110));

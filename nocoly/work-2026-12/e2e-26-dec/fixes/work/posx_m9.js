@@ -1,0 +1,1 @@
+await ems.edit('Products', S.scarf, {'Available in POS': 'off'}); await ems.edit('Taxes', S.tax, {'Active': 'off'}); await sleep(2500); log('put away again:', (await api.get('Products', S.scarf, ['Available in POS']))['Available in POS'], (await api.get('Taxes', S.tax, ['Active'])).Active);

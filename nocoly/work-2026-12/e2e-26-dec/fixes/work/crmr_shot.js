@@ -1,0 +1,3 @@
+const fs=require('fs'),{chromium}=require('/tmp/claude-0/s/540252497051/scratchpad/uft/node_modules/playwright'.replace('/node_modules/playwright','')&&'playwright');
+(async()=>{const out=JSON.parse(fs.readFileSync('/dev/shm/mail-out.json')).filter(x=>x[0].startsWith('moved')),br=await chromium.launch(),p=await br.newPage({viewport:{width:420*3,height:900}});
+await p.setContent('<body style="margin:0;display:flex;align-items:flex-start;gap:8px">'+out.slice(0,1).concat(out.slice(2,4)).map(x=>'<div style="width:412px">'+x[1]+'</div>').join('')+'</body>');await p.screenshot({path:'/dev/shm/crmr-mail.png',fullPage:true});await br.close();console.log(out.map(x=>x[0]).join(' | '))})();

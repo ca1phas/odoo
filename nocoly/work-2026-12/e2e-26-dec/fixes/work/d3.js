@@ -1,0 +1,4 @@
+const ks = Object.keys(M).filter(k => /^[abc]$|^[fgmnx]\d+$/.test(k)), st = async k => (await inv(M[k])).Status, all = async s => (await Promise.all(s.map(st))).join(' '), two = await ems.twin();
+const each = async (keys, name, from, to) => { const q = [...keys]; const work = async e => { while (q.length) { const k = q.shift(); if (!from.includes(await st(k))) continue; await e.open(I, M[k]); await e.press(name).catch(x => log(k, name, String(x).slice(0, 140))); } }; await Promise.all([work(ems), work(two)]); await poll(async () => (await Promise.all(keys.map(st))).every(x => x === to) && 1, x => x, 60); log(name, '→', await all(keys)); };
+try { await each(ks, 'Reset to Draft', ['Posted'], 'Draft'); } finally { await two.page.close(); }
+await pair(I, 'Cancel', M.a, M.b, M.c, s => s === 'Cancelled');

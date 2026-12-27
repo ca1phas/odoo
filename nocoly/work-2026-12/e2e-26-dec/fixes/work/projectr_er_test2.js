@@ -1,0 +1,6 @@
+// the part comes in; End Repair again.  Then a vehicle with driver, chassis, tag and a cost is copied from its list
+const RO = 'Repair Orders', mark = 'TEST 27DEC PRJR', part = `${mark} Rare seal`, id = 'c9198a26-7680-4a9e-aa2e-fa5aa2427aac', p = ems.page, V = 'Vehicles';
+const tr = await api.get(RO, id, ['Repair Reference', 'Status', 'Parts Transfer', 'Message']).catch(e => String(e.message).slice(0, 160)); log('repair', JSON.stringify(tr).slice(0, 300));
+await p.goto(`${L.BASE}/app/${L.APP || '6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9'}`).catch(() => {}); await sleep(3000);
+const names = ['Driver', 'Future Driver', 'Chassis Number', 'Tags', 'Cost this Year', 'Driver (Employee)', 'License Plate', 'Model', 'Status', 'Its own record (Service)'];
+const f = L.wsMeta(V); log('vehicle views', f.views.map(v => v.name).join(', ').slice(0, 200)); const src = await api.find(V, 'TEST', ['Name', 'Driver', 'Chassis Number', 'Tags', 'Cost this Year', 'Distance this Year (km)', 'Future Driver'], {pageSize: 60}); const best = src.filter(x => x.Driver && Number(String(x['Cost this Year'] || 0).replace(/[^\d.]/g, '')) > 0); log(src.length, 'vehicles,', best.length, 'with driver and cost'); log(JSON.stringify(best.sort((a, b) => (b['Chassis Number'] ? 1 : 0) + (b.Tags ? 1 : 0) - (a['Chassis Number'] ? 1 : 0) - (a.Tags ? 1 : 0)).slice(0, 2)).slice(0, 700));

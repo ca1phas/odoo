@@ -1,0 +1,6 @@
+// the live till: orders found by more than five words, and receipts printed again: do the lines make the subtotal or the total?
+const rq = process.mainModule.require, Till = rq(path.join(L.ROOT, 'lib/till.js'))(ems, api, L); rq(path.join(L.ROOT, 'lib/tillmore.js'))(Till, L);
+const mine = (await api.find('POS Terminals', '', ['Terminal Name', 'POS Configuration'])).find(t => t['Terminal Name'] === 'TEST 26DEC POS till'); await Till.open(mine._rowid);
+for (const w of ['TEST 26DEC POS r3 home delivery', 'TEST 26DEC POS r3 home Blah', 'delivery home r3 POS 26DEC TEST', 'TEST 26DEC POS r3 home', 'POS/2026/12/00629', '00629']) { const l = await Till.orders(w); log(`${w} -> ${l.length}: ${l.slice(0, 4).map(o => o.name.slice(-5) + ' ' + o.says.replace(/\s+/g, ' ').slice(0, 60)).join(' ; ')}`); }
+const back = async () => { await Till.press('Back to selling'); await sleep(500); };
+for (const no of ['00629', '00404', '00278', '00287', '00616']) { try { const t = await Till.reprint('POS/2026/12/' + no); log(no + ': ' + t.replace(/^.*?Served by: [^·]*· /, '').replace(/ · (Card|Total Items|Need an).*$/, '').slice(0, 520)); if (no === '00629') await Till.frame().locator('#pos-receipt').screenshot({path: '/tmp/claude-0/s/540252497051/scratchpad/posx/r629.png'}); await back(); } catch (e) { log(no + ' ' + String(e.message).slice(0, 160)); } }

@@ -1,0 +1,5 @@
+const p = ems.page, shot = n => p.screenshot({path: `shots/mrpr/imp${n}.jpg`, type: 'jpeg', quality: 45});
+const texts = async () => JSON.stringify((await p.locator('.mui-dialog-dialog:visible, .hap-modal:visible, .importExcelDialog:visible, [class*=dialog]:visible').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').slice(0, 420)).filter(Boolean).slice(0, 2));
+if (!(await p.getByText('Import Excel', {exact: true}).filter({visible: true}).count())) { await ems.list('Contact Tags', 'Contact Tags'); await sleep(1200); await p.mouse.click(408, 22); await sleep(1000); await p.locator('li:visible, .MenuItem:visible').filter({hasText: /^\s*Import\s*$/}).first().hover(); await sleep(1000); }
+await p.getByText('Import Excel', {exact: true}).filter({visible: true}).first().click(); await sleep(3000); console.log('1', await p.locator('input[type=file]').count(), await texts());
+if (await p.locator('input[type=file]').count() === 1) { await p.locator('input[type=file]').first().setInputFiles('tmp/mrpr/tags.xlsx'); await sleep(7000); await shot(2); console.log('2', await texts()); }

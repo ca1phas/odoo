@@ -1,0 +1,6 @@
+const word = 'TEST 26DEC PRJ r2 Survey', p = ems.page; ems.pickWait = 8000;
+const rows = async d => (await d.locator('.worksheetTableComp .ant-table-row, .recordItem, tr, .worksheet-row').allInnerTexts().catch(() => [])).slice(0, 12).map(x => x.replace(/\s+/g, ' ').trim());
+const look = async (id, view) => { await ems.open('Tasks', id, view); await sleep(1500); await p.locator('.relateRecordBtnDropIcon:visible').last().click(); await sleep(1200); await p.locator('.hap-dropdown:visible li').filter({hasText: /Relate existing/i}).first().click(); await sleep(2500);
+  const d = p.locator('.hap-modal:visible').last(), i = d.locator('input').first(); let req = null; const h = r => { if (/GetFilterRows/.test(r.url())) req = r.postData(); }; p.on('request', h); await i.fill(word); await i.press('Enter'); await sleep(3500); p.off('request', h);
+  const t = (await d.innerText()).replace(/\s*\n\s*/g, ' | '); await ems.shot('crmr-blocked').catch(() => {}); await p.keyboard.press('Escape'); await sleep(600); return [t.slice(0, 900), req && JSON.stringify(JSON.parse(req).filterControls || []).slice(0, 900), req && JSON.parse(req).viewId]; };
+const a = await look('56972efd-3bab-442d-9214-57dc1a31db6c', 'Template Tasks'); log('TEMPLATE TASK offers:', a[0]); log('asked', a[2], a[1]);

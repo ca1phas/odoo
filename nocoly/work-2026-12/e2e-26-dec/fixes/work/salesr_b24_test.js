@@ -1,0 +1,11 @@
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const TAG = 'MARK', C = 'TEST 27DEC SALESR Kunci ' + TAG, P = 'TEST 27DEC SALESR bracket ' + TAG;
+let cust = (await api.find('Contacts', C, ['Name'])).find(r => r.Name === C)?._rowid, prod = (await api.find('Products', P, ['Name'])).find(r => r.Name === P)?._rowid;
+if (!cust) cust = (await ems.create('Contacts', {'Name': C, 'Country': 'Malaysia'}, 'Contacts')).rowId;
+if (!prod) prod = (await ems.create('Products', {'Name': P, 'Sales Price': 100, 'Cost': 60, 'Sales Taxes': '10% G'}, 'Products')).rowId;
+for (let i = 0; i < 30 && !(await api.related('Products', prod, 'Variants', ['Product'])).length; i++) await sleep(2000);
+await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': C});
+for (let i = 0; i < 5; i++) await ems.addRow('Order Lines', {'Product': P, 'Quantity': 1});
+await sleep(4000);
+await ems.editRow('Order Lines', 1, {'Unit Price': 200}); await ems.editRow('Order Lines', 2, {'Unit Price': 0}); await ems.editRow('Order Lines', 4, {'Taxes': ''}); await ems.editRow('Order Lines', 4, {'Taxes': '8% S'}); await ems.editRow('Order Lines', 5, {'Discount': 5});
+await sleep(1500); const r = await ems.submit(); log('saved ' + JSON.stringify({id: r.rowId, ok: r.ok, errors: r.errors}).slice(0, 200));

@@ -39,7 +39,7 @@ for sub in ('print','print/old','print/new'):
         for f in os.listdir(f'{U}/{sub}'):
             if f.endswith(('.py','.md','.json','.docx')): shutil.copyfile(f'{U}/{sub}/{f}',f'{D}/{sub}/{f}')
 if os.path.exists(f'{U}/COOKBOOK.md'): shutil.copyfile(f'{U}/COOKBOOK.md',f'{D}/COOKBOOK.md')
-copy('flows',('.json',),('dev.json',)); copy('tests',('.js',)); copy('results',('.jsonl',),('dev.jsonl',)); copy('verdicts',('.json',)); copy('rounds',('.jsonl','.json'),('dev.jsonl',)); copy('sweep',('.jsonl',))
+copy('flows',('.json',),('dev.json',)); copy('tests',('.js',)); copy('results',('.jsonl',),('dev.jsonl',)); copy('verdicts',('.json',)); copy('rounds',('.jsonl','.json'),('dev.jsonl',)); copy('sweep',('.jsonl',)); copy('fixes/work',('.py','.js','.sh')); copy('fixes/salesr',('.py','.js','.sh'))      # every script of the repairs, private data masked
 P
 # private data must not leave: e-mail addresses, phone numbers, keys, share links
 for X in $D $G/nocoly/artifacts/ems-e2e-test; do

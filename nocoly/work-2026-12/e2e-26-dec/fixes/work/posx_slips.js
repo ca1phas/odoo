@@ -1,0 +1,14 @@
+// every receipt there is, by the code of before and by the new code: do the lines make the subtotal or the total?   node posx_slips.js <before> <new>
+const fs = require('fs'), D = JSON.parse(fs.readFileSync('/tmp/claude-0/s/540252497051/scratchpad/posx/slips.json', 'utf8'));
+const cut = (t, from, to) => { const i = t.indexOf(from); if (i < 0) throw new Error('not there: ' + from); return t.slice(i, t.indexOf(to, i) + to.length); };
+const make = file => { const t = fs.readFileSync(file, 'utf8'), register = !t.startsWith('function POSTerminal('), dir = '/home/user/oo';
+  const tail = t.slice(t.indexOf("// '08:30' in minutes after midnight")), consts = t.slice(t.indexOf('  const W = {'), t.indexOf('  const B = {'));
+  return new Function('D', `${tail}\n${consts}\n${cut(t, '  function byNumber(', '\n')}\n${cut(t, '  function asSold(l) {', '\n  }\n')}\n const relEq = (c, id) => ({c, id}); const holds = (r, q) => ids(r[q.c]).includes(q.id);
+    const rows = async (ws, q) => D[ws].filter(r => holds(r, q)), detail = async (ws, id) => D[ws].find(r => r.rowid === id) || {}; const taxes = {}; D[W.taxes].forEach(t => { taxes[t.rowid] = {name: t[F.tName] || '', rate: num(t[F.tAmount]), percent: keys(t[F.tKind])[0] === K.tPercent}; }); const sh = {products: {}, contacts: [], taxes};
+    ${cut(t, '  async function receiptFor(id) {', '\n  }\n')}\n return {receiptFor, orders: D[W.orders].map(r => r.rowid), r2: R};`)(D); };
+(async () => { const [A, B] = process.argv.slice(2).map(make); const n = {orders: 0, lines: 0, 'before: do not add up': 0, 'new: do not add up': 0, 'new: with tax': 0, 'changed though it was right before': 0}, bad = [], was = [];
+  for (const id of A.orders) { const a = await A.receiptFor(id), b = await B.receiptFor(id); if (!a.lines.length) continue; n.orders++; n.lines += a.lines.length; const add = s => A.r2(s.lines.filter(l => !l.child).reduce((x, l) => x + l.shown, 0)), fits = s => [s.sub, s.total].some(v => Math.abs(v - add(s)) < 0.001);
+    const all = b.taxed ? b.total : b.sub; if (b.taxed) n['new: with tax']++; if (!fits(a)) { n['before: do not add up']++; was.push(`${a.name} ${add(a)} | sub ${a.sub} total ${a.total} -> ${add(b)}`); } if (Math.abs(add(b) - all) > 0.001) { n['new: do not add up']++; bad.push(`${b.name} lines ${add(b)} taxed ${b.taxed} sub ${b.sub} total ${b.total}`); }
+    if (fits(a) && JSON.stringify(a.lines.map(l => l.shown)) !== JSON.stringify(b.lines.map(l => l.shown))) { n['changed though it was right before']++; was.push('CHANGED ' + a.name + ' ' + a.lines.map(l => l.shown) + ' -> ' + b.lines.map(l => l.shown)); }
+    if (!b.taxed && (a.off !== b.off || b.lines.some(l => l.each.toFixed(2) !== l.price.toFixed(2)))) was.push('OTHER ' + a.name + ' ' + a.off + ' ' + b.off); }
+  console.log(JSON.stringify(n)); console.log(was.slice(0, 12).join('\n')); console.log('still wrong:', bad.slice(0, 6).join(' ; ') || 'none'); })();

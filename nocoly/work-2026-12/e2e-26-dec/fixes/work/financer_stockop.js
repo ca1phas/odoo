@@ -1,0 +1,4 @@
+for (const id of IDS) try { await ems.open('Scrap', id); await sleep(1500); const b = (await ems.buttons()).map(x => x.name + (x.enabled ? '' : ' (off)')); log('buttons', b.join(', '));
+  const heads = ems.page.locator('.recordHeader .recordCustomButton'), at = Number(await ems.placeOf(heads, 'Stock Operation')); if (at < 0) { log('no Stock Operation'); continue; } await heads.nth(at).click(); await sleep(5000);
+  const m = ems.page.locator('.hap-modal:visible, .mdModal:visible, .hap-drawer-content:visible').last(); log('window', (await m.count()) ? (await m.innerText()).replace(/\s+/g, ' ').slice(0, 500) : 'none', '| messages', (await ems.msgs().catch(() => [])).join(' ').slice(0, 200)); await ems.shot('stockop'); await ems.page.keyboard.press('Escape'); await sleep(800);
+} catch (e) { log('ERROR', String(e.message || e).slice(0, 300)); }

@@ -1,0 +1,6 @@
+const made = []; const tries = [['Taxes', {'Tax Name': 'TEST mrpr fixed fee off', 'Tax Computation': 'Fixed', 'Amount': 5}, 'Taxes'], ['Bills of Materials', {'Product': 'TEST 26DEC MRP r2 Table Top'}, 'Bills of Materials'], ['Models', {'Model name': 'TEST mrpr model off', 'Manufacturer': 'Perodua', 'Vehicle Type': 'Car'}, 'All'], ['Bank Accounts', {'Account Number': '5140' + String(Date.now()).slice(-8), 'Account Holder': 'TEST 26DEC'}, 'Bank Accounts']];
+for (const [ws, v, view] of tries) { try { const r = await ems.create(ws, {...v, 'Active': 'off'}, view); made.push([ws, r.rowId]); if (!r.rowId) console.log(ws, 'not made', JSON.stringify(r).slice(0, 300)); } catch (e) { console.log(ws, 'ERROR', String(e.message).slice(0, 260)); await ems.cancelNew().catch(() => {}); } }
+await sleep(14000); for (const [ws, id] of made) if (id) console.log(ws, id, JSON.stringify(await api.get(ws, id, ['Active'])));
+await ems.list('Contact Tags', 'Contact Tags'); const p = ems.page; await sleep(1500);
+const more = p.locator('.addRecordBtn .icon-arrow-down-border, .addRecordBtn [class*=arrow], .icon-worksheet_more, .worksheetHeader [class*=more], .icon-more_horiz'); console.log('candidates', await more.count());
+await p.screenshot({path: 'shots/mrpr/tags.jpg', type: 'jpeg', quality: 50});
