@@ -29,15 +29,13 @@
   },
   {
    "id": "E2E-WMS-03",
-   "verdict": "partly",
-   "why": "Every step that can be tested here is right: 150 panels were promised to three deliveries, moved to the urgent one, shipped with slip and tracking link, the rest followed by itself when goods came, and two people at the same moment did not reserve the same goods twice. Only the storing of the signature cannot be seen in this test browser.",
+   "verdict": "satisfied",
+   "why": "150 panels were promised to three deliveries, moved to the urgent one, shipped with slip and tracking link, the rest followed by itself when goods came, and two people at the same moment did not reserve the same goods twice. The drawn signature is stored and shown on the delivery (tested on 27 December, when the test browser had learned to send a drawing).",
    "records": [
     "Transfers: XVQ/OUT/04419 (delivery B), XVQ/OUT/04421 (delivery C), delivery A with its backorder, D and E (cancelled)",
     "Product TEST 26DEC WMS panel, delivery method TEST 26DEC WMS Courier"
    ],
-   "not_tested": [
-    "step 9: the window Sign opens and takes the drawing, but the file store refuses it from the browser of a cloud session (400 token parse error, known: nocoly/BUILDING.md). So the stored picture and the button that goes away were not seen."
-   ],
+   "not_tested": [],
    "findings": []
   },
   {

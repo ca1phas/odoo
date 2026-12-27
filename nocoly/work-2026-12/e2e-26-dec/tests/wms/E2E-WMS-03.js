@@ -353,7 +353,7 @@ if (T.done[9] !== 'pass' && S.B && !(T.upto && T.upto < 9)) {
 }
 if (sent && sent.status !== 200) T.skip(9, `the window Sign opens and takes the drawing, but this test browser cannot store it: the file store answers ${sent.status} ${sent.text}`);
 else await T.step(9, async c => {
-  await c.until('Transfers', T.need('B'), {'Signature': /\S/}, 60); await ems.open('Transfers', S.B); await ems.tab('Additional Info'); const s = await ems.item('Signature'); let n = 0; for (const t0 = Date.now(); Date.now() - t0 < 15000 && !n; await sleep(700)) n = await s.loc.locator('img').evaluateAll(es => es.filter(e => e.complete && e.naturalWidth > 20).length);
+  await c.until('Transfers', T.need('B'), {'Signature': /\S/}, 60); await ems.open('Transfers', S.B); await ems.tab('Additional Info'); const s = await ems.item('Signature'); let n = 0; for (const t0 = Date.now(); Date.now() - t0 < 15000 && !n; await sleep(700)) n = await s.loc.evaluate(async e => { const u = [...e.querySelectorAll('*')].map(x => (getComputedStyle(x).backgroundImage.match(/url\("?(.*?)"?\)/) || [])[1]).concat([...e.querySelectorAll('img')].map(i => i.src)).find(Boolean); if (!u) return 0; const i = new Image(); i.src = u; await i.decode().catch(() => {}); return i.naturalWidth > 20 ? 1 : 0; });      // the platform shows it as a background picture
   c.ok('the drawing is shown', n === 1, n); c.ok('the button Sign is gone', !(await names()).includes('Sign'), (await names()).join(', '));
 }, {limit: 150});
 await T.step(10, async c => {

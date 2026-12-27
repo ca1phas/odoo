@@ -33,7 +33,7 @@ if __name__=='__main__':
 })();
 """
         def ch(d):
-            d['code']=base64.b64encode(c.encode()).decode(); d['inputDatas']=[i for i in d['inputDatas'] if i['name'] not in('making','moment')]+[{'name':'making','value':f'${st}-{MARK}$'},{'name':'moment','value':NOW}]
+            d['code']=c; d['inputDatas']=[i for i in d['inputDatas'] if i['name'] not in('making','moment')]+[{'name':'making','value':f'${st}-{MARK}$'},{'name':'moment','value':NOW}]
         f.set(X,ch)
         f.publish([X],'Confirm refuses a document whose lines are still being made')
     # 2. Credit Note sets it and takes it off

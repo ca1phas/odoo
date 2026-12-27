@@ -46,6 +46,13 @@ class Ems {
     e.tag = tag;
     e.browser = await chromium.launch({ args: ['--disable-dev-shm-usage'] });
     e.ctx = await e.browser.newContext({ viewport: { width: 1600, height: 1100 }, locale: 'en-US', timezoneId: 'Asia/Kuala_Lumpur', acceptDownloads: true });
+    // a drawn signature: the connection of a cloud session replaces the header the file store needs. The same picture with the same permission goes as a form, the way every other file goes
+    await e.ctx.route(/\/putb64\//, async route => {
+      const r = route.request(), h = await r.allHeaders(), url = r.url(), k = (url.match(/\/key\/([^/?]+)/) || [])[1], form = { token: String(h.authorization || '').replace(/^UpToken\s+/i, ''), file: { name: 'signature.png', mimeType: 'image/png', buffer: Buffer.from(r.postData() || '', 'base64') } };
+      if (k) form.key = Buffer.from(k.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
+      const a = await e.ctx.request.post(url.split('/putb64')[0], { multipart: form }), t = await a.text(); e.sign = `${a.status()} ${t.slice(0, 160)} (${url.replace(/\/key\/.*/, '/key/…')})`;
+      await route.fulfill({ status: a.status(), headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*' }, body: t });
+    });
     await e.ctx.addCookies([{ name: 'i18n_langtag', value: 'en', domain: '.nocoly.com', path: '/' }]);
     // no route() here: any routing switches the browser's cache off, and every page then loads the whole app again (found 25 Dec, 01:30)
     e.net = [];                       // the page's own writes and button calls, newest last

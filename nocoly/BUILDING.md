@@ -1826,7 +1826,7 @@ MCP's `get_record_list`) has no such way: with the worksheet as view it returns 
 - **An import that starts no workflows** (*Trigger Workflow* not ticked) goes round every check that a workflow makes.
 - **What HAP's *Identify duplicates* › *Skip* sees**: an equal value on a record, and the second of two equal values in the file. Capitals and spaces between words make another
   value; spaces before and after do not count. *Check an Import File* in the Operation Deck names such rows before the import.
-- **A signature cannot be stored from the browser of a cloud session** (*token parse error*): the connection replaces the header the upload needs. In a normal browser it is stored.
+- **A signature cannot be stored from the browser of a cloud session** (*token parse error*): the connection replaces the header the upload needs. In a normal browser it is stored. The test helper of 27 December sends it as a form, like other files (`work-2026-12/e2e-26-dec/lib/ems.js`, `putb64`), and then it is stored too.
 
 ### Custom buttons: look, order, menus (25 Dec 2026)
 
