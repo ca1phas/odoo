@@ -5,11 +5,11 @@
   "asked": "Split the EMS into multiple modules, one agent per module writes end-to-end user flows, test each flow: satisfied, partly, has a bug. Run until Monday 10 AM. Repeat the test to ensure system stability.",
   "title": "Test the whole app from start to end, and repeat it",
   "state": "running",
-  "result": "11 modules, 213 flows with about 2,200 steps written and being tested in the browser. The machine repeats every finished flow with new records.",
+  "result": "12 modules, 251 flows with 2,540 steps. All of them were tested in the browser by 27 December, 17:09. 177 worked at once, 71 are repaired since, 2 are partly right, 1 has a bug that only HAP can repair. The machine repeats every flow with new records.",
   "where": [
    "work-2026-12/e2e-26-dec/ (flows, scripts, every step, verdicts)"
   ],
-  "left": "The flows without a verdict; the repeat rounds; the repairs."
+  "left": "The repeat rounds, until Monday morning."
  },
  {
   "no": 2,
@@ -17,23 +17,23 @@
   "asked": "Is there anything you haven't tested? Include the test to something new.",
   "title": "Test what no earlier test covered",
   "state": "done",
-  "result": "30 more flows are written: night jobs, two people at once, the new year 2027, Excel import, phone screen, Chinese, big documents, company switches and more.",
+  "result": "38 flows about things no earlier test had touched, all tested: night jobs, two people at the same moment, the new year 2027, Excel import and export, a phone, Simplified Chinese, an order with 100 lines, odd names, cents, four company settings, a whole month of a small company, work that is broken off.",
   "where": [
    "work-2026-12/e2e-26-dec/extra-topics/"
   ],
-  "left": "The night jobs start this evening and are read tomorrow morning; the others follow."
+  "left": ""
  },
  {
   "no": 3,
   "at": "26 Dec, 14:03",
   "asked": "Yes, test the emails, signature link and e-invoices too.",
   "title": "Test what leaves the app",
-  "state": "running",
-  "result": "Signature link: signed by Travis on his phone at 16:08, the order confirmed itself. E-invoices: all 18 steps right in the tax office's trial system. E-mails: quotation and order arrived.",
+  "state": "done",
+  "result": "Signature link: signed by Travis on his phone, the order confirmed itself. E-invoices: all 18 steps right in the tax office's trial system. E-mails: every kind was sent once to the owner's own address and read in the mailbox.",
   "where": [
    "flows E2E-NEW-31 to 38"
   ],
-  "left": "The other e-mails are sent once, only to the owner's own address."
+  "left": "The email after a delivery is switched off in EMS on purpose and was not sent."
  },
  {
   "no": 4,
