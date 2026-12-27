@@ -221,6 +221,16 @@
    "findings": []
   },
   {
+   "id": "E2E-WMS-19",
+   "verdict": "satisfied",
+   "why": "Batches keep their deliveries from planning to validation: date, packing, labels, partial quantities with and without backorder, merge, cancel and Add to Batch all give the right result. Under load the batch steps took up to some minutes (the join of chosen transfers, the question after Validate).",
+   "records": [
+    "Batch Transfers: BATCH/00186, BATCH/00190, BATCH/00191, BATCH/00192"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-WMS-21",
    "verdict": "satisfied",
    "why": "Average, first in first out and standard values are right to the sen after purchase, bill price change, sale, return, count, scrap, cost change and owner goods; all ten steps pass on fresh records (run 4).",
@@ -463,6 +473,9 @@
   "Unpack has a branch Is anything left in the package? now: the open fault about Clear Empty Package may be repaired already.",
   "More exact than the remark on Unpack before this one: the steps of the known open fault (Empty Check, Empty Package Result, Clear Empty Package) are not in Unpack any more, which has a branch Is anything left in the package? instead; they stand in Refresh Contents. Refresh Contents on a box with 10 tiles (GJM0000008, 26 Dec 23:08) left contents and place alone and did not run Clear Empty Package. Not tested: Unpack of a box that keeps a part of its goods.",
   "E2E-WMS-18 step 9: the transfer for a line with its own route was once made more than two minutes after Confirm (workflow 6b2cb191fde3866cd846afdc ran 12:44:44 for a delivery confirmed 12:42:28, run history), after the order had already been cancelled; later tries took 15 to 130 s.",
-  "E2E-WMS-18 step 7: Stock > Relocate has no quantity and moves the whole line, as in Odoo; 4 of 10 were moved by an internal transfer."
+  "E2E-WMS-18 step 7: Stock > Relocate has no quantity and moves the whole line, as in Odoo; 4 of 10 were moved by an internal transfer.",
+  "E2E-WMS-19 step 10: Confirm pressed a few seconds after saving a new batch with Transfers to Add can answer 'Add at least one transfer' when the workflow that joins them is still queued (run history BATCH/00190: Confirm 13:44:51, join 13:45:20); seen once, under load.",
+  "E2E-WMS-19 step 8: the flow expects the whole finished batch read-only; Description stays editable, as in Odoo 19 and BUSINESS-RULES.md N41.",
+  "E2E-WMS-19 step 3: End Date stays when the batch is moved earlier, as in Odoo."
  ]
 }

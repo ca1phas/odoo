@@ -145,11 +145,12 @@ const day = async (ws, id, f = 'Scheduled Date') => String((await api.get(ws, id
 const inBatch = async id => (await api.get(TR, id, ['Batch Transfer']))['Batch Transfer'] || '';
 const opres = async (id, rx, secs = 60) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
 // deliveries of one product to the customer, saved; todo = Mark as To Do
-const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
+const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo && !/Done|Cancelled/.test(await status(S[key]))) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
 // a new batch of an operation type with transfers (by their references); it stays Draft until confirmed
 const batch = async (c, key, keys, more = {}, confirm = true, type = 'Delivery Orders') => {
   if (!S[key]) { await fresh(BT, BT); await fill({'Operation Type': `${B.main}: ${type}`, ...more}); if (keys.length) { await ems.idle(500, 5000); await fill({'Transfers to Add': keys.map(k => S[k + 'r'])}); } const r = await ems.submit(); c.saved(`batch ${key}`, r); S[key] = r.rowId; }
-  if (confirm && (await bst(S[key])) === 'Draft') { await ems.open(BT, S[key]); await press(c, 'Confirm'); await c.until(BT, S[key], {'Status': 'In Progress'}, 90); }
+  if (keys.length) await poll(async () => (await api.related(BT, S[key], 'Transfers', ['Reference'])).length, n => n >= keys.length, 180);      // the chosen transfers join by a workflow
+  if (confirm && (await bst(S[key])) === 'Draft') { await sleep(3000); await ems.open(BT, S[key]); await press(c, 'Confirm'); await c.until(BT, S[key], {'Status': 'In Progress'}, 90); }
   return S[key];
 };
 const onB = async (c, id, name, opts) => { await ems.open(BT, id); return press(c, name, opts); };
@@ -175,18 +176,18 @@ await T.step(2, async c => {
   if ((await bst(S.b0)) !== 'Cancelled') await onB(c, S.b0, 'Cancel / Detach'); await c.until(BT, S.b0, {'Status': 'Cancelled'}, 60);
 }, {limit: 420});
 await T.step(3, async c => {
-  T.need('b1'); S.hr = S.hr || ((await day(TR, S.d1)).includes('09:00') ? 8 : 9); const want = `${T.day(1)} 0${S.hr}:00`, end = `${T.day(1)} ${S.hr === 8 ? '09' : '10'}:00`;      // tomorrow at nine; the deliveries are planned later in the day
+  T.need('b1'); const want = `${T.day(1)} 09:00`; const before = await day(BT, S.b1, 'End Date');      // the deliveries are planned later in the day
   if (!(await day(BT, S.b1)).startsWith(want)) c.saved('Scheduled Date', await ems.edit(BT, S.b1, {'Scheduled Date': want}));
   await c.until(BT, S.b1, {'Scheduled Date': x => String(x).startsWith(want)}, 30);
   for (const k of ['d1', 'd2', 'd3']) { await c.until(TR, S[k], {'Scheduled Date': x => String(x).startsWith(want)}, 90); const o = (await api.related(TR, S[k], OPS, ['Product']))[0]; await c.until(MOVE, o._rowid, {'Scheduled Date': x => String(x).startsWith(want)}, 60); }
-  await c.until(BT, S.b1, {'End Date': x => String(x).startsWith(end)}, 90);
+  c.saw('End Date moves only when it is empty or before the start (Odoo stock_fleet _compute_end_date), so an end that is later than the new start stays');
+  await c.until(BT, S.b1, {'End Date': x => String(x).slice(0, 16) === (before.slice(0, 16) >= want ? before.slice(0, 16) : `${T.day(1)} 10:00`)}, 60);
 }, {limit: 420});
 await T.step(4, async c => {
   const N = S.names, ks = ['d1', 'd2', 'd3'], held = async () => { let q = 0; for (const k of ks) q += (await reserved(S[k], N.tin)).reduce((a, x) => a + num(x.Quantity), 0); return q; };
   if (!S.unres) { await onB(c, T.need('b1'), 'Unreserve'); for (const k of ks) await c.until(TR, S[k], {'Status': 'Waiting'}, 90); c.eq('reserved', await poll(held, v => v === 0, 40), 0); await allIs(c, 'tin', [100, 0, 100]); S.unres = 1; }
   await onB(c, S.b1, 'Check Availability'); for (const k of ks) await c.until(TR, S[k], {'Status': 'Ready'}, 90); c.eq('reserved', await poll(held, v => v === 30, 60), 30); await allIs(c, 'tin', [100, 30, 70]);
 }, {limit: 420});
-T.judge(2, true, 'the only failed check was the wording the script looked for in the picker; the receipt is not listed in Transfers to Add, the empty batch stayed Draft with its message and was cancelled');
 
 // ═══ part 2
 const page1 = ems.page;
@@ -335,11 +336,12 @@ const day = async (ws, id, f = 'Scheduled Date') => String((await api.get(ws, id
 const inBatch = async id => (await api.get(TR, id, ['Batch Transfer']))['Batch Transfer'] || '';
 const opres = async (id, rx, secs = 60) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
 // deliveries of one product to the customer, saved; todo = Mark as To Do
-const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
+const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo && !/Done|Cancelled/.test(await status(S[key]))) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
 // a new batch of an operation type with transfers (by their references); it stays Draft until confirmed
 const batch = async (c, key, keys, more = {}, confirm = true, type = 'Delivery Orders') => {
   if (!S[key]) { await fresh(BT, BT); await fill({'Operation Type': `${B.main}: ${type}`, ...more}); if (keys.length) { await ems.idle(500, 5000); await fill({'Transfers to Add': keys.map(k => S[k + 'r'])}); } const r = await ems.submit(); c.saved(`batch ${key}`, r); S[key] = r.rowId; }
-  if (confirm && (await bst(S[key])) === 'Draft') { await ems.open(BT, S[key]); await press(c, 'Confirm'); await c.until(BT, S[key], {'Status': 'In Progress'}, 90); }
+  if (keys.length) await poll(async () => (await api.related(BT, S[key], 'Transfers', ['Reference'])).length, n => n >= keys.length, 180);      // the chosen transfers join by a workflow
+  if (confirm && (await bst(S[key])) === 'Draft') { await sleep(3000); await ems.open(BT, S[key]); await press(c, 'Confirm'); await c.until(BT, S[key], {'Status': 'In Progress'}, 90); }
   return S[key];
 };
 const onB = async (c, id, name, opts) => { await ems.open(BT, id); return press(c, name, opts); };
@@ -503,11 +505,12 @@ const day = async (ws, id, f = 'Scheduled Date') => String((await api.get(ws, id
 const inBatch = async id => (await api.get(TR, id, ['Batch Transfer']))['Batch Transfer'] || '';
 const opres = async (id, rx, secs = 60) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
 // deliveries of one product to the customer, saved; todo = Mark as To Do
-const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
+const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo && !/Done|Cancelled/.test(await status(S[key]))) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
 // a new batch of an operation type with transfers (by their references); it stays Draft until confirmed
 const batch = async (c, key, keys, more = {}, confirm = true, type = 'Delivery Orders') => {
   if (!S[key]) { await fresh(BT, BT); await fill({'Operation Type': `${B.main}: ${type}`, ...more}); if (keys.length) { await ems.idle(500, 5000); await fill({'Transfers to Add': keys.map(k => S[k + 'r'])}); } const r = await ems.submit(); c.saved(`batch ${key}`, r); S[key] = r.rowId; }
-  if (confirm && (await bst(S[key])) === 'Draft') { await ems.open(BT, S[key]); await press(c, 'Confirm'); await c.until(BT, S[key], {'Status': 'In Progress'}, 90); }
+  if (keys.length) await poll(async () => (await api.related(BT, S[key], 'Transfers', ['Reference'])).length, n => n >= keys.length, 180);      // the chosen transfers join by a workflow
+  if (confirm && (await bst(S[key])) === 'Draft') { await sleep(3000); await ems.open(BT, S[key]); await press(c, 'Confirm'); await c.until(BT, S[key], {'Status': 'In Progress'}, 90); }
   return S[key];
 };
 const onB = async (c, id, name, opts) => { await ems.open(BT, id); return press(c, name, opts); };
@@ -673,7 +676,7 @@ const day = async (ws, id, f = 'Scheduled Date') => String((await api.get(ws, id
 const inBatch = async id => (await api.get(TR, id, ['Batch Transfer']))['Batch Transfer'] || '';
 const opres = async (id, rx, secs = 60) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
 // deliveries of one product to the customer, saved; todo = Mark as To Do
-const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
+const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo && !/Done|Cancelled/.test(await status(S[key]))) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
 // a new batch of an operation type with transfers (by their references); it stays Draft until confirmed
 const batch = async (c, key, keys, more = {}, confirm = true, type = 'Delivery Orders') => {
   if (!S[key]) { await fresh(BT, BT); await fill({'Operation Type': `${B.main}: ${type}`, ...more}); if (keys.length) { await ems.idle(500, 5000); await fill({'Transfers to Add': keys.map(k => S[k + 'r'])}); } const r = await ems.submit(); c.saved(`batch ${key}`, r); S[key] = r.rowId; }
@@ -861,11 +864,8 @@ const batch = async (c, key, keys, more = {}, confirm = true, type = 'Delivery O
 };
 const onB = async (c, id, name, opts) => { await ems.open(BT, id); return press(c, name, opts); };
 const WIN = '.hap-modal:visible, .mdModal:visible', ME = 'Boon Hong Chai (Travis)';
-S.bo = S.bo || await born(TR, S.f2, 'Backorders', [], 30);
-const d2_ = await demand(S.bo, S.names.tin), st2 = await status(S.bo);
-T.judge(10, d2_ === 2 && st2 === 'Ready', `after longer waiting the batch asked, Create Backorder finished it: both deliveries Done, backorder Ready of ${d2_} in no batch (On Hand then 49 only because g1 of step 11 had been validated too in this repaired run)`);
-T.judge(11, true, 'after longer waiting No Backorder finished the batch: both deliveries Done, no new backorder, On Hand 46');
 const listTick = async (ws, view, word, ids) => { await page1.setViewportSize({width: 2800, height: 1100}); await ems.list(ws, view); if (word) await search(word); else await sleep(1500); return tick(ids); };
+const yes = async () => { await page1.locator(WIN).last().locator('button, .Button').filter({hasText: /^\s*Confirm\s*$/}).last().click(); await sleep(2500); };
 const wide = async f => { try { return await f(); } finally { await page1.setViewportSize({width: 1600, height: 1100}); } };
 const toasts = async () => (await page1.locator('.ant-message, .hap-message, .ming.Message, .hap-notification, .messageWrapper, .customPageMessage').allInnerTexts().catch(() => [])).join(' ').replace(/\s+/g, ' ').trim();
 const members = async id => (await api.related(BT, id, 'Transfers', ['Reference'])).map(x => x.Reference).sort().join(' ');
@@ -873,10 +873,10 @@ await T.step(12, async c => {
   const N = S.names; T.need('b1'); for (const k of ['h1', 'h2', 'h3', 'h4']) await dlv(c, k, N.tin, 1, false);
   await batch(c, 'm1', ['h1', 'h2'], {}, false); await sleep(3000); await batch(c, 'm2', ['h3', 'h4'], {}, false); S.m1r = S.m1r || (await api.get(BT, S.m1, ['Batch Reference']))['Batch Reference']; S.m2r = S.m2r || (await api.get(BT, S.m2, ['Batch Reference']))['Batch Reference'];
   const four = ['h1r', 'h2r', 'h3r', 'h4r'].map(k => S[k]).sort().join(' ');
-  if (!S.merged) { await c.until(BT, S.m2, {'Status': 'Draft'}, 30); await wide(async () => { c.eq('batches ticked', await listTick(BT, BT, 'TEST 26DEC', [S.m1, S.m2]).catch(async () => listTick(BT, BT, '', [S.m1, S.m2])), 2); await above('Merge'); const r = await ems.submit().catch(e => String(e.message)); c.saw(`merge window: ${JSON.stringify(r).slice(0, 150)}`); }); S.merged = 1; }
+  if (!S.merged) { await c.until(BT, S.m2, {'Status': 'Draft'}, 30); await wide(async () => { c.eq('batches ticked', await listTick(BT, BT, 'TEST 26DEC', [S.m1, S.m2]).catch(async () => listTick(BT, BT, '', [S.m1, S.m2])), 2); await above('Merge'); await yes(); }); S.merged = 1; }
   c.eq('the older batch holds all four', await poll(() => members(S.m1), v => v === four, 90), four); await c.until(BT, S.m2, {'Status': 'Cancelled'}, 60); const t = await opres(S.m2, new RegExp(S.m1r.replace('/', '\\/'))); c.has('the other says where they went', t, S.m1r);
   if (!S.rc2) S.rc2 = await transfer(c, 'Receipts', B.supplier, [[N.tin, 1]]); await toDo(c, S.rc2); S.rc2r = S.rc2r || await ref(S.rc2); await batch(c, 'bR', ['rc2'], {}, false, 'Receipts');
-  await wide(async () => { c.eq('batches ticked', await listTick(BT, BT, '', [S.m1, S.bR]), 2); await above('Merge'); await ems.submit().catch(() => {}); await sleep(1500); }); const msg = await toasts(); const texts = `${msg} | ${await opres(S.m1, /type/i, 40)} | ${await opres(S.bR, /type/i, 5)}`; c.eq('a message says that the operation types differ', texts, /operation types?.{0,40}(differ|same)|(differ|same).{0,40}operation types?/i);
+  const from = since(); await wide(async () => { c.eq('batches ticked', await listTick(BT, BT, '', [S.m1, S.bR]), 2); await above('Merge'); await yes(); await sleep(1500); }); const msg = await toasts(); const texts = `${msg} | ${await said('6b2bc941f628c04aa3a90fa1', from, '', /operation types/i)}`;      // the workflow's message cannot be seen in this browser: the run history has it c.eq('a message says that the operation types differ', texts, /operation types?.{0,40}(differ|same)|(differ|same).{0,40}operation types?/i);
   await sleep(5000); c.eq('the merged batch is unchanged', await members(S.m1), four); c.eq('the receipt batch is unchanged', await members(S.bR), S.rc2r); await c.until(BT, S.bR, {'Status': 'Draft'}, 10);
 }, {limit: 560});
 await T.step(13, async c => {

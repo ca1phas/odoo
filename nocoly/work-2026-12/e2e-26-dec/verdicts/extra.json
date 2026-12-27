@@ -293,6 +293,20 @@
    ]
   },
   {
+   "id": "E2E-NEW-22",
+   "verdict": "bug",
+   "why": "The 100 lines import, total, invoice, post and print to the cent. But the delivery of the order gets 102 operations (the last two lines twice), ships more than was ordered, and takes 20 to 30 minutes or more to be ready.",
+   "records": [
+    "Orders: S01397 (WH/OUT/05444, done with the extra goods), INV/2026/00222",
+    "Orders: S01441 (WH/OUT/05548, left Ready with 102 operations)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B33",
+    "E2E-NEW-B34"
+   ]
+  },
+  {
    "id": "E2E-NEW-23",
    "verdict": "bug",
    "why": "Chinese, Arabic, emoji, markup, leading zeros, large and tiny figures, old and far dates and blank names are all handled and no workflow failed. But the name shown for a contact loses its backslashes.",
@@ -1165,7 +1179,47 @@
    ],
    "times_seen": 3,
    "flow": "E2E-NEW-23",
-   "id": "E2E-NEW-B32"
+   "id": "E2E-NEW-B32",
+   "closed": "A limit of HAP: its formulas read a backslash as a special sign. The name itself is stored as typed."
+  },
+  {
+   "step": 3,
+   "also": "4",
+   "kind": "bug",
+   "title": "A 100-line order gets two stock operations for its last two lines and ships too much",
+   "happens": "The delivery has 102 operations. Lines 99 and 100 each have two. Demand is 154 A and 101 B instead of 150 and 100. Validate ships all of it: On Hand 46 and 99 instead of 50 and 100, and the order's delivered quantities are wrong on two lines. No message and no failed run.",
+   "should": "One operation per order line: 100 operations, 150 A and 100 B.",
+   "repeat": "Sales > new quotation with 100 lines of two tracked products (Import > Add records), Submit, Confirm, wait until the delivery stops growing, count Operations.",
+   "cause": "'Inventory - Sales Order creates Delivery' (6afaa371714186313dc33390) needs 20 minutes or more for 100 lines. 'Inventory - The deliveries of a confirmed sales order follow its lines' (6b10b5cd406cffbe8a9f893f) runs at the same time (both 'running' for S01441 from 13:43-13:44) and, as read from the result, makes a move for lines that have none yet; the first workflow then makes it again. The second half is inferred from timing and records, not read in the nodes.",
+   "where": "Orders workflows 6afaa371714186313dc33390 and 6b10b5cd406cffbe8a9f893f",
+   "owner": "not known",
+   "effect": "The customer gets more goods than ordered and billed; stock is wrong.",
+   "evidence": [
+    "run 6b30a568fde3866cd8308825",
+    "run 6b30a5a3fde3866cd83089d1",
+    "S01397 and S01441: 102 operations each, the extra ones on lines 99 and 100"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-22",
+   "id": "E2E-NEW-B33"
+  },
+  {
+   "step": 3,
+   "kind": "gap",
+   "title": "The delivery of a 100-line order takes half an hour or more, and cannot be worked on meanwhile",
+   "happens": "S01397: confirmed 12:38, still 31 operations Waiting at 14:04, all 102 Ready by 14:14. Check Availability at 13:48 ran for many minutes; Validate at 13:49 answered nothing and the delivery stayed Ready. S01441: confirmed about 13:44, Ready about 14:14. The expected time is three minutes. The form says nothing about work still going on.",
+   "should": "Ready within minutes, or a clear notice that reservation is still running.",
+   "repeat": "As above; watch the Operations of the delivery.",
+   "cause": "not proved: lines are processed one by one by sub-processes, while several testers loaded the app",
+   "where": "Sales delivery and reservation workflows",
+   "owner": "not known",
+   "effect": "The warehouse cannot pick or ship a long order for a long time.",
+   "evidence": [
+    "counts over time: 66 operations at 12:53, 102 with 71 Ready at 13:25, 102 Ready at 14:14"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-22",
+   "id": "E2E-NEW-B34"
   }
  ],
  "noticed": [
@@ -1181,6 +1235,8 @@
   "Validate on a delivery and Confirm on an order ask no question (the flow expected a Chinese one for Validate); nothing to translate there.",
   "A quantity typed as 0.001 is rounded to 0.00 on the screen and a line with quantity 0.00 is accepted and saved on a quotation.",
   "An Expiration before the order date is taken without a word; the quotation only shows under Expired Quotations.",
-  "Base Amount of the tax items of a customer invoice is stored negative (same sign as the balance)."
+  "Base Amount of the tax items of a customer invoice is stored negative (same sign as the balance).",
+  "Import of order lines (Add records) left Product empty both with the internal reference and with the variant's record id; only the full shown name '[reference] name' fills it (wider than E2E-NEW-B22).",
+  "Failed run at 12:19:09, Invoice Lines: keep the line's tax ids, 'record does not exist' at Write the tax ids, record titled 'Extra' (run 6b3091b8becccd95cf16741b); not tied to a record of mine."
  ]
 }
