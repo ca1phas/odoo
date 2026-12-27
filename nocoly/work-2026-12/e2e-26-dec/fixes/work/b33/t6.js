@@ -1,0 +1,6 @@
+const fs = process.getBuiltinModule('fs'); const F = '/tmp/claude-0/s/540252497051/scratchpad/uft/fixes/work/b33/state.json'; const D = JSON.parse(fs.readFileSync(F)); const keep = () => fs.writeFileSync(F, JSON.stringify(D)); const at = () => new Date(Date.now() + 288e5).toISOString().slice(11, 19);
+const go = async (key, lines) => { if (!D[key]) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': D.names.buyer}); for (const l of lines) await ems.addRow('Order Lines', l); D[key] = (await ems.submit()).rowId; keep(); }
+  await ems.open('Orders', D[key]); const r = await ems.press('Confirm'); const t0 = Date.now(); let v; while (Date.now() - t0 < 90000) { v = await api.related('Orders', D[key], 'Deliveries', ['Status']).catch(() => []); if (v[0] && /Ready|Waiting/.test(v[0].Status)) { if (/Ready/.test(v[0].Status) || Date.now() - t0 > 60000) break; } await sleep(1500); }
+  log(key, at(), r.ok, 'delivery', JSON.stringify((v || []).map(x => x.Status)), 'after', Math.round((Date.now() - t0) / 1000), 's'); };
+await go('two', [{'Product': `[${D.refA}] ${D.names.a}`, 'Quantity': 2}, {'Product': `[${D.refB}] ${D.names.b}`, 'Quantity': 1}]);
+if (D.kitName) await go('kit', [{'Product': D.kitName, 'Quantity': 2}, {'Product': `[${D.refB}] ${D.names.b}`, 'Quantity': 3}]).catch(e => log('kit order', String(e).slice(0, 260)));
