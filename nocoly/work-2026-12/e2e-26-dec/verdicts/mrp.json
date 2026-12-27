@@ -201,6 +201,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MRP-18",
+   "verdict": "satisfied",
+   "why": "Work order minutes followed setup, cleanup, capacity, speed and the learned duration; Block and Unblock and the time lines worked, and OEE 97.11, performance 99, productive 2.35 h and lost 0.07 h match the hand calculation.",
+   "records": [
+    "Work Centers: TEST 26DEC MRP Panel Press",
+    "Manufacturing Orders: WH/MO/00390, WH/MO/00391 (cancelled)"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

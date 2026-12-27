@@ -152,7 +152,7 @@ await T.step(1, async c => {
   await product(c, 'lamp', {'Cost': 10, 'Sales Price': 50, 'Weight': 2});
   await counted(c, 'qR', {'Product': N.lamp, 'Location': loc('reserve')}, 30); await counted(c, 'qB', {'Product': N.lamp, 'Location': shelf('shelfB')}, 10);
   await mk(c, 'via', RT, {'Route': N.via, 'Sales Order Lines': 'on'});
-  const rule = (k, v) => mk(c, k, RU, {'Rule Name': N[k], 'Route': N.via, 'Action': 'Pull From', 'Automatic Move': 'Manual Operation', ...v});
+  const rule = (k, v) => mk(c, k, RU, {'Rule Name': N[k], 'Route': N.via, 'Action': 'Pull From', 'Operation Type': v['Operation Type'], ...v});
   await rule('r1', {'Source Location': loc('reserve'), 'Destination Location': loc('packing'), 'Operation Type': `${B.main}: Internal Transfers`, 'Supply Method': 'Take From Stock', 'Lead Time (Days)': 1, 'Propagate Carrier': 'on', 'Cancel Next Move': 'on'});
   await rule('r2', {'Source Location': loc('packing'), 'Destination Location': loc('counter'), 'Operation Type': `${B.main}: Internal Transfers`, 'Supply Method': 'Trigger Another Rule', 'Lead Time (Days)': 1});
   await rule('r3', {'Source Location': loc('counter'), 'Destination Location': 'Partners/Customers', 'Operation Type': `${B.main}: Delivery Orders`, 'Supply Method': 'Trigger Another Rule', 'Lead Time (Days)': 2});

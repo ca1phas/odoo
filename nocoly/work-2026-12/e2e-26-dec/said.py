@@ -10,7 +10,12 @@ def opt(n):
     if n in a: i=a.index(n); v=a[i+1]; del a[i:i+2]; return v
 wf,since,title=opt('--wf'),opt('--since'),opt('--title')
 if not wf or not since: sys.exit(__doc__)
-s=Session.load('nocoly'); r=s.workflow_call('instance/getHistoryList',{'pageIndex':1,'pageSize':50,'processId':wf,'startDate':I._history_moment(since)},method='GET'); r=r if isinstance(r,list) else (r.get('data') or r.get('list') or [])
+s=Session.load('nocoly')
+r=[]
+for page in range(1,11):                                    # 50 runs a page: a night job can start several hundred
+    got=s.workflow_call('instance/getHistoryList',{'pageIndex':page,'pageSize':50,'processId':wf,'startDate':I._history_moment(since)},method='GET'); got=got if isinstance(got,list) else (got.get('data') or got.get('list') or [])
+    r+=got
+    if len(got)<50: break
 ST={1:'running',2:'done',3:'stopped',4:'failed',5:'waiting'}
 rows=[x for x in r if not title or title in (x.get('title') or '')]
 for x in sorted(rows,key=lambda x:x.get('createDate') or '')[-8:]:

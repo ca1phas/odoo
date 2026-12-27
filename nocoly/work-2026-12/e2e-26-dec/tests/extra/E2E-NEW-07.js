@@ -113,7 +113,20 @@ await T.step(7, async c => {
 
 await T.step(8, async c => {
   if ((await api.get('POS Configs', T.need('shop'), ['Active'])).Active === 'on') { c.has('the shop has its card on the deck before', await onDeck(), N.shop); c.saved('shop without Active', await ems.edit('POS Configs', S.shop, {'Active': 'off'})); await c.until('POS Configs', S.shop, {'Active': 'off'}, 40); }
-  for (const [ws, k] of [['Products', 'candy'], ['Journals', 'journal']]) if ((await api.get(ws, T.need(k), ['Active'])).Active === 'on') { await sleep(5500); await ems.open(ws, S[k]); await press(c, 'Archive'); await c.until(ws, S[k], {'Active': 'off'}, 60); }
+  // The flow says "nothing refuses it", but Odoo 19.0 does, and so does the app: a product sold at the till cannot be archived while ANY till session is open (point_of_sale/models/product_template.py action_archive),
+  // and a journal not while an active payment method is set on it (account_journal.py _check_no_active_payments). The way of a user: take the product off the till, archive the payment method, then Archive.
+  const archive = async (ws, k) => { await sleep(5500); await ems.open(ws, S[k]); await press(c, 'Archive'); };
+  if ((await api.get('Products', T.need('candy'), ['Active'])).Active === 'on') {
+    const open = (await api.find('Sessions', '', ['Status'], {pageSize: 1000})).filter(x => !/Closed/.test(x.Status)).length;                    // sessions of other users: only looked at
+    await archive('Products', 'candy'); await sleep(15000); const still = (await api.get('Products', S.candy, ['Active'])).Active === 'on';
+    c.ok('refused only while a till session is open somewhere', still === (open > 0), `open sessions ${open}, product still active: ${still}`);
+    if (still) { c.saved('off the till', await ems.edit('Products', S.candy, {'Available in POS': 'off'})); await c.until('Products', S.candy, {'Available in POS': 'off'}, 40); await archive('Products', 'candy'); }
+    await c.until('Products', S.candy, {'Active': 'off'}, 60);
+  }
+  if ((await api.get('Journals', T.need('journal'), ['Active'])).Active === 'on') {
+    if ((await api.get('POS Payment Methods', T.need('cash'), ['Active'])).Active === 'on') { c.saved('payment method without Active', await ems.edit('POS Payment Methods', S.cash, {'Active': 'off'})); await c.until('POS Payment Methods', S.cash, {'Active': 'off'}, 40); }
+    await archive('Journals', 'journal'); await c.until('Journals', S.journal, {'Active': 'off'}, 60);
+  }
   await sleep(12000); for (const [ws, k] of [['POS Configs', 'shop'], ['Products', 'candy'], ['Journals', 'journal']]) await c.rec(ws, S[k], {'Active': 'off'});                    // still off a moment later: no automation ticks it again
   c.eq('the product in the list', await found('Products', 'List', N.candy), 0); c.eq('the product under Archived', await found('Products', 'Archived', N.candy), 1); c.eq('the journal in the list', await found('Journals', 'Journals', N.journal), 0); c.eq('the journal under Archived', await found('Journals', 'Archived', N.journal), 1);
   const card = await onDeck(); c.ok('the shop has left the page Point of Sale of the deck', /^gone/.test(card), card); c.saw(`POS Configs has one view, All, without a filter: there the shop stays (${await found('POS Configs', 'All', N.shop)} line), unticked. The list of open shops is the page Point of Sale of the deck, which leaves inactive shops out`);

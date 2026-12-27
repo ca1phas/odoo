@@ -108,7 +108,7 @@ await T.step(9, async c => {
   night(); await c.rec('Allocations', T.need('accr'), {'Status': 'Approved', 'Number of Days': S.eve.accrued + 1, 'Date of the last accrual allocation': today, 'Date of the next accrual allocation': T.day(1)}); await ems.open('Allocations', S.accr, 'Allocations'); await c.form({'Number of Days': S.eve.accrued + 1});
 }, {limit: 120});
 await T.step(10, async c => {
-  night(); const end = inWords(S.eve.chen['Contract End Date']); await c.rec(E, T.need('chen'), {'Ending Soon': `Contract: ${end}`}); c.eq('Chen in Ending Soon', (await found(E, 'Ending Soon', N.chen)).length, 1);
+  night(); const end = inWords(S.eve.chen['Contract End Date']); await c.rec(E, T.need('chen'), {'Ending Soon': `Contract: ${String(S.eve.chen['Contract End Date']).slice(0, 10).split('-').reverse().join('/')}`}); c.eq('Chen in Ending Soon', (await found(E, 'Ending Soon', N.chen)).length, 1);
   await c.rec(E, T.need('dara'), {'Ending Soon': ''}); c.eq('Dara in Ending Soon', (await found(E, 'Ending Soon', N.dara)).length, 0);
   const l = said('6b2ab333e4b29d3f7da16fef', `${S.eve.day} 23:00`, N.chen).filter(x => x.includes(`ends on ${end}`)); c.eq('HR Responsible told', l.length, 1); c.eq('Dara: told', said('6b2ab333e4b29d3f7da16fef', `${S.eve.day} 23:00`, N.dara).length, 0); c.saw((l[0] || 'no notice').slice(0, 260));
 }, {limit: 200});

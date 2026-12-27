@@ -2,6 +2,88 @@
  "module": "extra",
  "flows": [
   {
+   "id": "E2E-NEW-01",
+   "verdict": "satisfied",
+   "why": "Both halves pass. The four night jobs ran once and ended well: activity states moved to Today and Overdue, the team reads 500.00 invoiced, the customer 270.00 owed, Sold stays 3.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Night Buyer",
+    "Sales Teams: TEST 26DEC NEW night team"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-02",
+   "verdict": "partly",
+   "why": "Both halves done. The night did all it should (departure archived, raise of today current, leave shows, one day earned, contract ending soon told once). Only the wording of Archive does not fit what happens when the last day is today.",
+   "records": [
+    "Employees: TEST 26DEC NEW Night Aini (first try, archived 17:49)",
+    "Employees: TEST 26DEC NEW Night Esah (archived 17:59)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B26"
+   ]
+  },
+  {
+   "id": "E2E-NEW-03",
+   "verdict": "satisfied",
+   "why": "Both halves pass (the run of the evening of 26 December). The 01:20 job posted the reversal due today and left the later one a draft, the discount of the old invoice ended, the rate and stock closing jobs ran well.",
+   "records": [
+    "Journal Entries: TEST 26DEC NEW accrued phone costs, accrued wages",
+    "Invoices: TEST 26DEC NEW old invoice, new invoice"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-04",
+   "verdict": "satisfied",
+   "why": "Both halves pass. The road tax expired at 00:50, the insurance came into Expiring Soon at 00:55 and its responsible was told once; the lease did not change; Renew and Mark as Done work.",
+   "records": [
+    "Vehicles: TEST 26DEC NEW night van, lorry, car"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-05",
+   "verdict": "bug",
+   "why": "On 26 December a newly confirmed order's project showed no Still to Invoice until hours were logged; repaired that night, a new order not retested. The night half passes: 1,296.00, night project two 810.00, job of 02:50 ran once, 0 of 64 projects differ from Odoo.",
+   "records": [
+    "Orders: S01064, S01072",
+    "Projects: TEST 26DEC NEW night project, TEST 26DEC NEW night project two, TEST 26DEC NEW project without order"
+   ],
+   "not_tested": [
+    "step 1 after the repair: needs a new evening half"
+   ],
+   "findings": [
+    "E2E-NEW-B27"
+   ]
+  },
+  {
+   "id": "E2E-NEW-06",
+   "verdict": "satisfied",
+   "why": "Both halves pass. 05:30 ordered 18 gloves once, 06:00 reserved the two deliveries due and not the third, 06:15 told the owner of lot A once; lot B is in Expired.",
+   "records": [
+    "Products: TEST 26DEC NEW night gloves, boots, cream",
+    "Contacts: TEST 26DEC NEW Night Supplies"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-07",
+   "verdict": "satisfied",
+   "why": "Both halves pass. Nothing was posted twice at 04:00 and Lost Time is right. Step 8 was corrected in the script: as in Odoo 19.0, the product cannot be archived while any till session is open (2 of others were), nor the journal while an active payment method uses it; after Available in POS off and the method inactive both archive.",
+   "records": [
+    "POS Configs: TEST 26DEC NEW night shop",
+    "Work Centers: TEST 26DEC NEW night bench"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
    "id": "E2E-NEW-08",
    "verdict": "satisfied",
    "why": "The reminder of the first meeting came once, in the minute 15 minutes before it, with subject, time, opportunity, place and link. The moved meeting reminded once, 15 minutes before its new start, and the cancelled one never. Nobody was told about the move he made himself.",
@@ -188,6 +270,19 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-NEW-30",
+   "verdict": "partly",
+   "why": "Reload, closed window, Back and lost connection left nothing half made and nothing twice, and no run failed. Only when the connection is lost the app says nothing on Submit.",
+   "records": [
+    "Orders: S01358 (broken and finished), S01363, S01366 (offline)",
+    "Invoices: INV/2026/00208"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B25"
+   ]
   },
   {
    "id": "E2E-NEW-31",
@@ -802,6 +897,69 @@
    "times_seen": 8,
    "flow": "E2E-NEW-17",
    "id": "E2E-NEW-B24"
+  },
+  {
+   "step": 9,
+   "kind": "gap",
+   "title": "Submit without a connection does nothing and says nothing",
+   "happens": "Offline, Submit on a new quotation sends AddWorksheetRow, which fails (ERR_INTERNET_DISCONNECTED). No message, no window, no mark on the form; the button stays as it was. The form keeps what was typed, nothing is stored, and a second press online stores one quotation.",
+   "should": "Say that the record could not be saved (Odoo shows a 'Connection lost' notice).",
+   "repeat": "Sales > Orders > New, customer and one line, switch the browser offline, press Submit, wait 10 s.",
+   "cause": "not proved: the page shows no error for a failed save request; standard HAP form, not an app setting that was found.",
+   "where": "new record form (all worksheets likely; tried on Orders)",
+   "owner": "platform",
+   "effect": "A user can believe the record was saved and close the window.",
+   "evidence": [
+    "shots/extrag/30-9-offline.jpg",
+    "watched all page texts for 10 s: none about the failure"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-NEW-30",
+   "id": "E2E-NEW-B25"
+  },
+  {
+   "step": 2,
+   "kind": "gap",
+   "title": "Archive says the employee is archived the day after, but with today as the last day it happens at once",
+   "happens": "Archive with Departure Date today and Archive Employee On left empty: the employee is archived in the same minute. Archive Employee On reads today, Active is off, only Unarchive is offered, and the employee is not in the view Leaving. No message says so.",
+   "should": "The wording of the two help texts should say what happens: Odoo 19.0 archives at once whatever the date (hr_departure_wizard.py).",
+   "repeat": "Employees > New with only a name > Archive: Departure Reason Resigned, Departure Date today, Archive Employee On empty > OK. Look at Active and Archive Employee On. With a later Departure Date (today + 10 days) it is right: archived the day after.",
+   "cause": "Workflow Archive (6b202c7d37de72479d009b0e), code step in mode plan: `if (on === undefined || on < last) on = last > today ? last + 1 : last;` gives the day after only for a last day later than today. Its comment names Odoo 20 (hr_employee_departure.py) as the source; that source is not on this machine, so whether Odoo 20 does the same is not checked. Odoo 19.0 archives at once whatever the date (hr_departure_wizard.py).",
+   "where": "Employees, button Archive, workflow 6b202c7d37de72479d009b0e",
+   "owner": "Travis",
+   "effect": "On the last working day the employee is already gone from the list Employees. Way round: type tomorrow in Archive Employee On; then the employee stays until the night (seen on Night Aini B).",
+   "evidence": [
+    "run 6b2f8da4f628c04aa340e23a, 26 Dec 17:49:24, Night Aini",
+    "run 6b2f9014f628c04aa3411b16, 26 Dec 17:59:48, Night Esah",
+    "shots/extran/E2E-NEW-02-r1-2.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-02",
+   "id": "E2E-NEW-B26"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "The project of a newly confirmed order shows nothing still to invoice",
+   "happens": "A quotation of 10 hours at 150.00 (total 1,620.00) was confirmed on 26 December at 17:56. One project with one task was made, but its Still to Invoice was empty two minutes later, stored and on the form. The figure came only at 17:59, after 4 hours had been logged. A second order of 5 hours (S01072, total 810.00, confirmed at 18:03) did the same.",
+   "should": "Within two minutes after Confirm the project reads 1,620.00 (810.00 for the second order), as it does after every later change of the order.",
+   "repeat": "Make a service: Unit Hours, Sales Price 150, 8% S, Invoicing Policy Delivered quantities, Track Service From timesheets, Create on Order Project & Task. Sell 10 hours of it on a new quotation and press Confirm. Open the new project after two minutes: Still to Invoice is empty, while Amount to Invoice (MYR) of the order is 1,620.00.",
+   "cause": "The sub-process Sales Sub - A service makes its project and its task (6b2b4168ffa867db91f36f7f) writes Project on the order in its last step, It names the one that was made. Its setting lets it start only the seven workflows on its list (triggerType 1), and Project - What a project has still to invoice (6b2b7e2bfde3866cd807f8ce) is not on that list. That workflow starts on Status, Invoice Status or Project of an order when Project is filled; when Confirm changed the two statuses, Project was still empty. The run history shows no run of it for S01064 between Confirm (17:56:02) and the logged hours (17:59:17), and none at all for S01072. Repaired the same night (fixes/REPAIRS.md, E2E-PRJ-B5 and this finding): the sub-process's list now holds 6b2b7e2bfde3866cd807f8ce (read 27 Dec) and one place adds up. Not retested with a newly confirmed order.",
+   "where": "Orders / workflow 6b2b4168ffa867db91f36f7f, its setting of which workflows it may start",
+   "owner": "Casimir",
+   "effect": "The project manager sees no amount on a new project for the rest of the day, unless hours are logged. The job of 02:50 is there to fill it.",
+   "evidence": [
+    "sub-process run of 17:56:13 for S01064, last step It names the one that was made; order log 17:56:14: Project",
+    "first run of 6b2b7e2bfde3866cd807f8ce for S01064: run 6b2f8ff5ffa867db91ac2a0b at 17:59:17",
+    "S01072: Confirm run 6b2f9106becccd95cff86415 at 18:03:50, sub-process run 6b2f9112817e8dd5944edb4c at 18:04:02, no run of the figure",
+    "shots/extra2b/E2E-NEW-05-r1-1.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-05",
+   "id": "E2E-NEW-B27"
   }
  ],
  "noticed": [

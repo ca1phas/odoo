@@ -57,7 +57,7 @@ const failed = (c, sheets, from = `${today} 00:00`) => { const l = hist('--since
 const said = (wf, since, title) => cp.execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', since, '--title', title], {encoding: 'utf8', timeout: 120000}).split('\n').filter(l => / \| /.test(l) && !/ \| - *$/.test(l));
 const found = async (ws, view, word) => { await ems.list(ws, view); const r = await ems.listRows(word); return (Array.isArray(r) ? r : []).filter(x => Object.values(x).some(v => String(v).includes(word))); };
 // MORNING half: steps 4 to 8, on the day after the evening half, after 09:00.
-const N = S.names, P = S.plates || {}, CT = 'Contracts', VH = 'Vehicles', NOTE = '6b2ab5c0becccd95cf9e874a', dmyWords = /ends on \d{1,2} [A-Z][a-z]+ \d{4}/;
+const N = S.names, P = S.plates || {}, CT = 'Contracts', VH = 'Vehicles', NOTE = '6b2ab5c0becccd95cf9e874a', dmyWords = /ends on (\d{2}\/\d{2}\/\d{4}|\d{1,2} [A-Z][a-z]+ \d{4})/;
 const flags = (c, k, renew, overdue, secs = 5) => c.until(VH, T.need(k), {'Has Contracts to renew': renew, 'Has Contracts Overdue': overdue}, secs);
 await T.step(4, async c => {
   night(); await c.rec(CT, T.need('tax'), {'Status': 'Expired', 'Contract Expiration Date': S.eve.day}); await c.rec(VH, T.need('van'), {'Has Contracts Overdue': 'on'});
