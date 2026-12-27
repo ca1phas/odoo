@@ -185,5 +185,18 @@
    "result page"
   ],
   "left": "Two things only HAP can change in its import window: a product is found only by \"[reference] name\", and Unit Price is also paired with Unit."
+ },
+ {
+  "no": 16,
+  "at": "27 Dec, 19:24",
+  "asked": "you can be a inventory user, assign my account into this role",
+  "title": "Look at the stock reports as Inventory User",
+  "state": "done",
+  "result": "The account already had the role; being Administrator hid what the role alone sees. Seen as Inventory User, the new time at the top was a lock (\"Cannot generate the Chart\"). It is repaired: both pages show the time to this role too. The account is as before.",
+  "where": [
+   "Inventory at Date",
+   "Forecast"
+  ],
+  "left": ""
  }
 ]
