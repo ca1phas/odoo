@@ -1,0 +1,29 @@
+{
+ "flow": "E2E-PUR-17",
+ "round": "3",
+ "turn": 0,
+ "at": "2026-12-28 03:28",
+ "secs": 704,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass",
+  "12": "pass"
+ },
+ "lost": [],
+ "won": [],
+ "note": [],
+ "failed": [
+  "FAILED 03:27:28 Stock Moves › Inventory - a cancelled operation cancels the next ones | TEST 26DEC SALES x3 oak desk | 批量动作来源数据太多 at step Cancel each one | run 6b3166a0ffa867db91eca3f9 wf 6b222d10b6fa697fc5fb017c",
+  "FAILED 03:27:29 Stock Moves › Inventory - a cancelled operation cancels the next ones | TEST 26DEC SALES x3 oak desk | 批量动作来源数据太多 at step Cancel each one | run 6b3166a1becccd95cf36592b wf 6b222d10b6fa697fc5fb017c",
+  "FAILED 03:27:30 Stock Moves › Inventory - a cancelled operation cancels the next ones | TEST 26DEC SALES x3 oak desk | 批量动作来源数据太多 at step Cancel each one | run 6b3166a2fde3866cd8430736 wf 6b222d10b6fa697fc5fb017c"
+ ]
+}
