@@ -160,5 +160,17 @@
    "result page, first screen and Every flow"
   ],
   "left": ""
+ },
+ {
+  "no": 14,
+  "at": "27 Dec, 12:34",
+  "asked": "artifact should have back to top button",
+  "title": "Back to top button on this page",
+  "state": "done",
+  "result": "The button \"Back to top\" stands at the bottom right as soon as you scroll past the first screen, on the phone and on the computer. One tap brings you back to the top.",
+  "where": [
+   "result page"
+  ],
+  "left": ""
  }
 ]

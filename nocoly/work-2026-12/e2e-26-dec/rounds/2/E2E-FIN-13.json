@@ -1,0 +1,29 @@
+{
+ "flow": "E2E-FIN-13",
+ "round": "2",
+ "turn": 0,
+ "at": "2026-12-27 12:27",
+ "secs": 1495,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass",
+  "12": "pass",
+  "13": "pass",
+  "14": "pass"
+ },
+ "lost": [],
+ "won": [],
+ "note": [],
+ "failed": [
+  "FAILED 12:19:09 Invoice Lines › Invoice Lines: keep the line's tax ids | Extra | 数据不存在 at step Write the tax ids | run 6b3091b8becccd95cf16741b wf 6adac8304c214f5981c4d6c8"
+ ]
+}

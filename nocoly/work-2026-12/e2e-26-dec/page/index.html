@@ -20,6 +20,7 @@ h1,h2,.figs b{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:7
 h1,h2,h3,p,dl,dd,ol{margin:0;padding:0}
 h1{font-size:clamp(34px,4.3vw,52px);line-height:1.08;word-spacing:.05em;text-wrap:balance}
 h1 em{font-style:normal;color:var(--coral)}
+h1:focus{outline:0}
 h2{font-size:clamp(32px,3.3vw,40px);line-height:1.1;text-wrap:balance}
 h3{font-size:17px;font-weight:600;margin:36px 0 8px}
 h3+.sub{margin-bottom:12px}
@@ -130,6 +131,10 @@ figcaption{margin-top:6px;font-size:14px;color:var(--sub)}
 dialog{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--ink)}
 dialog>div{position:sticky;top:0;left:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line);font-size:14px}
 dialog button{flex:none;white-space:nowrap}
+#up{position:fixed;z-index:1;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:48px;background:var(--on);color:var(--onink);box-shadow:0 0 0 2px var(--bg),0 4px 14px rgb(0 0 0/.28)}
+#up[hidden]{display:none}
+main.wrap{padding-bottom:88px}
+@media print{#up{display:none}}
 dialog img{display:block;width:max(100%,1400px);max-width:none;height:auto}
 
 @media(min-width:900px){
@@ -167,6 +172,7 @@ select{max-width:320px}
 <nav id="parts" aria-label="The parts of this page"></nav>
 </div></header>
 <main class="wrap"></main>
+<button type="button" id="up" hidden><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 14V2M3 7l5-5 5 5"/></svg>Back to top</button>
 <dialog id="large" aria-label="Picture, larger"><div><span></span><button type="button">Close</button></div><img alt=""></dialog>
 <script type="application/json" id="data"></script>
 <script>
@@ -260,6 +266,9 @@ select{max-width:320px}
     document.addEventListener('error', e => { const x = e.target.closest?.('figure'); if (x) x.hidden = true; }, true);
     const large = $('#large');
     large.querySelector('button').addEventListener('click', () => large.close());
+    const up = $('#up'), title = $('h1');                                                       // shows as soon as the first screen is out of sight
+    new IntersectionObserver(([e]) => { up.hidden = e.isIntersecting; }).observe($('header'));
+    up.addEventListener('click', () => { title.tabIndex = -1; title.focus({ preventScroll: true }); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
 
     // first screen
     $('#head').innerHTML = !meta.tested ? `No flow is tested yet, ${N(meta.all)} are planned` : `${meta.tested < meta.all ? `${N(meta.tested)} of ${N(meta.all)}` : `All ${N(meta.all)}`} flows tested: ${N(meta.satisfied)}&nbsp;satisfied, ${N(meta.repaired)}&nbsp;repaired since, ${N(meta.partly)}&nbsp;partly, ${meta.bug ? `<em>${N(meta.bug)}&nbsp;with a bug</em>` : 'none with a bug'}`;

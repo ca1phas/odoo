@@ -212,6 +212,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MRP-19",
+   "verdict": "satisfied",
+   "why": "Overview gave 149.00 for one desk and 1,310.00 for ten with the frame as sub-assembly, Compute Cost from Bill wrote 49.00 and 149.00, the price change and the receipt showed correctly (155.00, 1,370.00), and a circle of bills is refused.",
+   "records": [
+    "Bills of Materials: TEST 26DEC MRP BOM-DESK, BOM-FRAME",
+    "Products: TEST 26DEC MRP Quote Desk"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

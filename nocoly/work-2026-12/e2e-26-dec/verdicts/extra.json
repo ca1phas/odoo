@@ -226,6 +226,20 @@
    ]
   },
   {
+   "id": "E2E-NEW-21",
+   "verdict": "partly",
+   "why": "All five jobs and both refusals work with the Chinese pack and the other window stays English, but several EMS field, button, menu and button-group names still stand in English.",
+   "records": [
+    "Orders: S01374",
+    "Invoices: INV/2026/00214",
+    "names TEST 26DEC NEW r3 中文…"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B28"
+   ]
+  },
+  {
    "id": "E2E-NEW-25",
    "verdict": "satisfied",
    "why": "With the limit at RM 1,000,000 an order of 990,000.00 was confirmed at once with its receipt. Orders of 1,000,000.00 and of 1,012,000.00 with tax (920,000.00 without) waited as To Approve, without a receipt and without Create Bill; the approver and the buyer were told. Approve Order confirmed the first one and made its receipt, Cancel ended the second. With the limit empty again an order of 1,000,000.00 was confirmed at once. The setting stood from 02:45:38 to 02:48:30; the whole company record is as before.",
@@ -960,6 +974,24 @@
    "old": "",
    "flow": "E2E-NEW-05",
    "id": "E2E-NEW-B27"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "Words of EMS that have no Chinese text in the zh_hans pack",
+   "happens": "In English on the Chinese screens. Fields: Leads › Activity State, Next Activity Deadline, Prorated Revenue, Similar Leads, Merged Into, Merged Opportunities, Job Position, Website, Street, Street 2, Country, State, City, ZIP; Sales Teams › Invoiced This Month; Invoices › Original Invoice Debited, Debit Notes, Sales Team; Contacts › On-time Rate, On-time Delivery; Transfers › Repairs; Activities › Feedback, Maintenance Request; Products › Task Template and the Stock tab items. Buttons: Debit Note, Merge, Remove Shipping, Create Repair, Put In Pack. Button groups: Activities, Discount & Shipping, Other Ways to Send, Undo or Stop, More Actions. Menu: Screen Messages (and most section titles such as Sales, Purchase, Inventory). Order form: Timesheets Period: Start Date / End Date and their hints.",
+   "should": "Every EMS word has a Chinese name in the pack.",
+   "repeat": "Open the app with the zh_hans pack; look at a lead, an order, a delivery and an invoice.",
+   "cause": "The pack (read 27 Dec) has no name for these items; compared by id with the live fields and buttons. Whether button groups and menu section titles can be translated at all is not checked. Platform words (Submit, Cancel, OK, Save, Comments) are not counted.",
+   "where": "language pack zh_hans 6b1ffa183766307cd0bd1852; nocoly/build/applang.py",
+   "owner": "Travis",
+   "effect": "A Chinese-speaking colleague reads a mix of Chinese and English.",
+   "evidence": [
+    "tmp/extrae/english-left.json",
+    "shot E2E-NEW-21-r3-8.jpg"
+   ],
+   "flow": "E2E-NEW-21",
+   "id": "E2E-NEW-B28"
   }
  ],
  "noticed": [
@@ -971,6 +1003,7 @@
   "The mandatory day 'TEST TimeOff 33 - stock count (everyone)' of 15 Dec stands on 5 January 2027 with no department: every leave request that covers that day is refused for everyone, officers too (recorded choice in 33-time-off.md).",
   "After Sales Credit Limit is switched on or off the app works through all contacts one by one, the oldest first: 720 contacts took about 8 minutes. Until then the newest customers have no limit yet, and nobody is told. A limit typed on a contact counts within seconds.",
   "The list Quotations & Orders has no columns Untaxed Amount and Tax.",
-  "An export leaves its row count in the app log, but the file link only comes as a screen push; testers cannot read exported files."
+  "An export leaves its row count in the app log, but the file link only comes as a screen push; testers cannot read exported files.",
+  "Validate on a delivery and Confirm on an order ask no question (the flow expected a Chinese one for Validate); nothing to translate there."
  ]
 }
