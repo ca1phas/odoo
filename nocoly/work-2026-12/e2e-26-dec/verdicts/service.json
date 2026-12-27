@@ -72,13 +72,15 @@
   },
   {
    "id": "E2E-SVC-06",
-   "verdict": "satisfied",
-   "why": "The missing part is named with its number and expected day, the repair cannot be ended without it, follows the two receipts by itself and ends with the right stock and serial number. An inspection without parts makes no transfer.",
+   "verdict": "bug",
+   "why": "In two of four runs the repair said that its parts are available although one was missing. Everything else was right.",
    "records": [
     "Repair Orders: WH/RO/00101"
    ],
    "not_tested": [],
-   "findings": []
+   "findings": [
+    "E2E-SVC-B8"
+   ]
   },
   {
    "id": "E2E-SVC-07",
@@ -381,6 +383,20 @@
    "old": "",
    "flow": "E2E-SVC-09",
    "id": "E2E-SVC-B7"
+  },
+  {
+   "id": "E2E-SVC-B8",
+   "flow": "E2E-SVC-06",
+   "step": 3,
+   "kind": "bug",
+   "title": "A repair says its parts are available while one is missing",
+   "happens": "Now and then Parts Availability of a repair changes from Not available to Available a few seconds after Confirm Repair, although one of two parts is missing. Missing Parts then stays empty.",
+   "should": "Not available until every part is reserved.",
+   "repeat": "Repair with two parts, one in stock and one not: Confirm Repair. Two of four tries.",
+   "cause": "The total of the levels hangs on looked-up values of the lines; when two lines change in the same moment HAP leaves one of them out (known trap, BUILDING.md).",
+   "where": "Repair Orders, field Parts Availability 6b2e86833c113f17706468b6",
+   "owner": "Travis",
+   "times_seen": 2
   }
  ],
  "noticed": [
