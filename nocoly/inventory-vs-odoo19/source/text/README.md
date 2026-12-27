@@ -87,8 +87,10 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | Seen in the browser test of hong (Travis), 24 and 25 Dec (UF:…) | {{E_UF}} |
 | Tried through the API only, not on the screen (A-…) | {{E_A}} |
 | A rule or a setting that hong (Travis) tried in the browser on 24 Dec (N…) | {{E_N}} |
-| Read in the settings of the app, for example that nobody can delete a location | {{E_SET}} |
+| Read in the settings, or seen in the run history of a workflow (the reordering of every morning at 05:30) | {{E_SET}} |
 | **Not tested** ([list](not-tested.md)) | {{E_NO}} |
+
+A field, a button or a screen counts as tested when a test used it. A refusal, a filter or something that happens by itself counts as tested only when somebody made it happen.
 
 "Same" means that the function is there and did the right thing in the tests that are named. It does not mean that every combination was tried. The acceptance test (part 8) is still to come: many people at once, large numbers of documents, imported
 data, a real phone and an iPhone, the same numbers as Odoo, and a move of the app to another organisation.

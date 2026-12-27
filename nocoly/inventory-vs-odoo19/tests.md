@@ -844,6 +844,7 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-75"></a>A-75 | New Expected Arrival: Deadline of the receipt and its operation | right |
 | <a id="a-119"></a>A-119 | 2 units arrive, 4 deliveries wait for one each | right |
 | <a id="a-135"></a>A-135 | Annual inventory set to 31 June, a balance is counted | right |
+| <a id="a-198"></a>A-198 | Confirm an empty batch | right |
 | <a id="a-217"></a>A-217 | package type with height -1 | right |
 | <a id="a-219"></a>A-219 | storage category with maximum weight -1 | right |
 | <a id="a-221"></a>A-221 | automatic batches without a Group by | right |
@@ -852,9 +853,9 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-226"></a>A-226 | delivery method with margin -150 | right |
 | <a id="a-258"></a>A-258 | Merge refused: one alone | right |
 | <a id="a-259"></a>A-259 | Merge refused: different status | right |
+| <a id="a-272"></a>A-272 | Replenish without any route | right |
 | <a id="a-274"></a>A-274 | Replenish on an open RFQ, earlier date | right |
 | <a id="a-313"></a>A-313 | Supplied from another warehouse, leg after leg | right |
-| <a id="a-345"></a>A-345 | Replenish pressed twice at once | right |
 | <a id="a-452"></a>A-452 | Add to Wave with two chosen lines | right |
 | <a id="a-627"></a>A-627 | The purchase order is cancelled | right |
 | <a id="a-641"></a>A-641 | Refresh a rule without a route | right |
@@ -871,10 +872,12 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-834"></a>A-834 | Less is wanted after the purchase order is confirmed | right |
 | <a id="a-838"></a>A-838 | Picking Operations | right |
 | <a id="a-846"></a>A-846 | Delivery Slip | right |
+| <a id="a-851"></a>A-851 | Word file of the print Batch Transfer: every field filled in, nothing left over | right |
 | <a id="a-852"></a>A-852 | Count Sheet | right |
 | <a id="a-854"></a>A-854 | Sign a delivery that is done | right |
 | <a id="a-883"></a>A-883 | A receipt of numbered goods from another warehouse | right |
 | <a id="a-884"></a>A-884 | A receipt of numbered goods from another warehouse | right |
+| <a id="a-892"></a>A-892 | Add a Product on a confirmed transfer: one short form, unit by itself | right |
 | <a id="a-912"></a>A-912 | Validate: nothing reserved in any transfer | right |
 | <a id="a-995"></a>A-995 | An order goes from 3 to 1 while its transfer is in a batch | right |
 | <a id="a-997"></a>A-997 | and then to 0 | right |

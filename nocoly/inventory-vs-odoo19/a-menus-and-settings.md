@@ -6,7 +6,7 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="a-001"></a>A-001 | Inventory › Operations › Transfers › Dropships `dropship_picking` | [stock_picking_views.xml:26](../../addons/stock_dropshipping/views/stock_picking_views.xml#L26) | Different | Operation Deck › Inventory › Operations › Transfers › Dropships; Transfers › All Transfers (filter Operation Type) | No view of its own on the worksheet Transfers | [S-8](tests.md#s-8) |
+| <a id="a-001"></a>A-001 | Inventory › Operations › Transfers › Dropships `dropship_picking` | [stock_picking_views.xml:26](../../addons/stock_dropshipping/views/stock_picking_views.xml#L26) | Different | Operation Deck › Inventory › Operations › Transfers › Dropships; Transfers › All Transfers (filter Operation Type) | No view of its own on the worksheet Transfers |   |
 | <a id="a-002"></a>A-002 | Inventory › Operations › Transfers › Receipts `in_picking` | [stock_picking_views.xml:555](../../addons/stock/views/stock_picking_views.xml#L555) | Same | Transfers › Receipts (view) |   | [S-139](tests.md#s-139) |
 | <a id="a-003"></a>A-003 | Inventory › Operations › Transfers › Internal `int_picking` | [stock_picking_views.xml:561](../../addons/stock/views/stock_picking_views.xml#L561) | Same | Transfers › Internal Transfers (view) |   | [S-139](tests.md#s-139) |
 | <a id="a-004"></a>A-004 | Inventory › Configuration › Delivery › menu_action_delivery_carrier_form `menu_action_delivery_carrier_form` | [delivery_view.xml:60](../../addons/stock_delivery/views/delivery_view.xml#L60) | Same | Delivery Methods › All (view) |   | [S-393](tests.md#s-393) |

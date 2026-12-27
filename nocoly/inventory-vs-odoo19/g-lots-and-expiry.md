@@ -1,6 +1,6 @@
 # G. Lots, serial numbers and expiry
 
-[Back to the overview](README.md). 51 items: 19 same, 13 different, 16 missing, 3 in another module.
+[Back to the overview](README.md). 51 items: 18 same, 14 different, 16 missing, 3 in another module.
 
 ## Screens
 
@@ -28,10 +28,10 @@
 | <a id="g-010"></a>G-010 | Today Activities `stock.lot.activities_today` | [stock_lot_views.xml:116](../../addons/stock/views/stock_lot_views.xml#L116) | Missing |   | Activities cannot be planned here |   |
 | <a id="g-011"></a>G-011 | Future Activities `stock.lot.activities_upcoming_all` | [stock_lot_views.xml:117](../../addons/stock/views/stock_lot_views.xml#L117) | Missing |   | Activities cannot be planned here |   |
 | <a id="g-012"></a>G-012 | At Customer `stock.lot.at_customer` | [stock_lot_views.xml:109](../../addons/stock/views/stock_lot_views.xml#L109) | Missing | Lots & Serial Numbers | Lots that a customer has now: only one by one through Traceability |   |
-| <a id="g-013"></a>G-013 | Creation Date `stock.lot.creation_date` | [stock_lot_views.xml:111](../../addons/stock/views/stock_lot_views.xml#L111) | Different | Lots & Serial Numbers › Lots & Serial Numbers (Filter: Creation Time) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name | [S-27](tests.md#s-27) |
+| <a id="g-013"></a>G-013 | Creation Date `stock.lot.creation_date` | [stock_lot_views.xml:111](../../addons/stock/views/stock_lot_views.xml#L111) | Different | Lots & Serial Numbers › Lots & Serial Numbers (Filter: Creation Time) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
 | <a id="g-014"></a>G-014 | Expiration Alerts `stock.lot.expiration_alerts` | [production_lot_views.xml:38](../../addons/product_expiry/views/production_lot_views.xml#L38) | Same | Lots & Serial Numbers › Expiration Alerts |   | [S-280](tests.md#s-280) |
 | <a id="g-015"></a>G-015 | My Activities `stock.lot.filter_activities_my` | [stock_lot_views.xml:113](../../addons/stock/views/stock_lot_views.xml#L113) | Missing |   | Activities cannot be planned here |   |
-| <a id="g-016"></a>G-016 | On Hand `stock.lot.on_hand` | [stock_lot_views.xml:110](../../addons/stock/views/stock_lot_views.xml#L110) | Different | Operation Deck › Lots / Serial Numbers; Lots & Serial Numbers › Lots & Serial Numbers (Filter: On Hand Quantity) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name | [S-27](tests.md#s-27) |
+| <a id="g-016"></a>G-016 | On Hand `stock.lot.on_hand` | [stock_lot_views.xml:110](../../addons/stock/views/stock_lot_views.xml#L110) | Different | Operation Deck › Lots / Serial Numbers; Lots & Serial Numbers › Lots & Serial Numbers (Filter: On Hand Quantity) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
 
 ## Groups
 
@@ -75,8 +75,8 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="g-045"></a>G-045 | An alert for lots that reach their alert date | [production_lot.py:82](../../addons/product_expiry/models/production_lot.py#L82) | Same | Lots & Serial Numbers |   | [S-652](tests.md#s-652) |
-| <a id="g-046"></a>G-046 | The dates of a lot are worked out from the product | [production_lot.py:59](../../addons/product_expiry/models/production_lot.py#L59) | Same | Lots & Serial Numbers |   | [S-592](tests.md#s-592) |
+| <a id="g-045"></a>G-045 | An alert for lots that reach their alert date | [production_lot.py:82](../../addons/product_expiry/models/production_lot.py#L82) | Different | Lots & Serial Numbers › Expiration Alerts; a message in the app every morning at 06:15 | A message in the app to the owner of the lot record; Odoo makes a to-do for the person responsible for the product |   |
+| <a id="g-046"></a>G-046 | The dates of a lot are worked out from the product | [production_lot.py:59](../../addons/product_expiry/models/production_lot.py#L59) | Same | Lots & Serial Numbers |   | UF:WMS-09.1 UF:WMS-09.6 |
 
 ## Refusals and warnings
 
@@ -84,6 +84,6 @@
 |---|---|---|---|---|---|---|
 | <a id="g-047"></a>G-047 | The combination of lot/serial number and product must be unique within a company including when no company is defined. The following combinations contain duplicates: %(error_lines)s | [stock_lot.py:121](../../addons/stock/models/stock_lot.py#L121) | Same | Lots & Serial Numbers |   | [S-28](tests.md#s-28) [S-29](tests.md#s-29) |
 | <a id="g-048"></a>G-048 | You are not allowed to create a lot or serial number with this operation type. To change this, go on the operation type and tick the box "Create New Lots/Serial Numbers". | [stock_lot.py:133](../../addons/stock/models/stock_lot.py#L133) | Same | Operation Types › Create New Lots/Serial Numbers |   | [S-170](tests.md#s-170) [S-173](tests.md#s-173) |
-| <a id="g-049"></a>G-049 | You can only move a lot/serial to a new location if it exists in a single location. | [stock_lot.py:179](../../addons/stock/models/stock_lot.py#L179) | Different | Stock › Relocate | A lot has no field Location to change; its stock line is relocated | [S-723](tests.md#s-723) [S-19](tests.md#s-19) [S-20](tests.md#s-20) |
+| <a id="g-049"></a>G-049 | You can only move a lot/serial to a new location if it exists in a single location. | [stock_lot.py:179](../../addons/stock/models/stock_lot.py#L179) | Different | Stock › Relocate | A lot has no field Location to change; its stock line is relocated | [S-20](tests.md#s-20) |
 | <a id="g-050"></a>G-050 | You cannot change the company of a lot/serial number currently in a location belonging to another company. | [stock_lot.py:191](../../addons/stock/models/stock_lot.py#L191) | Missing | Lots & Serial Numbers | EMS works for one company |   |
-| <a id="g-051"></a>G-051 | You are not allowed to change the product linked to a serial or lot number if some stock moves have already been created with that number. This would lead to inconsistencies in your stock. | [stock_lot.py:195](../../addons/stock/models/stock_lot.py#L195) | Different | Lots & Serial Numbers › Product | Locked while there is stock of it; Odoo as soon as it was moved once | [S-169](tests.md#s-169) [S-27](tests.md#s-27) [S-28](tests.md#s-28) |
+| <a id="g-051"></a>G-051 | You are not allowed to change the product linked to a serial or lot number if some stock moves have already been created with that number. This would lead to inconsistencies in your stock. | [stock_lot.py:195](../../addons/stock/models/stock_lot.py#L195) | Different | Lots & Serial Numbers › Product | Locked while there is stock of it; Odoo as soon as it was moved once | UF:WMS-09.5 |

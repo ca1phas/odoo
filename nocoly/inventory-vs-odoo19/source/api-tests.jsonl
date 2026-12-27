@@ -8,6 +8,7 @@
 {"n": 75, "ok": true, "what": "New Expected Arrival: Deadline of the receipt and its operation"}
 {"n": 119, "ok": true, "what": "2 units arrive, 4 deliveries wait for one each"}
 {"n": 135, "ok": true, "what": "Annual inventory set to 31 June, a balance is counted"}
+{"n": 198, "ok": true, "what": "Confirm an empty batch"}
 {"n": 217, "ok": true, "what": "package type with height -1"}
 {"n": 219, "ok": true, "what": "storage category with maximum weight -1"}
 {"n": 221, "ok": true, "what": "automatic batches without a Group by"}
@@ -16,6 +17,7 @@
 {"n": 226, "ok": true, "what": "delivery method with margin -150"}
 {"n": 258, "ok": true, "what": "Merge refused: one alone"}
 {"n": 259, "ok": true, "what": "Merge refused: different status"}
+{"n": 272, "ok": true, "what": "Replenish without any route"}
 {"n": 274, "ok": true, "what": "Replenish on an open RFQ, earlier date"}
 {"n": 313, "ok": true, "what": "Supplied from another warehouse, leg after leg"}
 {"n": 345, "ok": true, "what": "Replenish pressed twice at once"}
@@ -35,10 +37,12 @@
 {"n": 834, "ok": true, "what": "Less is wanted after the purchase order is confirmed"}
 {"n": 838, "ok": true, "what": "Picking Operations"}
 {"n": 846, "ok": true, "what": "Delivery Slip"}
+{"n": 851, "ok": true, "what": "Word file of the print Batch Transfer: every field filled in, nothing left over"}
 {"n": 852, "ok": true, "what": "Count Sheet"}
 {"n": 854, "ok": true, "what": "Sign a delivery that is done"}
 {"n": 883, "ok": true, "what": "A receipt of numbered goods from another warehouse"}
 {"n": 884, "ok": true, "what": "A receipt of numbered goods from another warehouse"}
+{"n": 892, "ok": true, "what": "Add a Product on a confirmed transfer: one short form, unit by itself"}
 {"n": 912, "ok": true, "what": "Validate: nothing reserved in any transfer"}
 {"n": 995, "ok": true, "what": "An order goes from 3 to 1 while its transfer is in a batch"}
 {"n": 997, "ok": true, "what": "and then to 0"}

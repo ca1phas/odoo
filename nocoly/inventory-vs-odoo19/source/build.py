@@ -9,7 +9,9 @@ Never edit the pages themselves: they are written again. Edit these files, then 
                       note (what is different), topic, evidence. The number stays with the item for good.
                       result: S same, D different, N missing, O in another module, - technical and not counted
                       evidence: S-<n> tests.jsonl, A-<n> api-tests.jsonl, UF:<job>.<step> artifacts/ems-user-flow-test/data.json,
-                      N<nn> build/rules-scan-2026-12-24.json, setting = read in the settings of the app
+                      N<nn> build/rules-scan-2026-12-24.json, setting = read in the settings of the app,
+                      run = seen in the run history of its workflow (the note says when and what). A field, a button or a screen counts as tested when a
+                      test used it; a refusal, a filter or something that happens by itself only when somebody made it happen
     topics.txt        every D and N belongs to a topic: importance, do or not, part, reason
     tests.jsonl       the tests on the screen (append new ones, with the next number)
     api-tests.jsonl   the tests through the API that are named as evidence
@@ -65,6 +67,7 @@ def evid(r):
         if re.match(r'^[SA]-\d+$', e): o.append('[%s](tests.md#%s)' % (e, e.lower()))
         elif re.match(r'^(UF:.+|N\d+)$', e): o.append(e)
         elif e == 'setting': o.append('read in the settings')
+        elif e == 'run': o.append('seen in the run history')
         else: sys.exit('evidence? %r in %s' % (e, r['no']))
     return ' '.join(o) or ('**not tested**' if r['result'] == 'S' else '')
 def note(r): return esc(r['note'] or (T[r['topic']]['note'] if r['result'] in 'DN' and r['topic'] in T else ''))
@@ -112,7 +115,7 @@ def pages():
     w('other-modules.md', t + '\n## There (%d)\n\n' % len(there) + othertable(there))
     # same, but not tested
     nt = [r for r in O if r['result'] == 'S' and shown(r) == 'no']
-    w('not-tested.md', '# Same as in Odoo, but not tested\n\n[Back to the overview](README.md). %d items. They stand in the app and look like Odoo\'s, but no test shows that they work. They are part of the acceptance test (part 8).\n\n' % len(nt) + table(['No.', 'Odoo 19', 'In EMS', 'Remark'], [[link(r), what(r), esc(r['ems']), note(r)] for r in nt]))
+    w('not-tested.md', '# Same as in Odoo, but not tested\n\n[Back to the overview](README.md). %d items. They stand in the app and look like Odoo\'s, but no test shows that they work: nobody ran into the refusal, used the filter, printed the sheet or opened the list in a test. They are part of the acceptance test (part 8).\n\n' % len(nt) + table(['No.', 'Odoo 19', 'In EMS', 'Remark'], [[link(r), what(r), esc(r['ems']), note(r)] for r in nt]))
     # the tests
     cited = sorted({int(e[2:]) for r in O if r['result'] in 'SD' for e in r['evidence'] if re.match(r'^A-\d+$', e)})
     t = text('tests.md').replace('{{NREG}}', str(REG[-1]['n'])) + '\n\n## On the screen\n\n' + table(['No.', 'Day', 'Worksheet', 'What was seen', 'Result'], [['<a id="s-%d"></a>S-%d' % (r['n'], r['n']), r['day'], esc(r['sheet']), esc(r['what']), RES[r['result']]] for r in REG])

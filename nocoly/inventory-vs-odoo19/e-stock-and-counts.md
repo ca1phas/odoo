@@ -1,6 +1,6 @@
 # E. Stock, counts, scrap, relocation and history
 
-[Back to the overview](README.md). 160 items: 83 same, 57 different, 20 missing, 0 in another module; 19 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 160 items: 82 same, 58 different, 20 missing, 0 in another module; 19 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -58,11 +58,11 @@
 | <a id="e-051"></a>E-051 | Alert Lots `stock.quant.alert_lots` | [stock_quant_views.xml:63](../../addons/product_expiry/views/stock_quant_views.xml#L63) | Different | Lots & Serial Numbers › Expiration Alerts | A list of lots, not of stock lines | [S-280](tests.md#s-280) |
 | <a id="e-052"></a>E-052 | Conflicts `stock.quant.conflicts` | [stock_quant_views.xml:42](../../addons/stock/views/stock_quant_views.xml#L42) | Different | Operation Deck › Physical Inventory | One choice for all lines, the lines are not listed |   |
 | <a id="e-053"></a>E-053 | Expired Lots `stock.quant.expired_lots` | [stock_quant_views.xml:61](../../addons/product_expiry/views/stock_quant_views.xml#L61) | Different | Lots & Serial Numbers › Expired Lots | A list of lots, not of stock lines | [S-280](tests.md#s-280) |
-| <a id="e-054"></a>E-054 | `stock.quant.filter_in_date` | [stock_quant_views.xml:46](../../addons/stock/views/stock_quant_views.xml#L46) | Different | Stock › Stock (Filter: Incoming Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name | [S-18](tests.md#s-18) [S-65](tests.md#s-65) |
+| <a id="e-054"></a>E-054 | `stock.quant.filter_in_date` | [stock_quant_views.xml:46](../../addons/stock/views/stock_quant_views.xml#L46) | Different | Stock › Stock (Filter: Incoming Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
 | <a id="e-055"></a>E-055 | Internal Locations `stock.quant.internal_loc` | [stock_quant_views.xml:36](../../addons/stock/views/stock_quant_views.xml#L36) | Same | Stock › Stock, On Hand, Physical Inventory | The views show the company's own places only | [S-735](tests.md#s-735) [S-18](tests.md#s-18) [S-65](tests.md#s-65) |
-| <a id="e-056"></a>E-056 | My Counts `stock.quant.my_count` | [stock_quant_views.xml:34](../../addons/stock/views/stock_quant_views.xml#L34) | Same | Stock › Physical Inventory (quick filter User) |   | [S-735](tests.md#s-735) [S-41](tests.md#s-41) [S-43](tests.md#s-43) |
-| <a id="e-057"></a>E-057 | Negative Stock `stock.quant.negative` | [stock_quant_views.xml:44](../../addons/stock/views/stock_quant_views.xml#L44) | Different | Operation Deck › Physical Inventory; Stock › Stock (Filter: On Hand) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name | [S-18](tests.md#s-18) [S-65](tests.md#s-65) |
-| <a id="e-058"></a>E-058 | To Apply `stock.quant.to_apply` | [stock_quant_views.xml:40](../../addons/stock/views/stock_quant_views.xml#L40) | Different | Operation Deck › Physical Inventory; Stock › Physical Inventory (Filter: Counted is not empty) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name | [S-735](tests.md#s-735) [S-41](tests.md#s-41) [S-43](tests.md#s-43) |
+| <a id="e-056"></a>E-056 | My Counts `stock.quant.my_count` | [stock_quant_views.xml:34](../../addons/stock/views/stock_quant_views.xml#L34) | Same | Stock › Physical Inventory (quick filter User) |   | **not tested** |
+| <a id="e-057"></a>E-057 | Negative Stock `stock.quant.negative` | [stock_quant_views.xml:44](../../addons/stock/views/stock_quant_views.xml#L44) | Different | Operation Deck › Physical Inventory; Stock › Stock (Filter: On Hand) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
+| <a id="e-058"></a>E-058 | To Apply `stock.quant.to_apply` | [stock_quant_views.xml:40](../../addons/stock/views/stock_quant_views.xml#L40) | Different | Operation Deck › Physical Inventory; Stock › Physical Inventory (Filter: Counted is not empty) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
 | <a id="e-059"></a>E-059 | To Count `stock.quant.to_count` | [stock_quant_views.xml:39](../../addons/stock/views/stock_quant_views.xml#L39) | Same | Stock › Counts Due |   | [S-517](tests.md#s-517) [S-51](tests.md#s-51) [S-78](tests.md#s-78) |
 | <a id="e-060"></a>E-060 | Transit Locations `stock.quant.transit_loc` | [stock_quant_views.xml:37](../../addons/stock/views/stock_quant_views.xml#L37) | Different | Operation Deck › Locations; Stock (Filter: Location) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
 
@@ -125,7 +125,7 @@
 | <a id="e-108"></a>E-108 | Reserved Quantity `stock.quant.reserved_quantity` | [stock_quant_views.xml:96](../../addons/stock/views/stock_quant_views.xml#L96) | Same | Stock › Reserved |   | [S-147](tests.md#s-147) [S-18](tests.md#s-18) [S-39](tests.md#s-39) |
 | <a id="e-109"></a>E-109 | Storage Category `stock.quant.storage_category_id` | [stock_quant_views.xml:24](../../addons/stock/views/stock_quant_views.xml#L24) | Missing | Stock | Not offered in the list itself; the Operation Deck has groups for many lists |   |
 | <a id="e-110"></a>E-110 | User `stock.quant.user_id` | [stock_quant_views.xml:25](../../addons/stock/views/stock_quant_views.xml#L25) | Same | Stock › User |   | [S-167](tests.md#s-167) [S-33](tests.md#s-33) [S-34](tests.md#s-34) |
-| <a id="e-111"></a>E-111 | Value `stock.quant.value` | [stock_quant_views.xml:10](../../addons/stock_account/views/stock_quant_views.xml#L10) | Same | Stock › Value |   | [S-55](tests.md#s-55) |
+| <a id="e-111"></a>E-111 | Value `stock.quant.value` | [stock_quant_views.xml:10](../../addons/stock_account/views/stock_quant_views.xml#L10) | Same | Stock › Value |   | [S-55](tests.md#s-55) UF:WMS-20.1 |
 | <a id="e-112"></a>E-112 | Warehouse `stock.quant.warehouse_id` | [stock_quant_views.xml:23](../../addons/stock/views/stock_quant_views.xml#L23) | Different | Stock › Stock (Filter: Location) | By the path of the place | [S-18](tests.md#s-18) [S-65](tests.md#s-65) |
 | <a id="e-113"></a>E-113 | To Location `stock.quant.relocate.dest_location_id` | [stock_quant_relocate.xml:11](../../addons/stock/wizard/stock_quant_relocate.xml#L11) | Same | Stock › Relocate (Relocate To) |   | [S-723](tests.md#s-723) [S-19](tests.md#s-19) [S-20](tests.md#s-20) |
 | <a id="e-114"></a>E-114 | To Package `stock.quant.relocate.dest_package_id` | [stock_quant_relocate.xml:13](../../addons/stock/wizard/stock_quant_relocate.xml#L13) | Same | Stock › Relocate (Relocate To Package) |   | [S-723](tests.md#s-723) [S-19](tests.md#s-19) [S-20](tests.md#s-20) |
@@ -170,7 +170,7 @@
 | <a id="e-148"></a>E-148 | Lines of the same stock are put together, empty ones are not shown | [stock_quant.py:1233](../../addons/stock/models/stock_quant.py#L1233) | Same | Stock |   | [S-55](tests.md#s-55) [S-77](tests.md#s-77) |
 | <a id="e-149"></a>E-149 | Stock that changed after the count is asked about | [stock_quant.py:441](../../addons/stock/models/stock_quant.py#L441) | Same | Stock › Apply |   | [S-43](tests.md#s-43) |
 | <a id="e-150"></a>E-150 | The quantity in stock follows every done transfer, also below zero | [stock_quant.py:1046](../../addons/stock/models/stock_quant.py#L1046) | Same | Stock |   | [S-147](tests.md#s-147) [S-91](tests.md#s-91) [A-5](tests.md#a-5) |
-| <a id="e-151"></a>E-151 | Which stock is taken first: FIFO, LIFO, FEFO, closest place, least packages | [stock_quant.py:749](../../addons/stock/models/stock_quant.py#L749) | Same | Locations › Removal Strategy; Product Categories › Force Removal Strategy |   | [S-175](tests.md#s-175) [S-176](tests.md#s-176) [S-251](tests.md#s-251) [S-644](tests.md#s-644) |
+| <a id="e-151"></a>E-151 | Which stock is taken first: FIFO, LIFO, FEFO, closest place, least packages | [stock_quant.py:749](../../addons/stock/models/stock_quant.py#L749) | Same | Locations › Removal Strategy; Product Categories › Force Removal Strategy |   | [S-175](tests.md#s-175) [S-176](tests.md#s-176) [S-251](tests.md#s-251) [S-644](tests.md#s-644) UF:WMS-06.8 UF:WMS-08.10 |
 
 ## Refusals and warnings
 
@@ -180,13 +180,13 @@
 | <a id="e-158"></a>E-158 | Quants cannot be created for consumables or services. | [stock_quant.py:593](../../addons/stock/models/stock_quant.py#L593) | Same | Stock › Product |   | N39 |
 | <a id="e-159"></a>E-159 | The serial number has already been assigned: Product: %(product)s, Serial Number: %(serial_number)s | [stock_quant.py:611](../../addons/stock/models/stock_quant.py#L611) | Same | Transfers › Validate |   | [S-174](tests.md#s-174) [S-239](tests.md#s-239) |
 | <a id="e-160"></a>E-160 | You cannot take products from or deliver products to a location of type "view" (%s). | [stock_quant.py:617](../../addons/stock/models/stock_quant.py#L617) | Same | Transfers |   | N40 |
-| <a id="e-161"></a>E-161 | The Lot/Serial number (%s) is linked to another product. | [stock_quant.py:623](../../addons/stock/models/stock_quant.py#L623) | Same | Transfers › Validate |   | [S-811](tests.md#s-811) [S-7](tests.md#s-7) [S-12](tests.md#s-12) |
-| <a id="e-164"></a>E-164 | You cannot modify inventory loss quantity: Editing quantities in an Inventory Adjustment location is forbidden,those locations are used as counterpart when correcting the quantities. | [stock_quant.py:970](../../addons/stock/models/stock_quant.py#L970) | Same | Stock › Apply | Said when the count is applied | [S-736](tests.md#s-736) [S-37](tests.md#s-37) [S-39](tests.md#s-39) |
+| <a id="e-161"></a>E-161 | The Lot/Serial number (%s) is linked to another product. | [stock_quant.py:623](../../addons/stock/models/stock_quant.py#L623) | Same | Transfers › Validate |   | **not tested** |
+| <a id="e-164"></a>E-164 | You cannot modify inventory loss quantity: Editing quantities in an Inventory Adjustment location is forbidden,those locations are used as counterpart when correcting the quantities. | [stock_quant.py:970](../../addons/stock/models/stock_quant.py#L970) | Same | Stock › Apply | Said when the count is applied | **not tested** |
 | <a id="e-166"></a>E-166 | Warning: | [stock_quant.py:986](../../addons/stock/models/stock_quant.py#L986) | Missing | Stock › Count | No warning when a serial number that is counted stands in another place |   |
-| <a id="e-167"></a>E-167 | Warning: | [stock_scrap.py:118](../../addons/stock/models/stock_scrap.py#L118) | Different | Scrap › Confirm | Said at Confirm, not while typing | [S-708](tests.md#s-708) [S-46](tests.md#s-46) [S-61](tests.md#s-61) |
-| <a id="e-168"></a>E-168 | You cannot delete a scrap which is done. | [stock_scrap.py:123](../../addons/stock/models/stock_scrap.py#L123) | Same | Scrap | The rule stands in the app: a done scrap is locked and cannot be deleted; deleting was not tried | **not tested** |
+| <a id="e-167"></a>E-167 | Warning: | [stock_scrap.py:118](../../addons/stock/models/stock_scrap.py#L118) | Different | Scrap › Confirm | Said at Confirm, not while typing | UF:WMS-12.5 |
+| <a id="e-168"></a>E-168 | You cannot delete a scrap which is done. | [stock_scrap.py:123](../../addons/stock/models/stock_scrap.py#L123) | Different | Scrap | A done scrap is locked five minutes after it is done; until then the menu still offers Delete | UF:WMS-12.8 |
 | <a id="e-169"></a>E-169 | You can only enter positive quantities. | [stock_scrap.py:214](../../addons/stock/models/stock_scrap.py#L214) | Same | Scrap › Quantity |   | [S-44](tests.md#s-44) [A-224](tests.md#a-224) |
-| <a id="e-170"></a>E-170 | unique (name) \| Tag name already exists! | [stock_scrap.py:246](../../addons/stock/models/stock_scrap.py#L246) | Same | Scrap Reasons › Name |   | [S-89](tests.md#s-89) |
+| <a id="e-170"></a>E-170 | unique (name) \| Tag name already exists! | [stock_scrap.py:246](../../addons/stock/models/stock_scrap.py#L246) | Same | Scrap Reasons › Name |   | UF:WMS-01.10 |
 
 ## Free dashboard
 

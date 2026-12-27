@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 764 items in 103 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 765 items in 103 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -239,12 +239,13 @@ Do, part 3A, after the answer. 3 items: 3 different. Waits for Casimir's answer 
 
 ### <a id="smallchecks"></a>Warnings and refusals that are missing
 
-Do, part 3A. 10 items: 2 different, 8 missing. For example: tracking switched on while there is stock without numbers, rules that lead in a circle, goods of two couriers in one package.
+Do, part 3A. 11 items: 3 different, 8 missing. For example: tracking switched on while there is stock without numbers, rules that lead in a circle, goods of two couriers in one package.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [C-345](c-transfers.md#c-345) | Warning: change source location: Updating the location of this transfer will result in unreservation of the currently assigned items. An attempt to reserve items at the new location will be … | Transfers › Source Location | No warning: the lines take the new place by themselves |
 | [E-166](e-stock-and-counts.md#e-166) | Warning: | Stock › Count | No warning when a serial number that is counted stands in another place |
+| [E-168](e-stock-and-counts.md#e-168) | You cannot delete a scrap which is done. | Scrap | A done scrap is locked five minutes after it is done; until then the menu still offers Delete |
 | [F-116](f-products-and-forecast.md#f-116) | Warning!: You have product(s) in stock that have no lot/serial number. You can assign lot/serial numbers by doing an inventory adjustment. | Products › Tracking | No warning when tracking is switched on while there is stock without numbers |
 | [F-117](f-products-and-forecast.md#f-117) | Invalid rule's configuration, the following rule causes an endless loop: %s | Stock Rules | No workflow and no rule looks for stock rules that lead in a circle (all of them were searched); what happens then was not tried |
 | [G-051](g-lots-and-expiry.md#g-051) | You are not allowed to change the product linked to a serial or lot number if some stock moves have already been created with that number. This would lead to inconsistencies in your stock. | Lots & Serial Numbers › Product | Locked while there is stock of it; Odoo as soon as it was moved once |
@@ -474,7 +475,7 @@ Do, part 3B. 28 items: 1 different, 27 missing. EMS shows the result, not how it
 
 ### <a id="activities"></a>Activities on transfers, lots and batches; the person responsible for a product
 
-Do, part 3B. 21 items: 21 missing. Planned to-dos exist for orders, invoices and other documents, not for these. The responsible person of the product is told in Odoo when a replenishment fails or a lot is about to expire.
+Do, part 3B. 22 items: 1 different, 21 missing. Planned to-dos exist for orders, invoices and other documents, not for these. The responsible person of the product is told in Odoo when a replenishment fails or a lot is about to expire.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -499,6 +500,7 @@ Do, part 3B. 21 items: 21 missing. Planned to-dos exist for orders, invoices and
 | [G-011](g-lots-and-expiry.md#g-011) | Future Activities `stock.lot.activities_upcoming_all` |   | Activities cannot be planned here |
 | [G-015](g-lots-and-expiry.md#g-015) | My Activities `stock.lot.filter_activities_my` |   | Activities cannot be planned here |
 | [G-022](g-lots-and-expiry.md#g-022) | Activity `stock.lot.activity_ids` | Lots & Serial Numbers | Activities cannot be planned here |
+| [G-045](g-lots-and-expiry.md#g-045) | An alert for lots that reach their alert date | Lots & Serial Numbers › Expiration Alerts; a message in the app every morning at 06:15 | A message in the app to the owner of the lot record; Odoo makes a to-do for the person responsible for the product |
 
 ### <a id="conflicts"></a>Counts: the lines whose stock changed since, one by one
 
@@ -1393,12 +1395,11 @@ Leave as it is. 12 items: 12 different. The information is there, in another pla
 
 ### <a id="othermessage"></a>Another way instead of a refusal
 
-Leave as it is. 7 items: 7 different. In EMS the value follows by itself or cannot be typed, so there is mostly nothing to refuse.
+Leave as it is. 6 items: 6 different. In EMS the value follows by itself or cannot be typed, so there is mostly nothing to refuse.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [C-356](c-transfers.md#c-356) | unique(name, company_id) \| Reference must be unique per company! | Transfers › Reference | Comes from the number series of the operation type; a double is not checked |
-| [H-180](h-places-and-packages.md#h-180) | Another parent/sub replenish location %s exists, if you wish to change it, uncheck it first | Locations › Replenishment Location | The tick of the other one is taken off by itself instead of a refusal |
 | [H-191](h-places-and-packages.md#h-191) | Cannot remove the location of a non empty package | Packages › Location | The location of a package follows its goods and is not typed; Stock › Relocate moves it |
 | [H-192](h-places-and-packages.md#h-192) | Cannot move an empty package | Packages › Location | The location of a package follows its goods and is not typed |
 | [J-072](j-delivery-methods.md#j-072) | unique (name) \| Prefix already exists! | Delivery Methods › Zip Prefixes | A text on the method instead of a list of prefixes |
