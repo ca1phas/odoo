@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2026-12-27 15:40 | 2026-12-27 21:00 | Module Owner, Inventory (Li Wei) | Inventory | none | nine of our own workflows that hand an unsorted list to a code step: *Generate Serials*, *Inventory - Add to Batch*, *- Archive one warehouse*, *- Put a Batch in one Package*, *- Putaway of a transfer*, *- Two replenishment locations never lie inside each other*, *- What was ordered or assigned does not come*, *Inventory Sub - suggest what is missing at a replenishment location*, *Inventory Sub - which rule of its own route brings an order line to the customer* | Their 13 lists get a fixed order (creation time, then Record ID), nothing else. Then they are pressed on the screen, with the test warehouses TWB and TWH, which are unarchived for that time |
 
 ## Requests to other modules' owners
 
