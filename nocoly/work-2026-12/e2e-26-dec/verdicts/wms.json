@@ -231,6 +231,23 @@
    "findings": []
   },
   {
+   "id": "E2E-WMS-20",
+   "verdict": "bug",
+   "why": "Waves, automatic batches and automatic waves work. A product Volume of 0.005 is stored as 0.01, so a batch shows twice the real volume. Loading at a dock and later steps were not finished.",
+   "records": [
+    "Batch Transfers: BATCH/00198, BATCH/00204 (cancelled)",
+    "Operation Types: TEST 26DEC WMS Auto deliveries (archived)"
+   ],
+   "not_tested": [
+    "step 8: not run, the week usage limit ended the test",
+    "step 9: not run, same",
+    "step 10: not run, same"
+   ],
+   "findings": [
+    "E2E-WMS-B11"
+   ]
+  },
+  {
    "id": "E2E-WMS-21",
    "verdict": "satisfied",
    "why": "Average, first in first out and standard values are right to the sen after purchase, bill price change, sale, return, count, scrap, cost change and owner goods; all ten steps pass on fresh records (run 4).",
@@ -459,6 +476,26 @@
    "old": "",
    "flow": "E2E-WMS-17",
    "id": "E2E-WMS-B10"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Product Volume keeps only two decimals: 0.005 is stored as 0.01",
+   "happens": "Two new products saved with Volume 0.005 hold 0.01. A batch with 20 of one shows Volume 0.200 and Volume Used 20 %.",
+   "should": "Volume 0.005 is kept; the batch shows 0.1 and 10 % of a lorry with Max Volume 1.",
+   "repeat": "Products > New, Volume 0.005, save, open it or its variant.",
+   "cause": "not proved: the Volume field appears to store 2 decimals",
+   "where": "Products and Product Variants, field Volume",
+   "owner": "not known",
+   "effect": "Truck and storage volumes are wrong, up to double for small goods.",
+   "evidence": [
+    "Product Variants of TEST 26DEC WMS red tin and blue tin read Volume 0.01",
+    "Batch Transfers BATCH/00204 Volume 0.200"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-WMS-20",
+   "id": "E2E-WMS-B11",
+   "closed": "No fault: Odoo keeps two decimals for volumes too (its standard precision \"Volume\" is 2 digits)."
   }
  ],
  "noticed": [
@@ -476,6 +513,8 @@
   "E2E-WMS-18 step 7: Stock > Relocate has no quantity and moves the whole line, as in Odoo; 4 of 10 were moved by an internal transfer.",
   "E2E-WMS-19 step 10: Confirm pressed a few seconds after saving a new batch with Transfers to Add can answer 'Add at least one transfer' when the workflow that joins them is still queued (run history BATCH/00190: Confirm 13:44:51, join 13:45:20); seen once, under load.",
   "E2E-WMS-19 step 8: the flow expects the whole finished batch read-only; Description stays editable, as in Odoo 19 and BUSINESS-RULES.md N41.",
-  "E2E-WMS-19 step 3: End Date stays when the batch is moved earlier, as in Odoo."
+  "E2E-WMS-19 step 3: End Date stays when the batch is moved earlier, as in Odoo.",
+  "E2E-WMS-20 step 7, not proved, seen once: two deliveries in a batch with Dock 1 (operation type with Dispatch Management) still had Source Location XVQ/Stock several minutes later; needs a second test.",
+  "E2E-WMS-20 step 7: Vehicle Category and Driver fill in only after the batch is saved, not on the new form."
  ]
 }
