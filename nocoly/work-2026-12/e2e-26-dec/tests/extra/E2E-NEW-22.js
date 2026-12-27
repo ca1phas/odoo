@@ -23,7 +23,7 @@ await T.step(2, async c => {
     await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': N.buyer}); await ems.tab('Order Lines').catch(() => {}); await sleep(2500);
     const add = p.locator('.workSheetNewRecord:visible').last().getByRole('button', {name: /Add a row/}).first(); await add.waitFor({timeout: 20000}); await add.scrollIntoViewIfNeeded(); const b = await add.boundingBox(); let t0 = Date.now();
     await p.mouse.click(b.x + b.width + 61, b.y + b.height / 2); await sleep(1000); await p.getByText('Add records', {exact: true}).last().click(); await sleep(1500); await p.locator('input[type=file]').last().setInputFiles(f); await sleep(8000); await ems.shot(T.id + '-imp').catch(() => {});
-    await p.getByText('Import', {exact: true}).last().click(); await sleep(8000); await ems.shot(T.id + '-imported').catch(() => {}); log('import window/table', (await (await ems.scope()).innerText()).replace(/\s+/g, ' ').match(/订单行|Order Lines.{0,200}/)?.[0]);
+    await p.getByText('Import', {exact: true}).last().click(); await sleep(3000); for (let k = 0; k < 90 && await p.getByText('Importing data').first().isVisible().catch(() => false); k++) await sleep(2000); await sleep(8000); await ems.shot(T.id + '-imported').catch(() => {}); log('import window/table', (await (await ems.scope()).innerText()).replace(/\s+/g, ' ').match(/订单行|Order Lines.{0,200}/)?.[0]);
     S.secs.import = Math.round((Date.now() - t0) / 1000); t0 = Date.now(); const r = await ems.submit(); c.saved('quotation', r); S.order = r.rowId; S.secs.save = Math.round((Date.now() - t0) / 1000);
   }
   const t1 = Date.now(); await c.until('Orders', S.order, {'Untaxed Amount': 12697.5, 'Tax': 1270, 'Total': 13967.5}, 90); S.secs.totals = Math.round((Date.now() - t1) / 1000);
@@ -33,3 +33,28 @@ await T.step(2, async c => {
   c.ok('every line in the order of the file with unit and tax', !bad.length, `${bad.length} wrong: ` + bad.slice(0, 5).join(' ; '));
   c.saw('seconds: ' + JSON.stringify(S.secs));
 }, {limit: 420});
+
+// ═══ part 2
+const N = S.names; S.secs = S.secs || {}; const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+const sum = (l, f, key) => l.filter(x => String(x.Product).includes(key)).reduce((s, x) => s + num(x[f]), 0);
+const born = async (ws, id, table, secs = 180) => { for (const t0 = Date.now(); Date.now() - t0 < secs * 1000; await sleep(3000)) { const l = await api.related(ws, id, table, []).catch(() => []); if (l[0]) return l[0]._rowid; } };
+const until = async (read, good, secs) => { let v; const t0 = Date.now(); for (;;) { v = await read().catch(e => null); if ((v && good(v)) || Date.now() - t0 > secs * 1000) return [v, Math.round((Date.now() - t0) / 1000)]; await sleep(4000); } };
+await T.step(3, async c => {
+  let t0 = Date.now();
+  if ((await api.get('Orders', T.need('order'), ['Status'])).Status === 'Quotation') { await ems.open('Orders', S.order); const p = await ems.press('Confirm'); c.saved('Confirm', p); }
+  await c.until('Orders', S.order, {'Status': 'Sales Order'}, 60); S.secs.confirm = Math.round((Date.now() - t0) / 1000);
+  S.delivery = S.delivery || await born('Orders', S.order, 'Deliveries'); c.ok('delivery made', !!S.delivery);
+  const [l, s] = await until(() => api.related('Transfers', S.delivery, 'Detailed Operations', ['Product', 'Quantity'], 300), v => v.length >= 100 && sum(v, 'Quantity', N.a) === 150 && sum(v, 'Quantity', N.b) === 100, 150); S.secs.reserved = Math.round((Date.now() - t0) / 1000);
+  c.eq('operation lines', (await api.related('Transfers', S.delivery, 'Operations', [], 300)).length, 100); c.eq('reserved A', sum(l || [], 'Quantity', N.a), 150); c.eq('reserved B', sum(l || [], 'Quantity', N.b), 100);
+  await c.until('Transfers', S.delivery, {'Status': 'Ready'}, 60); c.eq('one delivery', (await api.related('Orders', S.order, 'Deliveries', [])).length, 1);
+  await c.until('Orders', S.order, {'Total': 13967.5}, 10); c.saw('seconds: ' + JSON.stringify(S.secs));
+}, {limit: 420});
+await T.step(4, async c => {
+  const t0 = Date.now();
+  if ((await api.get('Transfers', T.need('delivery'), ['Status'])).Status !== 'Done') { await ems.open('Transfers', S.delivery); const p = await ems.press('Validate'); c.saved('Validate', p); }
+  await c.until('Transfers', S.delivery, {'Status': 'Done'}, 180); S.secs.done = Math.round((Date.now() - t0) / 1000);
+  await c.until('Stock', S.qa, {'On Hand': 50, 'Reserved': x => num(x) === 0}, 150); await c.until('Stock', S.qb, {'On Hand': 100, 'Reserved': x => num(x) === 0}, 90);
+  const [l] = await until(() => api.related('Orders', S.order, 'Order Lines', ['Quantity', 'Quantity Delivered'], 300), v => v.every(x => num(x['Quantity Delivered']) === num(x.Quantity)), 150); S.secs.delivered = Math.round((Date.now() - t0) / 1000);
+  const bad = (l || []).filter(x => num(x['Quantity Delivered']) !== num(x.Quantity)); c.ok('every line has its Quantity Delivered', l && l.length === 100 && !bad.length, `${l && l.length} lines, ${bad.length} short`);
+  c.saw('seconds: ' + JSON.stringify(S.secs));
+}, {limit: 500});

@@ -223,6 +223,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MRP-20",
+   "verdict": "satisfied",
+   "why": "Cards, tables, the Start filter, the board and the filtered list agreed with the records; the late order added 4 panels, 98.00 of cost, 4 sheets and 70 minutes.",
+   "records": [
+    "Manufacturing Orders: WH/MO/00393"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -314,6 +324,7 @@
   }
  ],
  "noticed": [
-  "One run of 'Products - On Hand and Forecasted follow the stock moves' (6b10cb2537de72479dc8ce27) failed once on TEST 26DEC MRP r2 Screw, 26 Dec 23:46:26: ExhaustedRetryException at the code step 'Work out the two figures' (run 6b2fe152fde3866cd81b530e). It is the only failure of this workflow since 24 Dec, an error of the platform's code runner; the next stock move put the figures right (32 on hand, 32 forecasted, 32 in WH/Stock)."
+  "One run of 'Products - On Hand and Forecasted follow the stock moves' (6b10cb2537de72479dc8ce27) failed once on TEST 26DEC MRP r2 Screw, 26 Dec 23:46:26: ExhaustedRetryException at the code step 'Work out the two figures' (run 6b2fe152fde3866cd81b530e). It is the only failure of this workflow since 24 Dec, an error of the platform's code runner; the next stock move put the figures right (32 on hand, 32 forecasted, 32 in WH/Stock).",
+  "Production Dashboard: for about a minute after Produce All, Produced shows the finished goods at quantity x the old product cost (123.33) before the move is rewritten to the real cost (98.00); history of stock move 8ccfbcbc-9120-483d-8ecf-fc64729d2a20 at 12:30:32. It corrects itself."
  ]
 }

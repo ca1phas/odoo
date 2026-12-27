@@ -1,1 +1,1 @@
-const l = await api.find('Stock Moves', '', ['Value'], {where:{'Product': '4b174fff-85d8-4914-9b37-bdf9d12c51b1'}, pageSize: 50}); const id = l.find(r => r.Value === '98.00')._rowid; log(id, JSON.stringify(await api.log('Stock Moves', id)).slice(0, 1800)); log('mo', JSON.stringify(await api.log('Manufacturing Orders', '54cb5da2-d3ed-4f44-8d44-f4951bf63368')).slice(0, 900));
+await ems.open('Transfers', 'a540d01f-ed0b-4a76-80f2-443f491c138c'); await sleep(3000); log(JSON.stringify(await ems.rows('Detailed Operations')).slice(0,900)); await ems.shot('byp2');

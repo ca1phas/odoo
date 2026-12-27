@@ -226,6 +226,59 @@
    ]
   },
   {
+   "id": "E2E-NEW-18",
+   "verdict": "partly",
+   "why": "Every job can be done with a thumb: customer found and callable, opportunity with its activity, quotation, confirmation, delivery; same values and same buttons as on the computer, and an order without a customer is refused in clear words. But the table of order lines shows no quantity and no price, and the order list shows neither total nor status.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Phone Buyer",
+    "Products: TEST 26DEC NEW phone lamp",
+    "Leads: TEST 26DEC NEW phone chance, with the activity TEST 26DEC NEW call back",
+    "Orders: S01396",
+    "Transfers: WH/OUT/05445"
+   ],
+   "not_tested": [
+    "step 3: the call itself; the tap leads to tel:<phone>, this browser has no phone behind it"
+   ],
+   "findings": [
+    "E2E-NEW-B29",
+    "E2E-NEW-B30"
+   ]
+  },
+  {
+   "id": "E2E-NEW-19",
+   "verdict": "partly",
+   "why": "Asking for a day off, the refusal of the same day, the expense with a photo, Submit and both approvals work with a thumb, and phone and computer show the same. But the lists of the phone show only the name of a record: an approved and a refused request look exactly the same, and the manager sees neither days nor amount in To Approve without opening each one.",
+   "records": [
+    "Employees: TEST 26DEC NEW Phone Worker",
+    "Time Off Types: TEST 26DEC NEW phone day off",
+    "Products: TEST 26DEC NEW phone taxi",
+    "Time Off: two requests of the Phone Worker for 6 January 2027, one Approved, one Refused",
+    "Expenses: TEST 26DEC NEW taxi to the customer (Approved, not posted)"
+   ],
+   "not_tested": [
+    "step 2: 5 January 2027 has a mandatory day of another tester, so the script takes the next free working day (6 January)",
+    "step 4: the camera of a real phone; a picture file was chosen instead"
+   ],
+   "findings": [
+    "E2E-NEW-B31"
+   ]
+  },
+  {
+   "id": "E2E-NEW-20",
+   "verdict": "satisfied",
+   "why": "A clerk can do the whole delivery with a thumb: the Inventory page of the Operation Deck fits the phone and leads to the 94 ready deliveries it counted, the delivery is found by the order's number, -1 is refused with a reason, 3 is kept, Validate asks before anything is posted, the backorder of 1 names the first delivery, and stock goes 10, 7, 6. Order and computer page agree.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Phone Receiver",
+    "Products: TEST 26DEC NEW phone box (6 left at WH/Stock)",
+    "Orders: S01412",
+    "Transfers: WH/OUT/05482 and WH/OUT/05510"
+   ],
+   "not_tested": [
+    "step 5: whether the message after Validate pops up by itself; in this browser what a workflow says on the screen is not seen, the text was read on the record"
+   ],
+   "findings": []
+  },
+  {
    "id": "E2E-NEW-21",
    "verdict": "partly",
    "why": "All five jobs and both refusals work with the Chinese pack and the other window stays English, but several EMS field, button, menu and button-group names still stand in English.",
@@ -237,6 +290,20 @@
    "not_tested": [],
    "findings": [
     "E2E-NEW-B28"
+   ]
+  },
+  {
+   "id": "E2E-NEW-23",
+   "verdict": "bug",
+   "why": "Chinese, Arabic, emoji, markup, leading zeros, large and tiny figures, old and far dates and blank names are all handled and no workflow failed. But the name shown for a contact loses its backslashes.",
+   "records": [
+    "Contacts: TEST 26DEC NEW r3 O'Brien",
+    "Journals: TEST 26DEC NEW r3 odd years (prefix Y3426, archived)",
+    "Orders: S01420 (expired)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B32"
    ]
   },
   {
@@ -281,6 +348,18 @@
    "why": "With the switch on a purchase order was locked in the moment it was confirmed; the one confirmed before stayed open. On the locked order the table and the line are closed, no line can be added and Cancel is not offered; it was received (5) and billed (draft bill 100.00) all the same. After Unlock the quantity went to 6 (120.00), a receipt for one piece came, and Lock closed it again. With the switch off again the next order is not locked and can be cancelled with its receipt. The switch was on from 03:14:34 to 03:18:01, nobody else's order was locked in that time, and the whole company record is as before.",
    "records": [
     "Purchase Orders of vendor TEST 26DEC NEW Lock Vendor: early and late (cancelled), locked (confirmed, locked, second receipt of 1 piece still open)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-29",
+   "verdict": "satisfied",
+   "why": "The whole month comes out as worked by hand (bank 2,707, receivable 440, stock 680, profit 667, both sides 4,760 and 3,827). The cost of goods stands in entries of the journal Inventory Valuation (recorded difference), so reports narrowed to own journals need those added. 310000 and 450000 are archived header accounts: 310100 and 450100 were used.",
+   "records": [
+    "Orders and documents of names 'TEST 26DEC NEW month ...'",
+    "Invoices: BDMGR/2026/00001, BDMGR/2026/00002, JPUAH/2026/00001, BILL/2026/00159, STJ/2026/00042, STJ/2026/00043",
+    "Bank Statements: TEST 26DEC NEW month statement"
    ],
    "not_tested": [],
    "findings": []
@@ -930,7 +1009,8 @@
    "times_seen": 4,
    "old": "",
    "flow": "E2E-NEW-30",
-   "id": "E2E-NEW-B25"
+   "id": "E2E-NEW-B25",
+   "closed": "A limit of HAP: its own form says nothing when the connection is lost. Nothing is lost, and nothing is made twice."
   },
   {
    "step": 2,
@@ -992,6 +1072,87 @@
    ],
    "flow": "E2E-NEW-21",
    "id": "E2E-NEW-B28"
+  },
+  {
+   "step": 6,
+   "kind": "gap",
+   "title": "On a phone the lines of an order show number, type and product, but not the quantity or the price",
+   "happens": "The table Order Lines has three columns on a phone: Sequence, Display Type, Product. For the quantity, the unit price and the subtotal one opens each line. On a saved order there is one other way: the small table sign turns the table sideways over the whole screen, and the quantity comes only after swiping past Combo Choices and Description. A new order that is being typed has no such sign.",
+   "should": "A salesperson reads product, quantity and subtotal of every line at one look, as on the computer.",
+   "repeat": "Open EMS on a phone (or in a browser that acts as an iPhone), Sales > Orders, open any order, tab Order Lines.",
+   "cause": "Proved in the code of the phone page (worksheet entry file): without the table setting h5abstractids (fields shown on a phone) HAP draws the first three fields of the table. The setting is empty on Order Lines 6ab0c740e43d174ab37535b0 and on all 15 line tables of the app (read live 27 Dec 2026). A repair is to choose Product, Quantity and Subtotal there.",
+   "where": "Orders 6ab09897e43d174ab3752d7b, table Order Lines; the other 14 line tables in the same way",
+   "owner": "Casimir",
+   "effect": "Whoever checks an order at the customer's has to open every line or turn the table round, and can overlook a wrong quantity.",
+   "evidence": [
+    "S01396",
+    "shots/extrap/m70.jpg (saved order)",
+    "shots/extrap/m72.jpg (table turned)",
+    "shots/extrap/n18-lines.jpg (new order)"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-18",
+   "id": "E2E-NEW-B29"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "On a phone the order list shows neither the total nor the status of an order",
+   "happens": "The card of an order shows its number, the order date, the delivery date and the customer. Total, Status and Invoice Status are chosen for the card but are not drawn. In the view My Quotations the card shows the number only.",
+   "should": "The card shows customer, total and status, so that a quotation can be told from a confirmed order without opening it.",
+   "repeat": "On a phone: Sales > Orders, view Quotations & Orders, search S01396.",
+   "cause": "Proved in the code of the phone page: a view with the card style 0 (appshowtype missing or 0) draws at most 3 of its card fields; the view has 6 besides the number, Total comes fourth and Status fifth. Read live 27 Dec 2026: 23 list views are cut at 3 fields in this way (Orders 2, Invoices 3, Payments 3, Contacts 2, Products 2 ...). 37 views of Inventory have the style 2, which shows all their fields (Transfers > Deliveries for example; done by Teh Li Wei last night). A repair: the same style here, or Total and Status among the first three.",
+   "where": "Orders 6ab09897e43d174ab3752d7b, view Quotations & Orders (card fields: Number, Quotation/Order Date, Delivery Date, Customer, Total, Status, Invoice Status); the 23 views are in tmp/extrap/scan.json",
+   "owner": "Casimir",
+   "effect": "A salesperson on the road cannot see in the list which quotations are confirmed or how large they are.",
+   "evidence": [
+    "S01396",
+    "shots/extrap/n18-card.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-18",
+   "id": "E2E-NEW-B30"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "On a phone most lists show only the name of a record: an approved and a refused day off look the same",
+   "happens": "Time Off shows two identical cards 'TEST 26DEC NEW Phone Worker on TEST 26DEC NEW phone day off: 1 day', one Approved and one Refused, without state or date. Expenses shows the description only, no amount and no state; the manager's lists To Approve are the same. A way round is the board By Status, where one moves sideways through the states.",
+   "should": "The cards show what the columns show on the computer: for Time Off the dates, the days and the Status, for Expenses the employee, the total and the Status.",
+   "repeat": "On a phone: Time Off > Time Off, view Time Off, search NEW Phone Worker. Or Expenses, view All or To Approve.",
+   "cause": "Proved: a phone card draws the card fields of the view (displayControls), and these views have none chosen; the columns of the computer are not used. Read live 27 Dec 2026, 13:00: 274 of the 363 list views of the visible worksheets have no card fields, among them all of Time Off (21 of 21), Expenses (6 of 6), Employees (19), Project (25), Fleet (16), Purchase (8), and 54 of 76 in Invoicing. 37 views of Inventory have card fields and the style 2, which shows them all (done by Teh Li Wei last night). A repair: choose card fields and the style 2 in the other views, module by module.",
+   "where": "Time Off 6b203231050e3b2a11d0deb0 and Expenses 6b20b4bb050e3b2a11d0f8e8, all list views; every view by name in tmp/extrap/scan.json (k = number of card fields, a = style)",
+   "owner": "Travis",
+   "effect": "An employee must open every request to know what became of it; a manager approves from a list without days and amounts.",
+   "evidence": [
+    "shots/extrap/n19-list1.jpg",
+    "shots/extrap/n19-list2.jpg"
+   ],
+   "times_seen": 3,
+   "old": "same family as E2E-NEW-B30",
+   "flow": "E2E-NEW-19",
+   "id": "E2E-NEW-B31"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "A backslash in a contact name disappears from the name shown in pickers and on documents",
+   "happens": "Name is stored as typed, but Display Name drops or changes backslashes: 'Sons \\ 50%' is shown as 'Sons  50%'; 'A\\B \\n C\\\\D' is shown as 'AB', a line break, 'C\\D'. No message.",
+   "should": "Display Name shows the name exactly as typed.",
+   "repeat": "Contacts > New, Name: X O'Brien \\ 50%. Save, search the list: the backslash is gone.",
+   "cause": "Contacts Display Name is a function field (type 53, mdfunction) built from Name with TRIM/CONCAT; the function reads the backslash in the value as an escape sign. Seen on two new contacts.",
+   "where": "Contacts > Display Name (function field over Name 6aa8a3b34a22ad87b728c4ff)",
+   "owner": "platform",
+   "effect": "A company or address with a backslash is named wrongly on pickers, lists and printed documents.",
+   "evidence": [
+    "record 6cf33568-2ee5-48db-84c5-9f9d191b4911",
+    "record 82885426-989d-48c6-a8c0-e5b423580415"
+   ],
+   "times_seen": 3,
+   "flow": "E2E-NEW-23",
+   "id": "E2E-NEW-B32"
   }
  ],
  "noticed": [
@@ -1004,6 +1165,8 @@
   "After Sales Credit Limit is switched on or off the app works through all contacts one by one, the oldest first: 720 contacts took about 8 minutes. Until then the newest customers have no limit yet, and nobody is told. A limit typed on a contact counts within seconds.",
   "The list Quotations & Orders has no columns Untaxed Amount and Tax.",
   "An export leaves its row count in the app log, but the file link only comes as a screen push; testers cannot read exported files.",
-  "Validate on a delivery and Confirm on an order ask no question (the flow expected a Chinese one for Validate); nothing to translate there."
+  "Validate on a delivery and Confirm on an order ask no question (the flow expected a Chinese one for Validate); nothing to translate there.",
+  "A quantity typed as 0.001 is rounded to 0.00 on the screen and a line with quantity 0.00 is accepted and saved on a quotation.",
+  "An Expiration before the order date is taken without a word; the quotation only shows under Expired Quotations."
  ]
 }

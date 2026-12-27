@@ -19,7 +19,7 @@ const expense = {
   search: { fields: ['Description|Expense', 'Employee', 'Category', 'Manager'], filters, groupBy: ['Employee', 'Category', 'Status', 'Expense Date', 'Paid By', 'Manager'] },
   form: {
     title: 'Description', status: { field: 'Status', steps: ['Draft', 'Submitted', 'Approved', 'Posted', 'Paid'] },
-    buttons: { primary: ['Submit', 'Approve', 'Post Journal Entries', 'Refuse', 'Reset'], more: ['Split', 'Cap Reimbursement to Policy'], hide: ['Delete Expense'] },
+    buttons: { primary: ['Submit', 'Approve', 'Post Journal Entries', 'Refuse', 'Reset'], more: ['Split', 'Cap Reimbursement to Policy', 'Delete Expense'] },
     banners: [
       { when: [['Refuse Reason', 'set'], ...is('Refused')], field: 'Refuse Reason', text: '', tone: 'danger' }, { when: [['Job Position Limit', '>', 0], ['Over the Limit', '>', 0]], field: 'Over the Limit', text: 'Above the limit of this category by' },
       { when: [['Possible Duplicates', 'set'], ['Status', 'in', ['Draft', 'Submitted', 'Approved']]], field: 'Possible Duplicates', text: 'This may be a duplicate of:' }, { when: [['Message', 'set'], ['Status', '!=', 'Refused']], field: 'Message', text: '' }],

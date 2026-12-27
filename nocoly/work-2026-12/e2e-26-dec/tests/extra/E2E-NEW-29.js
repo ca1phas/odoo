@@ -75,7 +75,7 @@ const sale = async (c, k, qty, tot) => {
   if (!S['o' + k]) { await fresh(O, 'Quotations & Orders'); await ems.fill({'Customer': N.cafe, 'Journal': N.sj}); await ems.tab('Order Lines'); await ems.addRow('Order Lines', {'Product': N.table, 'Quantity': qty}); const r = await ems.submit(); c.saved('quotation ' + k, r); S['o' + k] = r.rowId; }
   const o = S['o' + k]; await c.until(O, T.need('o' + k), {'Untaxed Amount': tot[0], 'Tax': tot[1], 'Total': tot[2]}, 90);
   if ((await state(O, o)) === 'Quotation') { await sleep(6000); await ems.open(O, o); await press(c, 'Confirm'); } await c.until(O, o, {'Status': 'Sales Order'}, 90);
-  S['d' + k] = S['d' + k] || await born(O, o, 'Deliveries'); await c.until(TR, T.need('d' + k), {'Status': 'Ready'}, 120);
+  S['d' + k] = S['d' + k] || await born(O, o, 'Deliveries'); await c.until(TR, T.need('d' + k), {'Status': /Ready|Done/}, 120);
   if ((await state(TR, S['d' + k])) !== 'Done') { await sleep(6000); await ems.open(TR, S['d' + k]); await press(c, 'Validate'); } await c.until(TR, S['d' + k], {'Status': 'Done'}, 120); await c.until(O, o, {'Delivery Status': 'Fully Delivered'}, 90);
   if (!S['i' + k]) { await sleep(6000); await ems.open(O, o); await press(c, 'Create Invoice', {fill: {'One Invoice For': 'Each order'}}); S['i' + k] = await born(O, o, 'Invoices'); }
   const i = S['i' + k]; await c.until(INV, T.need('i' + k), {'Total': tot[2], 'Journal': N.sj}, 90);
@@ -84,19 +84,20 @@ const sale = async (c, k, qty, tot) => {
   await entry(c, 'items of the invoice ' + k, i, [`220100 ${tot[2]}/0`, `510000 0/${tot[0]}`, `470200 0/${tot[1]}`]);
   // the cost of the goods sold stands in an entry of its own (a recorded difference from Odoo)
   const e = await poll(() => born(INV, i, 'Cost of Goods Sold Entry'), v => !!v, 60); c.ok('cost of goods sold entry', !!e, e || 'none'); S['cogs' + k] = e;
-  if (e) { await entry(c, 'cost of the goods ' + k, e, [`610300 ${qty * 40}/0`, `260400 0/${qty * 40}`]); const x = await api.get(INV, e, ['Journal', 'Status', 'Number']); c.saw(`cost entry ${x.Number} in journal ${x.Journal}, ${x.Status}`); S.stockJournal = x.Journal; c.eq('the cost entry is posted', x.Status, 'Posted'); }
+  if (e) { await entry(c, 'cost of the goods ' + k, e, [`610300 ${qty * 40}/0`, `260400 0/${qty * 40}`]); const x = await c.until(INV, e, {'Status': 'Posted'}, 120); c.saw(`cost entry ${x.Number} in journal ${x.Journal}, ${x.Status}`); S.stockJournal = x.Journal; }
 };
 await T.step(6, async c => { await sale(c, 1, 6, [1200, 120, 1320]); }, {limit: 600});
 await T.step(7, async c => { await sale(c, 2, 2, [400, 40, 440]); c.eq('second invoice', await state(INV, S.i2, 'Payment Status'), 'Not Paid'); }, {limit: 600});
 const pay = async (c, key, id, view, amount) => {
   if ((await state(INV, id, 'Payment Status')) === 'Not Paid') { await sleep(6000); await ems.open(INV, id, view); const p = await ems.press('Pay', {fill: {'Payment Method': `Manual Payment (${N.bj})`}, confirm: false}); c.eq('amount proposed', await ems.value('Payment Amount'), amount); c.saw('journal of the window: ' + await ems.value('Journal').catch(() => 'no Journal field')); c.saved('Pay', await ems.submit()); }
-  await c.until(INV, id, {'Payment Status': /Paid|In Payment/, 'Amount Due': zero}, 120); S[key] = await born(INV, id, 'Payments'); const x = await api.get('Payments', T.need(key), ['Amount', 'Journal', 'Number', 'Status', 'Payment Type']); c.eq('journal of the payment', x.Journal, N.bj); c.eq('amount of the payment', num(x.Amount), amount); c.saw(`${x.Number} ${x['Payment Type']} ${x.Status}`);
+  await c.until(INV, id, {'Payment Status': /^(Paid|In Payment)/, 'Amount Due': zero}, 120); S[key] = await born(INV, id, 'Payments'); const x = await api.get('Payments', T.need(key), ['Amount', 'Journal', 'Number', 'Status', 'Payment Type']); c.eq('journal of the payment', x.Journal, N.bj); c.eq('amount of the payment', num(x.Amount), amount); c.saw(`${x.Number} ${x['Payment Type']} ${x.Status}`);
 };
 await T.step(8, async c => { await pay(c, 'payIn', T.need('i1'), 'Invoices', 1320); await pay(c, 'payOut', T.need('bill'), 'Bills', 1000); c.eq('invoice', await state(INV, S.i1, 'Payment Status'), 'Paid'); c.eq('bill', await state(INV, S.bill, 'Payment Status'), 'Paid'); }, {limit: 500});
 await T.step(9, async c => {
-  if (!S.wages) { await fresh(INV, 'Journal Entries'); await ems.fill({'Type': 'Journal Entry'}); await ems.idle(500, 4000); await ems.fill({'Journal': N.ej, 'Accounting Date': today}); await ems.tab('Journal Items'); await ems.addRow('Items', {'Account': '620100', 'Debit': 500}); await ems.addRow('Items', {'Account': '450000', 'Credit': 500}); const r = await ems.submit(); c.saved('entry', r); S.wages = r.rowId; }
+  c.saw('the flow books the wages on 450000, but that account is archived (Active off) and is rightly not offered; its sub-account 450100 Accruals is used');
+  if (!S.wages) { await fresh(INV, 'Journal Entries'); await ems.fill({'Type': 'Journal Entry'}); await ems.idle(500, 4000); await ems.fill({'Journal': N.ej, 'Accounting Date': today}); await ems.tab('Journal Items'); await ems.addRow('Items', {'Account': '620100', 'Debit': 500}); await ems.addRow('Items', {'Account': '450100', 'Credit': 500}); const r = await ems.submit(); c.saved('entry', r); S.wages = r.rowId; }
   if ((await state(INV, T.need('wages'))) === 'Draft') { await calm(INV, S.wages); await ems.open(INV, S.wages, 'Journal Entries'); await press(c, 'Confirm'); }
-  await c.until(INV, S.wages, {'Status': 'Posted', 'Journal': N.ej}, 120); await entry(c, 'items of the wages', S.wages, ['620100 500/0', '450000 0/500']);
+  await c.until(INV, S.wages, {'Status': 'Posted', 'Journal': N.ej}, 120); await entry(c, 'items of the wages', S.wages, ['620100 500/0', '450100 0/500']);
 }, {limit: 300});
 await T.step(10, async c => {
   await make(c, 'travelId', 'Products', 'Expense Categories', {'Name': N.travel, 'Product Type': 'Service', 'Expenses': 'on', 'Purchase Taxes': '8% S', 'Expense Account': '660600'});
@@ -109,6 +110,83 @@ await T.step(10, async c => {
   await c.until(EX, S.claim, {'Status': /Posted|Paid/}, 120); S.receiptE = S.receiptE || await born(EX, S.claim, 'Journal Entry');
   const x = await c.until(INV, T.need('receiptE'), {'Status': 'Posted', 'Total': 108, 'Journal': /^Purchases/}, 90); await entry(c, 'items of the claim', S.receiptE, ['660600 100/0', '660600 8/0', '440100 0/108']);
   if ((await state(INV, S.receiptE, 'Payment Status')) === 'Not Paid') { await sleep(6000); await ems.open(INV, S.receiptE, 'Purchase Receipts'); await press(c, 'Pay', {fill: {'Payment Method': `Manual Payment (${N.bj})`}}); }
-  await c.until(INV, S.receiptE, {'Payment Status': /Paid|In Payment/, 'Amount Due': zero}, 120); S.payExp = await born(INV, S.receiptE, 'Payments'); c.eq('journal of the payment', (await api.get('Payments', T.need('payExp'), ['Journal'])).Journal, N.bj);
+  await c.until(INV, S.receiptE, {'Payment Status': /^(Paid|In Payment)/, 'Amount Due': zero}, 120); S.payExp = await born(INV, S.receiptE, 'Payments'); c.eq('journal of the payment', (await api.get('Payments', T.need('payExp'), ['Journal'])).Journal, N.bj);
   await c.until(EX, S.claim, {'Status': 'Paid'}, 130);
 }, {limit: 600});
+
+// ═══ part 3
+const BS = 'Bank Statements', BT = 'Bank Transactions', N = S.names, today = T.day(0);
+await T.step(11, async c => {
+  const L6 = [['share capital', 3000, ''], ['receipt from customer', 1320, N.cafe], ['transfer to vendor', -1000, N.vendor], ['wages', -500, ''], ['claim refund', -108, N.emp], ['service charge', -5, '']];
+  if (!S.stId) { await ems.startNew(BS, 'All'); await ems.fill({'Reference': N.st, 'Date': today, 'Journal': N.bj, 'Starting Balance': 0}); const r = await ems.submit(); c.saved('statement', r); S.stId = r.rowId; }
+  const have = async () => api.related(BS, T.need('stId'), 'Statement lines', ['Label']);
+  for (const [label, amount, partner] of L6) if (!(await have()).some(x => x.Label === label)) {
+    await ems.open(BS, S.stId, 'All'); const p = ems.page; await p.locator('button:visible').filter({hasText: /^\s*Transaction\s*$/}).first().click(); await p.locator('.workSheetNewRecord:visible .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(800, 8000);
+    await ems.fill({'Label': label, 'Date': today, 'Amount': amount, ...(partner ? {'Partner': partner} : {})}, {ws: BT}); c.saved(label, await ems.submit()); await sleep(2000); }
+  await c.until(BS, S.stId, {'Computed Balance': 2707}, 120);
+  S.tx = Object.fromEntries((await have()).map(x => [x.Label, x._rowid])); c.eq('transactions', Object.keys(S.tx).length, 6);
+  for (const [label, key] of [['receipt from customer', 'payIn'], ['transfer to vendor', 'payOut'], ['claim refund', 'payExp']]) { const no = (await api.get('Payments', T.need(key), ['Number'])).Number; await c.until(BT, S.tx[label], {'Journal': N.bj, 'Proposal': new RegExp(no.replace(/\//g, '.'))}, 90); }
+}, {limit: 600});
+
+// ═══ part 4
+const BT = 'Bank Transactions', LN = 'Bank Reconciliation Lines';
+const state = async label => (await api.get(BT, S.tx[label], ['Is Reconciled']))['Is Reconciled'];
+const wait = async label => { for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(2000)) if ((await state(label)) === 'on') return true; return false; };
+const open = async label => { await sleep(6000); await ems.open(BT, S.tx[label], 'All'); };
+await T.step(12, async c => {
+  T.need('tx'); c.saw('the flow books the capital on 310000 and the wages on 450000; both are archived parent accounts (Active off) and are rightly not offered: 310100 and 450100 are used');
+  for (const label of Object.keys(S.tx)) await c.until(BT, S.tx[label], {'Journal Entry': /\d/}, 300);      // on a busy day the entry of a transaction comes minutes after it
+  for (const label of ['receipt from customer', 'transfer to vendor', 'claim refund']) if ((await state(label)) !== 'on') { await open(label); c.saved('Validate ' + label, await ems.press('Validate')); await c.until(BT, S.tx[label], {'Is Reconciled': 'on'}, 150); }
+  for (const [label, code] of [['share capital', '310100'], ['wages', '450100']]) if ((await state(label)) !== 'on') { await open(label);      // a line of your own, then Validate
+    if (!(await api.related(BT, S.tx[label], LN, ['Kind'])).length) { const p = ems.page; await p.locator('.recordInfoCon button:visible').filter({hasText: /^\s*Line\s*$/}).first().click(); await p.locator('.workSheetNewRecord:visible .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(800, 8000);
+      await ems.fill({'Label': label, 'Kind': 'Write-off', 'Account': code}, {ws: 'Reconciliation Lines'}); c.saved('line ' + label, await ems.submit()); await sleep(8000); await ems.open(BT, S.tx[label], 'All'); }
+    c.saved('Validate ' + label, await ems.press('Validate')); await c.until(BT, S.tx[label], {'Is Reconciled': 'on'}, 150); }
+  if ((await state('service charge')) !== 'on') { await open('service charge'); c.saved('Bank Charges', await ems.press('Bank Charges')); if (!(await wait('service charge'))) { await ems.reload(); c.saved('Validate', await ems.press('Validate')); } }
+  for (const label of Object.keys(S.tx)) await c.until(BT, S.tx[label], {'Is Reconciled': 'on', 'Residual Amount': v => Number(String(v || 0).replace(/[^\d.-]/g, '')) === 0}, 150);
+  for (const k of ['payIn', 'payOut', 'payExp']) await c.until('Payments', S[k], {'At the Bank': /^yes/i}, 120);
+}, {limit: 1200});
+
+// ═══ part 5
+const AR = 'Accounting Reports', N = S.names, today = T.day(0), num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
+await T.step(14, async c => {
+  if (!S.pl) { await ems.startNew(AR, 'Partner Ledger'); await ems.fill({'Report': 'Partner Ledger', 'Date From': today, 'Date To': today}); const r = await ems.submit(); c.saved('partner ledger', r); S.pl = r.rowId; }
+  await c.until(AR, T.need('pl'), {'Status': 'Ready'}, 180); await sleep(8000);
+  let rows = [], table = '';
+  for (const t of ['Ledger Lines', 'Balances', 'Lines']) { const x = await api.related(AR, S.pl, t, ['Name', 'Debit', 'Credit', 'Balance', 'End Balance'], 1000).catch(() => []); if (x.some(y => (y.Name || '').includes(N.cafe))) { rows = x; table = t; break; } }
+  const of = n => rows.filter(x => (x.Name || '').includes(n)); c.saw(`table ${table}: ` + JSON.stringify([...of(N.cafe), ...of(N.vendor), ...of(N.emp)].map(x => [x.Name.replace(/TEST 26DEC NEW /g, ''), x.Debit, x.Credit, x['End Balance'], x.Balance])).slice(0, 800));
+  for (const [n, want] of [[N.cafe, 440], [N.vendor, 0], [N.emp, 0]]) { const l = of(n); c.ok('in the ledger: ' + n, l.length > 0, l.length); const sum = l.reduce((s, x) => s + num(x.Debit) - num(x.Credit), 0); c.eq('owes: ' + n, Math.round((table === 'Ledger Lines' ? sum : num((l[0] || {})['End Balance'])) * 100) / 100, want); }
+}, {limit: 500});
+
+// ═══ part 6
+const AR = 'Accounting Reports', INV = 'Invoices', N = S.names, today = T.day(0), num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), r2 = v => Math.round(v * 100) / 100;
+const report = async (c, key, type, v) => { if (!S[key]) { await ems.startNew(AR, type); await ems.fill({'Report': type, ...v, 'Journals': [N.sj, N.pj, N.ej, N.bj]}); const r = await ems.submit(); c.saved(type, r); S[key] = r.rowId; } await c.until(AR, T.need(key), {'Status': 'Ready'}, 180); await sleep(6000); };
+// what the two cost of goods entries add (they stand in the journal Inventory Valuation, not in an own journal)
+const cogs = async () => { const o = {}; for (const id of [S.cogs1, S.cogs2]) for (const x of await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit'])) { const k = x.Account.slice(0, 6); o[k] = (o[k] || 0) + num(x.Debit) - num(x.Credit); } return o; };
+await T.step(15, async c => {
+  await report(c, 'tb', 'Trial Balance', {'Date From': today, 'Date To': today});
+  const rows = await api.related(AR, S.tb, 'Balances', ['Name', 'Debit', 'Credit', 'End Balance'], 1000), add = await cogs(), of = code => rows.filter(x => x.Name.trim().startsWith(code)).reduce((s, x) => s + num(x['End Balance']), 0);
+  c.saw('the cost of goods stands in entries of the journal Inventory Valuation (recorded difference from Odoo, 41-fifo-perpetual.md): they are added here. They give ' + JSON.stringify(add));
+  c.saw('lines: ' + rows.map(x => `${x.Name.slice(0, 12).trim()} ${x['End Balance']}`).join(' ; '));
+  for (const [code, want] of [[S.code, 2707], ['220100', 440], ['260400', 680], ['610300', 320], ['620100', 500], ['631300', 5], ['440100', 108], ['470200', -160], ['310100', -3000], ['510000', -1600], ['450100', 0], ['210400', 0]]) c.eq(code, r2(of(code) + (add[code] || 0)), want);
+  const sum = [...new Set([...rows.map(x => x.Name.trim().slice(0, 6)).filter(k => /^\d{6}$/.test(k)), ...Object.keys(add)])].map(k => r2(of(k) + (add[k] || 0))); c.eq('debit side', r2(sum.filter(v => v > 0).reduce((s, v) => s + v, 0)), 4760); c.eq('credit side', r2(-sum.filter(v => v < 0).reduce((s, v) => s + v, 0)), 4760);
+}, {limit: 400});
+await T.step(16, async c => {
+  await report(c, 'pnl', 'Profit and Loss', {'Date From': today, 'Date To': today});
+  const rows = await api.related(AR, S.pnl, 'Lines', ['Name', 'Balance'], 1000); c.saw(rows.map(x => `${x.Name.trim()} ${x.Balance}`).join(' ; ').slice(0, 900)); const add = await cogs(); S.net = num((rows.find(x => /^Net Profit/i.test(x.Name.trim())) || {}).Balance);
+  const of = re => num((rows.find(x => re.test(x.Name.trim())) || {}).Balance);
+  c.eq('income', of(/^510000/), 1600); c.eq('wages', of(/^620100/), 500); c.eq('bank charges', of(/^631300/), 5); c.eq('net profit of the own journals less the cost of goods', r2(S.net - (add['610300'] || 0)), 775); c.eq('less the claim', r2(S.net - (add['610300'] || 0) - 108), 667);
+}, {limit: 400});
+
+// ═══ part 7
+const AR = 'Accounting Reports', INV = 'Invoices', JR = 'Journals', N = S.names, today = T.day(0), num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), r2 = v => Math.round(v * 100) / 100;
+await T.step(17, async c => {
+  if (!S.bs) { await ems.startNew(AR, 'Balance Sheet'); await ems.fill({'Report': 'Balance Sheet', 'Date To': today, 'Journals': [N.sj, N.pj, N.ej, N.bj]}); const r = await ems.submit(); c.saved('balance sheet', r); S.bs = r.rowId; }
+  await c.until(AR, T.need('bs'), {'Status': 'Ready'}, 180); await sleep(6000);
+  const rows = await api.related(AR, S.bs, 'Lines', ['Name', 'Balance'], 1000); c.saw(rows.map(x => `${x.Name.trim().slice(0, 26)} ${x.Balance}`).join(' ; ').slice(0, 1200));
+  const of = re => num((rows.find(x => re.test(x.Name.trim())) || {}).Balance); let cogs = 0; for (const id of [S.cogs1, S.cogs2]) for (const x of await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit'])) if (/^260400/.test(x.Account)) cogs += num(x.Debit) - num(x.Credit);
+  const assets = of(/^(TOTAL )?ASSETS$/i), liab = of(/^(TOTAL )?LIABILITIES$/i), eq = of(/^(TOTAL )?EQUITY$/i);
+  c.eq('assets, with the stock taken out by the cost entries', r2(assets + cogs), 3827); c.eq('liabilities and equity of the own journals less the cost of goods', r2(liab + eq + cogs), 3827); c.eq('share capital', of(/^310100/), 3000); c.eq('tax', of(/^470200/), 160);
+  for (const [k, ws] of [['sjId', N.sj], ['pjId', N.pj], ['ejId', N.ej], ['bjId', N.bj]]) if ((await api.find(JR, ws, ['Journal Name'])).some(x => x['Journal Name'] === ws)) { if (!S['arch' + k]) { await sleep(6000); await ems.open(JR, S[k], 'Journals'); c.saved('Archive ' + ws, await ems.press('Archive')); await sleep(3000); S['arch' + k] = 1; } }
+  await ems.list(JR, 'Journals'); const left = []; for (const n of [N.sj, N.pj, N.ej, N.bj]) { const l = await ems.listRows(n); if (Array.isArray(l) && l.some(x => Object.values(x).includes(n))) left.push(n); } c.eq('own journals still in the list Journals', left.join(', '), '');
+  for (const [k, d] of [['bill', S.bill], ['invoice 1', S.i1], ['invoice 2', S.i2], ['wages', S.wages]]) c.eq(k + ' stays', (await api.get(INV, d, ['Status'])).Status, 'Posted');
+}, {limit: 500});

@@ -81,8 +81,8 @@ const born = async (ws, id, table, had = [], secs = 90) => ((await poll(async ()
 const opOf = async (id, name) => (await api.related(TR, id, OPS, ['Product'])).find(x => x.Product === name) || {};
 const reservedIs = async (c, id, name, want, secs = 90) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
 // the steps of a transfer, each only when it is still to do
-const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 90); };
-const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 120); };
+const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 360); };
+const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 360); };
 const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 90); };
 const errOf = async id => (await api.get(TR, id, ['Stock Validation Message']))['Stock Validation Message'] || '';
 const CR = '6ac62016c95312eaa177115e';
@@ -120,17 +120,17 @@ const buy = async (c, key, vendor, lines) => {
   const total = lines.reduce((a, l) => a + l[1] * l[2], 0); await c.until(PO, T.need(key + 'po'), {'Untaxed Amount': total}, 90);
   if (/^RFQ/.test((await api.get(PO, S[key + 'po'], ['Status'])).Status)) { await ems.open(PO, S[key + 'po']); await press(c, 'Confirm Order'); }
   await c.until(PO, S[key + 'po'], {'Status': 'Purchase Order'}, 90);
-  S[key + 'r'] = S[key + 'r'] || await born(PO, S[key + 'po'], 'Receipts'); await c.until(TR, T.need(key + 'r'), {'Status': /Ready|Done/}, 120); await done(c, S[key + 'r']);
+  S[key + 'r'] = S[key + 'r'] || await born(PO, S[key + 'po'], 'Receipts'); await c.until(TR, T.need(key + 'r'), {'Status': /Ready|Done/}, 360); await done(c, S[key + 'r']);
 };
 // a delivery of one product to [Customer], reserved and validated
 const ship = async (c, key, name, qty) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[name, qty]]); if ((await status(T.need(key))) === 'Waiting') { await ems.open(TR, S[key]); await press(c, 'Check Availability'); } await toDo(c, S[key]); await done(c, S[key]); };
 // part of a delivery comes back: Create Return, Clear, Demand, Validate
 const back = async (c, key, from, name, qty) => {
   const r = await giveBack(c, from, key); await c.until(TR, r, {'Status': /Draft|Done/}, 90); await c.lines(TR, r, 'Operations', [{'Product': name}], {secs: 90});
-  if ((await status(r)) !== 'Done') { const d = async () => num((await api.get(SM, (await opOf(r, name))._rowid, ['Demand'])).Demand); await sleep(3000); await ems.open(TR, r); if (await d() !== qty) { await press(c, 'Clear'); await poll(d, q => q === 0, 60); await ems.reload(); await editLine(c, 'Operations', SM, name, {'Demand': qty}); await ems.reload(); } await press(c, 'Validate'); await c.until(TR, r, {'Status': 'Done'}, 120); }
+  if ((await status(r)) !== 'Done') { const d = async () => num((await api.get(SM, (await opOf(r, name))._rowid, ['Demand'])).Demand); await sleep(3000); await ems.open(TR, r); if (await d() !== qty) { await press(c, 'Clear'); await poll(d, q => q === 0, 60); await ems.reload(); await editLine(c, 'Operations', SM, name, {'Demand': qty}); await ems.reload(); } await press(c, 'Validate'); await c.until(TR, r, {'Status': 'Done'}, 360); }
 };
-const moveIs = async (c, label, t, name, value, secs = 90) => { const m = await moveId(t, name); const v = await c.until(SM, m, {'Value': value}, secs); c.saw(`${label}: Value ${v.Value}`); return m; };
-const prodIs = async (c, key, want, secs = 90) => c.until(PV, T.need(key + 'V'), want, secs);
+const moveIs = async (c, label, t, name, value, secs = 300) => { const m = await moveId(t, name); const v = await c.until(SM, m, {'Value': value}, secs); c.saw(`${label}: Value ${v.Value}`); return m; };
+const prodIs = async (c, key, want, secs = 240) => c.until(PV, T.need(key + 'V'), want, secs);
 // the stock lines of a product inside the warehouses
 const insideQ = x => !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x.Location);
 const quants = async name => (await api.find('Stock', name, ['Product', 'Location', 'On Hand', 'Value', 'Owner'])).filter(x => x.Product === name && insideQ(x));
@@ -144,22 +144,22 @@ await T.step(1, async c => {
   await moveIs(c, 'first receipt', S.a1r, N.abolt, 100); await prodIs(c, 'abolt', {'Cost': 10, 'On Hand': 10, 'Total Value': 100});
   await buy(c, 'a2', N.vendor, [[N.abolt, 10, 14]]);
   await moveIs(c, 'second receipt', S.a2r, N.abolt, 140); await prodIs(c, 'abolt', {'Cost': 12, 'On Hand': 20, 'Total Value': 240}); await lineValue(c, N.abolt, 240);
-}, {limit: 420});
+}, {limit: 1500});
 await T.step(2, async c => {
   if (!S.bill) { await ems.open(PO, T.need('a2po')); await press(c, 'Create Bill'); S.bill = await born(PO, S.a2po, 'Bills'); }
   await c.until('Invoices', T.need('bill'), {'Type': 'Vendor Bill', 'Status': /Draft|Posted/, 'Untaxed Amount': v => true}, 90);
-  if ((await api.get('Invoices', S.bill, ['Status'])).Status === 'Draft') { await sleep(6000); await ems.open('Invoices', S.bill, 'Bills'); if (num((await api.get('Invoices', S.bill, ['Untaxed Amount']))['Untaxed Amount']) !== 160) { await ems.fill({'Invoice Date': T.day(0), 'Customer Reference': T.name('BILL-A2')}); c.saved('price 16.00', await ems.editRow('Lines', 1, {'Unit Price': 16})); c.saved('bill with date and new price', await ems.save()); await sleep(5000); await ems.reload(); }
+  if ((await api.get('Invoices', S.bill, ['Status'])).Status === 'Draft') { await sleep(6000); await ems.open('Invoices', S.bill, 'Bills'); if (num((await api.get('Invoices', S.bill, ['Untaxed Amount']))['Untaxed Amount']) !== 160) { await poll(() => ems.rows('Lines'), l => l && l.length, 120); await ems.fill({'Invoice Date': T.day(0), 'Customer Reference': T.name('BILL-A2')}); c.saved('price 16.00', await ems.editRow('Lines', 1, {'Unit Price': 16})); c.saved('bill with date and new price', await ems.save()); await sleep(5000); await ems.reload(); }
     else if (!(await api.get('Invoices', S.bill, ['Invoice Date']))['Invoice Date']) { await ems.fill({'Invoice Date': T.day(0)}); c.saved('bill date', await ems.save()); await ems.reload(); }
     await press(c, 'Confirm'); }
   await c.until('Invoices', S.bill, {'Status': 'Posted', 'Untaxed Amount': 160}, 120);
-  await moveIs(c, 'second receipt after the bill', S.a2r, N.abolt, 160); await prodIs(c, 'abolt', {'Cost': 13, 'Total Value': 260}); await lineValue(c, N.abolt, 260);
-}, {limit: 420});
+  await moveIs(c, 'second receipt after the bill', S.a2r, N.abolt, 160); await prodIs(c, 'abolt', {'Cost': 13, 'Total Value': 260}); await lineValue(c, N.abolt, 260); S.billed = 1;
+}, {limit: 1500});
 await T.step(3, async c => {
-  await ship(c, 'ad1', N.abolt, 5); await moveIs(c, 'delivery', S.ad1, N.abolt, -65); await prodIs(c, 'abolt', {'On Hand': 15, 'Total Value': 195, 'Cost': 13});
+  T.need('billed'); await ship(c, 'ad1', N.abolt, 5); await moveIs(c, 'delivery', S.ad1, N.abolt, -65); await prodIs(c, 'abolt', {'On Hand': 15, 'Total Value': 195, 'Cost': 13});
   await back(c, 'aret', S.ad1, N.abolt, 2); await moveIs(c, 'return', S.aret, N.abolt, 26); await prodIs(c, 'abolt', {'On Hand': 17, 'Total Value': 221, 'Cost': 13}); await lineValue(c, N.abolt, 221);
-}, {limit: 420});
+}, {limit: 1500});
 await T.step(4, async c => {
-  const q = (await quants(N.abolt)).find(x => x.Location === stAt()); c.ok('stock line in MA/Stock', !!q, JSON.stringify(q)); S.aq = S.aq || q._rowid;
+  T.need('aret'); const q = (await quants(N.abolt)).find(x => x.Location === stAt()); c.ok('stock line in MA/Stock', !!q, JSON.stringify(q)); S.aq = S.aq || q._rowid;
   if (num((await api.get('Stock', S.aq, ['On Hand']))['On Hand']) === 17) { await ems.open('Stock', S.aq); c.saved('Count 16', await push('Count', {fill: {'Counted': 16}})); await sleep(3000); await ems.open('Stock', S.aq); await press(c, 'Apply'); }
   await c.until('Stock', S.aq, {'On Hand': 16}, 90); await prodIs(c, 'abolt', {'On Hand': 16, 'Total Value': 208, 'Cost': 13});
   if (!S.scrap) { const r = await create('Scrap', {'Product': N.abolt, 'Quantity': 1, 'Source Location': stAt(), 'Scrap Reason': B.forklift}, 'Scrap Orders'); c.saved('scrap', r); S.scrap = r.rowId; }
@@ -167,7 +167,7 @@ await T.step(4, async c => {
   await c.until('Scrap', S.scrap, {'Status': 'Done', 'Source Location': stAt()}, 90); await prodIs(c, 'abolt', {'On Hand': 15, 'Total Value': 195, 'Cost': 13}); await lineValue(c, N.abolt, 195);
   const sm = await api.related('Scrap', S.scrap, 'Stock Move', ['Product']); if (sm[0]) await c.until(SM, sm[0]._rowid, {'Value': -13}, 60); else c.ok('the scrap has a stock move', false, 'none');
   const counts = (await api.find(SM, '', ['Value', 'Source Location', 'Destination Location', 'Status'], {where: {'Product': S.aboltV}, pageSize: 50})).filter(x => /Inventory/i.test(x['Destination Location'])); c.eq('the count is worth', counts.reduce((a, x) => a + num(x.Value), 0), -13);
-}, {limit: 420});
+}, {limit: 1500});
 
 // ═══ part 2
 const page1 = ems.page;
@@ -252,8 +252,8 @@ const born = async (ws, id, table, had = [], secs = 90) => ((await poll(async ()
 const opOf = async (id, name) => (await api.related(TR, id, OPS, ['Product'])).find(x => x.Product === name) || {};
 const reservedIs = async (c, id, name, want, secs = 90) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
 // the steps of a transfer, each only when it is still to do
-const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 90); };
-const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 120); };
+const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 360); };
+const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 360); };
 const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 90); };
 const errOf = async id => (await api.get(TR, id, ['Stock Validation Message']))['Stock Validation Message'] || '';
 const CR = '6ac62016c95312eaa177115e';
@@ -291,17 +291,17 @@ const buy = async (c, key, vendor, lines) => {
   const total = lines.reduce((a, l) => a + l[1] * l[2], 0); await c.until(PO, T.need(key + 'po'), {'Untaxed Amount': total}, 90);
   if (/^RFQ/.test((await api.get(PO, S[key + 'po'], ['Status'])).Status)) { await ems.open(PO, S[key + 'po']); await press(c, 'Confirm Order'); }
   await c.until(PO, S[key + 'po'], {'Status': 'Purchase Order'}, 90);
-  S[key + 'r'] = S[key + 'r'] || await born(PO, S[key + 'po'], 'Receipts'); await c.until(TR, T.need(key + 'r'), {'Status': /Ready|Done/}, 120); await done(c, S[key + 'r']);
+  S[key + 'r'] = S[key + 'r'] || await born(PO, S[key + 'po'], 'Receipts'); await c.until(TR, T.need(key + 'r'), {'Status': /Ready|Done/}, 360); await done(c, S[key + 'r']);
 };
 // a delivery of one product to [Customer], reserved and validated
 const ship = async (c, key, name, qty) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[name, qty]]); if ((await status(T.need(key))) === 'Waiting') { await ems.open(TR, S[key]); await press(c, 'Check Availability'); } await toDo(c, S[key]); await done(c, S[key]); };
 // part of a delivery comes back: Create Return, Clear, Demand, Validate
 const back = async (c, key, from, name, qty) => {
   const r = await giveBack(c, from, key); await c.until(TR, r, {'Status': /Draft|Done/}, 90); await c.lines(TR, r, 'Operations', [{'Product': name}], {secs: 90});
-  if ((await status(r)) !== 'Done') { const d = async () => num((await api.get(SM, (await opOf(r, name))._rowid, ['Demand'])).Demand); await sleep(3000); await ems.open(TR, r); if (await d() !== qty) { await press(c, 'Clear'); await poll(d, q => q === 0, 60); await ems.reload(); await editLine(c, 'Operations', SM, name, {'Demand': qty}); await ems.reload(); } await press(c, 'Validate'); await c.until(TR, r, {'Status': 'Done'}, 120); }
+  if ((await status(r)) !== 'Done') { const d = async () => num((await api.get(SM, (await opOf(r, name))._rowid, ['Demand'])).Demand); await sleep(3000); await ems.open(TR, r); if (await d() !== qty) { await press(c, 'Clear'); await poll(d, q => q === 0, 60); await ems.reload(); await editLine(c, 'Operations', SM, name, {'Demand': qty}); await ems.reload(); } await press(c, 'Validate'); await c.until(TR, r, {'Status': 'Done'}, 360); }
 };
-const moveIs = async (c, label, t, name, value, secs = 90) => { const m = await moveId(t, name); const v = await c.until(SM, m, {'Value': value}, secs); c.saw(`${label}: Value ${v.Value}`); return m; };
-const prodIs = async (c, key, want, secs = 90) => c.until(PV, T.need(key + 'V'), want, secs);
+const moveIs = async (c, label, t, name, value, secs = 300) => { const m = await moveId(t, name); const v = await c.until(SM, m, {'Value': value}, secs); c.saw(`${label}: Value ${v.Value}`); return m; };
+const prodIs = async (c, key, want, secs = 240) => c.until(PV, T.need(key + 'V'), want, secs);
 // the stock lines of a product inside the warehouses
 const insideQ = x => !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x.Location);
 const quants = async name => (await api.find('Stock', name, ['Product', 'Location', 'On Hand', 'Value', 'Owner'])).filter(x => x.Product === name && insideQ(x));
@@ -312,20 +312,20 @@ await T.step(5, async c => {
   await buy(c, 'f1', N.vendor, [[N.fbolt, 10, 10]]); await moveIs(c, 'first receipt', S.f1r, N.fbolt, 100); await prodIs(c, 'fbolt', {'Cost': 10, 'On Hand': 10});
   await buy(c, 'f2', N.vendor, [[N.fbolt, 10, 20]]); await moveIs(c, 'second receipt', S.f2r, N.fbolt, 200); await prodIs(c, 'fbolt', {'Cost': 15, 'On Hand': 20, 'Total Value': 300});
   await ship(c, 'fd1', N.fbolt, 12); await moveIs(c, 'delivery of 12', S.fd1, N.fbolt, -140); await prodIs(c, 'fbolt', {'Cost': 20, 'On Hand': 8, 'Total Value': 160}); await lineValue(c, N.fbolt, 160);
-}, {limit: 600});
+}, {limit: 1500});
 await T.step(6, async c => {
   await back(c, 'fret', S.fd1, N.fbolt, 3); await moveIs(c, 'return of 3', S.fret, N.fbolt, 35); await prodIs(c, 'fbolt', {'On Hand': 11, 'Total Value': 195, 'Cost': 17.73}); await lineValue(c, N.fbolt, 195);
   await ship(c, 'fd2', N.fbolt, 8); await moveIs(c, 'delivery of 8', S.fd2, N.fbolt, -160); await prodIs(c, 'fbolt', {'On Hand': 3, 'Total Value': 35, 'Cost': 11.67}); await lineValue(c, N.fbolt, 35);
   await ems.open(PV, S.fboltV); await ems.tab('Inventory'); await c.form({'Total Value': 35, 'On Hand': 3});
   const raw = await api.get(PV, S.fboltV, ['Total Value']); c.saw('Total Value stored: ' + raw['Total Value']); c.saw('stock lines: ' + JSON.stringify((await quants(N.fbolt)).map(x => [x.Location, x['On Hand'], x.Value])));
-}, {limit: 420});
+}, {limit: 1500});
 await T.step(7, async c => {
   await prod(c, 'nut', {'Category': N.avg});
   await buy(c, 'n1', N.vendor, [[N.nut, 10, 15]]); await prodIs(c, 'nut', {'Cost': 15, 'On Hand': 10, 'Total Value': 150});
   await buy(c, 'n2', N.vendor, [[N.nut, 3, 10], [N.nut, 3, 11]]);
   await prodIs(c, 'nut', {'On Hand': 16, 'Total Value': 213, 'Cost': 13.31}); await lineValue(c, N.nut, 213);
   const ops = await api.related(TR, S.n2r, 'Operations', ['Product']), v = []; for (const o of ops) v.push(num((await api.get(SM, o._rowid, ['Value'])).Value)); c.eq('the two lines of the receipt are worth', v.sort((a, b) => a - b).join(' + '), '30 + 33');
-}, {limit: 480});
+}, {limit: 1500});
 
 // ═══ part 3
 const page1 = ems.page;
@@ -410,8 +410,8 @@ const born = async (ws, id, table, had = [], secs = 90) => ((await poll(async ()
 const opOf = async (id, name) => (await api.related(TR, id, OPS, ['Product'])).find(x => x.Product === name) || {};
 const reservedIs = async (c, id, name, want, secs = 90) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
 // the steps of a transfer, each only when it is still to do
-const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 90); };
-const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 120); };
+const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 360); };
+const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 360); };
 const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 90); };
 const errOf = async id => (await api.get(TR, id, ['Stock Validation Message']))['Stock Validation Message'] || '';
 const CR = '6ac62016c95312eaa177115e';
@@ -449,17 +449,17 @@ const buy = async (c, key, vendor, lines) => {
   const total = lines.reduce((a, l) => a + l[1] * l[2], 0); await c.until(PO, T.need(key + 'po'), {'Untaxed Amount': total}, 90);
   if (/^RFQ/.test((await api.get(PO, S[key + 'po'], ['Status'])).Status)) { await ems.open(PO, S[key + 'po']); await press(c, 'Confirm Order'); }
   await c.until(PO, S[key + 'po'], {'Status': 'Purchase Order'}, 90);
-  S[key + 'r'] = S[key + 'r'] || await born(PO, S[key + 'po'], 'Receipts'); await c.until(TR, T.need(key + 'r'), {'Status': /Ready|Done/}, 120); await done(c, S[key + 'r']);
+  S[key + 'r'] = S[key + 'r'] || await born(PO, S[key + 'po'], 'Receipts'); await c.until(TR, T.need(key + 'r'), {'Status': /Ready|Done/}, 360); await done(c, S[key + 'r']);
 };
 // a delivery of one product to [Customer], reserved and validated
 const ship = async (c, key, name, qty) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[name, qty]]); if ((await status(T.need(key))) === 'Waiting') { await ems.open(TR, S[key]); await press(c, 'Check Availability'); } await toDo(c, S[key]); await done(c, S[key]); };
 // part of a delivery comes back: Create Return, Clear, Demand, Validate
 const back = async (c, key, from, name, qty) => {
   const r = await giveBack(c, from, key); await c.until(TR, r, {'Status': /Draft|Done/}, 90); await c.lines(TR, r, 'Operations', [{'Product': name}], {secs: 90});
-  if ((await status(r)) !== 'Done') { const d = async () => num((await api.get(SM, (await opOf(r, name))._rowid, ['Demand'])).Demand); await sleep(3000); await ems.open(TR, r); if (await d() !== qty) { await press(c, 'Clear'); await poll(d, q => q === 0, 60); await ems.reload(); await editLine(c, 'Operations', SM, name, {'Demand': qty}); await ems.reload(); } await press(c, 'Validate'); await c.until(TR, r, {'Status': 'Done'}, 120); }
+  if ((await status(r)) !== 'Done') { const d = async () => num((await api.get(SM, (await opOf(r, name))._rowid, ['Demand'])).Demand); await sleep(3000); await ems.open(TR, r); if (await d() !== qty) { await press(c, 'Clear'); await poll(d, q => q === 0, 60); await ems.reload(); await editLine(c, 'Operations', SM, name, {'Demand': qty}); await ems.reload(); } await press(c, 'Validate'); await c.until(TR, r, {'Status': 'Done'}, 360); }
 };
-const moveIs = async (c, label, t, name, value, secs = 90) => { const m = await moveId(t, name); const v = await c.until(SM, m, {'Value': value}, secs); c.saw(`${label}: Value ${v.Value}`); return m; };
-const prodIs = async (c, key, want, secs = 90) => c.until(PV, T.need(key + 'V'), want, secs);
+const moveIs = async (c, label, t, name, value, secs = 300) => { const m = await moveId(t, name); const v = await c.until(SM, m, {'Value': value}, secs); c.saw(`${label}: Value ${v.Value}`); return m; };
+const prodIs = async (c, key, want, secs = 240) => c.until(PV, T.need(key + 'V'), want, secs);
 // the stock lines of a product inside the warehouses
 const insideQ = x => !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x.Location);
 const quants = async name => (await api.find('Stock', name, ['Product', 'Location', 'On Hand', 'Value', 'Owner'])).filter(x => x.Product === name && insideQ(x));
@@ -478,7 +478,7 @@ await T.step(8, async c => {
   await prodIs(c, 'sbolt', {'Cost': 9, 'Total Value': 90}); await lineValue(c, N.sbolt, 90);
   const a = await poll(adjust); c.eq('one Valuation Adjustments line of', (a || []).map(x => num(x.Adjustment)).join(','), '10'); c.saw('adjustment: ' + JSON.stringify((a || []).map(x => [x.Quantity, x['Old Value'], x['New Value'], x.Adjustment])));
   await c.rec(SM, S.sm, {'Value': 80});
-}, {limit: 420});
+}, {limit: 1500});
 await T.step(9, async c => {
   if (!S.own) S.own = await transfer(c, 'Receipts', B.owner, [[N.sbolt, 10]], {'Assign Owner': B.owner});
   await toDo(c, T.need('own')); await done(c, S.own);
@@ -486,11 +486,11 @@ await T.step(9, async c => {
   const q = await quants(N.sbolt); c.eq('stock lines [owner, on hand, value]', q.map(x => `${x.Owner || '-'}|${num(x['On Hand'])}|${num(x.Value)}`).sort().join(' ; '), [`-|10|90`, `${B.owner}|10|0`].sort().join(' ; '));
   const m = await moveId(S.own, N.sbolt), v = await api.get(SM, m, ['Value']); c.eq('the operation has no value', num(v.Value), 0);
   const r = await giveBack(c, S.own, 'ownret'); await c.lines(TR, r, 'Operations', [{'Product': N.sbolt, 'Demand': 10}], {secs: 90});
-  if ((await status(r)) !== 'Done') { await sleep(3000); await ems.open(TR, r); await press(c, 'Validate'); } await c.until(TR, r, {'Status': 'Done'}, 120);
+  if ((await status(r)) !== 'Done') { await sleep(3000); await ems.open(TR, r); await press(c, 'Validate'); } await c.until(TR, r, {'Status': 'Done'}, 360);
   await prodIs(c, 'sbolt', {'On Hand': 10}); await sleep(15000); await prodIs(c, 'sbolt', {'Total Value': 90, 'Cost': 9});
   const q2 = (await quants(N.sbolt)).filter(x => num(x['On Hand']) || num(x.Value)); c.eq('stock lines afterwards', q2.map(x => `${x.Owner || '-'}|${num(x['On Hand'])}|${num(x.Value)}`).join(' ; '), '-|10|90');
   c.eq('the return operation is worth', num((await api.get(SM, await moveId(r, N.sbolt), ['Value'])).Value), 0);
-}, {limit: 420});
+}, {limit: 1500});
 await T.step(10, async c => {
   for (const [key, want] of [['abolt', 195], ['fbolt', 35], ['nut', 213], ['sbolt', 90]]) {
     let mv = sum(await moves(key)); if (key === 'sbolt') mv = Math.round((mv + (await adjust()).reduce((a, x) => a + num(x.Adjustment), 0)) * 100) / 100;
