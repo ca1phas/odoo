@@ -68,6 +68,7 @@ hand-edits these worksheets in the browser while builds run — three times in o
 | Need | Where |
 |---|---|
 | **What exists in the app** — worksheets, records, workflows, roles, pages | `nocoly/LIVE-STATE.md` (14 Dec 2026) |
+| **Moving the app, or a part of it, to a customer (checklist for all modules, 27 Dec 2026)**: the *Workflow Owner* and *Notify Others* of every workflow, other places that name one of us, keys, own screens with fixed ids. **If you build something that has to be set again at a customer, add it there** | `nocoly/TRANSFER-TO-CUSTOMER.md` · `nocoly/build/workflow_owners.py` (`count` · `check`, only reads) |
 | **Orders, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Orders in detail* |
 | **Invoices, field by field and workflow by workflow** | `nocoly/LIVE-STATE.md` › *Invoices in detail* |
 | **Purchase — requirements, every id, the tests** | `nocoly/worksheets/24-purchase.md`; summary in `LIVE-STATE.md` › *Purchase in detail* |

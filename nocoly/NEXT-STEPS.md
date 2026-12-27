@@ -46,6 +46,8 @@ Output per module: `worksheets/NN-<module>-review.md`, a review page, an updated
 
 **How a module is built and when it is done:** `BUILD-RULES.md`.
 
+**What must be changed before a customer gets the app, or a part of it:** `TRANSFER-TO-CUSTOMER.md` (all modules, 27 Dec 2026).
+
 The Odoo Replica (AI) programme rebuilds Odoo's modules natively in a separate app with the same organisation.
 Its public copy is on branch `claude/odoo-native-replica`, folder `nocoly/native-replica/`:
 
