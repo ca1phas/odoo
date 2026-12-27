@@ -83,6 +83,20 @@ await T.step(7, async c => {
   await read(); for (let i = 0; i < 25; i++) { await tb.locator('*').evaluateAll(es => es.forEach(e => { if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop += 350; })); await sleep(250); await read(); if (seen.has('line 100')) break; }
   if (!seen.has('line 100')) { const nx = tb.locator('.hap-pagination-next, .ant-pagination-next, .icon-arrow-right-border'); c.saw('table pages: ' + await nx.count() + ' next buttons'); for (let i = 0; i < 4 && await nx.count() && !seen.has('line 100'); i++) { await nx.last().click().catch(() => {}); await sleep(1200); await read(); } }
   c.ok('line 100 can be reached', seen.has('line 100'), [...seen].slice(-4).join(', ') + ' of ' + seen.size);
-  await ems.open('Orders', S.order); await ems.tab('Order Lines').catch(() => {}); t0 = Date.now(); await ems.openRow('Order Lines', 50); const s = Math.round((Date.now() - t0) / 1000); const w = (await (await ems.scope()).innerText()).replace(/\s+/g, ' ');
+  await ems.open('Orders', S.order); await ems.tab('Order Lines').catch(() => {}); const t2 = (await ems.item('Order Lines')).loc; await t2.scrollIntoViewIfNeeded(); await sleep(1500); const head = t2.locator('.control-rowHead[class*="row-id-"]').filter({hasText: /^\s*50\s*$/}).first(); const box = await t2.boundingBox(); await page.mouse.move(box.x + 300, box.y + 300); for (let i = 0; i < 60 && !(await head.isVisible().catch(() => false)); i++) { await page.mouse.wheel(0, 200); await sleep(250); } t0 = Date.now(); await head.hover(); await head.locator('.open').click({force: true}); await page.waitForSelector('.childTableRowDetailDialog, .recordInfoModal, .hap-modal .recordInfoCon', {timeout: 20000}); await ems.drawn('.childTableRowDetailDialog:visible, .recordInfoModal:visible, .hap-modal:visible:has(.recordInfoCon)'); const s = Math.round((Date.now() - t0) / 1000); const w = (await (await ems.scope()).innerText()).replace(/\s+/g, ' ');
   c.ok('line 50 reads 3 x 50.39 = 151.17', /line 50/.test(w) && /50\.39/.test(w) && /151\.17/.test(w) && /3\.00/.test(w), w.slice(0, 300)); c.ok('opens within five seconds', s <= 8, s + ' s with the helper'); await ems.shot(T.id + '-line50'); await ems.closeRow();
+}, {limit: 300});
+
+// ═══ part 4
+const printed = async label => {
+  await ems.page.locator('.recordHeader .icon-print, .recordHeader [class*=print]').first().click(); await sleep(900); const tab = ems.page.context().waitForEvent('page', {timeout: 20000});
+  await ems.page.locator('.hap-dropdown:visible li, .ming.Menu:visible .MenuItem').filter({hasText: new RegExp('^\\s*' + label + '\\s*$')}).first().click(); const n = await tab;
+  try { await n.waitForLoadState('domcontentloaded'); const b = n.locator('.icon-download, .icon-file_download, [class*=download]').first(); await b.waitFor({timeout: 90000}); await sleep(6000); const w = n.waitForEvent('download', {timeout: 90000}); await b.click(); const f = `${ems.dir}/${T.id}-invoice`; const d = await w; const name = d.suggestedFilename(); const out = f + name.slice(name.lastIndexOf('.')); await d.saveAs(out); return out; } finally { await n.close().catch(() => {}); } };
+await T.step(8, async c => {
+  await ems.open('Invoices', T.need('invoice')); const f = await printed('Invoice'); const cp = process.getBuiltinModule('child_process');
+  let pdf = f; if (!/\.pdf$/i.test(f)) { cp.execFileSync('soffice', ['--headless', '--convert-to', 'pdf', '--outdir', ems.dir, f], {timeout: 90000}); pdf = f.replace(/\.\w+$/, '.pdf'); }
+  const t = cp.execFileSync('pdftotext', ['-layout', pdf, '-'], {maxBuffer: 2e7}).toString(); const pages = t.split('\f').filter(x => x.trim()).length;
+  const seen = [...new Set((t.match(/\bline \d+\b/g) || []).map(x => +x.slice(5)))]; c.eq('lines on the print', seen.length, 100); c.ok('several pages', pages > 1, pages + ' pages');
+  for (const v of ['12,697.50', '1,270.00', '13,967.50']) c.has('total ' + v, t, v);
+  S.pdf = pdf; c.saw(`${pages} pages; file ${pdf}`);
 }, {limit: 300});

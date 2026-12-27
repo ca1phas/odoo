@@ -43,8 +43,8 @@ await T.step(6, async c => {
 await T.step(7, async c => {
   if ((await api.get('Orders', T.need('order'), ['Status'])).Status === 'Quotation') { await P.open('Orders', S.order, 'Quotations & Orders'); const r = await P.press('Confirm'); c.saved('Confirm', r); }
   await c.until('Orders', S.order, {'Status': 'Sales Order'}, 60); const d = await c.lines('Orders', S.order, 'Deliveries', [{'Status': /Ready|Waiting/}], {secs: 170}); S.delivery = d[0] && d[0]._rowid; await c.lines('Transfers', T.need('delivery'), 'Operations', [{'Product': N.lamp, 'Demand': 3}], {secs: 30});
-  await P.reload(); c.eq('Status on the phone', await P.value('Status'), 'Sales Order'); c.ok('Create Invoice is offered on the phone', (await P.buttons()).some(b => b.name === 'Create Invoice' && !b.off), 'buttons read');
-  await P.home(); await P.menu('Orders', 'Sales'); const k = await P.search(S.number), f = (k[0] || {fields: {}}).fields; await P.shot('n18-card'); c.eq('found by its number', k.map(x => x.title).join(), S.number); c.eq('Customer on the card', f.Customer, new RegExp(N.buyer)); c.eq('Total on the card', f.Total, 396); c.eq('Status on the card', f.Status, 'Sales Order');
+  await P.open('Orders', S.order, 'Quotations & Orders'); c.eq('Status on the phone', await P.value('Status'), 'Sales Order'); c.ok('Create Invoice is offered on the phone', (await P.buttons()).some(b => b.name === 'Create Invoice' && !b.off), 'buttons read');
+  await P.home(); await P.menu('Orders', 'Sales'); await P.view('Quotations & Orders'); const k = await P.search(S.number), f = (k[0] || {fields: {}}).fields; await P.shot('n18-card'); c.eq('found by its number', k.map(x => x.title).join(), S.number); c.eq('Customer on the card', f.Customer, new RegExp(N.buyer)); c.eq('Total on the card', f.Total, 396); c.eq('Status on the card', f.Status, 'Sales Order');
 }, {limit: 280});
 await T.step(8, async c => {      // the computer page again
   P.on = false; await ems.open('Leads', T.need('chance')); await c.form({'Opportunity': N.chance, 'Expected Revenue': 1200, 'Contact': new RegExp(N.buyer), 'Salesperson': /Boon Hong Chai/, 'Activity State': 'Planned'});
