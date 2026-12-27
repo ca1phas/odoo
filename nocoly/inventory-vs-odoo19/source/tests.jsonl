@@ -1,0 +1,815 @@
+{"n": 1, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Delivery type of Kuantan fills Source KUA/Stock and Destination Partners/Customers"}
+{"n": 2, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Delivery of 4 saved as Draft with a source document"}
+{"n": 3, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Mark as To Do without stock: Waiting, message says what is missing"}
+{"n": 4, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Delivery with priority Urgent is served before an older normal one"}
+{"n": 5, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Receipt type fills Vendors to KUA/Stock"}
+{"n": 6, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Mark as To Do without products is refused"}
+{"n": 7, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Assign All on a receipt: Assigned"}
+{"n": 8, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "List found by source document"}
+{"n": 9, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Two receipts ticked in the list go into a new batch"}
+{"n": 10, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Delivery with 3 of 4 in a batch: question, Create Backorder makes the backorder"}
+{"n": 11, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Backorder KUA/OUT/03693 opens with the rest"}
+{"n": 12, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Destination of a detailed line changed to a shelf before Validate: goods go to the shelf"}
+{"n": 13, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Scrap on a done receipt proposes the shelf of the detailed line, takes the unit out at once"}
+{"n": 14, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Batch of two receipts: Allocation takes 3 + 3 for one delivery of 4"}
+{"n": 15, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Assign All splits the goods into 3 and 1"}
+{"n": 16, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Validate on the batch: both receipts Done, result sentence"}
+{"n": 17, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Batch with one short delivery: clear message, Done after its backorder"}
+{"n": 18, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Line shows On Hand 3, Reserved 1, Free 2 after a partial delivery"}
+{"n": 19, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Relocate with nothing filled in is refused"}
+{"n": 20, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Relocate with a reason: goods and reservation follow, reason in the history"}
+{"n": 21, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Relocate without a reason: history says Quantity Relocated"}
+{"n": 22, "day": "25 Dec", "sheet": "Stock", "result": "bug", "what": "Relocate To offered an archived shelf (repaired 14:42)"}
+{"n": 23, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Moves History shows the reason of a relocation"}
+{"n": 24, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Drop-down To shows only active places"}
+{"n": 25, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "A scrap stands in the history with its number"}
+{"n": 26, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Allocation row says From These Receipts 4"}
+{"n": 27, "day": "25 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "New lot saved with Save & New"}
+{"n": 28, "day": "25 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Same number and same product refused"}
+{"n": 29, "day": "25 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Same number for another product saved"}
+{"n": 30, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Scrap from a receipt with a reason: 1 unit leaves the shelf"}
+{"n": 31, "day": "25 Dec", "sheet": "Locations", "result": "ok", "what": "Archived place found in the view Archived, Unarchive brings it back"}
+{"n": 32, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Count with nothing typed is refused"}
+{"n": 33, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Count 6 on a line of 4: Difference 2, User filled, buttons Apply and Clear appear"}
+{"n": 34, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Clear empties the count, the difference and the user"}
+{"n": 35, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Set to Quantity On Hand asks first, then counts 4 with difference 0"}
+{"n": 36, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Set to 0 counts zero, difference -4"}
+{"n": 37, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Apply posts the count: On Hand 6, Last Count Date today, count emptied"}
+{"n": 38, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Request a Count for today with a person: date and user stand on the line"}
+{"n": 39, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Count to 0 with 1 reserved: stock 0, reservation released, the delivery goes back to Waiting"}
+{"n": 40, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "New Stock Balance for a product and place that exist: no second line, the count lands on the existing line"}
+{"n": 41, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Apply from the row of the list: 0 becomes 5"}
+{"n": 42, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Negative count is refused"}
+{"n": 43, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Stock moved after the count (scrap of 1): Apply is refused with a clear message"}
+{"n": 44, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Scrap of 0 is refused"}
+{"n": 45, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Scrap from the menu proposes the usual place, saved as Draft with Confirm"}
+{"n": 46, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Confirm asks first, then Done with the date"}
+{"n": 47, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Stock Operation shows the move made by the scrap"}
+{"n": 48, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Apply All asks what to do if stock changed since the count, Keep Difference: 4 becomes 6"}
+{"n": 49, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Count typed straight in the cell of the list, difference 2 after a refresh"}
+{"n": 50, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Raising the stock by a count reserves the waiting delivery again"}
+{"n": 51, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "View Counts Due is empty when no count is due today"}
+{"n": 52, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Clear from the row of the list"}
+{"n": 53, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Four lines ticked: Set to Quantity On Hand counts all four"}
+{"n": 54, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Apply All on four lines without a difference: counts closed, stock unchanged"}
+{"n": 55, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "View On Hand shows only lines with stock"}
+{"n": 56, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "A count stands in the history as Physical Inventory Count"}
+{"n": 57, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Inventory Adjustment History lists counts, relocations and reverts"}
+{"n": 58, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Revert Inventory Adjustment asks first, then posts the opposite"}
+{"n": 59, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Second revert of the same line is refused with a message"}
+{"n": 60, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Views Cards and Completed Moves open with the right rows"}
+{"n": 61, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "50 with 6 on hand: not scrapped, message says what to do, Continue Scrap appears"}
+{"n": 62, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Quantity changed after the question: Continue Scrap asks to confirm again"}
+{"n": 63, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Lot product without a lot is refused with a message"}
+{"n": 64, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Continue Scrap after a new Confirm: done, the stock goes below zero as asked"}
+{"n": 65, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "After the shortage the reservation of the delivery moves to the shelf that still has stock"}
+{"n": 66, "day": "25 Dec", "sheet": "Stock", "result": "bug", "what": "New stock line of a lot product without a lot, count 5: Apply posted it without a question (Odoo asks first), repaired 15:21"}
+{"n": 67, "day": "25 Dec", "sheet": "Stock", "result": "bug", "what": "New line for a product and place that exists: the count goes to the old line, but the message came only to the inbox, repaired 15:22"}
+{"n": 68, "day": "25 Dec", "sheet": "Stock", "result": "bug", "what": "Scheduled Count Date typed on a new line was changed to 31 Dec by a workflow, repaired 15:22"}
+{"n": 69, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "New stock line with lot, a package made from the form, owner, count and date"}
+{"n": 70, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "Package made from the stock form with a package type, number given by itself"}
+{"n": 71, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Clear from the row empties the count of a line without stock"}
+{"n": 72, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Relocate is not offered on a line without stock"}
+{"n": 73, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Relocate To does not offer the archived shelf"}
+{"n": 74, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Relocate to the same place is refused with a clear message"}
+{"n": 75, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Relocate into a package at another place: 6 moved, the reservation of the delivery is freed"}
+{"n": 76, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Line of a tracked product without a lot: Apply says so first, the second press posts it (5)"}
+{"n": 77, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "New line for a product and place that exists: message on the screen, the count stands on the old line"}
+{"n": 78, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Typed Scheduled Count Date of today is kept, the line is listed in Counts Due"}
+{"n": 79, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Apply from Counts Due: 4 on hand, the line leaves the view, next count 31 Dec"}
+{"n": 80, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Draft without a lot: lot and place chosen in the record, saved, Confirm takes 1 of 4 from KUA/Reserve"}
+{"n": 81, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Apply All without a choice on a line that changed after the count: refused, the message names both choices and both results"}
+{"n": 82, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Apply All with Keep Counted Quantity on the changed line: 3 becomes 5"}
+{"n": 83, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Count and Apply on a line with a package and an owner: 3 on hand"}
+{"n": 84, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Relocate two ticked lines (one packed and owned) to one shelf: two new lines 5 and 3, the old ones 0"}
+{"n": 85, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Package choice shows only packages of the chosen place: none at WH/Stock, PACK/00123 at the shelf"}
+{"n": 86, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Packed goods of an owner scrapped without the owner: refused, the message names lot, package and owner"}
+{"n": 87, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Same scrap with the owner chosen: Done, 1 taken from the packed line"}
+{"n": 88, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Board by status opens: columns Draft and Done, plus nine old records without a status"}
+{"n": 89, "day": "25 Dec", "sheet": "Scrap Reasons", "result": "ok", "what": "New reason without a name refused, with a name and the sequence 5 saved"}
+{"n": 90, "day": "25 Dec", "sheet": "Scrap Reasons", "result": "ok", "what": "The choice on the scrap form follows the sequence: TEST reason 1225 stands second"}
+{"n": 91, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Count of a line that stood at -1: 30 counted, applied, 30 on hand"}
+{"n": 92, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "The unit choice offers the product's unit and its packaging (a dozen), nothing else"}
+{"n": 93, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "One dozen scrapped from the row with a reason and Should Replenish, product without a vendor: Done, the message says nothing was ordered and what to give the product"}
+{"n": 94, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Should Replenish with a vendor on the product: one unit stands on the request for quotation P00407, named in the message"}
+{"n": 95, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Request a Count for four ticked lines with the date of today: all four carry the date and are listed in Counts Due"}
+{"n": 96, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Set to 0 for four ticked lines: Counted 0 and Difference -2, -5, 0, 0"}
+{"n": 97, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Clear for four ticked lines: counts and differences are gone, stock unchanged"}
+{"n": 98, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Set to Quantity On Hand for four ticked lines asks first and then counts each line at its own quantity"}
+{"n": 99, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Apply for four ticked lines counted at 0: all four stand at 0 on hand"}
+{"n": 100, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "New receipt with contact, owner, source document and a note, without products: saved as Draft with a number"}
+{"n": 101, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Mark as To Do on a receipt without products: refused, a product with a positive demand is asked for"}
+{"n": 102, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate on a receipt without products: refused, every quantity is 0"}
+{"n": 103, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Add a Product: a demand of -3 is refused at the field, the unit choice offers only the units of the product"}
+{"n": 104, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate a receipt whose lot product has no lot: refused, the message names the line"}
+{"n": 105, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "On a receipt line 4 instead of 6 and a new lot by its name: saved, the lot is created and stands on the line"}
+{"n": 106, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate a receipt with 4 of 6: nothing moves, Create Backorder and No Backorder are offered"}
+{"n": 107, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "No Backorder with 4 of 6: Done, the demand becomes 4 and no new receipt is made"}
+{"n": 108, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Moves on a done receipt opens its detailed lines with lot and places"}
+{"n": 109, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Tabs of a done receipt: responsible, shipping policy, weight, volume, returns, scraps are read only"}
+{"n": 110, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Create Return on a done receipt opens a draft return with the places turned round, both products and the lot"}
+{"n": 111, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Return All fills every line with all that is left to return"}
+{"n": 112, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Clear on a return sets every line to 0 and Validate is then refused"}
+{"n": 113, "day": "25 Dec", "sheet": "Transfers", "result": "note", "what": "A return of 9 where 4 were received is accepted, the missing 4 are named under Product Availability. Odoo has no limit here either"}
+{"n": 114, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Unreserve asks first, then the detailed lines are gone and the status is Waiting"}
+{"n": 115, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "Check Availability on a return after Unreserve reserves 1 of another lot although the lot received is on hand. Odoo gives back only what the receipt brought"}
+{"n": 116, "day": "25 Dec", "sheet": "Transfers", "result": "note", "what": "Priority is empty on transfers made by a workflow (returns, orders, purchases), a typed one starts with Normal"}
+{"n": 117, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Create Return on a receipt that is partly returned already: the draft return starts with what is left (2 dozen and 1 unit), Priority Normal like the receipt"}
+{"n": 118, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Return for Exchange with every quantity 0: refused on the screen, Enter at least one quantity that comes back"}
+{"n": 119, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Return for Exchange with 1 unit: question, then the return KUA/OUT/03882 is Ready and the receipt KUA/IN/03884 in exchange is Ready with the same product, contact and Priority, the message names it"}
+{"n": 120, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "A return of a return: KUA/IN/03876 from KUA/OUT/03874, listed under Returns, Return Reason offers the reasons and New Return Reason"}
+{"n": 121, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel Transfer asks first, Keep Transfer keeps it, confirmed on a draft return and on a Ready receipt: Cancelled, only Print Labels and Moves are left"}
+{"n": 122, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "After SCRAP/00105 (1 dozen) and SCRAP/00106 (1 unit) the line has 17 instead of 30, the 2 dozen received for an owner stand as 24 units on a line of their own"}
+{"n": 123, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "New delivery, Urgent, Shipping Policy When all products are ready, demand 50 with 40 free: Waiting, 40 reserved, Not available with 4 missing (the forecast counts the whole warehouse, as Odoo does)"}
+{"n": 124, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Demand lowered from 50 to 5 on a delivery that has 40 reserved: 5 reserved, Available, Ready"}
+{"n": 125, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Carrier with a tracking link and the reference TRK 1225/001: Tracking URL is filled and written correctly (blank and slash)"}
+{"n": 126, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "A deadline that has passed is accepted and kept"}
+{"n": 127, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Put In Pack: package PACK/00124 on the delivery, Packed. A second press puts the package into a container PACK/00125, as Odoo 19 does"}
+{"n": 128, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Sign without a drawing is refused (Please fill in Signature), with a drawing the signature stands on the delivery and the button goes away"}
+{"n": 129, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Print Labels on a delivery: seven formats to choose, Quantity to Print Custom shows Copies"}
+{"n": 130, "day": "25 Dec", "sheet": "Label Prints", "result": "ok", "what": "4 x 12 with 0 copies: one label is made (Odoo refuses 0), the file opens and shows the product in the first of four columns"}
+{"n": 131, "day": "25 Dec", "sheet": "Label Prints", "result": "ok", "what": "Format changed to 2 x 7 with price and 3 copies, Print again: name, file and message follow, three labels in two columns with RM 1.00"}
+{"n": 132, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Split with everything reserved: refused (Not split. Nothing to split: every operation has its full quantity)"}
+{"n": 133, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "Shipping Policy When all products are ready: after the reserved quantity is lowered by hand from 5 to 2 the delivery stays Ready (Odoo puts it back to Waiting)"}
+{"n": 134, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Split with 2 of 5 on the detailed line: this delivery keeps 2, the other 3 are in the new KUA/OUT/03901, the message names it"}
+{"n": 135, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate the delivery of 2: Done, Effective Date filled, the package stays on it, buttons change to Create Return, Scrap, Print Labels, Moves"}
+{"n": 136, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Shipping Cost stays empty when the tracking reference was typed before Validate (the same condition as in Odoo)"}
+{"n": 137, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "The transfer made by Split has the same contact, priority, carrier, deadline and Backorder Of, no signature and no tracking reference, 3 reserved, Ready"}
+{"n": 138, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Scrap from a delivery that is ready: the source location is filled, 1 unit of the owner's stock, done at once (SCRAP/00107) and listed on the tab Traceability"}
+{"n": 139, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "The lists show what their name says: receipts, deliveries, internal transfers, returns with their reason, backorders that are still open"}
+{"n": 140, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "To Process has all open ones with the urgent first, Ready, Waiting, Draft, Done only their status, Late has those of earlier days and those whose deadline has passed"}
+{"n": 141, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Status Board with one column per status, the cards of receipts, deliveries and internal transfers"}
+{"n": 142, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "The calendars show the transfers on their scheduled date, a calendar shows the entries of the calendar opened before for some 10 seconds until its own are loaded"}
+{"n": 143, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Unreserve asks first, then 0 reserved and Waiting, Check Availability reserves again and the delivery is Ready"}
+{"n": 144, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate a delivery with a carrier of fixed price and no tracking reference: Shipping Cost 15.00 some seconds after Done"}
+{"n": 145, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Internal transfer KUA/INT/03902: both places filled by the operation type, the destination changed to a shelf, 20 units. Mark as To Do reserves 13 without an owner and 7 of an owner on two lines"}
+{"n": 146, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Put In Pack on the internal transfer: both lines into PACK/00128, Validate: Done with the effective date, the buttons change"}
+{"n": 147, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Numbers after deliveries of 2 and 3, a scrap of 1 and a transfer of 20: 1 + 14 + 6 + 13 + 7 = 41, as expected"}
+{"n": 148, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "The package list of a new line offers only packages that are in the chosen place"}
+{"n": 149, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Relocate one of two lines of PACK/00128 without a package: the 13 stand in KUA/Reserve without a package, the 7 of the owner stay in the package, the typed count of 12 is cleared"}
+{"n": 150, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Receipt KUA/IN/03903 of 10 with 4 typed on the detailed line, Validate: asks \"Not everything is done\", nothing has been moved yet"}
+{"n": 151, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Create Backorder: the receipt is Done with 4 after about 12 s, the backorder KUA/IN/03904 is Ready with 6 and stands on tab Traceability"}
+{"n": 152, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Add to Batch with an empty field makes a new batch: \"1 transfer is now in BATCH/00156.\""}
+{"n": 153, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Button Batch in More shows the batch of the transfer and opens it"}
+{"n": 154, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Batch made from a transfer: operation type, scheduled date and end date one hour later are filled, status In Progress"}
+{"n": 155, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "A vehicle is chosen after a driver: the vehicle's own driver takes the place (as Odoo) and the vehicle's weight and volume lines appear"}
+{"n": 156, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Description and responsible person are typed and are still there after saving and opening it again"}
+{"n": 157, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "The only transfer of the batch is validated from its own record: the batch is Done by itself, \"All transfers of this batch are done or cancelled.\""}
+{"n": 158, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Button Transfers shows the transfers of the batch"}
+{"n": 159, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "List, status board with the columns Draft, In Progress, Done, Cancelled, and the list of waves open"}
+{"n": 160, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Boards by dock and by vehicle show the open batches only, a finished one is gone"}
+{"n": 161, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Time line per dock and month calendar show the open batches at their time"}
+{"n": 162, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Return KUA/OUT/03918 of a receipt that brought 3 of a new lot, while an older lot of the product stands free in the same place: only the lot of the receipt is reserved, and it goes back to the vendor (repair of 25 Dec 16:45)"}
+{"n": 163, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Delivery KUA/OUT/03921 with \"When all products are ready\", 5 reserved: a person lowers the detailed quantity to 3, the status goes back to Waiting, raised to 5 it is Ready again (repair of 25 Dec 16:45)"}
+{"n": 164, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "The same delivery with \"As soon as possible\": 3 of 5 stays Ready, 0 makes it Waiting"}
+{"n": 165, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel Transfer on a waiting delivery asks first, then the status is Cancelled and the buttons change"}
+{"n": 166, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Request a Count on one line of a product with 175 lots at KUA/Stock: date 28 Dec and a person go onto all 175 lines (before the repair it stopped above 100)"}
+{"n": 167, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "Request a Count from the list with one ticked line, date back to 31 Dec and the person taken off: all 175 lines follow"}
+{"n": 168, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "a serial number counted as 2 is refused on Apply with the reason, 1 is taken (WMSB-B1)"}
+{"n": 169, "day": "25 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "two serial numbers made by hand with a reference, a description and an expiration date"}
+{"n": 170, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt of a type that makes no new numbers: an unknown number stays without a lot and Validate names the line, an existing number goes through (WMS-B8)"}
+{"n": 171, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "a serial number that has already left is refused on a second delivery, after its return it can be delivered again (WMS-B11)"}
+{"n": 172, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "the serial number of a line changed by hand to one that has left, then to one in stock"}
+{"n": 173, "day": "25 Dec", "sheet": "Operation Types", "result": "ok", "what": "a receipt type made by hand that takes existing numbers only, with its own prefix and places"}
+{"n": 174, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Produce All with a serial number that is in stock already is stopped with the reason and nothing is used, a new number goes through (MRP-B20)"}
+{"n": 175, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "a delivery of a lot product skips the expired lot and the one past its removal date, takes the good lot as soon as it is counted in (WMS-B10)"}
+{"n": 176, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "a delivery planned after the removal date of the good lot does not take that lot (WMS-B10)"}
+{"n": 177, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "a reserved line set to 0 gives its goods back at once, Check Availability reserves them again (WMS-B6)"}
+{"n": 178, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "three lots counted in with Count and Apply"}
+{"n": 179, "day": "25 Dec", "sheet": "Warehouses", "result": "ok", "what": "an archived 3-step warehouse is taken back into use with its places, types and rules"}
+{"n": 180, "day": "25 Dec", "sheet": "Operation Types", "result": "ok", "what": "the receipt type made by hand has its own places"}
+{"n": 181, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "in a 3-step warehouse the goods went from Input straight to a bin of another, archived route instead of Quality Control (repaired 17:55)"}
+{"n": 182, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "return of a receipt with Assign Owner reserves the lot of that owner"}
+{"n": 183, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "a line of goods that belong to another owner"}
+{"n": 184, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "three receiving steps: Input, Quality Control, Stock, each next transfer is Ready with the goods reserved (own repair 17:55, WMSB-B7)"}
+{"n": 185, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "three delivery steps: a picking made before the goods are there waits, gets them when they reach Stock, then Pack and Deliver are Ready with the goods reserved (WMSB-B7)"}
+{"n": 186, "day": "25 Dec", "sheet": "Operation Types", "result": "ok", "what": "the own types of a warehouse with three steps in and out: Receipts, Quality Control, Storage, Pick, Pack, Delivery Orders"}
+{"n": 187, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Put In Pack with Picked ticked on one operation packs only that one, ticked on the second gives a second package, Validate -> Done (WMS-B7)"}
+{"n": 188, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Put In Pack with nothing ticked packs both operations together in one package (WMS-B7)"}
+{"n": 189, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "a transfer chosen while the batch is new joins it on Submit, another one chosen on the saved batch joins on Save (WMSB-B10)"}
+{"n": 190, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "a line of a transfer chosen in Select Wave Operations stays chosen after Save, Add to Wave takes that line into the batch as its own transfer, the rest stays in the old one (WMSB-B10)"}
+{"n": 191, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Confirm starts the batch, Unreserve asks first and sets the three transfers to Waiting, Check Availability makes them Ready again"}
+{"n": 192, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Put In Pack on the batch: the notice names the package of the three transfers"}
+{"n": 193, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Print Labels on the batch: 2 x 7 with price, operation quantities, 5 labels in a Word file"}
+{"n": 194, "day": "25 Dec", "sheet": "Label Prints", "result": "ok", "what": "labels printed from a batch: 5 labels, 3 rows of 2"}
+{"n": 195, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "one line lowered by hand, Validate: the complete transfers are done, for the short one it asks Create Backorder or No Backorder, Create Backorder makes KUA/OUT/04071 with the missing piece and the batch is Done"}
+{"n": 196, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Merge with one batch is refused with a message, with two batches ticked in the list the newer one is cancelled and its transfer goes into the older one, which takes the earlier date"}
+{"n": 197, "day": "25 Dec", "sheet": "Batch Transfers", "result": "bug", "what": "Detailed Operations of a batch did not show the package the goods go in (Odoo does), repaired 18:26, PACK/00131 is shown for both lines"}
+{"n": 198, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Cancel / Detach asks first, the batch is cancelled, its transfers leave it and keep their status"}
+{"n": 199, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Allocation on a batch of receipts when nothing waits for these goods: a message says so"}
+{"n": 200, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Add to Batch with the field left empty starts a new batch with this transfer, also for a backorder and a receipt"}
+{"n": 201, "day": "25 Dec", "sheet": "Barcode", "result": "ok", "what": "station Kuantan: 2 of 4 counted by the scan station, then Validate on the form: the quantity follows the scanned one and it asks for a backorder (WMSC-B2)"}
+{"n": 202, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt with 2 of 4 scanned: Create Backorder -> done with 2 and a backorder of 2, there 1 of 2 scanned: No Backorder -> done with 1 (WMSC-B2)"}
+{"n": 203, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "four packages made by Put In Pack on two deliveries and a batch"}
+{"n": 204, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "A rule for a product with a vendor, saved without a route: Route Buy and the vendor come by themselves, To Order, Forecast and the result are right at once (WMSB-B2)"}
+{"n": 205, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "A rule for a product with a bill of materials, saved without a route: Route Manufacture, Order makes a manufacturing order, the notice names it (WMSB-B2)"}
+{"n": 206, "day": "25 Dec", "sheet": "Reordering Rules", "result": "bug", "what": "The notice after Order listed a made manufacturing order under Not ordered, repaired 18:36, seen right 18:50"}
+{"n": 207, "day": "25 Dec", "sheet": "Reordering Rules", "result": "bug", "what": "A new rule that got its route by workflow kept \"No rule has been found to replenish\", repaired 18:59, seen right 19:04"}
+{"n": 208, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "A second rule for the same product and place is archived within seconds with a message, Unarchive is refused while the other is active (WMSB-B5)"}
+{"n": 209, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "A rule moved to a place that has one already is archived with a message (WMSB-B5)"}
+{"n": 210, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order: request for quotation with the vendor, price and warehouse of the rule, Vendors of This Product shows price and days"}
+{"n": 211, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order To Max with a forecast above Min orders up to Max, Automate sets Trigger to Auto and orders"}
+{"n": 212, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "A typed quantity replaces the suggestion, Undo Manual Quantity brings the suggestion back, Refresh Replenishment works the numbers out again"}
+{"n": 213, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Snooze for 1 day, 1 week, 1 month and a chosen date: the rule leaves To Replenish, a rule with Custom and no date asks for the date when saved"}
+{"n": 214, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Multiple Pack of 6 with Max 13 and nothing in stock: To Order 18, rounded up as in Odoo"}
+{"n": 215, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Warehouse short name changed, shelf renamed, short name changed back: Order works after each (WMSB-B3)"}
+{"n": 216, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "A hand-typed purchase of the same or another product does not make an order's delivery Ready, the purchase made for it does (WMSB-B8)"}
+{"n": 217, "day": "25 Dec", "sheet": "Scrap", "result": "ok", "what": "Should Replenish for a product with a vendor, with a bill of materials, with a vendor but no route, and with neither: purchase, manufacturing order, purchase, and \"No route supplies this product here\" (WMSC-B1)"}
+{"n": 218, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "After my change of 17:54 a customer's return in a warehouse with three steps in got no next transfer (a return's operation has no operation type of its own): the push flow now reads it from the transfer (19:27)"}
+{"n": 219, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Three steps in: customer return, Return All, Mark as To Do, Validate, the next transfer to Quality Control and then to Storage come by themselves, the return of the storage transfer gets no further one (WMSB-B9)"}
+{"n": 220, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "One receipt with two products in a warehouse with three steps in: the shelf rule's goods go straight to the shelf, the other product to Stock (WMSB-B4)"}
+{"n": 221, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Goods still at Input or Quality Control count in the rule's Forecast: To Order 0, nothing ordered twice, Min and Max raised from 9 to 11 gives To Order 2, then Order makes the purchase"}
+{"n": 222, "day": "25 Dec", "sheet": "Locations", "result": "bug", "what": "A place below a shelf renamed on its own form kept the old path (only the button and the warehouse renaming updated it): new flow since 19:35"}
+{"n": 223, "day": "25 Dec", "sheet": "Warehouses", "result": "ok", "what": "A second supplying warehouse chosen in Resupply From gets its supply route at once and the Routes window lists it"}
+{"n": 224, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Receipt with Assign Owner validated straight from Draft: On Hand and Forecasted go up by 5, the product's Total Value stays RM 150, the return carries the owner on its line and leaves our own pieces alone (WMSD-B1)"}
+{"n": 225, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Goods on the road between two warehouses (WH/Stock to Inter-warehouse transit): On Hand down by 4, Total Value stays RM 150 (WMSB-B6)"}
+{"n": 226, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "2 x Pack of 6 at 0.2 kg and 0.01 m3 a piece: the transfer shows 2.40 kg and 0.120 m3 (WMS-B3)"}
+{"n": 227, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Weight and Volume follow the product's unit, not the packaging (WMS-B3)"}
+{"n": 228, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Received only half of it (1 of 2 packs): the transfer now shows 1.20 kg and 0.060 m3 (WMS-B3)"}
+{"n": 229, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Vehicle category with 100 kg and 1 m3: Weight 2.40 kg and Weight Used 2 %, Volume 0.120 m3 and Volume Used 12 %"}
+{"n": 230, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Half of the goods received: Validate says that not everything is done and moves nothing, No Backorder finishes the transfer without a new one"}
+{"n": 231, "day": "25 Dec", "sheet": "Storage Categories", "result": "ok", "what": "New category with weight limit and \"If all products are same\", the Locations window opens and is empty while no location uses it"}
+{"n": 232, "day": "25 Dec", "sheet": "Storage Capacity Lines", "result": "ok", "what": "One line for a product and one for a package type, the same product or package type again is refused with \"Record submission failed: Duplicate data\" (WMS-B1)"}
+{"n": 233, "day": "25 Dec", "sheet": "Storage Capacity Lines", "result": "ok", "what": "A line with neither a product nor a package type: red note \"Choose a Product or a Package Type\""}
+{"n": 234, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Delivery of a sales order: a new Delivery Date on the order sets the transfer's Deadline (12 Jan), the Scheduled Date stays, an earlier Deadline typed on one operation (30 Dec) makes the transfer follow to the earliest (SALES-B9)"}
+{"n": 235, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "One operation cancelled through the order, then a new Delivery Date: the cancelled operation no longer decides the Deadline (15 Jan) (SALES-B9)"}
+{"n": 236, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Operation of a delivery opened: places, dates, state and transfer are right, the Deadline can be typed"}
+{"n": 237, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "A line added to a confirmed order becomes an operation and is reserved within seconds, the line set to 0 cancels it"}
+{"n": 238, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Operations of a finished manufacturing order: the finished product and the component each name the order, value, unit cost and valuation date are filled when done"}
+{"n": 239, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Produce with no serial number, and with a number that is in stock already: refused, nothing taken from stock, the message says what to do (MRP-B20)"}
+{"n": 240, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Produce with a new serial number: the order is Done, the number is in stock (MRP-B20)"}
+{"n": 241, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Lot taken off a line and a new number typed instead: the line keeps the typed name until the goods are made"}
+{"n": 242, "day": "25 Dec", "sheet": "Locations", "result": "ok", "what": "New location with a barcode (picture appears while typing), a count every 7 days (Next Inventory is worked out at once), a storage category and a removal strategy"}
+{"n": 243, "day": "25 Dec", "sheet": "Operation Types", "result": "ok", "what": "Batches by themselves: the form asks for at least one \"group by\" before it lets you save, a dock can be chosen"}
+{"n": 244, "day": "25 Dec", "sheet": "Operation Types", "result": "ok", "what": "Automatic Batches: two receipts of the same contact join one batch made by itself, the third gets a new batch (Maximum transfers 2)"}
+{"n": 245, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "a batch made by itself: In Progress, responsible and the contact as description, its dock offers only the allowed dock, the lines go to the dock"}
+{"n": 246, "day": "25 Dec", "sheet": "Batch Transfers", "result": "bug", "what": "Print Labels for lots offered Quantity to Print and Copies, which have no effect there, hidden 20:36, dialog seen again 20:39"}
+{"n": 247, "day": "25 Dec", "sheet": "Label Prints", "result": "ok", "what": "lot labels 4 x 12, one per unit: 5 labels of two lots in one file, seen in the preview"}
+{"n": 248, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Allocation on a receipt batch: one delivery waits for the goods, listed with its share, Assign All splits the delivery's operation in 3 assigned and 1 reserved"}
+{"n": 249, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "a transfer validated alone leaves the batch, the batch is validated afterwards: All transfers of this batch are done"}
+{"n": 250, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "lines of a batch with a dock go to the dock"}
+{"n": 251, "day": "25 Dec", "sheet": "Locations", "result": "ok", "what": "Removal Strategy LIFO on the dock: the lot that came last is taken first"}
+{"n": 252, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "a delivery assigned to a receipt whose goods land in a dock outside its source never got goods that arrived later (Check Availability did), repaired 20:50"}
+{"n": 253, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Print Labels for lots shows only the lot format"}
+{"n": 254, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Allocation says what waits, Assign All assigns it"}
+{"n": 255, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "Assign All without Allocation did nothing, repaired 21:01"}
+{"n": 256, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "an existing lot chosen on a receipt line"}
+{"n": 257, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "Validate on a draft with a lot product was refused, repaired 21:20 and 21:36"}
+{"n": 258, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Mark as To Do on an internal transfer fills the lot, Validate makes it Done"}
+{"n": 259, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "a waiting delivery gets the arrived goods by itself"}
+{"n": 260, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Assign All alone lists and assigns"}
+{"n": 261, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "a draft of an untracked product validated straight is Done"}
+{"n": 262, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "a draft took goods from TWB/Stock although they lay on the shelf below it, repaired 21:20"}
+{"n": 263, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "the same draft again takes them from the shelf"}
+{"n": 264, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "the delivery assigned to a receipt becomes Ready by itself when the receipt is done, then Done"}
+{"n": 265, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "draft of 12 with 9 in stock: question, Create Backorder gives 9 done and 3 in a backorder"}
+{"n": 266, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "draft with Demand 0 is refused with the reason"}
+{"n": 267, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "draft receipt validated straight is Done"}
+{"n": 268, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "return of a receipt validated straight from the draft is Done"}
+{"n": 269, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "after a refused try the empty line stood in the way of the search for a lot, repaired 21:32 and 21:36"}
+{"n": 270, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel Transfer on a draft"}
+{"n": 271, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Delete Line on a draft's line, the operation's quantity follows"}
+{"n": 272, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "draft of a lot product validated straight finds the lot and is Done"}
+{"n": 273, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Demand 0 refused, then Demand 1 finds the lot and is Done"}
+{"n": 274, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Assign All on a finished receipt: what cannot be given goes back to the stock, the delivery is not stuck"}
+{"n": 275, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "dock chosen on a batch in progress"}
+{"n": 276, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "the batch stands under its dock"}
+{"n": 277, "day": "25 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "the batch stands on the dispatch board"}
+{"n": 278, "day": "25 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "quantity, unit and movements of a lot are right"}
+{"n": 279, "day": "25 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Location shows where the lot lies"}
+{"n": 280, "day": "25 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "expired lots and the ones to look at"}
+{"n": 281, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "Product Availability counted lots past their removal date, repaired 21:51"}
+{"n": 282, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "both views"}
+{"n": 283, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "a package planned by two deliveries lists them"}
+{"n": 284, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "contents, place and quantities right, refresh keeps them"}
+{"n": 285, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "Unpack leaves the goods loose at their place, the package is empty"}
+{"n": 286, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Unreserve on a partly reserved delivery: Waiting, 0 reserved"}
+{"n": 287, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Check Availability reserves the usable lot again"}
+{"n": 288, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "a package put into another one stands in its Packages Inside"}
+{"n": 289, "day": "25 Dec", "sheet": "Packages", "result": "bug", "what": "the outer package kept no Location, repaired 22:04"}
+{"n": 290, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Delete Line on a Ready transfer's empty line"}
+{"n": 291, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Delete Line on the reserved line: operation 0, transfer Waiting"}
+{"n": 292, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "Unpack of the outer package takes the inner one out and says so"}
+{"n": 293, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "the backorder waits and says how much is missing"}
+{"n": 294, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "the outer package takes the place of what lies inside it"}
+{"n": 295, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "a package cannot be put into one that lies inside it, the reason is shown"}
+{"n": 296, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "taken out by clearing Container: the outer package has no place any more"}
+{"n": 297, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "the Container list offers only packages at the same place or without one"}
+{"n": 298, "day": "25 Dec", "sheet": "Package Types", "result": "ok", "what": "new type with barcode, prefix, next number, use, sizes and weights"}
+{"n": 299, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "a new package of a type with a prefix takes the type's number"}
+{"n": 300, "day": "25 Dec", "sheet": "Package Types", "result": "ok", "what": "Add a Capacity stands in the tab Capacity, Next Number went up"}
+{"n": 301, "day": "25 Dec", "sheet": "Package Types", "result": "ok", "what": "the same storage category twice is refused as a duplicate"}
+{"n": 302, "day": "25 Dec", "sheet": "Packages", "result": "bug", "what": "a package without a place put into another one stopped our new workflow, repaired 22:15"}
+{"n": 303, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "a circle is refused also between packages without a place"}
+{"n": 304, "day": "25 Dec", "sheet": "Packages", "result": "bug", "what": "the outermost of three levels got no place, repaired 22:19"}
+{"n": 305, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "taken out and put in again, the box and the outer carton show the shelf"}
+{"n": 306, "day": "25 Dec", "sheet": "Packages", "result": "bug", "what": "Unpack left the place on the emptied outer package, repaired 22:21"}
+{"n": 307, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "Unpack of the box: its place is gone, the inner package keeps its own"}
+{"n": 308, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "Refresh Contents takes the place off an empty package"}
+{"n": 309, "day": "25 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "a new lot with all dates typed by hand"}
+{"n": 310, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt with a serial and a lot product, Mark as To Do gives one line per serial number"}
+{"n": 311, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "the three views"}
+{"n": 312, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "the lines of a done operation"}
+{"n": 313, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "three serial numbers from GEN-1225-08"}
+{"n": 314, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "lots of 4 for 10 pieces: 4, 4, 2"}
+{"n": 315, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "the same lot twice in the import is refused with the reason"}
+{"n": 316, "day": "25 Dec", "sheet": "Stock Moves", "result": "bug", "what": "pressed a second time it added the same lots once more (10 became 20), repaired 22:43"}
+{"n": 317, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "two imported lots take the place of the old lines, quantity 10 again"}
+{"n": 318, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "OK with nothing typed: the reason is on the screen at once, the window starts empty and proposes the demand"}
+{"n": 319, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Keep Current Lines with nothing left is refused with the reason"}
+{"n": 320, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "a lot that stands there already is refused"}
+{"n": 321, "day": "25 Dec", "sheet": "Stock Moves", "result": "bug", "what": "an unticked Keep Current Lines still counted, repaired 22:47"}
+{"n": 322, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "two new serial numbers replace the three, quantity 2"}
+{"n": 323, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "with Keep Current Lines one more comes beside them, quantity 3"}
+{"n": 324, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "lots of 4 replace the imported ones: 4, 4, 2"}
+{"n": 325, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Allocation on a receipt with lots says that 2 operations wait and lists them"}
+{"n": 326, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Assign on one operation, the button turns into Unassign"}
+{"n": 327, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Unassign: the operation waits for assignment again"}
+{"n": 328, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "the hidden view for the scan data"}
+{"n": 329, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "bug", "what": "the status of a line said Waiting on a Ready transfer, now To Do until it is done, 23:03"}
+{"n": 330, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate on a receipt with new serial numbers and lots, the assigned delivery becomes Ready by itself"}
+{"n": 331, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "that delivery validated: Done"}
+{"n": 332, "day": "25 Dec", "sheet": "Stock Moves", "result": "bug", "what": "Generate Serials / Lots stood on deliveries, where it only refused, hidden there 22:52"}
+{"n": 333, "day": "25 Dec", "sheet": "Stock Moves", "result": "bug", "what": "the purchase line table of a delivery's operation offered New Line, read-only since 22:54"}
+{"n": 334, "day": "25 Dec", "sheet": "Transfers", "result": "bug", "what": "the weight counted cancelled operations, repaired 23:03, ten old transfers right"}
+{"n": 335, "day": "25 Dec", "sheet": "Storage Categories", "result": "bug", "what": "a second category with the same name was possible and then refused products, the name is now taken only once"}
+{"n": 336, "day": "25 Dec", "sheet": "Package Types", "result": "ok", "what": "a second type with the same name is refused"}
+{"n": 337, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "a line set to 0 by hand: the transfer goes back to Waiting and says what is missing"}
+{"n": 338, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "Check Availability fills the line again: Ready"}
+{"n": 339, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "goods packed into a chosen package, also seen in the package and its place"}
+{"n": 340, "day": "25 Dec", "sheet": "Packages", "result": "bug", "what": "Reserved in Package stayed 0 while the contents had 2 reserved, repaired 23:09"}
+{"n": 341, "day": "25 Dec", "sheet": "Packages", "result": "ok", "what": "Reserved in Package follows Unreserve (2 to 0), delivered, the package stands at the customer"}
+{"n": 342, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "an order line raised from 0 to 1: the old operation stays at 0, a new one is reserved"}
+{"n": 343, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "one of two pieces sent, No Backorder: Done, the cancelled operation is not sent"}
+{"n": 344, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "the salesperson gets an activity naming delivery, product and quantity"}
+{"n": 345, "day": "25 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "quantity lowered on a line of a Ready delivery"}
+{"n": 346, "day": "25 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Unarchive refused, the reason is a card on the screen"}
+{"n": 347, "day": "25 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt of a purchase with the same product on two lines"}
+{"n": 348, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "the operation of a purchase receipt shows its purchase line, value and unit cost"}
+{"n": 349, "day": "25 Dec", "sheet": "Landed Costs", "result": "ok", "what": "made from a posted bill, everything filled in"}
+{"n": 350, "day": "25 Dec", "sheet": "Landed Costs", "result": "ok", "what": "Compute with Equal 8.00/8.00"}
+{"n": 351, "day": "25 Dec", "sheet": "Landed Costs", "result": "ok", "what": "By Current Cost 7.62/8.38"}
+{"n": 352, "day": "25 Dec", "sheet": "Landed Costs", "result": "ok", "what": "By Weight without weights is shared equally"}
+{"n": 353, "day": "25 Dec", "sheet": "Landed Costs", "result": "note", "what": "Validate with costs changed after Compute is refused, the reason is only in the inbox (Casimir, asked)"}
+{"n": 354, "day": "25 Dec", "sheet": "Landed Costs", "result": "ok", "what": "Validate: Posted, read-only"}
+{"n": 355, "day": "25 Dec", "sheet": "Stock Moves", "result": "ok", "what": "value, unit cost, description and table after a landed cost"}
+{"n": 356, "day": "25 Dec", "sheet": "Landed Costs", "result": "ok", "what": "the three views"}
+{"n": 357, "day": "25 Dec", "sheet": "Landed Cost Lines", "result": "ok", "what": "lines typed and changed on the document"}
+{"n": 358, "day": "25 Dec", "sheet": "Landed Cost Adjustments", "result": "ok", "what": "the shares on the document"}
+{"n": 359, "day": "25 Dec", "sheet": "Stock", "result": "ok", "what": "a kit's On Hand follows its bill (MRP-B13): 3 with two components, 62 with one"}
+{"n": 360, "day": "26 Dec", "sheet": "Landed Costs", "result": "ok", "what": "typed by hand with a negative cost"}
+{"n": 361, "day": "26 Dec", "sheet": "Landed Costs", "result": "ok", "what": "Validate without Compute shares out by itself, -14/-14, value back to 213.00"}
+{"n": 362, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "delivery with two products, Mark as To Do: Ready, Available"}
+{"n": 363, "day": "26 Dec", "sheet": "Stock Moves", "result": "ok", "what": "one of two operations picked: Validate asks for a backorder, the other one gets quantity 0"}
+{"n": 364, "day": "26 Dec", "sheet": "Stock Moves", "result": "note", "what": "the tick taken off and Validate within 5 s: Nothing to validate, nothing moved"}
+{"n": 365, "day": "26 Dec", "sheet": "Stock Moves", "result": "ok", "what": "tick set and Validate 1 s later is right"}
+{"n": 366, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Create Backorder: the picked one Done, the rest Ready on a backorder"}
+{"n": 367, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "the backorder validated"}
+{"n": 368, "day": "26 Dec", "sheet": "Landed Costs", "result": "ok", "what": "on a finished manufacturing order, By Quantity 10.00, Posted"}
+{"n": 369, "day": "26 Dec", "sheet": "Landed Costs", "result": "ok", "what": "saved empty, Validate refused, the message says to choose the transfers"}
+{"n": 370, "day": "26 Dec", "sheet": "Landed Costs", "result": "ok", "what": "Cancel on a draft asks, then Cancelled and read-only"}
+{"n": 371, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt of a purchase with two products Done"}
+{"n": 372, "day": "26 Dec", "sheet": "Stock Moves", "result": "ok", "what": "receipt of goods valued at once: value 24.00, unit cost 12.00, no entry of its own, as in Odoo"}
+{"n": 373, "day": "26 Dec", "sheet": "Landed Costs", "result": "note", "what": "Validate without an account on goods valued at once is refused, nothing said on the record (Casimir, asked)"}
+{"n": 374, "day": "26 Dec", "sheet": "Landed Cost Lines", "result": "ok", "what": "the list shows every line with its landed cost, account and split method"}
+{"n": 375, "day": "26 Dec", "sheet": "Landed Costs", "result": "ok", "what": "goods valued at once: By Quantity 4/8, By Volume 0/6, Posted with an entry 260400/610200 4.00"}
+{"n": 376, "day": "26 Dec", "sheet": "Landed Cost Lines", "result": "ok", "what": "the record with all fields"}
+{"n": 377, "day": "26 Dec", "sheet": "Landed Costs", "result": "ok", "what": "a cost for one product only (Apply On on the line) -4.00, one adjustment, entry"}
+{"n": 378, "day": "26 Dec", "sheet": "Landed Cost Lines", "result": "ok", "what": "a line for one product only"}
+{"n": 379, "day": "26 Dec", "sheet": "Landed Cost Adjustments", "result": "ok", "what": "list and record"}
+{"n": 380, "day": "26 Dec", "sheet": "Stock", "result": "ok", "what": "count 6 to 4 of goods valued at once with the row buttons"}
+{"n": 381, "day": "26 Dec", "sheet": "Stock Moves", "result": "ok", "what": "the count's operation gets its entry 611100/260400 24.00 after about a minute"}
+{"n": 382, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Archive from the new button bar"}
+{"n": 383, "day": "26 Dec", "sheet": "Stock Moves", "result": "bug", "what": "the journal entry of a count was labelled with an internal key, repaired 00:43"}
+{"n": 384, "day": "26 Dec", "sheet": "Stock", "result": "ok", "what": "count 4 to 5 with Count and Apply, the entry reads Physical Inventory Count - product"}
+{"n": 385, "day": "26 Dec", "sheet": "Stock", "result": "ok", "what": "count 5 to 4 with Apply All (dialog, question), entry readable"}
+{"n": 386, "day": "26 Dec", "sheet": "Landed Costs", "result": "ok", "what": "Validate with a transfer but without costs: Message says to add a cost"}
+{"n": 387, "day": "26 Dec", "sheet": "Landed Costs", "result": "ok", "what": "Cancel of that draft"}
+{"n": 388, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "Warehouses ticked shows the list of warehouses, unticked hides it"}
+{"n": 389, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "new route with four ticks and two rules saved"}
+{"n": 390, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "an order line offers exactly the routes ticked Sales Order Lines"}
+{"n": 391, "day": "26 Dec", "sheet": "Stock Rules", "result": "bug", "what": "the operation type did not fill the two locations, repaired 00:57 and seen working"}
+{"n": 392, "day": "26 Dec", "sheet": "Delivery Price Rules", "result": "bug", "what": "a rule for a volume above 0.05 was saved as above 0 (no decimals, also Margin on Rate, Max Weight, Max Volume), repaired 01:07, 0.05 and 0.01 stay at 01:12"}
+{"n": 393, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Add Shipping puts the delivery product on the quotation: price of the rule plus margin and fixed margin (7.86 for 1 piece)"}
+{"n": 394, "day": "26 Dec", "sheet": "Delivery Price Rules", "result": "ok", "what": "the first fitting rule by Sequence counts: 1, 5, 6, 7 pieces give 7.86, 7.53, 8.63, 776.61"}
+{"n": 395, "day": "26 Dec", "sheet": "Delivery Price Rules", "result": "ok", "what": "two products, 4.2 kg, RM 400: the rule by order amount gives 46.20"}
+{"n": 396, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "a rule with a hand-made route: Order makes an internal transfer from the route's Pull From rule, Last Supply Transfer names it"}
+{"n": 397, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "a Pull From rule inside a warehouse is obeyed by Order: type, places, contact"}
+{"n": 398, "day": "26 Dec", "sheet": "Delivery Methods", "result": "bug", "what": "14.2 kg against Max Weight 12.5: nothing is added, but the screen only said Operation completed, repaired 01:54, the reason shows on the screen at 01:55"}
+{"n": 399, "day": "26 Dec", "sheet": "Stock Rules", "result": "bug", "what": "a route chosen on an order line was ignored: no internal transfer, the product's own route ordered instead, repaired 02:19"}
+{"n": 400, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "route on an order line: delivery one day earlier waits, internal transfer from KUA/Reserve two more days earlier, no purchase"}
+{"n": 401, "day": "26 Dec", "sheet": "Stock Rules", "result": "bug", "what": "Cancel Next Move and Propagate Carrier had no effect on a transfer that a rule ordered for a delivery, repaired 02:23"}
+{"n": 402, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Cancel Next Move ticked: the internal transfer is cancelled, the delivery that waited for it is cancelled with it"}
+{"n": 403, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Propagate Carrier ticked: the internal transfer takes the order's delivery method"}
+{"n": 404, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "an order line without a route added to a confirmed order goes on the same delivery as before, with the carrier of the order"}
+{"n": 405, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "the internal transfer is validated, the waiting delivery becomes Ready, the missing product is named"}
+{"n": 406, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Tracking Reference typed: Tracking URL is made from the method's Tracking Link"}
+{"n": 407, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "a partly available delivery with Create Backorder: Done, backorder waits, order Partially Delivered"}
+{"n": 408, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Tracking Link with the placeholder gives the address of the parcel"}
+{"n": 409, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "no price rule fits: refused with the reason"}
+{"n": 410, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "0.51 m3 against Max Volume 0.5: refused with the reason"}
+{"n": 411, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "address in another country: refused with the reason"}
+{"n": 412, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Zip Prefixes 50, 52 against ZIP 47800: refused, 47, 50: accepted"}
+{"n": 413, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "States Johor against Selangor: refused, with Selangor added: accepted"}
+{"n": 414, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Real cost: the order gets the line with 0 and the text Estimated Cost RM 10.86"}
+{"n": 415, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Must Have Tags: refused without the tag, accepted when a product of the order has it"}
+{"n": 416, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Excluded Tags: refused when a product of the order has the tag"}
+{"n": 417, "day": "26 Dec", "sheet": "Delivery Price Rules", "result": "ok", "what": "the name of a price rule says what it does"}
+{"n": 418, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "a new order with a route line, a plain lot line and a replenish-on-order line, confirmed in one go: one delivery, an internal transfer two days earlier, one purchase line"}
+{"n": 419, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "delivery with one piece missing: Validate asks, Create Backorder makes KUA/OUT/04295 with the same carrier"}
+{"n": 420, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Real cost: after the delivery is done the shipping cost 10.53 stands on the delivery and on the order line, with the plain name"}
+{"n": 421, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Shipping Cost 10.53 filled in after Done, no tracking reference typed"}
+{"n": 422, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Propagate Carrier unticked: the internal transfer has no carrier, its date is still two days before the delivery"}
+{"n": 423, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Cancel Next Move unticked: the internal transfer is cancelled, the delivery stays and takes the piece from the stock"}
+{"n": 424, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "return of a delivery whose line had a route of its own: draft return, validated, the piece is back in KUA/Stock"}
+{"n": 425, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Propagate Carrier on the rule into the customers: ticked the delivery takes the order's delivery method, unticked it does not"}
+{"n": 426, "day": "26 Dec", "sheet": "Stock Rules", "result": "bug", "what": "order cancelled: its delivery is cancelled, the internal transfer ordered for it stays Ready"}
+{"n": 427, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "route taken off the line of a quotation that was confirmed before, confirmed again: the delivery waits for the purchase, no internal transfer any more"}
+{"n": 428, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "order cancelled (after the repair of 03:46): its delivery and the internal transfer that a rule had ordered for it are both cancelled"}
+{"n": 429, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "order cancelled: the purchase made for it carries a to-do \"... was cancelled: is P00440 still needed?\" for the salesperson because it has no buyer"}
+{"n": 430, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "order with a chain of internal transfers cancelled directly: delivery and first internal transfer both Cancelled, no to-do because nothing was bought"}
+{"n": 431, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "third pull rule added on the route, the places filled by the operation type"}
+{"n": 432, "day": "26 Dec", "sheet": "Stock Rules", "result": "bug", "what": "chain of rules: the first leg's date counts only its own lead time (11/01 instead of 09/01)"}
+{"n": 433, "day": "26 Dec", "sheet": "Stock", "result": "ok", "what": "new balance of 3 at the test dock counted and applied, the transfer waiting there takes its piece at once and becomes Ready"}
+{"n": 434, "day": "26 Dec", "sheet": "Transfers", "result": "bug", "what": "chain of rules: the first internal transfer is done, nobody makes the second one, the delivery waits for ever"}
+{"n": 435, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "chain of three rules after the repair: first transfer dated 09/01 (14/01 minus 2 minus 3 days)"}
+{"n": 436, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "first transfer validated: the second one comes by itself, 12/01, contact = the rule's partner address, Ready with its piece"}
+{"n": 437, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "second transfer validated: the delivery of 14/01 becomes Ready"}
+{"n": 438, "day": "26 Dec", "sheet": "Transfers", "result": "bug", "what": "a transfer that follows another one by itself has no Priority"}
+{"n": 439, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "order of 2 pieces, only 1 at the dock: first leg validated with Create Backorder, the second leg comes with 1 piece (17/01), the backorder keeps 1 and its date 14/01"}
+{"n": 440, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "priority repaired: a transfer made Urgent hands that on to the next leg and to its backorder"}
+{"n": 441, "day": "26 Dec", "sheet": "Transfers", "result": "note", "what": "delivery of 2 waits for ordered goods: as soon as the first piece has arrived the second one is taken from free stock, Odoo would wait for the rest"}
+{"n": 442, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "backorder of the first leg becomes Ready by itself after the count of the dock, validated, its own second leg comes"}
+{"n": 443, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "order cancelled while the second leg is open: second leg and delivery both Cancelled, the finished legs stay"}
+{"n": 444, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt in a warehouse with three steps: quality control and storage come one after the other with vendor, Normal priority, right places"}
+{"n": 445, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Min and Max raised to 40: Order offered, makes the first leg of the chain dated today"}
+{"n": 446, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "second leg of a reordering rule's chain: planned day plus the lead time of the first leg (29/12)"}
+{"n": 447, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "return of the storage step: goes back to quality control, no new storage transfer is made"}
+{"n": 448, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "return of the first leg of a chain: goes back to the dock, no next leg is made"}
+{"n": 449, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "customer return of a three-step delivery comes in at Input and is pushed on to quality control"}
+{"n": 450, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "one order with three lines (route line, MTO purchase line, MTO manufactured line): internal transfer, line on the RFQ and manufacturing order come, one delivery waits for all three"}
+{"n": 451, "day": "26 Dec", "sheet": "Transfers", "result": "bug", "what": "the manufacturing order and the purchase made for an order are dated from today, not from the delivery's date (manufacturing repaired 05:19)"}
+{"n": 452, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "order with three kinds of supply cancelled: delivery and internal transfer cancelled, to-do for the buyer on the RFQ, to-do for the salesperson on the manufacturing order"}
+{"n": 453, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "the manufacturing order made for an order starts one hour before the delivery's day and its two transfers carry that date"}
+{"n": 454, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "second leg of a chain cancelled by hand (Cancel Next Move not ticked): the waiting delivery is served from the stock and becomes Ready"}
+{"n": 455, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "archive a route: it leaves the list, its three rules are archived with it, it is no longer offered on a package type, unarchive brings route and rules back"}
+{"n": 456, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "a rule archived with its route shows Unarchive"}
+{"n": 457, "day": "26 Dec", "sheet": "Package Types", "result": "ok", "what": "Routes offers only active routes with the tick Package Types"}
+{"n": 458, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "route on a package type: goods packed in a pallet go from Input straight to the bin, without quality control"}
+{"n": 459, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "goods in a package of a type with a route of its own: the next transfer follows that route"}
+{"n": 460, "day": "26 Dec", "sheet": "Stock Rules", "result": "bug", "what": "Automatic No Step Added on a push rule: a Storage transfer is made all the same"}
+{"n": 461, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "after Unarchive of the route its rules stand in the active view again"}
+{"n": 462, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "after the repair: No Step Added sends 3 of 5 pieces straight to the bin, no transfer added, the backorder still arrives at Input"}
+{"n": 463, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "the backorder without a pallet goes to quality control as before"}
+{"n": 464, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "the return takes the goods from the bin and out of the package"}
+{"n": 465, "day": "26 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Delete Line asks, then the operation's quantity follows"}
+{"n": 466, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Action Pull & Push shows Supply Method, Partner Address and both ticks"}
+{"n": 467, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Pull & Push with No Step Added: goods straight to the bin"}
+{"n": 468, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Pull & Push alone at a dock: a Ready internal transfer to the next place, validated"}
+{"n": 469, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Push Applicability on a product: that product goes to Storage, the other one to quality control"}
+{"n": 470, "day": "26 Dec", "sheet": "Stock Rules", "result": "bug", "what": "Push Applicability with a missing bracket is saved without a word, the rule is never used"}
+{"n": 471, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Assign Owner on a receipt: line and next transfer carry the owner"}
+{"n": 472, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "after the repair: a message says what cannot be read and gives an example"}
+{"n": 473, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "plain field names are understood, the help text shows examples"}
+{"n": 474, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "a package loses its type after a first try to validate: the goods go the normal way again"}
+{"n": 475, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Archive asks, the rule leaves the list and stands in Archived"}
+{"n": 476, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Unarchive brings the rule back without a question"}
+{"n": 477, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Fixed Price: 15.00 on goods of 200.00"}
+{"n": 478, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "free as soon as the goods reach 1,000.00, the dialog says so"}
+{"n": 479, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Archive asks, out of All and in Archived, Unarchive brings it back"}
+{"n": 480, "day": "26 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "Store to offers only the arrival place and the places below it, Closest Location without Having Category is refused"}
+{"n": 481, "day": "26 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "rule by product, the sub-category wins over its parent, closest location with capacity, last used without history stays in the arrival place"}
+{"n": 482, "day": "26 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "goods on the way count for the capacity: the next 4 went to the other shelf"}
+{"n": 483, "day": "26 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "last used follows the last place, one more piece fills the shelf to its limit of 5"}
+{"n": 484, "day": "26 Dec", "sheet": "Operation Types", "result": "bug", "what": "Set Package Type ticked: Put In Pack packed at once without asking for the type"}
+{"n": 485, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Put In Pack asks for the package type only where the operation type says so, TEST Pallet 1218 gave TPAL0000045 of that type"}
+{"n": 486, "day": "26 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "a package with a type goes to the place of its type, before the rules of its products and categories"}
+{"n": 487, "day": "26 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "of two rules for one product the lower Priority number wins, goods that fit on no shelf stay where they arrive"}
+{"n": 488, "day": "26 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "Archive asks, the rule stands in Archived and the parent category's rule takes over, Unarchive brings it back without a question"}
+{"n": 489, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "both fields left empty: a new package without a type, only the ticked lines"}
+{"n": 490, "day": "26 Dec", "sheet": "Stock Move Lines", "result": "bug", "what": "From and To also offered places of other warehouses"}
+{"n": 491, "day": "26 Dec", "sheet": "Transfers", "result": "bug", "what": "a package on a shelf below the destination was not offered, goods did not go to the package's place"}
+{"n": 492, "day": "26 Dec", "sheet": "Storage Categories", "result": "ok", "what": "Locations lists the three places of the category"}
+{"n": 493, "day": "26 Dec", "sheet": "Locations", "result": "ok", "what": "Products lists the stock at this place and below, Putaway Rules its seven rules"}
+{"n": 494, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "a package on a shelf below the destination is offered and the goods put into it go to its shelf"}
+{"n": 495, "day": "26 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "From and To offer only the places of this transfer"}
+{"n": 496, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Put In Pack with TEST Box 1225: new box, both lines to the place of that type"}
+{"n": 497, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "an operation type without the tick packs at once as before"}
+{"n": 498, "day": "26 Dec", "sheet": "Packages", "result": "bug", "what": "everything packed, Put In Pack again with a pallet type: the outer package had no type, a chosen package is ignored"}
+{"n": 499, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "after Validate the box shows its Container, its place and its contents"}
+{"n": 500, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "Put In Pack a second time with a pallet type: the outer package has that type and its number series, the box is planned into it"}
+{"n": 501, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "box first, then a pallet: the goods go to the place of the pallet's type, not of the box"}
+{"n": 502, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "box first, then an existing pallet chosen: the box goes into it and to its shelf"}
+{"n": 503, "day": "26 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "Priority changed from 0 to 20 on an existing rule: the other rule for that package type wins"}
+{"n": 504, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "Packages Inside lists the box with its type, place and quantity, Contents of the pallet itself unchanged"}
+{"n": 505, "day": "26 Dec", "sheet": "Delivery Methods", "result": "bug", "what": "Description is saved, but no printed quotation or order shows it"}
+{"n": 506, "day": "26 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Description with quotes and a second line is printed on the quotation as \"Shipping Description: ...\""}
+{"n": 507, "day": "26 Dec", "sheet": "Delivery Price Rules", "result": "ok", "what": "list of all price rules with their names"}
+{"n": 508, "day": "26 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "Closest Location with a category: a shelf that holds another product is skipped, 25 pieces of 2 kg (50 kg) go to the empty shelf"}
+{"n": 509, "day": "26 Dec", "sheet": "Storage Categories", "result": "ok", "what": "shelf full at Maximum Weight 50 kg: one more piece goes to the place of the next rule"}
+{"n": 510, "day": "26 Dec", "sheet": "Package History", "result": "bug", "what": "list without date, goods and containers, the record's title was a technical key"}
+{"n": 511, "day": "26 Dec", "sheet": "Package History", "result": "ok", "what": "repaired: date, operation, both places and containers, goods, unit and package type in the list, the title is the package's name, filter by package"}
+{"n": 512, "day": "26 Dec", "sheet": "Stock References", "result": "ok", "what": "S00968 lists its 7 stock moves, the button shows the same list"}
+{"n": 513, "day": "26 Dec", "sheet": "Stock Ledger", "result": "ok", "what": "three views, stock at the end of 24 Dec agrees with the done lines, a pack counts its 6 pieces"}
+{"n": 514, "day": "26 Dec", "sheet": "Stock Ledger", "result": "bug", "what": "Inventory at Date and Forecast could not be narrowed to a product or a warehouse"}
+{"n": 515, "day": "26 Dec", "sheet": "Stock Ledger", "result": "ok", "what": "repaired: filters Product and Warehouse on both pages, Forecast of one product agrees with its 21 open operations line by line"}
+{"n": 516, "day": "26 Dec", "sheet": "Stock", "result": "bug", "what": "Physical Inventory showed 1,969 lines, 1,329 of them with nothing on hand, Counts Due counted 14 lines without stock"}
+{"n": 517, "day": "26 Dec", "sheet": "Stock", "result": "ok", "what": "repaired: 640 lines, nothing due, a line without stock comes back when it is counted and leaves again after Clear"}
+{"n": 518, "day": "26 Dec", "sheet": "Barcode", "result": "ok", "what": "count of a product with nothing on hand here: the scan screen uses the line that is there, no second one is made"}
+{"n": 519, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "dashboard Inventory Operations: Waiting, Ready, Late, Draft, table by operation type, list and filters, a number opens its transfers"}
+{"n": 520, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Bill of Materials: only the bills of this product are offered, the order is made by the chosen bill, not by the first one"}
+{"n": 521, "day": "26 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Made In names the order that made the serial number, Used In and Unbuild Orders name five orders each for a used lot"}
+{"n": 522, "day": "26 Dec", "sheet": "Storage Capacity Lines", "result": "ok", "what": "list of all capacities by storage category"}
+{"n": 523, "day": "26 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Generate Serials / Lots stands on the finished product of a manufacturing order"}
+{"n": 524, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "only routes with the tick Products are offered on a product, Buy and Manufacture are not"}
+{"n": 525, "day": "26 Dec", "sheet": "Routes", "result": "bug", "what": "a route that stands only on the product is not followed by a sales order (S00969: plain delivery, no supply)"}
+{"n": 526, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "after the repair: product route followed (S00970: own delivery one day earlier, supply Dock to Reserve), the plain line and the MTO line of the same order go their normal way (one Shah Alam delivery, RFQ P00442)"}
+{"n": 527, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "quantity of the routed line raised 1 to 3: delivery 3, second supply of 2"}
+{"n": 528, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "only the six routes with the tick Product Categories are offered on a category"}
+{"n": 529, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "a route on the product's category is followed (S00971: 24 Jan instead of 25 Jan, supply from the dock)"}
+{"n": 530, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "the three orders cancelled: deliveries and supply transfers cancelled with them"}
+{"n": 531, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "a plain order (delivery only) cancelled: no to-do"}
+{"n": 532, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "detailed line of a delivery: From offers only places below KUA/Stock, Source Package only packages that stand there"}
+{"n": 533, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "+ Add a Line on a delivery: From (KUA/Stock and its shelf), To (Partners/Customers only), Source Package narrowed in the same way"}
+{"n": 534, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Put In Pack on a receipt that is ready: PACK/00150"}
+{"n": 535, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Put In Pack again when all is packed: the package goes into an outer package PACK/00151"}
+{"n": 536, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Put In Pack on a waiting delivery without goods: card \"Not packed: There is nothing left to pack on this transfer.\""}
+{"n": 537, "day": "26 Dec", "sheet": "Package History", "result": "ok", "what": "a package taken out of a container by hand names the container it came from"}
+{"n": 538, "day": "26 Dec", "sheet": "Package History", "result": "ok", "what": "goods of another owner: the owner stands on the row (7 of Awan, 13 without)"}
+{"n": 539, "day": "26 Dec", "sheet": "Package History", "result": "ok", "what": "a package with a lot product shows the lot"}
+{"n": 540, "day": "26 Dec", "sheet": "Stock Ledger", "result": "ok", "what": "rows of a lot product show the lot, the detailed line, the operation and the transfer"}
+{"n": 541, "day": "26 Dec", "sheet": "Warehouses", "result": "ok", "what": "Locations of my warehouse: ten places with type, storage category and replenishment tick"}
+{"n": 542, "day": "26 Dec", "sheet": "Warehouses", "result": "note", "what": "Routes of my warehouse: five routes, the names are cut off in the window"}
+{"n": 543, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "new type saved: delivery, own prefix, barcode, returns type, prints"}
+{"n": 544, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Manually: To Do leaves the delivery Waiting and reserves nothing, Check Availability reserves"}
+{"n": 545, "day": "26 Dec", "sheet": "Operation Types", "result": "bug", "what": "Auto Print Packages is hidden for deliveries"}
+{"n": 546, "day": "26 Dec", "sheet": "Operation Types", "result": "bug", "what": "Return Slip only printed with a return and without an address"}
+{"n": 547, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "supply from another warehouse: To Order 2, Order makes KUA/OUT/04374, on hand 16, forecast 18"}
+{"n": 548, "day": "26 Dec", "sheet": "Warehouses", "result": "bug", "what": "the shipment to my warehouse has no contact although the warehouse has an address"}
+{"n": 549, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Put In Pack files the package label (PDF) on the transfer"}
+{"n": 550, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Validate prints the delivery slip, 4 product labels 2 x 7 with price and 2 lot labels 4 x 12 one per lot"}
+{"n": 551, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "delivery slip and package label stand under Printed Documents"}
+{"n": 552, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Generate Shipping Labels: shipping cost 15.00 after Validate"}
+{"n": 553, "day": "26 Dec", "sheet": "Label Prints", "result": "ok", "what": "list of all label prints"}
+{"n": 554, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Assign All on KUA/TIN/04375 assigns 1 TEST QA Part to KUA/OUT/04292"}
+{"n": 555, "day": "26 Dec", "sheet": "Operation Types", "result": "bug", "what": "receipt with all print ticks: delivery slip and reception report missing, five of seven files"}
+{"n": 556, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "labels for the assigned goods printed"}
+{"n": 557, "day": "26 Dec", "sheet": "Warehouses", "result": "ok", "what": "new address of the warehouse: the next supply transfer KUA/OUT/04376 names it as contact"}
+{"n": 558, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "return of KUA/TOUT/04373 gets type TEST Receipts 1225 and number KUA/TIN/04377"}
+{"n": 559, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "return with all print ticks: all six files there, return slip with the customer's address"}
+{"n": 560, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Before scheduled date (2 days): a delivery in ten days stays Waiting after To Do and holds no stock"}
+{"n": 561, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "urgent delivery four days ahead (5 days for urgent) is reserved at once"}
+{"n": 562, "day": "26 Dec", "sheet": "Transfers", "result": "bug", "what": "a delivery made urgent keeps the reservation day of a normal one"}
+{"n": 563, "day": "26 Dec", "sheet": "Operation Types", "result": "bug", "what": "a new reservation method does not reach the open transfers"}
+{"n": 564, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Manually empties the day of the open deliveries, Before scheduled date sets it again"}
+{"n": 565, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "priority back to Normal: the day follows"}
+{"n": 566, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "demand of a waiting delivery 1 to 3, Check Availability reserves 3"}
+{"n": 567, "day": "26 Dec", "sheet": "Transfers", "result": "note", "what": "line reduced to 1 by hand, Check Availability adds a second line of 2 (Odoo raises the first line)"}
+{"n": 568, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Always: 1 of 3 delivered, the backorder of 2 is made without a question"}
+{"n": 569, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Never: 1 of 2 delivered, the rest is cancelled without a question"}
+{"n": 570, "day": "26 Dec", "sheet": "Locations", "result": "bug", "what": "Replenishment Location has no effect, and a second tick below a ticked place is accepted"}
+{"n": 571, "day": "26 Dec", "sheet": "Locations", "result": "ok", "what": "a place archived together with the place below it, both in Archived"}
+{"n": 572, "day": "26 Dec", "sheet": "Locations", "result": "ok", "what": "Unarchive brings the place and the place below it back"}
+{"n": 573, "day": "26 Dec", "sheet": "Locations", "result": "bug", "what": "archive of a place with goods is refused, but the reason only stands in the message inbox"}
+{"n": 574, "day": "26 Dec", "sheet": "Locations", "result": "ok", "what": "the reason is shown on the screen"}
+{"n": 575, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "goods missing without a rule: suggested line with To Order 2 and an explanation"}
+{"n": 576, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order on a suggested line makes a manufacturing order, the line goes away"}
+{"n": 577, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Min 5 and Max 10 turn the suggested line into a rule"}
+{"n": 578, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "delivery cancelled: the suggested line goes away, the rule stays"}
+{"n": 579, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "a suggested line archived by hand stands in Archived"}
+{"n": 580, "day": "26 Dec", "sheet": "Locations", "result": "ok", "what": "the tick makes missing goods appear under Replenishment"}
+{"n": 581, "day": "26 Dec", "sheet": "Locations", "result": "ok", "what": "a tick on a place around another ticked one is refused with a reason"}
+{"n": 582, "day": "26 Dec", "sheet": "Warehouses", "result": "ok", "what": "Routes window: the names of the routes can be read"}
+{"n": 583, "day": "26 Dec", "sheet": "Locations", "result": "ok", "what": "WH/Stock shows the day of its last count, no next date without a frequency"}
+{"n": 584, "day": "26 Dec", "sheet": "Package Types", "result": "bug", "what": "Weight, Max Weight and size of a type have no effect"}
+{"n": 585, "day": "26 Dec", "sheet": "Lots & Serial Numbers", "result": "bug", "what": "the lot label leaves out the best before and expiration date"}
+{"n": 586, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "cards with warehouse, type, reservation method and prefix"}
+{"n": 587, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "124 archived types"}
+{"n": 588, "day": "26 Dec", "sheet": "Package Types", "result": "ok", "what": "12 kg in a box of 0.5 kg that carries 10 kg: card Package too heavy after Put In Pack"}
+{"n": 589, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "package label with weight, size and date"}
+{"n": 590, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "pallet around the box weighs 12.5 kg, the same after Validate, column Weight in the list"}
+{"n": 591, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "type without Set Package Type: Put In Pack packs at once, a second press makes an outer package, no warning without a type"}
+{"n": 592, "day": "26 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "lot label 4 x 12 shows best before and expiration date"}
+{"n": 593, "day": "26 Dec", "sheet": "Locations", "result": "ok", "what": "the counted difference of a perpetual product is booked with the account of the place"}
+{"n": 594, "day": "26 Dec", "sheet": "Locations", "result": "ok", "what": "shelf with goods: the refused archive tells its reason on the screen (new way of the message)"}
+{"n": 595, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Automatic Batches without any Group by: refused with a reason in the form"}
+{"n": 596, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "deliveries to Malaysia and Singapore go into two batches named after the country, started at once"}
+{"n": 597, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "a second delivery to Malaysia joins the open batch (3 lines)"}
+{"n": 598, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Maximum lines 3: the next delivery to Malaysia gets a new batch"}
+{"n": 599, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Package Label Format ZPL: the package shows Download .zpl and Copy, 1 label"}
+{"n": 600, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "ZPL file of a package offered on its record"}
+{"n": 601, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Generate Shipping Labels off: no shipping cost after Validate"}
+{"n": 602, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Auto Print Packages on a delivery: list of packages with barcodes, lots, quantities"}
+{"n": 603, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "ZPL lot labels, one per lot, GS1 code with dates and lot"}
+{"n": 604, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "a delivery validated alone leaves its batch"}
+{"n": 605, "day": "26 Dec", "sheet": "Operation Types", "result": "bug", "what": "Dymo product label: one letter per line in the preview, barcode and price cut off"}
+{"n": 606, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "outer package unpacked: 0 kg and no location, the inner package stays at KUA/Stock"}
+{"n": 607, "day": "26 Dec", "sheet": "Operation Types", "result": "bug", "what": "Dymo label without the price"}
+{"n": 608, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Batch by Source Location and Destination Location: deliveries from two places go into two batches named after the places"}
+{"n": 609, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Dymo label repaired: name and price readable in the preview, three labels"}
+{"n": 610, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Wave by Product: a delivery with two products is split into two waves, one per product, and a second delivery joins the wave of its product"}
+{"n": 611, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt with the missing part: the waiting delivery KUA/OUT/04292 becomes Ready by itself"}
+{"n": 612, "day": "26 Dec", "sheet": "Label Prints", "result": "ok", "what": "own label print from the form: 5 labels 4 x 7 with price of one product, name, barcode and price on each"}
+{"n": 613, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Wave by Product Category: of a delivery with two products only the one of the chosen category goes into a wave named after it, the other stays without a batch"}
+{"n": 614, "day": "26 Dec", "sheet": "Label Prints", "result": "ok", "what": "ZPL labels with price: five labels with name, barcode and price, Download .zpl and Copy offered"}
+{"n": 615, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Wave by Location: a delivery from the shelf goes into a wave named after the shelf"}
+{"n": 616, "day": "26 Dec", "sheet": "Label Prints", "result": "bug", "what": "ZPL size Jewelry: the name stands on top of the barcode"}
+{"n": 617, "day": "26 Dec", "sheet": "Label Prints", "result": "bug", "what": "Dymo labels of chosen products have no price"}
+{"n": 618, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Set Package Type: Put In Pack asks for the package type and package"}
+{"n": 619, "day": "26 Dec", "sheet": "Package Types", "result": "ok", "what": "10.5 kg and 11 kg in a box for 10 kg: message Package too heavy (with several tabs open it may come up in another tab)"}
+{"n": 620, "day": "26 Dec", "sheet": "Label Prints", "result": "ok", "what": "Dymo labels of a chosen product with barcode and price"}
+{"n": 621, "day": "26 Dec", "sheet": "Label Prints", "result": "ok", "what": "ZPL size Jewelry: name beside the barcode"}
+{"n": 622, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "light goods in the same box: 0.5 kg, no message"}
+{"n": 623, "day": "26 Dec", "sheet": "Label Prints", "result": "ok", "what": "ZPL lot labels one per unit: two labels for two pieces, Download .zpl and Copy offered"}
+{"n": 624, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "own type archived stands in Archived, Unarchive brings it back"}
+{"n": 625, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "a type that three stock rules use is not archived, the reason is shown"}
+{"n": 626, "day": "26 Dec", "sheet": "Warehouses", "result": "ok", "what": "a warehouse with an open transfer is not archived, the message names the transfer"}
+{"n": 627, "day": "26 Dec", "sheet": "Stock Rules", "result": "ok", "what": "the switched-off rule stands in Archived"}
+{"n": 628, "day": "26 Dec", "sheet": "Warehouses", "result": "ok", "what": "Manufacture to Resupply off: its manufacture rule goes to Archived, on: the rule is active again"}
+{"n": 629, "day": "26 Dec", "sheet": "Warehouses", "result": "bug", "what": "Company can be emptied, the address goes empty with it"}
+{"n": 630, "day": "26 Dec", "sheet": "Routes", "result": "ok", "what": "route applied to a warehouse: a receipt there goes straight to the place of its rule, no quality control step"}
+{"n": 631, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "choosing the warehouse fills the company"}
+{"n": 632, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "the wave by location started by itself"}
+{"n": 633, "day": "26 Dec", "sheet": "Warehouses", "result": "ok", "what": "an emptied company is refused (Please fill in Company), the chosen company fills the address"}
+{"n": 634, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "delivery to my other warehouse validated: the receipt there is made by itself"}
+{"n": 635, "day": "26 Dec", "sheet": "Stock Rules", "result": "bug", "what": "the receipt from another warehouse has no contact, the supply rules have no partner address"}
+{"n": 636, "day": "26 Dec", "sheet": "Return Reasons", "result": "ok", "what": "new reason with sequence 15 stands between 10 and 20"}
+{"n": 637, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "one piece missing: No Backorder closes the supply delivery with what is there"}
+{"n": 638, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "return of a delivery: the reasons are offered in their sequence, the chosen one is saved"}
+{"n": 639, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "Return for Exchange makes a delivery with the same goods and quantities, both are confirmed, the return names it"}
+{"n": 640, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "a line with an expired lot is refused with the reason, after the tick it is delivered"}
+{"n": 641, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "the instruction of the contact stands on its transfer at once"}
+{"n": 642, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt of a purchase order shows the order with its status"}
+{"n": 643, "day": "26 Dec", "sheet": "Label Prints", "result": "ok", "what": "Print Labels on a manufacturing order: label print with the order, 1 label 2 x 7 with price"}
+{"n": 644, "day": "26 Dec", "sheet": "Stock", "result": "ok", "what": "the balance shows when the goods came in, the oldest lot is reserved first, expired ones are left out"}
+{"n": 645, "day": "26 Dec", "sheet": "Lots & Serial Numbers", "result": "bug", "what": "view Expired misses an expired lot (only one lot a day was marked)"}
+{"n": 646, "day": "26 Dec", "sheet": "Transfers", "result": "bug", "what": "the receipt from another warehouse names the receiving side instead of the supplier"}
+{"n": 647, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "package label in the print preview: name, barcode, type, weight, size and date readable"}
+{"n": 648, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "supply delivery with a contact of its own: the receipt names the supplying company"}
+{"n": 649, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "plain next step (quality control to stock) keeps the contact of the transfer before"}
+{"n": 650, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "scheduled date moved to 10/01/2027: the reservation day follows, 5 days before for an urgent one"}
+{"n": 651, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "reception report of an assigned receipt lists the waiting transfer"}
+{"n": 652, "day": "26 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "after the daily run all 11 expired lots stand in the view"}
+{"n": 653, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "a suggested line archived by hand is not suggested again when more goods are missing"}
+{"n": 654, "day": "26 Dec", "sheet": "Reordering Rules", "result": "bug", "what": "a second rule for the same product and place is accepted by the form and archived seconds later with only an inbox message"}
+{"n": 655, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "the form says at once that the product has a rule for this location"}
+{"n": 656, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Submit with a second rule is refused with the reason, another product at the same place is accepted"}
+{"n": 657, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "trigger Auto turns a suggested line into a rule, an existing rule can still be saved"}
+{"n": 658, "day": "26 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Unarchive of a suggested line brings it back under Replenishment with To Order 2"}
+{"n": 659, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Barcode of the type: scanned on the start screen it starts a new transfer, scanned in a transfer it opens the list of the type, without a barcode it is not found"}
+{"n": 660, "day": "26 Dec", "sheet": "Operation Types", "result": "bug", "what": "Move Entire Packages: a package was taken as a whole although the transfer needs only a part of it (repaired)"}
+{"n": 661, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Move Entire Packages on: a scanned package brings all its goods, only when the transfer takes everything in it, off: the package is only remembered as the source"}
+{"n": 662, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Show Reserved Lots on: the reserved lot stands on the line, off: the line asks for the lot"}
+{"n": 663, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Require Product Scan on: a typed quantity and +1 are refused until the product is scanned, also in a batch, off: both work"}
+{"n": 664, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Allow Extra Products off: a product that is not in the transfer is refused, more units of a planned one are still counted, on: the product is added"}
+{"n": 665, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Group Batch Lines on: one line for a product of several transfers of a batch, off: one line for each transfer"}
+{"n": 666, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Allow Full Picking Validation on: Validate without a scan is allowed, off: Scan the products first"}
+{"n": 667, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Require All Products to Be Packed on: Validate names what is not in a package, off: it validates"}
+{"n": 668, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Lot/Serial Number Mandatory: the lot has to be scanned after the product, Optional: the product alone is enough"}
+{"n": 669, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Put in Pack After group, After each and No: the reminder comes after the group, after each product, or never"}
+{"n": 670, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Require Destination for All Products on a receipt: Validate asks for the location of each product, off: it validates"}
+{"n": 671, "day": "26 Dec", "sheet": "Operation Types", "result": "ok", "what": "Set Package Type on: Put in Pack of the scan screen asks Which package type, off: it packs at once"}
+{"n": 672, "day": "26 Dec", "sheet": "Barcode", "result": "bug", "what": "Put in Pack of the scan screen failed on a type with Set Package Type since the button was split on 26 Dec at 10:29 (repaired)"}
+{"n": 673, "day": "26 Dec", "sheet": "Barcode", "result": "bug", "what": "camera: the same barcode kept in view was counted again and again on a slow device (repaired: counts again only after it was away)"}
+{"n": 674, "day": "26 Dec", "sheet": "Barcode", "result": "bug", "what": "phone: Validate and Close lay under the two arrows of HAP (repaired, moved)"}
+{"n": 675, "day": "26 Dec", "sheet": "Barcode", "result": "bug", "what": "a number counted too high and taken back left the plan too high, 1 / 19 (repaired, 0 / 1)"}
+{"n": 676, "day": "26 Dec", "sheet": "Barcode", "result": "bug", "what": "phone list of a type: the state Ready lay over the date (repaired)"}
+{"n": 677, "day": "26 Dec", "sheet": "Barcode", "result": "ok", "what": "camera, Android emulator: permission refused - the window says how to allow it, allowed afterwards - the picture is live"}
+{"n": 678, "day": "26 Dec", "sheet": "Barcode", "result": "ok", "what": "camera, Android emulator: products, lots, a serial number, packages, transfers, a package type, an operation type and a location are read and do what they should"}
+{"n": 679, "day": "26 Dec", "sheet": "Barcode", "result": "ok", "what": "camera, Android emulator: an unknown barcode says Unknown barcode, a location that does not belong is refused, a serial number scanned twice says already scanned"}
+{"n": 680, "day": "26 Dec", "sheet": "Barcode", "result": "ok", "what": "camera, Android emulator: the same barcode kept in view counts once, taken away and shown again it counts a second time"}
+{"n": 681, "day": "26 Dec", "sheet": "Barcode", "result": "ok", "what": "camera, Android emulator: works with the reader of the browser and with our own reader (used where the browser has none, for example Safari on iPhone)"}
+{"n": 682, "day": "26 Dec", "sheet": "Barcode", "result": "ok", "what": "Take a photo: a picture with a barcode is read, one without says so"}
+{"n": 683, "day": "26 Dec", "sheet": "Barcode", "result": "ok", "what": "a whole transfer on the phone from the start screen to Validate (KUA/TOUT/04902)"}
+{"n": 684, "day": "26 Dec", "sheet": "Barcode", "result": "ok", "what": "a transfer validated on the PC while it is open on the phone: the stock moves once"}
+{"n": 685, "day": "26 Dec", "sheet": "Barcode", "result": "ok", "what": "Create a backorder: Back, No Backorder and Create Backorder"}
+{"n": 686, "day": "27 Dec", "sheet": "Barcode", "result": "ok", "what": "phone: start tiles, list of a type, transfer, count, batch list and batch without sideways scrolling"}
+{"n": 687, "day": "26 Dec", "sheet": "Transfers", "result": "bug", "what": "the backorder of a return or receipt with lots had lines with quantity 0 and stayed Waiting (repaired, d219)"}
+{"n": 688, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "backorder of a return keeps lots and quantities and is Ready (KUA/TIN/04968 to 04971)"}
+{"n": 689, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "second backorder in a row keeps its lot (KUA/TIN/04971 to 04975)"}
+{"n": 690, "day": "26 Dec", "sheet": "Transfers", "result": "ok", "what": "backorder of a vendor receipt: what the lines did not cover gets a line without lot (KUA/TIN/04985 to 04987)"}
+{"n": 691, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "backorder of a delivery from our own stock reserves as before (KUA/TOUT/04997 to 05000)"}
+{"n": 692, "day": "26 Dec", "sheet": "Packages", "result": "bug", "what": "Container chosen for a package without goods of its own stopped the workflow (repaired, d220)"}
+{"n": 693, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "Container set and taken off again for an empty package: both packages show the right place"}
+{"n": 694, "day": "26 Dec", "sheet": "Packages", "result": "bug", "what": "a pallet with one full and one empty box lost its place, Refresh Contents did not bring it back (repaired, d221)"}
+{"n": 695, "day": "26 Dec", "sheet": "Packages", "result": "ok", "what": "Refresh Contents on a pallet with a full and an empty box: it stands where the full one stands"}
+{"n": 696, "day": "27 Dec", "sheet": "Packages", "result": "bug", "what": "PACK/00126 was at the customer and on our shelf at the same time after a part of it was delivered (repaired, d223)"}
+{"n": 697, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "Destination Package that got goods in another place since: Validate refuses and names the place (KUA/TOUT/05076)"}
+{"n": 698, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "goods into a new empty package (KUA/TIN/04975), and a whole package delivered (KUA/TOUT/05023): no message"}
+{"n": 699, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "return of a part of a package: message, second Validate, the goods come back loose and the package stays with the customer (KUA/TIN/05080)"}
+{"n": 700, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "return of the rest: the package comes back with it (KUA/TIN/05082)"}
+{"n": 701, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "whole package with two products returned (KUA/TIN/05086)"}
+{"n": 702, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "return for the package that was in two places: it is in one place again (KUA/TIN/05085, PACK/00126)"}
+{"n": 703, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "part of a package with Create Backorder, and the backorder takes the package along (KUA/TIN/05087 to 05090)"}
+{"n": 704, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "Put In Pack on two lines with different shelves sets both to the same place, one of them changed by hand: Validate says the package would go to two places (KUA/TIN/05095, cancelled)"}
+{"n": 705, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "role Inventory User: New Transfer, Mark as To Do, Put In Pack with its window, Validate, Create Return, Return All"}
+{"n": 706, "day": "27 Dec", "sheet": "Barcode", "result": "ok", "what": "role Inventory User: new transfer on the scan station, scan, Put in Pack with the package type, Validate, count"}
+{"n": 707, "day": "27 Dec", "sheet": "Stock", "result": "ok", "what": "role Inventory User: Count, Clear and Apply in Physical Inventory"}
+{"n": 708, "day": "27 Dec", "sheet": "Scrap", "result": "ok", "what": "role Inventory User: new scrap and Confirm (SCRAP/00117)"}
+{"n": 709, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "role Inventory User: sees rules, warehouses, locations and operation types, without New and without Archive"}
+{"n": 710, "day": "27 Dec", "sheet": "Packages", "result": "ok", "what": "role Inventory User: the card Package too heavy comes up (TBX0000017, 12.5 kg of 10 kg)"}
+{"n": 711, "day": "27 Dec", "sheet": "Stock Ledger", "result": "bug", "what": "phone: Forecast lines on the page Forecast showed internal keys (repaired, d222)"}
+{"n": 712, "day": "27 Dec", "sheet": "Stock Ledger", "result": "ok", "what": "phone: Forecast lines show the product as heading, with kind, quantity and date"}
+{"n": 713, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "phone: signature drawn with the finger and saved"}
+{"n": 714, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "phone: New Transfer from the form to Mark as To Do and Validate (KUA/TOUT/05046)"}
+{"n": 715, "day": "27 Dec", "sheet": "Stock", "result": "ok", "what": "phone: Count, Apply and Clear on the cards"}
+{"n": 716, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "phone: Order, Automate and Snooze on the cards"}
+{"n": 717, "day": "27 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "phone: batch opened on the station (BATCH/00168)"}
+{"n": 718, "day": "27 Dec", "sheet": "Stock Ledger", "result": "ok", "what": "phone: On Hand history shows the product as heading, with quantity, date and location"}
+{"n": 719, "day": "27 Dec", "sheet": "Stock Moves", "result": "ok", "what": "phone: Valuation shows the product as heading, with quantity, value and date"}
+{"n": 720, "day": "27 Dec", "sheet": "Delivery Price Rules", "result": "ok", "what": "phone: a price rule shows its delivery method, variable and operator"}
+{"n": 721, "day": "27 Dec", "sheet": "Stock", "result": "ok", "what": "a count typed on a new line for a product and place that already has a line joins it, with a card (BAL/04331)"}
+{"n": 722, "day": "27 Dec", "sheet": "Stock", "result": "ok", "what": "Apply All on two counts: the normal one is applied, the lot product without a lot is not, with the reason on a card"}
+{"n": 723, "day": "27 Dec", "sheet": "Stock", "result": "ok", "what": "Relocate To Package does not offer a package that stands in another place"}
+{"n": 724, "day": "27 Dec", "sheet": "Stock Ledger", "result": "bug", "what": "phone (emulator): a card showed only the first three of its fields, so place and transfer were missing and the date was cut off, repaired 01:56 (two fields a row), all shown at 02:00 on the page Forecast, On Hand history, Valuation, Delivery Methods and Delivery Price Rules"}
+{"n": 725, "day": "27 Dec", "sheet": "Routes", "result": "ok", "what": "phone (emulator): the card shows all six fields after the same repair"}
+{"n": 726, "day": "27 Dec", "sheet": "Package History", "result": "ok", "what": "phone (emulator): the card shows eight fields after the same repair, the list on the computer keeps its columns"}
+{"n": 727, "day": "27 Dec", "sheet": "Barcode", "result": "bug", "what": "station, start screen: a scanned package showed its place and quantity but not the product in it, on a phone the answer stood below nine tiles, out of sight, repaired 02:08 to 02:18 (answer in the message line, card above the tiles, product, lot and owner on it)"}
+{"n": 728, "day": "27 Dec", "sheet": "Barcode", "result": "ok", "what": "phone (emulator, camera): product, lot and package on the start screen: the answer stands in the camera window (\"50 here, 47 in other warehouses\"), and the card is on top after Close"}
+{"n": 729, "day": "27 Dec", "sheet": "Barcode", "result": "ok", "what": "computer: a package with two products (one with a lot) scanned in the list of an operation type, an empty package and a lot in three places on the start screen"}
+{"n": 730, "day": "27 Dec", "sheet": "Barcode", "result": "ok", "what": "computer: after the change a delivery opened by its number, one unit taken back and scanned again: 1 / 1 as before"}
+{"n": 731, "day": "27 Dec", "sheet": "Barcode", "result": "ok", "what": "real phone (Android, HAP app, dark mode), by Li Wei: a product and a package scanned, both answers right (50 here, 47 in other warehouses, 2 in PACK/00144)"}
+{"n": 732, "day": "27 Dec", "sheet": "Barcode", "result": "bug", "what": "real phone, remark of Li Wei: the card of a product is too complicated, every package and owner has a line of its own (16 lines), repaired 02:37: one line with the total for each place, other warehouses in one line, the rest opens with a tap"}
+{"n": 733, "day": "27 Dec", "sheet": "Barcode", "result": "ok", "what": "computer and phone layout: the new card of a product (5 lines), a line opened and closed, Other warehouses opened, a lot, a package with two products"}
+{"n": 734, "day": "27 Dec", "sheet": "Stock", "result": "bug", "what": "Apply All on lines in packages: the packages kept their old contents and place (PACK/00126 empty, but \"6 at Shelf B\")"}
+{"n": 735, "day": "27 Dec", "sheet": "Stock", "result": "ok", "what": "repaired (d225): one line in a package and one loose line in the same Apply All, 3 -> 2 and 4 -> 3: both on hand right, the package says 2 at once"}
+{"n": 736, "day": "27 Dec", "sheet": "Stock", "result": "ok", "what": "Apply on one line in a package counted to 0: the package is empty and has no place at once (before: after five minutes)"}
+{"n": 737, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "Archive of a warehouse with everything in it (3 steps in, 3 steps out, resupply from another warehouse, five shelves): 8 operation types, 12 locations, 3 routes and their rules off, Buy, Manufacture and MTO stay on"}
+{"n": 738, "day": "27 Dec", "sheet": "Packages", "result": "ok", "what": "Refresh Contents on 49 packages whose stock was gone or changed: empty ones have no place, a partly delivered one shows what was delivered"}
+{"n": 739, "day": "27 Dec", "sheet": "Operation Types", "result": "ok", "what": "Archive of a type of its own without open transfers"}
+{"n": 740, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Archive: gone from To Replenish, in Archived"}
+{"n": 741, "day": "27 Dec", "sheet": "Packages", "result": "bug", "what": "Refresh Contents on an empty box inside another box: the outer box keeps its old place (PACK/00022 in PACK/00023)"}
+{"n": 742, "day": "27 Dec", "sheet": "Packages", "result": "ok", "what": "repaired (d226): the outer box has no place either after 3 s, the same with PACK/00093 in PACK/00094"}
+{"n": 743, "day": "27 Dec", "sheet": "Packages", "result": "ok", "what": "Refresh Contents on a package with goods, one with the customer and one in stock: 2 and KUA/Stock stay"}
+{"n": 744, "day": "27 Dec", "sheet": "Locations", "result": "ok", "what": "repaired (d227): the window of a location lists its putaway rules with Product Category, Package Types, Store to, Sublocation Strategy and Having Category"}
+{"n": 745, "day": "27 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "repaired (d228): Assign All on a batch nobody waits for says so (BATCH/00188)"}
+{"n": 746, "day": "27 Dec", "sheet": "Packages", "result": "ok", "what": "repaired (d230): a new weight of a product reaches the package it is in (16.5 kg) and the note \"Too heavy\" comes"}
+{"n": 747, "day": "27 Dec", "sheet": "Packages", "result": "ok", "what": "repaired (d235): an empty box taken off a pallet: the pallet says 0 kg"}
+{"n": 748, "day": "27 Dec", "sheet": "Packages", "result": "ok", "what": "repaired (d235): a package put into a box with goods and taken out again: 16.5, 24.5, 16.5 kg"}
+{"n": 749, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "a second rule for the same product and place in a fresh form is refused at Location"}
+{"n": 750, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "the address of a warehouse goes to the resupply rules that lead to it or come from it, empty again when it is taken out"}
+{"n": 751, "day": "27 Dec", "sheet": "Stock Ledger", "result": "ok", "what": "pages Forecast and Inventory at Date name the product on every row, no Ledger Key in the lists (d233)"}
+{"n": 752, "day": "27 Dec", "sheet": "Stock Ledger", "result": "ok", "what": "Refresh: rows of deleted operations are gone (d236), no row names a wrong warehouse (d234)"}
+{"n": 753, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "repaired (d228): Assign All on a receipt nobody waits for says \"Nothing waits for these goods\""}
+{"n": 754, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "repaired (d229): goods received at a dock below Input get their next transfer (TWB/IN/05446, TWB/QC/05463)"}
+{"n": 755, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "repaired (d231, d232): 3 of 6 assigned pieces arrive, the rest of the assignment waits for the backorder, seven cases until 13:17 (one delivery, two deliveries, urgent first, a second backorder)"}
+{"n": 756, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "the same after the last change: 3 of 4 arrive, TWY/OUT/05569 has 2 of 2, TWY/OUT/05577 1 now and 1 with the backorder TWY/IN/05580"}
+{"n": 757, "day": "27 Dec", "sheet": "Transfers", "result": "bug", "what": "No Backorder on an assigned receipt: what does not come keeps \"Trigger Another Rule\" and is not offered in the Allocation of the next receipt"}
+{"n": 758, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "repaired (d237): after No Backorder the missing piece of TWY/OUT/05596 is offered in the Allocation of TWY/IN/05613 (Demand 2, From This Receipt 1, Waiting for assignment) and gets it"}
+{"n": 759, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "a receipt in three steps assigned to a delivery: the assignment goes with the goods to the check and to the storage transfer, then the delivery is Ready with 2 of 2 (TWB/OUT/05605)"}
+{"n": 760, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "New Transfer on the page Inventory Operations opens an empty form"}
+{"n": 761, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "Generate Serials / Lots, a typed list with quantity 0 and a serial number with quantity 2: nothing is made, a card says which line"}
+{"n": 762, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "Generate Serials / Lots with a lot product"}
+{"n": 763, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "a delivery of 6 takes 3 from each of two receipts with Assign on the operation: 6 of 6, Ready"}
+{"n": 764, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "return of a lot product, validated"}
+{"n": 765, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "the return of an urgent transfer keeps Priority and Shipping Policy"}
+{"n": 766, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "Product Availability counts the whole warehouse, as in Odoo"}
+{"n": 767, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "Unarchive: the warehouse and its eight operation types are active again"}
+{"n": 768, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "a receipt in three steps that is assigned to a delivery, every step pressed on the screen (it was pressed through the API before): Assign All on IN/05760, the delivery stands in the tab Allocation of QC/05764 and STOR/05770, then OUT/05755 is Ready, 2 of 2, and Done"}
+{"n": 769, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "after the sort rule: putaway takes the rule with the lower priority number (TEST Bin), 7 pieces stay at Stock because no shelf takes 7"}
+{"n": 770, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate of a receipt with a serial product without serial numbers is refused with the reason"}
+{"n": 771, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "after the sort rule: Generate Serials makes three numbers, refuses a number that stands there already, adds one with Keep Current Lines"}
+{"n": 772, "day": "27 Dec", "sheet": "Locations", "result": "ok", "what": "after the sort rule: Replenishment Location on a shelf below a ticked place is refused with a reason, the tick goes off again"}
+{"n": 773, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "after the sort rule: Add to Batch refuses a receipt among deliveries with a reason, takes two deliveries"}
+{"n": 774, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "after the sort rule: a receipt with three lines of one product fills two shelves with a limit of 5 without going over"}
+{"n": 775, "day": "27 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "after the sort rule: Put In Pack on a batch packs both transfers in one package, Validate posts both"}
+{"n": 776, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "after the sort rule: missing goods at a replenishment location are suggested (forecast -3, to order 3)"}
+{"n": 777, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "after the sort rule: Cancel Transfer of a receipt two deliveries wait for: both go back to Take From Stock and wait again"}
+{"n": 778, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "after the sort rule: Archive with open transfers is refused, the card names them"}
+{"n": 779, "day": "27 Dec", "sheet": "Routes", "result": "ok", "what": "Unarchive brings the route and its three rules back, Archive at 16:21 takes them away again"}
+{"n": 780, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "after the sort rule: order S01517 with a route of its own on one line: that line comes from the place the route names, by its own transfer, the other line is bought (RFQ)"}
+{"n": 781, "day": "27 Dec", "sheet": "Stock Moves", "result": "bug", "what": "two lines with different lead times in one delivery: the operation with the lead time of one day gets the date of the transfer a few seconds later, Odoo keeps the date of each operation. Written down, not changed"}
+{"n": 782, "day": "27 Dec", "sheet": "Locations", "result": "ok", "what": "Stock renamed: places below it, operation types, rules, reordering rules and putaway rules show the new name at once"}
+{"n": 783, "day": "27 Dec", "sheet": "Warehouses", "result": "bug", "what": "after Stock was renamed, another number of steps loses it: the rule from Kuantan has no Destination Location, with one step receipts and deliveries keep Input and Output although these are off, a new Repairs type has no Source Location. Waits for a decision"}
+{"n": 784, "day": "27 Dec", "sheet": "Warehouses", "result": "bug", "what": "after Input was renamed, another number of steps makes a second Input with the same barcode, receipts go to the new one, the rules still take from the renamed one. Waits for a decision"}
+{"n": 785, "day": "27 Dec", "sheet": "Reordering Rules", "result": "bug", "what": "after Stock was renamed, a new reordering rule does not fill Location"}
+{"n": 786, "day": "27 Dec", "sheet": "Locations", "result": "ok", "what": "Archive of the second Input place my test made"}
+{"n": 787, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "after the sort rule: Archive is refused while an operation type of another warehouse works inside it, the card names the type"}
+{"n": 788, "day": "27 Dec", "sheet": "Operation Types", "result": "ok", "what": "own type: Unarchive, both locations changed and put back, Archive"}
+{"n": 789, "day": "27 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "three rules ticked in the list: Unarchive at 15:45, Archive at 16:41"}
+{"n": 790, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "after the sort rule: Archive when nothing is open: places, operation types, its rules and its routes are off. One rule stays on, as before: the one with which Kuantan supplies it, its route is off"}
+{"n": 791, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "links by record: Unarchive brings all six places back, the five links stay"}
+{"n": 792, "day": "27 Dec", "sheet": "Locations", "result": "ok", "what": "the five standard places of a warehouse renamed one after the other: titles, places below and the links of the warehouse follow"}
+{"n": 793, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "all five places renamed, 3 to 2 steps in and out: types and rules right, no second place"}
+{"n": 794, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "all five places renamed, 1 step: receipts go to the renamed stock place, no second place"}
+{"n": 795, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "all five places renamed, 3 steps with Buy and Manufacture to Resupply off: the rules are off, no second place"}
+{"n": 796, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "all five places renamed, Buy and Manufacture to Resupply on again: the rules are on and lead to the renamed place"}
+{"n": 797, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "new rule: Location follows when another Warehouse is chosen, also to a renamed stock place"}
+{"n": 798, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "new rule with the route Buy at a renamed stock place: Location, vendor and quantity to order fill in by themselves"}
+{"n": 799, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order at a renamed stock place makes the RFQ for this warehouse"}
+{"n": 800, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "purchase receipt over three steps in a warehouse with renamed places: vendor, input, quality control, stock, all Done with the right places"}
+{"n": 801, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt typed by hand in a warehouse with renamed places: both places fill in by themselves, three steps Done"}
+{"n": 802, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "sales order from a warehouse with renamed places: picked, packed and shipped, all Done"}
+{"n": 803, "day": "27 Dec", "sheet": "Scrap", "result": "ok", "what": "new form: Source Location is the stock place of the first warehouse, Scrap Location is Inventory adjustment, as in Odoo"}
+{"n": 804, "day": "27 Dec", "sheet": "Locations", "result": "ok", "what": "Archive on the renamed stock place of a warehouse in use is refused, the card names the warehouse"}
+{"n": 805, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "warehouse with its old names, links by record: Unarchive right"}
+{"n": 806, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "warehouse with its old names: 3 steps in and 1 out, 2 and 2, back to 1 and 3, always five places, types and rules right"}
+{"n": 807, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "warehouse with its old names: Buy and Manufacture to Resupply off and on, the missing types and rules are made"}
+{"n": 808, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Warehouse of an existing rule changed: Location follows at once, an empty Warehouse or Location cannot be saved"}
+{"n": 809, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order after the rule moved to the other warehouse, one-step receipt Done"}
+{"n": 810, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "new warehouse: five links, exactly five places, nine operation types, ten rules made by themselves"}
+{"n": 811, "day": "27 Dec", "sheet": "Transfers", "result": "ok", "what": "supply of a warehouse with renamed places from another one: pick, pack, out, in, quality control, storage, all Done, the goods end at the renamed stock place"}
+{"n": 812, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "new warehouse from 1 step to 3 steps in and out: still five places, all on"}
+{"n": 813, "day": "27 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "roles: Inventory User only reads the rules, in the form of Inventory Administrator the Location fills in and follows the Warehouse"}
+{"n": 814, "day": "27 Dec", "sheet": "Scrap", "result": "ok", "what": "as Inventory User: a scrap with the proposed places, one with Scrap chosen by hand, one from another warehouse, all Done"}
+{"n": 815, "day": "27 Dec", "sheet": "Warehouses", "result": "ok", "what": "Archive of three test warehouses after the change: places, types and rules are off"}

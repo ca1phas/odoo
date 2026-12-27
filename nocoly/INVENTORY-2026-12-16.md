@@ -4,6 +4,9 @@
 `STATE-2026-11-24.md`, what was removed, and what touches your module. Names only, no ids (`PARALLEL-BUILD.md`);
 the Inventory owner keeps the full change list with ids and the test records.
 
+**Compared with Odoo 19, item by item:** [`inventory-vs-odoo19/`](inventory-vs-odoo19/README.md) (28 Dec 2026). It starts from every menu, setting, field, button, print, message and automatic action of Odoo and says for each: same, different,
+missing or in another module, which test shows it, and what is done about it in which part. Where it differs from *Kept different on purpose* and *Not built* below, it counts.
+
 The newest work comes first: *25 Dec 2026* below, then *22 Dec 2026*; everything after it is the state of 15–21 Dec. Where
 an older section says something else, the newer one counts.
 
@@ -257,7 +260,7 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 03:48. Everythin
 - ***Apply All*** with a counted line of a product with lots that has no lot: the other lines are applied, this one stays with its count, and a card says why.
 - ***Archive* of a warehouse with everything in it** (27 Dec, 03:24): three steps in, three steps out, resupply from another warehouse, six places below *Stock*. Its 8
   operation types, 12 locations and 3 routes with their rules went off. *Buy*, *Manufacture* and *Replenish on Order (MTO)* stay on for the other warehouses. The
-  rule that takes the goods out of the supplying warehouse stays on, as in Odoo; its route is off, so nothing uses it.
+  rule that takes the goods out of the supplying warehouse stays on; its route is off, so nothing uses it. (Corrected on 28 Dec: Odoo archives this rule together with the route, `addons/stock/models/stock_location.py`, `write`. To be changed.)
 
 ### Test data put back (27 Dec, 02:45 to 03:36)
 
@@ -355,6 +358,9 @@ left the supplying rule without a destination, a new operation type *Repairs* go
 - *Standard records* that workflows name by their id, so they must not be deleted (they may be renamed): the place *Inventory adjustment*, where count differences go, *Production* as the destination of repairs, the routes *Buy* and
   *Manufacture*, the activity type *To-Do*.
 - *Names* that workflows look for, so these records must not be renamed: the route *Replenish on Order (MTO)*, the two transit places, and the operation types *Pick* and *Pack* of a warehouse that supplies another one.
+- **Completed on 28 Dec:** a second search, also for names that are built from other fields, found more: a warehouse's own routes ("name of the warehouse: …"), resupply routes (": Supply Product from "), the word "dropship" in the name of a route, the
+  unit to buy in. Until part 3 is done, please do not rename these routes either. All places, with what happens and what is proposed: [`inventory-vs-odoo19/found-by-name.md`](inventory-vs-odoo19/found-by-name.md). What a new company sets up and
+  everything that is fixed: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md).
 
 **Where the *Address* of a warehouse is used:** on the *Return Slip*, and as the contact of transfers between warehouses (through the resupply rules). It changes nothing about quantities, reservation, routes or reordering. When it is
 empty, the return slip prints the company's address, a shipment to that warehouse has no contact, and a receipt from it names the company. A new warehouse gets the company's address by itself; the four without one are old demo records.
@@ -404,7 +410,7 @@ Casimir: *Inventory - a reordering rule's Warehouse sets its Location*, *Invento
 **How to use a link in a workflow of yours:** *Retrieve Related Record* on the warehouse's link, then a short code step that hands on its Record ID or the word `none`, then *Get Single Data* with that value as Record ID. Without the code step the
 run fails when the link is empty (P33 in `TRAPS-HAP-CLI-0.9.md`).
 
-**Still found by a name or by a fixed record, not changed:** *Inventory Sub - one resupply route* finds the two transit places and the operation types *Pick* and *Pack* by name; *Apply* and *Inventory - count selected balances* hold the record of
+**Still found by a name or by a fixed record, not changed** (complete list since 28 Dec: [`inventory-vs-odoo19/found-by-name.md`](inventory-vs-odoo19/found-by-name.md))**:** *Inventory Sub - one resupply route* finds the two transit places and the operation types *Pick* and *Pack* by name; *Apply* and *Inventory - count selected balances* hold the record of
 *Inventory adjustment*, the two resupply workflows (Buy, Manufacture) that of their route. Repair and Unbuild Orders look for *Scrap* and *Stock* by name: asked of hong (Travis) in `CLAIMS.md`.
 
 **An older fault, found on the way, not changed.** When only the *name* of a place is changed through the API, places below it can keep the old path. *Inventory - Location full path* writes the paths below, but *Full Location Path* is itself one of
@@ -420,14 +426,15 @@ they are. A new activity has it empty (seen at 20:37). The field has the setting
 
 ### Written down for the next parts (not started)
 
-Li Wei's list of 27 Dec. Nothing here is started, and nothing here is decided except part A.
+Li Wei's list of 27 Dec. Nothing here is started. A is decided and belongs to part 3. B and C stand with a proposal in [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
+missing or different, with its part: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
 **A. To be made as in Odoo**
 
 1. *Dates of the operations:* the date of the transfer must not be written over the earlier ones.
 2. *Archive* of a warehouse also archives the rule with which another warehouse supplies it.
-3. Proposed, not decided: *Inventory - Location full path* no longer starts on *Full Location Path* (the older fault above). It saves runs as well.
-4. Proposed, not decided: *Inventory Sub - one resupply route* no longer finds the transit places and the operation types *Pick* and *Pack* by name.
+3. Decided on 27 Dec, 23:15: *Inventory - Location full path* no longer starts on *Full Location Path* (the older fault above). It saves runs as well.
+4. Decided on 27 Dec, 23:15: *Inventory Sub - one resupply route* no longer finds the transit places and the operation types *Pick* and *Pack* by name.
 
 **B. To be decided: fixed Malaysian time**
 
@@ -454,7 +461,7 @@ Li Wei's list of 27 Dec. Nothing here is started, and nothing here is decided ex
 ### What another builder needs to know
 
 1. **Workflow runs are limited.** On 25 Dec the organisation had used 866,190 of its 1,000,000 runs of
-   December at 07:46, and 908,250 at 16:49; the allowance is 1,500,000 since then (1,183,522 used on 27 Dec at 14:39). Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
+   December at 07:46, and 908,250 at 16:49; the allowance was raised to 1,500,000 then, and is 2,000,000 now (1,280,671 used on 28 Dec at 00:47). Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
    starts in any app and nothing says so. Please hold automated tests, or ask the App Owner first.
 2. **What a person typed stays.** A quantity typed lower than the demand is no longer raised when another operation of
    the transfer is added or changed; the operation then says *Partially Available*. Sales, Purchase, Manufacturing and
@@ -584,6 +591,8 @@ From the click to the finished result, in seconds.
 
 ### Kept different on purpose
 
+The short list. Item by item, with the reason for each: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
+
 - A refusal is a card on the screen, not a dialog.
 - Routes: one route per sales order line (Odoo 19 allows several). The next transfer of a hand-made chain of pull rules appears when the goods of the one
   before have arrived; Odoo makes all of them at once. *Take From Stock, if unavailable, Trigger Another Rule* ends such a chain. A kit line with a route of its
@@ -606,7 +615,7 @@ From the click to the finished result, in seconds.
 - Put In Pack does not ask for the destination when goods go to different places; it takes the first line's and says so.
 - Labels and slips are Word files; PDF output is charged by the platform.
 - After a changed demand a delivery is reserved again at once. A quantity typed above the demand is posted as typed.
-- An order quantity below what was shipped is allowed, with a notice.
+- An order quantity below what was shipped was allowed, with a notice. When the app was read on 27 Dec at 23:19, a rule on *Order Lines* that refuses it stood there (*The quantity is not lowered below what was delivered*, with Odoo's words). Inventory has not tried it.
 - A batch has one answer for all its partly done transfers, and posts the others when one is refused.
 - A return starts with the whole quantity, and *Return All* leaves it as a draft.
 - *Replenish on Order*: each delivery has its own RFQ line; when nothing can be ordered, the order says so and the goods
@@ -627,6 +636,8 @@ From the click to the finished result, in seconds.
   when *Picked* is taken off, wait five seconds before *Validate* (it says "Nothing to validate" and moves nothing; press again).
 
 ### Not built
+
+The largest parts. All of it, with the part in which it is planned: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
 - Courier connections (rates, shipments, labels and returns from a courier) and SMS on a done delivery.
 - *Product Routes Report* and the picture of a product's routes; Lock/Unlock of a done transfer.

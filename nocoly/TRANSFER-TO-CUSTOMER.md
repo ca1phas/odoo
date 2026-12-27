@@ -83,7 +83,7 @@ Read in the live app on 27 Dec 2026: the steps of all 1,373 workflows, 211 works
 
 | What | Who knows it | State |
 |---|---|---|
-| **Records.** Test and demo records stay here. Master data that the app needs must go: units, taxes, accounts, journals, the standard routes, the standard places (*Inventory adjustment*, *Scrap*, *Production*, *Vendors*, *Customers*, the transit places), activity types, number formats, payment terms. Some workflows name such a record by its id or its name (Inventory's are under *What is fixed* in `INVENTORY-2026-12-16.md`) | Each module owner for their sheets | The list per worksheet is still to be written. At most 10,000 records per worksheet and 50,000 per app go into the file; files in attachment fields and print templates go only as links (documented, page of section 2) |
+| **Records.** Test and demo records stay here. Master data that the app needs must go: units, taxes, accounts, journals, the standard routes, the standard places (*Inventory adjustment*, *Scrap*, *Production*, *Vendors*, *Customers*, the transit places), activity types, number formats, payment terms. Some workflows name such a record by its id or its name (Inventory's are under *What is fixed* in `INVENTORY-2026-12-16.md`) | Each module owner for their sheets | Inventory's list, with the order in which a new company is set up: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md) (28 Dec). The lists of the other modules are still to be written. At most 10,000 records per worksheet and 50,000 per app go into the file; files in attachment fields and print templates go only as links (documented, page of section 2) |
 | **Company**: name, logo, address, registration and tax numbers, bank accounts, e-mail | Casimir | A record in *Companies* |
 | **Warehouses**: name, short name, address, steps, resupply. The places, operation types, routes and rules of a new warehouse are made by the app | Li Wei | Tested in EMS, 27 Dec 2026 |
 | **Keys and connections**: Stripe, MyInvois, everything in the Integration Center, webhooks | Casimir, hong (Travis) | The customer's own accounts and keys. Never send ours along |
@@ -92,7 +92,7 @@ Read in the live app on 27 Dec 2026: the steps of all 1,373 workflows, 211 works
 | **View plug-ins** (*Operation Deck*, *Point of Sale*) | hong (Travis) | Plug-in views were missing after a move (seen on another app, 23 Dec 2026): install the plug-in at the customer first |
 | **Workflows with unpublished changes** | Each module owner | They arrive as drafts and may be switched off (seen on another app, 23 Dec 2026). Publish or discard drafts before the export, compare the number of switched-on workflows after it |
 | **E-mails that are switched off on purpose** | The customer | *Email Confirmation* in the company's Inventory settings (`INVENTORY-2026-12-16.md`) |
-| **Fixed Malaysian time and RM** | All | See `INVENTORY-2026-12-16.md` › *Written down for the next parts*. Nothing to do for a customer in Malaysia |
+| **Fixed Malaysian time and RM** | All | See `INVENTORY-2026-12-16.md` › *Written down for the next parts*, and [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed) for what else is fixed in Inventory. Nothing to do for a customer in Malaysia |
 
 ## 5. Before the customer gets the app
 

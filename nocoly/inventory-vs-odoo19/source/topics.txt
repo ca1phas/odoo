@@ -1,0 +1,108 @@
+# topic|title|importance (1 quantities, documents or a daily job; 2 slower work or information that is missing; 3 comfort; 4 no need)|decision (do, wait, decide, later, no)|part|what is different and why this recommendation|note for rows without one
+# --- 1: quantities, documents, or a daily job that cannot be done
+chains|A route of several steps made by hand|1|do|3A|Odoo makes all transfers of the chain when the order is confirmed; EMS makes the next one when the goods of the one before have arrived. "Trigger Another Rule" ends too early. Decided on 27 Dec|
+kitroute|A kit on an order line with a route of its own|1|do|3A|Belongs to the chain above: the parts are delivered the normal way instead of by that route|
+crossdock|Operation type Cross Dock for each warehouse|2|do|3A|Goods that go straight from the arrivals to the departures. Odoo makes this type for a warehouse that receives and delivers in several steps; in EMS it is added by hand. Goes well with the chain above|
+severalroutes|Several routes on one order line|1|wait|3A|Waits for Casimir's answer (asked in CLAIMS.md)|
+autoorder|Reordering rules on Auto order at once|1|do|3A|Odoo orders the moment a confirmed transfer takes the stock below the minimum; EMS does so only for goods that are manufactured, everything else is ordered the next morning at 05:30|
+expiryfree|Expired lots count as free|1|do|3A|Free To Use and Forecasted still count lots past their removal date. Decided on 27 Dec|
+leadtimes|Days to Purchase, Security Lead Time for Sales|1|do|3A|Two settings that move the dates of purchases and deliveries. Two new fields on Companies, a worksheet of Casimir, so his yes is needed|
+opdates|Dates of the operations of one transfer|1|do|3A|The date of the transfer is written over the earlier ones. Decided on 27 Dec|
+whrule|Archive of a warehouse leaves one rule on|1|do|3A|Only a wrong display: nothing uses the rule. Decided on 27 Dec|
+lock|Lock / Unlock of a done transfer|1|do|3A|A wrong quantity of a done transfer cannot be corrected on the transfer itself. Decided on 27 Dec|
+limits|200 numbers, 200 label lines, 100 transfers in one batch|1|do|4|Odoo has no such limits. Decided on 27 Dec: 1,000 numbers, 1,000 label lines, 300 transfers|
+lotseq|A numbering of its own for the lots of a product|2|do|4|Goes well with 1,000 numbers in one go|
+courier|Connection to couriers: price, shipment, label, tracking, return, cancel|1|do|5|Decided on 27 Dec, Delyva first|Needs a courier connection
+quality|Quality: control points, checks, alerts|1|do|7|Decided on 27 Dec. A paid module of Odoo, all of it is missing|Part of the paid module Quality
+barcodedb|Barcode database: an unknown barcode becomes a product with name and picture|1|do|6|Decided on 27 Dec|Needs an account at a barcode database
+sms|Text message to the customer when a delivery is done|1|do|6|Decided on 27 Dec. In Malaysia an SMS with a link is blocked, so WhatsApp or e-mail is worth a look first|Part of the text message at Validate
+multicompany|Several companies in one app|1|decide||EMS works for one company: nobody is limited to the records of a company, and the workflows take the first company. Proposal: one copy of the app for each company. Several companies in one app would touch the workflows of all modules|EMS works for one company
+# --- 2: slower work, or information that is missing
+contactplaces|Places of a contact (Customer Location, Vendor Location)|2|do|3A|Goods for or from one contact can go to a place of their own, for example a consignment place. Two new fields on Contacts, a worksheet of Casimir, so his yes is needed|
+delayalert|A chain of transfers: the deadline goes on, and a warning when an earlier transfer is late|2|do|3A|The planner sees too late that goods for a delivery are late. A new date on the order goes to all its open transfers already; one that is typed on an operation stops at its own transfer|
+defaultwh|The usual warehouse, for the company and for each person|2|do|3A|EMS takes the warehouse that was made first; Odoo the first of the list, or the one chosen for the person|
+routeorder|The order in which routes and rules are tried|2|do|3A|The field Sequence exists and is used, it is only hidden|
+smallchecks|Warnings and refusals that are missing|2|do|3A|For example: tracking switched on while there is stock without numbers, rules that lead in a circle, goods of two couriers in one package|
+policytype|Shipping Policy as the usual setting of an operation type|2|do|3A|As soon as possible, or all at once: set once for a type instead of on every order. In EMS it stands on the order and on the company|
+activities|Activities on transfers, lots and batches; the person responsible for a product|2|do|3B|Planned to-dos exist for orders, invoices and other documents, not for these. The responsible person of the product is told in Odoo when a replenishment fails or a lot is about to expire|Activities cannot be planned here
+replinfo|Window that explains a replenishment: dates, forecast, other vendors, other warehouses|2|do|3B|EMS shows the result, not how it came about|The window Replenishment Information
+rulemessage|What a rule does, in words, and who is told when it fails|2|do|3B|A wrong rule is found faster when the screen says in words what it does|
+traceability|One traceability report, up and down the chain, with a print|2|do|3B|The information is there in several lists on the lot; for a recall one report is needed|
+lotcustomer|Which customer has a lot|2|do|3B|For a recall|
+lotorders|Orders and purchases of a lot|2|do|3B|Useful for a recall. Today the orders and purchases of a lot are found through its transfers, one by one|The number of orders of the lot
+routesreport|Product Routes Report and the picture of a route|2|do|3B|Decided on 27 Dec|Part of the Product Routes Report
+pickdesc|Texts for the warehouse on the picking list|2|do|3B|Three texts on the product: for receipts, deliveries and internal transfers|
+movepackaging|Packs on the picking list (2 boxes of 12)|2|do|3B|The picker takes boxes, not pieces. The number is kept already, it is only not shown|The packs of a line
+slipdetails|Delivery slip: what is still to come|2|do|3B|EMS names the next delivery; Odoo lists the goods|
+expiry-slip|Expiration dates on the delivery slip|2|do|3B|Needed for food and medicine. The lot knows its date, it is only not printed|The slip shows the lot without its expiration date
+expirysigns|Expiration date typed on the receipt, and a sign on expired lots|2|do|3B|In EMS the date is worked out when the lot is made and corrected on the lot|
+stockreport|Stock report by product, with the panel of warehouses|2|do|3B|On the Operation Deck without that panel; the total of free goods for a product is missing|
+forecastreport|Forecasted report: graph, pairs of supply and demand, Reserve on a line|2|do|3B|EMS has a list on the product and a page with tables|In the tables of the page Forecast
+availability|Late deliveries as a filter, and a sign on each line|2|do|3B|Product Availability is worked out on the form only, so a list cannot use it|
+conflicts|Counts: the lines whose stock changed since, one by one|2|do|3B|EMS asks once for all lines|One choice for all lines, the lines are not listed
+countreason|Reason of a count, also for Apply All|2|do|3B|Afterwards nobody knows why the stock was changed. Apply All does not ask; Odoo writes the reason on the moves|The reason of a count
+countdate|Another date for a count that is typed later|2|do|3B|A count of 31 December that is typed in January belongs to December|The day of a count
+blindcount|Count without seeing the expected quantity|2|do|3B|A count is more reliable when the person does not see the number that should be there|
+countsheet|Count sheet for the lines that are ticked|2|do|3B|Prints what has to be counted now, instead of a whole location|
+massactions|Buttons above ticked transfers (Confirm, Check Availability, Validate, Print, Cancel)|2|do|3B|Only Add to Batch is there; many transfers together go through a batch|
+doneby|Who did a movement, in Moves History|2|do|3B|To see who moved the goods without opening each transfer|
+scheduler|Run the scheduler by hand|2|do|3B|The three timed runs cannot be started by a person|
+groupby|Group the lists by a field|2|do|3B|HAP can group a view by one field. Proposal: for the lists used most (Transfers, Stock, Moves History, Reordering Rules, Lots). The rest is on the Operation Deck|Not offered in the list itself; the Operation Deck has groups for many lists
+filters|Ready-made filters|2|do|3B|Most of these can be reached with the general filter or on the Operation Deck. Proposal: add them where a group is added|Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name
+shipweight|Weight on the scale, with the boxes|2|do|5|A courier's price needs the real weight of a parcel|
+trackinglinks|One tracking link for each parcel|2|do|5|Comes with the connection to a courier|
+customs|Customs data (HS code, who pays the duties)|2|do|5|Only for parcels to other countries|Needed for parcels to other countries
+autobatch|Automatic batches by courier and by weight|2|do|5|When a courier collects: one batch for each courier, up to a weight|
+batchorder|The order of the stops in a batch|2|do|5|By hand or by postal code|The stops cannot be put in order
+map|Map of the stops of a batch|3|do|5|HAP has a map view; the addresses need a position first|
+commands|Command barcodes (Validate, Cancel, Put in Pack …) and the sheet to print them|2|do|6|Somebody who holds a scanner does not have to touch the screen. The buttons are there already|
+scanadd|Scan screen: add a product by hand, choose the place from a list, a button for a pack|2|do|6|For goods whose barcode is missing or cannot be read|
+scanbatch|Scan screen: lines of a batch by place|2|do|6|The picker walks from place to place, not from transfer to transfer|
+productbarcodes|A page to give many products their barcode|3|do|6|Once at the start, for all products without a barcode. Today it is typed in the list of variants|
+# --- 3: comfort
+nomenclature|Own barcode patterns|3|later||Odoo's default patterns and GS1 are built in. Needed only for a customer who prints patterns of its own, for example weight barcodes with another prefix|The rules by which a barcode is read are built in
+numbering|A number series for each operation type|3|later||The number of a transfer stays unique, it only has gaps within one type. A change would touch every module that makes transfers|
+overview|Overview with a card and counts for each operation type|3|no||It is on the Operation Deck, built by hong (Travis)|On the Operation Deck
+dash|Dashboards of Odoo (Warehouse Metrics, and the paid ones)|3|later||EMS has pages of its own. Useful first: goods by age, and negative stock|A chart of Odoo's dashboard
+statbuttons|Buttons from one form to a list|3|later||The list is opened by itself and filtered|No button on this form; the list is opened and filtered
+pivots|Free pivot tables and graphs|3|no||Ready-made tables and charts; free ones on the Operation Deck|
+batchcharts|Charts of batches|3|later||Only useful with many batches a day|
+cardviews|Card views and the calendar of all batches|3|later||Lists, boards and the calendar of the docks do the same|
+packlist|A list of the packages of a transfer|3|later||The packages stand on the lines|The packages stand on the lines, there is no list of them
+packdest|Put In Pack when the goods go to different places|3|later||EMS takes the first place and says so|The place of each line is set in the list before packing
+packlines|Pack the lines that are ticked|3|no||The lines are chosen with Picked|
+addpackages|A window that adds whole packages from the stock|3|later||The scan screen does it|
+wavelist|Waves from ticked lines|3|later||In EMS the batch is made first, then its lines are chosen|The lines are chosen on the batch
+lotpick|Many serial numbers at once on a line|3|later||Every number has a line of its own; it is reserved, scanned or typed there|
+pickfrom|Choose one stock line instead of place, lot, package and owner|3|later||The same result with four fields instead of one|
+smallfields|Small fields|3|later||For example the unit of a capacity, the routes of the parent category|
+smallprints|Small prints|3|later||The same labels are printed from another place, or as a page instead of ZPL|
+packlabel|Label with the barcode of a pack|3|later||Only for a company that puts its own barcode on its boxes|
+zplsizes|Label sizes in the window, and a preview|3|later||All sizes can be printed already, from Label Prints|
+pack-qr|QR code with all numbers of a package|3|later||Only for a customer who reads a whole box with one code|
+emptyloc|List of empty places|3|later||A location does not know its quantity yet|Empty places cannot be listed
+favorites|Favourite operation types|3|later||Only useful with many operation types|A star for one's own operation types
+productplaces|A production or loss place for one product|3|later||Rare: normally all products share one place|
+carrierroutes|A route chosen by the delivery method|3|later||Only where the goods of one courier leave another way than the rest|A route chosen by the delivery method
+uompackage|Package type and routes of a packaging|3|later||The type of a package is chosen when it is packed|
+references|Transfers and orders of a reference|3|no||They are found through the operations|Through the operations
+dropviews|A list of its own for dropships|3|no||On the Operation Deck, and by a filter|On the Operation Deck, and by a filter
+returnlines|The window in which the lines of a return are chosen|3|no||The return opens as a draft and is changed there; the same result with one window less|
+# --- 4: no need
+switches|Settings that switch a function on|4|no||In EMS these functions are always on: less to set up. What decides is the product, the warehouse or the operation type|Always on, there is no switch
+devmode|Fields that Odoo shows only in developer mode|4|no||Not for the user of Odoo either|Developer mode only in Odoo
+cards|Dialogs|4|no||A card on the screen and a second button instead of a dialog: a workflow of HAP shows a card or opens a page, it has no window that asks and waits for the answer|A card on the screen instead of a dialog
+smallways|Small differences in the way it works|4|no||The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes|
+othermessage|Another way instead of a refusal|4|no||In EMS the value follows by itself or cannot be typed, so there is mostly nothing to refuse|
+atvalidate|Said at Validate, not while typing|4|no||The mistake is stopped, only one step later|
+stricter|EMS refuses more than Odoo|4|no||On purpose|
+smallplaces|The same information in another place|4|no||The information is there, in another place|In a view of its own
+fixedlists|Fixed lists (removal strategies)|4|no||Nobody edits them in Odoo either|A fixed list
+mergelines|Two lines for the same product stay two lines|4|no||The quantities are the same|
+decimals|Decimal places|4|no||Up to six are taken; Odoo follows the decimals set for units|Up to six decimals are taken; Odoo follows the decimals set for units
+properties|Properties: extra fields added by a user|4|no||In HAP an administrator adds a field|An administrator adds a field in HAP
+courier-abroad|Couriers of other countries|4|no||USA, Belgium, France, India, Australia and others|For another country
+rfid|RFID readers|4|no||Needs the reader and its driver on the phone; HAP has none|Needs the reader and its driver on the phone
+iot|Scales and printers connected to the app|4|no||Needs a device box beside the computer; HAP has none|Needs a device box
+autoprint|Papers go to the printer by themselves|4|no||The files are kept on the transfer and printed by hand; HAP cannot reach a printer|
+email|Delivery e-mail|2|do|own task|Built and switched off on purpose; to be switched on later, see the open task in the Inventory report|

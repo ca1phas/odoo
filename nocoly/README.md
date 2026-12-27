@@ -21,6 +21,7 @@ from.
 | **Rebuilding an Odoo module** | [`BUILD-RULES.md`](BUILD-RULES.md) — the rules of the Odoo Replica (AI) programme: plan first, native first, laid-out forms, every step tested in the UI, nothing of Odoo cut silently, and when a module is done |
 | **Building beside other people or AI sessions** | [`PARALLEL-BUILD.md`](PARALLEL-BUILD.md) — owners, claims, naming, the register scan; [`MODULES.md`](MODULES.md) — who owns which module; [`CLAIMS.md`](CLAIMS.md) — who is writing what now, and the open requests to each module (24–25 Dec 2026) |
 | **Working on, or with, Inventory** | [`INVENTORY-2026-12-16.md`](INVENTORY-2026-12-16.md) — what it does today, what the other modules need to know, speed, where it differs from Odoo on purpose, and what is not built (25 Dec 2026) |
+| **Asking what Inventory lacks compared with Odoo 19** | [`inventory-vs-odoo19/README.md`](inventory-vs-odoo19/README.md) — every menu, setting, field, button, print and message of Odoo's Inventory, the paid parts too: same, different, missing or in another module, with the test that shows it and what to do; what a new company sets up; what is found by its name (28 Dec 2026) |
 | **Catching up on the app as it is** | [`STATE-2026-11-24.md`](STATE-2026-11-24.md) — the app, this repo and its branches on 24 Nov 2026; [`REVIEW-2026-11-24.md`](REVIEW-2026-11-24.md) — what to keep, what to add, how to re-review; [`TRAPS-HAP-CLI-0.9.md`](TRAPS-HAP-CLI-0.9.md) — traps found since hap-cli 0.8.31 (drafts) |
 
 ```

@@ -1,0 +1,118 @@
+# Inventory: Odoo 19 compared with EMS
+
+28 December 2026. Asked for by Li Wei (Module Owner, Inventory): EMS Inventory shall be able to replace Odoo 19 Inventory completely, the paid functions too. So this list starts from Odoo and not from what we have built. Every menu, setting,
+screen, button, filter, field, print, refusal, warning and automatic action of Odoo's Inventory was written down first, and then looked for in EMS. EMS was only read for it; nothing in the app was changed.
+
+## Result
+
+| Result | Items | Meaning |
+|---|---|---|
+| **Same** | {{S}} | EMS does the same. The list names the test that shows it; {{E_NO}} have no test yet |
+| **Different** | {{D}} | The function is there and works in another way, or stands in another place |
+| **Missing** | {{N}} | Not in EMS |
+| **Other module** | {{O}} | It belongs to Products, Sales, Purchase, Invoicing, Contacts, Manufacturing or Maintenance. {{THERE}} are there, {{NOTTHERE}} are not there or were not compared: [list](other-modules.md) |
+| Not sure | 0 | Every open question was settled in the source, in the app or in the tests |
+| **All** | **{{REAL}}** | {{TECH}} more are technical (a *Discard* button, the label of a unit) and are not counted |
+
+What to do with the {{D}} + {{N}} items that are different or missing (a proposal, except where the list says "decided"):
+
+| | Items |
+|---|---|
+| Part 3A: quantities, dates and documents as in Odoo | {{P3A}}, and {{PWAIT}} that wait for Casimir's answer |
+| Part 3B: screens, reports and prints | {{P3B}} |
+| Part 4: higher limits | {{P4}} |
+| Part 5: couriers and tours | {{P5}} |
+| Part 6: barcode database, text messages, scan screen | {{P6}} |
+| Part 7: Quality | {{P7}} |
+| Delivery e-mail, a task of its own, switched off on purpose | {{POWN}} |
+| Decision needed: several companies in one app | {{PDEC}} |
+| Later, when a customer needs it | {{PLATER}} |
+| Leave as it is | {{PNO}} |
+
+## The files
+
+| File | What is in it |
+|---|---|
+| [`missing-and-different.md`](missing-and-different.md) | The {{D}} + {{N}} items by topic and importance. **Work from this one** |
+| [`new-company.md`](new-company.md) | What a new company sets up from zero, and what is still fixed in EMS: what Odoo does, and whether to change it |
+| [`found-by-name.md`](found-by-name.md) | Where a workflow, a rule or a screen finds a record by its name |
+| [`not-tested.md`](not-tested.md) | The {{E_NO}} items that are called "same" without a test, for the acceptance test |
+| [`other-modules.md`](other-modules.md) | The {{O}} items of other modules |
+| [`tests.md`](tests.md) | The tests that are named as evidence |
+| [`all-items.csv`](all-items.csv) | All items in one table, for a spreadsheet |
+| [`source/`](source/) | The data behind these pages and the script that makes them, see [below](#keeping-it-up-to-date) |
+| One file for each area, below | Every item with its place in Odoo's source, its place in EMS, the result, the difference and the evidence |
+
+{{BYAREA}}
+
+{{BYKIND}}
+
+## Missing or different, by importance
+
+### Importance 1: quantities, dates or documents, or a daily job that cannot be done ({{I1}} items)
+
+{{RANK1}}
+
+Not counted above, but part of the same work: records that a workflow finds by name or by a fixed id, see [`found-by-name.md`](found-by-name.md) and [`new-company.md`](new-company.md#what-is-still-fixed).
+
+### Importance 2: the work takes longer, or information is missing ({{I2}} items)
+
+{{RANK2}}
+
+### Importance 3: comfort ({{I3}} items)
+
+{{RANK3}}
+
+### No need: leave as it is ({{I4}} items)
+
+{{RANK4}}
+
+## Decisions for the Module Owner
+
+1. **Several companies in one app?** Proposal: no, one copy of the app for each company. Inventory's records do not carry a company, nobody is limited to the records of one, and the workflows of all modules take the first company. Several
+   companies in one app would mean work in every module.
+2. **A hidden key on the routes *Buy*, *Manufacture* and *Dropship*?** Proposal: yes, as *Replenish on Order (MTO)* already has one (`mto`). Then no workflow needs their name or their id. Odoo does the same with fixed external ids
+   (`purchase_stock.route_warehouse0_buy`, `mrp.route_warehouse0_manufacture`, `stock_dropshipping.route_drop_shipping`). The decision of 27 Dec, "no key", was about the places of a warehouse; those are linked by record now.
+3. **What is new in part 3A**, because it was found only now: rules on *Auto* order at once; the operation type *Cross Dock*; *Days to Purchase* and *Security Lead Time for Sales*; places of a contact; the usual warehouse; the order of routes and rules; a deadline that goes on along
+   the chain; the missing warnings; *Shipping Policy* on the operation type; the names in [`found-by-name.md`](found-by-name.md). Four of the fields stand on *Companies* and *Contacts*, worksheets of Casimir, so his yes is needed first.
+4. **Part 3 in two halves?** Proposal: yes. 3A changes quantities, dates and documents and has to be tested most carefully; 3B adds screens, reports and prints and changes no stock.
+5. **RM and Malaysian time.** Proposal: RM yes, first Inventory's three workflows, after *Companies* has a currency; the time not yet, as long as the customers are in UTC+8. Both are explained in [`new-company.md`](new-company.md#what-is-still-fixed).
+6. **"Leave as it is" and "later"**: {{PNO}} and {{PLATER}} items. Anything that a customer needs can be moved up.
+
+## How sure "same" is
+
+| Evidence of the {{S}} items that are called "same" | Items |
+|---|---|
+| Seen on the screen by the Inventory session, 25 to 27 Dec (S-…) | {{E_S}} |
+| Seen in the browser test of hong (Travis), 24 and 25 Dec (UF:…) | {{E_UF}} |
+| Tried through the API only, not on the screen (A-…) | {{E_A}} |
+| A rule or a setting that hong (Travis) tried in the browser on 24 Dec (N…) | {{E_N}} |
+| Read in the settings of the app, for example that nobody can delete a location | {{E_SET}} |
+| **Not tested** ([list](not-tested.md)) | {{E_NO}} |
+
+"Same" means that the function is there and did the right thing in the tests that are named. It does not mean that every combination was tried. The acceptance test (part 8) is still to come: many people at once, large numbers of documents, imported
+data, a real phone and an iPhone, the same numbers as Odoo, and a move of the app to another organisation.
+
+## What was compared with what
+
+- **The free part of Odoo:** the source of Odoo 19.0 in this repository (`addons/`, last change of `stock` on 3 Dec 2026). Modules: `stock`, `stock_account`, `stock_landed_costs`, `stock_picking_batch`, `stock_fleet`, `stock_delivery`, `delivery`,
+  `delivery_stock_picking_batch`, `delivery_mondialrelay`, `stock_dropshipping`, `stock_sms`, `stock_maintenance`, `product_expiry`, `barcodes`, `barcodes_gs1_nomenclature`, `purchase_stock`, `sale_stock`, `purchase_requisition_stock`, and the
+  dashboard *Warehouse Metrics* (`spreadsheet_dashboard_stock_account`). The items were taken from these files by a script; for what happens by itself the methods were read.
+- **The paid part:** its source is not public, so {{P_PAGES}} pages of Odoo's documentation for 19.0 were read on 27 and 28 Dec 2026 (Barcode, Quality, couriers, printers and scales). The links stand in [`p-paid-parts.md`](p-paid-parts.md). That Barcode, Quality
+  and Shop Floor are paid stands on [Odoo's own comparison](https://odoo.com/blog/business-hacks-1/odoo-community-vs-odoo-enterprise-which-one-should-you-choose-for-your-business-2406) (27 Aug 2026).
+- **EMS:** worksheets, fields, views, buttons, rules, prints, pages and charts as read on 27 Dec 2026, 23:19; the steps of all workflows as read on 27 Dec, 15:28, and the 30 workflows that were changed after it again on 28 Dec, 00:08.
+- **Not compared:** what Manufacturing, Repair, the Point of Sale and the web shop add to Inventory (other modules); the general functions of the paid edition that have nothing to do with Inventory alone (Studio, Spreadsheet, Documents, Sign, the
+  phone app, the production schedule); help texts; Odoo's demo data; technical models that no user sees.
+
+## Keeping it up to date
+
+The pages are made by a script, so never edit them. When something is repaired, change its line in [`source/items.jsonl`](source/items.jsonl): `result` to `S`, the new place in `ems`, the new test in `evidence`, `note` and `topic` empty. A new
+test gets a line at the end of [`source/tests.jsonl`](source/tests.jsonl). Then run both, from the root of this repository:
+
+```
+python3 nocoly/inventory-vs-odoo19/source/build.py
+python3 nocoly/inventory-vs-odoo19/source/build.py check
+```
+
+The first writes the pages and counts, the second checks links, tables and counts. The number of an item never changes, so it can be named in a commit, a request or a chat (for example C-285). Whose sheet it is decides who builds it
+([`../MODULES.md`](../MODULES.md)).
