@@ -573,7 +573,8 @@ const from = async id => (await api.get(TR, id, ['Source Location']))['Source Lo
 const boardCols = async (view, word) => { await ems.list(BT, view); await sleep(2000); await search(word).catch(() => {}); await sleep(2000); const cols = page1.locator('.boardDataRecordListWrap'), out = {}; for (let i = 0; i < await cols.count(); i++) { const w = cols.nth(i), t = (await w.locator('.boardTitle').count()) ? (await w.locator('.boardTitle').first().innerText()).trim() : 'Not specified'; if (!(await w.locator('.boardDataRecordItemWrap').count())) continue; await w.scrollIntoViewIfNeeded().catch(() => {}); await sleep(700); out[t] = (await w.locator('.boardDataRecordItemWrap').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim()); } return out; };
 const onPage = async (view, word) => { await ems.list(BT, view); await sleep(2500); await search(word).catch(() => {}); await sleep(2500); return (await page1.locator('body').innerText()).replace(/\s+/g, ' '); };
 await T.step(7, async c => {
-  const N = S.names; T.need('waves'); for (const id of S.waves) if (!/Cancelled|Done/.test(await bst(id))) { await onB(c, id, 'Cancel / Detach'); await c.until(BT, id, {'Status': 'Cancelled'}, 120); }
+  const N = S.names; T.need('waves'); if (S.tb && (await bst(S.tb)) === 'Cancelled') { S.tb = 0; S.cat = 0; for (const k of ['k1', 'k2']) { S[k] = 0; S[k + 'r'] = 0; } }      // an earlier try was cleaned up
+  if (S.auto && (await api.get(OTs, S.auto, ['Active'])).Active === 'off') { await ems.open(OTs, S.auto, 'Archived'); await press(c, 'Unarchive'); await c.until(OTs, S.auto, {'Active': 'on'}, 90); } for (const id of S.waves) if (!/Cancelled|Done/.test(await bst(id))) { await onB(c, id, 'Cancel / Detach'); await c.until(BT, id, {'Status': 'Cancelled'}, 120); }
   for (const k of ['v1', 'v2']) await cancel(c, S[k]); for (const id of (await batchesOf(S.auto)).filter(x => !/Cancelled|Done/.test(x.Status)).map(x => x._rowid)) await onB(c, id, 'Cancel / Detach');
   for (const k of ['dock1', 'dock2']) await mk(c, k, LOC, {'Location Name': N[k], 'Parent Location': st(), 'Location Type': 'Internal'});
   if (!S.dock) { c.saved('Dispatch Management and Docks', await ems.edit(OTs, S.auto, {'Automatic Batches': 'off'})); c.saved('Dispatch', await ems.edit(OTs, S.auto, {'Dispatch Management': 'on'})); c.saved('Docks', await ems.edit(OTs, S.auto, {'Docks': [`${st()}/${N.dock1}`, `${st()}/${N.dock2}`]})); S.dock = 1; }
@@ -584,9 +585,28 @@ await T.step(7, async c => {
   if (!S.cat) { await c.until(BT, S.tb, {'Vehicle Category': S.veh.cat, 'Driver': S.veh.driver}, 180); c.saved('Vehicle Category and date', await ems.edit(BT, S.tb, {'Vehicle Category': N.lorry, 'Scheduled Date': `${T.day(1)} 10:00`})); S.cat = 1; }
   if ((await tfOf(S.tb)).split(' ').length < 2) c.saved('Transfers to Add', await ems.edit(BT, S.tb, {'Transfers to Add': [S.k1r, S.k2r]}));
   await poll(() => tfOf(S.tb), v => v.split(' ').length === 2, 240); if ((await bst(S.tb)) === 'Draft') await onB(c, S.tb, 'Confirm'); await c.until(BT, S.tb, {'Status': 'In Progress'}, 180);
-  await c.until(BT, S.tb, {'Vehicle Category': N.lorry, 'Weight': 20, 'Volume': 0.1, 'Weight Used': x => Math.abs(num(x) - 50) < 0.01, 'Volume Used': x => Math.abs(num(x) - 10) < 0.01}, 180);
+  await c.until(BT, S.tb, {'Vehicle Category': N.lorry, 'Weight': 20, 'Volume': 0.2, 'Weight Used': x => Math.abs(num(x) - 50) < 0.01, 'Volume Used': x => Math.abs(num(x) - 20) < 0.01}, 180);
   for (const k of ['k1', 'k2']) { await c.until(TR, S[k], {'Source Location': `${st()}/${N.dock1}`, 'Status': 'Waiting'}, 180); }
 }, {limit: 900});
+await T.step(8, async c => {
+  const N = S.names; T.need('tb'); const dock = `${st()}/${N.dock1}`; c.saw('Relocate moves a whole stock line (as Odoo stock.quant.relocate), so 20 of the tins go to the dock by an internal transfer');
+  if (!S.load) { await fresh(TR, 'All Transfers'); await fill({'Operation Type': `${B.main}: Internal Transfers`, 'Source Location': st(), 'Destination Location': dock}); await ems.idle(500, 4000); await newLine(OPS, MOVE, async () => { await fill({'Product': N.red, 'Demand': 20}); return ems.submit(); }); const r = await ems.submit(); c.saved('20 to Dock 1', r); S.load = r.rowId; }
+  await toDo(c, S.load); await done(c, S.load); if ((await bst(S.tb)) !== 'Done') { await onB(c, S.tb, 'Check Availability'); for (const k of ['k1', 'k2']) { await c.until(TR, S[k], {'Status': 'Ready'}, 180); await reservedIs(c, S[k], N.red, 10); } }
+  S.tbr = S.tbr || (await api.get(BT, S.tb, ['Batch Reference']))['Batch Reference'];
+  if (!S.views) { const a = await boardCols('Batches by Dock', S.tbr); c.ok('Batches by Dock: under Dock 1', Object.entries(a).some(([t, l]) => t.includes(N.dock1) && l.some(x => x.includes(S.tbr))), JSON.stringify(a).slice(0, 250)); const b = await boardCols('Batches by Vehicle', S.tbr); c.ok('Batches by Vehicle: under its vehicle', Object.entries(b).some(([t, l]) => t.includes(S.veh.plate) && l.some(x => x.includes(S.tbr))), JSON.stringify(b).slice(0, 250)); for (const v of ['Dock Dispatching', 'Dispatch Calendar']) { const t = await onPage(v, S.tbr); c.ok(`${v} shows the batch`, t.includes(S.tbr), t.slice(t.indexOf(v), t.indexOf(v) + 300)); await ems.shot(`view-${v.split(' ')[1]}`); } S.views = 1; }
+  if ((await bst(S.tb)) !== 'Done') await onB(c, S.tb, 'Validate'); await c.until(BT, S.tb, {'Status': 'Done'}, 240); for (const k of ['k1', 'k2']) await c.until(TR, S[k], {'Status': 'Done'}, 90);
+  await c.until('Product Variants', S.redV, {'On Hand': 32}, 90); c.eq('stock of red tin', leanest(await stock(N.red)), leanest({[st()]: [32, 0, 32]}));
+}, {limit: 900});
+await T.step(9, async c => {
+  const N = S.names; T.need('auto'); await dockDl(c, 'm9', B.customer, N.blue, 5); if (!S.tc) { await fresh(BT, BT); await fill({'Operation Type': N.auto}); await ems.idle(500, 4000); await fill({'Dock': `${st()}/${N.dock2}`, 'Transfers to Add': [S.m9r]}); const r = await ems.submit(); c.saved('batch at Dock 2', r); S.tc = r.rowId; }
+  if (!S.emptied) { await c.until(TR, S.m9, {'Source Location': `${st()}/${N.dock2}`, 'Batch Transfer': x => !!x}, 240); await sleep(5000); c.saved('Dock emptied', await ems.edit(BT, S.tc, {'Dock': ''})); S.emptied = 1; }
+  await c.until(TR, S.m9, {'Source Location': st(), 'Status': 'Ready'}, 240); await reservedIs(c, S.m9, N.blue, 5); if ((await bst(S.tc)) !== 'Cancelled') await onB(c, S.tc, 'Cancel / Detach'); await c.until(BT, S.tc, {'Status': 'Cancelled'}, 120); await c.until(TR, S.m9, {'Batch Transfer': x => !x, 'Status': /Ready|Waiting/}, 60);
+}, {limit: 900});
+await T.step(10, async c => {
+  const N = S.names; await cancel(c, T.need('m9')); if ((await api.get(OTs, S.auto, ['Active'])).Active !== 'off') { await ems.open(OTs, S.auto); await press(c, 'Archive'); } await c.until(OTs, S.auto, {'Active': 'off'}, 90);
+  if (!S.n1) S.n1 = await transfer(c, 'Delivery Orders', B.customer, [[N.red, 1]]); if ((await status(S.n1)) !== 'Cancelled') { await toDo(c, S.n1, /Ready|Waiting/); await sleep(60000); c.eq('no batch by itself', (await api.get(TR, S.n1, ['Batch Transfer']))['Batch Transfer'] || '', ''); } await cancel(c, S.n1);
+  for (const k of ['red', 'blue']) c.eq(`nothing of ${k} tin is reserved`, Object.values(await stock(N[k])).reduce((a, x) => a + x[1], 0), 0);
+}, {limit: 560});
 
 // ═══ part 4
 const page1 = ems.page;
