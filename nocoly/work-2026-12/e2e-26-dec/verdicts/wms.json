@@ -261,6 +261,17 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-WMS-23",
+   "verdict": "satisfied",
+   "why": "Labels, the scan station for receipts, deliveries, batches and counts, the packing and scan rules and the archive all work and agree with the transfers; all fifteen steps pass on fresh records (run 3). Step 7 is run with Allow Extra Products unticked: it is ticked by default, as in Odoo, and the station then adds the product and names it.",
+   "records": [
+    "run 3: TEST 26DEC WMS r3 Scan receipts, Scan deliveries, torch, paint pot",
+    "XVQ/SCRCWC/05721"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
