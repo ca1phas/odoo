@@ -180,6 +180,34 @@
    "findings": [
     "E2E-WMS-B8"
    ]
+  },
+  {
+   "id": "E2E-WMS-16",
+   "verdict": "partly",
+   "why": "A warehouse with three steps in and three steps out works from opening to closing: every next transfer comes by itself with goods, shelf and priority, a short pick, a cancelled order and a return take the right way, one step works at once after the change, and archive, refusals and unarchive are right. Only the stock reference of an order lists its operations as equal lines.",
+   "records": [
+    "Warehouses: TEST 26DEC WMS Hub (MHR), archived",
+    "Orders: S01280",
+    "Stock References: S01280"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B9"
+   ]
+  },
+  {
+   "id": "E2E-WMS-17",
+   "verdict": "partly",
+   "why": "Goods bought, shipped by the vendor or made for one order follow this order in every step: more, less, cancelled by the buyer, cancelled by the customer, and the delivery takes exactly the goods that were ordered for it. Only the to-do about a manufacturing order whose sales order was cancelled cannot be seen on the manufacturing order.",
+   "records": [
+    "Orders: S01296 (O2), S01310 (O6)",
+    "Purchase Orders: P00618",
+    "Manufacturing Orders: WH/MO/00374"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B10"
+   ]
   }
  ],
  "findings": [
@@ -350,6 +378,45 @@
    "old": "WMSD-B3 (the shares were repaired, the order on the screen is what is left)",
    "flow": "E2E-WMS-15",
    "id": "E2E-WMS-B8"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "A stock reference shows its operations as equal lines, without naming the transfers",
+   "happens": "The reference of a sales order from a warehouse with three steps lists three times the same line: product, 10, 10, Done. Neither the tab Stock Moves nor the window of the button says which line is the Pick, which the Pack and which the delivery.",
+   "should": "Each line names its transfer, or its two places. Odoo names the transfers on the reference itself (field Transfers of stock.reference).",
+   "repeat": "Warehouse with Outgoing Shipments in 3 steps: confirm a sales order for one product and validate Pick, Pack and delivery. Inventory › System Tables › Stock References: open the number of the order, press Stock Moves.",
+   "cause": "The list Stock Moves on Stock References shows only the four columns Product, Demand, Quantity and Status. Transfer, Source Location and Destination Location are fields of the operation, they are only not chosen as columns.",
+   "where": "Stock References › Stock Moves (worksheet 6ac325820e590eb436fe2f39)",
+   "owner": "Teh Li Wei",
+   "effect": "Whoever follows an order through a warehouse with several steps has to open every line to see what it is.",
+   "evidence": [
+    "picture shots/wmsc/E2E-WMS-16-r1-7.jpg (reference S01280)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-WMS-16",
+   "id": "E2E-WMS-B9"
+  },
+  {
+   "step": 11,
+   "kind": "gap",
+   "title": "A manufacturing order does not show the to-do that its sales order was cancelled",
+   "happens": "A sales order that a manufacturing order was made for is cancelled. The app makes the to-do: S01310 was cancelled: is WH/MO/00374 still needed? It hangs on the cancelled sales order and stands under My Activities of the salesperson. The manufacturing order itself stays Confirmed and shows nothing: it has no Activities.",
+   "should": "The to-do stands on the manufacturing order too, as it does on a purchase order (step 6: the purchase order lists its to-do under Activities).",
+   "repeat": "A product with the route Replenish on Order (MTO) and a bill of materials, a sales order for it, Confirm, then Cancel. Open the manufacturing order of this sales order.",
+   "cause": "The worksheet Manufacturing Orders has no list of Activities, and Activities has a relation to Orders, Purchase Orders, Tasks, Maintenance Requests and others, but none to Manufacturing Orders. The workflow Inventory - A cancelled sales order cancels its open deliveries (6b10ae657550ca82e6bcedd7), steps A to-do for the person who makes it and A to-do about making it for the salesperson, therefore links the to-do to the sales order only.",
+   "where": "Manufacturing Orders (no Activities); Activities (no relation to Manufacturing Orders)",
+   "owner": "Travis",
+   "effect": "The person in the workshop who opens the order sees Confirmed and makes the goods, although nobody wants them any more. An order without a Responsible tells only the salesperson.",
+   "evidence": [
+    "to-do 1d6ec6b9-d3f1-4cf3-8885-eb7ce6f0c67b: Order S01310, no other link",
+    "WH/MO/00374 read on the screen twice: no Activities on the page"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-WMS-17",
+   "id": "E2E-WMS-B10"
   }
  ],
  "noticed": [

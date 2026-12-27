@@ -1,7 +1,6 @@
-const id = '432bd4fe-cf07-4ed0-b94d-078cc3814e32';
-const read = async label => { const l = await api.related('Orders', id, 'Order Lines', ['Product','Combo Choices','Subtotal']); log(label + ' ' + JSON.stringify(l.map(r=>[String(r.Product).slice(19), r.Subtotal, String(r['Combo Choices']).replace(/TEST 26DEC SALES r3 |TEST 26DEC SALES /g,'').slice(0,90)]))); };
-await ems.open('Orders', id); await sleep(3000); const n = (await ems.rows('Order Lines')).findIndex(x=>/Desk set/.test(x.Product))+1; await ems.openRow('Order Lines', n); const it = await ems.item('Combo Choices', {ws:'Order Lines'});
-await it.loc.locator('input').first().focus(); await ems.page.keyboard.press('ArrowDown'); await sleep(2000);
-const drop = ems.page.locator('.hap-select-dropdown:visible').last(); log('options: ' + (await drop.innerText().catch(e=>e.message)).replace(/TEST 26DEC SALES r3 /g,'').replace(/\n/g,' | ').slice(0,300));
-await drop.getByText(/Choose a desk: .*oak desk/).first().click(); await sleep(900);
-await ems.page.keyboard.press('Tab'); await ems.page.locator('.hap-modal:visible, .childTableRowDetailDialog:visible').last().getByText('Sequence', {exact: true}).last().click().catch(()=>{}); await sleep(800); await ems.shot('choice'); await ems.closeRow(); const s = await ems.save(); log('save ' + s.ok); await sleep(40000); await read('after save');
+let req; const h = r => { if (/report\/getData/i.test(r.url()) && /6ab354263bd0d5cfc333898d/.test(r.postData() || '')) req = r; }; page.on('request', h);
+await ems.go('/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b2e398f6f4d484d6cd652b9/6ab353b77e7f0f2333bec7d2', true); for (let i = 0; i < 40 && !req; i++) await sleep(500); await sleep(3000); page.off('request', h);
+const B = T.from('E2E-SALES-01'); const cust = L.fieldOf(L.wsMeta('Orders'), 'Customer').controlId, body = JSON.parse(req.postData()), hd = req.headers(); delete hd['content-length'];
+const ask = async filters => { const r = await page.request.post(req.url(), {headers: hd, data: JSON.stringify({...body, filters})}); const j = await r.json(); const d = j.data || {}; return JSON.stringify({name: d.name, status: d.status, map: (d.map || []).map(g => (g.value || []).map(v => v.v)), summary: d.summary && d.summary.sum, msg: j.msg || j.exception}).slice(0, 200); };
+const item = {controlId: cust, dataType: 29, spliceType: 1, filterType: 24, dateRange: 0, value: '', values: [B.buyer]};
+log('none', await ask([])); log('flat', await ask([item])); log('nested', await ask([[item]])); log('group', await ask([{controlId: '', spliceType: 1, isGroup: true, groupFilters: [item]}]));

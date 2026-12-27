@@ -185,6 +185,18 @@
     "E2E-MASTER-B5",
     "E2E-MASTER-B6"
    ]
+  },
+  {
+   "id": "E2E-MASTER-17",
+   "verdict": "satisfied",
+   "why": "The company equals its contact and its accounts are filled in, all 97 buttons of Settings and all 186 visible menu entries open, and the shared lists refuse wrong and double codes. No workflow failed.",
+   "records": [
+    "Country Groups: TEST 26DEC MASTER export area",
+    "Contact Tags: TEST 26DEC MASTER old label (off)",
+    "Industries: crafts switched off and on again"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [
@@ -262,7 +274,8 @@
    ],
    "times_seen": 2,
    "flow": "E2E-MASTER-14",
-   "id": "E2E-MASTER-B4"
+   "id": "E2E-MASTER-B4",
+   "closed": "The view All is hidden from users; only administrators see it."
   },
   {
    "step": 4,
@@ -317,6 +330,10 @@
   "On the Operation Deck, New Manufacturing Order is in the gear menu of the Overview, not a button on the page.",
   "A maintenance team card with nothing to do shows a button To Do without the number 0.",
   "No employee is named Boon Hong Chai (Travis): the current user's employee record is 'TEST Expense 37 - Mona (manager)', so his expenses and time off are booked on a test person.",
-  "Project's Tasks / Unassigned counters are on the Projects view called Overview, not on the default kanban cards."
+  "Project's Tasks / Unassigned counters are on the Projects view called Overview, not on the default kanban cards.",
+  "Settings is one page with 97 buttons grouped by module; it has no tabs any more.",
+  "A second state with code MY-10 is refused only with 'Record submission failed: Duplicate data', which does not name the field.",
+  "A country code of one letter is allowed by the field ('1 to 2 characters').",
+  "An archived record opened through the normal view is read-only; it is re-activated from the view Archived."
  ]
 }

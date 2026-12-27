@@ -59,7 +59,7 @@ const kpi = async (f, label) => { const b = saleCard(f).locator('button').filter
 const dash = async () => { const f = await view('Invoicing'); await Deck.go('Dashboard'); await saleCard(f).waitFor({timeout: 30000}); await sleep(3000); return f; };
 const invoices = () => api.find('Invoices', '', ['Customer / Vendor', 'Status', 'Amount Due'], {where: {'Customer / Vendor': T.need('co')}, pageSize: 100});
 const exps = () => api.find('Expenses', '', ['Description', 'Status', 'Total'], {where: {'Description': N.park}});
-const amounts = async f => { await sleep(2500); await Deck.quiet(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const g = re => { const m = t.match(re); return m ? num(m[1]) : NaN; }; return {submit: g(/RM (-?[\d,.]+) To Submit/), waiting: g(/RM (-?[\d,.]+) Waiting Approval/)}; };
+const amounts = async f => { await sleep(2500); await Deck.quiet(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const g = re => { const m = t.match(re); return m ? num(m[1]) : NaN; }; return {submit: g(/RM (-?[\d,.]+) To Submit/), waiting: g(/RM (-?[\d,.]+) Waiting Approval/), reimburse: g(/RM (-?[\d,.]+) Waiting Reimbursement/)}; };
 const mine = async () => { const f = await view('Expenses'); await Deck.go('My Expenses'); await f.locator('.dk-row').first().waitFor({timeout: 30000}); return f; };
 const drafts = async f => { const rows = await Deck.rows(); return rows.filter(r => r.Status === 'Draft').reduce((a, r) => a + num(r.Total), 0); };
 await T.step(3, async c => {
@@ -68,39 +68,6 @@ await T.step(3, async c => {
   const e = await exps(); c.eq('one expense', e.length, 1); S.exp = e[0]._rowid; await c.until('Expenses', S.exp, {'Status': 'Draft', 'Total': 12}, 60);
   f = await mine(); const a = await amounts(f), d = await drafts(f); c.eq('To Submit = sum of the drafts', a.submit, d); c.ok('the 12.00 is in it', d >= 12, `To Submit ${a.submit}, before ${S.before && S.before.submit}`); S.after3 = a;
 }, {limit: 235});
-await T.step(4, async c => {
-  let f = await mine(); const a = await amounts(f);
-  const open = async () => { f = await mine(); await Deck.search(N.park); await f.locator('.dk-row', {hasText: N.park}).first().locator('td').nth(2).click(); await f.locator('.dk-form').first().waitFor({timeout: 30000}); await Deck.quiet(); };
-  const act = async (name) => { await Deck.press(name); await sleep(1500); const d = await Deck.dialog(); if (d) { c.saw(name + ' window: ' + d.slice(0, 100)); await f.locator('.dk-dialog button:visible').filter({hasText: new RegExp('^\\s*(' + name + '|Confirm|OK|Yes|Delete)\\s*$')}).first().click(); } };
-  await open(); await act('Submit'); await c.until('Expenses', T.need('exp'), {'Status': 'Submitted'}, 90);
-  f = await mine(); const b = await amounts(f); c.eq('left To Submit', a.submit - b.submit, 12); c.eq('came to Waiting Approval', b.waiting - a.waiting, 12);
-  await open(); await act('Reset'); await c.until('Expenses', S.exp, {'Status': 'Draft'}, 90);
-  await open(); await act('Delete Expense'); for (let i = 0; i < 30 && (await exps()).length; i++) await sleep(2000); c.eq('gone', (await exps()).length, 0);
-  f = await mine(); const z = await amounts(f); c.eq('To Submit as before step 3', z.submit, S.before.submit); c.eq('Waiting Approval as before step 3', z.waiting, S.before.waiting);
-}, {limit: 235});
-
-// ═══ part 3
-const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
-const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;
-  for (let t = 0; t < 3; t++) { if (t) await ems.page.goto('about:blank'); await ems.page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000}).catch(() => {});
-    for (let i = 0; i < 40; i++) { await sleep(600); const f = ems.page.frames().find(x => /widgetview/.test(x.url())); if (f && await f.locator('button.dk-nav-b').count().catch(() => 0)) { await sleep(1200); await Deck.quiet().catch(() => {}); return Deck.frame(); } } }
-  throw new Error('The page ' + name + ' of the Operation Deck did not come'); };
-const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
-const B = T.from('E2E-MASTER-02').names, G = T.from('E2E-MASTER-08').names, H = T.from('E2E-MASTER-01').names.co;
-const btn = (f, re) => f.locator('button:visible', {hasText: re}).first();
-const newOn = async (f, ws, fields, table, line, label = /^\s*New\s*$/) => { await btn(f, label).click(); await ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta(ws); await ems.fill(fields, {ws}); if (table) await ems.addRow(table, line); await sleep(1500); const r = await ems.submit(); await sleep(3000); return r; };
-const listCount = async f => { await Deck.quiet(); const rows = await Deck.rows(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const m = t.match(/\d+-\d+ \/ (\d+)/); return {n: m ? Number(m[1]) : rows.length, rows}; };
-const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show], {where: {[col]: value}});
-S.names = S.names || {svc: T.name('deck service'), park: T.name('deck parking'), job: T.name('glass blower'), app: T.name('deck applicant'), prj: T.name('deck project'), task: T.name('deck task')};
-const N = S.names; const P = T.from('E2E-MASTER-08').names.parking;
-const saleCard = f => f.locator('.dk-bcard').filter({has: f.locator('button', {hasText: /^\s*New Invoice\s*$/})}).first();
-const kpi = async (f, label) => { const b = saleCard(f).locator('button').filter({hasText: label}).first(); await b.waitFor({timeout: 30000}); for (let i = 0; i < 40 && !/\d/.test(await b.innerText()); i++) await sleep(700); return {b, text: (await b.innerText()).replace(/\s+/g, ' ')}; };
-const dash = async () => { const f = await view('Invoicing'); await Deck.go('Dashboard'); await saleCard(f).waitFor({timeout: 30000}); await sleep(3000); return f; };
-const invoices = () => api.find('Invoices', '', ['Customer / Vendor', 'Status', 'Amount Due'], {where: {'Customer / Vendor': T.need('co')}, pageSize: 100});
-const exps = () => api.find('Expenses', '', ['Description', 'Status', 'Total'], {where: {'Description': N.park}});
-const amounts = async f => { await sleep(2500); await Deck.quiet(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const g = re => { const m = t.match(re); return m ? num(m[1]) : NaN; }; return {submit: g(/RM (-?[\d,.]+) To Submit/), waiting: g(/RM (-?[\d,.]+) Waiting Approval/), reimburse: g(/RM (-?[\d,.]+) Waiting Reimbursement/)}; };
-const mine = async () => { const f = await view('Expenses'); await Deck.go('My Expenses'); await f.locator('.dk-row').first().waitFor({timeout: 30000}); return f; };
-const drafts = async f => { const rows = await Deck.rows(); return rows.filter(r => r.Status === 'Draft').reduce((a, r) => a + num(r.Total), 0); };
 await T.step(4, async c => {
   let f = await mine(); const a = await amounts(f);
   const open = async () => { f = await mine(); await Deck.search(N.park); await f.locator('.dk-row', {hasText: N.park}).first().locator('td').nth(2).click(); await f.locator('.dk-form').first().waitFor({timeout: 30000}); await Deck.quiet(); };
@@ -115,7 +82,8 @@ await T.step(4, async c => {
   for (let i = 0; i < 30 && (await exps()).length; i++) await sleep(2000); c.eq('gone', (await exps()).length, 0);
   f = await mine(); const z = await amounts(f); c.eq('To Submit as before step 3', z.submit, S.before.submit); c.eq('Waiting Approval as before step 3', z.waiting, S.before.waiting);
 }, {limit: 235});
-
+// ═══ part 3
+// merged into an earlier part
 // ═══ part 4
 const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
 const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;
@@ -166,38 +134,7 @@ await T.step(7, async c => {
 }, {limit: 235});
 
 // ═══ part 5
-const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
-const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;
-  for (let t = 0; t < 3; t++) { if (t) await ems.page.goto('about:blank'); await ems.page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000}).catch(() => {});
-    for (let i = 0; i < 40; i++) { await sleep(600); const f = ems.page.frames().find(x => /widgetview/.test(x.url())); if (f && await f.locator('button.dk-nav-b').count().catch(() => 0)) { await sleep(1200); await Deck.quiet().catch(() => {}); return Deck.frame(); } } }
-  throw new Error('The page ' + name + ' of the Operation Deck did not come'); };
-const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
-const B = T.from('E2E-MASTER-02').names, G = T.from('E2E-MASTER-08').names, H = T.from('E2E-MASTER-01').names.co;
-const btn = (f, re) => f.locator('button:visible', {hasText: re}).first();
-const newOn = async (f, ws, fields, table, line, label = /^\s*New\s*$/) => { await btn(f, label).click(); await ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta(ws); await ems.fill(fields, {ws}); if (table) await ems.addRow(table, line); await sleep(1500); const r = await ems.submit(); await sleep(3000); return r; };
-const listCount = async f => { await Deck.quiet(); const rows = await Deck.rows(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const m = t.match(/\d+-\d+ \/ (\d+)/); return {n: m ? Number(m[1]) : rows.length, rows}; };
-const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show], {where: {[col]: value}});
-S.names = S.names || {svc: T.name('deck service'), park: T.name('deck parking'), job: T.name('glass blower'), app: T.name('deck applicant'), prj: T.name('deck project'), task: T.name('deck task')};
-const N = S.names; const P = T.from('E2E-MASTER-08').names.parking;
-const saleCard = f => f.locator('.dk-bcard').filter({has: f.locator('button', {hasText: /^\s*New Invoice\s*$/})}).first();
-const kpi = async (f, label) => { const b = saleCard(f).locator('button').filter({hasText: label}).first(); await b.waitFor({timeout: 30000}); for (let i = 0; i < 40 && !/\d/.test(await b.innerText()); i++) await sleep(700); return {b, text: (await b.innerText()).replace(/\s+/g, ' ')}; };
-const dash = async () => { const f = await view('Invoicing'); await Deck.go('Dashboard'); await saleCard(f).waitFor({timeout: 30000}); await sleep(3000); return f; };
-const invoices = () => api.find('Invoices', '', ['Customer / Vendor', 'Status', 'Amount Due'], {where: {'Customer / Vendor': T.need('co')}, pageSize: 100});
-const modal = () => ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}).then(() => sleep(5000));
-const pcard = async () => { const f = await view('Project'); await Deck.go('Projects').catch(() => {}); await f.locator('button[title="Overview"]').first().click({timeout: 30000}); await f.locator('article.dk-bcard').first().waitFor({timeout: 45000}); await Deck.search(N.prj); const k = f.locator('article.dk-bcard').filter({hasText: N.prj}).first(); await k.waitFor({timeout: 30000}); await sleep(3000); return {f, k, text: (await k.innerText()).replace(/\s+/g, ' ')}; };
-await T.step(8, async c => {
-  if (!(await one('Projects', 'Name', N.prj)).length) { const f = await view('Project'); await Deck.go('Projects').catch(() => {}); await sleep(2500); c.saved('project', await newOn(f, 'Projects', {'Name': N.prj}, null, null)); }
-  S.prjId = (await one('Projects', 'Name', N.prj))[0]._rowid; await sleep(8000);
-  let x = await pcard();
-  if (!(await one('Tasks', 'Title', N.task)).length) { await x.k.locator('.dk-bmain button', {hasText: /Tasks/}).first().click(); await sleep(4000); await btn(x.f, /^\s*New\s*$/).click(); await modal(); ems.cur = L.wsMeta('Tasks'); await ems.fill({'Title': N.task}, {ws: 'Tasks'}); if (await ems.value('Assignees').catch(() => '')) { c.saw('Assignees was filled: ' + await ems.value('Assignees')); await ems.fill({'Assignees': ''}, {ws: 'Tasks'}); } await sleep(1500); c.saved('task', await ems.submit()); await sleep(3000); }
-  const t = await one('Tasks', 'Title', N.task, ['Project', 'Assignees', 'State']); c.eq('one task in the project', t.length === 1 && t[0].Project, N.prj); c.eq('Assignees', t[0].Assignees, ''); S.taskId = t[0]._rowid;
-  if ((await api.get('Tasks', S.taskId, ['State'])).State !== 'Done') {
-    x = await pcard(); c.eq('card: Tasks 1', x.text, / Tasks 1\b/); c.eq('card: Unassigned 1', x.text, /Unassigned 1\b/);
-    await x.k.locator('.dk-bmain button', {hasText: /Tasks/}).first().click(); await x.f.locator('.dk-kanban:not(.bones) .dk-card:not(.ghost)').filter({hasText: N.task}).first().waitFor({timeout: 30000}); await sleep(2000); const all = (await x.f.locator('.dk-kanban:not(.bones) .dk-card:not(.ghost)').allInnerTexts()).filter(y => y.trim()); c.ok('Tasks opens the board of this project only', all.length === 1, all.join(' | ').slice(0, 200));
-    await ems.open('Tasks', S.taskId); await ems.fill({'State': 'Done'}, {ws: 'Tasks'}).catch(async () => { await ems.press('Done'); }); if (await ems.page.locator('button:visible, .Button:visible', {hasText: /^\s*Save\s*$/}).count()) c.saved('state', await ems.save()); }
-  await c.until('Tasks', S.taskId, {'State': 'Done'}, 60); await sleep(8000); x = await pcard(); c.ok('card after Done: Tasks 0', / Tasks 0\b/.test(x.text), x.text);
-}, {limit: 235});
-
+// merged into an earlier part
 // ═══ part 6
 const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
 const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;

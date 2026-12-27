@@ -2,8 +2,10 @@
 const page1 = ems.page;
 const now = x => Math.abs(Date.parse(String(x).slice(0, 19).replace(' ', 'T') + '+08:00') - Date.now()) < 15 * 60e3;
 const num = x => Number(String(x ?? 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
+// a picker that has not found a name in its time is tried again: the pages are slow when many tests run
+const fill = async (v, o) => { for (let i = 0; ; i++) { try { return await ems.fill(v, o); } catch (e) { if (i > 1 || !/does not offer/.test(String(e))) throw e; await ems.closePop().catch(() => {}); await sleep(5000); } } };
 // the new form is drawn a moment after its window: wait for its fields
-const fresh = async (ws, view) => { await ems.startNew(ws, view); await page1.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
+const fresh = async (ws, view) => { for (let i = 0; ; i++) { try { await ems.startNew(ws, view); break; } catch (e) { if (i > 1 || !/no New button/.test(String(e))) throw e; await sleep(5000); } } await page1.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
 // the button + of a table of related records: do the work in the window of the new line
 const newLine = async (table, child, work) => {
   const keep = ems.cur, { loc } = await ems.item(table), n = await page1.locator('.workSheetNewRecord:visible').count(); await loc.scrollIntoViewIfNeeded().catch(() => {}); await loc.locator('button, .Button, span').filter({has: page1.locator('.icon-plus, .icon-add')}).first().click();
@@ -18,7 +20,7 @@ const openLine = async (table, child, word) => {
 };
 const shutLine = async () => { await page1.locator('.workSheetRecordInfo:visible .recordHeader .icon-close').last().click(); await sleep(700); await ems.idle(400, 4000); };
 // change one line in its window, as a user does
-const editLine = async (c, table, child, word, values) => { await openLine(table, child, word); await ems.fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
+const editLine = async (c, table, child, word, values) => { await openLine(table, child, word); await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
 // what a picker offers, without choosing
 const offered = async (field, word, opts) => {
   const { loc } = await ems.item(field, opts), sel = loc.locator('.hap-select').first(); await sel.click(); await sleep(400); if (word) await sel.locator('input').first().fill(word);
@@ -26,7 +28,8 @@ const offered = async (field, word, opts) => {
   await ems.closePop(); return t;
 };
 // the search box of the list itself (the first magnifying glass on the page is the search of the whole app)
-const search = async word => { const h = page1.locator('.sheetHeader .searchInputComp').first(); await h.waitFor({timeout: 25000}); if (!(await h.locator('input:visible').count())) { await h.locator('.icon-search').first().click(); await sleep(400); } return ems.listRows(word); };
+const search1 = async word => { const h = page1.locator('.sheetHeader .searchInputComp').first(); await h.waitFor({timeout: 25000}); if (!(await h.locator('input:visible').count())) { await h.locator('.icon-search').first().click(); await sleep(400); } return ems.listRows(word); };
+const search = async word => { for (let i = 0; ; i++) { try { return await search1(word); } catch (e) { if (i > 1) throw e; await sleep(4000); } } };
 // the stock lines of one product in the warehouses (as in Odoo vendors, customers and adjustments have lines of their own): {place: [on hand, reserved, free]}
 const stock = async name => Object.fromEntries((await api.find('Stock', name, ['Product', 'Location', 'On Hand', 'Reserved', 'Free To Use'])).filter(x => x.Product === name && !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x.Location)).map(x => [x.Location, [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]]));
 // wait until the stock lines are as wanted: {place: [on hand, reserved, free]}; places with nothing on them do not count
@@ -39,13 +42,13 @@ const push = async (name, opts) => { const w = 6500 - (Date.now() - (lastPress[n
 const press = async (c, name, opts) => { const p = await push(name, opts); c.ok(`${name}: no error`, !(p.errors || []).length, (p.errors || []).join(' ')); return p; };
 // a new transfer with its operations, typed on one form as a user does: transfer(c, 'Delivery Orders', customer, [[product, demand], …], {field: value})
 const transfer = async (c, type, contact, lines, more = {}) => {
-  const B = T.from('E2E-WMS-01').names; await fresh('Transfers', 'All Transfers'); await ems.fill({'Operation Type': /: |^TEST/.test(type) ? type : `${B.main}: ${type}`, 'Contact': contact, ...more}); await ems.idle(500, 4000);
-  for (const [product, demand, unit] of lines) await newLine('Operations', 'Stock Moves', async () => { await ems.fill({'Product': product, 'Demand': demand, ...(unit ? {'Unit': unit} : {})}); const r = await ems.submit(); if (!r.ok) c.saved('operation', r); return r; });
+  const B = T.from('E2E-WMS-01').names; await fresh('Transfers', 'All Transfers'); await fill({'Operation Type': /: |^TEST/.test(type) ? type : `${B.main}: ${type}`, 'Contact': contact, ...more}); await ems.idle(500, 4000);
+  for (const [product, demand, unit] of lines) await newLine('Operations', 'Stock Moves', async () => { await fill({'Product': product, 'Demand': demand, ...(unit ? {'Unit': unit} : {})}); const r = await ems.submit(); if (!r.ok) c.saved('operation', r); return r; });
   const r = await ems.submit(); c.saved(`${type} of ${lines.map(l => l[1]).join(' and ')}`, r); return r.rowId;
 };
 // a product of this flow; its variant is waited for
 const product = async (c, key, v) => {
-  const B = T.from('E2E-WMS-01').names; if (!S[key]) { await fresh('Products', 'Products'); await ems.fill({'Name': S.names[key], 'Unit': 'Units', 'Category': B.hardware, ...v}); const x = await ems.submit(); c.saved(key, x); S[key] = x.rowId; }
+  const B = T.from('E2E-WMS-01').names; if (!S[key]) { await fresh('Products', 'Products'); await fill({'Name': S.names[key], 'Unit': 'Units', 'Category': B.hardware, ...v}); const x = await ems.submit(); c.saved(key, x); S[key] = x.rowId; }
   if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 60}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
 };
 const st = () => `${T.from('E2E-WMS-01').names.MA}/Stock`, shelf = k => `${st()}/${T.from('E2E-WMS-01').names[k]}`;
@@ -57,13 +60,13 @@ const listed = async (view, word) => { await ems.list('Transfers', view); return
 // what a transfer has reserved of a product: {shelf: quantity}. A line of 0 at the transfer's own place stands for what is still missing; it does not count
 const linesAre = async (c, id, name, want, secs = 60) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
 // a radio button that is chosen already is cleared by a second click: choose only what is not chosen yet
-const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await ems.fill({[f]: w}); } };
+const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await fill({[f]: w}); } };
 // the button Add a Product (menu Goods): its picture carries text of its own, so ems.press does not find it by its name; its window makes the operation
 const addProduct = async (c, name, demand) => {
   const trg = page1.locator('.recordHeader .customButtonsCon .hap-dropdown-trigger, .recordHeader .customButtonsCon .moreBtn'), li = page1.locator('.hap-dropdown:visible li[role=menuitem][title="Add a Product"]'); let hit = false;
   for (let i = 0; i < await trg.count() && !hit; i++) { if (!(await trg.nth(i).isVisible())) continue; await trg.nth(i).click(); await sleep(600); if (await li.count()) { await li.first().click(); hit = true; } else { await page1.mouse.click(700, 12); await sleep(300); } }
   c.ok('Add a Product is offered', hit); await page1.locator('.workSheetNewRecord:visible .customFormItem, .hap-modal:visible .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(700, 6000);
-  const keep = ems.cur; ems.cur = L.wsMeta('Stock Moves'); try { await ems.fill({'Product': name, 'Demand': demand}); const w = page1.locator('.hap-modal:visible, .mdModal:visible, .workSheetNewRecord:visible').last(); await w.locator('button, .Button').filter({hasText: /^\s*(OK|Submit|Save|Confirm)\s*$/}).last().click(); await sleep(2500); await ems.idle(800, 9000); } finally { ems.cur = keep; }
+  const keep = ems.cur; ems.cur = L.wsMeta('Stock Moves'); try { await fill({'Product': name, 'Demand': demand}); const w = page1.locator('.hap-modal:visible, .mdModal:visible, .workSheetNewRecord:visible').last(); await w.locator('button, .Button').filter({hasText: /^\s*(OK|Submit|Save|Confirm)\s*$/}).last().click(); await sleep(2500); await ems.idle(800, 9000); } finally { ems.cur = keep; }
 };
 // what a workflow says on the screen cannot be seen in this browser: the run history has the words
 const since = () => new Date(Date.now() + 8 * 3600e3 - 3000).toISOString().slice(0, 19).replace('T', ' ');
@@ -104,6 +107,8 @@ const onOperation = async (id, name, work) => { await ems.open(TR, id); await op
 // Validate that must be refused: the reason stands on the transfer
 const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
 const addDays = (d, n) => new Date(Date.parse(String(d).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+// a new record on its form, as ems.create, but patient while the page is still being drawn
+const create = async (ws, v, view) => { await fresh(ws, view); await fill(v); return ems.submit(); };
 await T.step(1, async c => {
   S.names = S.names || {perish: T.name('Perishables'), glue: T.name('glue'), varnish: T.name('varnish'), L1: T.name('L-1'), L2: T.name('L-2'), L101: T.name('L-101'), L102: T.name('L-102'), L103: T.name('L-103'), LA: T.name('L-A'), LB: T.name('L-B'), LX: T.name('L-X'), known: T.name('Known lots only')}; const N = S.names;
   if (!S.perish) { const r = await ems.create('Product Categories', {'Name': N.perish, 'Costing Method': 'Standard Price', 'Force Removal Strategy': 'First Expiry First Out (FEFO)'}, 'Categories'); c.saved('category', r); S.perish = r.rowId; }
@@ -112,7 +117,7 @@ await T.step(1, async c => {
   if (!S.r1) S.r1 = await transfer(c, 'Receipts', B.supplier, [[N.glue, 20]], {'Source Document': T.name('glue 1')}); await toDo(c, T.need('r1'));
   if ((await status(S.r1)) !== 'Done') {
     const l = (await api.related(TR, S.r1, DET, ['Quantity', 'Lot/Serial Number Name', 'Lot/Serial Number'])); c.saw(`lines before typing: ${l.map(x => `${x.Quantity} ${x['Lot/Serial Number Name'] || x['Lot/Serial Number'] || 'no lot'}`).join(', ')}`);
-    await ems.open(TR, S.r1); if (l.length < 2) { await editLine(c, DET, LINE, N.glue, {'Quantity': 12, 'Lot/Serial Number Name': N.L1}); await newLine(DET, LINE, async () => { await ems.fill({'Product': N.glue, 'Quantity': 8, 'Lot/Serial Number Name': N.L2}); const r = await ems.submit(); c.saved('second line', r); return r; }); }
+    await ems.open(TR, S.r1); if (l.length < 2) { await editLine(c, DET, LINE, N.glue, {'Quantity': 12, 'Lot/Serial Number Name': N.L1}); await newLine(DET, LINE, async () => { await fill({'Product': N.glue, 'Quantity': 8, 'Lot/Serial Number Name': N.L2}); const r = await ems.submit(); c.saved('second line', r); return r; }); }
     await done(c, S.r1);
   }
   await lotLinesAre(c, S.r1, N.glue, {[short(N.L1)]: 12, [short(N.L2)]: 8}); await lotStockIs(c, 'glue', {[short(N.L1)]: 12, [short(N.L2)]: 8}); await hand(c, 'glue', 20, 100);
@@ -141,8 +146,10 @@ await T.step(4, async c => {
 const page1 = ems.page;
 const now = x => Math.abs(Date.parse(String(x).slice(0, 19).replace(' ', 'T') + '+08:00') - Date.now()) < 15 * 60e3;
 const num = x => Number(String(x ?? 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
+// a picker that has not found a name in its time is tried again: the pages are slow when many tests run
+const fill = async (v, o) => { for (let i = 0; ; i++) { try { return await ems.fill(v, o); } catch (e) { if (i > 1 || !/does not offer/.test(String(e))) throw e; await ems.closePop().catch(() => {}); await sleep(5000); } } };
 // the new form is drawn a moment after its window: wait for its fields
-const fresh = async (ws, view) => { await ems.startNew(ws, view); await page1.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
+const fresh = async (ws, view) => { for (let i = 0; ; i++) { try { await ems.startNew(ws, view); break; } catch (e) { if (i > 1 || !/no New button/.test(String(e))) throw e; await sleep(5000); } } await page1.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
 // the button + of a table of related records: do the work in the window of the new line
 const newLine = async (table, child, work) => {
   const keep = ems.cur, { loc } = await ems.item(table), n = await page1.locator('.workSheetNewRecord:visible').count(); await loc.scrollIntoViewIfNeeded().catch(() => {}); await loc.locator('button, .Button, span').filter({has: page1.locator('.icon-plus, .icon-add')}).first().click();
@@ -157,7 +164,7 @@ const openLine = async (table, child, word) => {
 };
 const shutLine = async () => { await page1.locator('.workSheetRecordInfo:visible .recordHeader .icon-close').last().click(); await sleep(700); await ems.idle(400, 4000); };
 // change one line in its window, as a user does
-const editLine = async (c, table, child, word, values) => { await openLine(table, child, word); await ems.fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
+const editLine = async (c, table, child, word, values) => { await openLine(table, child, word); await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
 // what a picker offers, without choosing
 const offered = async (field, word, opts) => {
   const { loc } = await ems.item(field, opts), sel = loc.locator('.hap-select').first(); await sel.click(); await sleep(400); if (word) await sel.locator('input').first().fill(word);
@@ -165,7 +172,8 @@ const offered = async (field, word, opts) => {
   await ems.closePop(); return t;
 };
 // the search box of the list itself (the first magnifying glass on the page is the search of the whole app)
-const search = async word => { const h = page1.locator('.sheetHeader .searchInputComp').first(); await h.waitFor({timeout: 25000}); if (!(await h.locator('input:visible').count())) { await h.locator('.icon-search').first().click(); await sleep(400); } return ems.listRows(word); };
+const search1 = async word => { const h = page1.locator('.sheetHeader .searchInputComp').first(); await h.waitFor({timeout: 25000}); if (!(await h.locator('input:visible').count())) { await h.locator('.icon-search').first().click(); await sleep(400); } return ems.listRows(word); };
+const search = async word => { for (let i = 0; ; i++) { try { return await search1(word); } catch (e) { if (i > 1) throw e; await sleep(4000); } } };
 // the stock lines of one product in the warehouses (as in Odoo vendors, customers and adjustments have lines of their own): {place: [on hand, reserved, free]}
 const stock = async name => Object.fromEntries((await api.find('Stock', name, ['Product', 'Location', 'On Hand', 'Reserved', 'Free To Use'])).filter(x => x.Product === name && !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x.Location)).map(x => [x.Location, [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]]));
 // wait until the stock lines are as wanted: {place: [on hand, reserved, free]}; places with nothing on them do not count
@@ -178,13 +186,13 @@ const push = async (name, opts) => { const w = 6500 - (Date.now() - (lastPress[n
 const press = async (c, name, opts) => { const p = await push(name, opts); c.ok(`${name}: no error`, !(p.errors || []).length, (p.errors || []).join(' ')); return p; };
 // a new transfer with its operations, typed on one form as a user does: transfer(c, 'Delivery Orders', customer, [[product, demand], …], {field: value})
 const transfer = async (c, type, contact, lines, more = {}) => {
-  const B = T.from('E2E-WMS-01').names; await fresh('Transfers', 'All Transfers'); await ems.fill({'Operation Type': /: |^TEST/.test(type) ? type : `${B.main}: ${type}`, 'Contact': contact, ...more}); await ems.idle(500, 4000);
-  for (const [product, demand, unit] of lines) await newLine('Operations', 'Stock Moves', async () => { await ems.fill({'Product': product, 'Demand': demand, ...(unit ? {'Unit': unit} : {})}); const r = await ems.submit(); if (!r.ok) c.saved('operation', r); return r; });
+  const B = T.from('E2E-WMS-01').names; await fresh('Transfers', 'All Transfers'); await fill({'Operation Type': /: |^TEST/.test(type) ? type : `${B.main}: ${type}`, 'Contact': contact, ...more}); await ems.idle(500, 4000);
+  for (const [product, demand, unit] of lines) await newLine('Operations', 'Stock Moves', async () => { await fill({'Product': product, 'Demand': demand, ...(unit ? {'Unit': unit} : {})}); const r = await ems.submit(); if (!r.ok) c.saved('operation', r); return r; });
   const r = await ems.submit(); c.saved(`${type} of ${lines.map(l => l[1]).join(' and ')}`, r); return r.rowId;
 };
 // a product of this flow; its variant is waited for
 const product = async (c, key, v) => {
-  const B = T.from('E2E-WMS-01').names; if (!S[key]) { await fresh('Products', 'Products'); await ems.fill({'Name': S.names[key], 'Unit': 'Units', 'Category': B.hardware, ...v}); const x = await ems.submit(); c.saved(key, x); S[key] = x.rowId; }
+  const B = T.from('E2E-WMS-01').names; if (!S[key]) { await fresh('Products', 'Products'); await fill({'Name': S.names[key], 'Unit': 'Units', 'Category': B.hardware, ...v}); const x = await ems.submit(); c.saved(key, x); S[key] = x.rowId; }
   if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 60}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
 };
 const st = () => `${T.from('E2E-WMS-01').names.MA}/Stock`, shelf = k => `${st()}/${T.from('E2E-WMS-01').names[k]}`;
@@ -196,13 +204,13 @@ const listed = async (view, word) => { await ems.list('Transfers', view); return
 // what a transfer has reserved of a product: {shelf: quantity}. A line of 0 at the transfer's own place stands for what is still missing; it does not count
 const linesAre = async (c, id, name, want, secs = 60) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
 // a radio button that is chosen already is cleared by a second click: choose only what is not chosen yet
-const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await ems.fill({[f]: w}); } };
+const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await fill({[f]: w}); } };
 // the button Add a Product (menu Goods): its picture carries text of its own, so ems.press does not find it by its name; its window makes the operation
 const addProduct = async (c, name, demand) => {
   const trg = page1.locator('.recordHeader .customButtonsCon .hap-dropdown-trigger, .recordHeader .customButtonsCon .moreBtn'), li = page1.locator('.hap-dropdown:visible li[role=menuitem][title="Add a Product"]'); let hit = false;
   for (let i = 0; i < await trg.count() && !hit; i++) { if (!(await trg.nth(i).isVisible())) continue; await trg.nth(i).click(); await sleep(600); if (await li.count()) { await li.first().click(); hit = true; } else { await page1.mouse.click(700, 12); await sleep(300); } }
   c.ok('Add a Product is offered', hit); await page1.locator('.workSheetNewRecord:visible .customFormItem, .hap-modal:visible .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(700, 6000);
-  const keep = ems.cur; ems.cur = L.wsMeta('Stock Moves'); try { await ems.fill({'Product': name, 'Demand': demand}); const w = page1.locator('.hap-modal:visible, .mdModal:visible, .workSheetNewRecord:visible').last(); await w.locator('button, .Button').filter({hasText: /^\s*(OK|Submit|Save|Confirm)\s*$/}).last().click(); await sleep(2500); await ems.idle(800, 9000); } finally { ems.cur = keep; }
+  const keep = ems.cur; ems.cur = L.wsMeta('Stock Moves'); try { await fill({'Product': name, 'Demand': demand}); const w = page1.locator('.hap-modal:visible, .mdModal:visible, .workSheetNewRecord:visible').last(); await w.locator('button, .Button').filter({hasText: /^\s*(OK|Submit|Save|Confirm)\s*$/}).last().click(); await sleep(2500); await ems.idle(800, 9000); } finally { ems.cur = keep; }
 };
 // what a workflow says on the screen cannot be seen in this browser: the run history has the words
 const since = () => new Date(Date.now() + 8 * 3600e3 - 3000).toISOString().slice(0, 19).replace('T', ' ');
@@ -243,9 +251,11 @@ const onOperation = async (id, name, work) => { await ems.open(TR, id); await op
 // Validate that must be refused: the reason stands on the transfer
 const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
 const addDays = (d, n) => new Date(Date.parse(String(d).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+// a new record on its form, as ems.create, but patient while the page is still being drawn
+const create = async (ws, v, view) => { await fresh(ws, view); await fill(v); return ems.submit(); };
 await T.step(5, async c => {
   const N = S.names; for (const k of ['LA', 'LB']) S['lot_' + k] = S['lot_' + k] || await lotId(N[k], 'glue');
-  if (!S.known) { await fresh(OT, 'Operation Types'); await ems.fill({'Operation Type': N.known}); await choose({'Type of Operation': 'Receipt'}); await ems.fill({'Sequence Prefix': `${B.MA}/KL/`, 'Warehouse': B.main, 'Source Location': 'Vendors', 'Destination Location': st(), 'Create New Lots/Serial Numbers': 'off', 'Use Existing Lots/Serial Numbers': 'on'}); const r = await ems.submit(); c.saved('operation type', r); S.known = r.rowId; }
+  if (!S.known) { await fresh(OT, 'Operation Types'); await fill({'Operation Type': N.known}); await choose({'Type of Operation': 'Receipt'}); await fill({'Sequence Prefix': `${B.MA}/KL/`, 'Warehouse': B.main, 'Source Location': 'Vendors', 'Destination Location': st(), 'Create New Lots/Serial Numbers': 'off', 'Use Existing Lots/Serial Numbers': 'on'}); const r = await ems.submit(); c.saved('operation type', r); S.known = r.rowId; }
   await c.rec(OT, T.need('known'), {'Operation Type': N.known, 'Type of Operation': 'Receipt', 'Create New Lots/Serial Numbers': 'off', 'Use Existing Lots/Serial Numbers': 'on', 'Warehouse': B.main});
   if (!S.r5) { S.had5 = {lots: await lotStock('glue'), hand: num((await api.get(VAR, S.glueV, ['On Hand']))['On Hand'])}; S.r5 = await transfer(c, N.known, B.supplier, [[N.glue, 2]], {'Source Document': T.name('glue 5')}); } await toDo(c, T.need('r5')); c.eq('number of the transfer', await ref(S.r5), new RegExp(`^${B.MA}/KL/`));
   if ((await status(S.r5)) !== 'Done') {
@@ -259,8 +269,8 @@ await T.step(5, async c => {
 }, {limit: 540});
 await T.step(6, async c => {
   const N = S.names, same = async key => (await api.find(LOT, '', ['Lot/Serial Number'], {where: {'Product': T.need(key + 'V')}, pageSize: 100})).filter(x => x['Lot/Serial Number'] === N.L1).length;
-  await fresh(LOT, 'Lots & Serial Numbers'); await ems.fill({'Lot/Serial Number': N.L1, 'Product': N.glue}); const r = await ems.submit(); c.refused('a second L-1 for glue', r, /already|exist|unique|duplicate|same|twice|once/i); await ems.cancelNew(); c.eq('lots L-1 of glue', await same('glue'), 1);
-  await product(c, 'varnish', {'Cost': 4, 'Tracking': 'By Lots'}); if (!S.lotV) { await fresh(LOT, 'Lots & Serial Numbers'); await ems.fill({'Lot/Serial Number': N.L1, 'Product': N.varnish}); const v = await ems.submit(); c.saved('L-1 for varnish', v); S.lotV = v.rowId; } c.eq('lots L-1 of varnish', await same('varnish'), 1);
+  await fresh(LOT, 'Lots & Serial Numbers'); await fill({'Lot/Serial Number': N.L1, 'Product': N.glue}); const r = await ems.submit(); c.refused('a second L-1 for glue', r, /already|exist|unique|duplicate|same|twice|once/i); await ems.cancelNew(); c.eq('lots L-1 of glue', await same('glue'), 1);
+  await product(c, 'varnish', {'Cost': 4, 'Tracking': 'By Lots'}); if (!S.lotV) { await fresh(LOT, 'Lots & Serial Numbers'); await fill({'Lot/Serial Number': N.L1, 'Product': N.varnish}); const v = await ems.submit(); c.saved('L-1 for varnish', v); S.lotV = v.rowId; } c.eq('lots L-1 of varnish', await same('varnish'), 1);
   await ems.open(LOT, S.lot_L1); const s = await ems.state('Product'); c.ok('Product of the lot with stock is read-only', s.shown && s.readonly, JSON.stringify(s)); const v = await (async () => { await ems.open(LOT, S.lotV); return ems.state('Product'); })(); c.ok('Product of the lot without stock is open', v.shown && !v.readonly, JSON.stringify(v));
 }, {limit: 420});
 await T.step(7, async c => {
@@ -277,8 +287,10 @@ await T.step(8, async c => {
 const page1 = ems.page;
 const now = x => Math.abs(Date.parse(String(x).slice(0, 19).replace(' ', 'T') + '+08:00') - Date.now()) < 15 * 60e3;
 const num = x => Number(String(x ?? 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
+// a picker that has not found a name in its time is tried again: the pages are slow when many tests run
+const fill = async (v, o) => { for (let i = 0; ; i++) { try { return await ems.fill(v, o); } catch (e) { if (i > 1 || !/does not offer/.test(String(e))) throw e; await ems.closePop().catch(() => {}); await sleep(5000); } } };
 // the new form is drawn a moment after its window: wait for its fields
-const fresh = async (ws, view) => { await ems.startNew(ws, view); await page1.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
+const fresh = async (ws, view) => { for (let i = 0; ; i++) { try { await ems.startNew(ws, view); break; } catch (e) { if (i > 1 || !/no New button/.test(String(e))) throw e; await sleep(5000); } } await page1.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
 // the button + of a table of related records: do the work in the window of the new line
 const newLine = async (table, child, work) => {
   const keep = ems.cur, { loc } = await ems.item(table), n = await page1.locator('.workSheetNewRecord:visible').count(); await loc.scrollIntoViewIfNeeded().catch(() => {}); await loc.locator('button, .Button, span').filter({has: page1.locator('.icon-plus, .icon-add')}).first().click();
@@ -293,7 +305,7 @@ const openLine = async (table, child, word) => {
 };
 const shutLine = async () => { await page1.locator('.workSheetRecordInfo:visible .recordHeader .icon-close').last().click(); await sleep(700); await ems.idle(400, 4000); };
 // change one line in its window, as a user does
-const editLine = async (c, table, child, word, values) => { await openLine(table, child, word); await ems.fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
+const editLine = async (c, table, child, word, values) => { await openLine(table, child, word); await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
 // what a picker offers, without choosing
 const offered = async (field, word, opts) => {
   const { loc } = await ems.item(field, opts), sel = loc.locator('.hap-select').first(); await sel.click(); await sleep(400); if (word) await sel.locator('input').first().fill(word);
@@ -301,7 +313,8 @@ const offered = async (field, word, opts) => {
   await ems.closePop(); return t;
 };
 // the search box of the list itself (the first magnifying glass on the page is the search of the whole app)
-const search = async word => { const h = page1.locator('.sheetHeader .searchInputComp').first(); await h.waitFor({timeout: 25000}); if (!(await h.locator('input:visible').count())) { await h.locator('.icon-search').first().click(); await sleep(400); } return ems.listRows(word); };
+const search1 = async word => { const h = page1.locator('.sheetHeader .searchInputComp').first(); await h.waitFor({timeout: 25000}); if (!(await h.locator('input:visible').count())) { await h.locator('.icon-search').first().click(); await sleep(400); } return ems.listRows(word); };
+const search = async word => { for (let i = 0; ; i++) { try { return await search1(word); } catch (e) { if (i > 1) throw e; await sleep(4000); } } };
 // the stock lines of one product in the warehouses (as in Odoo vendors, customers and adjustments have lines of their own): {place: [on hand, reserved, free]}
 const stock = async name => Object.fromEntries((await api.find('Stock', name, ['Product', 'Location', 'On Hand', 'Reserved', 'Free To Use'])).filter(x => x.Product === name && !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x.Location)).map(x => [x.Location, [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]]));
 // wait until the stock lines are as wanted: {place: [on hand, reserved, free]}; places with nothing on them do not count
@@ -314,13 +327,13 @@ const push = async (name, opts) => { const w = 6500 - (Date.now() - (lastPress[n
 const press = async (c, name, opts) => { const p = await push(name, opts); c.ok(`${name}: no error`, !(p.errors || []).length, (p.errors || []).join(' ')); return p; };
 // a new transfer with its operations, typed on one form as a user does: transfer(c, 'Delivery Orders', customer, [[product, demand], …], {field: value})
 const transfer = async (c, type, contact, lines, more = {}) => {
-  const B = T.from('E2E-WMS-01').names; await fresh('Transfers', 'All Transfers'); await ems.fill({'Operation Type': /: |^TEST/.test(type) ? type : `${B.main}: ${type}`, 'Contact': contact, ...more}); await ems.idle(500, 4000);
-  for (const [product, demand, unit] of lines) await newLine('Operations', 'Stock Moves', async () => { await ems.fill({'Product': product, 'Demand': demand, ...(unit ? {'Unit': unit} : {})}); const r = await ems.submit(); if (!r.ok) c.saved('operation', r); return r; });
+  const B = T.from('E2E-WMS-01').names; await fresh('Transfers', 'All Transfers'); await fill({'Operation Type': /: |^TEST/.test(type) ? type : `${B.main}: ${type}`, 'Contact': contact, ...more}); await ems.idle(500, 4000);
+  for (const [product, demand, unit] of lines) await newLine('Operations', 'Stock Moves', async () => { await fill({'Product': product, 'Demand': demand, ...(unit ? {'Unit': unit} : {})}); const r = await ems.submit(); if (!r.ok) c.saved('operation', r); return r; });
   const r = await ems.submit(); c.saved(`${type} of ${lines.map(l => l[1]).join(' and ')}`, r); return r.rowId;
 };
 // a product of this flow; its variant is waited for
 const product = async (c, key, v) => {
-  const B = T.from('E2E-WMS-01').names; if (!S[key]) { await fresh('Products', 'Products'); await ems.fill({'Name': S.names[key], 'Unit': 'Units', 'Category': B.hardware, ...v}); const x = await ems.submit(); c.saved(key, x); S[key] = x.rowId; }
+  const B = T.from('E2E-WMS-01').names; if (!S[key]) { await fresh('Products', 'Products'); await fill({'Name': S.names[key], 'Unit': 'Units', 'Category': B.hardware, ...v}); const x = await ems.submit(); c.saved(key, x); S[key] = x.rowId; }
   if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 60}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
 };
 const st = () => `${T.from('E2E-WMS-01').names.MA}/Stock`, shelf = k => `${st()}/${T.from('E2E-WMS-01').names[k]}`;
@@ -332,13 +345,13 @@ const listed = async (view, word) => { await ems.list('Transfers', view); return
 // what a transfer has reserved of a product: {shelf: quantity}. A line of 0 at the transfer's own place stands for what is still missing; it does not count
 const linesAre = async (c, id, name, want, secs = 60) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
 // a radio button that is chosen already is cleared by a second click: choose only what is not chosen yet
-const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await ems.fill({[f]: w}); } };
+const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await fill({[f]: w}); } };
 // the button Add a Product (menu Goods): its picture carries text of its own, so ems.press does not find it by its name; its window makes the operation
 const addProduct = async (c, name, demand) => {
   const trg = page1.locator('.recordHeader .customButtonsCon .hap-dropdown-trigger, .recordHeader .customButtonsCon .moreBtn'), li = page1.locator('.hap-dropdown:visible li[role=menuitem][title="Add a Product"]'); let hit = false;
   for (let i = 0; i < await trg.count() && !hit; i++) { if (!(await trg.nth(i).isVisible())) continue; await trg.nth(i).click(); await sleep(600); if (await li.count()) { await li.first().click(); hit = true; } else { await page1.mouse.click(700, 12); await sleep(300); } }
   c.ok('Add a Product is offered', hit); await page1.locator('.workSheetNewRecord:visible .customFormItem, .hap-modal:visible .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(700, 6000);
-  const keep = ems.cur; ems.cur = L.wsMeta('Stock Moves'); try { await ems.fill({'Product': name, 'Demand': demand}); const w = page1.locator('.hap-modal:visible, .mdModal:visible, .workSheetNewRecord:visible').last(); await w.locator('button, .Button').filter({hasText: /^\s*(OK|Submit|Save|Confirm)\s*$/}).last().click(); await sleep(2500); await ems.idle(800, 9000); } finally { ems.cur = keep; }
+  const keep = ems.cur; ems.cur = L.wsMeta('Stock Moves'); try { await fill({'Product': name, 'Demand': demand}); const w = page1.locator('.hap-modal:visible, .mdModal:visible, .workSheetNewRecord:visible').last(); await w.locator('button, .Button').filter({hasText: /^\s*(OK|Submit|Save|Confirm)\s*$/}).last().click(); await sleep(2500); await ems.idle(800, 9000); } finally { ems.cur = keep; }
 };
 // what a workflow says on the screen cannot be seen in this browser: the run history has the words
 const since = () => new Date(Date.now() + 8 * 3600e3 - 3000).toISOString().slice(0, 19).replace('T', ' ');
@@ -379,6 +392,8 @@ const onOperation = async (id, name, work) => { await ems.open(TR, id); await op
 // Validate that must be refused: the reason stands on the transfer
 const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
 const addDays = (d, n) => new Date(Date.parse(String(d).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+// a new record on its form, as ems.create, but patient while the page is still being drawn
+const create = async (ws, v, view) => { await fresh(ws, view); await fill(v); return ems.submit(); };
 await T.step(9, async c => {
   const N = S.names; if (!S.d9) { S.d9 = T.day(-1); c.saved('Expiration Date of L-A', await ems.edit(LOT, T.need('lot_LA'), {'Expiration Date': `${S.d9} 12:00`})); } await c.until(LOT, S.lot_LA, {'Expiration Date': S.d9, 'Best Before Date': addDays(S.d9, -30), 'Removal Date': addDays(S.d9, -15), 'Alert Date': addDays(S.d9, -40)}, 90);
   if (!S.t9) S.t9 = await transfer(c, 'Delivery Orders', B.customer, [[N.glue, 47]], {'Source Document': T.name('glue 9')});
@@ -392,7 +407,7 @@ await T.step(10, async c => {
   const N = S.names; if (!S.t10) S.t10 = await transfer(c, 'Delivery Orders', B.customer, [[N.glue, 2]], {'Source Document': T.name('glue 10')});
   if ((await status(S.t10)) !== 'Done') {
     await toDo(c, S.t10); await ems.open(TR, S.t10); c.eq('the tick box before', await ems.visible('Accept Expired Lots'), false); await editLine(c, DET, LINE, x => x.Product === N.glue && num(x.Quantity) > 0, {'Lot/Serial Number': N.LA}); await lotLinesAre(c, S.t10, N.glue, {[short(N.LA)]: 2}, 30);
-    await refusedValidate(c, S.t10, 'Validate with an expired lot is stopped', /expired/i); await ems.open(TR, S.t10); c.eq('the tick box appears', await ems.visible('Accept Expired Lots'), true); await ems.fill({'Accept Expired Lots': 'on'}); c.saved('Accept Expired Lots', await ems.save()); await ems.reload(); await press(c, 'Validate');
+    await refusedValidate(c, S.t10, 'Validate with an expired lot is stopped', /expired/i); await ems.open(TR, S.t10); c.eq('the tick box appears', await ems.visible('Accept Expired Lots'), true); await fill({'Accept Expired Lots': 'on'}); c.saved('Accept Expired Lots', await ems.save()); await ems.reload(); await press(c, 'Validate');
   }
   await c.until(TR, S.t10, {'Status': 'Done'}, 120); await lotLinesAre(c, S.t10, N.glue, {[short(N.LA)]: 2}); await c.until(LOT, S.lot_LA, {'On Hand Quantity': 4}, 60); await hand(c, 'glue', 45);
 }, {limit: 420});

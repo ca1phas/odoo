@@ -158,6 +158,49 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MRP-14",
+   "verdict": "satisfied",
+   "why": "Planned and real cost, values and unit costs of lamps and by-product, both landed costs, theoretical work time, the fixed-price product and the stock valuation (678.00 together) were right to the cent. The text on a value move arrives a minute or more after the value.",
+   "records": [
+    "Manufacturing Orders of 'TEST 26DEC MRP Lamp' and 'Night Lamp'",
+    "Landed Costs LC/2026/0043, LC/2026/0044"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-15",
+   "verdict": "satisfied",
+   "why": "Unbuilding with and without the order gave back the right quantities and values (88.60), the order lists its unbuild, wrong quantities and a missing bill are refused with the right words, and the done unbuild order is locked.",
+   "records": [
+    "Manufacturing Orders: WH/MO/00373",
+    "Unbuild Orders: UB/00062"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-16",
+   "verdict": "satisfied",
+   "why": "Cancelling a draft, a ready order, a running clock and a To Close order freed the parts, stopped the clocks and kept the worked minutes; the cancelled order is closed; Duplicate and Produce All right after Confirm work. The confirm window's second button is the platform's Cancel, not Discard, and the new copy is not first in the list, which is sorted by Start.",
+   "records": [
+    "Manufacturing Orders of 'TEST 26DEC MRP order K, L, M, N, L again'"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-17",
+   "verdict": "satisfied",
+   "why": "Replenish, the reordering rule, both orders from stock figures, the sale of 7 boards, the Waiting order that becomes Ready after the receipt and Archive all did what the business needs. The script's board is called 'Stock Shelf Board' because another test already owns the name 'Shelf Board'.",
+   "records": [
+    "Reordering Rules: REO/00344",
+    "REO/00341 (made by a script slip on the other test's 'TEST 26DEC MRP Shelf Board', ordered nothing, archived)"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

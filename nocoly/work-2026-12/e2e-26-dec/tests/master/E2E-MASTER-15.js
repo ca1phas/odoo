@@ -130,34 +130,10 @@ await T.step(7, async c => {
   await c.until('Maintenance Teams', S.team, {'To Do': 1, 'High Priority': 1, 'Unscheduled': 1}, 90);
   f = await view('Maintenance'); await Deck.go('Dashboard'); const card = f.locator('.dk-bcard').filter({hasText: N.team}).first(); await card.waitFor({timeout: 30000}); await sleep(2500);
   const t = (await card.innerText()).replace(/\s+/g, ' '); c.eq('card', t, /1 To Do/); c.ok('Top Priorities 1 and Unscheduled 1', /\b1 Top Priorities/.test(t) && /\b1 Unscheduled/.test(t), t); c.ok('nothing Scheduled or Blocked', /\b0 Scheduled/.test(t) && /\b0 Blocked/.test(t), t);
-  await card.locator('.dk-bmain button', {hasText: /To Do/}).first().click(); await f.locator('.dk-card:not(.ghost)').first().waitFor({timeout: 30000}); await sleep(2000); const cards = await f.locator('.dk-card:not(.ghost)').allInnerTexts(); c.eq('one request behind To Do', cards.length, 1); c.ok('it is this one', cards.some(x => x.includes(N.tap)), cards.join(' | ').slice(0, 150));
-}, {limit: 235});
-
-// ═══ part 6
-const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
-const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;
-  for (let t = 0; t < 3; t++) { if (t) await ems.page.goto('about:blank'); await ems.page.goto(url, {waitUntil: 'domcontentloaded', timeout: 45000}).catch(() => {});
-    for (let i = 0; i < 40; i++) { await sleep(600); const f = ems.page.frames().find(x => /widgetview/.test(x.url())); if (f && await f.locator('button.dk-nav-b').count().catch(() => 0)) { await sleep(1200); await Deck.quiet().catch(() => {}); return Deck.frame(); } } }
-  throw new Error('The page ' + name + ' of the Operation Deck did not come'); };
-const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
-const B = T.from('E2E-MASTER-02').names, G = T.from('E2E-MASTER-08').names, H = T.from('E2E-MASTER-01').names.co;
-const btn = (f, re) => f.locator('button:visible', {hasText: re}).first();
-const newOn = async (f, ws, fields, table, line, label = /^\s*New\s*$/) => { await btn(f, label).click(); await ems.page.locator('.hap-modal:visible .customFormItemControl, .mdModal:visible .customFormItemControl').first().waitFor({timeout: 90000}); await sleep(5000); ems.cur = L.wsMeta(ws); await ems.fill(fields, {ws}); if (table) await ems.addRow(table, line); await sleep(1500); const r = await ems.submit(); await sleep(3000); return r; };
-const listCount = async f => { await Deck.quiet(); const rows = await Deck.rows(); const t = (await f.locator('.dk').first().innerText()).replace(/\s+/g, ' '); const m = t.match(/\d+-\d+ \/ (\d+)/); return {n: m ? Number(m[1]) : rows.length, rows}; };
-const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show], {where: {[col]: value}});
-const N = S.names;
-await T.step(7, async c => {
-  let f = await view('Maintenance');
-  if (!(await one('Maintenance Teams', 'Team Name', N.team)).length) { await Deck.go('Configuration', 'Maintenance Teams'); c.saved('team', await newOn(f, 'Maintenance Teams', {'Team Name': N.team}, null, null)); }
-  S.team = (await one('Maintenance Teams', 'Team Name', N.team))[0]._rowid;
-  if (!(await one('Maintenance Requests', 'Subjects', N.tap)).length) { await Deck.go('Maintenance', 'Maintenance Requests'); c.saved('request', await newOn(f, 'Maintenance Requests', {'Subjects': N.tap, 'Team': N.team, 'Priority': 'High'}, null, null)); }
-  S.req = (await one('Maintenance Requests', 'Subjects', N.tap))[0]._rowid;
-  await c.until('Maintenance Teams', S.team, {'To Do': 1, 'High Priority': 1, 'Unscheduled': 1}, 90);
-  f = await view('Maintenance'); await Deck.go('Dashboard'); const card = f.locator('.dk-bcard').filter({hasText: N.team}).first(); await card.waitFor({timeout: 30000}); await sleep(2500);
-  const t = (await card.innerText()).replace(/\s+/g, ' '); c.eq('card', t, /1 To Do/); c.ok('Top Priorities 1 and Unscheduled 1', /\b1 Top Priorities/.test(t) && /\b1 Unscheduled/.test(t), t); c.ok('nothing Scheduled or Blocked', /\b0 Scheduled/.test(t) && /\b0 Blocked/.test(t), t);
   await card.locator('.dk-bmain button', {hasText: /To Do/}).first().click(); await f.locator('.dk-kanban:not(.bones) .dk-card:not(.ghost)').filter({hasText: /\w/}).first().waitFor({timeout: 30000}); await Deck.quiet(); await sleep(2500); const cards = (await f.locator('.dk-kanban:not(.bones) .dk-card:not(.ghost)').allInnerTexts()).filter(x => x.trim()); c.eq('one request behind To Do', cards.length, 1); c.ok('it is this one', cards.some(x => x.includes(N.tap)), cards.join(' | ').slice(0, 150));
 }, {limit: 235});
-
+// ═══ part 6
+// merged into an earlier part
 // ═══ part 7
 const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
 const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;

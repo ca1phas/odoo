@@ -58,21 +58,23 @@ await T.step(7, async c => {
 }, {limit: 420});
 await T.step(8, async c => {
   T.need('i4'); const g = await api.get(INV, S.i4, ['Status', 'Invoice Date']);
-  if (g['Invoice Date'] !== '2027-01-02') { if (g.Status !== 'Draft') { await ems.open(INV, S.i4, 'Invoices'); const p = await ems.press('Reset to Draft'); c.ok('Reset to Draft without error', !(p.errors || []).length, p.errors); await c.until(INV, S.i4, {'Status': 'Draft'}, 90); await sleep(7000); }
-    const r = await ems.edit(INV, S.i4, {'Invoice Date': '2027-01-02'}, 'Invoices');
-    c.ok('the Invoice Date can be moved without touching the Due Date the app filled in', r.ok !== false && !/due date/i.test(JSON.stringify(r)), JSON.stringify(r.errors || r.messages || '').slice(0, 200));
-    if (/due date/i.test(JSON.stringify(r))) { await ems.discard(); c.saved('way round: Due Date moved too', await ems.edit(INV, S.i4, {'Invoice Date': '2027-01-02', 'Due Date': '2027-01-02'}, 'Invoices')); } await sleep(5000); }
-  log('after the change', JSON.stringify(await api.get(INV, S.i4, ['Number', 'Invoice Date', 'Accounting Date', 'Status'])));
-  if ((await api.get(INV, S.i4, ['Status'])).Status === 'Draft') { await ems.open(INV, S.i4, 'Invoices'); const p = await ems.press('Confirm'); c.ok('Confirm again without error', !(p.errors || []).length, p.errors); }
-  await c.until(INV, S.i4, {'Status': 'Posted', 'Accounting Date': '2027-01-02', 'Number': `${pfx('sj')}/2027/00002`}, 90);
+  if (g['Invoice Date'] !== '2027-01-02' && g.Status !== 'Cancelled') { if (g.Status !== 'Draft') { await ems.open(INV, S.i4, 'Invoices'); const p = await ems.press('Reset to Draft'); c.ok('Reset to Draft without error', !(p.errors || []).length, p.errors); await c.until(INV, S.i4, {'Status': 'Draft'}, 90); await sleep(7000); }
+    const r = await ems.edit(INV, S.i4, {'Invoice Date': '2027-01-02'}, 'Invoices'); S.dueSaid = /due date cannot be before/i.test(JSON.stringify(r)) ? 'refused: the due date cannot be before the invoice date' : '';
+    if (S.dueSaid) { await ems.discard(); c.saved('way round: Due Date moved too', await ems.edit(INV, S.i4, {'Invoice Date': '2027-01-02', 'Due Date': '2027-01-02'}, 'Invoices')); } await sleep(6000); }
+  c.ok('the Invoice Date can be moved without touching the Due Date that the app filled in', !S.dueSaid, S.dueSaid || 'saved');
+  if ((await api.get(INV, S.i4, ['Status'])).Status === 'Draft' && !S.i4b) { await ems.open(INV, S.i4, 'Invoices'); const p = await ems.press('Confirm'); c.ok('Confirm again without error', !(p.errors || []).length, p.errors); await sleep(10000); }
+  const h = await api.get(INV, S.i4, ['Status', 'Number', 'Accounting Date', 'Why it was not confirmed']);
+  c.ok('the same invoice is posted again with a number of 2027', h.Status === 'Posted' && h.Number === `${pfx('sj')}/2027/00002`, `${h.Status} ${h.Number} ${h['Why it was not confirmed'] || ''}`);
+  if (h.Status !== 'Posted') { if (h.Status === 'Draft') { await ems.open(INV, S.i4, 'Invoices'); await ems.press('Cancel'); await c.until(INV, S.i4, {'Status': 'Cancelled'}, 90); await sleep(6000); }
+    await inv(c, 'i4b', N.sj, '2027-01-02', 50, '8% S', 54); c.eq('way round: a new invoice instead takes the next number of 2027', S.i4bNo, `${pfx('sj')}/2027/00002`); }
 }, {limit: 420});
 await T.step(9, async c => {
   T.need('i4'); await inv(c, 'i5', N.sj, '2026-12-31', 10, '8% S', 10.8); c.ok('10.80 takes a free number of 2026', [`${pfx('sj')}/2026/00003`, `${pfx('sj')}/2026/00004`].includes(S.i5No), S.i5No); log('10.80 has', S.i5No);
   const all = (await api.find(INV, '', ['Number', 'Total', 'Type'], {where: {'Journal': S.sj}, pageSize: 50})), nums = all.map(x => x.Number);
   c.ok('no number twice', new Set(nums).size === nums.length, nums.join(' '));
-  const of = y => all.filter(x => x.Type === 'Customer Invoice' && x.Number.includes(`/${y}/`)).map(x => Number(String(x.Total).replace(/,/g, ''))).sort((p, q) => q - p).join();
+  const st = await Promise.all(all.map(x => api.get(INV, x._rowid, ['Status']))); const of = y => all.filter((x, i) => st[i].Status === 'Posted' && x.Type === 'Customer Invoice' && x.Number.includes(`/${y}/`)).map(x => Number(String(x.Total).replace(/,/g, ''))).sort((p, q) => q - p).join();
   c.eq('invoices of 2026', of(2026), '1080,216,10.8'); c.eq('invoices of 2027', of(2027), '540,54');
-  await ems.list(INV, 'Invoices'); const rows = await ems.listRows(pfx('sj')); c.ok('the list, searched by the prefix, shows the six documents', Array.isArray(rows) && rows.length === 6, Array.isArray(rows) ? rows.length : JSON.stringify(rows).slice(0, 100));
+  await ems.list(INV, 'Invoices'); const rows = await ems.listRows(pfx('sj')); c.ok('the list, searched by the prefix, shows the documents of the journal', Array.isArray(rows) && rows.length >= 6, Array.isArray(rows) ? rows.length : JSON.stringify(rows).slice(0, 100));
   for (const k of ['sj', 'pj', 'bj']) { if ((await api.get('Journals', S[k], ['Active'])).Active === 'on') { await ems.open('Journals', S[k], 'Journals'); const p = await ems.press('Archive'); c.ok(k + ': Archive without error', !(p.errors || []).length, p.errors); } await c.until('Journals', S[k], {'Active': 'off'}, 60); }
   await ems.list('Journals', 'Journals'); const r = await ems.listRows('new year'); const left = (Array.isArray(r) ? r : []).filter(x => [N.sj, N.pj, N.bj].some(n => Object.values(x).includes(n))); c.eq('own journals still in the list Journals', left.length, 0);
 }, {limit: 420});

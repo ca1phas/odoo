@@ -230,6 +230,52 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-FIN-19",
+   "verdict": "satisfied",
+   "why": "The eight figures, both charts by month and the lists of the Accounting Dashboard followed invoices, credit notes, receipts, bills and a bank transaction to the sen and equalled the records behind them; Invoice Analysis and Cash Flow did too, and all twelve buttons opened the right empty form.",
+   "records": [
+    "Invoices: TFWWL/2026/00009 to 00011, RTFWWL/2026/00003, UUASC/2026/00006, RUUASC/2026/00001, UUASC/2026/00007"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-20",
+   "verdict": "satisfied",
+   "why": "The customer in the free zone got its fiscal position, 0 % and the other income account by itself, with the warning on the form and the note on the print. A position changed by hand on a draft was applied with Update Taxes and Accounts and taken back the same way, a customer abroad got Foreign Trade, and an archived position was no longer offered.",
+   "records": [
+    "Invoices: TFWWL/2026/00012",
+    "Fiscal Positions: TEST 26DEC FIN free zone (archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-21",
+   "verdict": "satisfied",
+   "why": "A customer and a product without their e-invoice data stood in the lists of the page MyInvois Setup and in their views, and left them once filled in. The invoice took the classification code, nothing went to LHDN by itself, only the posted invoice offered Send To MyInvois, and the exemption reason came and went with the exempt tax.",
+   "records": [
+    "Invoices: TFWWL/2026/00013 to 00015",
+    "Contacts: TEST 26DEC FIN Invois Lengkap",
+    "Products: TEST 26DEC FIN consulting day"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-FIN-22",
+   "verdict": "partly",
+   "why": "A second tax of the same name, wrong payment terms and a code of four letters were refused with the reason, the levy raised the base of the next tax to the sen, the Tax mode of the document decided, and archived taxes, terms, incoterms and journals were no longer offered. But the reference the customer should quote is always the number of the invoice, whatever the journal asks for.",
+   "records": [
+    "Invoices: TFWWL/2026/00016, DGSKF/2026/00001, CMBPS/2026/00001, CMBPS/2026/00002",
+    "Journals: TEST 26DEC FIN reference journal and reference journal two (both archived)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-FIN-B9"
+   ]
   }
  ],
  "findings": [
@@ -397,6 +443,25 @@
    "old": "",
    "flow": "E2E-FIN-15",
    "id": "E2E-FIN-B8"
+  },
+  {
+   "step": 9,
+   "kind": "gap",
+   "title": "The payment reference takes no notice of the Communication Standard of the journal",
+   "happens": "A sales journal is set to Based on Invoice and European (RF83INV202400001). A confirmed invoice in it gets as Payment Reference simply its own number, DGSKF/2026/00001. With Numbers only (202400001) it is the same: CMBPS/2026/00001.",
+   "should": "The reference has the form the journal asks for, as in Odoo (account_move._get_invoice_computed_reference): RF, two check digits, then the prefix of the journal and a number; or the digits of the number alone.",
+   "repeat": "Invoicing > Configuration > Journals > + New: Type Sales, a free Sequence Prefix, a Default Account, tab Advanced Settings: Based on Invoice and European (RF83INV202400001). Then Invoices > + New in this journal, one line of 10.00, Confirm, tab Other Info: read Payment Reference.",
+   "cause": "proved: in the workflow Confirm one document the step Copy the Number to the Payment Reference writes the new number for every journal. Neither it nor Invoicing Sub - Book one document (6b2df570e4b29d3f7dc75e33) reads Communication Type (6aa8f6c81204328eb1af1679) or Communication Standard (6aa8f6c81204328eb1af167a) of the journal.",
+   "where": "Invoices / workflow Confirm one document 6aed2a4a25c83a31540eb6aa, branch A customer document without a Payment Reference?",
+   "owner": "Casimir",
+   "effect": "The setting on the journal promises something that does not happen. A customer or bank that needs a reference with check digits, or digits only, gets the number of the invoice instead. Way round: type the Payment Reference by hand before Confirm.",
+   "evidence": [
+    "run 1, 27 Dec 03:53, invoice DGSKF/2026/00001, picture shots/financed/E2E-FIN-22-r1-9.jpg",
+    "seen again 27 Dec about 04:00 with fresh records: CMBPS/2026/00001 (Numbers only) and CMBPS/2026/00002 (European)"
+   ],
+   "times_seen": 3,
+   "flow": "E2E-FIN-22",
+   "id": "E2E-FIN-B9"
   }
  ],
  "noticed": [

@@ -10,6 +10,7 @@
 module.exports = (ems, api, L, log) => {
   const fs = require('fs'), path = require('path'), { sleep, norm } = L;
   const FILE = path.join(L.ROOT, 'tmp/extraf/company-before.json'), NAME = 'NOCOLY SDN. BHD.', MAY = ['Purchase Approval Minimum Amount', 'Sales Credit Limit', 'Lock Confirmed Purchases', 'Lock Confirmed Sales'];
+  const HOURLY = 'Stock Report Refreshed At (Service)';      // a job of the app writes it at every full hour: no setting, reported but no reason to stop
   const STAMP = ['utime', 'uaid'], COMPUTED = [30, 31, 37, 38, 53];      // who changed the record last and when; fields that nobody types
   const m = L.wsMeta('Companies'), ctl = k => m.controls.find(c => c.controlId === k), nameOf = k => (ctl(k) || {}).controlName || k, J = s => { try { return JSON.parse(s); } catch (e) { return null; } };
   const nameId = L.fieldOf(m, 'Company Name').controlId;
@@ -64,24 +65,25 @@ module.exports = (ems, api, L, log) => {
         if (b.worksheetId !== m.id || b.rowId !== rec.rowId || x.length || !me) { foreign += ` UpdateWorksheetRow with ${x.map(y => nameOf(y.controlId)).join(', ') || (me ? 'another record' : 'not this field')}`; return r.abort(); } sent++; return r.continue();
       });
       const s = await w.save(); if (foreign) { await w.discard().catch(() => {}); throw new Error('STOPPED ON THE WAY OUT:' + foreign); } if (!s.ok) throw new Error('not saved: ' + JSON.stringify([s.messages, s.errors, s.code]).slice(0, 300));
-      let now; for (const t1 = Date.now(); ; await sleep(1200)) { now = await read(w.page); if (['detail', 'list'].every(p => same(c, now[p][k], want))) break; if (Date.now() - t1 > 25000) throw new Error(`"${field}" does not read as typed after saving`); }
-      return { ok: true, compared: Object.keys(f0).length, unlike: d0.map(nameOf), changed: differ(rec, now).filter(x => x !== k).map(nameOf), secs: Math.round((Date.now() - t0) / 1000), at: now.at, sent };
+      let now; for (const t1 = Date.now(); ; await sleep(1200)) { now = await read(w.page); if (reads(c, now, want)) break; if (Date.now() - t1 > 25000) throw new Error(`"${field}" does not read as typed after saving`); }
+      return { ok: true, compared: Object.keys(f0).length, listing: now.list[k] === undefined || same(c, now.list[k], want) ? 'the same' : 'reads something else', unlike: d0.map(nameOf), changed: differ(rec, now).filter(x => x !== k).map(nameOf), secs: Math.round((Date.now() - t0) / 1000), at: now.at, sent };
     } finally { await w.page.close().catch(() => {}); }
   }
   const same = (c, v, want) => c.type === 6 ? (want === '' || want === null ? v === undefined || v === null || v === '' : Number(v) === Number(want)) : nice(c, v) === (want === 'on' || want === true ? 'on' : 'off');
+  const reads = (c, now, want) => { const k = c.controlId, d = now.detail[k]; return same(c, d === undefined ? now.list[k] : d, want); };      // the record itself counts: the list path leaves out about 30 fields of this record and misreads the tick box Lock Confirmed Purchases (seen 27 Dec, 03:12)
   const Co = {
-    FILE, MAY,
+    FILE, MAY, HOURLY,
     async keep(again = false) { if (!again && fs.existsSync(FILE)) return { stored: file().at, again: false }; const r = await read(); fs.mkdirSync(path.dirname(FILE), { recursive: true }); fs.writeFileSync(FILE, JSON.stringify(r), { mode: 0o600 }); return { stored: r.at, fields: Object.keys(r.detail).length, again }; },
     async stored(field) { const c = L.fieldOf(m, field), r = await read(); return nice(c, r.detail[c.controlId] === undefined ? r.list[c.controlId] : r.detail[c.controlId]); },
     before(field) { const c = L.fieldOf(m, field), r = file(); return nice(c, r.detail[c.controlId] === undefined ? r.list[c.controlId] : r.detail[c.controlId]); },
     async diff() { return differ(file(), await read()).map(nameOf); },
     async four() { const o = {}, r = await read(); for (const f of [...MAY, 'Default Credit Limit', 'Email Confirmation']) { const c = L.fieldOf(m, f); o[f] = nice(c, r.detail[c.controlId] === undefined ? r.list[c.controlId] : r.detail[c.controlId]); } return o; },
-    async look() { const w = await ems.twin(); try { const rec = await read(w.page); await w.open('Companies', rec.rowId, 'Companies'); const f = await form(w); return { fields: Object.keys(f).length, unlike: apart(f, rec).map(nameOf), four: Object.fromEntries(MAY.map(x => [x, f[L.fieldOf(m, x).controlId]])), shot: await w.shot('company-look') }; } finally { await w.page.close().catch(() => {}); } },
-    async on(field, value = 'on') { own(field); const d = await Co.diff(); if (d.length) throw new Error('Not switched on: the company is not as in the file: ' + d.join(', ')); return set(field, value); },
+    async look() { const w = await ems.twin(); try { const rec = await read(w.page); await w.open('Companies', rec.rowId, 'Companies'); const f = await form(w); return { fields: Object.keys(f).length, unlike: apart(f, rec).map(nameOf), four: Object.fromEntries(MAY.map(x => [x, f[L.fieldOf(m, x).controlId]])) }; } finally { await w.page.close().catch(() => {}); } },
+    async on(field, value = 'on') { own(field); const d = (await Co.diff()).filter(x => x !== HOURLY); if (d.length) throw new Error('Not switched on: the company is not as in the file: ' + d.join(', ')); return set(field, value); },
     async off(field) {
       const c = own(field), k = c.controlId, want = c.type === 6 ? Co.before(field) : Co.before(field); let why = '';
-      for (let i = 0; i < 3; i++) { try { const now = await read(); if (['detail', 'list'].every(p => same(c, now[p][k], want))) return { ok: true, tries: i, differs: differ(file(), now).map(nameOf), at: now.at }; await set(field, want); } catch (e) { why = String(e.message || e).slice(0, 400); log(`COMPANY: ${field} is not back yet (try ${i + 1}): ${why}`); await sleep(2500); } }
-      const now = await read(); if (['detail', 'list'].every(p => same(c, now[p][k], want))) return { ok: true, tries: 3, differs: differ(file(), now).map(nameOf), at: now.at }; log(`COMPANY: ${field} WAS NOT PUT BACK. ${why}`); return { ok: false, why, differs: differ(file(), now).map(nameOf) };
+      for (let i = 0; i < 3; i++) { try { const now = await read(); if (reads(c, now, want)) return { ok: true, tries: i, differs: differ(file(), now).map(nameOf), at: now.at }; await set(field, want); } catch (e) { why = String(e.message || e).slice(0, 400); log(`COMPANY: ${field} is not back yet (try ${i + 1}): ${why}`); await sleep(2500); } }
+      const now = await read(); if (reads(c, now, want)) return { ok: true, tries: 3, differs: differ(file(), now).map(nameOf), at: now.at }; log(`COMPANY: ${field} WAS NOT PUT BACK. ${why}`); return { ok: false, why, differs: differ(file(), now).map(nameOf) };
     },
     async screen(field) { const w = await ems.twin(); try { const rec = await read(w.page); await w.open('Companies', rec.rowId, 'Companies'); const f = await form(w); return { value: f[own(field).controlId], limit: f[L.fieldOf(m, 'Default Credit Limit').controlId], unlike: apart(f, rec).map(nameOf) }; } finally { await w.page.close().catch(() => {}); } },
     async history(since, n = 30) { const d = await call(ems.page, 'Worksheet/GetWorksheetOperationLogs', { worksheetId: m.id, rowId: file().rowId, pageIndex: 1, pageSize: n, objectType: 2 }), out = []; const walk = (l, at) => { const o = l.operatContent || {}, t = o.createTime || l.createTime || at; for (const x of o.logData || []) out.push({ at: t, field: x.name || nameOf(x.id) }); for (const x of l.child || []) walk(x, t); }; for (const l of d.logs || []) walk(l); return out.filter(x => !since || String(x.at) >= since); },

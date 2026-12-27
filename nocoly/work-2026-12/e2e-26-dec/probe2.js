@@ -1,6 +1,5 @@
-const id = 'ecf9f4ca-0ce7-41a1-9ff2-7dcca9cd570e';
-const read = async label => { const l = await api.related('Orders', id, 'Order Lines', ['Product','Quantity','Unit Price','Discount','Subtotal']); log(label + ' ' + JSON.stringify(l.map(r=>[String(r.Product).slice(19), r.Quantity, r['Unit Price'], r.Discount, r.Subtotal]))); };
-const at = async rx => (await ems.rows('Order Lines')).findIndex(x=>rx.test(x.Product))+1;
-await ems.open('Orders', id); await sleep(3000); await ems.editRow('Order Lines', await at(/Desk set/), {'Quantity': 3, 'Discount': 10}); await ems.save(); await sleep(40000); await read('3 sets 10%');
-await ems.open('Orders', id); await sleep(3000); await ems.deleteRow('Order Lines', await at(/chair/)); await ems.save(); await sleep(30000); await read('30 s after delete'); await sleep(60000); await read('90 s after delete');
-log(JSON.stringify(await api.get('Orders', id, ['Total'])));
+for (const [k, id] of [['ops','6ab7b6d9e320fa9d4cd873ec'],['perf','6ab353b77e7f0f2333bec7d2'],['mgr','6abcad28bd1c7ff41152f308'],['ana','6b2abd78234ba14d93ba6d26']]) {
+  const got = []; const h = async r => { if (/report\/getData/i.test(r.url())) { const j = await r.json().catch(() => null); if (j?.data?.name) got.push(j.data); } }; page.on('response', h);
+  await ems.go('/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b2e398f6f4d484d6cd652b9/' + id, true); await sleep(14000); page.off('response', h);
+  log(k, got.map(d => `${d.name} [${L.wsMeta(d.appId)?.name || d.appId}] x=${d.xaxes?.controlName || ''} y=${(d.yaxisList || []).map(y => y.controlName).join(',')}`).join(' ; '));
+  await ems.shot('19-' + k); }

@@ -120,12 +120,11 @@ await T.step(5, async c => {
   await c.until('Orders', S.order, {'Untaxed Amount': 120, 'Tax': 9.6, 'Total': 129.6}, 60);
   if ((await api.get('Orders', S.order, ['Status'])).Status === 'Quotation') { f = await view('Sales'); await Deck.go('Orders', 'Quotations'); await Deck.search(S.number); await Deck.openRow(S.number); await Deck.press('Confirm'); await sleep(2000); const d = await Deck.dialog(); if (d) { c.saw('window: ' + d.slice(0, 120)); await f.locator('.dk-dialog button', {hasText: /^\s*(Confirm|OK|Yes)\s*$/}).last().click(); } }
   await c.until('Orders', S.order, {'Status': 'Sales Order'}, 90);
-  const has = async (menu, item) => { const g = await view('Sales'); await Deck.go(menu, item); const r = await Deck.search(S.number); return r.some(x => Object.values(x).includes(S.number)); };
+  const has = async (menu, item) => { await Deck.go(menu, item); const r = await Deck.search(S.number); return r.some(x => Object.values(x).includes(S.number)); };
   c.ok('in Orders > Orders', await has('Orders', 'Orders'), 'not listed'); c.ok('in Orders to Invoice', await has('To Invoice', 'Orders to Invoice'), 'not listed');
-  f = await view('Sales'); await Deck.go('Orders', 'Orders'); await Deck.search(S.number); const fm = await Deck.openRow(S.number); c.eq('status bar', fm.on, 'Sales Order'); c.has('total on the page', fm.totals, 'RM 129.60');
+  await Deck.go('Orders', 'Orders'); await Deck.search(S.number); const fm = await Deck.openRow(S.number); c.eq('status bar', fm.on, 'Sales Order'); c.has('total on the page', fm.totals, 'RM 129.60');
   await ems.open('Orders', S.order); await c.form({'Status': 'Sales Order', 'Total': 129.6});
 }, {limit: 235, again: true});
-
 // ═══ part 6
 const Deck = process.mainModule.require(path.join(L.ROOT, 'lib/posdeck.js'))(ems, api, L);
 const view = async name => { const m = L.wsMeta('Operation Deck'), v = m.views.find(x => x.name === name), url = `${L.BASE}/worksheet/${m.id}/view/${v.viewId}`;

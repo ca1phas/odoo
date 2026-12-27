@@ -1,13 +1,33 @@
-const fs = process.getBuiltinModule('fs'), p = ems.page;
-const MENU = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'snap/menu.json'))).filter(x => x.status === 1), SEC = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'snap/pagesection.json')));
-const A = ['Dashboards', 'CRM', 'Sales', 'Point of Sale', 'Purchase', 'Inventory', 'Products', 'Manufacturing', 'Repairs'];
-const five = MENU.filter(x => A.includes(x.section)), six = MENU.filter(x => !A.includes(x.section));
-const APP = '6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9';
-const visit = async (list, secs) => { const bad = []; const t0 = Date.now(); let n = 0;
-  for (const e of list) { if (Date.now() - t0 > secs * 1000) break; n++; const sec = SEC[e.id], url = sec ? `${L.BASE}/app/${APP}/${sec}/${e.id}` : `${L.BASE}/worksheet/${e.id}`;
-    let st = null; for (let tryNo = 0; tryNo < 2; tryNo++) { await p.goto(url, {waitUntil: 'commit', timeout: 30000}).catch(() => {});
-      for (const t1 = Date.now(); Date.now() - t1 < 20000; await sleep(500)) { st = await p.evaluate(() => { const title = ((document.elementFromPoint(300, 22) || {}).innerText || '').split('\n')[0].trim(), body = document.body.innerText; return {title, loading: /Loading data/.test(body), bad: (body.match(/No permission|has been deleted|does not exist|Failed to load|Something went wrong|Worksheet not found/i) || [''])[0], ready: !!document.querySelector('iframe[src*=widgetview]') || /Total \d+ row|row\(s\)|No records|No data|\+ ?New|Inbox|Refresh/i.test(body) || document.querySelectorAll('canvas, .customPageContent, [class*=customPage], table, [class*=board], [class*=calendar], [class*=gallery], [class*=Gantt], [class*=hierarchy]').length > 0}; }).catch(() => null); if (st && st.title && ((st.ready && !st.loading) || st.bad)) break; }
-      if (st && st.title && st.ready && !st.bad) break; }
-    if (!st || !st.title || st.bad || !st.ready) bad.push(`${e.section} > ${e.name}: ${JSON.stringify(st)}`); }
-  return {bad, n}; };
-{ const r = await visit(six.slice(S.i6 || 0), 200); S.bad6 = (S.bad6 || []).concat(r.bad); S.i6 = (S.i6 || 0) + r.n; log(`menu 6: ${S.i6} of ${six.length}; wrong now: ${r.bad.join(' | ').slice(0, 700)}`); }
+const fs = process.getBuiltinModule('fs'), R = JSON.parse(fs.readFileSync(ems.dir + '/E2E-MASTER-18-roles.json')), MENU = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'snap/menu.json'))).filter(x => x.status === 1);
+const open = (r, n) => { const s = (R[r] || {sheets: {}}).sheets[n]; return !!s && (s.views.length > 0 || s.add); };
+const rt = (r, n) => { const s = R[r].sheets[n]; if (!s || (!s.views.length && !s.add)) return '-'; return (s.add ? 'A' : '') + (s.e && s.vedit.length ? (s.e === 100 ? 'E' : 'Eo') : '') + (s.d && s.vdel.length ? (s.d === 100 ? 'D' : 'Do') : '') || 'see'; };
+const lists = r => Object.keys(R[r].sheets).filter(n => open(r, n)), changing = r => lists(r).filter(n => rt(r, n) !== 'see');
+const bid = (ws, name) => (L.wsMeta(ws).btns.find(b => b.name === name) || {}).btnId;
+const shut = (r, ws, name) => { const id = bid(ws, name); if (!id) return 'no button ' + name; return JSON.stringify((R[r].sheets[ws] || {off: []}).off).includes(id); };
+const all = Object.keys(R), pages = r => R[r].pages;
+const want = (c, label, bad) => c.ok(label, !bad.length, bad.join('; ').slice(0, 300) || 'as expected');
+const each = (rs, ws, ok) => rs.flatMap(r => ws.filter(w => !ok(rt(r, w))).map(w => `${r}: ${w} ${rt(r, w)}`));
+const view = x => x === 'see', closedOrSee = x => x === '-' || x === 'see', full = x => /A/.test(x) && /E(?!o)/.test(x);
+const deckViews = r => ((R[r].sheets['Operation Deck'] || {views: []}).views);
+await T.step(7, async c => {
+  const set = ['POS Configs', 'POS Payment Methods', 'POS Categories', 'Coins & Bills', 'POS Notes', 'POS Presets', 'POS Printers'];
+  want(c, 'the cashier only sees the set-up', each(['POS Cashier'], set, closedOrSee)); want(c, 'the POS Manager changes it', each(['POS Manager'], set, full));
+  c.ok('the cashier works at the till', /A/.test(rt('POS Cashier', 'POS Orders')) && /E/.test(rt('POS Cashier', 'Sessions')), rt('POS Cashier', 'POS Orders') + ' ' + rt('POS Cashier', 'Sessions'));
+  want(c, 'both see Packaging Barcodes and Units', ['POS Cashier', 'POS Manager'].flatMap(r => ['Packaging Barcodes', 'Units & Packagings'].filter(w => !open(r, w)).map(w => r + ': ' + w)));
+  const IN = ['Inventory User', 'Inventory Administrator']; want(c, 'both work on transfers, counts, lots, packages', each(IN, ['Transfers', 'Stock', 'Lots & Serial Numbers', 'Packages'], full));
+  const cfg = ['Warehouses', 'Routes', 'Reordering Rules', 'Landed Costs']; want(c, 'the user does not change warehouses, routes, reordering rules, landed costs', each(['Inventory User'], cfg, closedOrSee)); want(c, 'the administrator does', each(['Inventory Administrator'], cfg, full));
+});
+await T.step(8, async c => {
+  const others = all.filter(r => !['Manufacturing Administrator', 'CEO'].includes(r) && open(r, 'Products'));
+  c.ok('Compute Cost from Bill open to Manufacturing Administrator', open('Manufacturing Administrator', 'Products') && shut('Manufacturing Administrator', 'Products', 'Compute Cost from Bill') === false, shut('Manufacturing Administrator', 'Products', 'Compute Cost from Bill'));
+  want(c, 'closed in every other business role', others.filter(r => shut(r, 'Products', 'Compute Cost from Bill') !== true)); c.ok('closed for CEO', shut('CEO', 'Products', 'Compute Cost from Bill') === true, shut('CEO', 'Products', 'Compute Cost from Bill'));
+  want(c, 'set-up of manufacturing changed by the administrator only', all.filter(r => r !== 'Manufacturing Administrator').flatMap(r => ['Work Centers', 'Operations', 'Work Center Tags', 'Productivity Losses'].filter(w => !closedOrSee(rt(r, w))).map(w => `${r}: ${w} ${rt(r, w)}`)));
+  const five = ['Maintenance Requests', 'Equipment', 'Maintenance Teams', 'Equipment Categories', 'Maintenance Stages']; want(c, 'Maintenance Manager has the five lists', five.filter(w => !open('Maintenance Manager', w))); c.eq('own activities', rt('Maintenance Manager', 'Activities'), /Eo/);
+});
+await T.step(9, async c => {
+  const PA = 'Project Administrator'; c.ok('Project Administrator does not see Hourly Cost', !open(PA, 'Employees') || R[PA].sheets.Employees.hidden.includes('Hourly Cost'), rt(PA, 'Employees'));
+  const TS = ['Timesheets - Own Timesheets', 'Timesheets - All Timesheets', 'Timesheets Administrator']; c.ok('timesheets go from own to all', /Eo/.test(rt(TS[0], 'Analytic Lines')) && TS.slice(1).every(r => /E(?!o)/.test(rt(r, 'Analytic Lines'))), TS.map(r => r + ' ' + rt(r, 'Analytic Lines')).join());
+  const EX = ['Expenses - Team Approver', 'Expenses - All Approver', 'Expenses Administrator']; c.eq('team approver changes the expenses of the team (scope 30)', R[EX[0]].sheets.Expenses.e, 30); want(c, 'the others change all expenses', each(EX.slice(1), ['Expenses'], x => /E(?!o)/.test(x))); c.saw(EX.map(r => r + ' expense views: ' + R[r].sheets.Expenses.vedit.join()).join(' / '));
+  want(c, 'only Expenses Administrator changes the limits', all.filter(r => !['Expenses Administrator', 'Accounting Administrator'].includes(r) && !closedOrSee(rt(r, 'Expense Limits'))).map(r => r + ' ' + rt(r, 'Expense Limits'))); c.eq('limits for the administrator', rt('Expenses Administrator', 'Expense Limits'), /E/);
+  want(c, 'Employee changes own expenses, time off, timesheets, maintenance requests', each(['Employee'], ['Expenses', 'Time Off', 'Analytic Lines', 'Maintenance Requests'], x => /Eo/.test(x)));
+});
