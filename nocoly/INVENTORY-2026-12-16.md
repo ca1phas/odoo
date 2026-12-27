@@ -301,20 +301,18 @@ others or wait for an answer. Three more faults of ours came up on the way and a
 - Seen on the screen: *Allocation* pressed twice; a delivery of 6 that takes 3 from each of two receipts; the labels of a batch; *New Transfer* on the
   dashboard; *Generate Serials / Lots* for lots, with a typed quantity of 0 and with a serial number of 2 (both refused with the line's number); the return of a lot; a return keeps *Priority* and *Shipping Policy*; a second
   reordering rule for the same product and place is refused in a new form too; the *Address* of a warehouse on its resupply rules.
-- Pressed through the API: a receipt in three steps that is assigned to a delivery. The assignment goes with the goods through the check and the storage transfer, then the delivery is ready.
+- A receipt in three steps that is assigned to a delivery: the assignment goes with the goods through the check and the storage transfer, then the delivery is ready. It was pressed through the API at
+  first; on 27 Dec, 15:41 to 15:51, every step was pressed on the screen, with the same result.
 - Read only: no two locations share a path; old detailed lines of cancelled receipts reserve nothing; the new way of showing dates changed nothing in Inventory.
 
 **For others:** the *Source* of an RFQ and a variant without a name (both in `CLAIMS.md`). Four warehouses in use have no *Address* (Kuala Lumpur, Kuching, Kuantan, Shah Alam), so the resupply rules
-between them carry none; the address has to come from the company.
+between them carry none; the address has to come from the company. What depends on it is in the next section.
 
-**A weak spot, not changed yet: lists without a sort that a code step reads.** A code step reads every column of a list on its own. Without a sort rule the list stands last modified first, so when a record of it is
+**Lists without a sort that a code step reads.** A code step reads every column of a list on its own. Without a sort rule the list stands last modified first, so when a record of it is
 changed at that moment, two columns come in different orders and values land on the wrong record. This fits the 13 forecast rows. Tried in a test app: 9 of 40 runs were wrong without a sort, none of 40
-with one. The remedy is a sort rule by creation time and Record ID in the list step. The flows of ours that made the mistake visible have it since today. Read in all 1,372 workflows, these also hand two or more
-columns of an unsorted list to a code step; none of them is known to have gone wrong:
+with one. The remedy is a sort rule by creation time and Record ID in the list step. All such lists in Inventory's own workflows have it since 27 Dec, 15:37 (next section). Read in all 1,372 workflows, these
+also hand two or more columns of an unsorted list to a code step; none of them is known to have gone wrong:
 
-- Inventory (13 lists): *Inventory - Putaway of a transfer* (4), *Inventory Sub - which rule of its own route brings an order line to the customer* (2), *Generate Serials*, *Inventory - Add to Batch*, *Inventory - Archive one
-  warehouse*, *Inventory - Put a Batch in one Package*, *Inventory - Two replenishment locations never lie inside each other*, *Inventory - What was ordered or assigned does not come*, *Inventory Sub - suggest what is
-  missing at a replenishment location*.
 - Last changed by others: *Inventory - A cancelled purchase order cancels its open receipts*, *Inventory - Relocate*, *Inventory - Revert Inventory Adjustment*, *POS - Create Invoices*, *Sales - A combo brings its products*,
   *Inventory Sub - Recompute sales line delivered*, *Purchase - A bill that names purchase orders is matched with them*.
 
@@ -323,6 +321,62 @@ columns of an unsorted list to a code step; none of them is known to have gone w
 **Test data:** all test transfers of the day are done or cancelled, the stock is back (our test products are at 0, one at 3 in Shah Alam as before), the three test warehouses are archived again, two product weights are back. Nothing was
 deleted. One new workflow that was not needed is switched off and named *ZZ obsolete - empty (draft of 27 Dec)*. In the whole app one run failed from 03:45 to 14:47, in Invoicing (*Invoice Lines: keep the line's
 tax ids*, 12:19:09, its invoice line no longer existed); none in Inventory.
+
+### 27 Dec, 15:40 to 16:50: a fixed order in 13 lists, and what happens when a standard place is renamed
+
+**A fixed order in 13 lists.** Nine of our workflows handed an unsorted list to a code step. Their 13 lists are sorted by creation time and then by Record ID now; nothing else was changed. All nine were run on the screen
+afterwards: *Generate Serials / Lots*; *Add to Batch*; *Put In Pack* on a batch; *Archive* of a warehouse (refused with open transfers, refused while an operation type of another warehouse works inside it, and done); putaway of a
+receipt with several lines on shelves with a limit; a *Replenishment Location* inside another one; goods missing at a replenishment location; a cancelled receipt that two deliveries wait for; an order line with a route of its own.
+Lines made in the same second are placed in the order of their Record ID, so they may take the shelves in another order than they were typed; the limits hold.
+
+**Waits for a decision: the names of the standard places.** In Odoo the warehouse keeps a link to each of its places, so a customer can rename them. Here some workflows look for the place by its name below the warehouse: *Stock*,
+*Input*, *Quality Control*, *Packing Zone*, *Output*, and *Scrap* in Repair. Tried on the screen in a test warehouse (16:21 to 16:32):
+
+| What was done | What happened |
+|---|---|
+| *Stock* renamed | Right. The places below it, operation types, rules, reordering rules and putaway rules are linked to it and show the new name |
+| Then another number of steps, in and out | The rule that brings goods from the supplying warehouse loses its *Destination Location*. With one step, *Receipts* keep *Input* and *Delivery Orders* keep *Output*, although the same change switches both places off |
+| Then *Manufacture to Resupply* off and on | The rule is right. The operation type *Repairs*, which this warehouse did not have yet, is made without a *Source Location* |
+| Then a new reordering rule | *Location* is not filled in; the form asks for it |
+| *Input* renamed as well, then two steps | A second *Input* is made, with the same barcode. *Receipts* and *Storage* use the new one, the rules still take from the renamed one, so received goods would not go on to *Stock* |
+| The old names back, then three steps | Everything is right again; the second *Input* had to be archived by hand |
+
+No warehouse in use has a renamed standard place (read on 27 Dec at 16:50). **Until this is decided, please do not rename these places.** Two ways: (A) each standard place gets a hidden key, as operation types and rules
+have one already (*System Key*), and the workflows look for the key, so a customer can rename as in Odoo; (B) the names are locked. The workflows that look for a name: *Inventory - warehouse steps*, *Inventory - Buy to Resupply
+switches the warehouse's Buy rule*, *Inventory - Archive one location* (ours); *Inventory - Manufacture to Resupply switches the warehouse's Manufacture rule*, *Inventory - Replenish a product* (last changed by hong (Travis)); *Inventory -
+a reordering rule's Warehouse sets its Location*, *Inventory Sub - one resupply route*, *Repair Orders: removed parts go to scrap when the repair ends* (last changed by Casimir). So do the searches that fill *Scrap Location* and *Usual
+Place* on Scrap, *Location* on Reordering Rules and *Usual Place* on Unbuild Orders.
+
+**Two small differences from Odoo, found on the way, not changed**
+
+- *Dates of the operations.* When the operations of one transfer have different dates (lead times of the routes), the date of the transfer is written over the earlier ones a few seconds later. Odoo keeps the date of each operation.
+- *Archive* of a warehouse leaves one rule active: the one with which another warehouse supplies it. Its route is archived and no workflow picks the rule up; it only shows in the list *Stock Rules*. Odoo archives it with the route.
+
+**What a customer sets up, in this order**
+
+1. The company: name, logo, address. They stand on every printed document.
+2. The warehouses: name, short name, address, steps in and out, who supplies it. About 25 seconds later the places, operation types, routes, rules and barcodes are there.
+3. Shelves, storage categories and putaway rules.
+4. Products: unit, barcode, tracking, weight, category, vendors.
+5. Vendors, customers, delivery methods and their prices.
+6. Reordering rules.
+7. The opening stock, typed as a count.
+8. Users and roles.
+
+**What is fixed.** All 211 worksheets (default values), 800 business rules, 338 buttons, 1,322 workflows and 36 Word templates were read for it on 27 Dec. No warehouse, company, customer, product or person is fixed in Inventory. Fixed are:
+
+- *Time:* 23 Inventory workflows reckon in Malaysian time (UTC+8).
+- *Currency:* label prices and the texts of landed costs and shipping costs say RM.
+- *Standard records* that workflows name by their id, so they must not be deleted: the places where scrap and count differences go, *Production* as the destination of repairs, the routes *Buy* and *Manufacture*, the activity type
+  *To-Do*. The route *Replenish on Order (MTO)* is found by its name.
+- *The names of the standard places*, see above.
+
+**Where the *Address* of a warehouse is used:** on the *Return Slip*, and as the contact of transfers between warehouses (through the resupply rules). It changes nothing about quantities, reservation, routes or reordering. When it is
+empty, the return slip prints the company's address, a shipment to that warehouse has no contact, and a receipt from it names the company. A new warehouse gets the company's address by itself; the four without one are old demo records.
+Odoo also prints it on purchase orders (*Shipping address*) and on the delivery slip of a receipt; EMS does not. The purchase order is asked for in `CLAIMS.md`.
+
+**Test data:** the test warehouses, the route, the operation type and the putaway rules are archived again, the open transfers, the order and its RFQ are cancelled, no goods are left. Nothing was deleted. No workflow failed from 16:30 to 16:46.
+From 14:47 to 16:30 two runs did, both of *Inventory Sub - stock report: what is new and what changed*, which hong (Travis) repaired at 15:46.
 
 ### What another builder needs to know
 
@@ -361,6 +415,8 @@ tax ids*, 12:19:09, its invoice line no longer existed); none in Inventory.
     workflows concerned are under *27 Dec, 11:30 to 14:45*.
 17. **A deleted operation (Stock Moves) leaves the stock report by itself** at the next refresh. Still, cancel operations instead of deleting them: their history and their links are
     lost with them.
+18. **Do not rename *Stock*, *Input*, *Quality Control*, *Packing Zone*, *Output* or *Scrap*** for now. Some workflows find these places by their names, see *27 Dec, 15:40 to 16:50*. Better not build a new search by name either:
+    take the place from the operation type or the rule, which are linked to it.
 
 ### New since 22 Dec
 
