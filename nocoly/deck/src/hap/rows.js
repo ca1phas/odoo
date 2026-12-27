@@ -152,7 +152,7 @@ export async function write(id, rowId, cells) {
 }
 
 // ---------- open activities of a worksheet's records, one request for all of them ----------
-export const ACT_LINK = { Leads: 'Lead', Orders: 'Order', Invoices: 'Invoice', Contacts: 'Contact', 'Purchase Orders': 'Purchase Order', Tasks: 'Task', Employees: 'Employee', Applicants: 'Applicant', 'Maintenance Requests': 'Maintenance Request' };
+export const ACT_LINK = { Leads: 'Lead', Orders: 'Order', Invoices: 'Invoice', Contacts: 'Contact', 'Purchase Orders': 'Purchase Order', Tasks: 'Task', Employees: 'Employee', Applicants: 'Applicant', 'Maintenance Requests': 'Maintenance Request', 'Manufacturing Orders': 'Manufacturing Order' };
 const ACT_FIELDS = ['Summary', 'Activity Types', 'Due Date', 'Assigned To ', 'Status', 'Notes'];
 export const ACT = { ws: 'Activities', done: 'Mark Done' };
 export function activityOf(schema, r) {
