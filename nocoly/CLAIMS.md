@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2026-12-27 11:50 | 2026-12-27 20:00 | Module Owner, Inventory (Li Wei) | Inventory | Locations (columns of the list *Putaway Rule*), Putaway Rules (phone cards), Packages, Stock Rules | *Assign All* (transfer and batch), the push sub-process of *Validate*, a new flow for the weight of packages (its trigger is Product Variants › *Weight*; nothing else on that worksheet changes) | Small open points of the full screen test: *Assign All* says nothing when nothing waits; the list of putaway rules on a location hides *Package Types* and *Having Category*; a push rule is not found when the goods arrive in a place below its *Source Location*; the weight of a package stays old when the weight of its product changes |
 
 ## Requests to other modules' owners
 
