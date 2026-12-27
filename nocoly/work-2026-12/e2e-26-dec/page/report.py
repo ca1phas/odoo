@@ -105,6 +105,7 @@ for k, m in M.items():
         own = [x for x in FIND if x['flow'] == f['id'] or x['id'] in f['findings']]; f['first'] = f['v']
         if own and all(x['repaired'] for x in own): f['v'] = 'repaired'
         elif not own and f['findings'] and not f['skipped']: f['v'] = 'satisfied'
+        elif own and all(x['repaired'] for x in own if x['kind'] == 'bug'): f['v'] = 'partly'      # the bugs are repaired, only something small is left
     mine = [f['v'] for f in FLOW.values() if f['m'] == k]
     MODULE.append(dict(t='module', id=k, name=m['name'], wait=mine.count(''), **{s: mine.count(s) for s in STATES}))
 order = list(M); FIND.sort(key=lambda x: (x['kind'] != 'bug', bool(x['repaired']), order.index(x['m']), int(re.sub(r'\D', '', x['id'].split('-')[-1]) or 0)))

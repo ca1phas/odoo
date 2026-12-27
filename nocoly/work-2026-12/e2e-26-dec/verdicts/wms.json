@@ -272,6 +272,24 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-WMS-24",
+   "verdict": "bug",
+   "why": "Every figure of the stock reports is right. The hourly refresh had stopped after a busy hour; it is repaired, and all lines of that time reached the history by themselves at 17:00. The pages do not say when their figures were last made.",
+   "records": [
+    "Operation Types: TEST 26DEC WMS Report deliveries (archived)",
+    "Products: TEST 26DEC WMS report item, report item b, sold out item"
+   ],
+   "not_tested": [
+    "step 6: read with one open delivery of 5 (35, -5, 30), not with the flow's own 40, 8, -5, 43",
+    "step 9: Moves and Returns figures not compared with their lists, nor the item's 3 adjustment and 1 delivered line",
+    "step 10: no result stored; only some screens were seen"
+   ],
+   "findings": [
+    "E2E-WMS-B12",
+    "E2E-WMS-B13"
+   ]
   }
  ],
  "findings": [
@@ -495,6 +513,23 @@
    "where": "Inventory Sub - stock report: what is new and what changed 6b2a8e35ffa867db91683d52",
    "owner": "Teh Li Wei",
    "times_seen": 2
+  },
+  {
+   "step": 2,
+   "kind": "gap",
+   "title": "Inventory at Date and Forecast do not say when their figures were last made",
+   "happens": "Both pages say only 'updated every hour; Refresh does it now'. No time is shown.",
+   "should": "Each page shows when its figures were last made.",
+   "repeat": "Open Inventory at Date, then Forecast, and read the text at the top.",
+   "cause": "not proved: the page text holds no time field",
+   "where": "Pages 6afc10386e43cc3f393393a0 and 6afc10396e43cc3f393393a4",
+   "owner": "Teh Li Wei",
+   "effect": "A user reads old figures as current when a refresh fails.",
+   "evidence": [
+    "screen pictures of both pages"
+   ],
+   "id": "E2E-WMS-B13",
+   "flow": "E2E-WMS-24"
   }
  ],
  "noticed": [

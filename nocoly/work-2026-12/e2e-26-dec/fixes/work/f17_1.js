@@ -1,0 +1,14 @@
+const K = globalThis.F17 = globalThis.F17 || {};
+const INV = 'Invoices', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), t0 = Date.now(), at = () => ((Date.now() - t0) / 1000).toFixed(0) + 's', r2 = x => Math.round(x * 100) / 100;
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 60, each = 1000) => { let v; for (const t = Date.now(); ; await sleep(each)) { v = await read().catch(() => null); if (v && good(v) || Date.now() - t > secs * 1000) return v; } };
+const lines = async id => (await api.related(INV, id, 'Lines', ['Label', 'Quantity', 'Total'])).map(x => [x.Label, num(x.Total), x._rowid]);
+const look = async id => { const g = await api.get(INV, id, ['Status', 'Number', 'Untaxed Amount', 'Tax', 'Total', 'Amount Due', '# Lines']), l = await lines(id); return {st: g.Status, no: g.Number, tot: num(g.Total), tax: num(g.Tax), due: num(g['Amount Due']), n: l.length, sum: r2(l.reduce((a, x) => a + x[1], 0)), labels: l.map(x => x[0]).join(' ')}; };
+const settle = async (id, what, n, secs = 60) => { let v; const s = Date.now(); for (;;) { v = await look(id).catch(() => null); if (v && v.n === n && v.tot === v.sum) break; if (Date.now() - s > secs * 1000) break; await sleep(1000); } log(at(), what, (v && v.n === n && v.tot === v.sum) ? 'RIGHT after ' + ((Date.now() - s) / 1000).toFixed(0) + 's' : 'STILL WRONG', JSON.stringify(v)); return v; };
+const del = async names => { for (const g of names) { const n = await poll(async () => (await ems.rows('Lines')).findIndex(x => (x.Label || '').startsWith(g)) + 1, v => v > 0, 20, 500); if (!n) { log('row not seen', g); continue; } await ems.deleteRow('Lines', n); } };
+const B = {partner: 'TEST 26DEC FIN Cukai Tepat', journal: 'TEST 26DEC FIN r3 sales journal'};
+if (!K.inv) { await ems.startNew(INV, 'Invoices'); await ems.fill({'Type': 'Customer Invoice'}); await ems.idle(500, 4000); await ems.fill({'Customer / Vendor': B.partner, 'Journal': B.journal, 'Customer Reference': 'TEST 26DEC F17 lines taken off'}); await ems.tab('Invoice Lines');
+  for (let i = 1; i <= 7; i++) await ems.addRow('Lines', {'Label': 'L' + i, 'Quantity': 1, 'Unit Price': i * 10, 'Taxes': '10% G'}); const r = await ems.submit(); K.inv = r.rowId; log(at(), 'made', r.rowId, (r.errors || []).join(' ')); }
+await settle(K.inv, 'seven lines', 7, 60);
+await ems.open(INV, K.inv, 'Invoices'); await ems.tab('Invoice Lines'); await del(['L7', 'L6']); let r = await ems.save(); log(at(), 'two lines off in one save', (r.errors || []).join(' ')); await settle(K.inv, 'five lines', 5, 40);
+await ems.tab('Invoice Lines'); await del(['L5']); r = await ems.save(); log(at(), 'one off', (r.errors || []).join(' ')); await del(['L4']); r = await ems.save(); log(at(), 'and one more at once', (r.errors || []).join(' ')); await settle(K.inv, 'three lines', 3, 45);
+await sleep(8000); log(at(), 'later', JSON.stringify(await look(K.inv)));

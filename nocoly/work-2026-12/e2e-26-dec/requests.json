@@ -16,7 +16,7 @@
   "at": "26 Dec, 13:01",
   "asked": "Is there anything you haven't tested? Include the test to something new.",
   "title": "Test what no earlier test covered",
-  "state": "running",
+  "state": "done",
   "result": "30 more flows are written: night jobs, two people at once, the new year 2027, Excel import, phone screen, Chinese, big documents, company switches and more.",
   "where": [
    "work-2026-12/e2e-26-dec/extra-topics/"
