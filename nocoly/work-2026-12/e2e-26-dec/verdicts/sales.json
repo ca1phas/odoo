@@ -75,13 +75,14 @@
   {
    "id": "E2E-SALES-07",
    "verdict": "bug",
-   "why": "Templates, dealer prices, the print and optional extras work. Recreate on a confirmed order loses an optional extra the customer had taken: its quantity falls to 0 and the total is 832.20 instead of 957.60.",
+   "why": "Templates, dealer prices, the print and optional extras work. Recreate put the extras that the customer had taken to 0; after the repair of 26 December still when the copy was made in the last seconds of a minute.",
    "records": [
     "Orders: template S01078, S01087, S01089 (recreated copies)"
    ],
    "not_tested": [],
    "findings": [
-    "E2E-SALES-B1"
+    "E2E-SALES-B1",
+    "E2E-SALES-B8"
    ]
   },
   {
@@ -235,8 +236,8 @@
    ],
    "times_seen": 2,
    "old": "",
-   "flow": "E2E-SALES-07",
-   "id": "E2E-SALES-B1"
+   "id": "E2E-SALES-B1",
+   "flow": "E2E-SALES-07"
   },
   {
    "step": 3,
@@ -358,6 +359,25 @@
    "old": "",
    "flow": "E2E-SALES-18",
    "id": "E2E-SALES-B7"
+  },
+  {
+   "step": 12,
+   "kind": "bug",
+   "title": "Recreate puts extras to 0 when the copy is made at the end of a minute",
+   "happens": "The copy of an order with an extra the customer had taken (quantity 1, total 957.60) had the extra at 0 and the total 832.20. Copies made at 12:18:58, 17:29:57 and 17:30:57 were wrong, copies made earlier in a minute were right (12:35:35, 17:25:54 and three more).",
+   "should": "The copy keeps the quantities of the order it was made from, as Duplicate does in Odoo.",
+   "repeat": "Sales > Orders > Quotations & Orders: Recreate an order with an optional section whose product has quantity 1, press Submit at second 55 to 58 of a minute, look at the quantity after 15 seconds.",
+   "cause": "proved: step Did Recreate copy this heading? of workflow 6b2e1d7ee4b29d3f7ddf1839 allowed 30 seconds between the time the order was made and the time its heading was changed, but both times reach the step without seconds; made at 12:18:58 and changed at 12:19:05 counted as 60 seconds.",
+   "where": "Order Lines / workflow Sales - The lines of an optional section start at quantity 0 6b2e1d7ee4b29d3f7ddf1839",
+   "owner": "Travis",
+   "effect": "About one copy in ten is offered without the extras, at a lower total.",
+   "evidence": [
+    "S01378 (repeat 1), S01545, S01546: wrong; S01540 to S01543: right; what the step got: 2026-12-27 17:25 / 2026-12-27 17:25 / 2026-12-27 17:25"
+   ],
+   "times_seen": 3,
+   "old": "E2E-SALES-B1",
+   "flow": "E2E-SALES-07",
+   "id": "E2E-SALES-B8"
   }
  ],
  "noticed": [

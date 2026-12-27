@@ -76,11 +76,11 @@ const item = async (id, rxA, more) => (await Promise.all((await api.related(INV,
 await T.step(3, async c => {
   const id = T.need('inv'); if (!S.cn) { await ems.open(INV, id, 'Invoices'); await press(c, 'Credit Note', {fill: {'Reason displayed on Credit Note': 'One hour too many', 'Reversal date': D1, 'Make a new draft to correct': 'off'}}); S.cn = ((await poll(() => api.find(INV, '', ['Number'], {where: {'Reversal of': id}}))) || [])[0]?._rowid; }
   await c.until(INV, T.need('cn'), {'Type': 'Customer Credit Note'}, 90);
-  if (await statusOf(S.cn) === 'Draft') { await calm(INV, S.cn); await ems.open(INV, S.cn, 'Credit Notes'); await ems.tab('Invoice Lines');
-    for (const g of ['Goods A', 'Goods B']) { const n = await poll(async () => { const r = await ems.rows('Lines'); return Array.isArray(r) ? r.findIndex(x => (x.Label || '').startsWith(g)) + 1 : 0; }, v => v > 0, 15); if (n > 0) await ems.deleteRow('Lines', n); }
+  if (await statusOf(S.cn) === 'Draft') { if (!S.cnAll) { const all = await poll(() => api.related(INV, S.cn, 'Lines', ['Label']), l => l && l.length === 3, 150) || []; c.eq('the credit note has all lines of the invoice', all.length, 3); S.cnAll = all.length === 3; } await calm(INV, S.cn); await ems.open(INV, S.cn, 'Credit Notes'); await ems.tab('Invoice Lines');      // its lines come one after the other, under load over half a minute
+    for (const g of ['Goods A', 'Goods B']) { const n = await poll(async () => { const r = await ems.rows('Lines'); return Array.isArray(r) ? r.findIndex(x => (x.Label || '').startsWith(g)) + 1 : 0; }, v => v > 0, 30); c.ok(`${g} stands on the draft`, n > 0); if (n > 0) await ems.deleteRow('Lines', n); }
     const n = await poll(async () => (await ems.rows('Lines')).findIndex(x => Object.values(x).some(v => String(v).includes('advice hour'))) + 1, v => v > 0, 20); await ems.editRow('Lines', n, {'Quantity': 1}); c.saved('one hour left on the draft', await ems.save()); await c.until(INV, S.cn, {'Total': 108}, 90); }
   await confirm(c, 'cn', 'Credit Notes', '\\w+', 108); await c.until(INV, S.cn, {'Accounting Date': D1, 'Tax': 8}, 60); const t = await poll(() => item(S.cn, /^470200/), l => l && l.length === 1 && l[0]['Tax Grids'], 60) || []; c.eq('SST taken back', t.map(x => num(x.Debit)).join(' '), '8'); c.ok('with Tax Grids', t.length === 1 && !!t[0]['Tax Grids'], t.map(x => x['Tax Grids'] || 'none').join(' ; '));
-}, {limit: 240});
+}, {limit: 420});
 await T.step(4, async c => {
   await partner(c, 'orchidId', 'Orchid Export', {'Country': 'Singapore'}, 'Customers');
   await draft(c, 'exp', {Type: 'Customer Invoice', partner: T.name('Orchid Export'), journal: N.sales_journal, date: D1, ref: 'PO-SG'}, [{'Product': N.part, 'Quantity': 2}], 'Invoices', 836.7);

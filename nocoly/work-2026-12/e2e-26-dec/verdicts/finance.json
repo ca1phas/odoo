@@ -210,15 +210,17 @@
   },
   {
    "id": "E2E-FIN-17",
-   "verdict": "satisfied",
-   "why": "Each tax of July and August stood in its box of the SST-02 and SST-02A to the sen, the credit note, the export and the tax that came over the bank included. The closing entry moved box 14 from 470200 to SST Payable as a draft, a second one was refused with the reason, and the cancelled entry was in no total.",
+   "verdict": "bug",
+   "why": "Each tax of July and August stood in its box of the SST-02 and SST-02A to the sen. A credit note could be confirmed while its lines were still being made: then only the lines there were stood in its journal entry.",
    "records": [
     "Accounting Reports: SST-02 01/07/2026 - 31/08/2026",
     "Invoices: TFWWL/2026/00006, RTFWWL/2026/00002, TFWWL/2026/00007, UUASC/2026/00004",
     "Taxes: TEST 26DEC FIN imported service 8% (archived)"
    ],
    "not_tested": [],
-   "findings": []
+   "findings": [
+    "E2E-FIN-B10"
+   ]
   },
   {
    "id": "E2E-FIN-18",
@@ -462,6 +464,25 @@
    "times_seen": 3,
    "flow": "E2E-FIN-22",
    "id": "E2E-FIN-B9"
+  },
+  {
+   "step": 3,
+   "kind": "bug",
+   "title": "A document can be confirmed while its lines are still being made",
+   "happens": "Credit Note, Debit Note, Create Invoice, Create Bill and Down Payment make the lines of the new draft one after the other; on a busy day the third line came 27 and 41 seconds after the first. Confirm did not look at that: a credit note of 40 lines, confirmed 3 seconds after it was made, was posted with 20 lines (RM 410.00) in its journal entry, while its Total says RM 1,220.00. RM 810.00 stayed open on the invoice and on the credit note.",
+   "should": "A posted document and its journal entry have the same total. In Odoo a credit note is there with all its lines or not at all (one transaction).",
+   "repeat": "Invoicing > Customers > Invoices: confirm an invoice with 40 lines, press Credit Note, open the new draft at once and press Confirm while its lines are still being added.",
+   "cause": "proved: workflow Credit Note 6ad9e5b04c214f5981bdde03 makes the document first and its lines in a sub-process; nothing on the document said that it was not complete, and Confirm one document 6aed2a4a25c83a31540eb6aa booked the lines there were.",
+   "where": "Invoices / workflow Confirm one document 6aed2a4a25c83a31540eb6aa, step Check the document and its date; workflow Credit Note 6ad9e5b04c214f5981bdde03 and the five others that make a document line by line",
+   "owner": "Casimir",
+   "effect": "The books and the balance of the customer or vendor are wrong and nothing says so.",
+   "evidence": [
+    "run 6b30d49e12f6a86bc6da230d of Confirm one document, 27 Dec 17:04:30, own test documents: RTFWWL/2026/00005 (Total 1,220.00, entry 410.00) for TFWWL/2026/00025; the lines of RMYQFF/2026/00009 came at 13:46:23 and 13:46:50, those of RMYQFF/2026/00010 at 13:56:48, 13:56:53 and 13:57:29"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "flow": "E2E-FIN-17",
+   "id": "E2E-FIN-B10"
   }
  ],
  "noticed": [

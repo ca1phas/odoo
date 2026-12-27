@@ -1,0 +1,6 @@
+import sys, subprocess; sys.path.insert(0,'/tmp/claude-0/s/540252497051/scratchpad/uft/fixes/work'); sys.argv=['x']
+exec(open('/tmp/claude-0/s/540252497051/scratchpad/uft/fixes/work/extraz_b18.py').read().split("if 'new' in sys.argv:")[0])
+def run(**i): return json.loads(subprocess.run(['node','-e','var input='+json.dumps(i)+',output;'+SRC+';console.log(JSON.stringify(output))'],capture_output=True,text=True).stdout)
+T=['2026-12-27 17:00:20','2026-12-27 17:00:01','2026-12-27 16:00:01','2026-12-27 17:00:01','2026-12-27 17:01:00']; base=dict(ids=json.dumps(['y','x','z','o','l']),at=json.dumps(T),vendors=json.dumps(['A','B','C','D','']),prices=json.dumps(['9.00','1200','3','4','']),who=json.dumps(['m','m','m','other','m']))
+exp={'y':'0','x':'1','z':'1','o':'1','l':'1','gone':'0'}; res={k:run(id=k,**base) for k in exp}; print('code cases ok',sum(res[k]['tell']==v for k,v in exp.items()),'of',len(exp),'|',res['x']['count'],res['x']['text'],'|',res['l']['text'][:70])
+print('empty list',run(id='x',ids='',at='',vendors='',prices='',who='')['tell'],'| bad time',run(id='x',ids='["x","q"]',at='["","" ]',vendors='["A","B"]',prices='["1","2"]',who='["m","m"]')['count'],'| short vendors',run(id='x',ids='["x"]',at='["2026-12-27 17:00:01"]',vendors='[]',prices='["1"]',who='["m"]')['text'][:60])

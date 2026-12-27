@@ -102,14 +102,14 @@ const above = async (c, name) => { const p = ems.page, ids = [S.b1, S.b2]; await
   await sleep(2500); };
 await T.step(9, async c => {
   for (const k of ['b1', 'b2']) if (S[k] && (await api.get('Orders', S[k], ['Status'])).Status === 'Cancelled') { S[k] = null; }
-  { let a = await sold(), b; for (let i = 0; i < 8; i++) { await sleep(12000); b = await sold(); if (a === b) break; a = b; } S.sold0 = a; }      // cancels of the earlier steps may still be taken off Sold
+  { let a = await sold(), same = 0; for (let i = 0; i < 14 && same < 3; i++) { await sleep(12000); const b = await sold(); same = a === b ? same + 1 : 0; a = b; } S.sold0 = a; }      // cancels of the earlier steps may still be taken off Sold
   for (const k of ['b1', 'b2']) if (!S[k]) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': N.buyer, 'Customer Reference': ref}); await ems.addRow('Order Lines', {'Product': N.desk, 'Quantity': 1}); const r = await ems.submit(); c.saved(k, r); S[k] = r.rowId; }
   for (const k of ['b1', 'b2']) await c.until('Orders', S[k], {'Total': 550}, 60);
   if ((await api.get('Orders', S.b1, ['Status'])).Status === 'Quotation') await above(c, 'Mark as Sent'); for (const k of ['b1', 'b2']) await c.until('Orders', S[k], {'Status': /Quotation Sent|Sales Order/}, 90);
   if ((await api.get('Orders', S.b1, ['Status'])).Status !== 'Sales Order') await above(c, 'Confirm'); for (const k of ['b1', 'b2']) await c.until('Orders', S[k], {'Status': 'Sales Order'}, 90);
   const d = []; for (const k of ['b1', 'b2']) { d.push(await born('Orders', S[k], 'Deliveries')); c.eq(`deliveries of ${k}`, (await api.related('Orders', S[k], 'Deliveries', [])).length, 1); } c.ok('each has its own delivery', d[0] && d[1] && d[0] !== d[1], d.join(' '));
   let v; for (const t0 = Date.now(); Date.now() - t0 < 90000; await sleep(2000)) { v = await sold(); if (v === S.sold0 + 2) break; } c.eq('Sold of the desk 2 higher', v, S.sold0 + 2);
-}, {limit: 300});
+}, {limit: 420});
 await T.step(10, async c => {
   for (const k of ['b1', 'b2']) { if ((await api.get('Orders', S[k], ['Status'])).Status !== 'Cancelled') await press(c, 'Orders', S[k], 'Cancel'); await c.until('Orders', S[k], {'Status': 'Cancelled'}, 90); for (const d of await api.related('Orders', S[k], 'Deliveries', [])) await c.until('Transfers', d._rowid, {'Status': 'Cancelled'}, 90); await sleep(6000); }
   let v; for (const t0 = Date.now(); Date.now() - t0 < 90000; await sleep(2000)) { v = await sold(); if (v === S.sold0) break; } c.eq('Sold of the desk back', v, S.sold0);
