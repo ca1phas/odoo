@@ -197,6 +197,21 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-MASTER-18",
+   "verdict": "bug",
+   "why": "31 roles were read. Almost all rights are as the plan says. Product Manager can open the page Settings, which the plan gives to twelve other roles, and Accountant, Invoicing and Read-only cannot open Valuation Adjustments of their own Invoicing menu.",
+   "records": [
+    "read only; no role changed, saved or chosen"
+   ],
+   "not_tested": [
+    "how each role behaves when used: Select Role is not allowed, only the stored rights were read"
+   ],
+   "findings": [
+    "E2E-MASTER-B7",
+    "E2E-MASTER-B8"
+   ]
   }
  ],
  "findings": [
@@ -312,6 +327,42 @@
    "times_seen": 4,
    "flow": "E2E-MASTER-16",
    "id": "E2E-MASTER-B6"
+  },
+  {
+   "step": 11,
+   "kind": "bug",
+   "title": "Product Manager can open the page Settings",
+   "happens": "In the role Product Manager the page Settings is ticked. Thirteen roles open Settings.",
+   "should": "Settings is open to the twelve set-up roles only; Product Manager is not one of them.",
+   "repeat": "Users > Role > Product Manager: the row Settings is ticked under View.",
+   "cause": "Stored in the role (GetRoleDetail: pages, Settings 6aba250de320fa9d4cd87cbd checked). The role was made on 25 December by work-2026-12/user-flow-test/work_master/b15.py, which sets worksheet rights only and no page rights. Why the page came ticked was not verified.",
+   "where": "role Product Manager, page Settings",
+   "owner": "Travis",
+   "effect": "The person who keeps products gets the set-up page of all modules. The role has no members yet.",
+   "evidence": [
+    "read twice in two browser sessions; shots/masterc/pm-settings.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-18",
+   "id": "E2E-MASTER-B7"
+  },
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "Accountant, Invoicing and Read-only cannot open Valuation Adjustments",
+   "happens": "Invoicing > Accounting > Valuation Adjustments has no view open for Accountant, Invoicing and Accounting Read-only. Only Accounting Administrator (and CEO) has it.",
+   "should": "The accounting roles see the lists of the Invoicing menu, at least Accountant and Read-only.",
+   "repeat": "Users > Role > Accountant: Valuation Adjustments is not ticked.",
+   "cause": "The worksheet Valuation Adjustments has 0 of 1 views readable in the three roles. Whether this was left out on purpose was not found in the role notes.",
+   "where": "roles Accountant, Invoicing, Accounting Read-only; worksheet Valuation Adjustments",
+   "owner": "not known",
+   "effect": "The accountant cannot see the lines that change the value of stock.",
+   "evidence": [
+    "read twice for Accountant; run 1 step 4"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-18",
+   "id": "E2E-MASTER-B8"
   }
  ],
  "noticed": [
@@ -334,6 +385,9 @@
   "Settings is one page with 97 buttons grouped by module; it has no tabs any more.",
   "A second state with code MY-10 is refused only with 'Record submission failed: Duplicate data', which does not name the field.",
   "A country code of one letter is allowed by the field ('1 to 2 characters').",
-  "An archived record opened through the normal view is read-only; it is re-activated from the view Archived."
+  "An archived record opened through the normal view is read-only; it is re-activated from the view Archived.",
+  "Administrator has five members: Casimir, Teh Li Wei, Oscar Wong, Travis and the account 'Nocoly Test', which is also the only Member. Whether the test account is wanted as administrator is for the owner.",
+  "The tab Role in Users opens on an unsaved 'Create Role' form; clicking another role asks 'Create the current new role?'. One slip would add a role. 'Not create' was answered; no role was added.",
+  "Purchase User does not see Price Rules at all; Accounting Administrator, besides Expenses Administrator, may change Expense Limits."
  ]
 }
