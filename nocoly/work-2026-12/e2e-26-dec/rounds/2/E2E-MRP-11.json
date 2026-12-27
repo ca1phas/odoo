@@ -1,0 +1,29 @@
+{
+ "flow": "E2E-MRP-11",
+ "round": "2",
+ "turn": 0,
+ "at": "2026-12-27 21:00",
+ "secs": 936,
+ "got": {
+  "1": "error",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "fail"
+ },
+ "lost": [
+  1,
+  9,
+  10,
+  11
+ ],
+ "won": [],
+ "note": [
+  "ERROR outside a step: part stopped: a step did not end in time, the page was opened anew  at Flow.step (/tmp/claude-0/s/540252497051/scratchpad/uft/lib/kit.js:107:55) at async eval (eval at run (/tmp/claude-0/s/540252497051/scratchpad/uft/lib/daemon.js:22:16), <anonymous>:160:1)"
+ ],
+ "failed": []
+}
