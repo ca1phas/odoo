@@ -1,0 +1,24 @@
+{
+ "flow": "E2E-WMS-14",
+ "round": "2",
+ "turn": 1,
+ "at": "2026-12-27 23:04",
+ "secs": 982,
+ "got": {
+  "1": "fail",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass"
+ },
+ "lost": [
+  1
+ ],
+ "won": [],
+ "note": [],
+ "failed": []
+}

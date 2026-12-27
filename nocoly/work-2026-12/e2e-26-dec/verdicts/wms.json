@@ -143,14 +143,16 @@
   },
   {
    "id": "E2E-WMS-13",
-   "verdict": "satisfied",
-   "why": "Every machine keeps its one number from the vendor to the customer, back and out again. A number on two pieces, on two lines, one that is in stock and one that is with a customer are all refused with a clear reason, and a return to the vendor takes only numbers of its own receipt.",
+   "verdict": "bug",
+   "why": "In the repeats a return of 1 piece with a serial number took 2 pieces out of the stock. Everything else is right.",
    "records": [
     "Transfers: XVQ/OUT/05026",
     "Lots & Serial Numbers: TEST 26DEC WMS S-0001 to S-0005, S-1001 to S-1010"
    ],
    "not_tested": [],
-   "findings": []
+   "findings": [
+    "E2E-WMS-B14"
+   ]
   },
   {
    "id": "E2E-WMS-14",
@@ -528,6 +530,20 @@
    ],
    "id": "E2E-WMS-B13",
    "flow": "E2E-WMS-24"
+  },
+  {
+   "id": "E2E-WMS-B14",
+   "flow": "E2E-WMS-13",
+   "step": 7,
+   "kind": "bug",
+   "title": "A return of 1 of 5 serial numbers takes out more than 1",
+   "happens": "Create Return on a receipt of 5 pieces with serial numbers, Clear, Demand 1, Mark as To Do: the lines of all numbers that are still in stock stay on the return, and Validate sends them all (2 instead of 1).",
+   "should": "Only the demand goes back: 1 piece (Odoo reserves the demand from the numbers of the original receipt).",
+   "repeat": "As described; seen in both repeats of 27 December.",
+   "cause": "The lines a return is made with stayed whatever the demand said (Inventory Sub - plan reservation lines, step Plan, plan again, keep or default?).",
+   "where": "6b0f81ded8ba16a402f3b622",
+   "owner": "Travis",
+   "times_seen": 2
   }
  ],
  "noticed": [
