@@ -1,0 +1,25 @@
+{
+ "flow": "E2E-SALES-15",
+ "round": "2",
+ "turn": 0,
+ "at": "2026-12-27 15:50",
+ "secs": 828,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass"
+ },
+ "lost": [],
+ "won": [],
+ "note": [],
+ "failed": [
+  "FAILED 15:41:11 Companies › Inventory Sub - stock report: what is new and what changed | NOCOLY SDN. BHD. | 批量动作来源数据太多 at step Forecast - they go | run 6b30c117f628c04aa372d0af wf 6b2a8e35ffa867db91683d52"
+ ]
+}
