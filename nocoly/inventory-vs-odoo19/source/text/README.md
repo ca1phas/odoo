@@ -22,10 +22,11 @@ What to do with the {{D}} + {{N}} items that are different or missing (a proposa
 | Part 3B: screens, reports and prints | {{P3B}} |
 | Part 4: higher limits | {{P4}} |
 | Part 5: couriers and tours | {{P5}} |
+| Part 5, only finding out: a cloud service for printers and scales | {{PSTUDY}} |
 | Part 6: barcode database, text messages, scan screen | {{P6}} |
 | Part 7: Quality | {{P7}} |
 | Delivery e-mail, a task of its own, switched off on purpose | {{POWN}} |
-| Decision needed: several companies in one app | {{PDEC}} |
+| Decided: one app for each company, so several companies in one app are not supported | {{PDEC}} |
 | Later, when a customer needs it | {{PLATER}} |
 | Leave as it is | {{PNO}} |
 
@@ -69,16 +70,23 @@ Not counted above, but part of the same work: records that a workflow finds by n
 
 ## Decisions for the Module Owner
 
-1. **Several companies in one app?** Proposal: no, one copy of the app for each company. Inventory's records do not carry a company, nobody is limited to the records of one, and the workflows of all modules take the first company. Several
-   companies in one app would mean work in every module. **Li Wei agreed on 28 Dec 2026:** one app for each company, in the same or in different organisations.
-   Casimir and hong (Travis) are asked in [`../CLAIMS.md`](../CLAIMS.md) whether they agree.
-2. **A hidden key on the routes *Buy*, *Manufacture* and *Dropship*?** Proposal: yes, as *Replenish on Order (MTO)* already has one (`mto`). Then no workflow needs their name or their id. Odoo does the same with fixed external ids
-   (`purchase_stock.route_warehouse0_buy`, `mrp.route_warehouse0_manufacture`, `stock_dropshipping.route_drop_shipping`). The decision of 27 Dec, "no key", was about the places of a warehouse; those are linked by record now.
-3. **What is new in part 3A**, because it was found only now: rules on *Auto* order at once; the operation type *Cross Dock*; *Days to Purchase* and *Security Lead Time for Sales*; places of a contact; the usual warehouse; the order of routes and rules; a deadline that goes on along
-   the chain; the missing warnings; *Shipping Policy* on the operation type; the names in [`found-by-name.md`](found-by-name.md). Four of the fields stand on *Companies* and *Contacts*, worksheets of Casimir, so his yes is needed first.
-4. **Part 3 in two halves?** Proposal: yes. 3A changes quantities, dates and documents and has to be tested most carefully; 3B adds screens, reports and prints and changes no stock.
-5. **RM and Malaysian time.** Proposal: RM yes, first Inventory's three workflows, after *Companies* has a currency; the time not yet, as long as the customers are in UTC+8. Both are explained in [`new-company.md`](new-company.md#what-is-still-fixed).
-6. **"Leave as it is" and "later"**: {{PNO}} and {{PLATER}} items. Anything that a customer needs can be moved up.
+Li Wei decided on all six points on 28 December 2026.
+
+1. **One app for each company.** This is a difference from Odoo, on purpose: Odoo keeps several companies in one database, **EMS does not support several companies in one app**. A customer with several companies gets one copy of the app for each of
+   them, in the same organisation or in different ones. Inventory's records do not carry a company, nobody is limited to the records of one, and the workflows of all modules take the first record of *Companies*. What a customer gives up: goods
+   that move from one company to another inside one system, one report over several companies, and people who switch between companies without changing the app. Casimir and hong (Travis) are asked in [`../CLAIMS.md`](../CLAIMS.md) whether they agree.
+2. **The routes *Buy*, *Manufacture*, *Dropship* and *Replenish on Order (MTO)* are found by *System Route Key*,** a hidden field that *Routes* already has; no new field there. No workflow and no rule keeps the id of a record any more. The activity type
+   *To-Do* gets a hidden key as well. (The decision of 27 Dec, "no key", was about the places of a warehouse; they are linked by record.)
+3. **Everything that was found only now goes into part 3A.** The four fields on *Companies* and *Contacts* wait for Casimir's yes (request in [`../CLAIMS.md`](../CLAIMS.md)); the others do not wait for it.
+4. **Part 3 has two halves:** 3A changes quantities, dates and documents; 3B adds screens, reports and prints.
+5. **RM is changed in part 3B,** after *Companies* has a currency (Casimir). **Malaysian time stays** for now. Both are explained in [`new-company.md`](new-company.md#what-is-still-fixed).
+6. **"Leave as it is" ({{PNO}}) and "later" ({{PLATER}}) stay as proposed,** except: charts for the age of the stock, negative stock, the average delay and the fill rate go into part 3B; many serial numbers at once on one line go into part 4; for
+   printing by itself and for a scale, part 5 first finds out whether there is a cloud service that can be connected, and nothing is built before Li Wei has seen the result; RFID is a [limit of the platform](#limits-of-the-platform).
+
+## Limits of the platform
+
+- **RFID readers** (P-067, P-068). A reader such as the Zebra RFD40 needs its driver in an app on the phone. HAP runs in the browser and in Nocoly's own app, and neither can load such a driver, so EMS cannot read tags. Barcodes, by a scanner that types
+  like a keyboard or by the camera, work.
 
 ## How sure "same" is
 

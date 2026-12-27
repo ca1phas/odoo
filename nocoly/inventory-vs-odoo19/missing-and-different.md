@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 765 items in 103 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 765 items in 104 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -17,7 +17,7 @@ Do, part 3A. 4 items: 4 different. Odoo makes all transfers of the chain when th
 
 ### <a id="leadtimes"></a>Days to Purchase, Security Lead Time for Sales
 
-Do, part 3A. 4 items: 1 different, 3 missing. Two settings that move the dates of purchases and deliveries. Two new fields on Companies, a worksheet of Casimir, so his yes is needed.
+Do, part 3A. 4 items: 1 different, 3 missing. Two settings that move the dates of purchases and deliveries. Two new fields on Companies, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -174,7 +174,7 @@ Do, part 3A, after the answer. 3 items: 3 different. Waits for Casimir's answer 
 
 ### <a id="multicompany"></a>Several companies in one app
 
-**Decision needed**. 56 items: 18 different, 38 missing. EMS works for one company: nobody is limited to the records of a company, and the workflows take the first company. Proposal: one copy of the app for each company. Several companies in one app would touch the workflows of all modules.
+Decided: stays different from Odoo. 56 items: 18 different, 38 missing. Decided on 28 Dec: one copy of the app for each company. A difference from Odoo on purpose: EMS does not support several companies in one app. Nobody is limited to the records of a company, and the workflows take the first company.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -257,7 +257,7 @@ Do, part 3A. 11 items: 3 different, 8 missing. For example: tracking switched on
 
 ### <a id="contactplaces"></a>Places of a contact (Customer Location, Vendor Location)
 
-Do, part 3A. 3 items: 3 missing. Goods for or from one contact can go to a place of their own, for example a consignment place. Two new fields on Contacts, a worksheet of Casimir, so his yes is needed.
+Do, part 3A. 3 items: 3 missing. Goods for or from one contact can go to a place of their own, for example a consignment place. Two new fields on Contacts, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -569,6 +569,20 @@ Do, part 3B. 8 items: 8 missing. Decided on 27 Dec.
 | [I-110](i-routes-and-replenishment.md#i-110) | Warehouses `stock.rules.report.warehouse_ids` | Products | Part of the Product Routes Report |
 | [N-077](n-prints-and-rights.md#n-077) | Product Routes Report `action_report_stock_rule` | Products | Part of the Product Routes Report |
 
+### <a id="stockcharts"></a>Charts: age of the stock, negative stock, average delay, fill rate
+
+Do, part 3B. 7 items: 7 missing. Decided on 28 Dec. Which goods lie for how long, which balances are below zero, how late transfers are on average, and how much of what was asked for was delivered.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [E-171](e-stock-and-counts.md#e-171) | Warehouse Metrics: Ageing stock qty by product and creation date |   | Which goods lie for how long |
+| [E-172](e-stock-and-counts.md#e-172) | Warehouse Metrics: Ageing stock value by product and creation date |   | A chart of Odoo's dashboard |
+| [E-175](e-stock-and-counts.md#e-175) | Warehouse Metrics: Lines with negative stock |   | A filter of the list Stock shows them |
+| [E-178](e-stock-and-counts.md#e-178) | Warehouse Metrics: Top 10 products with negative stock |   | A chart of Odoo's dashboard |
+| [P-048](p-paid-parts.md#p-048) | Operation analysis: Avg Delay | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
+| [P-050](p-paid-parts.md#p-050) | Operation analysis: Fill Rate by Demand | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
+| [P-051](p-paid-parts.md#p-051) | Operation analysis: Fill rate | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
+
 ### <a id="massactions"></a>Buttons above ticked transfers (Confirm, Check Availability, Validate, Print, Cancel)
 
 Do, part 3B. 6 items: 6 different. Only Add to Batch is there; many transfers together go through a batch.
@@ -742,6 +756,14 @@ Do, part 4. 2 items: 2 missing. Goes well with 1,000 numbers in one go.
 | [F-080](f-products-and-forecast.md#f-080) | Next Serial `product.template.next_serial` | Products | The next number of that numbering |
 | [F-091](f-products-and-forecast.md#f-091) | Custom Lot/Serial `product.template.serial_prefix_format` | Products | A numbering of its own for the lots or serial numbers of a product |
 
+### <a id="lotpick"></a>Many serial numbers at once on a line
+
+Do, part 4. 1 item: 1 different. Decided on 28 Dec. Today every number has a line of its own; it is reserved, scanned or typed there.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-165](c-transfers.md#c-165) | Serial Numbers `stock.move.lot_ids` | Stock Moves › Detailed Operations, Generate Serials / Lots | No field to pick many serial numbers at once on the line |
+
 ### <a id="shipweight"></a>Weight on the scale, with the boxes
 
 Do, part 5. 6 items: 3 different, 3 missing. A courier's price needs the real weight of a parcel.
@@ -853,6 +875,23 @@ Do, part 6. 1 item: 1 different. Once at the start, for all products without a b
 |---|---|---|---|
 | [P-007](p-paid-parts.md#p-007) | A list to give many products their barcode (Configure Product Barcodes) | Product Variants › Product Variants (Barcode) | The column stands in the list and can be typed there; no page of its own, and no ready filter "has no barcode yet" |
 
+### <a id="iot"></a>Scales and printers connected to the app
+
+Only find out, part 5. 2 items: 2 missing. Decided on 28 Dec: first find out whether a cloud service can be connected, then Li Wei decides. Odoo needs a device box beside the computer.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [P-011](p-paid-parts.md#p-011) | A scale on the operation type: the weight of the package is read | Operation Types; Packages | The weight is typed |
+| [P-060](p-paid-parts.md#p-060) | Papers, labels and courier labels go to a printer by themselves (IoT) | Operation Types › Print on Validation | The files are kept on the transfer and printed by hand |
+
+### <a id="autoprint"></a>Papers go to the printer by themselves
+
+Only find out, part 5. 1 item: 1 different. Decided on 28 Dec: first find out whether a cloud print service can be connected, then Li Wei decides. Today the files are kept on the transfer and printed by hand.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-307](c-transfers.md#c-307) | Papers and labels are printed at Validate | Operation Types › Print on Validation | The files are kept on the transfer; they do not go to a printer by themselves |
+
 ### <a id="nomenclature"></a>Own barcode patterns
 
 Later, when a customer needs it. 32 items: 32 missing. Odoo's default patterns and GS1 are built in. Needed only for a customer who prints patterns of its own, for example weight barcodes with another prefix.
@@ -924,23 +963,16 @@ Later, when a customer needs it. 23 items: 23 different. The list is opened by i
 
 ### <a id="dash"></a>Dashboards of Odoo (Warehouse Metrics, and the paid ones)
 
-Later, when a customer needs it. 22 items: 8 different, 14 missing. EMS has pages of its own. Useful first: goods by age, and negative stock.
+Later, when a customer needs it. 15 items: 8 different, 7 missing. EMS has pages of its own. The most useful charts are a topic of their own, in part 3B.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [E-171](e-stock-and-counts.md#e-171) | Warehouse Metrics: Ageing stock qty by product and creation date |   | Which goods lie for how long |
-| [E-172](e-stock-and-counts.md#e-172) | Warehouse Metrics: Ageing stock value by product and creation date |   | A chart of Odoo's dashboard |
 | [E-173](e-stock-and-counts.md#e-173) | Warehouse Metrics: Available & Reserved Stock Quantity, by place and by product | Inventory Reporting (Stock Lines by Location, Stock Lines by Product / Location) | On hand; free and reserved are not split |
 | [E-174](e-stock-and-counts.md#e-174) | Warehouse Metrics: Available & Reserved Stock Value, by place and by product | Product Variants › Stock Valuation | The value of each product; not by place, not split into free and reserved |
-| [E-175](e-stock-and-counts.md#e-175) | Warehouse Metrics: Lines with negative stock |   | A filter of the list Stock shows them |
 | [E-176](e-stock-and-counts.md#e-176) | Warehouse Metrics: Share reserved stock Qty | Inventory Reporting (Reserved Lines) | How many lines, not which share of the stock |
 | [E-177](e-stock-and-counts.md#e-177) | Warehouse Metrics: Share reserved stock Value |   | A chart of Odoo's dashboard |
-| [E-178](e-stock-and-counts.md#e-178) | Warehouse Metrics: Top 10 products with negative stock |   | A chart of Odoo's dashboard |
 | [E-179](e-stock-and-counts.md#e-179) | Warehouse Metrics: filter by warehouse, place, category, product, lot | Inventory Reporting | The page has no filter |
-| [P-048](p-paid-parts.md#p-048) | Operation analysis: Avg Delay | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
 | [P-049](p-paid-parts.md#p-049) | Operation analysis: Avg Lead Time | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
-| [P-050](p-paid-parts.md#p-050) | Operation analysis: Fill Rate by Demand | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
-| [P-051](p-paid-parts.md#p-051) | Operation analysis: Fill rate | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
 | [P-052](p-paid-parts.md#p-052) | Operation analysis: Internal lead time | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
 | [P-054](p-paid-parts.md#p-054) | Operation analysis: On Time Operations | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
 | [P-055](p-paid-parts.md#p-055) | Operation analysis: On Time rate by Demand | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
@@ -1117,14 +1149,6 @@ Later, when a customer needs it. 1 item: 1 different. The scan screen does it.
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [H-005](h-places-and-packages.md#h-005) | list of stock.package `stock_package_view_add_list` | Transfers › Put In Pack (Package); Barcode | No window that adds whole packages of the stock to a transfer; the scan screen moves a whole package |
-
-### <a id="lotpick"></a>Many serial numbers at once on a line
-
-Later, when a customer needs it. 1 item: 1 different. Every number has a line of its own; it is reserved, scanned or typed there.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-165](c-transfers.md#c-165) | Serial Numbers `stock.move.lot_ids` | Stock Moves › Detailed Operations, Generate Serials / Lots | No field to pick many serial numbers at once on the line |
 
 ### <a id="pickfrom"></a>Choose one stock line instead of place, lot, package and owner
 
@@ -1464,21 +1488,12 @@ Leave as it is. 2 items: 2 different. Up to six are taken; Odoo follows the deci
 
 ### <a id="rfid"></a>RFID readers
 
-Leave as it is. 2 items: 2 missing. Needs the reader and its driver on the phone; HAP has none.
+Leave as it is. 2 items: 2 missing. A limit of the platform: the reader needs its driver in an app on the phone, and HAP cannot load one.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [P-067](p-paid-parts.md#p-067) | RFID: many tags read at once with a Zebra RFD40, on receipts, transfers and counts | Barcode | Needs the reader and an app on the phone with its driver; HAP has none |
 | [P-068](p-paid-parts.md#p-068) | RFID: product codes that fit (GTIN-14) and serial numbers in the tag | Barcode | Needs the reader and its driver on the phone |
-
-### <a id="iot"></a>Scales and printers connected to the app
-
-Leave as it is. 2 items: 2 missing. Needs a device box beside the computer; HAP has none.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [P-011](p-paid-parts.md#p-011) | A scale on the operation type: the weight of the package is read | Operation Types; Packages | The weight is typed |
-| [P-060](p-paid-parts.md#p-060) | Papers, labels and courier labels go to a printer by themselves (IoT) | Operation Types › Print on Validation | The files are kept on the transfer and printed by hand |
 
 ### <a id="mergelines"></a>Two lines for the same product stay two lines
 
@@ -1487,11 +1502,3 @@ Leave as it is. 1 item: 1 different. The quantities are the same.
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [C-288](c-transfers.md#c-288) | Two operations for the same product become one when the transfer is confirmed | Transfers › Mark as To Do | Two lines stay two lines |
-
-### <a id="autoprint"></a>Papers go to the printer by themselves
-
-Leave as it is. 1 item: 1 different. The files are kept on the transfer and printed by hand; HAP cannot reach a printer.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-307](c-transfers.md#c-307) | Papers and labels are printed at Validate | Operation Types › Print on Validation | The files are kept on the transfer; they do not go to a printer by themselves |

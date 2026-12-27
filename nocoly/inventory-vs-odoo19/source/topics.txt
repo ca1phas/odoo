@@ -6,7 +6,7 @@ crossdock|Operation type Cross Dock for each warehouse|2|do|3A|Goods that go str
 severalroutes|Several routes on one order line|1|wait|3A|Waits for Casimir's answer (asked in CLAIMS.md)|
 autoorder|Reordering rules on Auto order at once|1|do|3A|Odoo orders the moment a confirmed transfer takes the stock below the minimum; EMS does so only for goods that are manufactured, everything else is ordered the next morning at 05:30|
 expiryfree|Expired lots count as free|1|do|3A|Free To Use and Forecasted still count lots past their removal date. Decided on 27 Dec|
-leadtimes|Days to Purchase, Security Lead Time for Sales|1|do|3A|Two settings that move the dates of purchases and deliveries. Two new fields on Companies, a worksheet of Casimir, so his yes is needed|
+leadtimes|Days to Purchase, Security Lead Time for Sales|1|do|3A|Two settings that move the dates of purchases and deliveries. Two new fields on Companies, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes|
 opdates|Dates of the operations of one transfer|1|do|3A|The date of the transfer is written over the earlier ones. Decided on 27 Dec|
 whrule|Archive of a warehouse leaves one rule on|1|do|3A|Only a wrong display: nothing uses the rule. Decided on 27 Dec|
 lock|Lock / Unlock of a done transfer|1|do|3A|A wrong quantity of a done transfer cannot be corrected on the transfer itself. Decided on 27 Dec|
@@ -16,9 +16,9 @@ courier|Connection to couriers: price, shipment, label, tracking, return, cancel
 quality|Quality: control points, checks, alerts|1|do|7|Decided on 27 Dec. A paid module of Odoo, all of it is missing|Part of the paid module Quality
 barcodedb|Barcode database: an unknown barcode becomes a product with name and picture|1|do|6|Decided on 27 Dec|Needs an account at a barcode database
 sms|Text message to the customer when a delivery is done|1|do|6|Decided on 27 Dec. In Malaysia an SMS with a link is blocked, so WhatsApp or e-mail is worth a look first|Part of the text message at Validate
-multicompany|Several companies in one app|1|decide||EMS works for one company: nobody is limited to the records of a company, and the workflows take the first company. Proposal: one copy of the app for each company. Several companies in one app would touch the workflows of all modules|EMS works for one company
+multicompany|Several companies in one app|1|decide||Decided on 28 Dec: one copy of the app for each company. A difference from Odoo on purpose: EMS does not support several companies in one app. Nobody is limited to the records of a company, and the workflows take the first company|EMS works for one company
 # --- 2: slower work, or information that is missing
-contactplaces|Places of a contact (Customer Location, Vendor Location)|2|do|3A|Goods for or from one contact can go to a place of their own, for example a consignment place. Two new fields on Contacts, a worksheet of Casimir, so his yes is needed|
+contactplaces|Places of a contact (Customer Location, Vendor Location)|2|do|3A|Goods for or from one contact can go to a place of their own, for example a consignment place. Two new fields on Contacts, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes|
 delayalert|A chain of transfers: the deadline goes on, and a warning when an earlier transfer is late|2|do|3A|The planner sees too late that goods for a delivery are late. A new date on the order goes to all its open transfers already; one that is typed on an operation stops at its own transfer|
 defaultwh|The usual warehouse, for the company and for each person|2|do|3A|EMS takes the warehouse that was made first; Odoo the first of the list, or the one chosen for the person|
 routeorder|The order in which routes and rules are tried|2|do|3A|The field Sequence exists and is used, it is only hidden|
@@ -63,7 +63,8 @@ productbarcodes|A page to give many products their barcode|3|do|6|Once at the st
 nomenclature|Own barcode patterns|3|later||Odoo's default patterns and GS1 are built in. Needed only for a customer who prints patterns of its own, for example weight barcodes with another prefix|The rules by which a barcode is read are built in
 numbering|A number series for each operation type|3|later||The number of a transfer stays unique, it only has gaps within one type. A change would touch every module that makes transfers|
 overview|Overview with a card and counts for each operation type|3|no||It is on the Operation Deck, built by hong (Travis)|On the Operation Deck
-dash|Dashboards of Odoo (Warehouse Metrics, and the paid ones)|3|later||EMS has pages of its own. Useful first: goods by age, and negative stock|A chart of Odoo's dashboard
+dash|Dashboards of Odoo (Warehouse Metrics, and the paid ones)|3|later||EMS has pages of its own. The most useful charts are a topic of their own, in part 3B|A chart of Odoo's dashboard
+stockcharts|Charts: age of the stock, negative stock, average delay, fill rate|2|do|3B|Decided on 28 Dec. Which goods lie for how long, which balances are below zero, how late transfers are on average, and how much of what was asked for was delivered|A chart of Odoo's dashboard
 statbuttons|Buttons from one form to a list|3|later||The list is opened by itself and filtered|No button on this form; the list is opened and filtered
 pivots|Free pivot tables and graphs|3|no||Ready-made tables and charts; free ones on the Operation Deck|
 batchcharts|Charts of batches|3|later||Only useful with many batches a day|
@@ -73,7 +74,7 @@ packdest|Put In Pack when the goods go to different places|3|later||EMS takes th
 packlines|Pack the lines that are ticked|3|no||The lines are chosen with Picked|
 addpackages|A window that adds whole packages from the stock|3|later||The scan screen does it|
 wavelist|Waves from ticked lines|3|later||In EMS the batch is made first, then its lines are chosen|The lines are chosen on the batch
-lotpick|Many serial numbers at once on a line|3|later||Every number has a line of its own; it is reserved, scanned or typed there|
+lotpick|Many serial numbers at once on a line|2|do|4|Decided on 28 Dec. Today every number has a line of its own; it is reserved, scanned or typed there|
 pickfrom|Choose one stock line instead of place, lot, package and owner|3|later||The same result with four fields instead of one|
 smallfields|Small fields|3|later||For example the unit of a capacity, the routes of the parent category|
 smallprints|Small prints|3|later||The same labels are printed from another place, or as a page instead of ZPL|
@@ -102,7 +103,7 @@ mergelines|Two lines for the same product stay two lines|4|no||The quantities ar
 decimals|Decimal places|4|no||Up to six are taken; Odoo follows the decimals set for units|Up to six decimals are taken; Odoo follows the decimals set for units
 properties|Properties: extra fields added by a user|4|no||In HAP an administrator adds a field|An administrator adds a field in HAP
 courier-abroad|Couriers of other countries|4|no||USA, Belgium, France, India, Australia and others|For another country
-rfid|RFID readers|4|no||Needs the reader and its driver on the phone; HAP has none|Needs the reader and its driver on the phone
-iot|Scales and printers connected to the app|4|no||Needs a device box beside the computer; HAP has none|Needs a device box
-autoprint|Papers go to the printer by themselves|4|no||The files are kept on the transfer and printed by hand; HAP cannot reach a printer|
+rfid|RFID readers|4|no||A limit of the platform: the reader needs its driver in an app on the phone, and HAP cannot load one|Needs the reader and its driver on the phone
+iot|Scales and printers connected to the app|3|study|5|Decided on 28 Dec: first find out whether a cloud service can be connected, then Li Wei decides. Odoo needs a device box beside the computer|Needs a device box
+autoprint|Papers go to the printer by themselves|3|study|5|Decided on 28 Dec: first find out whether a cloud print service can be connected, then Li Wei decides. Today the files are kept on the transfer and printed by hand|
 email|Delivery e-mail|2|do|own task|Built and switched off on purpose; to be switched on later, see the open task in the Inventory report|

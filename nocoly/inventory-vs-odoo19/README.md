@@ -19,15 +19,16 @@ What to do with the 439 + 326 items that are different or missing (a proposal, e
 | | Items |
 |---|---|
 | Part 3A: quantities, dates and documents as in Odoo | 38, and 3 that wait for Casimir's answer |
-| Part 3B: screens, reports and prints | 248 |
-| Part 4: higher limits | 5 |
+| Part 3B: screens, reports and prints | 255 |
+| Part 4: higher limits | 6 |
 | Part 5: couriers and tours | 38 |
+| Part 5, only finding out: a cloud service for printers and scales | 3 |
 | Part 6: barcode database, text messages, scan screen | 27 |
 | Part 7: Quality | 16 |
 | Delivery e-mail, a task of its own, switched off on purpose | 1 |
-| Decision needed: several companies in one app | 56 |
-| Later, when a customer needs it | 143 |
-| Leave as it is | 190 |
+| Decided: one app for each company, so several companies in one app are not supported | 56 |
+| Later, when a customer needs it | 135 |
+| Leave as it is | 187 |
 
 ## The files
 
@@ -91,7 +92,7 @@ What to do with the 439 + 326 items that are different or missing (a proposal, e
 | Topic | Items | Recommendation | What and why |
 |---|---|---|---|
 | [A route of several steps made by hand](missing-and-different.md#chains) | 4 | Do, part 3A | Odoo makes all transfers of the chain when the order is confirmed; EMS makes the next one when the goods of the one before have arrived. "Trigger Another Rule" ends too early. Decided on 27 Dec |
-| [Days to Purchase, Security Lead Time for Sales](missing-and-different.md#leadtimes) | 4 | Do, part 3A | Two settings that move the dates of purchases and deliveries. Two new fields on Companies, a worksheet of Casimir, so his yes is needed |
+| [Days to Purchase, Security Lead Time for Sales](missing-and-different.md#leadtimes) | 4 | Do, part 3A | Two settings that move the dates of purchases and deliveries. Two new fields on Companies, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes |
 | [A kit on an order line with a route of its own](missing-and-different.md#kitroute) | 1 | Do, part 3A | Belongs to the chain above: the parts are delivered the normal way instead of by that route |
 | [Reordering rules on Auto order at once](missing-and-different.md#autoorder) | 1 | Do, part 3A | Odoo orders the moment a confirmed transfer takes the stock below the minimum; EMS does so only for goods that are manufactured, everything else is ordered the next morning at 05:30 |
 | [Expired lots count as free](missing-and-different.md#expiryfree) | 1 | Do, part 3A | Free To Use and Forecasted still count lots past their removal date. Decided on 27 Dec |
@@ -104,16 +105,16 @@ What to do with the 439 + 326 items that are different or missing (a proposal, e
 | [Barcode database: an unknown barcode becomes a product with name and picture](missing-and-different.md#barcodedb) | 3 | Do, part 6 | Decided on 27 Dec |
 | [Quality: control points, checks, alerts](missing-and-different.md#quality) | 16 | Do, part 7 | Decided on 27 Dec. A paid module of Odoo, all of it is missing |
 | [Several routes on one order line](missing-and-different.md#severalroutes) | 3 | Do, part 3A, after the answer | Waits for Casimir's answer (asked in CLAIMS.md) |
-| [Several companies in one app](missing-and-different.md#multicompany) | 56 | **Decision needed** | EMS works for one company: nobody is limited to the records of a company, and the workflows take the first company. Proposal: one copy of the app for each company. Several companies in one app would touch the workflows of all modules |
+| [Several companies in one app](missing-and-different.md#multicompany) | 56 | Decided: stays different from Odoo | Decided on 28 Dec: one copy of the app for each company. A difference from Odoo on purpose: EMS does not support several companies in one app. Nobody is limited to the records of a company, and the workflows take the first company |
 
 Not counted above, but part of the same work: records that a workflow finds by name or by a fixed id, see [`found-by-name.md`](found-by-name.md) and [`new-company.md`](new-company.md#what-is-still-fixed).
 
-### Importance 2: the work takes longer, or information is missing (304 items)
+### Importance 2: the work takes longer, or information is missing (312 items)
 
 | Topic | Items | Recommendation | What and why |
 |---|---|---|---|
 | [Warnings and refusals that are missing](missing-and-different.md#smallchecks) | 11 | Do, part 3A | For example: tracking switched on while there is stock without numbers, rules that lead in a circle, goods of two couriers in one package |
-| [Places of a contact (Customer Location, Vendor Location)](missing-and-different.md#contactplaces) | 3 | Do, part 3A | Goods for or from one contact can go to a place of their own, for example a consignment place. Two new fields on Contacts, a worksheet of Casimir, so his yes is needed |
+| [Places of a contact (Customer Location, Vendor Location)](missing-and-different.md#contactplaces) | 3 | Do, part 3A | Goods for or from one contact can go to a place of their own, for example a consignment place. Two new fields on Contacts, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes |
 | [The usual warehouse, for the company and for each person](missing-and-different.md#defaultwh) | 3 | Do, part 3A | EMS takes the warehouse that was made first; Odoo the first of the list, or the one chosen for the person |
 | [Operation type Cross Dock for each warehouse](missing-and-different.md#crossdock) | 2 | Do, part 3A | Goods that go straight from the arrivals to the departures. Odoo makes this type for a warehouse that receives and delivers in several steps; in EMS it is added by hand. Goes well with the chain above |
 | [A chain of transfers: the deadline goes on, and a warning when an earlier transfer is late](missing-and-different.md#delayalert) | 2 | Do, part 3A | The planner sees too late that goods for a delivery are late. A new date on the order goes to all its open transfers already; one that is typed on an operation stops at its own transfer |
@@ -127,6 +128,7 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | [Stock report by product, with the panel of warehouses](missing-and-different.md#stockreport) | 9 | Do, part 3B | On the Operation Deck without that panel; the total of free goods for a product is missing |
 | [Forecasted report: graph, pairs of supply and demand, Reserve on a line](missing-and-different.md#forecastreport) | 9 | Do, part 3B | EMS has a list on the product and a page with tables |
 | [Product Routes Report and the picture of a route](missing-and-different.md#routesreport) | 8 | Do, part 3B | Decided on 27 Dec |
+| [Charts: age of the stock, negative stock, average delay, fill rate](missing-and-different.md#stockcharts) | 7 | Do, part 3B | Decided on 28 Dec. Which goods lie for how long, which balances are below zero, how late transfers are on average, and how much of what was asked for was delivered |
 | [Buttons above ticked transfers (Confirm, Check Availability, Validate, Print, Cancel)](missing-and-different.md#massactions) | 6 | Do, part 3B | Only Add to Batch is there; many transfers together go through a batch |
 | [Expiration date typed on the receipt, and a sign on expired lots](missing-and-different.md#expirysigns) | 5 | Do, part 3B | In EMS the date is worked out when the lot is made and corrected on the lot |
 | [Orders and purchases of a lot](missing-and-different.md#lotorders) | 4 | Do, part 3B | Useful for a recall. Today the orders and purchases of a lot are found through its transfers, one by one |
@@ -145,6 +147,7 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | [Count sheet for the lines that are ticked](missing-and-different.md#countsheet) | 1 | Do, part 3B | Prints what has to be counted now, instead of a whole location |
 | [Who did a movement, in Moves History](missing-and-different.md#doneby) | 1 | Do, part 3B | To see who moved the goods without opening each transfer |
 | [A numbering of its own for the lots of a product](missing-and-different.md#lotseq) | 2 | Do, part 4 | Goes well with 1,000 numbers in one go |
+| [Many serial numbers at once on a line](missing-and-different.md#lotpick) | 1 | Do, part 4 | Decided on 28 Dec. Today every number has a line of its own; it is reserved, scanned or typed there |
 | [Weight on the scale, with the boxes](missing-and-different.md#shipweight) | 6 | Do, part 5 | A courier's price needs the real weight of a parcel |
 | [Customs data (HS code, who pays the duties)](missing-and-different.md#customs) | 3 | Do, part 5 | Only for parcels to other countries |
 | [Automatic batches by courier and by weight](missing-and-different.md#autobatch) | 2 | Do, part 5 | When a courier collects: one batch for each courier, up to a weight |
@@ -155,15 +158,17 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | [Scan screen: lines of a batch by place](missing-and-different.md#scanbatch) | 1 | Do, part 6 | The picker walks from place to place, not from transfer to transfer |
 | [Delivery e-mail](missing-and-different.md#email) | 1 | Do, own task | Built and switched off on purpose; to be switched on later, see the open task in the Inventory report |
 
-### Importance 3: comfort (186 items)
+### Importance 3: comfort (181 items)
 
 | Topic | Items | Recommendation | What and why |
 |---|---|---|---|
 | [Map of the stops of a batch](missing-and-different.md#map) | 1 | Do, part 5 | HAP has a map view; the addresses need a position first |
 | [A page to give many products their barcode](missing-and-different.md#productbarcodes) | 1 | Do, part 6 | Once at the start, for all products without a barcode. Today it is typed in the list of variants |
+| [Scales and printers connected to the app](missing-and-different.md#iot) | 2 | Only find out, part 5 | Decided on 28 Dec: first find out whether a cloud service can be connected, then Li Wei decides. Odoo needs a device box beside the computer |
+| [Papers go to the printer by themselves](missing-and-different.md#autoprint) | 1 | Only find out, part 5 | Decided on 28 Dec: first find out whether a cloud print service can be connected, then Li Wei decides. Today the files are kept on the transfer and printed by hand |
 | [Own barcode patterns](missing-and-different.md#nomenclature) | 32 | Later, when a customer needs it | Odoo's default patterns and GS1 are built in. Needed only for a customer who prints patterns of its own, for example weight barcodes with another prefix |
 | [Buttons from one form to a list](missing-and-different.md#statbuttons) | 23 | Later, when a customer needs it | The list is opened by itself and filtered |
-| [Dashboards of Odoo (Warehouse Metrics, and the paid ones)](missing-and-different.md#dash) | 22 | Later, when a customer needs it | EMS has pages of its own. Useful first: goods by age, and negative stock |
+| [Dashboards of Odoo (Warehouse Metrics, and the paid ones)](missing-and-different.md#dash) | 15 | Later, when a customer needs it | EMS has pages of its own. The most useful charts are a topic of their own, in part 3B |
 | [A list of the packages of a transfer](missing-and-different.md#packlist) | 10 | Later, when a customer needs it | The packages stand on the lines |
 | [Put In Pack when the goods go to different places](missing-and-different.md#packdest) | 9 | Later, when a customer needs it | EMS takes the first place and says so |
 | [Small fields](missing-and-different.md#smallfields) | 9 | Later, when a customer needs it | For example the unit of a capacity, the routes of the parent category |
@@ -179,7 +184,6 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | [A route chosen by the delivery method](missing-and-different.md#carrierroutes) | 2 | Later, when a customer needs it | Only where the goods of one courier leave another way than the rest |
 | [A number series for each operation type](missing-and-different.md#numbering) | 1 | Later, when a customer needs it | The number of a transfer stays unique, it only has gaps within one type. A change would touch every module that makes transfers |
 | [A window that adds whole packages from the stock](missing-and-different.md#addpackages) | 1 | Later, when a customer needs it | The scan screen does it |
-| [Many serial numbers at once on a line](missing-and-different.md#lotpick) | 1 | Later, when a customer needs it | Every number has a line of its own; it is reserved, scanned or typed there |
 | [Choose one stock line instead of place, lot, package and owner](missing-and-different.md#pickfrom) | 1 | Later, when a customer needs it | The same result with four fields instead of one |
 | [Label with the barcode of a pack](missing-and-different.md#packlabel) | 1 | Later, when a customer needs it | Only for a company that puts its own barcode on its boxes |
 | [QR code with all numbers of a package](missing-and-different.md#pack-qr) | 1 | Later, when a customer needs it | Only for a customer who reads a whole box with one code |
@@ -190,7 +194,7 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | [A list of its own for dropships](missing-and-different.md#dropviews) | 2 | Leave as it is | On the Operation Deck, and by a filter |
 | [Pack the lines that are ticked](missing-and-different.md#packlines) | 1 | Leave as it is | The lines are chosen with Picked |
 
-### No need: leave as it is (149 items)
+### No need: leave as it is (146 items)
 
 | Topic | Items | Recommendation | What and why |
 |---|---|---|---|
@@ -206,23 +210,28 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | [Said at Validate, not while typing](missing-and-different.md#atvalidate) | 4 | Leave as it is | The mistake is stopped, only one step later |
 | [Fixed lists (removal strategies)](missing-and-different.md#fixedlists) | 3 | Leave as it is | Nobody edits them in Odoo either |
 | [Decimal places](missing-and-different.md#decimals) | 2 | Leave as it is | Up to six are taken; Odoo follows the decimals set for units |
-| [RFID readers](missing-and-different.md#rfid) | 2 | Leave as it is | Needs the reader and its driver on the phone; HAP has none |
-| [Scales and printers connected to the app](missing-and-different.md#iot) | 2 | Leave as it is | Needs a device box beside the computer; HAP has none |
+| [RFID readers](missing-and-different.md#rfid) | 2 | Leave as it is | A limit of the platform: the reader needs its driver in an app on the phone, and HAP cannot load one |
 | [Two lines for the same product stay two lines](missing-and-different.md#mergelines) | 1 | Leave as it is | The quantities are the same |
-| [Papers go to the printer by themselves](missing-and-different.md#autoprint) | 1 | Leave as it is | The files are kept on the transfer and printed by hand; HAP cannot reach a printer |
 
 ## Decisions for the Module Owner
 
-1. **Several companies in one app?** Proposal: no, one copy of the app for each company. Inventory's records do not carry a company, nobody is limited to the records of one, and the workflows of all modules take the first company. Several
-   companies in one app would mean work in every module. **Li Wei agreed on 28 Dec 2026:** one app for each company, in the same or in different organisations.
-   Casimir and hong (Travis) are asked in [`../CLAIMS.md`](../CLAIMS.md) whether they agree.
-2. **A hidden key on the routes *Buy*, *Manufacture* and *Dropship*?** Proposal: yes, as *Replenish on Order (MTO)* already has one (`mto`). Then no workflow needs their name or their id. Odoo does the same with fixed external ids
-   (`purchase_stock.route_warehouse0_buy`, `mrp.route_warehouse0_manufacture`, `stock_dropshipping.route_drop_shipping`). The decision of 27 Dec, "no key", was about the places of a warehouse; those are linked by record now.
-3. **What is new in part 3A**, because it was found only now: rules on *Auto* order at once; the operation type *Cross Dock*; *Days to Purchase* and *Security Lead Time for Sales*; places of a contact; the usual warehouse; the order of routes and rules; a deadline that goes on along
-   the chain; the missing warnings; *Shipping Policy* on the operation type; the names in [`found-by-name.md`](found-by-name.md). Four of the fields stand on *Companies* and *Contacts*, worksheets of Casimir, so his yes is needed first.
-4. **Part 3 in two halves?** Proposal: yes. 3A changes quantities, dates and documents and has to be tested most carefully; 3B adds screens, reports and prints and changes no stock.
-5. **RM and Malaysian time.** Proposal: RM yes, first Inventory's three workflows, after *Companies* has a currency; the time not yet, as long as the customers are in UTC+8. Both are explained in [`new-company.md`](new-company.md#what-is-still-fixed).
-6. **"Leave as it is" and "later"**: 190 and 143 items. Anything that a customer needs can be moved up.
+Li Wei decided on all six points on 28 December 2026.
+
+1. **One app for each company.** This is a difference from Odoo, on purpose: Odoo keeps several companies in one database, **EMS does not support several companies in one app**. A customer with several companies gets one copy of the app for each of
+   them, in the same organisation or in different ones. Inventory's records do not carry a company, nobody is limited to the records of one, and the workflows of all modules take the first record of *Companies*. What a customer gives up: goods
+   that move from one company to another inside one system, one report over several companies, and people who switch between companies without changing the app. Casimir and hong (Travis) are asked in [`../CLAIMS.md`](../CLAIMS.md) whether they agree.
+2. **The routes *Buy*, *Manufacture*, *Dropship* and *Replenish on Order (MTO)* are found by *System Route Key*,** a hidden field that *Routes* already has; no new field there. No workflow and no rule keeps the id of a record any more. The activity type
+   *To-Do* gets a hidden key as well. (The decision of 27 Dec, "no key", was about the places of a warehouse; they are linked by record.)
+3. **Everything that was found only now goes into part 3A.** The four fields on *Companies* and *Contacts* wait for Casimir's yes (request in [`../CLAIMS.md`](../CLAIMS.md)); the others do not wait for it.
+4. **Part 3 has two halves:** 3A changes quantities, dates and documents; 3B adds screens, reports and prints.
+5. **RM is changed in part 3B,** after *Companies* has a currency (Casimir). **Malaysian time stays** for now. Both are explained in [`new-company.md`](new-company.md#what-is-still-fixed).
+6. **"Leave as it is" (187) and "later" (135) stay as proposed,** except: charts for the age of the stock, negative stock, the average delay and the fill rate go into part 3B; many serial numbers at once on one line go into part 4; for
+   printing by itself and for a scale, part 5 first finds out whether there is a cloud service that can be connected, and nothing is built before Li Wei has seen the result; RFID is a [limit of the platform](#limits-of-the-platform).
+
+## Limits of the platform
+
+- **RFID readers** (P-067, P-068). A reader such as the Zebra RFD40 needs its driver in an app on the phone. HAP runs in the browser and in Nocoly's own app, and neither can load such a driver, so EMS cannot read tags. Barcodes, by a scanner that types
+  like a keyboard or by the camera, work.
 
 ## How sure "same" is
 

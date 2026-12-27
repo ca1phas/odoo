@@ -75,7 +75,7 @@ def shown(r):          # what kind of evidence a "same" has
     for k, m in (('s', 'S-'), ('uf', 'UF:'), ('a', 'A-'), ('n', 'N')):
         if any(e.startswith(m) for e in r['evidence']): return k
     return 'set' if r['evidence'] else 'no'
-def rec(t): return {'do': 'Do, %s' % (t['part'] if t['part'] == 'own task' else 'part ' + t['part']), 'wait': 'Do, part %s, after the answer' % t['part'], 'decide': '**Decision needed**', 'later': 'Later, when a customer needs it', 'no': 'Leave as it is'}[t['do']]
+def rec(t): return {'do': 'Do, %s' % (t['part'] if t['part'] == 'own task' else 'part ' + t['part']), 'wait': 'Do, part %s, after the answer' % t['part'], 'decide': 'Decided: stays different from Odoo', 'study': 'Only find out, part %s' % t['part'], 'later': 'Later, when a customer needs it', 'no': 'Leave as it is'}[t['do']]
 
 def pages():
     F = {}
@@ -95,7 +95,7 @@ def pages():
     # missing and different, by topic
     dn = [r for r in O if r['result'] in 'DN']; by = collections.defaultdict(list)
     for r in dn: by[r['topic']].append(r)
-    rank = {'do': 0, 'wait': 1, 'decide': 2, 'later': 3, 'no': 4}
+    rank = {'do': 0, 'wait': 1, 'study': 2, 'decide': 3, 'later': 4, 'no': 5}
     seq = sorted([t for t in T.values() if by[t['key']]], key=lambda t: (t['imp'], rank[t['do']], t['part'], -len(by[t['key']])))
     t = '# Missing and different, by topic\n\n[Back to the overview](README.md). %d items in %d topics. The recommendations are proposals of the Inventory session, except where it says "decided".\n' % (len(dn), len(seq))
     for i in IMP:
@@ -132,7 +132,7 @@ def pages():
     def grid(first, rows): return table([first, 'Same', 'Different', 'Missing', 'Other module', 'Technical', 'All'], [[h] + line(l) for h, l in rows] + [['**All**'] + ['**%s**' % x for x in line(O)]])
     V = {'REAL': len(O) - c['-'], 'S': c['S'], 'D': c['D'], 'N': c['N'], 'O': c['O'], 'TECH': c['-'], 'ALL': len(O), 'THERE': len(there), 'NOTTHERE': len(notth), 'E_S': q['s'], 'E_UF': q['uf'], 'E_A': q['a'], 'E_N': q['n'], 'E_SET': q['set'], 'E_NO': q['no'], 'TOPICS': len(seq), 'P_PAGES': len({r['src'][0] for r in O if r['kind'] == 'paid'}),
          'BYAREA': grid('Area', [('[%s. %s](%s)' % (a, AREA[a][1], fname(a)), [r for r in O if r['no'][0] == a]) for a in AREA]), 'BYKIND': grid('Kind', [(kt, [r for r in O if r['kind'] == k]) for k, kt in KIND.items()]),
-         'P3A': pc['do', '3A'], 'P3B': pc['do', '3B'], 'P4': pc['do', '4'], 'P5': pc['do', '5'], 'P6': pc['do', '6'], 'P7': pc['do', '7'], 'PWAIT': pc['wait', '3A'], 'PDEC': pc['decide', ''], 'PLATER': pc['later', ''], 'PNO': pc['no', ''], 'POWN': pc['do', 'own task']}
+         'P3A': pc['do', '3A'], 'P3B': pc['do', '3B'], 'P4': pc['do', '4'], 'P5': pc['do', '5'], 'P6': pc['do', '6'], 'P7': pc['do', '7'], 'PWAIT': pc['wait', '3A'], 'PSTUDY': pc['study', '5'], 'PDEC': pc['decide', ''], 'PLATER': pc['later', ''], 'PNO': pc['no', ''], 'POWN': pc['do', 'own task']}
     for i in IMP: V['RANK' + i] = ranking(i); V['I' + i] = sum(len(by[x['key']]) for x in seq if x['imp'] == i)
     for f in ('README.md', 'new-company.md', 'found-by-name.md'):
         w(f, re.sub(r'\{\{(\w+)\}\}', lambda m: (num(V[m.group(1)]) if isinstance(V[m.group(1)], int) else V[m.group(1)]).rstrip('\n'), text(f)))
