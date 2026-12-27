@@ -307,6 +307,19 @@
    ]
   },
   {
+   "id": "E2E-NEW-24",
+   "verdict": "satisfied",
+   "why": "Twelve lines at 33.33 % discount agree to the cent in both tax modes on order, invoice, journal entry, payment and credit note; tax is rounded per line.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Cent Buyer",
+    "orders, invoices and credit note of that customer"
+   ],
+   "not_tested": [
+    "step 8: that the SST-02 of today equals the journal items to the cent cannot be shown, because others post on the same day; checked that it rose by at least A's amounts and that B and its credit note cancel on their journal items"
+   ],
+   "findings": []
+  },
+  {
    "id": "E2E-NEW-25",
    "verdict": "satisfied",
    "why": "With the limit at RM 1,000,000 an order of 990,000.00 was confirmed at once with its receipt. Orders of 1,000,000.00 and of 1,012,000.00 with tax (920,000.00 without) waited as To Approve, without a receipt and without Create Bill; the approver and the buyer were told. Approve Order confirmed the first one and made its receipt, Cancel ended the second. With the limit empty again an order of 1,000,000.00 was confirmed at once. The setting stood from 02:45:38 to 02:48:30; the whole company record is as before.",
@@ -1167,6 +1180,7 @@
   "An export leaves its row count in the app log, but the file link only comes as a screen push; testers cannot read exported files.",
   "Validate on a delivery and Confirm on an order ask no question (the flow expected a Chinese one for Validate); nothing to translate there.",
   "A quantity typed as 0.001 is rounded to 0.00 on the screen and a line with quantity 0.00 is accepted and saved on a quotation.",
-  "An Expiration before the order date is taken without a word; the quotation only shows under Expired Quotations."
+  "An Expiration before the order date is taken without a word; the quotation only shows under Expired Quotations.",
+  "Base Amount of the tax items of a customer invoice is stored negative (same sign as the balance)."
  ]
 }

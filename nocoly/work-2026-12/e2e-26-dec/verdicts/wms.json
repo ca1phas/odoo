@@ -219,6 +219,16 @@
    ],
    "not_tested": [],
    "findings": []
+  },
+  {
+   "id": "E2E-WMS-21",
+   "verdict": "satisfied",
+   "why": "Average, first in first out and standard values are right to the sen after purchase, bill price change, sale, return, count, scrap, cost change and owner goods; all ten steps pass on fresh records (run 4).",
+   "records": [
+    "run 4: TEST 26DEC WMS r4 average bolt, fifo bolt, average nut, standard bolt"
+   ],
+   "not_tested": [],
+   "findings": []
   }
  ],
  "findings": [

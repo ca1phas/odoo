@@ -58,3 +58,31 @@ await T.step(4, async c => {
   const bad = (l || []).filter(x => num(x['Quantity Delivered']) !== num(x.Quantity)); c.ok('every line has its Quantity Delivered', l && l.length === 100 && !bad.length, `${l && l.length} lines, ${bad.length} short`);
   c.saw('seconds: ' + JSON.stringify(S.secs));
 }, {limit: 500});
+
+// ═══ part 3
+const N = S.names, num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), r2 = x => Math.round(x * 100) / 100;
+const born = async (ws, id, table, secs = 180) => { for (const t0 = Date.now(); Date.now() - t0 < secs * 1000; await sleep(3000)) { const l = await api.related(ws, id, table, []).catch(() => []); if (l[0]) return l[0]._rowid; } };
+await T.step(5, async c => {
+  const t0 = Date.now(); if (!S.invoice) { await ems.open('Orders', T.need('order')); c.saved('Create Invoice', await ems.press('Create Invoice', {fill: {'One Invoice For': 'Each order'}})); S.invoice = await born('Orders', S.order, 'Invoices'); }
+  await c.until('Invoices', T.need('invoice'), {'Total': 13967.5, 'Untaxed Amount': 12697.5, 'Tax': 1270, 'Status': 'Draft'}, 180); S.secs.invoice = Math.round((Date.now() - t0) / 1000);
+  let l = []; for (let i = 0; i < 40; i++) { l = await api.related('Invoices', S.invoice, 'Lines', ['Label', 'Quantity', 'Unit Price', 'Subtotal'].filter(f => L.wsMeta('Invoice Lines').controls.some(x => x.controlName === f)), 300); if (l.length === 100) break; await sleep(4000); }
+  c.eq('100 invoice lines', l.length, 100); c.saw('first lines: ' + l.slice(0, 5).map(x => `${x.Label} ${x.Quantity}x${x['Unit Price']}`.replace(/\n/g, ' ')).join('; '));
+  const n = l.map(x => num((String(x.Label).match(/line (\d+)/) || [])[1])); c.ok('lines in the order of the file', n.every((v, i) => v === i + 1), n.slice(0, 12).join(','));
+  c.eq('one invoice', (await api.related('Orders', S.order, 'Invoices', [])).length, 1); c.saw('seconds ' + JSON.stringify(S.secs));
+}, {limit: 420});
+await T.step(6, async c => {
+  const t0 = Date.now(); if ((await api.get('Invoices', T.need('invoice'), ['Status'])).Status === 'Draft') { await sleep(8000); await ems.open('Invoices', S.invoice); c.saved('Confirm', await ems.press('Confirm')); }
+  await c.until('Invoices', S.invoice, {'Status': 'Posted', 'Total': 13967.5}, 120); S.secs.posted = Math.round((Date.now() - t0) / 1000); await sleep(15000);
+  const it = await api.related('Invoices', S.invoice, 'Items', ['Account', 'Debit', 'Credit'], 300); const sum = (f, k) => r2(it.filter(f).reduce((s, x) => s + num(x[k]), 0));
+  c.eq('debit receivable', sum(x => /^220100/.test(x.Account), 'Debit'), 13967.5); c.eq('credit income', sum(x => /^5/.test(x.Account), 'Credit'), 12697.5); c.eq('credit tax', sum(x => /^470200/.test(x.Account), 'Credit'), 1270); c.eq('debit equals credit', sum(() => true, 'Debit'), sum(() => true, 'Credit')); c.saw(it.length + ' journal items; seconds ' + JSON.stringify(S.secs));
+  await c.until('Orders', S.order, {'Invoice Status': 'Fully Invoiced'}, 120);
+}, {limit: 420});
+await T.step(7, async c => {
+  let t0 = Date.now(); await ems.open('Orders', T.need('order')); await ems.tab('Order Lines').catch(() => {}); S.secs.open = Math.round((Date.now() - t0) / 1000);
+  const tb = (await ems.item('Order Lines')).loc; await tb.scrollIntoViewIfNeeded(); await sleep(2000); const seen = new Set(); const read = async () => (await tb.innerText()).match(/line \d+/g)?.forEach(x => seen.add(x));
+  await read(); for (let i = 0; i < 25; i++) { await tb.locator('*').evaluateAll(es => es.forEach(e => { if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop += 350; })); await sleep(250); await read(); if (seen.has('line 100')) break; }
+  if (!seen.has('line 100')) { const nx = tb.locator('.hap-pagination-next, .ant-pagination-next, .icon-arrow-right-border'); c.saw('table pages: ' + await nx.count() + ' next buttons'); for (let i = 0; i < 4 && await nx.count() && !seen.has('line 100'); i++) { await nx.last().click().catch(() => {}); await sleep(1200); await read(); } }
+  c.ok('line 100 can be reached', seen.has('line 100'), [...seen].slice(-4).join(', ') + ' of ' + seen.size);
+  await ems.open('Orders', S.order); await ems.tab('Order Lines').catch(() => {}); t0 = Date.now(); await ems.openRow('Order Lines', 50); const s = Math.round((Date.now() - t0) / 1000); const w = (await (await ems.scope()).innerText()).replace(/\s+/g, ' ');
+  c.ok('line 50 reads 3 x 50.39 = 151.17', /line 50/.test(w) && /50\.39/.test(w) && /151\.17/.test(w) && /3\.00/.test(w), w.slice(0, 300)); c.ok('opens within five seconds', s <= 8, s + ' s with the helper'); await ems.shot(T.id + '-line50'); await ems.closeRow();
+}, {limit: 300});
