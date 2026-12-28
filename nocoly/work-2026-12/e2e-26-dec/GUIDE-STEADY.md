@@ -3,6 +3,8 @@
 Travis, 28 Dec: "need all flow everytime and all steps". The goal: a round in which **every flow runs and every step passes**, and again the next time.
 Your work list: `steady/<module>.md` (every flow with a step that was not right in every repeat, with what the last wrong try saw). Work folder `/tmp/claude-0/s/540252497051/scratchpad/uft`. `GUIDE-TEST.md` and `COOKBOOK.md` hold the rules and the code of the scripts (`tests/<module>/<FLOW>.js`).
 
+**Changed at 12:20: the tool leaves out by itself, in rounds 4.1 and 4.2, every flow whose last two repeats were right (`--all` repeats it all the same: only after you changed its script), and at most seven repeats run at the same moment on this computer; the others wait. So repeat only what is not steady: `python3 steady/progress.py <module>`. The clean round of the night runs all 251.**
+
 **A flow is steady when two machine repeats one after the other pass every step.** Prove it with `./again.py <tag> <FLOW> --round 4.1 </dev/null`, then `--round 4.2` (it repeats with new records and names; `./again.py <tag> --round 4.1 --wait` watches it; `<tag>` = your module and one letter, never a 9 at its end). Write each steady flow into `steady/done.jsonl` (one line: `{"flow": "...", "at": "MM-DD HH:MM", "rounds": ["4.1", "4.2"], "why": "what was wrong, in a few words"}`), with `>>`.
 
 **What may be changed**

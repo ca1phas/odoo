@@ -68,14 +68,16 @@
   },
   {
    "id": "E2E-FIN-06",
-   "verdict": "satisfied",
-   "why": "A wrong invoice was corrected in part (credit note matched by itself, 864.00 left) and in full (Reversed, with a new draft ready), a paid one gave a refund of 108.00, a credit note typed by hand was added, taken off with Unreconcile and added again, and an invoice below zero was refused with a clear message and switched into a credit note.",
+   "verdict": "bug",
+   "why": "A wrong invoice was corrected in part (credit note matched by itself, 864.00 left) and in full (Reversed, with a new draft ready), a paid one gave a refund of 108.00, a credit note typed by hand was added, taken off with Unreconcile and added again, and an invoice below zero was refused with a clear message and switched into a credit note. On a busy app a credit note made with \"Make a new draft to correct\" was posted without its journal entry (seen twice on 28 December).",
    "records": [
     "Invoices of TEST 26DEC FIN Restoran Damai: KZWSQ/2026/00007 (A), 00008 (B), 00009 (C) and the credit notes RKZWSQ/2026/00002 to 00007",
     "Payments: 108.00 in and 108.00 out from the bank journal"
    ],
    "not_tested": [],
-   "findings": []
+   "findings": [
+    "E2E-FIN-B13"
+   ]
   },
   {
    "id": "E2E-FIN-07",
@@ -529,6 +531,30 @@
    "times_seen": 1,
    "old": "",
    "flow": "E2E-FIN-08"
+  },
+  {
+   "step": 3,
+   "kind": "bug",
+   "title": "A credit note made with \"Make a new draft to correct\" can be posted without a journal entry: the invoice stays open and the books lack it",
+   "happens": "28 December, 11:54, busy app: Credit Note on invoice YQVXD/2026/00012 (RM 540.00) made RYQVXD/2026/00003 and confirmed it by itself 16 seconds later. It has a number and reads Posted, but it has no journal items, its Amount Due is 540.00, and the invoice reads Not Paid instead of Reversed. The hidden text \"Why it was not confirmed\" says: The line \"... advice hour\" carries tax but no tax it could be booked to. Nothing on the screen says so, and nothing puts it right later. The same at 10:45 with RINV/2026/00058 (RM 102.90, flow E2E-SVC-09).",
+   "should": "A document is Posted only together with its journal entry (Odoo: action_post works on the finished document in one transaction). Here Confirm must wait until every line with a tax has its tax, or refuse before it gives the number.",
+   "repeat": "Invoicing > Customers > Invoices: on a posted invoice with a taxed line press Credit Note, \"Make a new draft to correct\" ticked, while the app is busy (many workflows waiting); then open the credit note, tab Journal Items. Invoices > view \"Posted, items differ\" lists the ones that exist.",
+   "cause": "proved: the tax of a line is written into its hidden field \"Tax ids\" by the workflow Invoice Lines: keep the line's tax ids 6adac8304c214f5981c4d6c8, which came at 11:55:03, 35 s after the line was made (normally 5 s). Credit Note 6ad9e5b04c214f5981bdde03 confirms after some 15 s. Confirm one document 6aed2a4a25c83a31540eb6aa (step Check the document and its date) looks only at \"Lines Being Made\", gives the number and Posted at 11:54:45 (Post the document) and books afterwards (Book the document); Invoicing Sub - Book one document refuses then (Work out the journal items), but the document stays Posted. A hand that presses Confirm within these seconds on a typed invoice can meet the same.",
+   "where": "Invoices / Confirm one document 6aed2a4a25c83a31540eb6aa, step Check the document and its date (and Credit Note 6ad9e5b04c214f5981bdde03, its wait before the confirmation)",
+   "owner": "Casimir",
+   "effect": "Receivables, sales and SST are too high by the whole invoice, the customer is asked for money he does not owe, and only the control list shows it.",
+   "evidence": [
+    "run 6b31dd73fde3866cd859de2f (Credit Note)",
+    "run 6b31dd842b0b9f9f3ef3ad2d (Confirm one document, 11:54:44)",
+    "run 6b31dd86e7a9503f46cb0e1f (Book one document, 11:54:46)",
+    "credit note 3c9487bf-0953-442b-8899-f417a2af94f4, its line f6182271-728d-407d-be45-c60a62a1a9b2",
+    "RINV/2026/00058: run 6b31cd3512f6a86bc62ccbd1, record 536c51ca-d4c7-470f-a44a-d88ae81dab39",
+    "picture shots/financek/E2E-FIN-06-r1-3.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-FIN-06",
+   "id": "E2E-FIN-B13"
   }
  ],
  "noticed": [

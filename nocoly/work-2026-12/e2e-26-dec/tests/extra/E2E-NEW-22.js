@@ -44,11 +44,11 @@ await T.step(3, async c => {
   if ((await api.get('Orders', T.need('order'), ['Status'])).Status === 'Quotation') { await ems.open('Orders', S.order); const p = await ems.press('Confirm'); c.saved('Confirm', p); }
   await c.until('Orders', S.order, {'Status': 'Sales Order'}, 60); S.secs.confirm = Math.round((Date.now() - t0) / 1000);
   S.delivery = S.delivery || await born('Orders', S.order, 'Deliveries'); c.ok('delivery made', !!S.delivery);
-  const [l, s] = await until(() => api.related('Transfers', S.delivery, 'Detailed Operations', ['Product', 'Quantity'], 300), v => v.length >= 100 && sum(v, 'Quantity', N.a) === 150 && sum(v, 'Quantity', N.b) === 100, 150); S.secs.reserved = Math.round((Date.now() - t0) / 1000);
+  const [l, s] = await until(() => api.related('Transfers', S.delivery, 'Detailed Operations', ['Product', 'Quantity'], 300), v => v.length >= 100 && sum(v, 'Quantity', N.a) === 150 && sum(v, 'Quantity', N.b) === 100, 840); S.secs.reserved = Math.round((Date.now() - t0) / 1000);
   c.eq('operation lines', (await api.related('Transfers', S.delivery, 'Operations', [], 300)).length, 100); c.eq('reserved A', sum(l || [], 'Quantity', N.a), 150); c.eq('reserved B', sum(l || [], 'Quantity', N.b), 100);
   await c.until('Transfers', S.delivery, {'Status': 'Ready'}, 60); c.eq('one delivery', (await api.related('Orders', S.order, 'Deliveries', [])).length, 1);
   await c.until('Orders', S.order, {'Total': 13967.5}, 10); c.saw('seconds: ' + JSON.stringify(S.secs));
-}, {limit: 420});
+}, {limit: 1100});
 await T.step(4, async c => {
   const t0 = Date.now();
   if ((await api.get('Transfers', T.need('delivery'), ['Status'])).Status !== 'Done') { await ems.open('Transfers', S.delivery); const p = await ems.press('Validate'); c.saved('Validate', p); }

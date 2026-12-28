@@ -2,6 +2,8 @@
 """Replay stored flow scripts with new records, to see whether the app does the same again. No agent is needed.
   ./again.py <tag> [FLOW …] [--round N]     replay the flows of the tag's module in the background (round 2 if not said; only flows with a verdict, in their order)
   ./again.py <tag> --wait [-s 540]          watch it; ends when the replay has ended
+  Rounds 4.1 and 4.2 leave out a flow whose last two repeats were right (the clean round runs them all); --all repeats it all the same.
+  At most seven repeats run at the same moment on this computer (limits.json: slots); the others close their browser and wait.
   ./again.py --table [module …] [--all]     what came out differently from the first test, over all rounds
 A flow with a step that worked in the first test and does not now is replayed a second time at once (names x2b): both times wrong = broken now, once = unstable."""
 import collections, glob, json, os, re, signal, subprocess, sys, time, urllib.request, urllib.error
@@ -60,7 +62,7 @@ if wait:
     sys.exit()
 if not work:
     if alive(): sys.exit(f'A replay of {tag} is running already. ./again.py {tag} --round {rnd} --wait')
-    h=open(LOG,'a'); p=subprocess.Popen([sys.executable,'-u',__file__,tag,*a,'--round',rnd,'--work'],stdout=h,stderr=h,start_new_session=True); open(PID,'w').write(str(p.pid)); print(f'started, round {rnd}. ./again.py {tag} --round {rnd} --wait'); sys.exit()
+    h=open(LOG,'a'); p=subprocess.Popen([sys.executable,'-u',__file__,tag,*a,'--round',rnd,'--work',*(['--all'] if every else [])],stdout=h,stderr=h,start_new_session=True); open(PID,'w').write(str(p.pid)); print(f'started, round {rnd}. ./again.py {tag} --round {rnd} --wait'); sys.exit()
 # ---------- the worker
 import meter
 P=json.load(open(f'{R}/ports.json')).get(tag) if os.path.exists(f'{R}/ports.json') else None; O=urllib.request.build_opener(urllib.request.ProxyHandler({}))
@@ -91,17 +93,36 @@ todo=a or [v['id'] for v in V if v['id'] not in ONCE]; F=first(k)
 if missing: todo=[f for f in todo if not os.path.exists(f'{D}/{f}.json')]                    # only what this round still lacks
 if missing and not todo: sys.exit()
 if not todo: sys.exit(f'{k}: no flow has a verdict yet')
-fresh(); n=0
+def steady(f):
+    if every or rnd not in('4.1','4.2'): return False
+    r=subprocess.run([sys.executable,f'{R}/steady/progress.py','--is',k,f],capture_output=True,text=True); return r.stdout.strip()=='steady'
+out=[f for f in todo if steady(f)]; todo=[f for f in todo if f not in out]
+if out: print('steady already, left out:',' '.join(out),flush=True)
+if not todo: sys.exit('nothing left to repeat')
+import fcntl
+def place():
+    """one of the places for a repeat; closes the own browser while it waits, because each one holds about 1 GB"""
+    told=False
+    while True:
+        for i in range(int(json.load(open(f'{R}/limits.json')).get('slots',7))):
+            h=open(f'{R}/steady/.place{i}','w')
+            try: fcntl.flock(h,fcntl.LOCK_EX|fcntl.LOCK_NB); return h,told
+            except OSError: h.close()
+        if not told: told=True; subprocess.run([f'{R}/t',tag,'--quit'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); print('waits for a free place',flush=True)
+        time.sleep(15)
+n=0; new=True
 for flow in todo:
     why=meter.guard()
     if why: print('STOP',why,flush=True); break
     if not parts(flow): print(flow,'has no script',flush=True); continue
+    if steady(flow): print(flow,'is steady by now, left out',flush=True); continue
+    seat,waited=place(); new=new or waited
     mem=lambda:int(next(l for l in open('/proc/meminfo') if l.startswith('MemAvailable')).split()[1])/1e6
     while os.getloadavg()[0]>8.5 or mem()<3: time.sleep(20)                                      # on an overloaded machine a repeat proves nothing
     n+=1
-    if n%4==0: fresh()                                                               # a fresh browser every few flows: pages grow slow
+    if new or n%4==0: new=False; fresh()                                                               # a fresh browser every few flows: pages grow slow
     base={key[1]:r['result'] for key,r in F.items() if key[0]==flow}; tries=[]
-    for turn in (0,1):
+    for turn in (0,1)[:1 if os.environ.get('AGAIN_ONCE') else 2]:      # AGAIN_ONCE=1: no second try, when somebody reads the result at once
         try: got,note,s=play(flow)
         except Exception as e:
             print(flow,'the browser did not answer:',repr(e)[:200],flush=True); fresh(); got,note,s={},[repr(e)[:200]],0
@@ -111,4 +132,5 @@ for flow in todo:
         tries.append(lost); c=collections.Counter(got.values())
         print(f"{flow}{' again' if turn else ''} {s}s: "+', '.join(f'{v} {q}' for q,v in c.items())+(f' | worked in the first test, not now: {lost}' if lost else '')+(f' | failed in the first test, works now: {won}' if won else '')+(f' | {len(bad)} failed workflow runs: '+' ;; '.join(x[7:240] for x in bad[:3]) if bad else '')+(' | '+' '.join(note)[:300] if note else ''),flush=True)
         if not lost: break
+    seat.close()
 subprocess.run([f'{R}/t',tag,'--quit'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); print('end of the replay of',k,flush=True)

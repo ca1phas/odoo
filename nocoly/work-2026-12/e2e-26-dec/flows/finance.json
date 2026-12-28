@@ -786,9 +786,9 @@
     },
     {
      "no": 2,
-     "do": "Set the Amount to 300.00, save and press Confirm.",
+     "do": "Set the Amount to 300.00, save and press Confirm at once.",
      "where": "Payment > Confirm",
-     "expect": "Status Paid under the next P number of [bank journal]. Journal entry: debit [bank] 300.00, credit 220100 300.00.",
+     "expect": "Status Paid under the next P number of [bank journal]. Journal entry: debit [bank] 300.00, credit 220100 300.00. The entry carries the number of the payment.",
      "type": "automation",
      "covers": []
     },
@@ -834,7 +834,7 @@
     },
     {
      "no": 8,
-     "do": "Press Reset to Draft on the rejected payment, let the app follow it (some seconds), then press Cancel.",
+     "do": "Press Reset to Draft on the rejected payment and Cancel right after it.",
      "where": "Payment > Reset to Draft, Cancel",
      "expect": "The payment is Canceled and has no Journal Entry any more. Invoice 3 is Not Paid again with 108.00.",
      "type": "automation",

@@ -74,6 +74,11 @@ if __name__=='__main__':
                 for i,x in P_.items():
                     for k in sids(x.get(r['controlId'])):
                         if k in C_ and passes(C_[k],w,f): S_[i].append(C_[k])
+                if bf:      # a list shows at most five linked records: the others are found from their side (28 Dec: a payment method with six tills)
+                    for j_,x in C_.items():
+                        if passes(x,w,f):
+                            for k in sids(x.get(back)):
+                                if k in P_ and all(y is not x for y in S_[k]): S_[k].append(x)
             else: raise Cannot('many to many')
         except Cannot as e: skip[str(e)+': '+W[ws]+'.'+c['controlName']]+=1; continue
         bad=[]

@@ -19,7 +19,10 @@ const openLine = async (table, child, word) => {
 };
 const shutLine = async () => { await page1.locator('.workSheetRecordInfo:visible .recordHeader .icon-close').last().click(); await sleep(700); await ems.idle(400, 4000); };
 // change one line in its window, as a user does
-const editLine = async (c, table, child, word, values) => { await openLine(table, child, word); await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
+const editLine = async (c, table, child, word, values) => { await openLine(table, child, word);
+  // a line that the app has just made gets its Date a moment later (on a busy day more than a minute), and without it the form cannot be saved: open it again when it is there
+  if (child === 'Stock Move Lines') for (const t0 = Date.now(); Date.now() - t0 < 180000 && (await ems.value('Date', {ws: child}).catch(() => '-')) === ''; ) { await shutLine(); await sleep(6000); await ems.reload(); await openLine(table, child, word); if ((await ems.value('Date', {ws: child}).catch(() => '-')) !== '') c.saw(`the line got its Date only after ${Math.round((Date.now() - t0) / 1000)} s`); }
+  await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
 // what a picker offers, without choosing
 const offered = async (field, word, opts) => {
   const { loc } = await ems.item(field, opts), sel = loc.locator('.hap-select').first(); await sel.click(); await sleep(400); if (word) await sel.locator('input').first().fill(word);
@@ -32,7 +35,7 @@ const search = async word => { for (let i = 0; ; i++) { try { return await searc
 // the stock lines of one product in the warehouses (as in Odoo vendors, customers and adjustments have lines of their own): {place: [on hand, reserved, free]}
 const stock = async name => Object.fromEntries((await api.find('Stock', name, ['Product', 'Location', 'On Hand', 'Reserved', 'Free To Use'])).filter(x => x.Product === name && !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x.Location)).map(x => [x.Location, [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]]));
 // wait until the stock lines are as wanted: {place: [on hand, reserved, free]}; places with nothing on them do not count
-const stockIs = async (c, name, want, secs = 60) => { let s; const lean = o => JSON.stringify(Object.entries(o).filter(([, v]) => v.some(Boolean)).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { s = await stock(name); if (lean(s) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${name.replace(/^TEST 26DEC WMS /, '')} [on hand, reserved, free]`, lean(s), lean(want)); return s; };
+const stockIs = async (c, name, want, secs = 180) => { let s; const lean = o => JSON.stringify(Object.entries(o).filter(([, v]) => v.some(Boolean)).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { s = await stock(name); if (lean(s) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${name.replace(/^TEST 26DEC WMS /, '')} [on hand, reserved, free]`, lean(s), lean(want)); return s; };
 const names = async () => (await ems.buttons()).filter(x => x.enabled).map(x => x.name);
 // a button under a menu is now and then not drawn yet when the helper looks for it: look again
 // the same button on another document within 5 seconds is not heard by the app: wait between two presses of one name
@@ -48,7 +51,7 @@ const transfer = async (c, type, contact, lines, more = {}) => {
 // a product of this flow; its variant is waited for
 const product = async (c, key, v) => {
   const B = T.from('E2E-WMS-01').names; if (!S[key]) { await fresh('Products', 'Products'); await fill({'Name': S.names[key], 'Unit': 'Units', 'Category': B.hardware, ...v}); const x = await ems.submit(); c.saved(key, x); S[key] = x.rowId; }
-  if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 60}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
+  if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 90}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
 };
 const st = () => `${T.from('E2E-WMS-01').names.MA}/Stock`, shelf = k => `${st()}/${T.from('E2E-WMS-01').names[k]}`;
 const reserved = async (id, name) => (await api.related('Transfers', id, 'Detailed Operations', ['Product', 'Quantity', 'From', 'To', 'Status'])).filter(x => !name || x.Product === name);
@@ -57,7 +60,7 @@ const availability = async (want, secs = 30) => { let t = ''; for (const t0 = Da
 // the names of the transfers a view lists, searched by a word
 const listed = async (view, word) => { await ems.list('Transfers', view); return (await search(word)).map(x => x.Reference); };
 // what a transfer has reserved of a product: {shelf: quantity}. A line of 0 at the transfer's own place stands for what is still missing; it does not count
-const linesAre = async (c, id, name, want, secs = 60) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
+const linesAre = async (c, id, name, want, secs = 180) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
 // a radio button that is chosen already is cleared by a second click: choose only what is not chosen yet
 const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await fill({[f]: w}); } };
 // the button Add a Product (menu Goods): its picture carries text of its own, so ems.press does not find it by its name; its window makes the operation
@@ -69,20 +72,20 @@ const addProduct = async (c, name, demand) => {
 };
 // what a workflow says on the screen cannot be seen in this browser: the run history has the words
 const since = () => new Date(Date.now() + 8 * 3600e3 - 3000).toISOString().slice(0, 19).replace('T', ' ');
-const said = async (wf, from, title, rx, secs = 90) => { let t = ''; for (const t0 = Date.now(); ; await sleep(3000)) { t = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', from, '--title', title]).toString().trim(); if (rx.test(t) || Date.now() - t0 > secs * 1000) return t.slice(-300); } };
+const said = async (wf, from, title, rx, secs = 180) => { let t = ''; for (const t0 = Date.now(); ; await sleep(3000)) { t = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', from, '--title', title]).toString().trim(); if (rx.test(t) || Date.now() - t0 > secs * 1000) return t.slice(-300); } };
 // ─── more helpers of the flows 06 to 11
 const TR = 'Transfers', MOVE = 'Stock Moves', LINE = 'Stock Move Lines', OPS = 'Operations', DET = 'Detailed Operations', B = T.from('E2E-WMS-01').names;
 const short = x => String(x).replace(/^TEST 26DEC\w* WMS\w* (?:[rx][\d.]+[a-z]? )?/, '');      // without the mark of a repeat
 const status = async id => (await api.get(TR, id, ['Status'])).Status;
 const ref = async id => (await api.get(TR, id, ['Reference'])).Reference;
-const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
-const born = async (ws, id, table, had = [], secs = 90) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)), undefined, secs)) || [])[0]?._rowid;
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 180) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table, had = [], secs = 180) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)), undefined, secs)) || [])[0]?._rowid;
 const opOf = async (id, name) => (await api.related(TR, id, OPS, ['Product'])).find(x => x.Product === name) || {};
-const reservedIs = async (c, id, name, want, secs = 90) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
+const reservedIs = async (c, id, name, want, secs = 180) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
 // the steps of a transfer, each only when it is still to do
-const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 90); };
-const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 120); };
-const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 90); };
+const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 300); };
+const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 300); };
+const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 300); };
 const errOf = async id => (await api.get(TR, id, ['Stock Validation Message']))['Stock Validation Message'] || '';
 const CR = '6ac62016c95312eaa177115e';
 // Create Return on a done transfer: gives the id of the new return
@@ -94,28 +97,28 @@ const VAR = 'Product Variants', LOT = 'Lots & Serial Numbers', SQ = 'Stock', OT 
 const inside = x => !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x), leanest = o => JSON.stringify(Object.entries(o).filter(([, v]) => Array.isArray(v) ? v.some(Boolean) : v).sort());
 // the stock of a product by lot: {'lot @ place': [on hand, reserved, free]}; vendors, customers and scrap do not count
 const lotStock = async key => { const o = {}; for (const x of await api.find(SQ, '', ['Location', 'Lot/Serial Number', 'On Hand', 'Reserved', 'Free To Use'], {where: {'Product': T.need(key + 'V')}, pageSize: 100})) if (inside(x.Location)) { const k = `${short(x['Lot/Serial Number'] || '-')} @ ${x.Location}`, v = [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]; o[k] = o[k] ? o[k].map((a, i) => a + v[i]) : v; } return o; };
-const lotStockIs = async (c, key, want, secs = 90) => { let s; const w = leanest(Object.fromEntries(Object.entries(want).map(([k, v]) => [/ @ /.test(k) ? k : `${k} @ ${st()}`, Array.isArray(v) ? v : [v, 0, v]]))); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotStock(key)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${key} by lot [on hand, reserved, free]`, s, w); };
+const lotStockIs = async (c, key, want, secs = 180) => { let s; const w = leanest(Object.fromEntries(Object.entries(want).map(([k, v]) => [/ @ /.test(k) ? k : `${k} @ ${st()}`, Array.isArray(v) ? v : [v, 0, v]]))); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotStock(key)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${key} by lot [on hand, reserved, free]`, s, w); };
 // what the lines of a transfer hold of a product: {lot: quantity}; lines of 0 do not count
 const lotLines = async (id, name) => { const o = {}; for (const l of await api.related(TR, id, DET, ['Product', 'Quantity', 'Lot/Serial Number'])) if (l.Product === name && num(l.Quantity)) { const k = short(l['Lot/Serial Number'] || '-'); o[k] = (o[k] || 0) + num(l.Quantity); } return o; };
-const lotLinesAre = async (c, id, name, want, secs = 90) => { let s; const w = leanest(want); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotLines(id, name)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`lines of ${short(name)} by lot`, s, w); };
+const lotLinesAre = async (c, id, name, want, secs = 180) => { let s; const w = leanest(want); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotLines(id, name)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`lines of ${short(name)} by lot`, s, w); };
 const hand = async (c, key, q, value) => { await c.until(VAR, T.need(key + 'V'), {'On Hand': q}, 90); await c.until('Products', T.need(key), value === undefined ? {'On Hand': q} : {'On Hand': q, 'Total Value': value}, 90); };
 // the lot of a product: its record id
 const lotId = async (name, key) => (await api.find(LOT, '', ['Lot/Serial Number'], {where: {'Product': T.need(key + 'V')}, pageSize: 100})).find(x => x['Lot/Serial Number'] === name)?._rowid;
 // a button in the window of an operation, opened from the transfer
 const onOperation = async (id, name, work) => { await ems.open(TR, id); await openLine(OPS, MOVE, name); const keep = ems.cur; ems.cur = L.wsMeta(MOVE); try { return await work(); } finally { ems.cur = keep; } };
 // Validate that must be refused: the reason stands on the transfer
-const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
+const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 240000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
 const addDays = (d, n) => new Date(Date.parse(String(d).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 // a new record on its form, as ems.create, but patient while the page is still being drawn
 const create = async (ws, v, view) => { await fresh(ws, view); await fill(v); return ems.submit(); };
 const PO = 'Purchase Orders', OR = 'Orders', RR = 'Reordering Rules', MO = 'Manufacturing Orders', BOM = 'Bills of Materials', MTO = 'Replenish on Order (MTO)', LESS = '6b2cc694ffa867db9105f652';
 // [on hand, reserved, free] of a product in the stock of the warehouse
-const allIs = async (c, key, want, secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { const s = Object.values(await stock(S.names[key])); v = [0, 1, 2].map(i => s.reduce((a, x) => a + x[i], 0)); if (String(v) === String(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`${key} [on hand, reserved, free]`, v.join(' '), want.join(' ')); };
+const allIs = async (c, key, want, secs = 180) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { const s = Object.values(await stock(S.names[key])); v = [0, 1, 2].map(i => s.reduce((a, x) => a + x[i], 0)); if (String(v) === String(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`${key} [on hand, reserved, free]`, v.join(' '), want.join(' ')); };
 const counted = async (c, key, v, q) => { if (!S[key]) { const r = await create(SQ, {...v, 'Counted': q}, 'Stock'); c.saved(`stock line of ${short(v.Product)}`, r); S[key] = r.rowId; } if (!S[key + '_done']) { await sleep(3000); await ems.open(SQ, T.need(key)); await press(c, 'Apply'); await c.until(SQ, S[key], {'On Hand': q}, 90); S[key + '_done'] = 1; } };
 // a sales order of one product from the main warehouse, confirmed; its number and its delivery are kept
 const order = async (c, key, product, q, more = {}, ships = true) => {
   if (!S[key]) { await fresh(OR, 'Quotations & Orders'); await fill({'Customer': B.customer}); await ems.idle(500, 5000); await ems.addRow('Order Lines', {'Product': product, 'Quantity': q}); await fill({'Warehouse': B.main, 'Customer Reference': T.name(key), ...more}); const r = await ems.submit(); c.saved(`order ${key}`, r); S[key] = r.rowId; }
-  if (!S[key + 'no']) { await c.until(OR, T.need(key), {'Warehouse': B.main, 'Untaxed Amount': x => num(x) > 0}, 60); await sleep(2000); S[key + 'no'] = (await api.get(OR, S[key], ['Number'])).Number; }
+  if (!S[key + 'no']) { await c.until(OR, T.need(key), {'Warehouse': B.main, 'Untaxed Amount': x => num(x) > 0}, 90); await sleep(2000); S[key + 'no'] = (await api.get(OR, S[key], ['Number'])).Number; }
   if ((await api.get(OR, S[key], ['Status'])).Status === 'Quotation') { await ems.open(OR, S[key]); await press(c, 'Confirm'); } await c.until(OR, S[key], {'Status': /Sales Order|Cancelled/}, 90); if (ships) S[key + 'd'] = S[key + 'd'] || await born(OR, S[key], 'Deliveries', [], 120); return S[key + 'd'];
 };
 // the quantity of the only line of an order, changed on the order as a salesperson does
@@ -142,7 +145,7 @@ const BT = 'Batch Transfers';
 const bst = async id => (await api.get(BT, id, ['Status'])).Status;
 const day = async (ws, id, f = 'Scheduled Date') => String((await api.get(ws, id, [f]))[f] || '');
 const inBatch = async id => (await api.get(TR, id, ['Batch Transfer']))['Batch Transfer'] || '';
-const opres = async (id, rx, secs = 60) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
+const opres = async (id, rx, secs = 180) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
 // deliveries of one product to the customer, saved; todo = Mark as To Do
 const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo && !/Done|Cancelled/.test(await status(S[key]))) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
 // a new batch of an operation type with transfers (by their references); it stays Draft until confirmed
@@ -159,8 +162,8 @@ const body = async () => (await page1.locator('body').innerText()).replace(/[ \t
 const flat = async () => (await body()).replace(/\s+/g, ' ');
 const openPage = async k => { await ems.go(APP + PG[k], true); await sleep(8000); };
 // a filter above the page: click it, type, take the option with exactly that text (or containing it)
-const pick = async (label, value) => { await page1.evaluate(() => document.querySelectorAll('*').forEach(e => { if (e.scrollTop) e.scrollTop = 0; })); await sleep(1000);      // else the header Product of a table is taken for the filter
-  let box = null; for (let i = 0; i < 40 && !box; i++) { for (const l of await page1.getByText(label, {exact: true}).all()) { const q = await l.boundingBox().catch(() => null); if (q && q.y > 0 && q.y < 240) { box = q; break; } } if (!box) await sleep(1000); }      // the filter bar at the top, not a column header
+const pick = async (label, value) => { await page1.evaluate(() => document.querySelectorAll('*').forEach(e => { if (e.scrollTop) e.scrollTop = 0; })); await sleep(1000);
+  const it = page1.locator('.conditionItem').filter({has: page1.getByText(label, {exact: true})}).first(); await it.waitFor({timeout: 60000}); await it.scrollIntoViewIfNeeded(); await sleep(500); const box = await it.getByText(label, {exact: true}).first().boundingBox();      // a filter box has its name beside it; the same word can be the header of a column
   await page1.mouse.click(box.x + box.width + 60, box.y + box.height / 2); await sleep(1200); await page1.keyboard.type(value, {delay: 20}); await sleep(3500);
   const o = page1.locator('.rc-trigger-popup:visible, .hap-select-dropdown:visible, .hap-popover:visible, .hap-dropdown:visible, .filterSelectDropdown:visible, .ant-select-dropdown:visible, .ant-dropdown:visible').getByText(value, {exact: false}).last(); await o.click({timeout: 15000}); await sleep(800); await page1.mouse.click(700, 12); await page1.keyboard.press('Escape'); await sleep(5000); };
 // the rows of every table of the page as cell texts
@@ -174,9 +177,21 @@ const br = () => `${B.BR}/Stock`, three = () => ({[shelf('shelfA')]: 30, [st()]:
 // the report pages hold copies of the records: an old figure gets the button Refresh up to three times, two minutes apart
 const ledger = async () => (await api.find('Stock Ledger', S.names.item, ['Product', 'Kind'], {pageSize: 40})).filter(x => x.Product === S.names.item);
 const fresher = async (page_, good) => { for (let i = 0; i < 3; i++) { if (await good()) return true; await openPage(page_); await refresh(); await sleep(120000); } return good(); };
-const total = async (ws, view) => { await ems.list(ws, view); await sleep(3500); const t = await flat(); const m = t.match(/Total\s*([\d,]+)\s*row/i) || t.match(/All\s*\(?([\d,]+)\)?\s*(row|record)/i); return m ? num(m[1]) : (/No records|No data/i.test(t) ? 0 : null); };
-const tabTo = async name => { await page1.getByText(name, {exact: true}).filter({visible: true}).first().click(); await sleep(6000); };
+const total = async (ws, view) => { await ems.list(ws, view); await sleep(3500); for (const t0 = Date.now(); ; await sleep(1500)) { const t = await flat(), m = t.match(/Total\s*([\d,]+)\s*row/i) || t.match(/All\s*\(?([\d,]+)\)?\s*(row|record)/i); if (m) return num(m[1]); if (/No records|No data/i.test(t)) return 0; if (Date.now() - t0 > 40000) return null; } };      // a slow page draws its number late
+const tabTo = async name => { const b = page1.locator('.tabsHeader .tab').filter({hasText: new RegExp(`^\\s*${name}\\s*$`)}).first(); await b.waitFor({timeout: 60000}); for (const t0 = Date.now(); Date.now() - t0 < 30000; await sleep(1000)) { if (/\bactive\b/.test(await b.getAttribute('class') || '')) break; await b.click(); } await sleep(6000); };      // the tabs of the page: the menu at the left has entries of the same name
+// a card and its list: others work in the app, so the list is counted right before and right after the card is read. The card lies between the two, and is the same number when they are the same
+const cards = async (c, tab, list) => {
+  const seen_ = {}; let left = list;
+  for (let i = 0; i < 4 && left.length; i++) {
+    const a = {}, b = {}, g = {}; for (const [n, ws, v] of left) a[n] = await total(ws, v); await openPage('ops'); await tabTo(tab); const t = await flat(); for (const [n] of left) g[n] = card(t, n); for (const [n, ws, v] of left) b[n] = await total(ws, v);
+    for (const [n] of left) seen_[n] = {before: a[n], card: g[n], after: b[n]}; left = left.filter(([n]) => [a[n], g[n], b[n]].some(x => x === null) || g[n] < Math.min(a[n], b[n]) || g[n] > Math.max(a[n], b[n]));
+  }
+  for (const [n, , v] of list) c.ok(`card ${n} = its list ${v}`, !left.some(x => x[0] === n), JSON.stringify(seen_[n]));
+};
 const card = (t, name) => { const m = t.match(new RegExp(name + '\\s*([\\d,]+)')); return m ? num(m[1]) : null; };
 const mine = async () => Promise.all(['d1', 'd2', 'd3', 'd4'].map(k => ref(S[k])));
-for (const k of ['forecast', 'atdate', 'rep']) { await openPage(k); await page1.locator('.conditionItem').first().waitFor({timeout: 40000}).catch(() => {}); log(k, JSON.stringify(await page1.locator('.conditionItem').evaluateAll(es => es.map(e => [(e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 40), Math.round(e.getBoundingClientRect().y)]))), 'tabs', JSON.stringify(await page1.locator('.tabsHeader .tab').allInnerTexts())); const t = await flat(); log('  times', JSON.stringify(t.match(/Figures made at[^A-Z]*[AP]M/g))); }
+// what a page is made of: every box with its class, name and the first words
+const boxes_ = async () => page1.evaluate(() => { const out = []; for (const e of document.querySelectorAll('.react-grid-item, .widgetContent, [class*=widgetItem]')) { const r = e.getBoundingClientRect(); if (r.width < 60 || r.height < 30) continue; if (e.querySelector('.react-grid-item')) continue; out.push([Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), (e.className || '').toString().slice(0, 60), (e.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 60), e.querySelectorAll('canvas').length, e.querySelectorAll('svg').length]); } return out; });
+await openPage('rep'); await sleep(6000); const b = await boxes_(); log(b.length + ' boxes'); for (const x of b.slice(0, 14)) log(JSON.stringify(x)); await ems.shot('look-rep1');
+const sc = await page1.evaluate(() => [...document.querySelectorAll('*')].filter(e => e.scrollHeight > e.clientHeight + 40 && getComputedStyle(e).overflowY.match(/auto|scroll/) && e.clientHeight > 300).map(e => [(e.className || '').toString().slice(0, 60), e.clientHeight, e.scrollHeight])); log('scroll', JSON.stringify(sc.slice(0, 6)));
 

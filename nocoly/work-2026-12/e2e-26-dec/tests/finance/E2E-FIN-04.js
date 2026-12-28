@@ -1,5 +1,7 @@
 // ═══ part 1
 ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// a time limit of the browser (page not drawn, click lost) and no wrong value before it: the step was not tried, so it is done once more on a new page, and the result says so
+if (!T.patient) { T.patient = true; const step = T.step.bind(T); T.step = (no, fn, o = {}) => step(no, async c => { try { return await fn(c); } catch (e) { const m = String(e && e.message || e).split('\n')[0]; if (e.blocked || c.list.some(k => !k.pass) || !/Timeout \d+ms exceeded|did not open|did not draw|drew no fields|opened no window|crashed|has been closed/.test(m)) throw e; c.list.length = 0; c.saw(`time limit of the browser (${m.slice(0, 90)}): done once more`); log(`${no}: ${m.slice(0, 90)}, done once more`); await ems.newPage(); ems.hops = 0; ems.page.setDefaultTimeout(20000); return fn(c); } }, {...o, limit: 2 * (o.limit || 150)}); }
 // Pay on the open document: the window proposes the amount a moment after it is drawn, and none while the app still reckons what is left of a document posted just now: then the document is opened anew, as a person does
 const openPay = async c => { const amount = async () => Number(String((await ems.value('Payment Amount')) || 0).replace(/[^\d.-]/g, '') || 0); for (let i = 0; ; i++) { await ems.press('Pay', {confirm: false}); let a = 0; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !a; await sleep(700)) a = await amount().catch(() => 0); if (a || i >= 3) return; c.saw('Pay proposed no amount yet, the document was opened anew'); await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(5000); await ems.reload(); } };
 const payWith = async (c, values) => { await openPay(c); await ems.fill(values); await sleep(500); const r = await ems.submit(); c.saved('Pay', r); return r; };
@@ -40,11 +42,13 @@ await T.step(2, async c => {
   await ems.fill({'Name': T.name('commission'), 'Type': 'Other', 'Direction': 'Money In', 'Words to Find': word, 'Account': N.sales, 'Tax': '8% S', 'Amount Type': 'Percentage', 'Amount': 0});
   let r = await ems.submit(); c.refused('amount 0', r, /Give an amount above zero/i); await ems.fill({'Amount': 120}); r = await ems.submit(); c.refused('amount 120', r, /Give a percentage up to 100/i);
   await ems.fill({'Amount': 100}); r = await ems.submit(); c.saved('amount 100', r); S.commission = r.rowId; S.names = {...S.names, commission: T.name('commission'), word};
-  await c.until('Reconciliation Models', S.commission, {'Name': S.names.commission, 'Type': 'Other', 'Direction': 'Money In', 'Words to Find': word, 'Account': N.sales, 'Tax': '8% S', 'Amount Type': 'Percentage', 'Amount': 100, 'Active': 'on'}, 60);
+  await c.until('Reconciliation Models', S.commission, {'Name': S.names.commission, 'Type': 'Other', 'Direction': 'Money In', 'Words to Find': word, 'Account': N.sales, 'Tax': '8% S', 'Amount Type': 'Percentage', 'Amount': 100, 'Active': 'on'}, 90);
 }, {limit: 150});
 
 // ═══ part 2
 ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// a time limit of the browser (page not drawn, click lost) and no wrong value before it: the step was not tried, so it is done once more on a new page, and the result says so
+if (!T.patient) { T.patient = true; const step = T.step.bind(T); T.step = (no, fn, o = {}) => step(no, async c => { try { return await fn(c); } catch (e) { const m = String(e && e.message || e).split('\n')[0]; if (e.blocked || c.list.some(k => !k.pass) || !/Timeout \d+ms exceeded|did not open|did not draw|drew no fields|opened no window|crashed|has been closed/.test(m)) throw e; c.list.length = 0; c.saw(`time limit of the browser (${m.slice(0, 90)}): done once more`); log(`${no}: ${m.slice(0, 90)}, done once more`); await ems.newPage(); ems.hops = 0; ems.page.setDefaultTimeout(20000); return fn(c); } }, {...o, limit: 2 * (o.limit || 150)}); }
 // an empty form with its fields drawn (ems.startNew alone goes on when the window stands) · the same, filled and submitted
 const fresh = async (ws, view) => { for (let i = 0; ; i++) try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); } };
 const create = async (ws, values, view) => { await fresh(ws, view); await ems.fill(values); return ems.submit(); };
@@ -68,7 +72,7 @@ await T.step(3, async c => {
   for (const [k, label, amount, who] of L) { if (S[k]) continue; const r = await addLine('Transaction', BT, {'Label': label, 'Amount': amount, ...(who ? {'Partner': who} : {})}); c.saved(label, r); S[k] = r.rowId; }
   await c.until(BS, S.st, {'Computed Balance': S.start + 1571.95}, 90);
   for (const [k, label, amount] of L) {
-    await c.until(BT, T.need(k), {'Label': label, 'Amount': amount, 'Date': today, 'Statement': S.names.statement1}, 60); let e = []; for (const t0 = Date.now(); Date.now() - t0 < 60000 && !(e[0] && e[0].Status === 'Posted'); await sleep(1500)) e = await api.related(BT, S[k], 'Journal Entry', ['Number', 'Status', 'Journal']);
+    await c.until(BT, T.need(k), {'Label': label, 'Amount': amount, 'Date': today, 'Statement': S.names.statement1}, 90); let e = []; for (const t0 = Date.now(); Date.now() - t0 < 60000 && !(e[0] && e[0].Status === 'Posted'); await sleep(1500)) e = await api.related(BT, S[k], 'Journal Entry', ['Number', 'Status', 'Journal']);
     c.ok(`${label}: posted entry of the bank journal`, e.length === 1 && e[0].Status === 'Posted' && e[0].Journal === N.bank_journal, JSON.stringify(e).slice(0, 160)); S[k + 'E'] = (e[0] || {})._rowid;
     const a = Math.abs(amount), plus = {'Account': N.bank, [amount > 0 ? 'Debit' : 'Credit']: a}; await c.lines(INV, S[k + 'E'], 'Items', [{'Account': N.bank, 'Debit': amount > 0 ? a : x => num(x) === 0, 'Credit': amount > 0 ? x => num(x) === 0 : a}, {'Account': N.bank_suspense, 'Debit': amount > 0 ? x => num(x) === 0 : a, 'Credit': amount > 0 ? a : x => num(x) === 0}], {exact: false, secs: 40});
   }
@@ -76,6 +80,8 @@ await T.step(3, async c => {
 
 // ═══ part 3
 ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// a time limit of the browser (page not drawn, click lost) and no wrong value before it: the step was not tried, so it is done once more on a new page, and the result says so
+if (!T.patient) { T.patient = true; const step = T.step.bind(T); T.step = (no, fn, o = {}) => step(no, async c => { try { return await fn(c); } catch (e) { const m = String(e && e.message || e).split('\n')[0]; if (e.blocked || c.list.some(k => !k.pass) || !/Timeout \d+ms exceeded|did not open|did not draw|drew no fields|opened no window|crashed|has been closed/.test(m)) throw e; c.list.length = 0; c.saw(`time limit of the browser (${m.slice(0, 90)}): done once more`); log(`${no}: ${m.slice(0, 90)}, done once more`); await ems.newPage(); ems.hops = 0; ems.page.setDefaultTimeout(20000); return fn(c); } }, {...o, limit: 2 * (o.limit || 150)}); }
 const B = T.from('E2E-FIN-01'), N = B.names, BT = 'Bank Transactions', INV = 'Invoices';
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
 const clock = () => new Date(Date.now() + 8 * 3600e3 - 3000).toISOString().slice(0, 19).replace('T', ' ');
@@ -87,10 +93,10 @@ const above = async name => { const b = ems.page.locator('.customButtonsCon:visi
 const lines = [['t_adv', /has this amount and was not at the bank yet/, () => [{'Kind': 'Payment', 'Payment': S.advNo, 'Status': 'To Apply'}]], ['t_k3', /300\.00 of the 432\.00 still to pay/, () => [{'Kind': 'Document', 'Document': S.k3No, 'Status': 'To Apply'}]], ['t_two', /add up to exactly this amount/, () => [{'Kind': 'Document', 'Document': S.k1No}, {'Kind': 'Document', 'Document': S.k2No}]], ['t_giro', /has this amount and was not at the bank yet/, () => [{'Kind': 'Payment', 'Payment': S.billPayNo}]], ['t_charge', /^Bank Charges/, () => [{'Kind': 'Write-off', 'Account': /^631300/}]], ['t_hibah', /^Interest Received/, () => [{'Kind': 'Write-off', 'Account': /^520300/}]]];
 await T.step(4, async c => {
   T.need('t_com'); S.advNo = (await api.get('Payments', S.advance, ['Number'])).Number; S.billPayNo = (await api.get('Payments', S.billPay, ['Number'])).Number;
-  for (const [k, text, want] of lines) { await c.until(BT, S[k], {'Proposal': text, 'Is Reconciled': 'off'}, 90); await c.lines(BT, S[k], 'Bank Reconciliation Lines', want(), {secs: 30}); }
+  for (const [k, text, want] of lines) { await c.until(BT, S[k], {'Proposal': text, 'Is Reconciled': 'off'}, 90); await c.lines(BT, S[k], 'Bank Reconciliation Lines', want(), {secs: 90}); }
   for (const [k, no] of [['t_adv', S.advNo], ['t_giro', S.billPayNo], ['t_two', S.k1No], ['t_two', S.k2No], ['t_k3', S.k3No]]) c.has(`${k} names it`, (await api.get(BT, S[k], ['Proposal'])).Proposal, no);
-  await c.until(BT, S.t_com, {'Proposal': new RegExp('^' + S.names.commission)}, 60); await c.lines(BT, S.t_com, 'Bank Reconciliation Lines', [{'Kind': 'Write-off', 'Account': N.sales}, {'Kind': 'Write-off', 'Account': /^470200/, 'Amount': 39.26}], {secs: 30});
-  await c.until(BT, S.t_trf, {'Proposal': /Nothing open of this partner has or adds up to this amount/}, 60); await c.lines(BT, S.t_trf, 'Bank Reconciliation Lines', []); await c.until(BT, S.t_unknown, {'Proposal': /partner is not known/, 'Partner': ''}, 60); await c.lines(BT, S.t_unknown, 'Bank Reconciliation Lines', []);
+  await c.until(BT, S.t_com, {'Proposal': new RegExp('^' + S.names.commission)}, 90); await c.lines(BT, S.t_com, 'Bank Reconciliation Lines', [{'Kind': 'Write-off', 'Account': N.sales}, {'Kind': 'Write-off', 'Account': /^470200/, 'Amount': 39.26}], {secs: 90});
+  await c.until(BT, S.t_trf, {'Proposal': /Nothing open of this partner has or adds up to this amount/}, 90); await c.lines(BT, S.t_trf, 'Bank Reconciliation Lines', []); await c.until(BT, S.t_unknown, {'Proposal': /partner is not known/, 'Partner': ''}, 90); await c.lines(BT, S.t_unknown, 'Bank Reconciliation Lines', []);
   await ems.list(BT, 'To Reconcile'); await ems.page.locator('.sheetViewTable .control-rowHead.row-0').first().waitFor({timeout: 40000}); await sleep(800); const seen = (await ems.listRows(S.names.statement1)).map(x => x.Label); for (const l of ['TRF ADVANCE', `PAYMENT ${S.k3No}`, 'TRF INVOICES', 'GIRO', 'SERVICE CHARGE DEC', 'HIBAH DEC', 'TRF', 'UNKNOWN DEPOSIT 7788', S.names.word]) c.ok(`"${l}" stands in To Reconcile`, seen.includes(l), seen.length + ' rows');
 }, {limit: 400});
 await T.step(5, async c => {
@@ -100,7 +106,7 @@ await T.step(5, async c => {
   for (const id of six) await c.until(BT, id, {'Is Reconciled': 'on', 'Residual Amount': zero}, 180);
   if (ticked) { const m = await said('6b2b268df628c04aa3249994', since); S.listMessage = m.slice(0, 400); c.ok('the message counts 6 transactions', /\b6 bank transactions? (were |are )?reconciled/i.test(m), m); }
   for (const k of ['advance', 'billPay']) await c.until('Payments', S[k], {'At the Bank': /^yes/i}, 90);
-  await c.until(INV, S.k1, {'Payment Status': 'Paid', 'Amount Due': zero}, 60); await c.until(INV, S.k2, {'Payment Status': 'Paid', 'Amount Due': zero}, 60); await c.until(INV, S.k3, {'Payment Status': 'Partially Paid', 'Amount Due': 132}, 60);
+  await c.until(INV, S.k1, {'Payment Status': 'Paid', 'Amount Due': zero}, 90); await c.until(INV, S.k2, {'Payment Status': 'Paid', 'Amount Due': zero}, 90); await c.until(INV, S.k3, {'Payment Status': 'Partially Paid', 'Amount Due': 132}, 90);
   // the suspense item stays on the entry with 0.00 on both sides (worksheets/39-bank-reconciliation.md); what counts are the items that carry money
   const money = async (label, id, want) => { let l; for (const t0 = Date.now(); ; await sleep(1500)) { l = (await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit'])).filter(x => !zero(x.Debit) || !zero(x.Credit)); if ((l.length === want.length && want.every(([a, d, k]) => l.some(x => a.test(x.Account) && num(x.Debit) === d && num(x.Credit) === k))) || Date.now() - t0 > 40000) break; } c.ok(label, l.length === want.length && want.every(([a, d, k]) => l.some(x => a.test(x.Account) && num(x.Debit) === d && num(x.Credit) === k)), l.map(x => `${x.Account} ${x.Debit}/${x.Credit}`).join(' ; ')); };
   const bank = new RegExp('^' + N.bank.slice(0, 6)); await money('12.00 stands on 631300', S.t_chargeE, [[bank, 0, 12], [/^631300/, 12, 0]]); await money('3.45 stands on 520300', S.t_hibahE, [[bank, 3.45, 0], [/^520300/, 0, 3.45]]);
@@ -108,6 +114,8 @@ await T.step(5, async c => {
 
 // ═══ part 4
 ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// a time limit of the browser (page not drawn, click lost) and no wrong value before it: the step was not tried, so it is done once more on a new page, and the result says so
+if (!T.patient) { T.patient = true; const step = T.step.bind(T); T.step = (no, fn, o = {}) => step(no, async c => { try { return await fn(c); } catch (e) { const m = String(e && e.message || e).split('\n')[0]; if (e.blocked || c.list.some(k => !k.pass) || !/Timeout \d+ms exceeded|did not open|did not draw|drew no fields|opened no window|crashed|has been closed/.test(m)) throw e; c.list.length = 0; c.saw(`time limit of the browser (${m.slice(0, 90)}): done once more`); log(`${no}: ${m.slice(0, 90)}, done once more`); await ems.newPage(); ems.hops = 0; ems.page.setDefaultTimeout(20000); return fn(c); } }, {...o, limit: 2 * (o.limit || 150)}); }
 const B = T.from('E2E-FIN-01'), N = B.names, BT = 'Bank Transactions', INV = 'Invoices', RL = 'Reconciliation Lines';
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.ok(`${name}: no error`, !(p.errors || []).length, [...(p.errors || []), ...(p.messages || [])].join(' ')); return p; };
@@ -116,7 +124,7 @@ const items = async id => { const o = []; for (const x of await api.related(INV,
 const money = async (label, id, want) => { let l; for (const t0 = Date.now(); ; await sleep(1500)) { l = (await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit'])).filter(x => !zero(x.Debit) || !zero(x.Credit)); if ((l.length === want.length && want.every(([a, d, k]) => l.some(x => a.test(x.Account) && num(x.Debit) === d && num(x.Credit) === k))) || Date.now() - t0 > 40000) break; } c.ok(label, l.length === want.length && want.every(([a, d, k]) => l.some(x => a.test(x.Account) && num(x.Debit) === d && num(x.Credit) === k)), l.map(x => `${x.Account} ${x.Debit}/${x.Credit}`).join(' ; ')); };
 const rx = name => new RegExp('^' + name.slice(0, 6)), bank = rx(N.bank), sales = rx(N.sales);
 await T.step(6, async c => {
-  await c.until(BT, T.need('t_com'), {'Is Reconciled': 'on'}, 60); const e = await items(S.t_comE), k = await items(S.k1), of = (l, r) => l.find(x => r.test(x.Account)) || {};
+  await c.until(BT, T.need('t_com'), {'Is Reconciled': 'on'}, 90); const e = await items(S.t_comE), k = await items(S.k1), of = (l, r) => l.find(x => r.test(x.Account)) || {};
   const inc = of(e, sales), tax = of(e, /^470200/), kInc = of(k, sales), kTax = of(k, /^470200/);
   c.eq('income', inc.Credit, 490.74); c.eq('its Taxes', inc.Taxes, '8% S'); c.ok('its Tax Grids', !!inc['Tax Grids'] && inc['Tax Grids'] === kInc['Tax Grids'], `${inc['Tax Grids']} (invoice K1: ${kInc['Tax Grids']})`);
   c.eq('tax', tax.Credit, 39.26); c.eq('its Originator Tax', tax['Originator Tax'], '8% S'); c.ok('its Base Amount', Math.abs(num(tax['Base Amount'])) === 490.74 && Math.sign(num(tax['Base Amount'])) === Math.sign(num(kTax['Base Amount'])), `${tax['Base Amount']} (invoice K1: ${kTax['Base Amount']})`); c.ok('its Tax Grids', !!tax['Tax Grids'] && tax['Tax Grids'] === kTax['Tax Grids'], `${tax['Tax Grids']} (invoice K1: ${kTax['Tax Grids']})`);
@@ -125,6 +133,8 @@ await T.step(6, async c => {
 
 // ═══ part 5
 ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// a time limit of the browser (page not drawn, click lost) and no wrong value before it: the step was not tried, so it is done once more on a new page, and the result says so
+if (!T.patient) { T.patient = true; const step = T.step.bind(T); T.step = (no, fn, o = {}) => step(no, async c => { try { return await fn(c); } catch (e) { const m = String(e && e.message || e).split('\n')[0]; if (e.blocked || c.list.some(k => !k.pass) || !/Timeout \d+ms exceeded|did not open|did not draw|drew no fields|opened no window|crashed|has been closed/.test(m)) throw e; c.list.length = 0; c.saw(`time limit of the browser (${m.slice(0, 90)}): done once more`); log(`${no}: ${m.slice(0, 90)}, done once more`); await ems.newPage(); ems.hops = 0; ems.page.setDefaultTimeout(20000); return fn(c); } }, {...o, limit: 2 * (o.limit || 150)}); }
 const B = T.from('E2E-FIN-01'), N = B.names, BT = 'Bank Transactions', INV = 'Invoices', RL = 'Reconciliation Lines';
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.ok(`${name}: no error`, !(p.errors || []).length, [...(p.errors || []), ...(p.messages || [])].join(' ')); return p; };
@@ -137,7 +147,7 @@ await T.step(7, async c => {
   const id = T.need('t_trf'); await ems.open(BT, id, 'To Reconcile'); let l = await of(id);
   if (!l.length) { const r = await newLine('Line', RL, {'Kind': 'Document', 'Document': S.k4No, 'Amount': 100}); c.saved('line for K4', r); }
   if (l.length < 2 && (await api.get(BT, id, ['Is Reconciled']))['Is Reconciled'] !== 'on') { await ems.reload(); const r = await newLine('Line', RL, {'Kind': 'Write-off', 'Account': '631300 Bank Charges', 'Amount': -0.5, 'Label': 'Fee kept by the bank'}); c.saved('line for the fee', r); }
-  await c.lines(BT, id, 'Bank Reconciliation Lines', [{'Kind': 'Document', 'Document': S.k4No, 'Amount': 100}, {'Kind': 'Write-off', 'Account': /^631300/, 'Amount': -0.5, 'Label': 'Fee kept by the bank'}], {secs: 30});
+  await c.lines(BT, id, 'Bank Reconciliation Lines', [{'Kind': 'Document', 'Document': S.k4No, 'Amount': 100}, {'Kind': 'Write-off', 'Account': /^631300/, 'Amount': -0.5, 'Label': 'Fee kept by the bank'}], {secs: 90});
   if ((await api.get(BT, id, ['Is Reconciled']))['Is Reconciled'] !== 'on') { await sleep(6000); await ems.reload(); await press(c, 'Validate'); }
   await c.until(BT, id, {'Is Reconciled': 'on', 'Residual Amount': zero, 'Message': ''}, 120); await c.until(INV, S.k4, {'Payment Status': 'Paid', 'Amount Due': zero}, 90);
   await money(c, 'entry: 99.50 in the bank, 0.50 charges, 100.00 off the customer', S.t_trfE, [[rx(N.bank), 99.5, 0], [/^631300/, 0.5, 0], [/^220100/, 0, 100]]);
@@ -156,6 +166,8 @@ await T.step(9, async c => { await ems.open(BT, T.need('t_adv')); await c.form({
 
 // ═══ part 6
 ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// a time limit of the browser (page not drawn, click lost) and no wrong value before it: the step was not tried, so it is done once more on a new page, and the result says so
+if (!T.patient) { T.patient = true; const step = T.step.bind(T); T.step = (no, fn, o = {}) => step(no, async c => { try { return await fn(c); } catch (e) { const m = String(e && e.message || e).split('\n')[0]; if (e.blocked || c.list.some(k => !k.pass) || !/Timeout \d+ms exceeded|did not open|did not draw|drew no fields|opened no window|crashed|has been closed/.test(m)) throw e; c.list.length = 0; c.saw(`time limit of the browser (${m.slice(0, 90)}): done once more`); log(`${no}: ${m.slice(0, 90)}, done once more`); await ems.newPage(); ems.hops = 0; ems.page.setDefaultTimeout(20000); return fn(c); } }, {...o, limit: 2 * (o.limit || 150)}); }
 const B = T.from('E2E-FIN-01'), N = B.names, BS = 'Bank Statements', BT = 'Bank Transactions', INV = 'Invoices', RM = 'Reconciliation Models', today = T.day(0);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, rx = name => new RegExp('^' + name.slice(0, 6));
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.ok(`${name}: no error`, !(p.errors || []).length, [...(p.errors || []), ...(p.messages || [])].join(' ')); return p; };
@@ -169,14 +181,14 @@ const inView = async (ws, view, id, want, word) => { await search(ws, view, word
 await T.step(10, async c => {
   const id = T.need('t_two'), two = [{'Kind': 'Document', 'Document': S.k1No}, {'Kind': 'Document', 'Document': S.k2No}];
   if ((await api.get(BT, id, ['Is Reconciled']))['Is Reconciled'] === 'on' && !S.undone) { await ems.open(BT, id); const p = await press(c, 'Unreconcile'); c.ok('it asks first', !!p.window, p.window || 'no window'); S.undone = 'yes';
-    await c.until(INV, S.k1, {'Payment Status': 'Not Paid', 'Amount Due': 108}, 90); await c.until(INV, S.k2, {'Payment Status': 'Not Paid', 'Amount Due': 216}, 60); await c.until(BT, id, {'Is Reconciled': 'off', 'Residual Amount': 324}, 60); await c.lines(BT, id, 'Bank Reconciliation Lines', two.map(x => ({...x, 'Status': 'To Apply'})), {secs: 60}); }
+    await c.until(INV, S.k1, {'Payment Status': 'Not Paid', 'Amount Due': 108}, 90); await c.until(INV, S.k2, {'Payment Status': 'Not Paid', 'Amount Due': 216}, 90); await c.until(BT, id, {'Is Reconciled': 'off', 'Residual Amount': 324}, 90); await c.lines(BT, id, 'Bank Reconciliation Lines', two.map(x => ({...x, 'Status': 'To Apply'})), {secs: 90}); }
   if ((await api.get(BT, id, ['Is Reconciled']))['Is Reconciled'] !== 'on') { await ems.open(BT, id); await press(c, 'Validate'); }
-  await c.until(BT, id, {'Is Reconciled': 'on', 'Residual Amount': zero}, 120); await c.lines(BT, id, 'Bank Reconciliation Lines', two.map(x => ({...x, 'Status': 'Applied'})), {secs: 60});
+  await c.until(BT, id, {'Is Reconciled': 'on', 'Residual Amount': zero}, 120); await c.lines(BT, id, 'Bank Reconciliation Lines', two.map(x => ({...x, 'Status': 'Applied'})), {secs: 90});
   for (const k of ['k1', 'k2']) await c.until(INV, S[k], {'Payment Status': 'Paid', 'Amount Due': zero}, 90);
 }, {limit: 330});
 await T.step(11, async c => {
   await ems.open(BS, T.need('st')); for (const [k, label, amount] of [['l_a', 'LINE A', -4], ['l_b', 'LINE B', 1], ['l_c', 'LINE C', 21.6]]) if (!S[k]) { const r = await newLine('Transaction', BT, {'Label': label, 'Amount': amount}); c.saved(label, r); S[k] = r.rowId; }
-  const e = {}; for (const k of ['l_a', 'l_b', 'l_c']) { for (const t0 = Date.now(); Date.now() - t0 < 60000 && !e[k]; await sleep(1500)) { const x = (await api.related(BT, S[k], 'Journal Entry', ['Status']))[0]; if (x && x.Status === 'Posted') e[k] = x._rowid; } await c.until(BT, S[k], {'Proposal': /\S/}, 60); }
+  const e = {}; for (const k of ['l_a', 'l_b', 'l_c']) { for (const t0 = Date.now(); Date.now() - t0 < 60000 && !e[k]; await sleep(1500)) { const x = (await api.related(BT, S[k], 'Journal Entry', ['Status']))[0]; if (x && x.Status === 'Posted') e[k] = x._rowid; } await c.until(BT, S[k], {'Proposal': /\S/}, 90); }
   const once = async (k, button, opt) => { if ((await api.get(BT, S[k], ['Is Reconciled']))['Is Reconciled'] === 'on') return; await ems.open(BT, S[k]); await press(c, button, opt); };
   await once('l_a', 'Bank Charges'); await once('l_b', 'Interest'); await once('l_c', 'Write Off', {fill: {'Write off as': S.names.commission}});
   for (const k of ['l_a', 'l_b', 'l_c']) await c.until(BT, S[k], {'Is Reconciled': 'on', 'Residual Amount': zero}, 120);
@@ -184,11 +196,11 @@ await T.step(11, async c => {
 }, {limit: 420});
 await T.step(12, async c => {
   const end = S.start + 1590.55, r = await ems.edit(BS, T.need('st'), {'Ending Balance': end.toFixed(2)}); if (num((await api.get(BS, S.st, ['Ending Balance']))['Ending Balance']) !== end) c.saved('Ending Balance', r);
-  await c.until(BS, S.st, {'Computed Balance': end, 'Ending Balance': end, 'Is Complete': /^yes/i, 'Problem': ''}, 60); await ems.reload(); await c.form({'Computed Balance': end, 'Is Complete': /^yes/i});
+  await c.until(BS, S.st, {'Computed Balance': end, 'Ending Balance': end, 'Is Complete': /^yes/i, 'Problem': ''}, 90); await ems.reload(); await c.form({'Computed Balance': end, 'Is Complete': /^yes/i});
   c.eq('it stands in the view With a Problem', await inView(BS, 'With a Problem', S.st, false, S.names.statement1), false); c.eq('it stands in the view All', await inView(BS, 'All', S.st, true, S.names.statement1), true);
   await c.until('Chart of Accounts', B.acc_bank_suspense, {'Balance': S.suspense0 - 77}, 120);
 }, {limit: 300});
 await T.step(13, async c => {
-  const r = await ems.edit(RM, T.need('commission'), {'Active': 'off'}); if ((await api.get(RM, S.commission, ['Active'])).Active !== 'off') c.saved('Active off', r); await c.until(RM, S.commission, {'Active': 'off'}, 30);
+  const r = await ems.edit(RM, T.need('commission'), {'Active': 'off'}); if ((await api.get(RM, S.commission, ['Active'])).Active !== 'off') c.saved('Active off', r); await c.until(RM, S.commission, {'Active': 'off'}, 90);
   c.eq('in the view Reconciliation Models', await inView(RM, 'Reconciliation Models', S.commission, false, S.names.commission), false); c.eq('in the view Archived', await inView(RM, 'Archived', S.commission, true, S.names.commission), true);
 }, {limit: 150});
