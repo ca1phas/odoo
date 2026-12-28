@@ -43,7 +43,7 @@ python3 tools/show.py <new version>                  # all sixteen pages show it
   Do not show version `6b31d4dbd6740cf1110e0b55`: it was made from an older source and lacks the till's receipt of 26 December.
   The pages still work like Odoo; only the look is NOCOLY's. Ink blue bar, brand blue for what is pressed, the guide's greys, Inter in 400, 500 and 700,
   Material Symbols, no shadows, gradients or emoji. Use the names in `tokens.css`, never a loose colour.
-  - **Red, amber and green mean a state only** (late, waiting, done). The guide has no such colours and asks for them to be agreed: Travis decides.
+  - **Red, amber and green mean a state only** (late, waiting, done). The guide has no such colours and asks for them to be agreed: Travis agreed on 28 December 2026.
   - **Colours that come from EMS stay**: the options of a status field and the categories of the till have the colour somebody gave them there.
   - **Charts and calendars** use the blue scale, dark and light in turn. A colour stands for nothing by itself: the legend or the text says what it is.
   - **Different from the guide, on purpose**: it is written for posters and slides. Inside a row, a button or a card the spacing goes in steps of 4 px instead of 8,

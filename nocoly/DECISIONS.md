@@ -663,4 +663,4 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 | 28 Dec 2026 | **The Operation Deck wears the NOCOLY brand instead of Odoo's purple and teal**; how it works does not change (`deck/README.md`) | The user: "review the current custom view, make this view adapt to" the NOCOLY brand design | User |
 | 28 Dec 2026 | **The new look is live on all sixteen pages** | The user: "push it live on all sixteen pages", then "direct push and switch" | User |
 | 28 Dec 2026 | **No logo is added** | The guide allows only what is needed to understand the page, and the pages also go to customers | Claude |
-| 28 Dec 2026 | **Red, amber and green stay for late, waiting and done** | They were there and carry a real state; the guide asks for the user's agreement, which is still open | Claude; Travis to confirm |
+| 28 Dec 2026 | **Red, amber and green stay for late, waiting and done** | They were there and carry a real state; the guide asks for the user's agreement. The user: "Keep the state colours" | User |
