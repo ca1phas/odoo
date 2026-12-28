@@ -878,3 +878,32 @@
 {"n": 878, "day": "28 Dec", "sheet": "Operation Types", "result": "bug", "what": "Before scheduled date, order lines with 8 and 1 day: the later operation had the reservation day of the earlier one, repaired 10:12, seen right at 10:23 with 9 and 4 days"}
 {"n": 879, "day": "28 Dec", "sheet": "Operation Types", "result": "ok", "what": "Days Before Scheduled Date changed from 3 to 2: every open operation of the type gets the day before its own date"}
 {"n": 880, "day": "28 Dec", "sheet": "Operation Types", "result": "note", "what": "a delivery is reserved as a whole on the day of its first operation, also when a later operation has a later day"}
+{"n": 881, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "a done receipt is locked: no Add a Line, its lines cannot be changed, Unlock opens them (a card says so), Lock and Add a Line appear"}
+{"n": 882, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "bug", "what": "quantity 40 to 38 on an unlocked receipt was put back as if it were locked, repaired 11:49"}
+{"n": 883, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "quantity of a done receipt from 40 to 38: the stock, the operation, the received quantity of the purchase order, On Hand and the value of the product follow"}
+{"n": 884, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "quantity of a done receipt lowered below what is reserved (4 to 2): the reservation is lowered with it"}
+{"n": 885, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "quantity of a done receipt to 0 (the goods never came): stock, operation and purchase order follow"}
+{"n": 886, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "place of a done receipt changed to a shelf: the goods stand on the shelf"}
+{"n": 887, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "goods that were received without a package get one afterwards"}
+{"n": 888, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Add a Line on an unlocked receipt, product already on it: the line joins its operation and is posted at once, the unit is filled by itself"}
+{"n": 889, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Add a Line on a receipt that is not done works as before: a new operation with its demand"}
+{"n": 890, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "lot of a done delivery changed: the right lot leaves the stock, the other one is back, the order line stays delivered"}
+{"n": 891, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "bug", "what": "lot taken off a done delivery: refused and put back, but nobody was told why, repaired 12:31"}
+{"n": 892, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "the same again: the old lot is back and a card says that a tracked product needs its number"}
+{"n": 893, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "quantity and lot of a done delivery changed in one save: the stock, Quantity Delivered and Left to Deliver of the order follow"}
+{"n": 894, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Add a Line on a done delivery without the lot of a tracked product: refused with the reason, nothing is posted"}
+{"n": 895, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "a line in dozens corrected from 2 to 3: 36 units in stock, value 120 to 180"}
+{"n": 896, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "serial number of a done receipt changed: the old one is no longer in stock, the new one is"}
+{"n": 897, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "the same serial number on two lines of a done receipt: refused with the reason, the old number is back"}
+{"n": 898, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "quantity 2 on one serial number of a done receipt: refused with the reason, the old quantity is back"}
+{"n": 899, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Lock closes the lines again, a change that was typed before and saved after it is put back, and a card says who can unlock"}
+{"n": 900, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "quantity of a done delivery without an order raised from 5 to 8: the stock goes down, the value of the delivery from 25 to 40"}
+{"n": 901, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Add a Line on a done delivery, a product that was not on it: a new operation with demand 0, posted at once"}
+{"n": 902, "day": "28 Dec", "sheet": "Transfers", "result": "note", "what": "goods that are added to a delivery do not come onto its sales order"}
+{"n": 903, "day": "28 Dec", "sheet": "Transfers", "result": "bug", "what": "a refused new line left its new operation without a status, repaired 13:22"}
+{"n": 904, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the same again: the operation is Done with quantity 0, the serial number entered on the line afterwards is posted"}
+{"n": 905, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "quantity of a done delivery raised from 3 to 4: Quantity Delivered 4, Left to Deliver 0"}
+{"n": 906, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "two corrections of one line within 3 seconds (6, then 5): the last one counts and the stock is right"}
+{"n": 907, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "the package is taken off a done receipt again: the goods stand there without it"}
+{"n": 908, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Lock is the first button of an unlocked transfer, Unlock is in the menu Undo or Stop"}
+{"n": 909, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "a receipt corrected to 0 after 5 of its goods were delivered: the stock shows -5, as Odoo does"}

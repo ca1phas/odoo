@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-880**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-909**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -894,6 +894,35 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-878"></a>S-878 | 28 Dec | Operation Types | Before scheduled date, order lines with 8 and 1 day: the later operation had the reservation day of the earlier one, repaired 10:12, seen right at 10:23 with 9 and 4 days | was wrong, repaired later or written down |
 | <a id="s-879"></a>S-879 | 28 Dec | Operation Types | Days Before Scheduled Date changed from 3 to 2: every open operation of the type gets the day before its own date | right |
 | <a id="s-880"></a>S-880 | 28 Dec | Operation Types | a delivery is reserved as a whole on the day of its first operation, also when a later operation has a later day | right, with a remark |
+| <a id="s-881"></a>S-881 | 28 Dec | Transfers | a done receipt is locked: no Add a Line, its lines cannot be changed, Unlock opens them (a card says so), Lock and Add a Line appear | right |
+| <a id="s-882"></a>S-882 | 28 Dec | Stock Move Lines | quantity 40 to 38 on an unlocked receipt was put back as if it were locked, repaired 11:49 | was wrong, repaired later or written down |
+| <a id="s-883"></a>S-883 | 28 Dec | Stock Move Lines | quantity of a done receipt from 40 to 38: the stock, the operation, the received quantity of the purchase order, On Hand and the value of the product follow | right |
+| <a id="s-884"></a>S-884 | 28 Dec | Stock Move Lines | quantity of a done receipt lowered below what is reserved (4 to 2): the reservation is lowered with it | right |
+| <a id="s-885"></a>S-885 | 28 Dec | Stock Move Lines | quantity of a done receipt to 0 (the goods never came): stock, operation and purchase order follow | right |
+| <a id="s-886"></a>S-886 | 28 Dec | Stock Move Lines | place of a done receipt changed to a shelf: the goods stand on the shelf | right |
+| <a id="s-887"></a>S-887 | 28 Dec | Stock Move Lines | goods that were received without a package get one afterwards | right |
+| <a id="s-888"></a>S-888 | 28 Dec | Transfers | Add a Line on an unlocked receipt, product already on it: the line joins its operation and is posted at once, the unit is filled by itself | right |
+| <a id="s-889"></a>S-889 | 28 Dec | Transfers | Add a Line on a receipt that is not done works as before: a new operation with its demand | right |
+| <a id="s-890"></a>S-890 | 28 Dec | Stock Move Lines | lot of a done delivery changed: the right lot leaves the stock, the other one is back, the order line stays delivered | right |
+| <a id="s-891"></a>S-891 | 28 Dec | Stock Move Lines | lot taken off a done delivery: refused and put back, but nobody was told why, repaired 12:31 | was wrong, repaired later or written down |
+| <a id="s-892"></a>S-892 | 28 Dec | Stock Move Lines | the same again: the old lot is back and a card says that a tracked product needs its number | right |
+| <a id="s-893"></a>S-893 | 28 Dec | Stock Move Lines | quantity and lot of a done delivery changed in one save: the stock, Quantity Delivered and Left to Deliver of the order follow | right |
+| <a id="s-894"></a>S-894 | 28 Dec | Transfers | Add a Line on a done delivery without the lot of a tracked product: refused with the reason, nothing is posted | right |
+| <a id="s-895"></a>S-895 | 28 Dec | Stock Move Lines | a line in dozens corrected from 2 to 3: 36 units in stock, value 120 to 180 | right |
+| <a id="s-896"></a>S-896 | 28 Dec | Stock Move Lines | serial number of a done receipt changed: the old one is no longer in stock, the new one is | right |
+| <a id="s-897"></a>S-897 | 28 Dec | Stock Move Lines | the same serial number on two lines of a done receipt: refused with the reason, the old number is back | right |
+| <a id="s-898"></a>S-898 | 28 Dec | Stock Move Lines | quantity 2 on one serial number of a done receipt: refused with the reason, the old quantity is back | right |
+| <a id="s-899"></a>S-899 | 28 Dec | Transfers | Lock closes the lines again, a change that was typed before and saved after it is put back, and a card says who can unlock | right |
+| <a id="s-900"></a>S-900 | 28 Dec | Stock Move Lines | quantity of a done delivery without an order raised from 5 to 8: the stock goes down, the value of the delivery from 25 to 40 | right |
+| <a id="s-901"></a>S-901 | 28 Dec | Transfers | Add a Line on a done delivery, a product that was not on it: a new operation with demand 0, posted at once | right |
+| <a id="s-902"></a>S-902 | 28 Dec | Transfers | goods that are added to a delivery do not come onto its sales order | right, with a remark |
+| <a id="s-903"></a>S-903 | 28 Dec | Transfers | a refused new line left its new operation without a status, repaired 13:22 | was wrong, repaired later or written down |
+| <a id="s-904"></a>S-904 | 28 Dec | Transfers | the same again: the operation is Done with quantity 0, the serial number entered on the line afterwards is posted | right |
+| <a id="s-905"></a>S-905 | 28 Dec | Stock Move Lines | quantity of a done delivery raised from 3 to 4: Quantity Delivered 4, Left to Deliver 0 | right |
+| <a id="s-906"></a>S-906 | 28 Dec | Stock Move Lines | two corrections of one line within 3 seconds (6, then 5): the last one counts and the stock is right | right |
+| <a id="s-907"></a>S-907 | 28 Dec | Stock Move Lines | the package is taken off a done receipt again: the goods stand there without it | right |
+| <a id="s-908"></a>S-908 | 28 Dec | Transfers | Lock is the first button of an unlocked transfer, Unlock is in the menu Undo or Stop | right |
+| <a id="s-909"></a>S-909 | 28 Dec | Stock Move Lines | a receipt corrected to 0 after 5 of its goods were delivered: the stock shows -5, as Odoo does | right |
 
 ## Through the API
 

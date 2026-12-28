@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 760 items in 102 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 761 items in 103 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -22,14 +22,6 @@ Do, part 3A. 1 item: 1 different. Only a wrong display: nothing uses the rule. D
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [H-174](h-places-and-packages.md#h-174) | Archiving a warehouse archives its resupply route with all its rules | Warehouses › Archive | The rule with which another warehouse supplies it still shows as active; nothing uses it |
-
-### <a id="lock"></a>Lock / Unlock of a done transfer
-
-Do, part 3A. 1 item: 1 missing. A wrong quantity of a done transfer cannot be corrected on the transfer itself. Decided on 27 Dec.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [N-062](n-prints-and-rights.md#n-062) | Lock/Unlock `action_toggle_is_locked` | Transfers | Quantities of a done transfer cannot be corrected |
 
 ### <a id="limits"></a>200 numbers, 200 label lines, 100 transfers in one batch
 
@@ -230,16 +222,6 @@ Do, part 3A. 3 items: 3 missing. Goods for or from one contact can go to a place
 | [C-297](c-transfers.md#c-297) | A new transfer takes the customer or vendor location of its contact | Transfers | Always the places of the operation type |
 | [L-034](l-sales-and-purchase.md#l-034) | Customer Location `res.partner.property_stock_customer` | Contacts | Another place for the goods of one customer (Contacts is Casimir's) |
 | [L-035](l-sales-and-purchase.md#l-035) | Vendor Location `res.partner.property_stock_supplier` | Contacts | Another place for the goods of one vendor (Contacts is Casimir's) |
-
-### <a id="defaultwh"></a>The usual warehouse, for the company and for each person
-
-Do, part 3A. 3 items: 1 different, 2 missing. EMS takes the warehouse that was made first; Odoo the first of the list, or the one chosen for the person.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [H-160](h-places-and-packages.md#h-160) | Sequence `stock.warehouse.sequence` | Warehouses | The first warehouse of the list is Odoo's usual one |
-| [L-067](l-sales-and-purchase.md#l-067) | You must set a warehouse on your sale order to proceed. | Orders › Warehouse | An order without one takes the usual warehouse |
-| [N-075](n-prints-and-rights.md#n-075) | Default Warehouse `res.users.property_warehouse_id` | Orders › Warehouse | A usual warehouse for every person |
 
 ### <a id="crossdock"></a>Operation type Cross Dock for each warehouse
 
@@ -822,6 +804,24 @@ Do, own task. 1 item: 1 different. Built and switched off on purpose; to be swit
 |---|---|---|---|
 | [N-098](n-prints-and-rights.md#n-098) | Shipping: Send by Email `mail_template_data_delivery_confirmation` | Companies › Email Confirmation | Built and switched off on purpose; what is still to do before it is switched on stands in the Inventory report |
 
+### <a id="addedgoods"></a>Goods that are added to a delivery reach its sales order
+
+Do, part 3A, after the answer. 1 item: 1 missing. The order line belongs to Sales (Casimir), asked in CLAIMS.md on 28 Dec.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-365](c-transfers.md#c-365) | Goods added to a delivery come onto its sales order | Order Lines | The goods leave the stock, but the order gets no line for them (ordered 0, delivered n), so nobody invoices them |
+
+### <a id="defaultwh"></a>The usual warehouse, for the company and for each person
+
+Do, part 3B, after the answer. 3 items: 1 different, 2 missing. Decided by Li Wei on 28 Dec: every person has a Default Warehouse, a new order takes the one of its salesperson, without one the field stays empty and has to be filled. Asked of Casimir in CLAIMS.md (Orders belongs to Sales).
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [H-160](h-places-and-packages.md#h-160) | Sequence `stock.warehouse.sequence` | Warehouses | The first warehouse of the list is Odoo's usual one |
+| [L-067](l-sales-and-purchase.md#l-067) | You must set a warehouse on your sale order to proceed. | Orders › Warehouse | An order without one takes the usual warehouse |
+| [N-075](n-prints-and-rights.md#n-075) | Default Warehouse `res.users.property_warehouse_id` | Orders › Warehouse | A usual warehouse for every person |
+
 ## Importance 3: comfort
 
 ### <a id="map"></a>Map of the stops of a batch
@@ -1146,6 +1146,14 @@ Later, when a customer needs it. 1 item: 1 different. Only with Before scheduled
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [C-363](c-transfers.md#c-363) | Each operation of one transfer is reserved on its own day | Operation Types › Reservation Method | The day is kept for each operation, but the whole transfer is reserved on the day of its first operation |
+
+### <a id="effectivedate"></a>Effective Date of a done transfer
+
+Later, when a customer needs it. 1 item: 1 different. The quantities, lots, places and packages of a done transfer can be corrected since 28 Dec, its day cannot. The day stands on the transfer, its operations and lines, in the stock report and in the value, so all of them would have to follow.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-364](c-transfers.md#c-364) | Effective Date of a done transfer can be changed while it is unlocked | Transfers › Effective Date | Stays read-only, also on an unlocked transfer |
 
 ### <a id="overview"></a>Overview with a card and counts for each operation type
 
