@@ -424,9 +424,10 @@ another*, *Invoicing Sub - A reversal's match takes its number*, *Manufacturing 
 **Activities:** the hidden member field *Auth Owner* had Li Wei as its default. No workflow, view, rule, button, print template, page, chart or code uses it. The default was cleared at 20:35; the field and the 180 old activities that hold Li Wei stay as
 they are. A new activity has it empty (seen at 20:37). The field has the setting *Member*, so the person in it counts as a member of the record; nobody but Li Wei, who is an administrator, was ever in it.
 
-### 28 Dec: part 3A, quantities, dates and documents as in Odoo (running)
+### 28 and 29 Dec: part 3A, quantities, dates and documents as in Odoo
 
-Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then done on the screen in EMS with test data (S-816 and later in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)).
+Done on 29 Dec. Two points wait for the owners of other modules (`CLAIMS.md`): goods that are added to a done delivery reach its sales order (Casimir), and a purchase line keeps its price when a rule adds to it (hong (Travis)). The test data was put
+back on 29 Dec: open documents cancelled, the stock of the test products at 0, the test rules, routes, places, products and the three test warehouses archived; nothing was deleted. Each point was tried in the app "test" first and then done on the screen in EMS with test data (S-816 and later in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)).
 
 **A chain of rules makes all its transfers at once** (live since 03:09)
 
@@ -451,7 +452,7 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
 - *Runs:* for each moment and warehouse one run of the look and one of *Order* for each rule that was asked. One order with two products and two rules used 3 runs more; three orders confirmed together also used 3.
 - As in Odoo, a transfer that a rule made does not ask by itself. EMS does a little more: when the place that such a transfer takes from has a rule that buys or manufactures, that rule is asked too.
 - *Workflows:* *Inventory - Goods an operation waits for are asked of the automatic reordering rule of their place* and its twin *Inventory - A changed demand is asked …* (change both when you change one), *Inventory - Automatic reordering rules that were
-  asked order a moment later*. Switched off: the old *Inventory - A reordering rule that was asked orders a minute later* (ZZ obsolete). Hidden service fields: two on Reordering Rules, two on Warehouses.
+  asked order a moment later*. Switched off: the old *Inventory - A reordering rule that was asked orders a minute later* (ZZ obsolete). Hidden service fields: two on Reordering Rules, two on Warehouses. A third one on Reordering Rules was not needed and is called *ZZ obsolete – Asked For (Service)*.
 
 **Goods past their removal date are not free** (live since 06:30)
 
@@ -620,7 +621,7 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
 
 ### Written down for the next parts
 
-Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A, which is running; B stays as it is for now; C is part 3B. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
+Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A and is done; B stays as it is for now; C is part 3B. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
 missing or different, with its part: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
 **A. To be made as in Odoo**

@@ -1,7 +1,7 @@
 # Inventory: Odoo 19 compared with EMS
 
 28 December 2026. Asked for by Li Wei (Module Owner, Inventory): EMS Inventory shall be able to replace Odoo 19 Inventory completely, the paid functions too. So this list starts from Odoo and not from what we have built. Every menu, setting,
-screen, button, filter, field, print, refusal, warning and automatic action of Odoo's Inventory was written down first, and then looked for in EMS. EMS was only read for it; nothing in the app was changed.
+screen, button, filter, field, print, refusal, warning and automatic action of Odoo's Inventory was written down first, and then looked for in EMS. EMS was only read for it; nothing in the app was changed. Part 3A was built after it, on 28 and 29 December, and this list was brought up to date with it.
 
 ## Result
 
@@ -18,7 +18,7 @@ What to do with the {{D}} + {{N}} items that are different or missing (a proposa
 
 | | Items |
 |---|---|
-| Part 3A: quantities, dates and documents as in Odoo | {{P3A}}, and {{PWAIT}} that wait for Casimir's answer |
+| Part 3A: quantities, dates and documents as in Odoo (done on 29 December) | {{P3A}} left, and {{PWAIT}} that wait for Casimir or hong (Travis) |
 | Part 3B: screens, reports and prints | {{P3B}} |
 | Part 4: higher limits | {{P4}} |
 | Part 5: couriers and tours | {{P5}} |
@@ -92,7 +92,7 @@ Li Wei decided on all six points on 28 December 2026.
 
 | Evidence of the {{S}} items that are called "same" | Items |
 |---|---|
-| Seen on the screen by the Inventory session, 25 to 27 Dec (S-…) | {{E_S}} |
+| Seen on the screen by the Inventory session, 25 to 29 Dec (S-…) | {{E_S}} |
 | Seen in the browser test of hong (Travis), 24 and 25 Dec (UF:…) | {{E_UF}} |
 | Tried through the API only, not on the screen (A-…) | {{E_A}} |
 | A rule or a setting that hong (Travis) tried in the browser on 24 Dec (N…) | {{E_N}} |
