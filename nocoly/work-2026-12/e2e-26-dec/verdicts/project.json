@@ -168,13 +168,14 @@
   {
    "id": "E2E-PRJ-17",
    "verdict": "bug",
-   "why": "Late Tasks, the deltas, templates, the date filter and archiving work. But a private task that is then given a project stands in New and is never written into the stage log, so Burndown and Days in each stage do not count it.",
+   "why": "Late Tasks, the deltas, templates, the date filter and archiving work. But a private task that is then given a project stands in New and is never written into the stage log, so Burndown and Days in each stage do not count it. In repeats a new task is sometimes noted twice in its first stage, so Burndown is wrong by one for good.",
    "records": [
     "Projects: Reporting and Burndown check of this run (archived)"
    ],
    "not_tested": [],
    "findings": [
-    "E2E-PRJ-B8"
+    "E2E-PRJ-B8",
+    "E2E-PRJ-B9"
    ]
   },
   {
@@ -342,6 +343,27 @@
    "times_seen": 5,
    "flow": "E2E-PRJ-17",
    "id": "E2E-PRJ-B8"
+  },
+  {
+   "step": 2,
+   "also": "5",
+   "kind": "bug",
+   "title": "A new task is sometimes noted twice in its first stage, so Burndown counts it forever",
+   "happens": "Task Stage Changes gets two rows New +1 for one new task, and only one row New -1 when it leaves. Burndown keeps one too many in New; New rose by 4 for 3 new tasks, and fell by 2 instead of 1 when the project became a template.",
+   "should": "One row per task that enters a stage. Burndown New rises by one per new task.",
+   "repeat": "Tasks: new task with Project, Assignees, Deadline yesterday. Wait a minute. System Tables > Task Stage Changes, search the title: sometimes two rows New 1 in the same second. 13 such pairs among 732 rows.",
+   "cause": "The workflow Project - A task's change of stage is noted (6b2b7d89fde3866cd806b66e) starts twice for the same new task (made, then updated); both runs wait, find nothing noted yet and both add a row.",
+   "where": "workflow 6b2b7d89fde3866cd806b66e",
+   "owner": "Casimir",
+   "effect": "The Burndown of Task Analysis overstates the open tasks, more with every doubled task.",
+   "evidence": [
+    "run 6b3190b8e4b29d3f7d5d37ae and run 6b3190b8e4b29d3f7d5d37b0 (TEST 26DEC PRJ x3 Late one)",
+    "run 6b3193d8becccd95cf3a60ae and run 6b3193d8becccd95cf3a60b0 (x3b Late one)"
+   ],
+   "times_seen": 13,
+   "old": "",
+   "flow": "E2E-PRJ-17",
+   "id": "E2E-PRJ-B9"
   }
  ],
  "noticed": [

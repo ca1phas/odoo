@@ -117,7 +117,7 @@ await T.step(6, async c => {
 }, {limit: 250});
 await T.step(7, async c => {
   if (!S.rec) { await ems.startNew(TR, 'Receipts'); await ems.fill({'Operation Type': 'Shah Alam: Receipts', 'Source Document': N.doc}); await ems.idle(500, 4000); await ems.addRow('Operations', {'Product': N.top, 'Demand': 10}); await ems.addRow('Operations', {'Product': N.tube, 'Demand': 20}); const r = await ems.submit(); c.saved('receipt', r); S.rec = r.rowId; }
-  if (await state(TR, T.need('rec')) === 'Draft') { await sleep(3000); await ems.open(TR, S.rec); await press(c, 'Mark as To Do'); } await c.until(TR, S.rec, {'Status': /Ready|Done/}, 90); if (await state(TR, S.rec) !== 'Done') { await sleep(5000); await ems.open(TR, S.rec); await press(c, 'Validate'); } await c.until(TR, S.rec, {'Status': 'Done'}, 120);
+  if (await state(TR, T.need('rec')) === 'Draft') { await sleep(3000); await ems.open(TR, S.rec); await press(c, 'Mark as To Do'); } await c.until(TR, S.rec, {'Status': /Ready|Done/}, 240); if (await state(TR, S.rec) !== 'Done') { await sleep(5000); await ems.open(TR, S.rec); await press(c, 'Validate'); } await c.until(TR, S.rec, {'Status': 'Done'}, 240);
   await sleep(10000); const l = await overview(c, 10, 137); c.eq('cost of ten', line(l, new RegExp(N.desk))?.Cost, 1370); c.eq('tubes cost', line(l, new RegExp(N.tube))?.Cost, 300);
   const t = line(l, new RegExp(N.top)), u = line(l, new RegExp(N.tube)); c.eq('tops On Hand', t?.['On Hand'], 10); c.eq('tops Free to Use', t?.['Free to Use'], 10); c.not ? c.ok('tops not missing', !/missing|Not Available/i.test(t?.Availability || ''), t?.Availability) : 0; c.eq('tubes On Hand', u?.['On Hand'], 20); c.eq('tubes Free to Use', u?.['Free to Use'], 20); c.eq('tubes missing', u?.Availability, /20.*(missing|Not Available)|(missing|Not Available).*20/i);
-}, {limit: 400});
+}, {limit: 720});

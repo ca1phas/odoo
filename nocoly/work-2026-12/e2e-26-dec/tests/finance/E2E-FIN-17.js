@@ -94,6 +94,7 @@ await T.step(4, async c => {
   await draft(c, 'exp', {Type: 'Customer Invoice', partner: T.name('Orchid Export'), journal: N.sales_journal, date: D1, ref: 'PO-SG'}, [{'Product': N.part, 'Quantity': 2}], 'Invoices', 836.7);
   await confirm(c, 'exp', 'Invoices', SP, 836.7); await c.until(INV, S.exp, {'Fiscal Position': /Foreign Trade/, 'Untaxed Amount': 836.7, 'Tax': 0, 'Total': 836.7, 'Accounting Date': D1}, 90); await c.lines(INV, S.exp, 'Lines', [{'Quantity': 2, 'Taxes': /\bEX\b/, 'Subtotal': 836.7}], {secs: 90});
 }, {limit: 300});
+// step 5: Validate stands on the transaction as soon as it has its journal entry, some seconds after the proposal
 await T.step(5, async c => {
   if (!S.word) S.word = 'AGENSI ' + T.code('agensi', 5);
   if (!S.model) { const r = await ems.create(RM, {'Name': T.name('agency commission'), 'Type': 'Other', 'Direction': 'Money In', 'Words to Find': S.word, 'Account': N.sales, 'Tax': '8% S', 'Amount Type': 'Percentage', 'Amount': 100}, 'Reconciliation Models'); c.saved('model', r); S.model = r.rowId; }
@@ -101,7 +102,7 @@ await T.step(5, async c => {
   try {
     if (S.bt && (await api.get(RM, S.model, ['Active'])).Active !== 'on' && (await api.get(BT, S.bt, ['Is Reconciled']))['Is Reconciled'] !== 'on') { await ems.edit(RM, S.model, {'Active': 'on'}, 'Archived'); await sleep(5000); }      // sent again
     if (!S.bt) { const r = await ems.create(BT, {'Journal': N.bank_journal, 'Date': D1, 'Label': S.word + ' ' + T.name('commission of August'), 'Amount': r2(NET + SST8)}, 'All'); c.saved('bank transaction', r); S.bt = r.rowId; }
-    if ((await api.get(BT, S.bt, ['Is Reconciled']))['Is Reconciled'] !== 'on') { await c.until(BT, S.bt, {'Proposal': /agency commission|Agen/i}, 90); await ems.open(BT, S.bt, 'To Reconcile'); await press(c, 'Validate'); } await c.until(BT, S.bt, {'Is Reconciled': 'on', 'Residual Amount': zero}, 120);
+    if ((await api.get(BT, S.bt, ['Is Reconciled']))['Is Reconciled'] !== 'on') { await c.until(BT, S.bt, {'Proposal': /agency commission|Agen/i}, 90); await poll(() => api.related(BT, S.bt, 'Journal Entry', ['Status']), v => v && v[0] && v[0].Status === 'Posted', 90); await poll(async () => { await ems.open(BT, S.bt, 'To Reconcile'); return (await names()).includes('Validate'); }, undefined, 60); await press(c, 'Validate'); } await c.until(BT, S.bt, {'Is Reconciled': 'on', 'Residual Amount': zero}, 120);
   } finally { if ((await api.get(RM, S.model, ['Active'])).Active === 'on') c.saved('model out of use', await ems.edit(RM, S.model, {'Active': 'off'})); }
   await c.until(RM, S.model, {'Active': 'off'}, 90); S.btEntry = S.btEntry || (await api.related(BT, S.bt, 'Journal Entry', []))[0]?._rowid; const e = T.need('btEntry');
   const a = await poll(() => item(e, rx(N.sales)), l => l && l[0] && l[0]['Tax Grids'], 90) || [], t = await poll(() => item(e, /^470200/), l => l && l[0] && l[0]['Tax Grids'], 90) || [];

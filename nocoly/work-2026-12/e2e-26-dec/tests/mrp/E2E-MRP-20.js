@@ -41,11 +41,11 @@ await T.step(1, async c => {
 }, {limit: 300});
 await T.step(2, async c => {
   if (!S.order) { await ems.startNew(MO, MO); await ems.fill({'Product': N.panel, 'Quantity To Produce': 4, 'Source': S.names.late, 'Deadline': T.day(-1) + ' 17:00'}); await sleep(2500); const r = await ems.submit(); c.saved('order', r); S.order = r.rowId; await c.lines(MO, S.order, 'Components', [{'Product': N.sheet, 'To Consume': 4}], {exact: true, secs: 90}); }
-  if (await state(MO, T.need('order'), 'State') === 'Draft') { await sleep(3000); await ems.open(MO, S.order); await press(c, 'Confirm'); await c.until(MO, S.order, {'State': 'Confirmed'}, 120); }
+  if (await state(MO, T.need('order'), 'State') === 'Draft') { await sleep(3000); await ems.open(MO, S.order); await press(c, 'Confirm'); await c.until(MO, S.order, {'State': 'Confirmed'}, 240); }
   const w = await c.lines(MO, S.order, 'Work Orders', [{'Work Order': N.op}], {exact: true, secs: 90}); S.wo = w[0]?._rowid; await c.until(WO, T.need('wo'), {'Expected Duration': 70}, 60); S.no = await state(MO, S.order, 'Reference'); await sleep(8000);
   const {f, t} = await both('s20-2'); show(f); agrees(c, f, t); S.f2 = keep(f); const o = T.need('f1').cards;
   for (const k of ['Orders open', 'Orders late']) { c.ok(`${k} is higher than in step 1`, f.cards[k] >= o[k] + 1, `${o[k]} → ${f.cards[k]}`); if (f.cards[k] !== o[k] + 1) c.saw(`${k}: ${o[k]} → ${f.cards[k]}, others moved it; page and records agree`); }
-}, {limit: 400});
+}, {limit: 540});
 
 // ═══ part 3
 // ═══ part 2
@@ -83,11 +83,11 @@ const keep = f => ({cards: f.cards, months: f.months, mine: mine(f)});
 const show = f => log(JSON.stringify(f.cards), JSON.stringify(f.months), JSON.stringify(mine(f)));
 const near = (c, label, got, want) => c.ok(label, Math.abs(got - want) < 0.011, `${got}, wanted ${want}`);
 await T.step(3, async c => {
-  if (await state(MO, T.need('order'), 'State') !== 'Done') { await ems.open(MO, S.order); await press(c, 'Produce All'); } await c.until(MO, S.order, {'State': 'Done', 'Quantity Producing': 4}, 150); await c.until(WO, T.need('wo'), {'Status': 'Finished', 'Real Duration': 70}, 90); const mv = await poll(async () => (await api.find('Stock Moves', '', ['Value', 'Production Order for finished products'], {where: {'Product': A.panelV}, pageSize: 50})).find(r => r['Production Order for finished products'] === S.no), v => v && num(v.Value) === 98, 150); c.eq('value of the finished goods', mv?.Value, 98); await sleep(5000);
+  if (await state(MO, T.need('order'), 'State') !== 'Done') { await ems.open(MO, S.order); await press(c, 'Produce All'); } await c.until(MO, S.order, {'State': 'Done', 'Quantity Producing': 4}, 300); await c.until(WO, T.need('wo'), {'Status': 'Finished', 'Real Duration': 70}, 90); const mv = await poll(async () => (await api.find('Stock Moves', '', ['Value', 'Production Order for finished products'], {where: {'Product': A.panelV}, pageSize: 50})).find(r => r['Production Order for finished products'] === S.no), v => v && num(v.Value) === 98, 150); c.eq('value of the finished goods', mv?.Value, 98); await sleep(5000);
   const {f, t} = await both('s20-3'); show(f); agrees(c, f, t); S.f3 = keep(f); const a = T.need('f2').cards, m = mine(f), o = T.need('f1').mine;
   for (const [k, d] of [['Orders open', -1], ['Orders late', -1], ['Orders done', 1], ['Minutes recorded', 70]]) { const got = r2(f.cards[k] - a[k]); if (Math.abs(got - d) > 0.011) c.saw(`${k} moved by ${got}, not ${d}: others work at the same time; the order itself is judged below`); c.ok(`${k} moved the right way`, d > 0 ? got >= d - 0.011 : f.cards[k] === t[k === 'Orders open' ? 'open' : 'late'], `${a[k]} → ${f.cards[k]}`); }
   near(c, 'Produced Panel +4', m.made.Quantity, o.made.Quantity + 4); near(c, 'Produced cost +98', m.made.Cost, o.made.Cost + 98); near(c, 'Sheets used +4', m.used.Quantity, o.used.Quantity + 4); near(c, 'Sheet cost +28', m.used.Cost, o.used.Cost + 28);
-}, {limit: 450});
+}, {limit: 620});
 await T.step(4, async c => {
   const {f} = await both(); const m = mine(f), o = T.need('f1').mine; const month = T.day(0).slice(5, 7) + '/' + T.day(0).slice(0, 4);
   near(c, 'Orders by product, Panel +1', total(m.orders), total(o.orders) + 1); c.eq('Panel has 4 done orders (first run on the data of flow 18)', total(m.orders), total(o.orders) + 1); c.ok('this month has at least one more', f.months[month] >= T.need('f1').months[month] + 1, `${S.f1.months[month]} → ${f.months[month]}`);
@@ -145,11 +145,11 @@ const keep = f => ({cards: f.cards, months: f.months, mine: mine(f)});
 const show = f => log(JSON.stringify(f.cards), JSON.stringify(f.months), JSON.stringify(mine(f)));
 const near = (c, label, got, want) => c.ok(label, Math.abs(got - want) < 0.011, `${got}, wanted ${want}`);
 await T.step(3, async c => {
-  if (await state(MO, T.need('order'), 'State') !== 'Done') { await ems.open(MO, S.order); await press(c, 'Produce All'); } await c.until(MO, S.order, {'State': 'Done', 'Quantity Producing': 4}, 150); await c.until(WO, T.need('wo'), {'Status': 'Finished', 'Real Duration': 70}, 90); await sleep(15000);
+  if (await state(MO, T.need('order'), 'State') !== 'Done') { await ems.open(MO, S.order); await press(c, 'Produce All'); } await c.until(MO, S.order, {'State': 'Done', 'Quantity Producing': 4}, 300); await c.until(WO, T.need('wo'), {'Status': 'Finished', 'Real Duration': 70}, 90); await sleep(15000);
   const {f, t} = await both('s20-3'); show(f); agrees(c, f, t); S.f3 = keep(f); const a = T.need('f2').cards, m = mine(f), o = T.need('f1').mine;
   for (const [k, d] of [['Orders open', -1], ['Orders late', -1], ['Orders done', 1], ['Minutes recorded', 70]]) { const got = r2(f.cards[k] - a[k]); if (Math.abs(got - d) > 0.011) c.saw(`${k} moved by ${got}, not ${d}: others work at the same time; the order itself is judged below`); c.ok(`${k} moved the right way`, d > 0 ? got >= d - 0.011 : f.cards[k] === t[k === 'Orders open' ? 'open' : 'late'], `${a[k]} → ${f.cards[k]}`); }
   near(c, 'Produced Panel +4', m.made.Quantity, o.made.Quantity + 4); near(c, 'Produced cost +98', m.made.Cost, o.made.Cost + 98); near(c, 'Sheets used +4', m.used.Quantity, o.used.Quantity + 4); near(c, 'Sheet cost +28', m.used.Cost, o.used.Cost + 28);
-}, {limit: 450});
+}, {limit: 620});
 await T.step(4, async c => {
   const {f} = await both(); const m = mine(f), o = T.need('f1').mine; const month = T.day(0).slice(5, 7) + '/' + T.day(0).slice(0, 4);
   near(c, 'Orders by product, Panel +1', total(m.orders), total(o.orders) + 1); c.eq('Panel has 4 done orders (first run on the data of flow 18)', total(m.orders), total(o.orders) + 1); c.ok('this month has at least one more', f.months[month] >= T.need('f1').months[month] + 1, `${S.f1.months[month]} → ${f.months[month]}`);

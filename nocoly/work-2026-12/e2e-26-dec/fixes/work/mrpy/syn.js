@@ -1,0 +1,2 @@
+const fs=require('fs'); const A=Object.getPrototypeOf(async function(){}).constructor;
+for (const f of process.argv.slice(2)) fs.readFileSync(f,'utf8').split(/^\/\/ ═+ part \d+.*$/m).forEach((s,i)=>{ try { new A('T','S','ems','api','L','c','sleep','log','path','process', s); console.log('ok', f.split('/').pop(), i+1); } catch (e) { console.log('BAD', f.split('/').pop(), i+1, String(e).slice(0,160)); } });
