@@ -1,0 +1,4 @@
+await ems.startNew('Taxes', 'Taxes'); await sleep(1500); await ems.fill({'Tax Name': 'TEST mrpr fixed fee', 'Active': 'off'}); 
+let r; try { await ems.fill({'Tax Computation': /^Fixed$/}); } catch (e) { console.log('first way', String(e.message).slice(0, 160)); await ems.fill({'Tax Computation': 'Fixed'}).catch(e => console.log('second way', String(e.message).slice(0, 160))); }
+console.log('computation', await ems.value('Tax Computation'), 'active', await ems.value('Active')); await ems.fill({'Amount': 5}).catch(e => console.log(String(e.message).slice(0, 200))); r = await ems.submit(); console.log(JSON.stringify(r).slice(0, 300));
+if (r.rowId) { await sleep(14000); console.log('tax', r.rowId, JSON.stringify(await api.get('Taxes', r.rowId, ['Active', 'Tax Computation']))); } else { await ems.page.screenshot({path: 'shots/mrpr/tax.jpg', type: 'jpeg', quality: 45}); await ems.cancelNew().catch(() => {}); }

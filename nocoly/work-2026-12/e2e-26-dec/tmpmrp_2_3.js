@@ -1,0 +1,26 @@
+const B = T.from('E2E-MRP-01'), G = B.names, N = S.names, MO = 'Manufacturing Orders', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0, cents = x => Math.round(x * 100) / 100;
+const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table, had = []) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)))) || [])[0]?._rowid;
+const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
+// may a person not change this field now? A person field is open when it offers to add or take off somebody
+const closed = async (f, secs) => { const { loc } = await ems.item(f); return await loc.locator('.customFormControlUser').count() ? !(await loc.locator('.controlAddButton, .tagDel').count()) : Till.fixed(f, secs); };
+const stock = async () => { const o = {}; await Promise.all(['top', 'leg', 'screw', 'varnish', 'offcut', 'table'].map(async k => { const l = (await api.find('Stock', '', ['Location', 'On Hand', 'Reserved', 'Free To Use'], {where: {'Product': B[k + 'V']}, pageSize: 100})).filter(r => /WH\/Stock/.test(r.Location)), sum = f => Math.round(l.reduce((a, r) => a + num(r[f]), 0) * 1e4) / 1e4; o[k] = {on: sum('On Hand'), held: sum('Reserved'), free: sum('Free To Use')}; })); return o; };
+const moved = async (c, label, was, field, want, secs = 90) => { let d = {}; await poll(async () => { const now = await stock(); d = {}; for (const k of Object.keys(want)) d[k] = Math.round((now[k][field] - was[k][field]) * 1e4) / 1e4; return Object.keys(want).every(k => Math.abs(d[k] - want[k]) < 0.0051); }, v => v === true, secs); for (const k of Object.keys(want)) c.eq(`${label}: ${k}`, d[k], want[k]); };
+const moreMenu = async () => { const b = ems.page.locator('.recordHeader .icon-more_horiz:visible, .recordHeader .icon-moreop:visible').last(); await b.click(); await sleep(900); const t = await ems.page.locator('.hap-dropdown:visible, .hap-popover:visible, .Menu:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible').allInnerTexts(); await ems.page.mouse.click(700, 12); await sleep(300); return t.join(' | ').replace(/\s+/g, ' '); };
+await T.step(11, async c => {
+  if ((await api.get(MO, T.need('mo'), ['State'])).State !== 'Done') { S.stock2 = await stock(); await ems.open(MO, S.mo); await press(c, 'Produce All'); } await c.until(MO, S.mo, {'State': 'Done', 'End': /\d/, 'Quantity Producing': 5}, 150); S.doneAt = S.doneAt || Date.now();
+  for (const t of ['Components Transfer', 'Finished Products Transfer', 'By-Products Transfer']) { const id = await born(MO, S.mo, t); c.ok(`${t} is there`, !!id, id); if (id) await c.until('Transfers', id, {'Status': 'Done'}, 90); if (/^By/.test(t)) S.byIn = id; }
+  await moved(c, 'On Hand', T.need('stock2'), 'on', {table: 5, offcut: 5, top: -5, leg: -20, screw: -80, varnish: -1.25});
+}, {limit: 300});
+await T.step(12, async c => {
+  const oper = T.need('cutMinutes') / 60 * 90 + T.need('asmMinutes') / 60 * 60, real = 443 + oper + 15; await c.until(MO, T.need('mo'), {'Real Cost of Components': 443, 'Real Cost of Operations': cents(oper), 'Real Extra Cost': 15, 'Real Cost': cents(real)}, 90); await ems.open(MO, S.mo); await c.form({'Real Cost of Components': 443, 'Real Cost of Operations': cents(oper), 'Real Extra Cost': 15, 'Real Cost': cents(real)});
+  const m = await poll(() => api.related(MO, S.mo, 'Finished Products', ['Product', 'Quantity', 'Value', 'Value Description']), v => v && v.length, 60), f = m.find(x => x.Product === G.table) || {}, own = f._rowid ? await poll(() => api.get('Stock Moves', f._rowid, ['Value', 'Value Description', 'Unit Cost']), v => v && /by-product/i.test(v['Value Description'] || ''), 120) : {}; c.saw(JSON.stringify(own).slice(0, 500));
+  c.ok('the five tables carry 90 % of Real Cost', Math.abs(num(own.Value) - real * 0.9) < 0.011, `${own.Value}, 90 % is ${(real * 0.9).toFixed(3)}`); c.ok('the text says that by-products take 10 %', /10(\.0+)?\s*%/.test(own['Value Description'] || '') && /by-product/i.test(own['Value Description'] || ''), own['Value Description']);
+}, {limit: 200});
+await T.step(13, async c => {
+  while (Date.now() < T.need('doneAt') + 6.2 * 60000) await sleep(5000);
+  await ems.open(MO, T.need('mo')); for (const f of ['Source', 'Deadline', 'Responsible', 'Start', 'Product', 'Quantity Producing', 'Quantity To Produce']) c.eq(`${f} is closed`, await closed(f), true);
+  c.eq('buttons left', (await ems.buttons()).map(b => b.name).sort().join(', '), 'Duplicate, Print Labels'); const m = await moreMenu(); c.ok('the menu was read', /Copy ID/i.test(m), m); c.not('no Delete in the menu', m, 'Delete');
+  await ems.openRow('Components', 1); const keep = ems.cur; ems.cur = L.wsMeta('Manufacturing Components'); try { c.eq('To Consume of a component is closed', await Till.fixed('To Consume'), true); } finally { ems.cur = keep; } await ems.closeRow();
+}, {limit: 600});

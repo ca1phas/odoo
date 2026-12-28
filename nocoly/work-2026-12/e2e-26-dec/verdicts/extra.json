@@ -1,0 +1,1245 @@
+{
+ "module": "extra",
+ "flows": [
+  {
+   "id": "E2E-NEW-01",
+   "verdict": "satisfied",
+   "why": "Both halves pass. The four night jobs ran once and ended well: activity states moved to Today and Overdue, the team reads 500.00 invoiced, the customer 270.00 owed, Sold stays 3.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Night Buyer",
+    "Sales Teams: TEST 26DEC NEW night team"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-02",
+   "verdict": "partly",
+   "why": "Both halves done. The night did all it should (departure archived, raise of today current, leave shows, one day earned, contract ending soon told once). Only the wording of Archive does not fit what happens when the last day is today.",
+   "records": [
+    "Employees: TEST 26DEC NEW Night Aini (first try, archived 17:49)",
+    "Employees: TEST 26DEC NEW Night Esah (archived 17:59)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B26"
+   ]
+  },
+  {
+   "id": "E2E-NEW-03",
+   "verdict": "satisfied",
+   "why": "Both halves pass (the run of the evening of 26 December). The 01:20 job posted the reversal due today and left the later one a draft, the discount of the old invoice ended, the rate and stock closing jobs ran well.",
+   "records": [
+    "Journal Entries: TEST 26DEC NEW accrued phone costs, accrued wages",
+    "Invoices: TEST 26DEC NEW old invoice, new invoice"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-04",
+   "verdict": "satisfied",
+   "why": "Both halves pass. The road tax expired at 00:50, the insurance came into Expiring Soon at 00:55 and its responsible was told once; the lease did not change; Renew and Mark as Done work.",
+   "records": [
+    "Vehicles: TEST 26DEC NEW night van, lorry, car"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-05",
+   "verdict": "bug",
+   "why": "On 26 December a newly confirmed order's project showed no Still to Invoice until hours were logged; repaired that night, a new order not retested. The night half passes: 1,296.00, night project two 810.00, job of 02:50 ran once, 0 of 64 projects differ from Odoo.",
+   "records": [
+    "Orders: S01064, S01072",
+    "Projects: TEST 26DEC NEW night project, TEST 26DEC NEW night project two, TEST 26DEC NEW project without order"
+   ],
+   "not_tested": [
+    "step 1 after the repair: needs a new evening half"
+   ],
+   "findings": [
+    "E2E-NEW-B27"
+   ]
+  },
+  {
+   "id": "E2E-NEW-06",
+   "verdict": "satisfied",
+   "why": "Both halves pass. 05:30 ordered 18 gloves once, 06:00 reserved the two deliveries due and not the third, 06:15 told the owner of lot A once; lot B is in Expired.",
+   "records": [
+    "Products: TEST 26DEC NEW night gloves, boots, cream",
+    "Contacts: TEST 26DEC NEW Night Supplies"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-07",
+   "verdict": "satisfied",
+   "why": "Both halves pass. Nothing was posted twice at 04:00 and Lost Time is right. Step 8 was corrected in the script: as in Odoo 19.0, the product cannot be archived while any till session is open (2 of others were), nor the journal while an active payment method uses it; after Available in POS off and the method inactive both archive.",
+   "records": [
+    "POS Configs: TEST 26DEC NEW night shop",
+    "Work Centers: TEST 26DEC NEW night bench"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-08",
+   "verdict": "satisfied",
+   "why": "The reminder of the first meeting came once, in the minute 15 minutes before it, with subject, time, opportunity, place and link. The moved meeting reminded once, 15 minutes before its new start, and the cancelled one never. Nobody was told about the move he made himself.",
+   "records": [
+    "Leads: TEST 26DEC NEW showroom"
+   ],
+   "not_tested": [
+    "The notice was read in the run history: messages of the app cannot be seen in this browser"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-09",
+   "verdict": "bug",
+   "why": "The last piece always went to one order only, although both were confirmed in the same millisecond, and no stock fell below zero. But when a delivery is validated and its order cancelled at the same moment, both go through: the goods are gone, while the operation and the order say nothing was delivered.",
+   "records": [
+    "Orders: S01230",
+    "Transfers: WH/OUT/05010"
+   ],
+   "not_tested": [
+    "Step 4: a Ready delivery does not offer Check Availability; both windows pressed it on the one that waits"
+   ],
+   "findings": [
+    "E2E-NEW-B9"
+   ]
+  },
+  {
+   "id": "E2E-NEW-10",
+   "verdict": "satisfied",
+   "why": "Three pairs of invoices confirmed within a millisecond got six different numbers in a row, three pairs of payments too. A document put back to draft and confirmed again while another one was confirmed kept its number, the new ones got 7 and 8. The books balance: 864.00 and 540.00. No run failed.",
+   "records": [
+    "Invoices: UVCV/2026/00001 to 00008",
+    "Payments: PPTLN/2026/00001 to 00006"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-11",
+   "verdict": "bug",
+   "why": "Two people can change the same quotation: other fields, the same line, other lines in the same millisecond, a line added or deleted meanwhile, and a change just after Confirm. Nothing got lost and the totals always fitted. Only Cancel on the order against Validate on its delivery at the same moment leaves a mixture, as in E2E-NEW-09.",
+   "records": [
+    "Orders: S01242",
+    "Transfers: WH/OUT/05069"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B10"
+   ]
+  },
+  {
+   "id": "E2E-NEW-12",
+   "verdict": "bug",
+   "why": "A real double click is safe everywhere: the screen sends one request only, from Submit to Create Bill. When two windows press at the same moment, Confirm, Validate and Create Bill still make one document. But Create Invoice then made two invoices in 4 of 7 tries, one of them with every line twice, and Pay booked the payment twice in 4 of 13 tries.",
+   "records": [
+    "Orders: S01253, S01260, S01262, S01264",
+    "Invoices: INV/2026/00179, INV/2026/00182, INV/2026/00183, INV/2026/00187"
+   ],
+   "not_tested": [
+    "What the second window is told: messages of a workflow cannot be seen in this browser. After a reload the button is gone."
+   ],
+   "findings": [
+    "E2E-NEW-B11",
+    "E2E-NEW-B12"
+   ]
+  },
+  {
+   "id": "E2E-NEW-13",
+   "verdict": "partly",
+   "why": "Numbers follow the year of the date: invoices, late invoices, bills, payments and the credit note all got the right series. Only moving an already numbered invoice from 2026 to 2027 does not work; it has to be cancelled and typed again.",
+   "records": [
+    "Journal sales prefix DYCXY, purchases CSJMB, bank PCCRAN (archived)",
+    "DYCXY/2026/00001, 00002, 00004, DYCXY/2027/00001, 00002, RDYCXY/2027/00001, cancelled DYCXY/2026/00003"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B13",
+    "E2E-NEW-B14"
+   ]
+  },
+  {
+   "id": "E2E-NEW-14",
+   "verdict": "bug",
+   "why": "The request is split well between the two allocations and the holidays cost nothing, but the January part gets no timesheet lines. Tested with a Monday-to-Saturday week and a leave to 4 January, because another test's mandatory day stands on 5 January 2027 for everyone.",
+   "records": [
+    "Employees: TEST 26DEC NEW r2 Nia, Omar, Ali, Bea",
+    "Time off type TEST 26DEC NEW r2 paid leave"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B15",
+    "E2E-NEW-B16"
+   ]
+  },
+  {
+   "id": "E2E-NEW-15",
+   "verdict": "satisfied",
+   "why": "Profit and Loss of 2026 and January 2027 are cleanly separated, the Balance Sheet and Trial Balance carry the 600.00 to the earlier years without a closing entry, and SST-02 of January holds only January.",
+   "records": [
+    "Journals TEST 26DEC NEW closing sales and closing purchases (archived)",
+    "Accounting reports P&L, Balance Sheet, Trial Balance, SST-02 of the flow"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-16",
+   "verdict": "bug",
+   "why": "Contacts and products come in cleanly, and with the right options the order can be bought, sold, delivered and invoiced. But a vendor price row with an unknown product is stored as a price without a product, and several import defaults need knowledge a clerk does not have.",
+   "records": [
+    "TEST 26DEC NEW Import Shop 1-8 and import item 1-8 (archived)",
+    "Orders S01321 (empty, from the default import), S01323",
+    "Vendor price rows without product for vendors TEST 26DEC NEW Import Supplies and Import Supplies B"
+   ],
+   "not_tested": [
+    "step 2: HAP pushes its import report to the screen, which this browser does not get; that the report names the bad row could not be checked"
+   ],
+   "findings": [
+    "E2E-NEW-B18",
+    "E2E-NEW-B19",
+    "E2E-NEW-B20",
+    "E2E-NEW-B21",
+    "E2E-NEW-B22"
+   ]
+  },
+  {
+   "id": "E2E-NEW-17",
+   "verdict": "bug",
+   "why": "The filtered and sorted list, its Total sum and the row counts of the exports are right. But a price typed on a new quotation line is replaced by the product price a few seconds after saving. The content of the exported file could not be read here.",
+   "records": [
+    "Orders S01345-S01349 (run 2), customer TEST 26DEC NEW r2 Export, \"Kedai\" & Co",
+    "Orders S01337-S01341 (run 1, left at price 100)"
+   ],
+   "not_tested": [
+    "step 3 and 4: the export file comes through a push to the screen that this browser does not get, so columns, names, date format and number cells of the file were not read",
+    "step 2: the sums of Untaxed Amount and Tax, because the list Quotations & Orders shows only the Total column"
+   ],
+   "findings": [
+    "E2E-NEW-B24"
+   ]
+  },
+  {
+   "id": "E2E-NEW-18",
+   "verdict": "partly",
+   "why": "Every job can be done with a thumb: customer found and callable, opportunity with its activity, quotation, confirmation, delivery; same values and same buttons as on the computer, and an order without a customer is refused in clear words. But the table of order lines shows no quantity and no price, and the order list shows neither total nor status.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Phone Buyer",
+    "Products: TEST 26DEC NEW phone lamp",
+    "Leads: TEST 26DEC NEW phone chance, with the activity TEST 26DEC NEW call back",
+    "Orders: S01396",
+    "Transfers: WH/OUT/05445"
+   ],
+   "not_tested": [
+    "step 3: the call itself; the tap leads to tel:<phone>, this browser has no phone behind it"
+   ],
+   "findings": [
+    "E2E-NEW-B29",
+    "E2E-NEW-B30"
+   ]
+  },
+  {
+   "id": "E2E-NEW-19",
+   "verdict": "partly",
+   "why": "Asking for a day off, the refusal of the same day, the expense with a photo, Submit and both approvals work with a thumb, and phone and computer show the same. But the lists of the phone show only the name of a record: an approved and a refused request look exactly the same, and the manager sees neither days nor amount in To Approve without opening each one.",
+   "records": [
+    "Employees: TEST 26DEC NEW Phone Worker",
+    "Time Off Types: TEST 26DEC NEW phone day off",
+    "Products: TEST 26DEC NEW phone taxi",
+    "Time Off: two requests of the Phone Worker for 6 January 2027, one Approved, one Refused",
+    "Expenses: TEST 26DEC NEW taxi to the customer (Approved, not posted)"
+   ],
+   "not_tested": [
+    "step 2: 5 January 2027 has a mandatory day of another tester, so the script takes the next free working day (6 January)",
+    "step 4: the camera of a real phone; a picture file was chosen instead"
+   ],
+   "findings": [
+    "E2E-NEW-B31"
+   ]
+  },
+  {
+   "id": "E2E-NEW-20",
+   "verdict": "satisfied",
+   "why": "A clerk can do the whole delivery with a thumb: the Inventory page of the Operation Deck fits the phone and leads to the 94 ready deliveries it counted, the delivery is found by the order's number, -1 is refused with a reason, 3 is kept, Validate asks before anything is posted, the backorder of 1 names the first delivery, and stock goes 10, 7, 6. Order and computer page agree.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Phone Receiver",
+    "Products: TEST 26DEC NEW phone box (6 left at WH/Stock)",
+    "Orders: S01412",
+    "Transfers: WH/OUT/05482 and WH/OUT/05510"
+   ],
+   "not_tested": [
+    "step 5: whether the message after Validate pops up by itself; in this browser what a workflow says on the screen is not seen, the text was read on the record"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-21",
+   "verdict": "partly",
+   "why": "All five jobs and both refusals work with the Chinese pack and the other window stays English, but several EMS field, button, menu and button-group names still stand in English.",
+   "records": [
+    "Orders: S01374",
+    "Invoices: INV/2026/00214",
+    "names TEST 26DEC NEW r3 中文…"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B28"
+   ]
+  },
+  {
+   "id": "E2E-NEW-22",
+   "verdict": "bug",
+   "why": "The 100 lines import, total, invoice, post and print to the cent. But the delivery of the order gets 102 operations (the last two lines twice), ships more than was ordered, and takes 20 to 30 minutes or more to be ready.",
+   "records": [
+    "Orders: S01397 (WH/OUT/05444, done with the extra goods), INV/2026/00222",
+    "Orders: S01441 (WH/OUT/05548, left Ready with 102 operations)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B33",
+    "E2E-NEW-B34"
+   ]
+  },
+  {
+   "id": "E2E-NEW-23",
+   "verdict": "bug",
+   "why": "Chinese, Arabic, emoji, markup, leading zeros, large and tiny figures, old and far dates and blank names are all handled and no workflow failed. But the name shown for a contact loses its backslashes.",
+   "records": [
+    "Contacts: TEST 26DEC NEW r3 O'Brien",
+    "Journals: TEST 26DEC NEW r3 odd years (prefix Y3426, archived)",
+    "Orders: S01420 (expired)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B32"
+   ]
+  },
+  {
+   "id": "E2E-NEW-24",
+   "verdict": "satisfied",
+   "why": "Twelve lines at 33.33 % discount agree to the cent in both tax modes on order, invoice, journal entry, payment and credit note; tax is rounded per line.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Cent Buyer",
+    "orders, invoices and credit note of that customer"
+   ],
+   "not_tested": [
+    "step 8: that the SST-02 of today equals the journal items to the cent cannot be shown, because others post on the same day; checked that it rose by at least A's amounts and that B and its credit note cancel on their journal items"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-25",
+   "verdict": "satisfied",
+   "why": "With the limit at RM 1,000,000 an order of 990,000.00 was confirmed at once with its receipt. Orders of 1,000,000.00 and of 1,012,000.00 with tax (920,000.00 without) waited as To Approve, without a receipt and without Create Bill; the approver and the buyer were told. Approve Order confirmed the first one and made its receipt, Cancel ended the second. With the limit empty again an order of 1,000,000.00 was confirmed at once. The setting stood from 02:45:38 to 02:48:30; the whole company record is as before.",
+   "records": [
+    "Purchase Orders: P00611 to P00614 (vendor TEST 26DEC NEW Approval Vendor), all cancelled at the end"
+   ],
+   "not_tested": [
+    "That somebody without the approver's role does not see Approve Order: the tester holds all roles and may not switch"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-26",
+   "verdict": "bug",
+   "why": "With the switch on the warning comes where it should, with the right sums: on the quotation of 220.00 (1,100.00 against a limit of 1,000.00) and on a draft invoice, not on the one of 110.00 and not for a customer without a limit. It does not forbid: the order was confirmed, and the next quotation warned with 1,210.00. But when the customer pays, his debt stays as it was: the invoice reads Paid, Total Receivable stays at 880.00 and the quotation goes on warning. Only another quotation or order for that customer, or the job of the night, puts it right. With the switch off the warnings and figures of this customer are out of sight again, but eight other test customers and addresses kept their limit, because the switch-off came while the app was still busy with the switch-on; they were put right with the app's own run.  The switch was on four times (03:02 to 03:10, 03:21 to 03:28, 03:40:58 to 03:46:14 and for 19 seconds at 03:53); the whole company record is as before.",
+   "records": [
+    "Second run: orders S01322 (invoice INV/2026/00199, paid), S01324, S01325, S01332 of customer TEST 26DEC NEW r2 Limit Buyer, the open ones cancelled",
+    "First run: invoice INV/2026/00198 (paid), order S01301 (cancelled)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B17",
+    "E2E-NEW-B23"
+   ]
+  },
+  {
+   "id": "E2E-NEW-27",
+   "verdict": "satisfied",
+   "why": "With the switch on an order was locked within seconds of Confirm; the one confirmed before stayed open. On the locked order the addresses, the delivery date and the lines are closed, no line can be added and Cancel is not offered. It was delivered (2) and invoiced (220.00, posted) all the same. Unticking Locked and typing 3 pieces in one go was saved: 330.00 and a delivery for the third piece. With the switch off again the next order is not locked, takes a change to 4 pieces (440.00, 4 on its delivery) and can be cancelled with its delivery. The switch was on from 04:07:13 to 04:10:06, while no other sales or finance tester was working; nobody else's order was locked. The whole company record is as before.",
+   "records": [
+    "Orders of customer TEST 26DEC NEW Lock Buyer: early and late (cancelled), locked (330.00, invoice of 220.00 posted, delivery of the third piece still open)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-28",
+   "verdict": "satisfied",
+   "why": "With the switch on a purchase order was locked in the moment it was confirmed; the one confirmed before stayed open. On the locked order the table and the line are closed, no line can be added and Cancel is not offered; it was received (5) and billed (draft bill 100.00) all the same. After Unlock the quantity went to 6 (120.00), a receipt for one piece came, and Lock closed it again. With the switch off again the next order is not locked and can be cancelled with its receipt. The switch was on from 03:14:34 to 03:18:01, nobody else's order was locked in that time, and the whole company record is as before.",
+   "records": [
+    "Purchase Orders of vendor TEST 26DEC NEW Lock Vendor: early and late (cancelled), locked (confirmed, locked, second receipt of 1 piece still open)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-29",
+   "verdict": "satisfied",
+   "why": "The whole month comes out as worked by hand (bank 2,707, receivable 440, stock 680, profit 667, both sides 4,760 and 3,827). The cost of goods stands in entries of the journal Inventory Valuation (recorded difference), so reports narrowed to own journals need those added. 310000 and 450000 are archived header accounts: 310100 and 450100 were used.",
+   "records": [
+    "Orders and documents of names 'TEST 26DEC NEW month ...'",
+    "Invoices: BDMGR/2026/00001, BDMGR/2026/00002, JPUAH/2026/00001, BILL/2026/00159, STJ/2026/00042, STJ/2026/00043",
+    "Bank Statements: TEST 26DEC NEW month statement"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-30",
+   "verdict": "partly",
+   "why": "Reload, closed window, Back and lost connection left nothing half made and nothing twice, and no run failed. Only when the connection is lost the app says nothing on Submit.",
+   "records": [
+    "Orders: S01358 (broken and finished), S01363, S01366 (offline)",
+    "Invoices: INV/2026/00208"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B25"
+   ]
+  },
+  {
+   "id": "E2E-NEW-31",
+   "verdict": "bug",
+   "why": "Making, sharing and mailing the quotation works: one mail left at 15:20, to the own address, Copy To empty. The customer reads the offer without a login and cannot accept it with empty fields. But the signing page stays open for an offer that has expired, has been cancelled or is confirmed already. The signing itself (steps 6 and 7) is not tested here: the owner signs on his phone.",
+   "records": [
+    "Orders: S01028 (Sales Order, signed on the phone at 16:08), S01030 (deposit, Sales Order), S01031 and S01034 (Cancelled)",
+    "Products: TEST 26DEC NEW garden survey",
+    "Contacts: TEST 26DEC NEW Signing Garden"
+   ],
+   "not_tested": [
+    "step 6: not tested here: the owner signs on his phone. In this browser the drawn signature cannot be stored: POST www.nocoly.com/file/mingdao/upload/putb64/... answers 400 'token parse error', the page says 'Save failed!' (the test connection replaces the header, BUILDING.md). Read afterwards in the app: S01028 was signed on the phone at 16:08:58, is a Sales Order, signature and Signed By are filled; the run of Signed: confirm the order is done and its mail step ran",
+    "step 7: not tested here: the owner signs on his phone. Read afterwards: the same link now says 'Submitted successfully' and offers no Accept & Sign; Share for Signature is no longer offered",
+    "step 8: signing an offer with a deposit; seen only that the page opens on the last day and offers Accept & Sign",
+    "step 9: that the signature stays after Confirm",
+    "steps 10 and 11: what is stored when somebody signs a cancelled or expired offer"
+   ],
+   "findings": [
+    "E2E-NEW-B1",
+    "E2E-NEW-B2"
+   ]
+  },
+  {
+   "id": "E2E-NEW-32",
+   "verdict": "satisfied",
+   "why": "Request, order and delivery reminder of P00496 each went out once, to the vendor's one address, each with its PDF; the order shows when it was mailed and when the reminder went. After Acknowledge no reminder can be sent any more, a vendor without an address is refused in plain words, and no run failed.",
+   "records": [
+    "Purchase Orders: P00496 (Purchase Order, fully received, not billed), P00498 (Cancelled)",
+    "Contacts: TEST 26DEC NEW Reminder Timber, TEST 26DEC NEW Timber By Phone",
+    "Products: TEST 26DEC NEW oak board (10 on hand)"
+   ],
+   "not_tested": [
+    "how the three mails look in the mailbox: checked by the main session"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-33",
+   "verdict": "bug",
+   "why": "Invoice, payment receipt, payment reminder and statement of account each went out once, to the one address on the customer's card, with the right figures; a double click on Send made one mail; the second reminder on the same day and a customer without an address are refused in plain words. But the very first reminder a customer gets already speaks of earlier reminders when the invoice is 30 or more days late.",
+   "records": [
+    "Contacts: TEST 26DEC NEW Late Payer, TEST 26DEC NEW Paper Customer",
+    "Invoices: INV/2026/00088, 00091, 00092, 00093 (Paid), 00096 (Paper Customer, 54.00, posted and unpaid)",
+    "Payments: PBNK1/2026/00099",
+    "Statements of Account: a Payment Reminder and a Statement of Account of TEST 26DEC NEW Late Payer - 26/12/2026"
+   ],
+   "not_tested": [
+    "how the four mails look in the mailbox: checked by the main session"
+   ],
+   "findings": [
+    "E2E-NEW-B4",
+    "E2E-NEW-B7"
+   ]
+  },
+  {
+   "id": "E2E-NEW-34",
+   "verdict": "bug",
+   "why": "Every e-invoice step works on LHDN's trial system: the app refuses what is incomplete, LHDN's refusal of a wrong tax number can be put right, credit note, cancellation with a reason and payment are right. The bug lies before that: an invoice for a customer abroad that is confirmed within some 10 seconds of saving is posted with the Malaysian 8% tax.",
+   "records": [
+    "Invoices: INV/2026/00070 (Valid, paid), RINV/2026/00014 (credit note 100.00, Valid), INV/2026/00073 (Cancelled at LHDN), PBNK1/2026/00088 (payment)",
+    "side tests, all Cancelled, never sent: INV/2026/00074, 00075, 00076, 00077",
+    "Contacts: TEST 26DEC NEW Merlion Cafe",
+    "Products: TEST 26DEC NEW export advice"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-NEW-B3"
+   ]
+  },
+  {
+   "id": "E2E-NEW-35",
+   "verdict": "satisfied",
+   "why": "LHDN's answer about a tax number is shown and is cleared when a number changes. The bill of a foreign vendor is refused while data are missing, then goes to the trial system as a self-billed e-invoice (type 11), becomes Valid, and is cancelled there and in the app with a reason. No failed run.",
+   "records": [
+    "Invoices: BILL/2026/00108 (Cancelled, e-invoice cancelled at LHDN)",
+    "Contacts: TEST 26DEC NEW Local Office (its tax fields are empty again), TEST 26DEC NEW Cloud Merlion",
+    "Products: TEST 26DEC NEW cloud hosting"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-NEW-36",
+   "verdict": "bug",
+   "why": "Every till sale reached LHDN's trial system once: order 3 and order 4 on invoices of their own (Valid), orders 1 and 2 in one consolidated e-invoice (Valid, then cancelled within the time allowed). A late request and the button Invoice on a consolidated order are both refused in plain words. The receipt, the invoice and the refusal went out once each. Only the back office window Send Receipt does not remember the address used before.",
+   "records": [
+    "POS Configs: TEST 26DEC NEW mail shop, terminal TEST 26DEC NEW mail till, session POS/2026/00144 (Closed & Posted)",
+    "POS Orders: POS/2026/12/00536, 00537, 00540, 00541",
+    "Invoices: INV/2026/00117, INV/2026/00119, closing entry POSC/2026/00065",
+    "MyInvois Documents: INV/2026/00117 and INV/2026/00119 (Valid), CINV/2026/00006 (Cancelled)",
+    "E-Invoice Requests: two, for POS/2026/12/00541 (Sent) and POS/2026/12/00537 (Refused)"
+   ],
+   "not_tested": [
+    "how the three mails look in the mailbox: checked by the main session",
+    "the public page on which a customer would ask for an e-invoice: the request was made in the app, as the flow says"
+   ],
+   "findings": [
+    "E2E-NEW-B5",
+    "E2E-NEW-B8"
+   ]
+  },
+  {
+   "id": "E2E-NEW-37",
+   "verdict": "bug",
+   "why": "The applicant got one confirmation by itself and one invitation, and no second mail when moved between stages. But the invitation came without the place that was typed: seen only in the mailbox, repaired at 18:32 and right in the second invitation of 18:36.",
+   "records": [
+    "Applicants: TEST 26DEC NEW Aina (Hired), TEST 26DEC NEW Badrul (Refused)",
+    "Employees: TEST 26DEC NEW Aina",
+    "Job Positions: TEST 26DEC NEW Mail Clerk; Departments: TEST 26DEC NEW Mail Room"
+   ],
+   "not_tested": [
+    "how the three mails look in the mailbox: checked by the main session"
+   ],
+   "findings": [
+    "E2E-NEW-B6"
+   ]
+  },
+  {
+   "id": "E2E-NEW-38",
+   "verdict": "satisfied",
+   "why": "One mail with subject, text and PDF went to the driver of the chosen vehicle; the vehicle without a driver was named in the answer. With a driver who has no address nothing is sent to anybody, and the app says who it is. The window is empty again after sending, and the driver history gets its end dates.",
+   "records": [
+    "Vehicles: TEST 26DEC NEW MAIL 1, MAIL 2, MAIL 3",
+    "Employees: TEST 26DEC NEW Driver Zul, TEST 26DEC NEW Driver Mei (each with a contact of the same name)"
+   ],
+   "not_tested": [
+    "how the mail looks in the mailbox: checked by the main session"
+   ],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "step": 11,
+   "kind": "bug",
+   "title": "An expired quotation can still be opened for signing when its Expiration was moved to an earlier day after sharing",
+   "happens": "The quotation was shared with Expiration 02/01/2027, then Expiration was set to 25/12/2026. The button Share for Signature disappears, but the old link still opens and offers Add Signature, Signed By and Accept & Sign. The page shows the past date and says nothing about it.",
+   "should": "After the Expiration date the offer cannot be accepted any more, as the app itself says for Share for Signature and as in Odoo (_has_to_be_signed: not is_expired; the portal page says the offer has expired).",
+   "repeat": "Orders: new quotation, Online Signature ticked, Expiration in 7 days, press Share for Signature. Change Expiration to yesterday, save. Open the Signing Link in a private window: Accept & Sign is there.",
+   "cause": "Workflow Share for Signature 6ab27f10789584ded342675d gives the link its end (23:59 on Expiration) once, when it is made; nothing shortens or closes the link when Expiration changes. Signed: confirm the order 6ab28144e606b26d2601895f starts on Signature filled, Status Quotation or Quotation Sent, Online Signature ticked, and has no condition on Expiration, so by its settings it would confirm the order. Not proved: the confirmation itself, because no signature can be stored with this connection.",
+   "where": "Orders / Share for Signature 6ab27f10789584ded342675d and Signed: confirm the order 6ab28144e606b26d2601895f",
+   "owner": "Casimir",
+   "effect": "A customer can accept an old price after the company has ended the offer, and the order would confirm itself.",
+   "evidence": [
+    "S01034 (first time), S01028 (second time, Expiration put back afterwards)",
+    "shots/extra/E2E-NEW-31-11-expired.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "id": "E2E-NEW-B1",
+   "flow": "E2E-NEW-31"
+  },
+  {
+   "step": 10,
+   "kind": "gap",
+   "title": "The signing page of a cancelled or already confirmed order still offers Accept & Sign",
+   "happens": "The link of a cancelled quotation, and of one the salesperson has confirmed, opens as before: the status bar reads Cancelled, but Add Signature, Signed By and the blue button Accept & Sign are there. No text says that the offer is closed.",
+   "should": "The page says that the offer is cancelled or confirmed and takes no signature, as in Odoo (the sign button hangs on _has_to_be_signed; a cancelled order shows a red notice).",
+   "repeat": "Orders: new quotation with Online Signature, press Share for Signature, then Cancel. Open the Signing Link in a private window.",
+   "cause": "Cancel 6ab1070a94093ab76bcc899e and Confirm 6ab10707886e6e7c8b386eb3 leave the fill-in link open. Signed: confirm the order only starts at Quotation or Quotation Sent, so the Status is safe by its settings, but then nobody is told that the customer tried to accept.",
+   "where": "Orders / Share for Signature 6ab27f10789584ded342675d, Cancel 6ab1070a94093ab76bcc899e",
+   "owner": "Casimir",
+   "effect": "The customer believes the order is placed; the salesperson hears nothing.",
+   "evidence": [
+    "S01031 and S01034 cancelled, S01030 confirmed",
+    "shots/extra/E2E-NEW-31-10-cancelled.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "id": "E2E-NEW-B2",
+   "flow": "E2E-NEW-31"
+  },
+  {
+   "step": 2,
+   "kind": "bug",
+   "title": "An invoice for a customer abroad keeps the domestic tax when it is confirmed right after saving",
+   "happens": "New customer invoice for a Singapore customer, 1 x a service of 500.00 with Sales Taxes 8% S. Saved, then Confirm 5 to 9 seconds later: the invoice is posted with Fiscal Position Foreign Trade, but the line still has 8% S: tax 40.00, total 540.00, and the entry books 40.00 to 470200 SST Control Account. It stays so. The same invoice, confirmed later (INV/2026/00074), has no tax and a total of 500.00.",
+   "should": "The tax follows the fiscal position whatever the speed of the clerk, as in Odoo, where the position changes the lines in the form before saving. Confirm waits for the swap, or does it itself.",
+   "repeat": "Invoices › New: Customer / Vendor = a company in Singapore, one line with a product that has 8% S, Submit. On the record that opens press Confirm at once. Read Tax and Total after half a minute.",
+   "cause": "The position is written after saving by 6ac342dd5fa8a0f296550b84 (Invoices: fiscal position from the customer). The lines are swapped by 6ac438f9f43c1c6efbe429e9 (Invoices: swap the taxes of lines saved before the fiscal position): it waits 5 seconds and goes on only while the Status is Draft. Confirm in that time makes the invoice Posted, so the swap is left out. Confirm itself does not look at the position.",
+   "where": "Invoices / workflow 6ac438f9f43c1c6efbe429e9 and Confirm one document",
+   "owner": "Casimir",
+   "effect": "A foreign customer is charged 8% SST that is not due, and the SST account is wrong. Nobody is told.",
+   "evidence": [
+    "INV/2026/00075, 00076, 00077: Confirm 7, 5 and 9 seconds after saving, each tax 40.00, total 540.00 (Cancelled afterwards)",
+    "INV/2026/00074: no tax, 500.00"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-34",
+   "id": "E2E-NEW-B3"
+  },
+  {
+   "step": 6,
+   "kind": "gap",
+   "title": "The first payment reminder a customer ever gets says that it was reminded before",
+   "happens": "Send Reminder on a customer who never had a reminder: with the oldest invoice 35 days late the letter and the mail say \"We have not yet received your payment for the amounts below, although we reminded you before.\" With 50 days late: \"Despite our earlier reminders the amounts below are still unpaid.\"",
+   "should": "The first letter to a customer is the First Reminder, the next one the second, and so on; or the words of the higher levels do not speak of earlier reminders unless one was sent.",
+   "repeat": "Contacts: new customer without Email. Invoices: customer invoice with Invoice Date 80 days ago, Confirm. View Overdue: tick it, More Actions > Send Reminder, answer yes. Open the new Payment Reminder in Statements of Account: Reminder Level Final Reminder, Message \"Despite our earlier reminders …\".",
+   "cause": "proved: Invoicing Sub - Make a statement of account 6b2ac635ffa867db919931ed, step What the statement says, takes the highest level whose Days the oldest overdue document has reached; the earlier reminders it reads are only used to refuse a second one on the same day.",
+   "where": "Contacts / Invoicing Sub - Make a statement of account 6b2ac635ffa867db919931ed; worksheet Reminder Levels (Message)",
+   "owner": "Casimir",
+   "effect": "A good customer who simply forgot gets a sharp letter about reminders that were never sent.",
+   "evidence": [
+    "Statements of Account: TEST 26DEC NEW Late Payer - 26/12/2026 (Second Reminder, sent 17:49)",
+    "Statements of Account: TEST 26DEC NEW Paper Customer - 26/12/2026 (Final Reminder, not sent)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-33",
+   "id": "E2E-NEW-B4"
+  },
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "Send Receipt in the back office opens with an empty address, although the order keeps the one used at the till",
+   "happens": "The receipt of a walk-in sale was mailed from the till. The order shows that address in Email and Receipt Sent is ticked. Send Receipt on the same order opens a window whose Email is empty.",
+   "should": "The window proposes the address that stands on the order, and the customer's address only when the order has none.",
+   "repeat": "Till: sell something without a customer, type an address on the receipt, press Send. POS Orders: open the order, press Send Receipt, look at Email in the window, press Cancel.",
+   "cause": "proved: the button Send Receipt 6b2b5f4abb0a1fd6d9c3639d fills Email 6b2b5f38bb0a1fd6d9c36391 with the Email of the Customer (45-buttons.md: 'the address is filled in from the customer'); a sale without a customer gives an empty value, and that hides the address stored on the order.",
+   "where": "POS Orders / button Send Receipt 6b2b5f4abb0a1fd6d9c3639d",
+   "owner": "Travis",
+   "effect": "Whoever sends the receipt again types the address by hand; with a slip it goes to a stranger.",
+   "evidence": [
+    "POS/2026/12/00536",
+    "shots/extram/receipt-window.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-36",
+   "id": "E2E-NEW-B5"
+  },
+  {
+   "id": "E2E-NEW-B6",
+   "flow": "E2E-NEW-37",
+   "step": 5,
+   "kind": "bug",
+   "title": "The interview email leaves out the place that was typed, and the window does not ask for a meeting link",
+   "happens": "The place typed in the Meeting window stood in the interview, but not in the email. A link had no field of its own.",
+   "should": "The email says where the interview is, or gives the link to join.",
+   "cause": "The step that writes the email read the place after the step Empty the form had cleared it (new email design of 26 December, 16:36).",
+   "where": "Applicants › Meeting, workflow Recruitment - Plan an interview 6b2ac35dfde3866cd8701c52",
+   "owner": "Travis",
+   "effect": "The applicant does not know where to go.",
+   "evidence": [
+    "email of 18:20 without a place"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "repeat": "Plan an interview with a place and invite the applicant.",
+   "repaired": "2026-12-26 18:32",
+   "repair": "The email reads place and link from the interview itself. The window has the field Interview Link, the email a button to join, and an invitation needs a place or a link.",
+   "retest": "Real email of 18:36: date, time, place and button are there. Without place and link the invitation is refused."
+  },
+  {
+   "id": "E2E-NEW-B7",
+   "flow": "E2E-NEW-33",
+   "step": 8,
+   "kind": "bug",
+   "title": "PDFs in emails arrive with a cut-off name such as \"2026.pdf\"",
+   "happens": "The statement arrived as \"2026.pdf\", the payment receipt as \"00099.pdf\".",
+   "should": "The name says which document it is.",
+   "cause": "Everything before the last slash of a file name is cut off in an email; numbers and dates hold slashes.",
+   "where": "payment receipt, statement of account, till receipt, delivery slip",
+   "owner": "Travis",
+   "effect": "The customer cannot tell the files apart.",
+   "evidence": [
+    "emails of 17:47 and 17:53"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "repeat": "Send a payment receipt.",
+   "repaired": "2026-12-26 18:59",
+   "repair": "Slashes become underscores, dates are written 26-12-2026.",
+   "retest": "Real emails of 19:31: \"Payment Receipt - PBNK1_2026_00099.pdf\" and \"Statement of Account - … - 26-12-2026.pdf\"."
+  },
+  {
+   "id": "E2E-NEW-B8",
+   "flow": "E2E-NEW-36",
+   "step": 6,
+   "kind": "bug",
+   "title": "The email of an invoice that is already paid at the till asks for payment",
+   "happens": "\"Please pay it by 26/12/2026\" although RM 0.00 is due.",
+   "should": "A paid invoice is not asked for again.",
+   "cause": "The email looked at a text of the workflow, not at the amount due.",
+   "where": "Send one invoice 6aed2c1e9ba1780c7247436d, mail/invoice.js",
+   "owner": "Travis",
+   "effect": "A customer who has paid is asked to pay again.",
+   "evidence": [
+    "email of 18:51, INV/2026/00119"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "repeat": "Send the invoice of a paid till sale.",
+   "repaired": "2026-12-26 18:59",
+   "repair": "When nothing is due the email says \"It is already paid. Thank you!\"",
+   "retest": "Tried on four examples (paid, open, partly paid, credit note). Not yet seen in a real email."
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Validate on a delivery and Cancel on its order at the same moment both go through and leave a mixture",
+   "happens": "The delivery ends as Done and the piece is out of stock (On Hand 0, value -60). But its operation reads 0 pieces, its line reads Cancelled, the order is Cancelled with Quantity Delivered 0 and Nothing to Deliver. Nobody sees from the order that the customer has the goods, and nothing can be returned or invoiced from it.",
+   "should": "One of the two wins. Either the delivery is Done, its operation and line say Done, and the order line says delivered 1. Or the delivery is Cancelled and the goods are still in stock. In Odoo the second of the two is refused.",
+   "repeat": "Orders: an order of 1 piece that is in stock, Confirm. Open its delivery (Transfers) in one window and the order in another. Press Validate and Cancel at the same moment. Then read the delivery's Operations and Detailed Operations and the order line. Pressing Cancel 3 seconds after Validate, or after Done, gives a clean end.",
+   "cause": "Proved with the records' logs. Validate works about 6 seconds (00:11:27 to 00:11:33) and looks at the status only at its start. Cancel starts 'Inventory - A cancelled sales order cancels its open deliveries', which finds the delivery still Ready, and its sub-process writes Cancelled on operations, lines and transfer without looking whether a validation has begun, although the transfer carries 'Validation Started (Service)'. At 00:11:33 both wrote: operation Cancelled, Done, quantity 0; transfer Cancelled, then Done. 'Delivered quantity to Sales' then counted 0.",
+   "where": "Workflows Transfers > Validate 6ac5a9a7a7d67805999c1b2e; Orders > Inventory - A cancelled sales order cancels its open deliveries 6b10ae657550ca82e6bcedd7 with Inventory Sub - Cancel one transfer of a cancelled sales order 6b10ae707550ca82e6bcfe8b",
+   "owner": "Teh Li Wei",
+   "effect": "Goods leave the house without a trace on the order: not invoiced, not returned; stock moves and order disagree. Rare: only within about a second.",
+   "evidence": [
+    "runs 6b2fe72ffde3866cd81bccdd and 6b2fe73531bdf1e3a60df41c",
+    "S01230 with WH/OUT/05010",
+    "S01236 with WH/OUT/05037",
+    "shots/extrab/E2E-NEW-09-r1-7.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-09",
+   "id": "E2E-NEW-B9"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Same fault as E2E-NEW-B9: Cancel of an order and Validate of its delivery at the same moment leave a delivery that is Done with cancelled operations",
+   "happens": "The delivery WH/OUT/05069 is Done, but both of its operations read Cancelled (6 chairs, 1 table), and the cancelled order S01242 says Quantity Delivered 0 for both. Here with goods that are not tracked in stock.",
+   "should": "One clear end: the delivery Done, its operations Done and the order lines say 6 and 1 delivered, or everything Cancelled with nothing delivered.",
+   "repeat": "An order of 6 chairs and 1 table, confirmed. Open the order in one window and its delivery in another. Press Cancel and Validate at the same moment, then read the delivery's Operations and the order lines.",
+   "cause": "The same as E2E-NEW-B9, proved there with the logs: Validate works about 6 seconds and looks at the status only at its start, and the workflow that cancels the deliveries of a cancelled order does not look whether a validation has begun.",
+   "where": "Workflows Transfers > Validate 6ac5a9a7a7d67805999c1b2e and Inventory Sub - Cancel one transfer of a cancelled sales order 6b10ae707550ca82e6bcfe8b",
+   "owner": "Teh Li Wei",
+   "effect": "Goods have left, but the order says that nothing was delivered: not invoiced, not returned.",
+   "evidence": [
+    "S01242 with WH/OUT/05069",
+    "shots/extrab/E2E-NEW-11-r1-7.jpg",
+    "two more cases in E2E-NEW-B9"
+   ],
+   "times_seen": 3,
+   "old": "E2E-NEW-B9",
+   "flow": "E2E-NEW-11",
+   "id": "E2E-NEW-B10"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Create Invoice pressed in two windows at the same moment bills the customer twice",
+   "happens": "The order gets two draft invoices: an empty one without lines, and one that has every line twice. For an order of 440.00 the second one says 880.00, can be confirmed (INV/2026/00183) and paid, and the order line says 4 of 2 invoiced. This came in 4 of 7 tries; in the other 3 there was one right invoice.",
+   "should": "One invoice of 440.00. The second press finds nothing left to invoice and makes nothing. The buttons Confirm and Create Bill do it right.",
+   "repeat": "A confirmed order with something to invoice, open in two windows. Press Create Invoice in both, choose Each order, press OK in both at the same moment. Read the order's Invoices and their lines after 20 seconds. Try it two or three times.",
+   "cause": "Proved with the two runs of S01253, both at 01:35:39. Both ask 'How many lines are there to invoice?' before the other one has written anything, and both go through 'Make the invoice'. Then 'Find the invoice just made' looks for a draft with this order as Source Document: both runs find the same one of the two, and 'One invoice line per order line' fills that one twice. Create Invoice has no guard against a second press on the same record, as Invoices > Confirm and 17 other buttons have (E2E-SVC-B4).",
+   "where": "Workflows Orders > Create Invoice 6ab2d6a0a2c872a5c1408ae6 and its sub-process Invoice one order 6aed2d6aba9d708102891429",
+   "owner": "Casimir",
+   "effect": "The customer is billed and may pay twice on one invoice; sales and tax are booked twice; an empty draft stays behind.",
+   "evidence": [
+    "runs 6b2ffaebbecccd95cf0ba5a5 and 6b2ffaebbecccd95cf0ba5b0 (S01253)",
+    "S01260, S01262, S01264",
+    "INV/2026/00183 of 880.00"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-NEW-12",
+   "id": "E2E-NEW-B11"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Pay pressed in two windows at the same moment can book the payment twice",
+   "happens": "Two payments of 440.00 stand on an invoice of 440.00 (INV/2026/00179: PBNK1/2026/00133 and 00134). The invoice says Paid with Amount Due -440.00, the bank account is 440.00 too high and the customer seems to have 440.00 to his credit. 4 of 13 tries.",
+   "should": "One payment of 440.00. The second press is dropped. If the second person presses OK a few seconds later, the app does refuse it already (it says 'Insufficient permissions').",
+   "repeat": "A posted invoice open in two windows. Press Pay in both, take the proposed amount, press OK in both at the same moment. Look at Payments and Amount Due after 20 seconds. It comes only sometimes: repeat it with part amounts on one invoice.",
+   "cause": "Proved with the two runs of INV/2026/00179, both at 01:20:35 and both through 'Record the customer's payment'. Register Payment has no guard against a second press on the same record, as Invoices > Confirm and 17 other buttons have (E2E-SVC-B4). Both runs see the whole amount open, and an amount above what is open is not refused (a surplus is kept as a credit, as in Odoo). In the tries with one payment the platform had started only one run.",
+   "where": "Workflow Invoices > Register Payment 6ab3581aa2c872a5c145b333 (button Pay)",
+   "owner": "Casimir",
+   "effect": "Money is booked twice; the bank reconciliation does not fit, and the customer may be paid back money that never came.",
+   "evidence": [
+    "runs 6b2ff763becccd95cf09b5de and 6b2ff763becccd95cf09b5fd",
+    "INV/2026/00179",
+    "INV/2026/00182 at 01:30:32",
+    "INV/2026/00183 and INV/2026/00187, one part each"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-NEW-12",
+   "id": "E2E-NEW-B12"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "A posted invoice that is reset to draft cannot be moved into the next year",
+   "happens": "After Reset to Draft and Invoice Date 2 January 2027, Confirm leaves it a draft with its 2026 number: 'The Date (02/01/2027) you've entered isn't aligned with the existing sequence number (.../2026/00003). Set a date in 2026, or cancel this document and make a new one.' The Number cannot be cleared.",
+   "should": "The same invoice is posted with the next number of 2027. Odoo refuses at first too, but lets the user clear the number and then numbers it anew.",
+   "repeat": "Own sales journal: confirm an invoice dated 31/12/2026, Reset to Draft, set Invoice Date and Due Date to 02/01/2027, Confirm; read 'Why it was not confirmed'.",
+   "cause": "Deliberate check of the workflow 'Confirm one document' (6b2fd9d2becccd95cf057763) as in addons/account/models/sequence_mixin.py _constrains_date_sequence, but Number is only shown, so the way Odoo offers (clear the number) does not exist.",
+   "where": "Invoices / workflow Confirm one document",
+   "owner": "not known",
+   "effect": "An invoice booked in the wrong year leaves a cancelled document and is typed again.",
+   "evidence": [
+    "record 8b03b50c-38c5-4d13-b192-c17676803238",
+    "second invoice d23e3888-1efa-40cd-9ab1-dc63960b3e8a (.../2026/00005)"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-13",
+   "id": "E2E-NEW-B13"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "Moving the Invoice Date later is refused because of the Due Date the app filled in itself",
+   "happens": "After Reset to Draft, saving only a later Invoice Date is refused: 'The due date cannot be before the invoice date.' The Due Date still holds the old date that Confirm wrote. The user must change it too.",
+   "should": "With no Payment Terms the filled-in Due Date moves along, or the save is allowed, as in Odoo, which has no such check.",
+   "repeat": "Invoice without Payment Terms: Confirm, Reset to Draft, change Invoice Date to a later day, Save.",
+   "cause": "Business rule of the 24 Dec scan (nocoly/build/rules-scan-2026-12-24.json: Status Draft, no Payment Terms, Due Date before Invoice Date gives an error); Due Date is not recalculated when Invoice Date changes.",
+   "where": "Invoices / that business rule",
+   "owner": "Travis",
+   "effect": "Anyone who corrects the date of an invoice gets an error about a field they did not type.",
+   "evidence": [
+    "record 8b03b50c-38c5-4d13-b192-c17676803238",
+    "record d23e3888-1efa-40cd-9ab1-dc63960b3e8a"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-13",
+   "id": "E2E-NEW-B14"
+  },
+  {
+   "step": 5,
+   "kind": "bug",
+   "title": "The second part of a leave that is split between two allocations gets no timesheet lines",
+   "happens": "A leave from 30 December to 4 January is split into two Approved requests. The December part puts its lines on the Time Off task at once. The January part gets none, not even after some minutes. The January line appeared only when a later public holiday made the app count the request again.",
+   "should": "Each approved part puts one 8-hour line for each of its working days on the timesheet.",
+   "repeat": "Employee with allocations for 2026 and 2027 of a type with approval None needed: ask for 30 December 2026 to 4 January 2027, then look at Project > Timesheets for this employee.",
+   "cause": "The part made by 'Time Off - The rest of a request becomes a request of its own' (6b2bb811becccd95cf7009b9) is added and approved by workflows. 'Time Off: approved time off is recorded as time spent' (6b207c88a7d279fdd1c24930, starts on a change of Status) ran once for the employee, for the 2-day December part only; no run for the January part.",
+   "where": "Workflows 6b2bb811becccd95cf7009b9 and 6b207c88a7d279fdd1c24930",
+   "owner": "Casimir",
+   "effect": "Timesheets and monthly hours miss the leave days of the second part; nobody is told.",
+   "evidence": [
+    "run 6b301131ffa867db91c4ac5a (only run for Bea)",
+    "Employees Bea e48de46e-c575-4afa-9ad1-3b19cd05bfb8 and Nia 2fcc8474-990d-49a6-9e7e-c9de699039d0"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-14",
+   "id": "E2E-NEW-B15"
+  },
+  {
+   "step": 6,
+   "kind": "gap",
+   "title": "A leave that runs past the end of the allocation is refused with 'You do not have any allocation'",
+   "happens": "The employee has 5 days until 31 December 2026 and asks from 30 December into January. Refused because: 'You do not have any allocation for this time off type. Please request an allocation before submitting your time off request.'",
+   "should": "The reason says that the allocation does not cover all the days. Odoo says the employee does not have a valid allocation to cover that request.",
+   "repeat": "One allocation ending 31/12/2026, ask for 30/12/2026 to 04/01/2027, read Refused because.",
+   "cause": "The check of a new or split request uses the no-allocation text for the uncovered part.",
+   "where": "Time Off / Refused because",
+   "owner": "Casimir",
+   "effect": "The employee thinks he has no allocation at all, although the balance shows 5 days.",
+   "evidence": [
+    "record 9c392cb3-8096-41d1-a5e8-04a84b387457",
+    "record baf301b2-6d32-4a4a-8312-c0b2d0ac81aa"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-14",
+   "id": "E2E-NEW-B16"
+  },
+  {
+   "step": 6,
+   "kind": "bug",
+   "title": "The credit warning stays after the customer has paid",
+   "happens": "A customer with a limit of RM 1,000.00 owes an invoice of 880.00 and has a confirmed order of 220.00 still to invoice. His open quotation of 110.00 warns with RM 1,210.00. The invoice is paid in full with Pay and reads Paid, Amount Due 0.00. The contact still shows Total Receivable 880.00, and the quotation still shows Credit Warning with RM 1,210.00 (looked at for more than two minutes, twice, with new records). The figure becomes 0.00 only when another quotation or order is made for that customer, or in the night at 01:40.",
+   "should": "As soon as the payment is booked, Total Receivable is 0.00 and the quotation shows no warning (0.00 + 220.00 + 110.00 = 330.00). In Odoo the figure is the sum of the open receivable items, so a payment counts at once (account/models/partner.py, _credit_debit_get).",
+   "repeat": "Companies: Sales Credit Limit on. A contact with Partner Limit ticked and Credit Limit 1000. Order for 880.00, confirm it, create the invoice and confirm it. Make a quotation of 220.00: it warns. Press Pay on the invoice. Open the contact (tab Sales & Purchase) and the quotation again after two minutes. Afterwards switch the setting off again.",
+   "cause": "Proved. The figure is worked out by 'Contacts Sub - A customer's limit and total due' (6b2ad396ffa867db91aa9996). For invoices it is called by 'Invoicing - What the customer of an invoice owes' (6b2ad3e9fde3866cd880e457), which starts only when Customer / Vendor or Status of a document changes; a payment changes only Payment Status and Amount Due of the invoice. The payment's own entry is a new posted document of the customer, but 'Invoicing Sub - Book one payment' (6b1613c4406cffbe8ad9d1f5), which writes it, may start only one other workflow ('An exchange difference goes with its match'; triggerType 1, processIds). 'Confirm one document' (6aed2a4a25c83a31540eb6aa) has the workflow on its list, this one has not. Run history: payment booked at 03:42:29, no run for the customer until the next quotation at 03:45:30.",
+   "where": "Workflow 6b1613c4406cffbe8ad9d1f5 (list of the workflows it may start) and workflow 6b2ad3e9fde3866cd880e457 (start condition)",
+   "owner": "Casimir",
+   "effect": "A salesperson who waited for the money still sees that the customer is over the limit and holds the goods back until the next day. It hurts only while the company uses credit limits (switched off today).",
+   "evidence": [
+    "INV/2026/00198 paid 03:23:26, contact still 880.00 at 03:27",
+    "INV/2026/00199 paid 03:42:29, contact still 880.00 until 03:45:30",
+    "shots/extra25f/E2E-NEW-26-r2-6.jpg (quotation S01324)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-26",
+   "id": "E2E-NEW-B17"
+  },
+  {
+   "step": 6,
+   "kind": "bug",
+   "title": "An import row with an unknown product becomes a vendor price without a product",
+   "happens": "Row with Product 'No Such Item' is stored as a price of the vendor with Product empty (price 9.00; second try 22.00). Product is required on the form.",
+   "should": "The row is refused and named, or left out.",
+   "repeat": "Purchase > Vendor Pricelists > Import Excel with columns Vendor, Product, Quantity, Unit Price; one row with a product that does not exist; choose Name for Vendor, leave the other settings, Start Import.",
+   "cause": "The import window opens with Skip error data and Trigger Workflow unticked; an unmatched relation value is then left empty and the required field is not enforced. No rule or workflow removes the row. With Skip error data ticked and the window's own mapping, not even the good row came in (the column Unit Price is also put on the field Unit).",
+   "where": "Vendor Pricelists / Excel import",
+   "owner": "platform",
+   "effect": "Price lines without a product are left in the list and nobody is told on the form.",
+   "evidence": [
+    "vendor TEST 26DEC NEW Import Supplies: 10 lines, one without product",
+    "vendor TEST 26DEC NEW Import Supplies B: line 22.00 without product"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-16",
+   "id": "E2E-NEW-B18"
+  },
+  {
+   "step": 6,
+   "also": "8",
+   "kind": "gap",
+   "title": "The import window does not say which field finds the vendor or customer, and puts Unit Price on Unit too",
+   "happens": "Start Import answers only '\"Vendor\"'s matched field is not set'. The user must find the small Map box and choose Name (same for Customer on Orders). In Vendor Pricelists the column Unit Price is also matched to the field Unit.",
+   "should": "Vendor and Customer are matched by name without help, and Unit is left empty.",
+   "repeat": "Import a file with a Vendor column into Vendor Pricelists, or a Customer column into Orders.",
+   "cause": "Platform default mapping of the import window; no saved import configuration for these two worksheets.",
+   "where": "Vendor Pricelists and Orders / Excel import",
+   "owner": "not known",
+   "effect": "A clerk is stopped by the window.",
+   "evidence": [
+    "picture shots/extrad/vp-start.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-16",
+   "id": "E2E-NEW-B19",
+   "closed": "A limit of HAP: its import window pairs the columns by itself. Customer and vendor are found by name since 27 December."
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "A new or imported product cannot be bought until Purchase is ticked",
+   "happens": "Imported products have Purchase off, like the empty product form, so the purchase order does not offer them.",
+   "should": "Odoo ticks Purchase on a new product, and 03-products.md says both Sales and Purchase are ticked on the empty form.",
+   "repeat": "Open an empty product form and look at Purchase; make a product and pick it on a purchase order line.",
+   "cause": "The control Purchase of Products has the default 0.",
+   "where": "Products / field Purchase",
+   "owner": "not known",
+   "effect": "Every imported product has to be opened and ticked before the first purchase.",
+   "evidence": [
+    "product a572c0eb-0fdc-41bc-997b-21d6f6e09a5c"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-16",
+   "id": "E2E-NEW-B20"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "Orders imported with the window's own settings are empty shells",
+   "happens": "The imported order has a number but no Status, date, Tax Mode, Salesperson or Warehouse. 'Trigger Workflow' is unticked when the window opens. With it ticked all five are filled.",
+   "should": "An imported order is a quotation like a typed one.",
+   "repeat": "Orders > Import Excel with Customer and Customer Reference; choose Name for Customer; Start Import; open the order.",
+   "cause": "These defaults are set by workflows, which the import does not start unless Trigger Workflow is ticked.",
+   "where": "Orders / Excel import",
+   "owner": "platform",
+   "effect": "Orders without a status cannot be worked with and nothing warns.",
+   "evidence": [
+    "record c7812257-e15d-4659-a783-23362ab6d683 (S01321, empty)",
+    "record 09f11ff9-5395-4d0b-840b-a3bee27ae30d (S01323, filled)"
+   ],
+   "times_seen": 1,
+   "flow": "E2E-NEW-16",
+   "id": "E2E-NEW-B21"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "Importing order lines by product name leaves the product empty",
+   "happens": "File with Product 'TEST ... import item 1' and Quantity 4: the line gets the quantity, no product. With the variant's full shown name '[reference] name' it works (Unit, price 11.00, 44.00).",
+   "should": "The product is found by its name, as on the product list; or the row is named as not found.",
+   "repeat": "On a quotation, Order Lines > Add records (import), a file with the columns Product and Quantity.",
+   "cause": "Order Lines Product points to Product Variants, matched by their Display Name '[reference] name' only.",
+   "where": "Orders / Order Lines table import",
+   "owner": "not known",
+   "effect": "A file with product names gives lines without products.",
+   "evidence": [
+    "order 09f11ff9-5395-4d0b-840b-a3bee27ae30d",
+    "picture shots/extrad/ol5.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-16",
+   "id": "E2E-NEW-B22",
+   "closed": "A limit of HAP: its import finds a product only by the name shown, [reference] name. The field now says so, and a line without a product is marked red."
+  },
+  {
+   "step": 9,
+   "kind": "bug",
+   "title": "Credit limits switched off (or changed) a second time within some minutes stay in force for part of the customers",
+   "happens": "Sales Credit Limit was switched on at 03:40:55 and off at 03:46:10. After a change the app works through all contacts one by one, about 8 minutes for 750. The switch-off came while it was still busy and started no run of its own. Eight contacts that had been handled before it (three customers with a limit of their own and five addresses of one of them) kept their limit in force, and with the switch off their open documents went on warning: quotations S00713 and S00681 and two draft invoices. The switch-off of 03:28:14 started no run either.",
+   "should": "After the last change every customer goes by what the company has set now: switched off, nobody has a limit and no document warns. Odoo reads the setting live each time (account_use_credit_limit in sale_order.py and account_move.py).",
+   "repeat": "Companies: tick Sales Credit Limit and save, untick it again after two to five minutes and save. Wait until the app is through (about 8 minutes after the first change). Contacts with the hidden field Limit that holds above 0 are left over; open a quotation of one of them: it still shows Credit Warning. To put it right: tick and untick within 20 seconds and wait 8 minutes.",
+   "cause": "Proved. 'Contacts - Every customer's credit limit when the company's changes' (6b2ad391e4b29d3f7dc5023d) runs for minutes on the company record. While a run works on a record, HAP starts no second run for a further change of that record and does not catch it up (nocoly/BUILDING.md, 'When a run starts, and when it is dropped'). Its sub-process (6b2ad396ffa867db91aa9996) reads the company anew for every contact, so only the contacts handled before the second change are wrong. Run history: the changes of 03:01:57, 03:10:49, 03:21:40 and 03:40:55 each got a run, those of 03:28:14 and 03:46:10 got none. The remedy in the same note: look at the company again at the end of the run and start over when it has changed.",
+   "where": "Workflow 6b2ad391e4b29d3f7dc5023d (Companies)",
+   "owner": "Casimir",
+   "effect": "Whoever corrects the setting within some minutes gets wrong limits for part of the customers. After a switch-off the warnings stay until the job of the night (01:40). Not tried, but it follows from that job's filter (only contacts whose limit is above 0): after off and on again, or a Default Credit Limit corrected at once, the customers handled first would stay without a limit until somebody changes them.",
+   "evidence": [
+    "Run history of 6b2ad391e4b29d3f7dc5023d against the log of the company, 27 Dec 03:01 to 03:46",
+    "8 contacts with Limit that holds 100.00 or 500.00 at 03:51, last changed 03:41:54 to 03:43:14, switch off since 03:46:10",
+    "Quotation S00713 (74.00) warned with RM 297.00 at 03:52 with the switch off; no warning any more at 03:56 after the clean-up"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-26",
+   "id": "E2E-NEW-B23"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "A price typed on a new quotation line is overwritten with the product price",
+   "happens": "New quotation, one line, Unit Price typed 200.00 (also 300.50, 1,234.56, 0.99). It is saved as typed, and about 10 seconds later the line shows the product's Sales Price 100.00 and the total is 110.00. Nothing tells the user. Typing the price again on the saved order stays.",
+   "should": "The typed price stays, as in Odoo.",
+   "repeat": "Sales > Orders > New: a customer, one line with a product whose Sales Price is 100, change Unit Price to 200, Submit, wait 30 seconds, reopen the order.",
+   "cause": "The line log shows the typed 1234.56 saved by the user and then changed to 100 by 'Order Lines: price from the pricelist' (6b2fda8cfde3866cd8196f66), 12 seconds later and after 'Orders: re-price the lines when the pricelist changes' (6b251d00f628c04aa3cb694b) ran on the new order, whose Pricelist is set as it is created. Probably that re-price marks the lines as to be priced anew, which drops hand prices. Both versions of the pricing workflow were changed late on 26 December (changes.jsonl); whether that change is the cause was not checked.",
+   "where": "Workflows 6b251d00f628c04aa3cb694b and 6b2fda8cfde3866cd8196f66, Order Lines / Unit Price",
+   "owner": "not known",
+   "effect": "Quotations go out, and are confirmed, at the wrong price.",
+   "evidence": [
+    "order line 9fa1e235-4844-4795-bab6-c817f348395b of order 6243c065-d34e-4c79-b567-eef5232e6869: log 1234.56 > 100",
+    "orders S01338, S01339 (run 1) and four orders of run 2"
+   ],
+   "times_seen": 8,
+   "flow": "E2E-NEW-17",
+   "id": "E2E-NEW-B24"
+  },
+  {
+   "step": 9,
+   "kind": "gap",
+   "title": "Submit without a connection does nothing and says nothing",
+   "happens": "Offline, Submit on a new quotation sends AddWorksheetRow, which fails (ERR_INTERNET_DISCONNECTED). No message, no window, no mark on the form; the button stays as it was. The form keeps what was typed, nothing is stored, and a second press online stores one quotation.",
+   "should": "Say that the record could not be saved (Odoo shows a 'Connection lost' notice).",
+   "repeat": "Sales > Orders > New, customer and one line, switch the browser offline, press Submit, wait 10 s.",
+   "cause": "not proved: the page shows no error for a failed save request; standard HAP form, not an app setting that was found.",
+   "where": "new record form (all worksheets likely; tried on Orders)",
+   "owner": "platform",
+   "effect": "A user can believe the record was saved and close the window.",
+   "evidence": [
+    "shots/extrag/30-9-offline.jpg",
+    "watched all page texts for 10 s: none about the failure"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-NEW-30",
+   "id": "E2E-NEW-B25",
+   "closed": "A limit of HAP: its own form says nothing when the connection is lost. Nothing is lost, and nothing is made twice."
+  },
+  {
+   "step": 2,
+   "kind": "gap",
+   "title": "Archive says the employee is archived the day after, but with today as the last day it happens at once",
+   "happens": "Archive with Departure Date today and Archive Employee On left empty: the employee is archived in the same minute. Archive Employee On reads today, Active is off, only Unarchive is offered, and the employee is not in the view Leaving. No message says so.",
+   "should": "The wording of the two help texts should say what happens: Odoo 19.0 archives at once whatever the date (hr_departure_wizard.py).",
+   "repeat": "Employees > New with only a name > Archive: Departure Reason Resigned, Departure Date today, Archive Employee On empty > OK. Look at Active and Archive Employee On. With a later Departure Date (today + 10 days) it is right: archived the day after.",
+   "cause": "Workflow Archive (6b202c7d37de72479d009b0e), code step in mode plan: `if (on === undefined || on < last) on = last > today ? last + 1 : last;` gives the day after only for a last day later than today. Its comment names Odoo 20 (hr_employee_departure.py) as the source; that source is not on this machine, so whether Odoo 20 does the same is not checked. Odoo 19.0 archives at once whatever the date (hr_departure_wizard.py).",
+   "where": "Employees, button Archive, workflow 6b202c7d37de72479d009b0e",
+   "owner": "Travis",
+   "effect": "On the last working day the employee is already gone from the list Employees. Way round: type tomorrow in Archive Employee On; then the employee stays until the night (seen on Night Aini B).",
+   "evidence": [
+    "run 6b2f8da4f628c04aa340e23a, 26 Dec 17:49:24, Night Aini",
+    "run 6b2f9014f628c04aa3411b16, 26 Dec 17:59:48, Night Esah",
+    "shots/extran/E2E-NEW-02-r1-2.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-02",
+   "id": "E2E-NEW-B26"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "The project of a newly confirmed order shows nothing still to invoice",
+   "happens": "A quotation of 10 hours at 150.00 (total 1,620.00) was confirmed on 26 December at 17:56. One project with one task was made, but its Still to Invoice was empty two minutes later, stored and on the form. The figure came only at 17:59, after 4 hours had been logged. A second order of 5 hours (S01072, total 810.00, confirmed at 18:03) did the same.",
+   "should": "Within two minutes after Confirm the project reads 1,620.00 (810.00 for the second order), as it does after every later change of the order.",
+   "repeat": "Make a service: Unit Hours, Sales Price 150, 8% S, Invoicing Policy Delivered quantities, Track Service From timesheets, Create on Order Project & Task. Sell 10 hours of it on a new quotation and press Confirm. Open the new project after two minutes: Still to Invoice is empty, while Amount to Invoice (MYR) of the order is 1,620.00.",
+   "cause": "The sub-process Sales Sub - A service makes its project and its task (6b2b4168ffa867db91f36f7f) writes Project on the order in its last step, It names the one that was made. Its setting lets it start only the seven workflows on its list (triggerType 1), and Project - What a project has still to invoice (6b2b7e2bfde3866cd807f8ce) is not on that list. That workflow starts on Status, Invoice Status or Project of an order when Project is filled; when Confirm changed the two statuses, Project was still empty. The run history shows no run of it for S01064 between Confirm (17:56:02) and the logged hours (17:59:17), and none at all for S01072. Repaired the same night (fixes/REPAIRS.md, E2E-PRJ-B5 and this finding): the sub-process's list now holds 6b2b7e2bfde3866cd807f8ce (read 27 Dec) and one place adds up. Not retested with a newly confirmed order.",
+   "where": "Orders / workflow 6b2b4168ffa867db91f36f7f, its setting of which workflows it may start",
+   "owner": "Casimir",
+   "effect": "The project manager sees no amount on a new project for the rest of the day, unless hours are logged. The job of 02:50 is there to fill it.",
+   "evidence": [
+    "sub-process run of 17:56:13 for S01064, last step It names the one that was made; order log 17:56:14: Project",
+    "first run of 6b2b7e2bfde3866cd807f8ce for S01064: run 6b2f8ff5ffa867db91ac2a0b at 17:59:17",
+    "S01072: Confirm run 6b2f9106becccd95cff86415 at 18:03:50, sub-process run 6b2f9112817e8dd5944edb4c at 18:04:02, no run of the figure",
+    "shots/extra2b/E2E-NEW-05-r1-1.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-NEW-05",
+   "id": "E2E-NEW-B27"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "Words of EMS that have no Chinese text in the zh_hans pack",
+   "happens": "In English on the Chinese screens. Fields: Leads › Activity State, Next Activity Deadline, Prorated Revenue, Similar Leads, Merged Into, Merged Opportunities, Job Position, Website, Street, Street 2, Country, State, City, ZIP; Sales Teams › Invoiced This Month; Invoices › Original Invoice Debited, Debit Notes, Sales Team; Contacts › On-time Rate, On-time Delivery; Transfers › Repairs; Activities › Feedback, Maintenance Request; Products › Task Template and the Stock tab items. Buttons: Debit Note, Merge, Remove Shipping, Create Repair, Put In Pack. Button groups: Activities, Discount & Shipping, Other Ways to Send, Undo or Stop, More Actions. Menu: Screen Messages (and most section titles such as Sales, Purchase, Inventory). Order form: Timesheets Period: Start Date / End Date and their hints.",
+   "should": "Every EMS word has a Chinese name in the pack.",
+   "repeat": "Open the app with the zh_hans pack; look at a lead, an order, a delivery and an invoice.",
+   "cause": "The pack (read 27 Dec) has no name for these items; compared by id with the live fields and buttons. Whether button groups and menu section titles can be translated at all is not checked. Platform words (Submit, Cancel, OK, Save, Comments) are not counted.",
+   "where": "language pack zh_hans 6b1ffa183766307cd0bd1852; nocoly/build/applang.py",
+   "owner": "Travis",
+   "effect": "A Chinese-speaking colleague reads a mix of Chinese and English.",
+   "evidence": [
+    "tmp/extrae/english-left.json",
+    "shot E2E-NEW-21-r3-8.jpg"
+   ],
+   "flow": "E2E-NEW-21",
+   "id": "E2E-NEW-B28"
+  },
+  {
+   "step": 6,
+   "kind": "gap",
+   "title": "On a phone the lines of an order show number, type and product, but not the quantity or the price",
+   "happens": "The table Order Lines has three columns on a phone: Sequence, Display Type, Product. For the quantity, the unit price and the subtotal one opens each line. On a saved order there is one other way: the small table sign turns the table sideways over the whole screen, and the quantity comes only after swiping past Combo Choices and Description. A new order that is being typed has no such sign.",
+   "should": "A salesperson reads product, quantity and subtotal of every line at one look, as on the computer.",
+   "repeat": "Open EMS on a phone (or in a browser that acts as an iPhone), Sales > Orders, open any order, tab Order Lines.",
+   "cause": "Proved in the code of the phone page (worksheet entry file): without the table setting h5abstractids (fields shown on a phone) HAP draws the first three fields of the table. The setting is empty on Order Lines 6ab0c740e43d174ab37535b0 and on all 15 line tables of the app (read live 27 Dec 2026). A repair is to choose Product, Quantity and Subtotal there.",
+   "where": "Orders 6ab09897e43d174ab3752d7b, table Order Lines; the other 14 line tables in the same way",
+   "owner": "Casimir",
+   "effect": "Whoever checks an order at the customer's has to open every line or turn the table round, and can overlook a wrong quantity.",
+   "evidence": [
+    "S01396",
+    "shots/extrap/m70.jpg (saved order)",
+    "shots/extrap/m72.jpg (table turned)",
+    "shots/extrap/n18-lines.jpg (new order)"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-18",
+   "id": "E2E-NEW-B29"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "On a phone the order list shows neither the total nor the status of an order",
+   "happens": "The card of an order shows its number, the order date, the delivery date and the customer. Total, Status and Invoice Status are chosen for the card but are not drawn. In the view My Quotations the card shows the number only.",
+   "should": "The card shows customer, total and status, so that a quotation can be told from a confirmed order without opening it.",
+   "repeat": "On a phone: Sales > Orders, view Quotations & Orders, search S01396.",
+   "cause": "Proved in the code of the phone page: a view with the card style 0 (appshowtype missing or 0) draws at most 3 of its card fields; the view has 6 besides the number, Total comes fourth and Status fifth. Read live 27 Dec 2026: 23 list views are cut at 3 fields in this way (Orders 2, Invoices 3, Payments 3, Contacts 2, Products 2 ...). 37 views of Inventory have the style 2, which shows all their fields (Transfers > Deliveries for example; done by Teh Li Wei last night). A repair: the same style here, or Total and Status among the first three.",
+   "where": "Orders 6ab09897e43d174ab3752d7b, view Quotations & Orders (card fields: Number, Quotation/Order Date, Delivery Date, Customer, Total, Status, Invoice Status); the 23 views are in tmp/extrap/scan.json",
+   "owner": "Casimir",
+   "effect": "A salesperson on the road cannot see in the list which quotations are confirmed or how large they are.",
+   "evidence": [
+    "S01396",
+    "shots/extrap/n18-card.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-NEW-18",
+   "id": "E2E-NEW-B30"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "On a phone most lists show only the name of a record: an approved and a refused day off look the same",
+   "happens": "Time Off shows two identical cards 'TEST 26DEC NEW Phone Worker on TEST 26DEC NEW phone day off: 1 day', one Approved and one Refused, without state or date. Expenses shows the description only, no amount and no state; the manager's lists To Approve are the same. A way round is the board By Status, where one moves sideways through the states.",
+   "should": "The cards show what the columns show on the computer: for Time Off the dates, the days and the Status, for Expenses the employee, the total and the Status.",
+   "repeat": "On a phone: Time Off > Time Off, view Time Off, search NEW Phone Worker. Or Expenses, view All or To Approve.",
+   "cause": "Proved: a phone card draws the card fields of the view (displayControls), and these views have none chosen; the columns of the computer are not used. Read live 27 Dec 2026, 13:00: 274 of the 363 list views of the visible worksheets have no card fields, among them all of Time Off (21 of 21), Expenses (6 of 6), Employees (19), Project (25), Fleet (16), Purchase (8), and 54 of 76 in Invoicing. 37 views of Inventory have card fields and the style 2, which shows them all (done by Teh Li Wei last night). A repair: choose card fields and the style 2 in the other views, module by module.",
+   "where": "Time Off 6b203231050e3b2a11d0deb0 and Expenses 6b20b4bb050e3b2a11d0f8e8, all list views; every view by name in tmp/extrap/scan.json (k = number of card fields, a = style)",
+   "owner": "Travis",
+   "effect": "An employee must open every request to know what became of it; a manager approves from a list without days and amounts.",
+   "evidence": [
+    "shots/extrap/n19-list1.jpg",
+    "shots/extrap/n19-list2.jpg"
+   ],
+   "times_seen": 3,
+   "old": "same family as E2E-NEW-B30",
+   "flow": "E2E-NEW-19",
+   "id": "E2E-NEW-B31"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "A backslash in a contact name disappears from the name shown in pickers and on documents",
+   "happens": "Name is stored as typed, but Display Name drops or changes backslashes: 'Sons \\ 50%' is shown as 'Sons  50%'; 'A\\B \\n C\\\\D' is shown as 'AB', a line break, 'C\\D'. No message.",
+   "should": "Display Name shows the name exactly as typed.",
+   "repeat": "Contacts > New, Name: X O'Brien \\ 50%. Save, search the list: the backslash is gone.",
+   "cause": "Contacts Display Name is a function field (type 53, mdfunction) built from Name with TRIM/CONCAT; the function reads the backslash in the value as an escape sign. Seen on two new contacts.",
+   "where": "Contacts > Display Name (function field over Name 6aa8a3b34a22ad87b728c4ff)",
+   "owner": "platform",
+   "effect": "A company or address with a backslash is named wrongly on pickers, lists and printed documents.",
+   "evidence": [
+    "record 6cf33568-2ee5-48db-84c5-9f9d191b4911",
+    "record 82885426-989d-48c6-a8c0-e5b423580415"
+   ],
+   "times_seen": 3,
+   "flow": "E2E-NEW-23",
+   "id": "E2E-NEW-B32",
+   "closed": "A limit of HAP: its formulas read a backslash as a special sign. The name itself is stored as typed."
+  },
+  {
+   "step": 3,
+   "also": "4",
+   "kind": "bug",
+   "title": "A 100-line order gets two stock operations for its last two lines and ships too much",
+   "happens": "The delivery has 102 operations. Lines 99 and 100 each have two. Demand is 154 A and 101 B instead of 150 and 100. Validate ships all of it: On Hand 46 and 99 instead of 50 and 100, and the order's delivered quantities are wrong on two lines. No message and no failed run.",
+   "should": "One operation per order line: 100 operations, 150 A and 100 B.",
+   "repeat": "Sales > new quotation with 100 lines of two tracked products (Import > Add records), Submit, Confirm, wait until the delivery stops growing, count Operations.",
+   "cause": "'Inventory - Sales Order creates Delivery' (6afaa371714186313dc33390) needs 20 minutes or more for 100 lines. 'Inventory - The deliveries of a confirmed sales order follow its lines' (6b10b5cd406cffbe8a9f893f) runs at the same time (both 'running' for S01441 from 13:43-13:44) and, as read from the result, makes a move for lines that have none yet; the first workflow then makes it again. The second half is inferred from timing and records, not read in the nodes.",
+   "where": "Orders workflows 6afaa371714186313dc33390 and 6b10b5cd406cffbe8a9f893f",
+   "owner": "not known",
+   "effect": "The customer gets more goods than ordered and billed; stock is wrong.",
+   "evidence": [
+    "run 6b30a568fde3866cd8308825",
+    "run 6b30a5a3fde3866cd83089d1",
+    "S01397 and S01441: 102 operations each, the extra ones on lines 99 and 100"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-22",
+   "id": "E2E-NEW-B33"
+  },
+  {
+   "step": 3,
+   "kind": "bug",
+   "title": "The delivery of a 100-line order takes half an hour or more, and cannot be worked on meanwhile",
+   "happens": "The delivery of an order with 100 lines had 5 of 100 operations 283 seconds after Confirm, with three repeats in the app (28 December, 09:30).",
+   "should": "Ready within minutes, or a clear notice that reservation is still running.",
+   "repeat": "As above; watch the Operations of the delivery.",
+   "cause": "not proved: lines are processed one by one by sub-processes, while several testers loaded the app",
+   "where": "Sales delivery and reservation workflows",
+   "owner": "not known",
+   "effect": "The warehouse cannot pick or ship a long order for a long time.",
+   "evidence": [
+    "counts over time: 66 operations at 12:53, 102 with 71 Ready at 13:25, 102 Ready at 14:14"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-NEW-22",
+   "id": "E2E-NEW-B34",
+   "was_closed": "The load of the test: 13 testers and repeats worked in the app at that time. On a quiet app one line takes about 1.2 seconds (measured with orders of 25 lines)."
+  }
+ ],
+ "noticed": [
+  "The Send window of an order shows Message and Copy To only; it does not name the address the mail goes to (it stands on the customer card behind the window). Odoo names the recipient in the window.",
+  "E2E-NEW-31: the signing page lists every detail of the customer, empty ones too, as a label with a grey dash; Odoo leaves empty lines out (only how it looks).",
+  "Fiscal position Foreign Trade takes 0% NA off a line 6 to 20 seconds after saving (as the tenant's Odoo, TEST-RUN-2026-12.md: saas-19.4 map_tax). LHDN wants a tax on every line, so for each export invoice of a service the clerk must choose 0% NA again by hand before Send To MyInvois; the refusal says so clearly.",
+  "A refused (Invalid) e-invoice is sent again on the same MyInvois Document, as in Odoo (l10n_my_edi/models/account_move.py:174): the flow text expected two documents.",
+  "Also on a bill the fiscal position Foreign Trade takes 0% NA off the line after saving; the clerk has to choose it again before LHDN takes the document.",
+  "The mandatory day 'TEST TimeOff 33 - stock count (everyone)' of 15 Dec stands on 5 January 2027 with no department: every leave request that covers that day is refused for everyone, officers too (recorded choice in 33-time-off.md).",
+  "After Sales Credit Limit is switched on or off the app works through all contacts one by one, the oldest first: 720 contacts took about 8 minutes. Until then the newest customers have no limit yet, and nobody is told. A limit typed on a contact counts within seconds.",
+  "The list Quotations & Orders has no columns Untaxed Amount and Tax.",
+  "An export leaves its row count in the app log, but the file link only comes as a screen push; testers cannot read exported files.",
+  "Validate on a delivery and Confirm on an order ask no question (the flow expected a Chinese one for Validate); nothing to translate there.",
+  "A quantity typed as 0.001 is rounded to 0.00 on the screen and a line with quantity 0.00 is accepted and saved on a quotation.",
+  "An Expiration before the order date is taken without a word; the quotation only shows under Expired Quotations.",
+  "Base Amount of the tax items of a customer invoice is stored negative (same sign as the balance).",
+  "Import of order lines (Add records) left Product empty both with the internal reference and with the variant's record id; only the full shown name '[reference] name' fills it (wider than E2E-NEW-B22).",
+  "Failed run at 12:19:09, Invoice Lines: keep the line's tax ids, 'record does not exist' at Write the tax ids, record titled 'Extra' (run 6b3091b8becccd95cf16741b); not tied to a record of mine."
+ ]
+}

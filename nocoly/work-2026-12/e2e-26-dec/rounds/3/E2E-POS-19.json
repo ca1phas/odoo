@@ -1,0 +1,24 @@
+{
+ "flow": "E2E-POS-19",
+ "round": "3",
+ "turn": 0,
+ "at": "2026-12-28 03:47",
+ "secs": 485,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass"
+ },
+ "lost": [],
+ "won": [],
+ "note": [],
+ "failed": []
+}

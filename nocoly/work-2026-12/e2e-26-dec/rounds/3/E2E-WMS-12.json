@@ -1,0 +1,32 @@
+{
+ "flow": "E2E-WMS-12",
+ "round": "3",
+ "turn": 0,
+ "at": "2026-12-28 09:47",
+ "secs": 653,
+ "got": {
+  "1": "fail",
+  "2": "fail"
+ },
+ "lost": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "won": [],
+ "note": [
+  "ERROR outside a step: part stopped: a step did not end in time, the page was opened anew  at Flow.step (/tmp/claude-0/s/540252497051/scratchpad/uft/lib/kit.js:107:55) at async eval (eval at run (/tmp/claude-0/s/540252497051/scratchpad/uft/lib/daemon.js:22:16), <anonymous>:128:1)"
+ ],
+ "failed": []
+}

@@ -134,18 +134,24 @@ export function autoForm(schema) {
 }
 
 export default function FormScreen({ entry }) {
-  const { notify, confirm, setTitle, openAction, openRecord, replace } = useDeck(); const w = useWidth(); const phone = w < 768; const wide = w >= 1180;
+  const { notify, confirm, setTitle, openAction, openRecord, replace, back, stack } = useDeck(); const w = useWidth(); const phone = w < 768; const wide = w >= 1180;
   const sch = useSchema(entry.ws); const schema = sch.data;
   const action = useMemo(() => formAction(entry.action, wsName(entry.ws) || entry.ws, entry.module), [entry.id, entry.ws]); // eslint-disable-line
   const rec = useLoad(() => record(entry.ws, entry.rowId), [entry.ws, entry.rowId]); const btn = useLoad(async () => buttonsOf(await getSchema(entry.ws), entry.rowId), [entry.ws, entry.rowId]);
   const [busy, setBusy] = useState(''); const [wiz, setWiz] = useState(null); const [part, setPart] = useState(null); const [fresh, setFresh] = useState(null); const [opening, setOpening] = useState('');
   const alive = useRef(true); useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const turn = useRef(0); // the newest press: an older one that is still being looked after does not free the buttons
   useEffect(() => { setFresh(null); }, [rec.data, entry.rowId]);
   const read = rec.key === JSON.stringify([entry.ws, entry.rowId]) ? rec.data : undefined; const row = fresh && fresh.rowid === entry.rowId ? fresh : read;
   const form = useMemo(() => (schema ? action.form || autoForm(schema) : {}), [schema, action]);
   const titleC = schema && ([].concat(form.title || schema.titleField.id).map((t) => field(schema, t)).filter(Boolean).find((c, i, l) => i === l.length - 1 || !row || has(row[c.id])) || schema.titleField); const title = row && titleC ? text(titleC, row[titleC.id]) || 'Unnamed' : entry.title;
   useEffect(() => { if (title && title !== entry.title) setTitle(entry.id, title); }, [title, entry.id]); // eslint-disable-line
   const edit = () => schema && openRecordWindow(schema, entry.rowId);
+  // what may be seen of the record here: the fields the app's own form shows, and hidden ones this page names (a status, a ribbon)
+  const shown = useMemo(() => {
+    if (!schema) return undefined; const said = JSON.stringify(form); const list = schema.fields.filter((c) => c.id !== 'utime' && mayRead(c) && !isSystem(c) && (c.fp[0] !== '0' || said.includes(`"${c.name}`)));
+    return (r) => JSON.stringify(list.map((c) => text(c, r[c.id])));
+  }, [schema, form]);
   const ids = entry.ids || []; const at = ids.indexOf(entry.rowId); const step = (n) => (at >= 0 && ids[at + n] ? () => replace(entry.id, { rowId: ids[at + n], title: '' }) : null);
   useEffect(() => { // e edits, the arrows walk through the records
     const f = (e) => {
@@ -161,22 +167,27 @@ export default function FormScreen({ entry }) {
   // the newest record behind a relation; long lists arrive as a number only
   const newest = async (c, value) => { const l = links(value); if (l.length) return l[l.length - 1]; const t = await getSchema(c.to); const r = await related(schema.id, entry.rowId, c.id, { size: 50 }); const x = r.rows.slice().sort((p, q) => (p.ctime < q.ctime ? 1 : -1))[0]; return x && { id: x.rowid, name: text(t.titleField, x[t.titleField.id]) || 'Draft' }; };
   // what a button has made beside this record (an invoice, a delivery …) is one press away, as Odoo opens it
-  const made = async (old) => {
+  // and what a later workflow writes on this one shows by itself
+  const made = async (old, seen) => {
     const list = (form.stats || []).map((s) => ({ s, c: s.relation && field(schema, s.relation) })).filter((x) => x.c && x.c.to);
-    for (let i = 0; i < 6 && list.length; i++) {
+    for (let i = 0; i < 6; i++) {
       let now = null; try { now = await record(entry.ws, entry.rowId); } catch (e) { return; } if (!alive.current) return;
       const x = list.find(({ c }) => linkCount(now[c.id]) > linkCount(old[c.id]));
       if (x) { setFresh(now); const n = await newest(x.c, now[x.c.id]).catch(() => null); if (n && alive.current) notify(`${x.s.label}: ${n.name}`, 'success', '', { label: 'Open', run: () => openRecord(x.c.to, n.id, n.name, { action: x.s.to && getAction(x.s.to, entry.module) ? x.s.to : undefined }) }); setTimeout(() => changed(entry.ws), 6000); return; }
+      if (now.utime !== seen) { seen = now.utime; setFresh(now); changed(entry.ws); }
       await sleep(3000);
     }
   };
-  const follow = async (name, before) => {
-    const old = row; setBusy(name); const moved = await settle(schema, entry.rowId, before, { onChange: (r) => alive.current && setFresh(r) }); if (!alive.current) return;
-    setBusy(''); made(old); if (!moved) notify(`“${name}” was started, but this record has not changed yet. The app may still be working on it, or it sent you a message.`, 'warning');
+  const follow = async (name, old) => {
+    const id = ++turn.current; const free = () => { if (alive.current && turn.current === id) setBusy(''); }; let seen = old.utime; setBusy(name);
+    const moved = await settle(schema, entry.rowId, old, { shown, onCalm: free, onChange: (r) => { seen = r.utime; if (alive.current) setFresh(r); } });
+    if (moved === 'gone') { if (alive.current) { back(stack.findIndex((e) => e.id === entry.id) - 1); notify(`“${title}” was deleted.`, 'success'); } changed(entry.ws); return; }
+    if (!alive.current) return;
+    free(); made(old, seen); if (!moved) notify(`“${name}” was started, but this record has not changed yet. The app may still be working on it, or it sent you a message.`, 'warning');
   };
   const press = async (b) => {
     if (b.own) { if (b.own.to) openAction(b.own.to, { title: b.own.title, from: { ws: schema.key, rowId: entry.rowId, title, row, ...b.own.give } }); else setPart(b.own); return; }
-    const how = way(b, schema); const before = row.utime; const again = () => changed(entry.ws);
+    const how = way(b, schema); const before = row; const again = () => changed(entry.ws);
     try {
       if (how === 'wizard') { setWiz(b); return; }
       if (how === 'create') { await create(b, schema, entry.rowId, title, again); return; }
@@ -253,6 +264,6 @@ export default function FormScreen({ entry }) {
         {form.chatter !== false && schema && row && <Chatter key={entry.rowId} schema={schema} row={row} title={title} onEdit={edit} />}
       </div>
       {part && DASH[part.dash] && React.createElement(DASH[part.dash], { schema, row, title, conf: part, onClose: () => setPart(null) })}
-      {wiz && <Wizard b={wiz} schema={schema} row={row} onClose={() => setWiz(null)} onDone={(name) => { const before = row.utime; setWiz(null); follow(name, before); }} />}
+      {wiz && <Wizard b={wiz} schema={schema} row={row} onClose={() => setWiz(null)} onDone={(name) => { setWiz(null); follow(name, row); }} />}
     </>);
 }

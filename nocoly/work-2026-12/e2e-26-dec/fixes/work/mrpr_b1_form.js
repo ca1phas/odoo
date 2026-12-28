@@ -1,0 +1,5 @@
+const L1 = [['Contact Tags', {'Name': 'TEST mrpr tag off'}, 'Contact Tags'], ['Departments', {'Department Name': 'TEST mrpr department off'}, 'Departments'], ['Product Tags', {'Name': 'TEST mrpr product tag off'}, 'Product Tags'], ['POS Categories', {'Category Name': 'TEST mrpr till category off'}, 'All'], ['Equipment', {'Equipment Name': 'TEST mrpr equipment off'}, 'Equipment'], ['Analytic Accounts', {'Analytic Account': 'TEST mrpr analytic off'}, 'Analytic Accounts'], ['Projects', {'Name': 'TEST mrpr project off'}, 'Projects'], ['Job Positions', {'Job Position': 'TEST mrpr job off'}, 'Job Positions']];
+const made = [];
+for (const [ws, v, view] of L1) { try { const r = await ems.create(ws, {...v, 'Active': 'off'}, view); made.push([ws, r.rowId, r.ok]); if (!r.rowId) console.log(ws, 'not made', JSON.stringify(r).slice(0, 220)); } catch (e) { console.log(ws, 'ERROR', String(e.message).slice(0, 220)); await ems.cancelNew().catch(() => {}); } }
+await sleep(15000);
+for (const [ws, id, ok] of made) if (id) console.log(ws, id, JSON.stringify(await api.get(ws, id, ['Active', 'Made on the Form (Service)'])));

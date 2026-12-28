@@ -1826,7 +1826,7 @@ MCP's `get_record_list`) has no such way: with the worksheet as view it returns 
 - **An import that starts no workflows** (*Trigger Workflow* not ticked) goes round every check that a workflow makes.
 - **What HAP's *Identify duplicates* › *Skip* sees**: an equal value on a record, and the second of two equal values in the file. Capitals and spaces between words make another
   value; spaces before and after do not count. *Check an Import File* in the Operation Deck names such rows before the import.
-- **A signature cannot be stored from the browser of a cloud session** (*token parse error*): the connection replaces the header the upload needs. In a normal browser it is stored.
+- **A signature cannot be stored from the browser of a cloud session** (*token parse error*): the connection replaces the header the upload needs. In a normal browser it is stored. The test helper of 27 December sends it as a form, like other files (`work-2026-12/e2e-26-dec/lib/ems.js`, `putb64`), and then it is stored too.
 
 ### Custom buttons: look, order, menus (25 Dec 2026)
 
@@ -1863,3 +1863,18 @@ MCP's `get_record_list`) has no such way: with the worksheet as view it returns 
 - **A save of all fields can bring back leftovers.** Saving *Locations* made two relation fields *Scrap* without a partner appear; they
   are hidden and renamed `ZZ obsolete – Scrap 1/2`. Compare the number of fields before and after each save.
 - **What a role gets from HAP differs from what an administrator gets**: `worksheets/44-role-plan.md` › *HAP answers a role differently*.
+
+### Found 26 Dec 2026, evening (end-to-end test)
+
+- **HAP's word search looks only at the first five words** (`keyWords` of `GetFilterRows`, the search box of a list, `api.find` of the test helper): a name of more than five words finds other records with the same first five. Compare the exact name afterwards.
+- **A step reads a field when it runs.** A value typed into a window is gone for every step after the one that empties the window's fields; read it from the record it was written to.
+- **A file name in an e-mail is cut at the last "/"**: a print step whose name holds a number such as WH/OUT/1 or a date arrives as "1.pdf". Make the name in a code step, slashes replaced.
+- **A bulk step (412, 413) did not keep its filter and hit every record** of the worksheet: relation "is" (33) with a value from a code step, together with roll-ups and two "or" groups. Build such a change per record, in a sub-process.
+- **A field added over the API can stay invisible to every reading until the next change of that worksheet.** Look again after another small change before adding it a second time.
+- **Saving a view's filter wraps a condition on a person once more**: read back as it was saved it looks right, but it then matches nobody, and the view is empty for everybody. Send the person's id back as it is stored, then open the view (`fixlib.save_view` in `work-2026-12/e2e-26-dec` does it).
+- **What a phone shows is set on its own** (read in the phone page's code, 27 Dec 2026): a list's cards draw the view's card fields (`displayControls`), not its columns: with none chosen a card shows only the name; with the style `appshowtype` 0 or none at most three of them, with 2 all. A line table draws the first three fields of the table's setting `h5abstractids`, in that order; without it the first three fields of the table. Every new list view and line table needs both (`work-2026-12/e2e-26-dec/fixes/work/pc_*.py` sets them for a whole module).
+- **A step that changes or deletes all records of a search at once stops the run when there are too many** ("批量动作来源数据太多"): 126 records stopped the hourly stock report for good on 27 Dec, 100 went through. The search has a limit (`numberFieldValue.fieldValue`); set it where the number grows with the data, and let the rest go with the next run. The 147 steps of this kind: `work-2026-12/e2e-26-dec/health/BATCH-STEPS.md`.
+- **A record's time reaches a code step without its seconds** (27 Dec 2026): a copy made at second 57 looked older than its original's minute and was not recognised as a copy. Compare with a margin of a minute, or give the copy a mark of its own.
+- **A document whose lines are made one by one can be confirmed too early**: a credit note of 40 lines was posted with the 14 that were there (RM 410.00 instead of 1,220.00). Since then *Lines Being Made (Service)* on Invoices holds *Confirm* back until all lines are there; a new workflow that makes documents with lines must set and clear it.
+- **A chart on a page needs the right to read its worksheet**: for a role without it the place shows a lock and "Cannot generate the Chart", and an administrator never sees that. Look at a new page or chart as the role that uses it: `AppManagement/SetDebugRoles` with the role's id, and with an empty list to go back (`work-2026-12/e2e-26-dec/fixes/me/role_view.py`). It switches the whole account, in every window and for every script: pause everything else first, and always switch back.
+- **A workflow starts others only when they stand on its list** (`triggerType` 1, `processIds` in `getProcessConfig`): a deletion or an update in a step starts nothing else. Look there first when "the other workflow does not run".

@@ -1,0 +1,1 @@
+{ const r = await visit(five.slice(S.i5 || 0), 200); S.bad5 = (S.bad5 || []).concat(r.bad); S.i5 = (S.i5 || 0) + r.n; log(`menu 5: ${S.i5} of ${five.length}; wrong now: ${r.bad.join(' | ').slice(0, 700)}`); }

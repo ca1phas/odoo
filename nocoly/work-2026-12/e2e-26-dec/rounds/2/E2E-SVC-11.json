@@ -1,0 +1,25 @@
+{
+ "flow": "E2E-SVC-11",
+ "round": "2",
+ "turn": 0,
+ "at": "2026-12-26 14:46",
+ "secs": 424,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass",
+  "12": "pass"
+ },
+ "lost": [],
+ "won": [],
+ "note": [],
+ "failed": []
+}

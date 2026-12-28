@@ -1,0 +1,9 @@
+const fs = process.getBuiltinModule('fs'), out = 'tmp/extraz/out.txt'; const put = (...a) => fs.appendFileSync(L.ROOT + '/' + out, a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n');
+const p = ems.page;
+await ems.list('Vendor Pricelists', 'All'); await sleep(2000); await p.mouse.click(1574, 249); await sleep(5000); await p.mouse.move(1150, 850); let hit = p.getByText(/new vendor prices? ha(s|ve) no product: TEST 26DEC NEW/);
+for (let i = 0; i < 45 && !(await hit.count()); i++) { await p.mouse.wheel(0, 1500); await sleep(700); }
+put('inbox', await hit.count(), (await hit.allInnerTexts()).map(x => x.replace(/\s+/g, ' ').slice(0, 420)).slice(0, 2)); if (await hit.count()) { await hit.first().scrollIntoViewIfNeeded(); await sleep(800); await p.screenshot({path: 'shots/extraz/inbox.jpg', type: 'jpeg', quality: 60, clip: {x: 740, y: 490, width: 810, height: 610}}); }
+const PG = JSON.parse(fs.readFileSync(L.ROOT + '/tmp/extraz/pg.json', 'utf8')), APPID = '6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9'; const cdp = await p.context().newCDPSession(p);
+await cdp.send('Emulation.setUserAgentOverride', {userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1', platform: 'iPhone'}); await p.setViewportSize({width: 390, height: 844});
+for (const k of ['date', 'forecast']) { await p.goto(`${L.BASE}/mobile/customPage/${APPID}/${PG[k][1]}/${PG[k][0]}`, {waitUntil: 'domcontentloaded', timeout: 45000}); for (let i = 0; i < 18; i++) { await sleep(1000); if (await p.getByText(/Figures made at/).count()) break; } await sleep(2500); put('phone', k, p.url().replace(/.*nocoly.com/, '').slice(0, 40), await p.getByText(/Figures made at/).allInnerTexts()); await p.screenshot({path: `shots/extraz/phone-${k}.jpg`, type: 'jpeg', quality: 60}); }
+await cdp.detach(); await p.setViewportSize({width: 1600, height: 1100});

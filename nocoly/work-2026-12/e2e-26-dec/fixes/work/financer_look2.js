@@ -1,0 +1,1 @@
+await ems.page.goto('about:blank'); await ems.open('Scrap', 'bbc167d9-ff33-4506-abcf-5a1fbd78871f'); await sleep(4000); const p = ems.page; const t = (await p.locator('.recordInfoForm:visible, .recordInfoCon:visible').last().innerText().catch(() => '')).replace(/\s+/g, ' '); log(t.slice(0, 700)); await ems.shot('scrap-move');

@@ -1,0 +1,25 @@
+{
+ "flow": "E2E-NEW-23",
+ "round": "3",
+ "turn": 0,
+ "at": "2026-12-28 09:51",
+ "secs": 858,
+ "got": {
+  "1": "fail",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass"
+ },
+ "lost": [],
+ "won": [],
+ "note": [],
+ "failed": [
+  "FAILED 09:41:51 Order Lines › Stock availability: one line | [00032164433] TEST 26DEC NEW x3 <b>odd</b> \"cup\" & 茶杯 | 筛选条件值为空 记录ID at step The line's order | run 6b31be245f5d49a6335243e2 wf 6afabc62714186313dc4ab73"
+ ]
+}

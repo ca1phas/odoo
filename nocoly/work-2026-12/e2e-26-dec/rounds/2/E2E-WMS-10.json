@@ -1,0 +1,42 @@
+{
+ "flow": "E2E-WMS-10",
+ "round": "2",
+ "turn": 0,
+ "at": "2026-12-27 17:14",
+ "secs": 1869,
+ "got": {
+  "1": "fail",
+  "2": "fail",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass",
+  "12": "pass",
+  "13": "pass",
+  "14": "pass",
+  "15": "pass"
+ },
+ "lost": [
+  1,
+  2
+ ],
+ "won": [],
+ "note": [],
+ "failed": [
+  "FAILED 16:58:53 Purchase Order Lines › Purchase Order Lines: To Bill follows the quantities | R4 | 数据不存在 at step Nothing to bill | run 6b30d34de4b29d3f7d508fb9 wf 6b1fb644a7d279fdd1b0fe7e",
+  "FAILED 16:58:53 Purchase Order Lines › Purchase Order Lines: To Bill follows the quantities | R6 | 数据不存在 at step Nothing to bill | run 6b30d34de4b29d3f7d508fa6 wf 6b1fb644a7d279fdd1b0fe7e",
+  "FAILED 16:58:53 Purchase Order Lines › Purchase Order Lines: To Bill follows the quantities | R7 | 数据不存在 at step Nothing to bill | run 6b30d34de4b29d3f7d508fa4 wf 6b1fb644a7d279fdd1b0fe7e",
+  "FAILED 16:58:54 Purchase Order Lines › Purchase Order Lines: To Bill follows the quantities | R4 | 数据不存在 at step Nothing to bill | run 6b30d34de4b29d3f7d508faf wf 6b1fb644a7d279fdd1b0fe7e",
+  "FAILED 16:58:54 Purchase Order Lines › Purchase Order Lines: To Bill follows the quantities | R5 | 数据不存在 at step Nothing to bill | run 6b30d34de4b29d3f7d508fba wf 6b1fb644a7d279fdd1b0fe7e",
+  "FAILED 16:58:54 Purchase Order Lines › Purchase Order Lines: To Bill follows the quantities | R6 | 数据不存在 at step Nothing to bill | run 6b30d34effa867db91e0baf4 wf 6b1fb644a7d279fdd1b0fe7e",
+  "FAILED 16:58:54 Purchase Order Lines › Purchase Order Lines: To Bill follows the quantities | R7 | 数据不存在 at step Nothing to bill | run 6b30d34effa867db91e0baf3 wf 6b1fb644a7d279fdd1b0fe7e",
+  "FAILED 16:58:55 Purchase Order Lines › Purchase Order Lines: To Bill follows the quantities | R5 | 数据不存在 at step Nothing to bill | run 6b30d34effa867db91e0baf7 wf 6b1fb644a7d279fdd1b0fe7e",
+  "FAILED 16:58:55 Purchase Order Lines › Purchase Order Lines: To Bill follows the quantities | R8 | 数据不存在 at step Nothing to bill | run 6b30d34de4b29d3f7d508fb3 wf 6b1fb644a7d279fdd1b0fe7e",
+  "FAILED 16:58:55 Purchase Order Lines › Purchase Order Lines: To Bill follows the quantities | R8 | 数据不存在 at step Nothing to bill | run 6b30d34effa867db91e0bafc wf 6b1fb644a7d279fdd1b0fe7e"
+ ]
+}

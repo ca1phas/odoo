@@ -1,0 +1,27 @@
+{
+ "flow": "E2E-SALES-04",
+ "round": "4.1",
+ "turn": 1,
+ "at": "2026-12-28 11:23",
+ "secs": 867,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "fail",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "fail",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass"
+ },
+ "lost": [
+  4,
+  8
+ ],
+ "won": [],
+ "note": [],
+ "failed": []
+}

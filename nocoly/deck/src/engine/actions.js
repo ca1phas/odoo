@@ -55,6 +55,6 @@ export function measures(schema, action) {
 // {name: label or value} of a module file -> values as the new-record window takes them
 export function toValues(schema, o) {
   const out = {};
-  Object.entries(o || {}).forEach(([n, v]) => { const c = field(schema, n); if (!c || c.type === 30) return; const k = kind(c); const opt = (c.options || []).find((x) => x.value === v); out[c.id] = k === 'opt' || k === 'opts' ? (opt ? JSON.stringify([opt.key]) : String(v)[0] === '[' ? v : '') : k === 'bool' ? (v ? '1' : '0') : k === 'user' && v === 'me' ? JSON.stringify([{ accountId: me.id, fullname: me.name, avatar: me.avatar }]) : String(v); });
+  Object.entries(o || {}).forEach(([n, v]) => { const c = field(schema, n); if (!c || c.type === 30) return; const k = kind(c); const opt = (c.options || []).find((x) => x.value === v); out[c.id] = k === 'opt' || k === 'opts' ? (opt ? JSON.stringify([opt.key]) : String(v)[0] === '[' ? v : '') : k === 'bool' ? (v ? '1' : '0') : k === 'user' && v === 'nobody' ? '[]' : k === 'user' && v === 'me' ? JSON.stringify([{ accountId: me.id, fullname: me.name, avatar: me.avatar }]) : String(v); });
   return out;
 }

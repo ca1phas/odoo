@@ -1,0 +1,8 @@
+const fs = process.getBuiltinModule('fs'); const F = '/tmp/claude-0/s/540252497051/scratchpad/uft/fixes/work/b34/state.json';
+const D = fs.existsSync(F) ? JSON.parse(fs.readFileSync(F)) : {}; const keep = () => fs.writeFileSync(F, JSON.stringify(D, null, 1));
+const N = D.names = D.names || {buyer: 'TEST 28DEC B34 Buyer', a: 'TEST 28DEC B34 item A', b: 'TEST 28DEC B34 item B'}; D.refA = D.refA || '935' + String(Date.now()).slice(-6); D.refB = D.refB || '936' + String(Date.now()).slice(-6); keep();
+if (!D.buyer) { D.buyer = (await ems.create('Contacts', {'Name': N.buyer, 'Country': 'Malaysia'}, 'Contacts')).rowId; keep(); }
+for (const [k, n, ref] of [['a', N.a, D.refA], ['b', N.b, D.refB]]) if (!D[k]) { D[k] = (await ems.create('Products', {'Name': n, 'Sales Price': 10, 'Sales Taxes': '10% G', 'Internal Reference': ref, 'Invoicing Policy': 'Ordered quantities'}, 'Products')).rowId; keep(); }
+for (const k of ['a', 'b']) for (let i = 0; i < 30 && !D[k + 'V']; i++) { const l = await api.related('Products', D[k], 'Variants', ['Product']); if (l[0]) { D[k + 'V'] = l[0]._rowid; keep(); } else await sleep(3000); }
+for (const [k, n, ref] of [['qa', N.a, D.refA], ['qb', N.b, D.refB]]) if (!D[k]) { const id = (await ems.create('Stock', {'Product': `[${ref}] ${n}`, 'Location': 'WH/Stock', 'Counted': 20000}, 'Stock')).rowId; await sleep(4000); await ems.open('Stock', id); await ems.press('Apply'); D[k] = id; keep(); }
+await sleep(5000); log('stock', JSON.stringify(await api.get('Stock', D.qa, ['On Hand', 'Reserved'])), JSON.stringify(await api.get('Stock', D.qb, ['On Hand', 'Reserved']))); log(JSON.stringify(D));

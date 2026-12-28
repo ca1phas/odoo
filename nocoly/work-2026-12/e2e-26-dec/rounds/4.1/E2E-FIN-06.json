@@ -1,0 +1,27 @@
+{
+ "flow": "E2E-FIN-06",
+ "round": "4.1",
+ "turn": 0,
+ "at": "2026-12-28 12:08",
+ "secs": 1123,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "fail",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "error",
+  "8": "pass"
+ },
+ "lost": [
+  3,
+  7
+ ],
+ "won": [],
+ "note": [],
+ "failed": [
+  "FAILED 12:02:04 Payments › Payments: number it, and the invoice follows | PZKGLD/2026/00090 | 子流程未全部执行成功 at step Look at it again | run 6b31df3ce4b29d3f7d77f30c wf 6ac47926a7d6780599905412",
+  "FAILED 12:02:50 Payments › Invoicing Sub - A payment is booked as it now stands | PZKGLD/2026/00090 | 筛选条件值为空 Journal Entry at step One of its items, booked again | run 6b31df6a2b0b9f9f3ef66506 wf 6b2dbc23fde3866cd887f711"
+ ]
+}

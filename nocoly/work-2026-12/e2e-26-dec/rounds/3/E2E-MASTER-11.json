@@ -1,0 +1,25 @@
+{
+ "flow": "E2E-MASTER-11",
+ "round": "3",
+ "turn": 0,
+ "at": "2026-12-28 05:59",
+ "secs": 714,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "fail",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass"
+ },
+ "lost": [
+  6
+ ],
+ "won": [],
+ "note": [],
+ "failed": []
+}

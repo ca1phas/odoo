@@ -1,0 +1,22 @@
+{
+ "flow": "E2E-PUR-09",
+ "round": "2",
+ "turn": 1,
+ "at": "2026-12-26 19:47",
+ "secs": 762,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass"
+ },
+ "lost": [],
+ "won": [],
+ "note": [],
+ "failed": []
+}

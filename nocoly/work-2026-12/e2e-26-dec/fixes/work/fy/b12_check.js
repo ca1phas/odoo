@@ -1,0 +1,25 @@
+const fs=require('fs'); const load=f=>new Function('input','var output;'+fs.readFileSync(f,'utf8')+';return output;'); const A=load('b12_old.js'),B=load('b12_new.js');
+const base={status:'Paid',number:'PX/2026/00001',date:'2026-12-28',amount:'200',ptype:'Receive',partner_type:'Customer',memo:'m',method:'Manual',macc:'acc1',pid:'p1',cid:'',prec:'rec1',ppay:'pay1',corec:'rec0',copay:'pay0',entry:'e1',estate:'Posted',ename:'PX/2026/00001',
+ xid:'["1","2"]',xacc:'["acc1","rec1"]',xdebit:'["200.00","0.00"]',xcredit:'["0.00","200.00"]',xname:'["Manual: m","Manual: m"]',xamtc:'["",""]',xcur:'["",""]'};
+let ok=0,bad=0; const t=(name,ch,want)=>{const i={...base,...ch},a=A(i),b=B(i); const same=JSON.stringify(a)===JSON.stringify(b); const good=b.act===want.act&&(want.same===undefined||same===want.same)&&b.count===(want.count||'0'); good?ok++:bad++; console.log(good?'ok ':'BAD',name,'| old',a.act,'new',b.act,'items',b.count,'total',b.total,same?'same as before':'differs');};
+t('all right',{}, {act:'none',same:true});
+t('entry without a number',{ename:''},{act:'post',same:false});
+t('entry reads Draft',{ename:'Draft'},{act:'post',same:false});
+t('entry reads Draft, as a list',{ename:'["Draft"]'},{act:'post',same:false});
+t('payment not numbered yet',{number:'',ename:''},{act:'none',same:true});
+t('payment reads Draft, entry too',{number:'Draft',ename:'Draft'},{act:'none',same:true});
+t('payment reads Draft, entry empty',{number:'Draft',ename:''},{act:'none',same:true});
+t('no entry yet',{entry:'',estate:'',ename:''},{act:'make',same:true,count:'2'});
+t('no entry, no number',{entry:'',estate:'',ename:'',number:'Draft'},{act:'make',same:true,count:'2'});
+t('amount changed',{amount:'150'},{act:'rewrite',same:true,count:'2'});
+t('amount changed and no number',{amount:'150',ename:''},{act:'rewrite',same:true,count:'2'});
+t('confirmed again after a reset',{estate:'Draft'},{act:'post',same:true});
+t('confirmed again, entry without a number',{estate:'Draft',ename:''},{act:'post',same:true});
+t('reset to draft',{status:'Draft'},{act:'draft',same:true});
+t('reset to draft, entry without a number',{status:'Draft',ename:''},{act:'draft',same:true});
+t('cancelled, posted',{status:'Canceled'},{act:'cancel',same:true});
+t('cancelled, draft entry, no number',{status:'Canceled',estate:'Draft',ename:''},{act:'delete',same:true});
+t('rejected, no number',{status:'Rejected',ename:''},{act:'none',same:true});
+t('reconciled, no number',{status:'Reconciled',ename:''},{act:'post',same:false});
+t('no account: refused',{macc:'',ename:''},{act:'none',same:true});
+console.log(ok,'ok',bad,'bad');

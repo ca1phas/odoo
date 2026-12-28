@@ -1,6 +1,6 @@
 # register/: the selling screen of Point of Sale
 
-It sells as the shop's real till does: the script in the field *Terminal Cashier Screen* of POS Terminals (called POS System until 25 December 2026), version 47. `import Register from './register'` brings its styles along.
+It sells as the shop's real till does: the script in the field *Terminal Cashier Screen* of POS Terminals (called POS System until 25 December 2026), version 51 of 26 December 2026. `import Register from './register'` brings its styles along.
 
 | Prop | What it is |
 |---|---|
@@ -17,7 +17,8 @@ It sells as the shop's real till does: the script in the field *Terminal Cashier
 - It needs react 18 only. The server is called through `window.api.call`; the cashier comes from the page around (`md.global.Account`).
 - Styles: `till.css`, every rule under `.pos-till`, sizes in px, the font is the page's own. After changing a class run `node css.mjs`.
 - Printing while the receipt is on the screen prints the receipt only, on any page.
-- When the real till changes: change it there first, then copy the function to the same place here (index.js down to "UI", and till/).
+- The receipt is the real till's too (`receiptFor`, `slipView`); it is read back from the saved order. Not here: sending it by email, making the invoice, correcting a customer.
+- When the real till changes: change it there first, then copy the function to the same place here (index.js down to "UI", the receipt, and till/).
 
-Reads: POS Terminals, POS Configs, Sessions, POS Payment Methods, POS Presets, POS Categories, Products, Product Variants, Template Attribute Values, Product Categories, Product Combos, Combo Items, Pricelists, Price Rules, Taxes, Rounding Methods, Contacts, Operation Types, Locations, Stock, Lots & Serial Numbers, Packaging Barcodes, Units & Packagings, POS Orders, POS Order Lines, POS Payments, Pack Operation Lots.
+Reads: POS Terminals, POS Configs, Sessions, POS Payment Methods, POS Presets, POS Categories, Products, Product Variants, Template Attribute Values, Product Categories, Product Combos, Combo Items, Pricelists, Price Rules, Taxes, Rounding Methods, Companies, Contacts, Operation Types, Locations, Stock, Lots & Serial Numbers, Packaging Barcodes, Units & Packagings, POS Orders, POS Order Lines, POS Payments, Pack Operation Lots.
 Writes: POS Orders, POS Order Lines, POS Payments, Pack Operation Lots; on POS Terminals the terminal's status, cart, parked orders and counters.

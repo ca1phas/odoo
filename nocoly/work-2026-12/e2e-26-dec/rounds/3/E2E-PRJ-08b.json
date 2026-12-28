@@ -1,0 +1,27 @@
+{
+ "flow": "E2E-PRJ-08",
+ "round": "3",
+ "turn": 1,
+ "at": "2026-12-28 05:07",
+ "secs": 498,
+ "got": {
+  "1": "pass",
+  "2": "fail",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "fail",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass"
+ },
+ "lost": [
+  2,
+  7
+ ],
+ "won": [],
+ "note": [],
+ "failed": []
+}

@@ -1,0 +1,4 @@
+const B = T.from('E2E-SALES-01'); const got = {}; const h = async r => { if (/report\/getData/i.test(r.url())) { const j = await r.json().catch(() => null); if (j?.data?.name) got[j.data.name] = r.request(); } }; page.on('response', h);
+await ems.go('/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b2e398f6f4d484d6cd652b9/6b2abd78234ba14d93ba6d26', true); await sleep(14000); page.off('response', h);
+for (const n of ['By product', 'By customer']) { const q = got[n], hd = q.headers(); delete hd['content-length']; const body = JSON.parse(q.postData());
+  const r = await page.request.post(q.url(), {headers: hd, data: JSON.stringify({...body, filters: [[{controlId: '6ab0c864e43d174ab37535f8', dataType: 29, spliceType: 1, filterType: 24, dateRange: 0, value: '', values: [B.deskVariant]}]]})}); const d = (await r.json()).data; log(n, JSON.stringify(d.data).slice(0, 700), JSON.stringify(d.valueMap).slice(0, 300), JSON.stringify(d.columnSummary || '').slice(0,200)); }

@@ -26,7 +26,7 @@ function Batch({ schema, sel, clear, total }) {
   const go = async (b) => {
     if (!(await confirm({ title: b.name, text: `${b.question || b.name + '?'}`, more: `${sel.length} record${sel.length > 1 ? 's' : ''} selected.`, ok: b.ok }))) return;
     let bad = 0; for (let i = 0; i < sel.length; i++) { setBusy(`${b.name} ${i + 1} / ${sel.length}`); try { await run(b, schema, sel[i]); } catch (e) { bad += 1; } }
-    setBusy(''); notify(bad ? `${sel.length - bad} started, ${bad} refused.` : `“${b.name}” started for ${sel.length} record${sel.length > 1 ? 's' : ''}.`, bad ? 'warning' : 'success'); clear(); await sleep(4000); changed(schema.id); await sleep(8000); changed(schema.id);
+    setBusy(''); notify(bad ? `${sel.length - bad} started, ${bad} refused.` : `“${b.name}” started for ${sel.length} record${sel.length > 1 ? 's' : ''}.`, bad ? 'warning' : 'success'); clear(); await sleep(4000); changed(schema.id); await sleep(8000); changed(schema.id); await sleep(10000); changed(schema.id);
   };
   return (
     <div className="dk-selbar"><span className="dk-selected"><b>{sel.length}</b> selected{total > sel.length ? ` of ${total}` : ''}<button type="button" title="Unselect" onClick={clear}><Icon name="x" size={12} /></button></span>
@@ -35,7 +35,7 @@ function Batch({ schema, sel, clear, total }) {
 }
 function RowButtons({ schema, row, list }) { // a few of the app's buttons in the line itself: 'Approve' or { name, if }
   const { notify } = useDeck(); const [busy, set] = useState(''); const names = list.filter((b) => !b.if || matches(schema, row, b.if, me.id)).map((b) => b.name || b);
-  const go = async (e, n) => { e.stopPropagation(); set(n); try { const b = (await buttonsOf(schema, row.rowid)).find((x) => x.name === n); if (!b) notify(`“${n}” is not possible for this record now.`, 'warning'); else if (way(b, schema) !== 'run') openRecordWindow(schema, row.rowid); else { await run(b, schema, row.rowid); await sleep(2500); changed(schema.id); setTimeout(() => changed(schema.id), 6000); } } catch (x) { notify(x.message, 'danger', n); } set(''); };
+  const go = async (e, n) => { e.stopPropagation(); set(n); try { const b = (await buttonsOf(schema, row.rowid)).find((x) => x.name === n); if (!b) notify(`“${n}” is not possible for this record now.`, 'warning'); else if (way(b, schema) !== 'run') openRecordWindow(schema, row.rowid); else { await run(b, schema, row.rowid); await sleep(2500); changed(schema.id); [6000, 18000].forEach((ms) => setTimeout(() => changed(schema.id), ms)); } } catch (x) { notify(x.message, 'danger', n); } set(''); };
   return <span className="dk-rowbtns">{names.map((n) => <button type="button" key={n} className="dk-btn second small" disabled={!!busy} onClick={(e) => go(e, n)}>{busy === n ? <Spin size={11} /> : n}</button>)}</span>;
 }
 

@@ -1,0 +1,2 @@
+cd /tmp/claude-0/s/540252497051/scratchpad/uft/fixes/work/fy/brand/nocoly/deck
+for m in purchase inventory manufacturing maintenance invoicing sales expenses pos crm fleet employees timeoff recruitment project contacts; do echo "== $m $(date -u -d '+8 hours' +%H:%M:%S)"; timeout 1500 node tools/check_t.mjs --module $m --daemon 9530 2>&1 | grep -v "^ok " | tail -8 | cut -c1-260; done; echo "== end $(date -u -d '+8 hours' +%H:%M:%S)"

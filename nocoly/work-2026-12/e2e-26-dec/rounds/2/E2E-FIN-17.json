@@ -1,0 +1,28 @@
+{
+ "flow": "E2E-FIN-17",
+ "round": "2",
+ "turn": 0,
+ "at": "2026-12-27 13:50",
+ "secs": 531,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "fail"
+ },
+ "lost": [
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11
+ ],
+ "won": [],
+ "note": [
+  "ERROR outside a step: part stopped: a step did not end in time, the page was opened anew  at Flow.step (/tmp/claude-0/s/540252497051/scratchpad/uft/lib/kit.js:107:55) at async eval (eval at run (/tmp/claude-0/s/540252497051/scratchpad/uft/lib/daemon.js:22:16), <anonymous>:78:1)"
+ ],
+ "failed": []
+}

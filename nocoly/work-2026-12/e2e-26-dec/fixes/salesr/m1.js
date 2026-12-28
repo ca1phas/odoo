@@ -1,0 +1,3 @@
+const A = ['Company', 'Address Type', 'Street', 'City', 'State', 'ZIP', 'Country'], v = async t => log(t, JSON.stringify(await ems.values(A)));
+await ems.startNew('Contacts', 'Contacts'); await ems.fill({'Company': NM('Garden Sdn Bhd')}); await sleep(2000); await v('company chosen on a new contact'); await ems.cancelNew();
+await ems.open('Contacts', M.cust); await ems.tab('Contacts'); await ems.page.getByText('New Contact', {exact: true}).filter({visible: true}).last().click(); await sleep(3500); await v('from the tab of the company'); await ems.cancelNew().catch(e => log(String(e).slice(0, 100)));

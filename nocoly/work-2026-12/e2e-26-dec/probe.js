@@ -1,0 +1,6 @@
+let req; const h = r => { if (/report\/getData/i.test(r.url()) && /6ab354263bd0d5cfc333898d/.test(r.postData() || '')) req = r; }; page.on('request', h);
+await ems.go('/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9/6b2e398f6f4d484d6cd652b9/6ab353b77e7f0f2333bec7d2', true); for (let i = 0; i < 40 && !req; i++) await sleep(500); await sleep(3000); page.off('request', h);
+const B = T.from('E2E-SALES-01'); const cust = L.fieldOf(L.wsMeta('Orders'), 'Customer').controlId, body = JSON.parse(req.postData()), hd = req.headers(); delete hd['content-length'];
+const ask = async filters => { const r = await page.request.post(req.url(), {headers: hd, data: JSON.stringify({...body, filters})}); const j = await r.json(); const d = j.data || {}; return JSON.stringify({name: d.name, status: d.status, map: (d.map || []).map(g => (g.value || []).map(v => v.v)), summary: d.summary && d.summary.sum, msg: j.msg || j.exception}).slice(0, 200); };
+const item = {controlId: cust, dataType: 29, spliceType: 1, filterType: 24, dateRange: 0, value: '', values: [B.buyer]};
+log('none', await ask([])); log('flat', await ask([item])); log('nested', await ask([[item]])); log('group', await ask([{controlId: '', spliceType: 1, isGroup: true, groupFilters: [item]}]));

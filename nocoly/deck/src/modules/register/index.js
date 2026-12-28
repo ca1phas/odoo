@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { callWs, currentUser, pushUniqueId } from './hap';
 import { W, F, K } from './till/names';
-import { R, mapTaxes, ratesOf, lineSums, groupsOf, shareLines, discountBack, comboPieces, comboPrices, toStep, payState, askFor, priceOf } from './till/sums';
-import { json, rel, ids, one, keys, filled, num, setOf, upFrom, ctl, kept, keep, stamp, initials, underParents, pause, waitFor } from './till/basics';
+import { R, mapTaxes, ratesOf, lineSums, groupsOf, shareLines, discountBack, comboPieces, comboPrices, taxParts, taxTotals, toStep, payState, askFor, priceOf } from './till/sums';
+import { json, rel, ids, one, keys, filled, num, setOf, upFrom, ctl, kept, keep, stamp, initials, inOrder, picture, underParents, pause, waitFor } from './till/basics';
+import { qrPath } from './till/qr';
 import { clock, date as sayDate, datetime as sayMoment } from '../../hap/format.js';
 import './till.css';
 
@@ -103,6 +104,12 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
   const refused = (what, id, r) => new Error(r && r.resultCode === 7 ? 'You do not have the right to do this (' + called(id) + '). Ask an administrator.' : what + ' ' + called(id) + ' failed (code ' + (r && r.resultCode) + ').');
   // Every record with every field: getType 7 is what the form's own record picker asks for. The plain list leaves fields out.
   async function rows(worksheetId, filterControls, keyWords, most) {
+    // the word search looks at five words at most: the words after them are looked for among the records that the first five bring
+    const words = String(keyWords || '').split(/\s+/).filter(Boolean);
+    if (words.length > 5) {
+      const first = await rows(worksheetId, filterControls, words.slice(0, 5).join(' '));
+      return first.length ? rows(worksheetId, [{ controlId: 'rowid', dataType: 2, spliceType: 1, filterType: 2, values: first.map((r) => r.rowid) }], words.slice(5).join(' '), most) : [];
+    }
     let out = [], page = 1;
     while (page < 21) {
       const r = await api('GetFilterRows', { worksheetId, pageSize: most || 500, pageIndex: page, searchType: 1, status: 1, getType: 7, keyWords: keyWords || '',
@@ -146,9 +153,10 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       const look = async (ws, id, what) => { if (!id) return {}; const d = await detail(ws, id).catch(() => ({})); if (!d.rowid && !unread.includes(what)) unread.push(what); return d; };
       const PACKS = 'the barcodes of packs, so a pack cannot be scanned';
       const PLACE = "this shop's stock location, so serial numbers of other shops are offered too";
-      const [pms, vars, prods, taxRows, ctcs, prs, cbs, cis, rls, cats, tabRows, listRows, rounding, opType, valueRows, packRows, unitRows] = await Promise.all([
+      const [pms, vars, prods, taxRows, ctcs, prs, cbs, cis, rls, cats, tabRows, listRows, company, rounding, opType, valueRows, packRows, unitRows] = await Promise.all([
         rows(W.methods), rows(W.variants), rows(W.products), rows(W.taxes), rows(W.contacts), rows(W.presets), rows(W.combos), rows(W.comboItems),
         rows(W.rules), rows(W.categs), rows(W.tabs).catch(none), rows(W.pricelists),
+        look(W.companies, one(cfg[F.cfgCompany]), 'the company, so its name and tax number are not on the receipt'),
         on(F.cfgRoundOn) && one(cfg[F.cfgRound]) ? detail(W.roundings, one(cfg[F.cfgRound])) : null,
         look(W.opTypes, one(cfg[F.cfgOpType]), PLACE),
         rows(W.values).catch(none),
@@ -173,7 +181,7 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       const tmpl = {};
       prods.forEach((p) => { tmpl[p.rowid] = p; });
       const values = {};                                                         // {a value on a product: its attribute, where it stands}
-      valueRows.forEach((x) => { values[x.rowid] = { of: (rel(x[F.tvAttr])[0] || {}).name || '', seq: num(x[F.tvSeq]) }; });
+      valueRows.sort(inOrder(F.tvSeq)).forEach((x, i) => { values[x.rowid] = { of: (rel(x[F.tvAttr])[0] || {}).name || '', seq: i }; });
       const limit = on(F.cfgLimit) ? ids(cfg[F.cfgTabs]) : null;
       const products = {};
       vars.forEach((v) => {
@@ -192,7 +200,7 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       const items = {}, choices = {}, combos = {};
       cis.sort((a, b) => String(a.ctime).localeCompare(String(b.ctime))).forEach((it) => { const slot = one(it[F.ciCombo]), pv = one(it[F.ciProduct]); if (!slot || !products[pv]) return;
         (items[slot] = items[slot] || []).push({ id: it.rowid, name: products[pv].name, productId: pv, extra: num(it[F.ciExtra]) }); });
-      cbs.sort((a, b) => num(a[F.cbSeq]) - num(b[F.cbSeq])).forEach((c, i) => {
+      cbs.sort(inOrder(F.cbSeq)).forEach((c, i) => {
         const free = c[F.cbUpsell] === '1' ? 0 : filled(c[F.cbFree]) ? Math.max(0, num(c[F.cbFree])) : 1;
         if (items[c.rowid]) choices[c.rowid] = { id: c.rowid, name: c[F.cbName], at: i, base: num(c[F.cbPrice]), free, max: Math.max(1, free, num(c[F.cbMax])), items: items[c.rowid] };
       });
@@ -210,7 +218,7 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
 
       const allowed = ids(cfg[F.cfgMethods]), offered = ids(cfg[F.cfgLists]);
       const lists = listRows.filter((l) => l[F.liActive] === '1' && keys(l[F.liStatus])[0] !== K.liLoop && (!l[F.liCurrency] || l[F.liCurrency] === 'MYR'))
-        .sort((a, b) => num(a[F.liSeq]) - num(b[F.liSeq])).map((l) => ({ id: l.rowid, name: l[F.liName] || '' }));
+        .sort(inOrder(F.liSeq)).map((l) => ({ id: l.rowid, name: l[F.liName] || '' }));
       const moment = (v, end) => (!v ? '' : v.length > 16 ? v.slice(0, 19) : v.length > 10 ? v + (end ? ':59' : ':00') : v + (end ? ' 23:59:59' : ' 00:00:00'));
       const rules = rls.map((r) => {
         const how = keys(r[F.rCompute])[0], from = keys(r[F.rBase])[0], other = one(r[F.rBasePl]), up = how === K.rSurcharge;
@@ -222,15 +230,17 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       });
       const how = rounding && keys(rounding[F.rmHow])[0];
       setShop({
-        id: configId, name: cfg[F.cfgName], manager, companyId: one(cfg[F.cfgCompany]),
-        methods: pms.filter((m) => allowed.includes(m.rowid) && m[F.pmActive] === '1')
-          .map((m) => ({ id: m.rowid, name: m[F.pmName], isCash: keys(m[F.pmType])[0] === K.pmCash, onAccount: keys(m[F.pmType])[0] === K.pmAccount, seq: num(m[F.pmSeq]) })).sort((a, b) => a.seq - b.seq),
+        id: configId, name: cfg[F.cfgName], manager, companyId: one(cfg[F.cfgCompany]), header: cfg[F.cfgHeader] || '', footer: cfg[F.cfgFooter] || '',
+        company: { name: company[F.coName] || '', address: company[F.coAddress] || '', phone: company[F.coPhone] || '', email: company[F.coEmail] || '', website: company[F.coWebsite] || '',
+          vat: company[F.coVat] || '', sst: company[F.coSst] || '', registration: company[F.coRegistration] || '', logo: picture(company[F.coLogo]), page: company[F.coSelf] === '1' ? company[F.coPage] || '' : '' },
+        methods: pms.filter((m) => allowed.includes(m.rowid) && m[F.pmActive] === '1').sort(inOrder(F.pmSeq))
+          .map((m) => ({ id: m.rowid, name: m[F.pmName], isCash: keys(m[F.pmType])[0] === K.pmCash, onAccount: keys(m[F.pmType])[0] === K.pmAccount, seq: num(m[F.pmSeq]) })),
         products, catalog, packs, combos, taxes, rules, tabs: Object.values(tabs).sort((a, b) => a.seq - b.seq || a.name.localeCompare(b.name)), tabUp,
         lists: offered.length ? lists.filter((l) => offered.includes(l.id) || l.id === one(cfg[F.cfgList])) : lists, list: one(cfg[F.cfgList]), position: one(cfg[F.cfgPosition]),
         rounding: rounding ? { step: num(rounding[F.rmStep]), how: how === K.rmUp ? 'UP' : how === K.rmDown ? 'DOWN' : 'HALF-UP', cashOnly: on(F.cfgRoundCash), name: rounding[F.rmName] } : null,
         feeProduct: products[one(cfg[F.cfgFeeProduct])] || null, discountProduct: products[one(cfg[F.cfgDiscProduct])] || null,
         priceControl: on(F.cfgPriceControl), stock: source[F.locPath] || '',
-        presets: prs.filter((p) => ids(p[F.prConfigs]).includes(configId)).map((p) => ({ id: p.rowid, name: p[F.prName], isReturn: p[F.prReturn] === '1', ident: keys(p[F.prIdent])[0] || '',
+        presets: prs.filter((p) => ids(p[F.prConfigs]).includes(configId)).sort(inOrder()).map((p) => ({ id: p.rowid, name: p[F.prName], isReturn: p[F.prReturn] === '1', ident: keys(p[F.prIdent])[0] || '',
           fee: p[F.prFee] === '1', feePct: keys(p[F.prFeeType])[0] === K.prFeePct, feeAmt: num(p[F.prFeeAmt]), list: one(p[F.prPricelist]), position: one(p[F.prPosition]),
           timed: p[F.prTimed] === '1' && p[F.prReturn] !== '1', slots: num(p[F.prSlots]), every: num(p[F.prEvery]), days: keys(p[F.prDays]).map((k) => K.days.indexOf(k)), from: minutes(p[F.prFrom], 0), to: minutes(p[F.prTo], 1439) })),
         contacts: ctcs.map(asContact).sort((a, b) => a.name.localeCompare(b.name)), unread,
@@ -249,7 +259,7 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
     (c.options || []).forEach((o) => { out[o.key] = o.color || ''; });
     return out;
   }
-  function asContact(c) { return { id: c.rowid, name: c[F.cName] || '(no name)', phone: c[F.cPhone] || '', email: c[F.cEmail] || '', vat: c[F.cVat] || '' }; }
+  function asContact(c) { return { id: c.rowid, name: c[F.cName] || '(no name)', phone: c[F.cPhone] || '', email: c[F.cEmail] || '', vat: c[F.cVat] || '', street: c[F.cStreet] || c[F.cStreet2] || '' }; }
   // The shop's session that is not closed yet: {id, name, state, count, total, expected}, or null.
   async function readSession() {
     const s = (await rows(W.sessions, relEq(F.sesConfig, configId))).filter((x) => keys(x[F.sesState])[0] !== K.sesClosed).sort((x, y) => String(y.ctime).localeCompare(String(x.ctime)))[0];
@@ -264,16 +274,16 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
     const paid = await Promise.all(open.map((o) => rows(W.payments, relEq(F.pyOrder, o.rowid))));
     return R([].concat(...paid).filter((p) => keys(p[F.pyType]).includes(K.pmAccount)).reduce((a, p) => a + num(p[F.pyAmount]), 0));
   }
-  async function loadCustomer(id, name) {
+  async function loadCustomer(id, name, street = (sh.contacts.find((c) => c.id === id) || {}).street) {
     whoRef.current = id;
-    setCustomer({ id, name: name || '', list: '', position: '', owes: 0, limit: null, vat: '' });
+    setCustomer({ id, name: name || '', list: '', position: '', owes: 0, limit: null, vat: '', street });
     setListPick(null);
     try {
       const d = await detail(W.contacts, id), list = rel(d[F.cPricelist])[0] || {}, position = rel(d[F.cPosition])[0] || {};
       const sold = await soldOnAccount(id).catch(() => 0);
       if (whoRef.current !== id) return;
       setCustomer({ id, name: d[F.cName] || name || '', list: list.sid || '', position: position.sid || '', positionName: position.name || '', vat: d[F.cVat] || '',
-        phone: d[F.cPhone] || '', owes: R(num(d[F.cOwes]) + sold), limit: num(d[F.cLimit]) > 0 ? num(d[F.cLimit]) : null });
+        phone: d[F.cPhone] || '', street: d[F.cStreet] || d[F.cStreet2] || '', owes: R(num(d[F.cOwes]) + sold), limit: num(d[F.cLimit]) > 0 ? num(d[F.cLimit]) : null });
     } catch (e) { setToast('Could not read the customer: their price list and taxes are not used. Choose them again.'); }
   }
 
@@ -393,7 +403,7 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
     } catch (e) { setModal(null); setToast(e.message); }
   }
   function chooseLot(m, lot) {
-    const x = { id: lot.id, name: lot.name };
+    const x = { id: lot.id, name: lot.name, here: lot.onHand > 0 };
     setModal(null);
     if (!m.lineKey) { addLine(m.product, [x], m.qty); return; }
     setCart((prev) => prev.map((l) => {
@@ -403,15 +413,14 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       return { ...l, lots, qty: below(l) ? Math.min(l.qty, -lots.length) : Math.max(l.qty, lots.length) };
     }));
   }
+  // why this line takes no other price or discount, '' when it does
+  const fixed = (line, k) => (k === 'qty' ? '' : line.refundedLine ? 'Refund lines keep the original price.' : !mayPrice ? 'Only a POS manager can change prices or discounts.'
+    : k === 'price' && (line.isComboParent || line.comboParent) ? 'A combo has one price, shared by what is chosen in it. Give a discount instead.' : '');
   function pressPad(k) {
     const line = cart.find((l) => l.key === sel);
     if (readOnly || !line) return;
-    if (k === 'qty' || k === 'disc' || k === 'price') {
-      if (k !== 'qty' && line.refundedLine) { setToast('Refund lines keep the original price.'); return; }
-      if (k !== 'qty' && !mayPrice) { setToast('Only a POS manager can change prices or discounts.'); return; }
-      if (k === 'price' && (line.isComboParent || line.comboParent)) { setToast('A combo has one price, shared by what is chosen in it. Give a discount instead.'); return; }
-      setMode(k); setBuf(''); return;
-    }
+    // the digits that follow belong to the key pressed last, also when it was refused: they never go to the quantity instead
+    if (k === 'qty' || k === 'disc' || k === 'price') { setMode(k); setBuf(''); if (fixed(line, k)) setToast(fixed(line, k)); return; }
     if (line.comboParent && cart.some((l) => l.key === line.comboParent)) { setToast('Change the combo itself: it is one line.'); return; }
     if (k === 'sign') {
       if (line.refundedLine) { setToast('A refund only gives back goods.'); return; }
@@ -419,6 +428,7 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       if (takesBack) { setToast('With ' + preset.name + ' everything on the order comes back.'); return; }
       setCart((prev) => prev.map((l) => (l.key === line.key || l.comboParent === line.key ? turned(l) : l))); setBuf(''); setMode('qty'); return;
     }
+    if (fixed(line, mode)) { setToast(fixed(line, mode)); return; }
     let nb = buf;
     if (k === 'back') {
       if (!buf) { if (mode === 'qty') removeLine(sel); else applyLine(line, 0); return; }
@@ -429,8 +439,8 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
     setBuf(nb);
     applyLine(line, nb === '' || nb === '-' ? 0 : parseFloat(nb));
   }
-  // goods handed over become goods that come back, and the other way round; their serial numbers are picked again
-  const turned = (l) => ({ ...l, qty: -l.qty, lots: [] });
+  // goods handed over become goods that come back, and the other way round. A lot stays, unless it would be handed over and is not here; serial numbers are picked again
+  const turned = (l) => ({ ...l, qty: -l.qty, lots: l.tracked === 'Lot' && (!below(l) || (l.lots || []).every((x) => x.here)) ? l.lots : [] });
   function applyLine(line, n) {
     if (isNaN(n)) return;
     const by = me.fullname || '';
@@ -577,7 +587,7 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
   // barcode scanner: fast keystrokes ending in Enter
   useEffect(() => {
     const onKey = (e) => {
-      if (!visible || screen !== 'products' || readOnly || modal) return;             // hidden behind another page, it does not take what is scanned there
+      if (!visible) return;                                                      // hidden behind another page, it does not take what is scanned there
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const at = Date.now(), s = scanRef.current;
@@ -586,6 +596,8 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       if (e.key === 'Enter') {
         const code = s.buf.trim(); s.buf = '';
         if (code.length >= 4) {
+          e.preventDefault();                                                    // or the button touched last, which still has the focus, is pressed once more
+          if (screen !== 'products' || readOnly || modal) return;
           const own = sh.catalog.find((x) => x.barcode === code || x.code === code), pack = own ? null : sh.packs[code];
           const p = own || (pack && sh.catalog.find((x) => x.id === pack.productId));
           if (p) { tapProduct(p, pack ? pack.qty : 1); setToast('Scanned ' + (pack ? pack.qty + ' x ' : '') + p.name); } else setToast('No product with barcode ' + code);
@@ -604,7 +616,11 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
   const nonCash = R(tenders.filter((p) => !p.isCash).reduce((a, p) => a + p.amount, 0));
   const offStep = m && tenders.find((p) => !p.was && (p.isCash || !m.cashOnly) && Math.abs(toStep(p.amount, { ...m, how: 'HALF-UP' }) - p.amount) > 0.004);
   const unnamed = tenders.find((p) => p.onAccount && !customer);
+  // what the preset wants to know of the customer and the order does not say yet
+  const lacking = !preset || isRefund ? '' : !customer && (preset.ident === K.prNameOnly || preset.ident === K.prAddress) ? preset.name + ' orders need a customer.'
+    : preset.ident === K.prAddress && !customer.street ? preset.name + ' orders need the address of the customer.' : '';
   const payProblem = unnamed ? 'Customer is required for ' + unnamed.name + ' payment method.'
+    : lacking ? lacking
     : offStep ? 'The amount of your payment lines must be rounded to validate the transaction. The rounding precision is ' + m.step.toFixed(2) + ' so you should set ' + toStep(offStep.amount, { ...m, how: 'HALF-UP' }).toFixed(2) + ' as payment amount instead of ' + offStep.amount.toFixed(2) + '.'
     : !payOut && nonCash > st.due + 0.001 ? 'Only cash can give change: the other payments cannot be more than the total.'
     : payOut && (st.change || tenders.some((p) => p.amount > 0)) ? 'What is paid out must be exactly the refund.'
@@ -632,8 +648,7 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
   }
   function goPay() {
     if (lotProblem) { setToast('Pick the ' + (lotProblem.tracked === 'Serial' ? 'serial numbers' : 'lot') + ' of ' + lotProblem.name + '.'); return; }
-    const known = preset && !isRefund && (preset.ident === K.prNameOnly || preset.ident === K.prAddress);
-    if (known && !customer) { setModal({ type: 'customer', q: '', why: preset.name + ' orders need a customer.' }); return; }
+    if (lacking) { setModal({ type: 'customer', q: '', why: lacking + (customer ? ' Choose another one, or add the address in Contacts and choose this one again.' : '') }); return; }
     if (preset && preset.timed && !isRefund && !time) { openTimes(preset, preset.name + ' orders need a time.'); return; }
     setPays([]); setPaySel(null); setPayBuf(''); setScreen('payment');
     if (sh.methods.length === 1 && !sh.methods[0].onAccount) addPay(sh.methods[0], true);
@@ -703,8 +718,9 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       if (isNew() && tooMuch()) { paidIn = false; throw new Error((o[F.oInternal] || '').replace(/^NOT PAID: */, '').replace(/^./, (c) => c.toUpperCase())); }
       keep(undoKey, null);
       const isPaid = !isNew(), name = o[F.oName] || order[F.oName] || '';
-      setResult({ ok: true, isPaid, isRefund: payOut, refundOf: refundOf && refundOf.name, id: order.rowid, name, date: at, lines: all.map((l) => ({ ...l, unit: unitOf(l), shown: shownFor(l) })), totals, rounding: st.rounding,
-        pays: tenders.filter((p) => p.was).concat(real).map((p) => ({ name: p.name, amount: p.amount })), change: num(o[F.oChange]) || st.change, customer: customer ? customer.name : '', cashier: me.fullname || '', session: session.name, shop: sh.name, preset: preset ? preset.name : '', time: String(o[F.oTime] || '').slice(0, 16) });
+      setBusy('Printing the receipt…');
+      const slip = await receiptFor(order.rowid).catch(() => null);
+      setResult({ ok: true, isPaid, isRefund: payOut, id: order.rowid, name, slip });
       emptyOrder(); setScreen('receipt');
       refreshSession(); setTimeout(refreshSession, 5000); afterSale(name);       // the session's totals count the order a moment later
     } catch (e) {
@@ -734,6 +750,22 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       if (keys(d[F.oState])[0] === K.oNew) { await takeBack(left, 'The screen was closed before it was done.'); setToast('Unfinished order ' + (d[F.oName] || '') + ' was cancelled.'); }
       keep(undoKey, null);
     } catch (e) { setToast('An unfinished sale could not be undone: ' + e.message); }
+  }
+  // What a receipt says, read back from the saved order, so that the first print and every later one are the same.
+  async function receiptFor(id) {
+    const [o, ls, ps, lots] = await Promise.all([detail(W.orders, id), rows(W.lines, relEq(F.lOrder, id)), rows(W.payments, relEq(F.pyOrder, id)), rows(W.packLots, relEq(F.plOrder, id))]);
+    ls.sort((a, b) => num(a[F.lPlace]) - num(b[F.lPlace]) || byNumber(a, b));
+    // Whoever adds the lines up comes to a figure below them: with a price that has its tax in it on the receipt every line is shown with its
+    // taxes, as Odoo does, and they make the total; without one no line is, and they make the subtotal.
+    const taxed = ls.some((l) => asSold(l).rates.included), seen = (l, qty = l.qty, disc = l.disc) => lineSums(l.price, qty, disc, l.rates)[taxed ? 'total' : 'gross'];
+    const lines = underParents(ls.map((l) => ({ id: l.rowid, of: one(l[F.lComboParent]), ...asSold(l), child: ids(l[F.lComboParent]).length > 0, parent: l[F.lIsComboParent] === '1', each: seen(asSold(l), 1, 0), shown: R(seen(asSold(l)) + ls.filter((x) => one(x[F.lComboParent]) === l.rowid).reduce((a, x) => a + seen(asSold(x)), 0)), lots: lots.filter((x) => one(x[F.plLine]) === l.rowid).map((x) => x[F.plName]) })), 'id', 'of');
+    const who = rel(o[F.oPartner])[0] || {}, sum = (f) => R(lines.reduce((a, l) => a + f(l), 0));
+    const card = who.sid ? sh.contacts.find((c) => c.id === who.sid) || {} : {};
+    return { id, name: o[F.oName] || '', code: o[F.oCode] || '', email: o[F.oEmail] || card.email || '', date: String(o[F.oDate] || o.ctime || '').slice(0, 16), cashier: (rel(o[F.oUser])[0] || {}).fullname || '', customer: who.sid && who.name ? who.name : '', vat: card.vat || '',
+      isRefund: ids(o[F.oRefundOf]).length > 0, refundOf: (rel(o[F.oRefundOf])[0] || {}).name || '', note: o[F.oNote] || '', preset: (rel(o[F.oPreset])[0] || {}).name || '', time: String(o[F.oTime] || '').slice(0, 16), lines,
+      taxed, sub: sum((l) => l.sums.sub), total: sum((l) => l.sums.total), taxes: taxTotals([].concat(...lines.map((l) => taxParts(l.sums, l.taxIds, sh.taxes)))), rounding: num(o[F.oRounding]), change: num(o[F.oChange]),
+      off: R(sum((l) => (l.price < 0 ? -seen(l) : seen(l, l.qty, 0) - seen(l)))), items: lines.filter((l) => !l.parent && !(l.price < 0 && ids(o[F.oRefundOf]).length)).reduce((a, l) => R(a + Math.abs(l.qty)), 0),
+      pays: ps.sort((a, b) => String(a.ctime).localeCompare(String(b.ctime))).map((p) => ({ name: (rel(p[F.pyMethod])[0] || {}).name || '', amount: num(p[F.pyAmount]) })), invoice: rel(o[F.oInvoice])[0] || null };
   }
   async function afterSale(name) {
     try {
@@ -932,38 +964,70 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
     </div>);
   const toastEl = toast && <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-lg z-50">{toast}</div>;
 
+  const pair = (left, right, className, key) => <div key={key || left} className={'flex justify-between gap-2 ' + (className || '')}><span>{left}</span><span className="font-mono">{right}</span></div>;
+  // how the customer asks for an e-invoice later: the page as a code to scan and as its address, and the receipt's code
+  function askView(page, s) {
+    const q = qrPath(page + (page.includes('?') ? '&' : '?') + 'source=' + s.name + '%20' + s.code);
+    return (
+      <div className="flex gap-2 mt-2 items-start">
+        {q && <svg viewBox={'0 0 ' + q.size + ' ' + q.size} width="92" height="92" className="shrink-0" shapeRendering="crispEdges"><rect width={q.size} height={q.size} fill="#fff" /><path d={q.path} fill="#000" /></svg>}
+        <div className="min-w-0"><div className="font-bold">Need an e-invoice?</div><div className="text-[10px] break-all">{page}</div><div className="text-[11px]">Code: <b>{s.code}</b></div></div>
+      </div>);
+  }
+  // the receipt, in the order Odoo prints it; amounts of a refund are shown without a minus
+  function slipView(s) {
+    const up = s.isRefund ? -1 : 1, n = (v) => (v * up).toFixed(2), co = sh.company, rule = <div className="border-t border-dashed border-slate-500 my-2"></div>;
+    return (
+      <div id="pos-receipt" className="bg-white w-[300px] p-4 text-[12px] leading-snug shadow text-black">
+        {co.logo && <img src={co.logo} alt="" className="max-h-16 mx-auto mb-1" />}
+        <div className="text-center font-bold text-sm">{s.isRefund ? 'Refund ' : 'Ticket '}{s.name}</div>
+        {s.refundOf && <div className="text-center">of {s.refundOf}</div>}
+        <div className="text-center">{sayMoment(s.date)}</div>
+        {s.cashier && <div className="text-center">Served by: {s.cashier}</div>}
+        {s.customer && <div className="text-center font-semibold mt-1">{s.customer}</div>}
+        {s.vat && <div className="text-center">Tax ID: {s.vat}</div>}
+        {s.preset && <div className="text-center">{s.preset}{s.time ? ': ' + sayTime(s.time, s.date) : ''}</div>}
+        {sh.header && <div className="text-center whitespace-pre-line mt-1">{sh.header}</div>}
+        {rule}
+        {s.lines.map((l) => (
+          <div key={l.id} className={'mb-1 ' + (l.child ? 'pl-3' : '')}>
+            <div className="flex justify-between gap-2"><span>{l.qty * up} {l.name}</span>{!l.child && <span className="font-mono">{n(l.shown)}</span>}</div>
+            {!l.child && !l.parent && l.price > 0 && Math.abs(l.qty) !== 1 && <div className="text-[11px] pl-3">{l.each.toFixed(2)} / unit</div>}
+            {l.disc > 0 && !l.child && <div className="text-[11px] pl-3">{l.disc}% discount off{l.parent ? '' : ' on ' + l.each.toFixed(2)}</div>}
+            {l.lots.length > 0 && <div className="text-[11px] pl-3">SN/Lot: {l.lots.join(', ')}</div>}
+            {l.note && <div className="text-[11px] pl-3 italic">{l.note}</div>}
+          </div>))}
+        {s.note && <div className="italic">{s.note}</div>}
+        {rule}
+        {pair(s.taxed ? 'Subtotal without tax' : 'Subtotal', n(s.sub))}
+        {s.taxes.map((t) => <div key={t.id}>{pair(t.name + (t.rate ? '' : ' (0%)'), n(t.amount))}<div className="text-[11px] pl-3 text-slate-600">Base {n(t.base)}</div></div>)}
+        {s.rounding !== 0 && pair('Rounding', n(s.rounding))}
+        {pair('Total', money(R(s.total + s.rounding) * up), 'font-bold text-sm mt-1')}
+        {s.off > 0.004 && !s.isRefund && pair('Discount', s.off.toFixed(2))}
+        {rule}
+        {s.pays.map((p, i) => pair(p.name, n(p.amount), '', 'pay' + i))}
+        {s.change > 0 && pair('Change', s.change.toFixed(2), 'font-semibold')}
+        {pair('Total Items', String(s.items))}
+        {co.page && s.code && !s.isRefund && s.total >= 0 && !s.invoice && askView(co.page, s)}
+        {rule}
+        <div className="text-center">
+          <div className="font-semibold">{sh.name}</div>
+          {co.name && <div>{co.name}</div>}
+          {co.address && <div className="whitespace-pre-line">{co.address}</div>}
+          {[co.phone && 'Tel: ' + co.phone, co.email, co.website].filter(Boolean).map((x) => <div key={x}>{x}</div>)}
+          {co.registration ? <div>{co.registration}</div> : co.vat && <div>Tax ID: {co.vat}</div>}
+          {co.sst && co.sst !== 'NA' && <div>SST {co.sst}</div>}
+          {sh.footer && <div className="whitespace-pre-line mt-1">{sh.footer}</div>}
+        </div>
+      </div>);
+  }
+
   if (screen === 'receipt' && result) return (
     <div className={shell}>
       {header}
       <div className="flex-1 flex items-start justify-center gap-6 p-4 overflow-y-auto">
-        {result.ok ? (
-          <div id="pos-receipt" className="bg-white w-[300px] p-4 font-mono text-[12px] shadow">
-            <div className="text-center font-bold text-sm">{result.shop}</div>
-            <div className="text-center">{result.refundOf ? 'REFUND ' : 'Order '}{result.name || '(numbering…)'}</div>
-            {result.refundOf && <div className="text-center">of {result.refundOf}</div>}
-            <div className="text-center mb-2">{sayMoment(result.date)}</div>
-            <div>Session: {result.session}</div>
-            <div>Cashier: {result.cashier}</div>
-            {result.customer && <div>Customer: {result.customer}</div>}
-            {result.preset && <div>Preset: {result.preset}{result.time ? ': ' + sayTime(result.time, result.date) : ''}</div>}
-            <div className="border-t border-dashed my-2"></div>
-            {result.lines.map((l) => (
-              <div key={l.key} className={'mb-1 ' + (l.comboParent ? 'pl-3' : '')}>
-                <div>{l.name}</div>
-                {(l.lots || []).length > 0 && <div className="text-[11px]">  SN/Lot: {l.lots.map((x) => x.name).join(', ')}</div>}
-                {l.note && <div className="text-[11px]">  {l.note}</div>}
-                {l.comboParent ? <div>{l.qty} x</div> : <div className="flex justify-between"><span>{l.qty} x {l.unit.toFixed(2)}{l.disc ? ' -' + l.disc + '%' : ''}</span><span>{l.shown.toFixed(2)}</span></div>}
-              </div>))}
-            <div className="border-t border-dashed my-2"></div>
-            <div className="flex justify-between"><span>Untaxed</span><span>{result.totals.sub.toFixed(2)}</span></div>
-            <div className="flex justify-between"><span>Taxes</span><span>{result.totals.tax.toFixed(2)}</span></div>
-            {result.rounding !== 0 && <div className="flex justify-between"><span>Rounding</span><span>{result.rounding.toFixed(2)}</span></div>}
-            <div className="flex justify-between font-bold text-sm"><span>TOTAL</span><span>{money(R(result.totals.total + result.rounding))}</span></div>
-            <div className="border-t border-dashed my-2"></div>
-            {result.pays.map((p, i) => <div key={i} className="flex justify-between"><span>{p.name}</span><span>{p.amount.toFixed(2)}</span></div>)}
-            {!result.isRefund && <div className="flex justify-between"><span>CHANGE</span><span>{Number(result.change || 0).toFixed(2)}</span></div>}
-            <div className="text-center mt-3">Thank you!</div>
-          </div>
+        {result.ok ? (result.slip ? slipView(result.slip)
+          : <div className="bg-white p-6 rounded-xl max-w-md shadow text-sm">Order {result.name} is saved. Its receipt could not be read: open it from Orders.</div>
         ) : (
           <div className="bg-white p-6 rounded-xl max-w-md shadow">
             <div className="text-rose-600 font-semibold mb-2">The {result.isRefund ? 'refund' : 'sale'} was not completed</div>
@@ -1075,7 +1139,7 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
             </div>))}
           <div className="flex-1 overflow-y-auto grid grid-cols-4 gap-2 content-start min-h-0">
             {tiles.map((l) => { const many = l.length > 1, p = l.slice().sort((a, b) => priceFor(a, 1) - priceFor(b, 1))[0], pr = priceFor(p, 1), name = many ? p.family : p.name; return (
-              <button key={p.tmplId} title={name} onClick={() => (many ? tapFamily(l) : tapProduct(p))} disabled={readOnly} className="bg-white rounded-lg border p-2 text-left hover:border-[#714B67] hover:shadow active:scale-95 transition flex flex-col h-24">
+              <button key={p.tmplId} title={name} onClick={() => (many ? tapFamily(l) : tapProduct(p))} disabled={readOnly} className="bg-white rounded-lg border p-2 text-left hover:border-[#714B67] hover:shadow active:scale-95 transition flex flex-col h-32">
                 <div className="h-8 w-8 rounded bg-[#714B67]/10 text-[#714B67] font-bold flex items-center justify-center text-xs mb-1">{initials(name)}</div>
                 <div className="text-xs font-medium leading-tight line-clamp-2 flex-1 break-words">{name}</div>
                 <div className="flex justify-between items-end"><span className="text-xs font-semibold">{many && l.some((x) => priceFor(x, 1) !== pr) && 'from '}{pr !== p.price && <s className="text-slate-400 mr-1">{p.price.toFixed(2)}</s>}{money(pr)}</span>
