@@ -1,0 +1,27 @@
+{
+ "flow": "E2E-HR-13",
+ "round": "2",
+ "turn": 0,
+ "at": "2026-12-27 21:41",
+ "secs": 91,
+ "got": {
+  "1": "error",
+  "2": "blocked",
+  "3": "blocked",
+  "4": "blocked",
+  "5": "blocked",
+  "6": "blocked",
+  "7": "pass"
+ },
+ "lost": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "won": [],
+ "note": [],
+ "failed": []
+}

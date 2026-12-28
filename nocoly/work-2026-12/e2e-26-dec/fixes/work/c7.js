@@ -1,0 +1,1 @@
+const n = await notes('press/confirm', Date.parse('2026-12-26T18:15:00+08:00')); for (const k of ['f0', 'f1', 'f6', 'f20']) log(k, M[k].slice(0, 8), n.filter(x => x.includes(M[k])).map(x => x.slice(0, 12)).join(' and '), '| created', (await api.get(I, M[k], ['Creation Time']))['Creation Time'].slice(11));

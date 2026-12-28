@@ -1,0 +1,360 @@
+{
+ "module": "project",
+ "flows": [
+  {
+   "id": "E2E-PRJ-01",
+   "verdict": "satisfied",
+   "why": "All ten set-up steps work. Task Template appears only after a Project is chosen for a Task service, as in Odoo.",
+   "records": [
+    "names marked TEST 26DEC PRJ r2"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-02",
+   "verdict": "partly",
+   "why": "Planning a project, its stages, boards, favourites and visibility all work. Only the new-task form does not show the project's customer before saving; it is stored a few seconds later.",
+   "records": [
+    "Projects: TEST 26DEC PRJ Office refit 2027"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B1"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-03",
+   "verdict": "satisfied",
+   "why": "Hours are booked, costed, corrected and deleted correctly, and a project without timesheets refuses hours. The employee filled in by itself (TEST Expense 37 - Mona, the only one with Travis as Related User) has no hourly cost.",
+   "records": [
+    "Projects: TEST 26DEC PRJ Site services"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-04",
+   "verdict": "satisfied",
+   "why": "The order made its project and task, hours were billed per period and then the rest, the invoice was paid, and revenue, costs, margin and still-to-invoice were right.",
+   "records": [
+    "Orders: S01084",
+    "Invoices: INV/2026/00111, INV/2026/00113"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-05",
+   "verdict": "partly",
+   "why": "Fixed price and prepaid hours bill, record hours, upsell and re-bill correctly. No to-do is made for the salesperson when the order becomes an Upselling Opportunity.",
+   "records": [
+    "Orders: S01090, S01091"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B2"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-06",
+   "verdict": "bug",
+   "why": "Making projects from a template, moving dates, roles, milestones and Copy work. A task in a template cannot be blocked by another task of the template, and a template task shows on the assignee's own board. HAP names a copy '-Copy', not '(copy)'.",
+   "records": [
+    "Projects: TEST 26DEC PRJ r2 Fit-out template, r2 Shop fit-out, r2 Kiosk fit-out, r2 Shop fit-out-Copy"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B3",
+    "E2E-PRJ-B4"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-07",
+   "verdict": "satisfied",
+   "why": "All twelve steps work: the refusal, the project from the template with two 50 % milestones, billing per reached milestone, hours as cost only, an extra milestone and its deletion, and the one-milestone service. No failed workflow run.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-08",
+   "verdict": "satisfied",
+   "why": "All eleven steps work: tasks and sub-tasks, milestones and their inheritance, Reached and the percentage, and the status updates with their effect on the project status. No failed workflow run.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-09",
+   "verdict": "satisfied",
+   "why": "All fourteen steps work on a fresh run: sub-tasks, the refusals, waiting and approval, the personal board, activities and the launch of a plan. No failed workflow run.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-10",
+   "verdict": "satisfied",
+   "why": "Credit note, hour corrections, deleted and cancelled drafts, Reset to Draft, an added line, a cancelled and re-confirmed order: hours, order, invoices and margin agree at every step. No failed workflow run.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-11",
+   "verdict": "satisfied",
+   "why": "All eight steps work: the service in days, the task template and Create Task, hours turned into days, the invoices, the template picker limited to the project, and a task made from the template by a sale. The income reaches the project. No failed workflow run.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-12",
+   "verdict": "bug",
+   "why": "The hours logged before the order are linked and billed correctly, but the project shows nothing still to invoice, and the income of the night line, which only a task names, never reaches the project.",
+   "records": [
+    "Orders: S01204 (run 3), S01181 (run 1)",
+    "Invoices: INV/2026/00155, INV/2026/00157"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B5",
+    "E2E-PRJ-B6"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-13",
+   "verdict": "satisfied",
+   "why": "All nine steps work: the three refusals and the parent refusal, the next weekly check with its sub-task a week later, no copy after the end date or after a second cancel, the end-of-February date, and no repeat once the project stops repeating. No failed workflow run.",
+   "records": [
+    "Projects: Cleaning contract of this run"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-14",
+   "verdict": "satisfied",
+   "why": "All ten steps work: tasks and hours move to the other project with customer, stage, analytic account and costs, the refusal holds, and the stage log is written and closed. No failed workflow run.",
+   "records": [
+    "Projects: Old site and New site of this run"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-15",
+   "verdict": "bug",
+   "why": "The project, its table and the list Margins show Revenue 600, Costs 900, Margin -300, but the page Project Margins shows Revenue 900 and Costs 1,200 for the same project: the vendor refund is counted as income there.",
+   "records": [
+    "Projects: Profit check of this run (orders S01223/S01227)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B7"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-16",
+   "verdict": "satisfied",
+   "why": "All nine steps work: both monthly sheets, the two refusals, Work Out Again, the second sheet and its deletion, and the Timesheet Analysis page with 16 hours against 176. No failed workflow run.",
+   "records": [
+    "Employees: Month engineer; Projects: Month project; two Monthly Timesheets of this run"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-PRJ-17",
+   "verdict": "bug",
+   "why": "Late Tasks, the deltas, templates, the date filter and archiving work. But a private task that is then given a project stands in New and is never written into the stage log, so Burndown and Days in each stage do not count it.",
+   "records": [
+    "Projects: Reporting and Burndown check of this run (archived)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-PRJ-B8"
+   ]
+  },
+  {
+   "id": "E2E-PRJ-18",
+   "verdict": "satisfied",
+   "why": "All nine steps work: finishing, the status update, reopening, three levels of sub-tasks archived and one brought back, no Delete offered, the archived project offered nowhere, and all five tasks back with Active. No failed workflow run.",
+   "records": [
+    "Projects: TEST 26DEC PRJ r2 Office refit 2027"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "New task form does not fill the Customer when the Project is chosen",
+   "happens": "After choosing Project on a new task, State, Priority and Assignees are filled, Customer stays empty (waited 15 to 20 s). After saving, a workflow writes the project's customer.",
+   "should": "As in Odoo, the form shows the project's customer as soon as the project is chosen.",
+   "repeat": "Project > Tasks > New: type a Title, choose a project that has a Customer, look at Customer.",
+   "cause": "Tasks control Customer 6b201cbbe65be97d24838930 has no default from the Project; only workflow 6b201ce0a7d279fdd1be7078 (form defaults for tasks made without the form) fills it after the save.",
+   "where": "worksheet Tasks 6b201cbb7b41a95eb722c2a8, field Customer",
+   "owner": "not known",
+   "effect": "The person making a task cannot see or check the customer before saving.",
+   "evidence": [
+    "run 1 step 4 and a second new-task form; shots/project/look-task.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-PRJ-02",
+   "id": "E2E-PRJ-B1"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "No to-do for the salesperson when an order becomes an Upselling Opportunity",
+   "happens": "12 hours delivered on 10 ordered: Invoice Status turns to Upselling Opportunity, but the order has no activity (waited about 60 s; Activities of the order is empty).",
+   "should": "As in Odoo (sale_order.py _create_upsell_activity), the salesperson gets a to-do on the order.",
+   "repeat": "Order with a service on Ordered quantities with timesheets, confirm, invoice, log more hours than ordered on its task, open the order's Activities.",
+   "cause": "Workflows 'Orders: Invoice Status follows its lines' 6ab2d2df94093ab76bdda713 and 'follows the order's own Status' 6ab2d2c0a2c872a5c14057fc have no step that makes an activity; nocoly/worksheets/21-order-to-invoice.md row 13 lists it as not built.",
+   "where": "workflow 6ab2d2df94093ab76bdda713",
+   "owner": "not known",
+   "effect": "The salesperson is not told to sell the extra hours unless they look at the list.",
+   "evidence": [
+    "order S01091, step 7; api.find Activities by Order returned none"
+   ],
+   "times_seen": 1,
+   "flow": "E2E-PRJ-05",
+   "id": "E2E-PRJ-B2"
+  },
+  {
+   "step": 2,
+   "also": "7",
+   "kind": "bug",
+   "title": "In a project template, Blocked By cannot choose another task of the same template",
+   "happens": "Template with Task Dependencies ticked: new task Design > Blocked By > Relate existing Task, search for Survey of the same template: 'No matching records found'. So the project made from the template has Design 'In Progress', not Waiting for Survey.",
+   "should": "Tasks of a template can depend on each other, and the dependency is copied to projects made from it.",
+   "repeat": "Projects > Templates > a template with Task Dependencies > + Task (save Survey), + Task again > Blocked By > Relate existing Task > search Survey.",
+   "cause": "The picker of Tasks field Blocked By (6b2ac0f53c113f17705f9fcf) uses view All Tasks 6b201d086833155b66a63f27, whose filter leaves out tasks of template projects ('Project is a template (Service)').",
+   "where": "worksheet Tasks 6b201cbb7b41a95eb722c2a8, field Blocked By, view All Tasks",
+   "owner": "not known",
+   "effect": "A standard project cannot be planned with its order of work; every new project must be linked by hand.",
+   "evidence": [
+    "run 1 and run 2 step 2; shots/project/E2E-PRJ-06-r2-2.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-PRJ-06",
+   "id": "E2E-PRJ-B3"
+  },
+  {
+   "step": 3,
+   "kind": "bug",
+   "title": "A task of a project template shows on the assignee's own board",
+   "happens": "Task Survey in a template, assigned to Travis, appears in the Inbox of Project > My Tasks (Personal Stages).",
+   "should": "Template tasks are on nobody's work board (they are rightly absent from Tasks, My Tasks and All Tasks).",
+   "repeat": "Add a task assigned to yourself in a project template; open Personal Stages > My Tasks.",
+   "cause": "The board view My Tasks of Personal Stages filters only User, State, Task archived and Task not empty; nothing about a template task or a template project.",
+   "where": "worksheet Personal Stages 6b2a0754bb0a1fd6d9c160d5, view My Tasks",
+   "owner": "Casimir",
+   "effect": "People see made-up work with old deadlines on their own board.",
+   "evidence": [
+    "run 1 and run 2 step 3; shots/project/pboard.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-PRJ-06",
+   "id": "E2E-PRJ-B4"
+  },
+  {
+   "step": 4,
+   "also": "6",
+   "kind": "bug",
+   "title": "Still to Invoice stays empty when the order is linked to the project by its order line",
+   "happens": "An order of 10 hours is confirmed, then its line is chosen as Sales Order Item of the project. After 6 hours are invoiced, Still to Invoice of the project is empty, also after the second invoice.",
+   "should": "432.00 after the first invoice and 594.00 after the second.",
+   "repeat": "New project with hours; new order without Project, 10 x a service billed on delivered quantity with Create on Order Nothing; choose the line as Sales Order Item on the project; Create Invoice and Confirm; wait 2 minutes; read Still to Invoice.",
+   "cause": "The workflows that add up Still to Invoice (6b2b7e2bfde3866cd807f8ce, sub-process 6b2b7e6cfde3866cd8093728) take only orders whose Project field is this project. Linking through Sales Order Item leaves Project of the order empty.",
+   "where": "Projects > Still to Invoice; workflows 6b2b7e2bfde3866cd807f8ce, 6b2b7e6cfde3866cd8093728",
+   "owner": "Casimir",
+   "effect": "The project manager and accountant think nothing is left to bill.",
+   "evidence": [
+    "run 1, 2 and 3 of E2E-PRJ-12, steps 4 and 6",
+    "orders S01181 and S01204 have Project empty"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-PRJ-12",
+   "id": "E2E-PRJ-B5"
+  },
+  {
+   "step": 6,
+   "kind": "bug",
+   "title": "The income of an order line that only a task names does not reach the project",
+   "happens": "A second line (night rate, 150.00) is chosen on one task only. Its hour is billed on a posted invoice, but Revenue stays 600.00 and Margin 320.00; the invoice has no analytic line.",
+   "should": "Revenue 750.00 and Margin 470.00. Odoo books it: sale_project/models/sale_order_line.py _prepare_invoice_line takes the account of a project whose task names the line.",
+   "repeat": "Add a second line to the order, choose it as Sales Order Item of one task (not of the project), log 1 hour there, Create Invoice and Confirm, read Revenue of the project.",
+   "cause": "Partly proved: workflow 6b2b0e9ee4b29d3f7dfa2f49 runs for the invoice line and searches the tasks that name it, but its step 'Is it one project?' ends without a project, so no share is made (run 6b2fd56affa867db91b7846f). Why the code finds none from the task is not proved.",
+   "where": "Invoices > lines; workflow 6b2b0e9ee4b29d3f7dfa2f49, steps 'Tasks that name the line' and 'Is it one project?'",
+   "owner": "Casimir",
+   "effect": "Project revenue and margin are too low wherever a task is billed on its own order line.",
+   "evidence": [
+    "run 1, 2 and 3 of E2E-PRJ-12 step 6",
+    "INV/2026/00157 has no analytic line",
+    "run 6b2fd56affa867db91b7846f"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-PRJ-12",
+   "id": "E2E-PRJ-B6"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Project Margins counts a vendor refund as project revenue",
+   "happens": "In Margin by project the project shows Revenue 900.00, Costs 1,200.00, Margin -300.00. The project record and the list Margins show 600.00, 900.00, -300.00. In Each project by kind the refund of 300.00 stands under Service Revenue (Fixed Price), while Purchase Orders stays at -900.00.",
+   "should": "A vendor refund lowers the costs and is no income: Revenue 600.00, Costs 900.00, the same as on the project.",
+   "repeat": "Sell 10 consulting hours to a new project and invoice 4. Buy 3 x subcontract work (300.00) on the project, bill it, Credit Note for 1, confirm. Open Project > Project Margins and find the project in Margin by project.",
+   "cause": "The page's Revenue and Costs add up Credit part (6b20095da62994a5e39a4119) and Debit part (…4118) of Analytic Lines. Both are formulas that split Amount by its sign only, so the positive refund line is revenue. The kind comes from the code step of workflow 6b2b7b93fde3866cd8015cd1, which also treats amount >= 0 as revenue (by the product: Service Revenue (Fixed Price)).",
+   "where": "Page Project Margins 6b2b7c240463b3f6b07ef71f, chart Margin by project; fields 6b20095da62994a5e39a4118 and 4119",
+   "owner": "not known",
+   "effect": "Management reads revenue and costs on the page that are too high by every vendor refund, and two places of the app disagree.",
+   "evidence": [
+    "run 2 step 8 and run 3 step 7 of E2E-PRJ-15, two separate projects",
+    "shots/projectc/E2E-PRJ-15-r3-7.jpg"
+   ],
+   "times_seen": 2,
+   "old": "PRJ-B13 (repaired for the project record, not for this page)",
+   "flow": "E2E-PRJ-15",
+   "id": "E2E-PRJ-B7"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "Burndown misses tasks: the stage a workflow gives is not noted",
+   "happens": "A private task given a project gets stage New, but no line in Task Stage Changes and no run of the noting workflow. The Burndown does not count it. In one of four runs a new task (Late one, run 1) was missed too and only logged when it was moved to Done.",
+   "should": "Every task standing in a stage is in the Burndown, as in Odoo.",
+   "repeat": "Tasks > New with only a title (no project), then set its Project and save. After a minute open System Tables > Task Stage Changes: nothing for this task, although its Stage is New.",
+   "cause": "Partly proved: run history has no run of 'Project - A task's change of stage is noted' (6b2b7d89fde3866cd806b66e) for such a task. Its start asks for a Stage, which is empty at the user's save; New is written a few seconds later by another workflow and that write does not start it (why it does not is not proved).",
+   "where": "Workflow 6b2b7d89fde3866cd806b66e (Tasks)",
+   "owner": "Casimir",
+   "effect": "Burndown and Days in each stage are too low, and disagree with Tasks by stage.",
+   "evidence": [
+    "E2E-PRJ-17 step 1, runs 1 to 4, each time a fresh private task",
+    "run 1 step 2: Burndown New +2 for three new tasks"
+   ],
+   "times_seen": 5,
+   "flow": "E2E-PRJ-17",
+   "id": "E2E-PRJ-B8"
+  }
+ ],
+ "noticed": [
+  "E2E-PRJ-08 step 7: the New Update text has the heading Milestones with no milestone listed under it, although the project had one reached and one open milestone.",
+  "E2E-PRJ-09 step 14: one Launch Plan leaves three rows in Activity Plan Launches (System Tables, view All): the real one and one extra Completed row per plan step with empty Created Activities.",
+  "E2E-PRJ-10 step 11: after Cancel, Set to Quotation and Confirm the project keeps an empty Sales Order Item (its task has the order line again). Not checked against a running Odoo.",
+  "./t: ems.state() calls the closed text field Task Name of Task Stage Changes open (hidden textarea); it is disabled on the screen.",
+  "Project Margins, By kind and month: there is a row with an empty Billable Type (all RM 0.00 in the months seen; not from my lines).",
+  "api.related on Projects > Revenue and Costs returns lines of other records too (49 rows instead of 6): read that table on the screen.",
+  "Timesheet Analysis, Against working hours: an employee with several Employee sheets for one month gets the working hours added once per sheet (TEST UAT PROJECT Engineer shows 528.00 = 3 x 176 for December; record of others, not tested).",
+  "Task Analysis: Tasks of each project shows open tasks only (its own description), so the flow text 'three tasks' in step 6 is wrong after step 4; the script expects 2.",
+  "E2E-PRJ-17 run 1 left a project and a task named 'undefined' by a script slip; renamed to 'TEST 26DEC PRJC leftover project' / '... undefined-name leftover'; project archived.",
+  "A template project is read-only when opened through the view Projects; open it through Templates.",
+  "Tasks > Tasks is a board, so step 6 ticked the task in All Tasks."
+ ]
+}

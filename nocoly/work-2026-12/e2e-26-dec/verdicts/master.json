@@ -1,0 +1,411 @@
+{
+ "module": "master",
+ "flows": [
+  {
+   "id": "E2E-MASTER-01",
+   "verdict": "bug",
+   "why": "An address added on the company's tab Contacts gets no Country. A delivery address added that way makes the quotation take the fiscal position Foreign Trade, and the sales tax is silently dropped. Everything else in the flow works.",
+   "records": [
+    "Contacts: TEST 26DEC MASTER r2 Kedai Harmoni Sdn. Bhd.",
+    "Orders: S01075 (Foreign Trade, tax 0), S01077 (MY Domestic, tax 2.50)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MASTER-B1"
+   ]
+  },
+  {
+   "id": "E2E-MASTER-02",
+   "verdict": "satisfied",
+   "why": "All 11 steps work: vendor terms, incoterm, warning and currency reach the request, the agreed price follows the currency, bank account duplicates are refused. An empty Currency on a new request means ringgit, as the field says.",
+   "records": [
+    "Contacts: TEST 26DEC MASTER Kilang Kaca Pte. Ltd."
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-03",
+   "verdict": "satisfied",
+   "why": "All 14 steps pass on a full fresh run. Two expectations of the flow were wrong: a Singapore vendor gets Foreign Trade, so the request has no tax (180.00, as in Odoo); and the delivery address added without a country had to get Country Malaysia first, as a real address would.",
+   "records": [
+    "Products: TEST 26DEC MASTER r2 glass jar, r2 glass jar large"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-04",
+   "verdict": "satisfied",
+   "why": "All 10 steps work: box and carton convert in purchase, stock, sale and invoice (144, 127, 190.50, 68.00), barcodes stay unique and archiving works. The product's line warning shows on the purchase order in Products with a Purchase Warning; Purchase Warning holds the vendor's.",
+   "records": [
+    "Products: TEST 26DEC MASTER candle"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-05",
+   "verdict": "satisfied",
+   "why": "All 10 steps work: six variants with the right prices, extra price and exclusion, purchase and delivery by variant with On Hand and Sold per variant, and the refusals hold.",
+   "records": [
+    "Products: TEST 26DEC MASTER t-shirt"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-06",
+   "verdict": "satisfied",
+   "why": "All 10 steps work: new size, updated extra prices, archived sizes with a stock message, dropping the colour line, archive and unarchive of variants, attribute and product, and moving the stock to the new variant.",
+   "records": [
+    "Products: TEST 26DEC MASTER t-shirt"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-07",
+   "verdict": "satisfied",
+   "why": "All 9 steps pass on a fresh run: default accounts, the two refusals, AVCO cost 5.00 then 6.00, accounts taken from product, category and parent category, ledger entries and # Products.",
+   "records": [
+    "Product Categories: TEST 26DEC MASTER r5 homeware / candleware"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-08",
+   "verdict": "satisfied",
+   "why": "All 7 steps pass on a full fresh run: service, expiry goods, expense product, landed cost, combo and cost from bill of materials. The flow's Delivery Status 'Nothing to Deliver' is wrong: by the owner's decision services count, so it shows Not Delivered.",
+   "records": [
+    "Products: TEST 26DEC MASTER r2 gift box"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-09",
+   "verdict": "satisfied",
+   "why": "All 10 steps behave right: address, numbers and names follow to people and documents, the refusals hold and the person moves between companies and back. The refusal without a State uses the standard required-field words, not the flow's sentence.",
+   "records": [
+    "Contacts: TEST 26DEC MASTER r2 Syarikat Cahaya Sdn. Bhd."
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-10",
+   "verdict": "satisfied",
+   "why": "All 8 steps pass on a full fresh run: doubles are found, the three refusals say why, and merging moves people, tags, quotation, invoice and journal items. Merge Contacts is only above two or more ticked rows (recorded button decision), so steps 4, 5 and 8 tick the contact and the destination.",
+   "records": [
+    "Contacts: TEST 26DEC MASTER r3 Harmoni Retail",
+    "Contacts: TEST 26DEC MASTER r3 Harmoni Trading"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-11",
+   "verdict": "partly",
+   "why": "Every figure, plan, statement and warning agrees with the documents. The one gap: an activity marked done stays in the view My Activities.",
+   "records": [
+    "Contacts: TEST 26DEC MASTER r2 Kedai Kira Sdn. Bhd.",
+    "Activities: TEST 26DEC MASTER r2 call back"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MASTER-B2"
+   ]
+  },
+  {
+   "id": "E2E-MASTER-12",
+   "verdict": "bug",
+   "why": "All 9 steps pass with a clean product. But an option added in a Combo Choice form that is then closed unsaved stays in the database without a choice, and its product can never be archived again.",
+   "records": [
+    "Products: TEST 26DEC MASTER orphan probe (stays blocked)",
+    "Products: TEST 26DEC MASTER r2 glass jar (two leftover options)",
+    "POS Configs: TEST 26DEC MASTER r2 till (archived)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MASTER-B3"
+   ]
+  },
+  {
+   "id": "E2E-MASTER-13",
+   "verdict": "satisfied",
+   "why": "All 8 steps pass on a fresh run: the import check names every doubled, empty and near row and saves nothing; imported contacts, products, tags, units, attributes and values come in as complete as typed ones, and no workflow failed.",
+   "records": [
+    "Contacts, Products, Contact Tags, Product Tags, Units & Packagings, Attributes, Attribute Values: TEST 26DEC MASTER r3 import records"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-14",
+   "verdict": "partly",
+   "why": "The whole sale on the Operation Deck works and its figures agree with the app. Only the view All shows an empty table instead of the sixteen tiles; the tiles are behind the Home Menu button.",
+   "records": [
+    "Leads: TEST 26DEC MASTER deck enquiry",
+    "Orders: S01238"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MASTER-B4"
+   ]
+  },
+  {
+   "id": "E2E-MASTER-15",
+   "verdict": "bug",
+   "why": "After Cancel Repair on the Operation Deck the page can keep showing New although the repair is stored as Cancelled.",
+   "records": [
+    "Repair Orders: the repair of TEST 26DEC MASTER x3b glass sheet"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MASTER-B9"
+   ]
+  },
+  {
+   "id": "E2E-MASTER-16",
+   "verdict": "partly",
+   "why": "Invoicing, Expenses, Employees, Time Off, Recruitment and Project agree with their records and no workflow failed. Two gaps: an open expense on the deck offers no way to delete it, and a new task from a project's board already carries the current user as Assignee.",
+   "records": [
+    "Invoices: own customer invoice of 100.00, posted (to Kedai Harmoni r3)",
+    "Tasks: TEST 26DEC MASTER deck task (tries B, C, D)",
+    "Projects: TEST 26DEC MASTER deck project, B, C (C archived)",
+    "Job Positions: TEST 26DEC MASTER glass blower (archived)"
+   ],
+   "not_tested": [
+    "step 4: the Waiting Approval path (Submitted): the employee of the current user has no approver, so Submit approves at once (worksheets/37-expenses.md)"
+   ],
+   "findings": [
+    "E2E-MASTER-B5",
+    "E2E-MASTER-B6"
+   ]
+  },
+  {
+   "id": "E2E-MASTER-17",
+   "verdict": "satisfied",
+   "why": "The company equals its contact and its accounts are filled in, all 97 buttons of Settings and all 186 visible menu entries open, and the shared lists refuse wrong and double codes. No workflow failed.",
+   "records": [
+    "Country Groups: TEST 26DEC MASTER export area",
+    "Contact Tags: TEST 26DEC MASTER old label (off)",
+    "Industries: crafts switched off and on again"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MASTER-18",
+   "verdict": "bug",
+   "why": "31 roles were read. Almost all rights are as the plan says. Product Manager can open the page Settings, which the plan gives to twelve other roles, and Accountant, Invoicing and Read-only cannot open Valuation Adjustments of their own Invoicing menu.",
+   "records": [
+    "read only; no role changed, saved or chosen"
+   ],
+   "not_tested": [
+    "how each role behaves when used: Select Role is not allowed, only the stored rights were read"
+   ],
+   "findings": [
+    "E2E-MASTER-B7",
+    "E2E-MASTER-B8"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "step": 5,
+   "kind": "bug",
+   "title": "Address added from the company's Contacts tab has no Country; the order then loses the sales tax",
+   "happens": "The new Invoice or Delivery address has empty Country and State although the company is in Malaysia. A quotation for that customer with such a delivery address takes Foreign Trade: a 10% G product line gets Tax 0.00 (S01075: 25.00, tax 0). After Country Malaysia is typed on the address, the next quotation takes MY Domestic with tax 2.50 (S01077).",
+   "should": "As in Odoo, the address form opened from the company starts with the company's street, city, state, ZIP and country (res_partner_views.xml child_ids context default_country_id). A Malaysian customer's quotation keeps SST.",
+   "repeat": "Contacts: company with Country Malaysia. Tab Contacts > New Contact: Address Type Delivery, Street and City only. Sales > Orders > New: that company, one line with a product taxed 10% G. Save: Fiscal Position Foreign Trade, Tax 0.",
+   "cause": "The related-record form on Contacts > tab Contacts prefills no address defaults (sync copies address only for type Contact). With the delivery address Country empty, the auto position MY Domestic (country Malaysia) does not match and Foreign Trade (no country) does.",
+   "where": "worksheet Contacts 6aa8a3b34a22ad87b728c4fe, tab Contacts; Fiscal Positions Foreign Trade 635a269a-9d9e-4eee-8904-ccd0285ece2a",
+   "owner": "not known",
+   "effect": "Salespeople send quotations and invoices to Malaysian customers without SST and see no warning.",
+   "evidence": [
+    "run 2 step 5: Invoice address Country empty",
+    "Orders S01075 and S01077",
+    "Orders S01057 (run 1, Foreign Trade for a Malaysian customer)"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-01",
+   "id": "E2E-MASTER-B1"
+  },
+  {
+   "step": 3,
+   "kind": "gap",
+   "title": "Done activities stay in My Activities",
+   "happens": "After Mark Done the activity has Status Done and is in the view Done, but it is still listed in My Activities, under the group Done.",
+   "should": "My Activities is the to-do list: a done activity leaves it (as in Odoo). The flow expects that.",
+   "repeat": "Contacts > own company > Schedule Activity (assigned to yourself), then press Mark Done on it. Open Activities > My Activities and search its summary: it is there under Done.",
+   "cause": "View My Activities (6ab0d3afe43d174ab3753767) filters only on Assigned To = current user and groups by Status. It has no filter on Status = Scheduled, unlike Overdue and Today.",
+   "where": "Activities worksheet, view 6ab0d3afe43d174ab3753767",
+   "owner": "not known",
+   "effect": "The personal to-do list grows with finished and cancelled work.",
+   "evidence": [
+    "runs 1 and 2 of the flow, step 3",
+    "shots/masterb/My-A.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-11",
+   "id": "E2E-MASTER-B2"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "An abandoned Combo Choice form leaves hidden options that block archiving the product",
+   "happens": "A product is added under Combo Items in a new Combo Choice and the form is closed without saving. The option is stored at once, with no Combo Choice. Archive on the product then says it is part of a combo (Combo choices: 1), although no choice offers it. With such leftovers the count is also too high.",
+   "should": "Closing the unsaved choice keeps nothing, or Archive counts only options that belong to a choice. The user must be able to archive the product.",
+   "repeat": "Products > new product X. Point of Sale > POS Configuration > Product Combos > new: name it, Combo Items > add X > Submit the line, then close the choice without saving. On product X press Archive: refused, Combo choices: 1. No choice lists X, and Combo Items is not in the menu.",
+   "cause": "Combo Items on Product Combos is a related-record list: a row added on an unsaved choice is saved at once, and the required Combo Choice Slot stays empty. The count step 'Combo choices that offer it' in workflow Archive (6aa8eb452fe3e8d6b31a6da2) counts Combo Items (6adaf8aa021d1ae0606cf66c) by Product Variant only, with no condition that the item has a choice.",
+   "where": "Product Combos > Combo Items; workflow Products Archive 6aa8eb452fe3e8d6b31a6da2 (the variant's Archive 6aa90fc08475f61d4ccd0f8b likely the same)",
+   "owner": "not known",
+   "effect": "Product managers cannot archive the product and have no screen to remove the cause.",
+   "evidence": [
+    "fresh product TEST 26DEC MASTER orphan probe: run of 26/12 22:27:10 refused with Combo choices: 1 and no combo",
+    "glass jar r2: two Combo Items without a choice from unsaved forms of flow 08, counted 4 instead of 2"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-12",
+   "id": "E2E-MASTER-B3"
+  },
+  {
+   "step": 1,
+   "kind": "gap",
+   "title": "The Operation Deck's view All is an empty table, not the start page with the tiles",
+   "happens": "Dashboards > Operation Deck > view All shows the plain list 'Page / What it shows' with 0 rows and a + Record button. The sixteen tiles appear only after the Home Menu button at the top left of another view.",
+   "should": "The view All shows the sixteen tiles, or it is hidden so that nobody lands on an empty list.",
+   "repeat": "Open Dashboards > Operation Deck, then the last view tab All.",
+   "cause": "Worksheet Operation Deck 6b2dfc3abb0a1fd6d9c6c27b: the sixteen module views are plug-in views (viewType 21); All is an ordinary table view (viewType 0) with no plug-in on it.",
+   "where": "worksheet Operation Deck, view All",
+   "owner": "not known",
+   "effect": "A user who opens All sees an empty page and may add a record there.",
+   "evidence": [
+    "run 1 step 1, shots/masterc/E2E-MASTER-14-r1-1.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-14",
+   "id": "E2E-MASTER-B4",
+   "closed": "The view All is hidden from users; only administrators see it."
+  },
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "An open expense on the Operation Deck has no way to delete it",
+   "happens": "On a draft expense opened on the Expenses page the buttons are Submit and More (Split); the gear menu has Edit, Refresh, Submit, Split. Delete Expense is only in the Actions menu of the list after ticking the row.",
+   "should": "Delete Expense can be pressed on the open draft expense, as in Odoo and on the app's record.",
+   "repeat": "Operation Deck > Expenses > My Expenses > New, Description and Category, Unit Price 12, save; open the draft.",
+   "cause": "nocoly/deck/src/modules/expenses.js line 22: buttons hide: ['Delete Expense'] takes the button off the form.",
+   "where": "nocoly/deck/src/modules/expenses.js, form buttons",
+   "owner": "not known",
+   "effect": "A user who wants to throw away a wrong claim has to go back to the list and tick it.",
+   "evidence": [
+    "run 1 step 4, record e7dd2d22-e563-4d3c-a5ec-a47bd9258712"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-16",
+   "id": "E2E-MASTER-B5"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "A new task from a project's board is assigned to the current user",
+   "happens": "Project card > Tasks > New: the form already shows Assignees = Boon Hong Chai (Travis). Saved as it is, the task counts for him and not under Unassigned.",
+   "should": "As in Odoo, a task made from a project's board starts without an assignee; only My Tasks fills the current user.",
+   "repeat": "Operation Deck > Project > a project > Tasks > New; look at Assignees.",
+   "cause": "Worksheet Tasks 6b201cbb7b41a95eb722c2a8, field Assignees: form default is Current user (advancedSetting.defsource 'user-self'). Odoo's _default_user_ids gives it only in My Tasks (addons/project/models/project_task.py:128).",
+   "where": "worksheet Tasks, field Assignees, default value",
+   "owner": "not known",
+   "effect": "Unassigned work looks taken by whoever typed it in.",
+   "evidence": [
+    "run 1 step 8, task 'deck task' saved with the default; screenshot shots/masterc/newtask.jpg"
+   ],
+   "times_seen": 4,
+   "flow": "E2E-MASTER-16",
+   "id": "E2E-MASTER-B6"
+  },
+  {
+   "step": 11,
+   "kind": "bug",
+   "title": "Product Manager can open the page Settings",
+   "happens": "In the role Product Manager the page Settings is ticked. Thirteen roles open Settings.",
+   "should": "Settings is open to the twelve set-up roles only; Product Manager is not one of them.",
+   "repeat": "Users > Role > Product Manager: the row Settings is ticked under View.",
+   "cause": "Stored in the role (GetRoleDetail: pages, Settings 6aba250de320fa9d4cd87cbd checked). The role was made on 25 December by work-2026-12/user-flow-test/work_master/b15.py, which sets worksheet rights only and no page rights. Why the page came ticked was not verified.",
+   "where": "role Product Manager, page Settings",
+   "owner": "Travis",
+   "effect": "The person who keeps products gets the set-up page of all modules. The role has no members yet.",
+   "evidence": [
+    "read twice in two browser sessions; shots/masterc/pm-settings.jpg"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-18",
+   "id": "E2E-MASTER-B7"
+  },
+  {
+   "step": 4,
+   "kind": "gap",
+   "title": "Accountant, Invoicing and Read-only cannot open Valuation Adjustments",
+   "happens": "Invoicing > Accounting > Valuation Adjustments has no view open for Accountant, Invoicing and Accounting Read-only. Only Accounting Administrator (and CEO) has it.",
+   "should": "The accounting roles see the lists of the Invoicing menu, at least Accountant and Read-only.",
+   "repeat": "Users > Role > Accountant: Valuation Adjustments is not ticked.",
+   "cause": "The worksheet Valuation Adjustments has 0 of 1 views readable in the three roles. Whether this was left out on purpose was not found in the role notes.",
+   "where": "roles Accountant, Invoicing, Accounting Read-only; worksheet Valuation Adjustments",
+   "owner": "not known",
+   "effect": "The accountant cannot see the lines that change the value of stock.",
+   "evidence": [
+    "read twice for Accountant; run 1 step 4"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MASTER-18",
+   "id": "E2E-MASTER-B8"
+  },
+  {
+   "step": 6,
+   "kind": "bug",
+   "title": "Operation Deck stops looking before the button's workflow has written (Cancel Repair still shows New)",
+   "happens": "After Cancel Repair the page shows status New for more than 45 s, until it is loaded again. The record is Cancelled after about 5 s.",
+   "should": "The page shows Cancelled without a reload.",
+   "repeat": "Operation Deck > Repairs, open a New repair, press Cancel Repair, watch the status bar.",
+   "cause": "deck/src/hap/buttons.js settle(): the press itself writes Requested action (log 07:11:34), settle sees that change, finds no further change 2.5 s later and stops; the workflow Repair Orders: Cancel Repair writes Status at 07:11:39.",
+   "where": "nocoly/deck/src/hap/buttons.js, function settle",
+   "owner": "not known",
+   "effect": "The user thinks the button did nothing and presses again. Other deck buttons that work through Requested action may be stale in the same way (not tried).",
+   "evidence": [
+    "record log of the repair of round 3",
+    "failed in 5 of the repeats on 27 and 28 Dec"
+   ],
+   "times_seen": 5,
+   "flow": "E2E-MASTER-15",
+   "id": "E2E-MASTER-B9"
+  }
+ ],
+ "noticed": [
+  "An address added from the Contacts list with a Company set also has no Country (Odoo does the same there); its orders also take Foreign Trade and lose the sales tax.",
+  "The record page of a product has no Copy in its menu; Copy is in the row menu of the list view.",
+  "The Variants table on the product page also lists archived variants (7 rows for 6 active) and does not mark them.",
+  "Contacts > Company: once the picker did not offer a company made a minute before (offered later); not reproduced.",
+  "Contacts: with one row ticked the bar has no Merge Contacts; a user must tick the double and the contact to keep.",
+  "Contacts - Merge Contacts: the Tax ID refusal ends with two full stops after 'Sdn. Bhd.'.",
+  "POS Configs new form fills only Company; Operation Type, Closing Journal and Default Customer must be chosen by hand (flow 12 step 4 expected them filled).",
+  "Archive refusal shows 'Open till sessions: N' with other people's sessions even for a product not sold at the till; the text explains it.",
+  "Import Excel on Contacts: the column Company is matched by Company ID by default; the user must change Map to Name, else the contact comes in without a company and nothing says why (flow 13 step 4).",
+  "Imported tags, units and attributes get their defaults from workflows, so they appear a short while after the import.",
+  "Operation Deck views took 13 to 28 seconds each to draw in this browser at night (machine short of memory; not judged).",
+  "Sales > Reporting > Sales has no search suggestion for Customer; 'Search everything for' finds the customer.",
+  "On the Operation Deck, New Manufacturing Order is in the gear menu of the Overview, not a button on the page.",
+  "A maintenance team card with nothing to do shows a button To Do without the number 0.",
+  "No employee is named Boon Hong Chai (Travis): the current user's employee record is 'TEST Expense 37 - Mona (manager)', so his expenses and time off are booked on a test person.",
+  "Project's Tasks / Unassigned counters are on the Projects view called Overview, not on the default kanban cards.",
+  "Settings is one page with 97 buttons grouped by module; it has no tabs any more.",
+  "A second state with code MY-10 is refused only with 'Record submission failed: Duplicate data', which does not name the field.",
+  "A country code of one letter is allowed by the field ('1 to 2 characters').",
+  "An archived record opened through the normal view is read-only; it is re-activated from the view Archived.",
+  "Administrator has five members: Casimir, Teh Li Wei, Oscar Wong, Travis and the account 'Nocoly Test', which is also the only Member. Whether the test account is wanted as administrator is for the owner.",
+  "The tab Role in Users opens on an unsaved 'Create Role' form; clicking another role asks 'Create the current new role?'. One slip would add a role. 'Not create' was answered; no role was added.",
+  "Purchase User does not see Price Rules at all; Accounting Administrator, besides Expenses Administrator, may change Expense Limits."
+ ]
+}

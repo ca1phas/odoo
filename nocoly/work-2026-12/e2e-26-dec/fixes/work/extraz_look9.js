@@ -1,0 +1,7 @@
+const fs = process.getBuiltinModule('fs'), out = 'tmp/extraz/out.txt'; const put = (...a) => fs.appendFileSync(L.ROOT + '/' + out, a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n');
+const p = ems.page;
+const PG = JSON.parse(fs.readFileSync(L.ROOT + '/tmp/extraz/pg.json', 'utf8')), APPID = '6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9';
+for (const k of ['date', 'forecast']) { await p.goto(`${L.BASE}/app/${APPID}/${PG[k][1]}/${PG[k][0]}`, {waitUntil: 'domcontentloaded', timeout: 45000}); for (let i = 0; i < 25; i++) { await sleep(1000); if ((await p.getByText(/Figures made at/).count())) break; } await sleep(3500);
+  put(k, p.url().slice(-60), 'said', await p.getByText(/Figures made at/).allInnerTexts()); await p.screenshot({path: `shots/extraz/page-${k}.jpg`, type: 'jpeg', quality: 60, clip: {x: 240, y: 0, width: 1310, height: 520}}); }
+const row = p.getByText(/Figures made at/).first(); if (await row.count()) { await row.click(); await sleep(2500); put('a click opens', await p.locator('.hap-modal:visible, .mdModal:visible, .recordInfoModal:visible, .hap-dropdown:visible').count()); }
+await p.setViewportSize({width: 390, height: 844}); await p.goto(`${L.BASE}/mobile/customPage/${APPID}/${PG.date[1]}/${PG.date[0]}`, {waitUntil: 'domcontentloaded', timeout: 45000}); await sleep(14000); put('phone', await p.getByText(/Figures made at/).allInnerTexts()); await p.screenshot({path: 'shots/extraz/page-phone.jpg', type: 'jpeg', quality: 60}); await p.setViewportSize({width: 1600, height: 1100});

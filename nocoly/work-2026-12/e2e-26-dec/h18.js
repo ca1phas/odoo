@@ -1,0 +1,14 @@
+const B = T.from('E2E-SALES-01'), N = B.names, V = T.from('E2E-SALES-09').names; S.names = S.names || {room: T.name('Showroom'), route: T.name('Showroom route'), r1: T.name('Stock to showroom'), r2: T.name('Showroom to customer'), show: T.name('Show goods'), disp: T.name('Display cabinet')}; const M = S.names;
+const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')) || 0;
+const wait = async (f, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(2000)) { v = await f().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const trans = async no => { const out = []; for (const x of await api.find('Transfers', no, ['Source Document', 'Status'], {pageSize: 50})) if (x['Source Document'] === no) { const g = await api.get('Transfers', x._rowid, ['Status', 'Source Location', 'Destination Location', 'Operation Type', 'Priority', 'Carrier', 'Scheduled Date']); const ops = await api.related('Transfers', x._rowid, 'Operations', ['Product', 'Demand', 'Quantity', 'Status']); out.push({id: x._rowid, st: g.Status, from: g['Source Location'], to: g['Destination Location'], type: g['Operation Type'], prio: g.Priority, carrier: g.Carrier, date: g['Scheduled Date'], demand: ops.reduce((a, o) => a + (o.Status === 'Cancelled' ? 0 : num(o.Demand)), 0), qty: ops.reduce((a, o) => a + (o.Status === 'Cancelled' ? 0 : num(o.Quantity)), 0)}); } return out; };
+const show = l => l.map(t => `${t.from}>${t.to} ${t.st} d${t.demand}`).join('; ');
+const internal = l => l.filter(t => /Internal/.test(t.type)), outgoing = l => l.filter(t => /Deliver/.test(t.type));
+const mk = async (c, key, ref, product, route, ship) => {
+  if (!S[key]) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': N.buyer, 'Customer Reference': T.name(ref)}); await ems.addRow('Order Lines', {'Product': product, 'Quantity': 1, ...(route ? {'Route': route} : {})}); const r = await ems.submit(); c.saved('quotation', r); S[key] = r.rowId; }
+  await c.until('Orders', S[key], {'Status': /Quotation|Sales Order/, 'Total': v => num(v) > 0}, 60);
+  if ((await api.get('Orders', S[key], ['Status'])).Status !== 'Sales Order') {
+    if (ship) { await sleep(8000); await ems.open('Orders', S[key]); await ems.press('Add Shipping', {confirm: false}); await sleep(3000); await ems.fill({'Shipping Method': ship}); await sleep(3000); c.saved('Add Shipping', await ems.submit()); await c.lines('Orders', S[key], 'Order Lines', [{}, {}], {secs: 60}); await sleep(8000); }
+    await ems.open('Orders', S[key]); c.saved('Confirm', await ems.press('Confirm')); }
+  S[key + 'No'] = (await c.until('Orders', S[key], {'Status': 'Sales Order', 'Number': /^S/}, 90)).Number; return S[key + 'No']; };
+const act = async (c, id, button) => { await sleep(6000); await ems.open('Transfers', id); c.saved(button, await ems.press(button)); };

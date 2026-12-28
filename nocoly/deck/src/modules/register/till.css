@@ -39,6 +39,10 @@
 .pos-till.pos-till .col-span-4 {
     grid-column: span 4 / span 4
 }
+.pos-till.pos-till .mx-auto {
+    margin-left: auto;
+    margin-right: auto
+}
 .pos-till.pos-till .my-2 {
     margin-top: 8px;
     margin-bottom: 8px
@@ -64,8 +68,8 @@
 .pos-till.pos-till .mt-1 {
     margin-top: 4px
 }
-.pos-till.pos-till .mt-3 {
-    margin-top: 12px
+.pos-till.pos-till .mt-2 {
+    margin-top: 8px
 }
 .pos-till.pos-till .line-clamp-2 {
     overflow: hidden;
@@ -91,8 +95,8 @@
 .pos-till.pos-till .h-2 {
     height: 8px
 }
-.pos-till.pos-till .h-28 {
-    height: 112px
+.pos-till.pos-till .h-32 {
+    height: 128px
 }
 .pos-till.pos-till .h-7 {
     height: 28px
@@ -105,6 +109,9 @@
 }
 .pos-till.pos-till .h-full {
     height: 100%
+}
+.pos-till.pos-till .max-h-16 {
+    max-height: 64px
 }
 .pos-till.pos-till .max-h-\[90\%\] {
     max-height: 90%
@@ -243,8 +250,14 @@
 .pos-till.pos-till .whitespace-nowrap {
     white-space: nowrap
 }
+.pos-till.pos-till .whitespace-pre-line {
+    white-space: pre-line
+}
 .pos-till.pos-till .break-words {
     overflow-wrap: break-word
+}
+.pos-till.pos-till .break-all {
+    word-break: break-all
 }
 .pos-till.pos-till .rounded {
     border-radius: 4px
@@ -279,6 +292,10 @@
 .pos-till.pos-till .border-\[\#1677FF\] {
     --tw-border-opacity: 1;
     border-color: rgb(22 119 255 / var(--tw-border-opacity, 1))
+}
+.pos-till.pos-till .border-\[\#4E535C\] {
+    --tw-border-opacity: 1;
+    border-color: rgb(78 83 92 / var(--tw-border-opacity, 1))
 }
 .pos-till.pos-till .border-\[\#C1C7CF\] {
     --tw-border-opacity: 1;
@@ -434,12 +451,12 @@
 .pos-till.pos-till .text-center {
     text-align: center
 }
-.pos-till.pos-till .font-mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace
-}
 .pos-till.pos-till .text-4xl {
     font-size: 36px;
     line-height: 40px
+}
+.pos-till.pos-till .text-\[10px\] {
+    font-size: 10px
 }
 .pos-till.pos-till .text-base {
     font-size: 16px;
@@ -476,6 +493,9 @@
     --tw-numeric-spacing: tabular-nums;
     font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)
 }
+.pos-till.pos-till .leading-snug {
+    line-height: 1.375
+}
 .pos-till.pos-till .leading-tight {
     line-height: 1.25
 }
@@ -506,6 +526,10 @@
 .pos-till.pos-till .text-\[\#C22A39\] {
     --tw-text-opacity: 1;
     color: rgb(194 42 57 / var(--tw-text-opacity, 1))
+}
+.pos-till.pos-till .text-black {
+    --tw-text-opacity: 1;
+    color: rgb(0 0 0 / var(--tw-text-opacity, 1))
 }
 .pos-till.pos-till .text-white {
     --tw-text-opacity: 1;

@@ -44,7 +44,7 @@ export async function settle(schema, rowId, before, { secs = 40, onChange = () =
   const t0 = Date.now(); let moved = false; let last = before;
   while (Date.now() - t0 < secs * 1000) {
     await sleep(moved ? 2500 : 1300);
-    let now = null; try { now = await record(schema.id, rowId); } catch (e) { return moved; }
+    let now = null; try { now = await record(schema.id, rowId); } catch (e) { return e.code === 4 ? 'gone' : moved; } // 4: the button has deleted it
     if (now.utime !== last) { moved = true; last = now.utime; onChange(now); } else if (moved) break;
   }
   changed(schema.id); return moved;

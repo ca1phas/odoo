@@ -1,0 +1,344 @@
+{
+ "module": "mrp",
+ "flows": [
+  {
+   "id": "E2E-MRP-01",
+   "verdict": "bug",
+   "why": "The workshop, the goods and the bill can be set up, every wrong value is refused with the right words, and the cost of one table is right (RM 158.94). But a work center saved with Active unticked comes back into use by itself a few seconds later, and so does a bill of materials.",
+   "records": [
+    "Bills of Materials: TEST 26DEC MRP BOM-TABLE, BOM-PAD (archived)",
+    "Work Centers: TEST 26DEC MRP Cutting, Assembly, Old Press, Old Press B (both archived)",
+    "Products: TEST 26DEC MRP Dining Table and its six parts"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MRP-B1"
+   ]
+  },
+  {
+   "id": "E2E-MRP-02",
+   "verdict": "satisfied",
+   "why": "Parts were bought and received, five tables made with two work orders, and stock, minutes, costs, labels, the print and the final lock are right. Planned cost RM 753.00, real cost RM 463.50, of which the tables carry 90 % (RM 417.15).",
+   "records": [
+    "Purchase Orders: TEST 26DEC MRP parts for five tables",
+    "Manufacturing Orders: WH/MO/00311"
+   ],
+   "not_tested": [
+    "Paper: the print was opened, downloaded and looked at, not printed"
+   ],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-03",
+   "verdict": "satisfied",
+   "why": "Six of ten tables, then one, then the last three cancelled, and a new order cut from four to three: stock, parts, by-products, minutes and backorders are booked for the number really made. After all orders exactly the parts of three tables are left and nothing is reserved.",
+   "records": [
+    "Transfers: TEST 26DEC MRP parts for order C",
+    "Manufacturing Orders: WH/MO/00312 and its two backorders",
+    "Manufacturing Orders: TEST 26DEC MRP order D"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-04",
+   "verdict": "satisfied",
+   "why": "The order without enough parts waits and Produce All is refused with the name of the part (10 needed, 8 available). After Unreserve the urgent order takes the parts and is made; the second receipt makes the first order ready, Kuantan takes nothing from Shah Alam, and 12 stools, 1 seat and 3 legs are left. Real cost RM 390.00 with 70 minutes.",
+   "records": [
+    "Bills of Materials: TEST 26DEC MRP BOM-STOOL",
+    "Manufacturing Orders: WH/MO/00321 (order A), WH/MO/00322 (order B urgent), TEST 26DEC MRP order Kuantan (cancelled)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-05",
+   "verdict": "bug",
+   "why": "One sales order starts the cabinets and by itself the drawers; everything is made, delivered and costed right (RM 300.00 and RM 150.00, RM 450.00 out of stock). But the order made for the rest does not name the sales order in the field Sales Order, so the sales order does not list it.",
+   "records": [
+    "Orders: S01045",
+    "Manufacturing Orders: WH/MO/00316, 00317, 00318",
+    "second look: Orders S01046, Manufacturing Orders WH/MO/00319, 00320 (made and delivered)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MRP-B2"
+   ]
+  },
+  {
+   "id": "E2E-MRP-06",
+   "verdict": "bug",
+   "why": "Production follows the sales order: 2 cabinets, then 3 more, a message when only 4 are wanted, Change Quantity, and after the cancellation nothing is reserved or forecast any more. But the message about the cancelled order counts 5 cabinets although only 4 were still on order.",
+   "records": [
+    "Orders: S01154, S01161",
+    "Manufacturing Orders: the four cabinet orders and four drawer orders of these two sales orders (all Cancelled)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MRP-B3"
+   ]
+  },
+  {
+   "id": "E2E-MRP-07",
+   "verdict": "bug",
+   "why": "The sale works: the set is counted in whole sets from its parts, cannot be counted or manufactured itself, leaves the store as tables and stools, a changed quantity reaches the open delivery, and the sales order counts whole sets only (2, 4, then 3 after the return). But a set whose bill has no parts is not counted: the workflow run fails and the set keeps its old number.",
+   "records": [
+    "Products: TEST 26DEC MRP r2 Camping Set",
+    "Bills of Materials: TEST 26DEC MRP r2 BOM-SET",
+    "Orders: the order of TEST 26DEC MRP r2 Outdoor Shop"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-MRP-B4"
+   ]
+  },
+  {
+   "id": "E2E-MRP-08",
+   "verdict": "satisfied",
+   "why": "Plan gives every work order a start and an end within the shift, behind work that is planned there already and without the lunch hour; both views show it. A new start empties the plan and moves the transfers, a blocked saw stops the work order and says why, the blocked minutes stand apart, and another work center changes the minutes. 8 bookcases were made from 40 planks.",
+   "records": [
+    "Manufacturing Orders: the two orders for TEST 26DEC MRP Bookcase (WH/MO/00335 and the next)",
+    "Work Centers: TEST 26DEC MRP Saw, TEST 26DEC MRP Bench"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-09",
+   "verdict": "satisfied",
+   "why": "The older lot goes first, tins without a lot are refused with the right words, and every order, backorder and lot names what went in and what came out, both ways. One tin was taken apart: exactly its lot left the stock, and 2 L came back into the lot the base came from. Both wrong unbuild orders were refused and moved nothing.",
+   "records": [
+    "Manufacturing Orders: WH/MO/00337, WH/MO/00338, WH/MO/00339",
+    "Unbuild Orders: UB/00057 (Done), UB/00058 and the next one (Draft on purpose)",
+    "Lots: TEST 26DEC MRP BASE-01, BASE-02, PAINT-01 to 03"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-10",
+   "verdict": "satisfied",
+   "why": "Four motors came in under four numbers, two drills were made with a number each, one line for two pieces and a number that is in stock already were both refused with the right words and nothing moved. The card of a drill leads to its order and its motor and back, and taking the drill apart brought the same motor back into stock.",
+   "records": [
+    "Manufacturing Orders: WH/MO/00343, WH/MO/00345",
+    "Unbuild Orders: UB/00060",
+    "Lots: TEST 26DEC MRP M-01 to M-04, D-01 to D-03"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-11",
+   "verdict": "satisfied",
+   "why": "What happened on the floor is what stock and cost show: felt added, 13 legs instead of 12, no varnish, a scratched top scrapped, two good offcut boards and wood chips as a second by-product, RM 463.80 in all, 10 % of it on the boards. Four tables instead of three, a changed quantity (5, 5 again, 0, 3) and a one-off without a bill came out right too.",
+   "records": [
+    "Manufacturing Orders: WH/MO/00348 (order E), the orders F and G (WH/MO/00350), the order for TEST 26DEC MRP Display Stand",
+    "Products: TEST 26DEC MRP Wood Chips, TEST 26DEC MRP Display Stand"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-12",
+   "verdict": "satisfied",
+   "why": "Open orders say that their recipe has changed and take the new one with Update BoM; the parts typed by hand stay, and what is no longer needed is free again. New orders take the bill with the lowest Sequence that is active, an archived operation makes no work order, and two bills that need each other are switched off again with a message that names both.",
+   "records": [
+    "Manufacturing Orders: the six orders TEST 26DEC MRP side 1 to side 6 (the first Done, the others Cancelled)",
+    "Bills of Materials: TEST 26DEC MRP BOM-SIDE-1, BOM-SIDE-2, BOM-SIDE-SET (the last two switched off)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-13",
+   "verdict": "satisfied",
+   "why": "Orders took the right bill for variant, sequence, pack, batch and set; quantities, work order minutes, stock and set costs were as expected. The shelves have no category, so they are valued at their own cost (Standard Price, 0.00), and the 39.00 and 24.00 stand on the orders, not on the variants, as in Odoo.",
+   "records": [
+    "Manufacturing Orders of 'TEST 26DEC MRP Wall Shelf', 'Coaster', 'Candle', 'Camping Crate', 'Family Crate'"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-14",
+   "verdict": "satisfied",
+   "why": "Planned and real cost, values and unit costs of lamps and by-product, both landed costs, theoretical work time, the fixed-price product and the stock valuation (678.00 together) were right to the cent. The text on a value move arrives a minute or more after the value.",
+   "records": [
+    "Manufacturing Orders of 'TEST 26DEC MRP Lamp' and 'Night Lamp'",
+    "Landed Costs LC/2026/0043, LC/2026/0044"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-15",
+   "verdict": "satisfied",
+   "why": "Unbuilding with and without the order gave back the right quantities and values (88.60), the order lists its unbuild, wrong quantities and a missing bill are refused with the right words, and the done unbuild order is locked.",
+   "records": [
+    "Manufacturing Orders: WH/MO/00373",
+    "Unbuild Orders: UB/00062"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-16",
+   "verdict": "satisfied",
+   "why": "Cancelling a draft, a ready order, a running clock and a To Close order freed the parts, stopped the clocks and kept the worked minutes; the cancelled order is closed; Duplicate and Produce All right after Confirm work. The confirm window's second button is the platform's Cancel, not Discard, and the new copy is not first in the list, which is sorted by Start.",
+   "records": [
+    "Manufacturing Orders of 'TEST 26DEC MRP order K, L, M, N, L again'"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-17",
+   "verdict": "satisfied",
+   "why": "Replenish, the reordering rule, both orders from stock figures, the sale of 7 boards, the Waiting order that becomes Ready after the receipt and Archive all did what the business needs. The script's board is called 'Stock Shelf Board' because another test already owns the name 'Shelf Board'.",
+   "records": [
+    "Reordering Rules: REO/00344",
+    "REO/00341 (made by a script slip on the other test's 'TEST 26DEC MRP Shelf Board', ordered nothing, archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-18",
+   "verdict": "satisfied",
+   "why": "Work order minutes followed setup, cleanup, capacity, speed and the learned duration; Block and Unblock and the time lines worked, and OEE 97.11, performance 99, productive 2.35 h and lost 0.07 h match the hand calculation.",
+   "records": [
+    "Work Centers: TEST 26DEC MRP Panel Press",
+    "Manufacturing Orders: WH/MO/00390, WH/MO/00391 (cancelled)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-19",
+   "verdict": "satisfied",
+   "why": "Overview gave 149.00 for one desk and 1,310.00 for ten with the frame as sub-assembly, Compute Cost from Bill wrote 49.00 and 149.00, the price change and the receipt showed correctly (155.00, 1,370.00), and a circle of bills is refused.",
+   "records": [
+    "Bills of Materials: TEST 26DEC MRP BOM-DESK, BOM-FRAME",
+    "Products: TEST 26DEC MRP Quote Desk"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-20",
+   "verdict": "satisfied",
+   "why": "Cards, tables, the Start filter, the board and the filtered list agreed with the records; the late order added 4 panels, 98.00 of cost, 4 sheets and 70 minutes.",
+   "records": [
+    "Manufacturing Orders: WH/MO/00393"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-MRP-21",
+   "verdict": "satisfied",
+   "why": "Soap and glycerine were stocked by lot and costed 40.00 and 10.00, the by-product transfer waited for its lot, the order names all lots, and unbuild and traceability were right (run 3 ran all 7 steps).",
+   "records": [
+    "Manufacturing Orders: WH/MO/00394, WH/MO/00395, WH/MO/00397",
+    "Unbuild Orders: UB/00065, UB/00066"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "id": "E2E-MRP-B1",
+   "step": 3,
+   "kind": "bug",
+   "title": "A work center or a bill saved with Active unticked is active again after five seconds",
+   "happens": "The form of a new work center is saved with the box Active empty. The record is stored as not active. About five seconds later Active is ticked again, without a word. The work center stands in the view Work Centers, not in Archived, and new operations offer it. A new bill of materials saved with Active empty does the same.",
+   "should": "What the user chose on the form stays: the record is archived and is not offered.",
+   "repeat": "Manufacturing > Configuration > Work Centers > New: type a name, untick Active, save. Wait ten seconds and reload: Active is ticked. The log of the record shows Active 0 to 1, made by the automation. The same with Bills of Materials > New. Unticking the box again on the saved record holds.",
+   "cause": "Proved. The workflow 'Manufacturing - A work center made without the form gets what the form fills in' starts on every new record where Active is not ticked, and its first step 'It is in use' ticks Active. It cannot tell a box that the user emptied on the form from a record that came by file or API without a value. The bills have the same workflow (6b2be9d0f628c04aa3c2d74a). Read in the settings, not tried: 19 more workflows of the same kind start on 'A record is made, Active not ticked' (products, units, taxes, locations, pricelists and others).",
+   "where": "Work Centers 6b200b62050e3b2a11d0d33c / workflow 6b2be908becccd95cfaf171c; Bills of Materials 6b200b77050e3b2a11d0d347 / workflow 6b2be9d0f628c04aa3c2d74a",
+   "owner": "Casimir",
+   "effect": "A machine or a recipe that is not to be used stands in the list as usable, and nobody is told.",
+   "evidence": [
+    "Old Press: record log 15:30:38, Active 0 to 1 by workflow run 6b2f6d1effa867db91a545c7",
+    "Old Press B: off when saved, on 14 seconds later",
+    "BOM-PAD: off when saved, on 15 seconds later",
+    "shots/mrp/E2E-MRP-01-r1-3.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-MRP-01"
+  },
+  {
+   "step": 8,
+   "kind": "bug",
+   "title": "The order for the rest does not name its sales order, and the sales order does not list it",
+   "happens": "A manufacturing order for a sales order is finished in part with Produce. The new order for the rest has the number of the sales order in Source, but its field Sales Order is empty and not shown. The sales order lists the first order and the order for the drawers under Other Info > Manufacturing Orders, not the order for the rest.",
+   "should": "The order for the rest belongs to the same sales order and is listed there, as in Odoo (sale_mrp/models/sale_order.py: all orders of the first level with the same reference, a backorder keeps the reference).",
+   "repeat": "Product with a bill and the route Replenish on Order (MTO). Orders > New: sell 2 of it, Confirm. When the manufacturing order reads Ready, type 1 in Quantity Producing, save, press Produce. Open the new order in the view Backorders: Source is there, Sales Order is not. Open the sales order, Other Info: only the first order is listed.",
+   "cause": "Proved in the settings: workflow 'Manufacturing Orders: Produce makes the quantity producing; the rest becomes a backorder' (6b2939bee4b29d3f7dd88f2f), step 'The backorder', copies Source, Deadline, Responsible, the bill and Backorder of, and leaves Sales Order (6b2b5d634c38d63d3e808687) without a value. Made For and Reordering Rule are left empty in the same step.",
+   "where": "Manufacturing Orders 6b200bba6833155b66a63a2e / workflow 6b2939bee4b29d3f7dd88f2f, step The backorder",
+   "owner": "Travis",
+   "effect": "The salesperson sees only the part that is done and does not see that the rest is still being made.",
+   "evidence": [
+    "WH/MO/00318, backorder of WH/MO/00316, S01045",
+    "WH/MO/00320, backorder of WH/MO/00319, S01046",
+    "shots/mrp/E2E-MRP-05-r1-8.jpg"
+   ],
+   "times_seen": 2,
+   "old": "MRP-B11",
+   "id": "E2E-MRP-B2",
+   "flow": "E2E-MRP-05"
+  },
+  {
+   "step": 5,
+   "kind": "bug",
+   "title": "After a cancelled sales order the message counts the pieces ordered at first, not the pieces still on order",
+   "happens": "A sales order for 5 cabinets is lowered to 4 and the planner lowers the second manufacturing order from 3 to 2, so that 4 cabinets are on order. When the sales order is then cancelled, the message says: 5 Units of the cabinet are no longer needed, the delivery was cancelled. Both manufacturing orders are named right.",
+   "should": "The message names the quantity that the sales order still had: 4 Units. Odoo takes the ordered quantity of the line at the moment of the cancellation (sale_stock/models/sale_order.py:267, order_line.product_uom_qty, 0).",
+   "repeat": "Product with a bill and the route Replenish on Order (MTO). Orders > New: 2 of it, Confirm. Change Quantity to 5, wait for the second manufacturing order (3), change Quantity to 4. On the second manufacturing order press Change Quantity, type 2. Press Cancel on the sales order and read the message.",
+   "cause": "Proved as far as the message goes: workflow 'Inventory - Less is needed of what was ordered' (6b2cc694ffa867db9105f652), code step 'How much is too much?', takes 'had' from the field Quantity Ordered for It (Service) of the delivery's operation (6b2caf05ee32e0febcf48983). That number holds everything ever ordered for the operation (2 + 3). Neither this workflow nor Change Quantity (6b2b2861f628c04aa3251142) lowers it.",
+   "where": "Stock Moves 6ac3228d6f62fbbb4fe6e613 / workflow 6b2cc694ffa867db9105f652, step How much is too much?",
+   "owner": "Teh Li Wei",
+   "effect": "The planner looks for a fifth cabinet that nobody makes. Nothing is booked wrong.",
+   "evidence": [
+    "S01154: message of 21:23:20 says 5 Units, delivery had 4",
+    "S01161: message of 21:34:44 says 5 Units, delivery had 4",
+    "shots/mrpb/E2E-MRP-06-r1-5.jpg",
+    "shots/mrpb/E2E-MRP-06-r2-5.jpg"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-MRP-06",
+   "id": "E2E-MRP-B3"
+  },
+  {
+   "step": 9,
+   "kind": "bug",
+   "title": "A set keeps its old number on hand when the last part is taken off its bill, and the workflow run fails",
+   "happens": "The set shows 7 on hand. Both parts are deleted from its bill of materials (type Kit). The set still shows 7 on hand and 7 forecasted. The run that counts the set ends as failed: too much source data for a batch action. The same run fails each time a bill of the type Kit is saved before its parts are typed; there the number 0 on the card is right by chance.",
+   "should": "A bill without parts makes no set: On Hand and Forecasted go to 0, as in Odoo (product.product, _compute_quantities_dict: no parts, quantity 0), and no run fails.",
+   "repeat": "Product A with stock. Product Set. Bills of Materials > New: Set, BoM Type Kit, component A, save. The card of Set shows the stock of A. Delete the component on the bill, wait a minute: Set still shows the old number. Run history of 'Manufacturing Sub - How many sets the parts are enough for': failed. Or save a new bill of the type Kit without components.",
+   "cause": "Proved in the settings: workflow 'Manufacturing Sub - How many sets the parts are enough for' (6b2e33dcfde3866cd8e2d487), step 'What there is of the parts' looks for Product Variants whose Record ID is among the components of the bill, with 'ignore the condition when it is empty' switched on. Without components the condition falls away, the step reads every product variant of the app, and the code step 'How many whole sets' stops with 'too much source data'.",
+   "where": "Bills of Materials 6b200b77050e3b2a11d0d347 / workflow 6b2e33dcfde3866cd8e2d487, step What there is of the parts",
+   "owner": "Travis",
+   "effect": "The salesperson is told that sets are in stock although the bill has no parts. Failed runs hide real ones.",
+   "evidence": [
+    "run 6b2fcfc2e7a9503f4616b54c (22:31:30, last part taken off, On Hand stayed 7)",
+    "run 6b2fc4882b0b9f9f3e3dc70e (21:43:36) and run 6b2fca365f5d49a633b3045f (22:07:50), bill saved before its parts",
+    "shots/mrpb/E2E-MRP-07-r2-9.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-MRP-07",
+   "id": "E2E-MRP-B4"
+  }
+ ],
+ "noticed": [
+  "One run of 'Products - On Hand and Forecasted follow the stock moves' (6b10cb2537de72479dc8ce27) failed once on TEST 26DEC MRP r2 Screw, 26 Dec 23:46:26: ExhaustedRetryException at the code step 'Work out the two figures' (run 6b2fe152fde3866cd81b530e). It is the only failure of this workflow since 24 Dec, an error of the platform's code runner; the next stock move put the figures right (32 on hand, 32 forecasted, 32 in WH/Stock).",
+  "Production Dashboard: for about a minute after Produce All, Produced shows the finished goods at quantity x the old product cost (123.33) before the move is rewritten to the real cost (98.00); history of stock move 8ccfbcbc-9120-483d-8ecf-fc64729d2a20 at 12:30:32. It corrects itself.",
+  "E2E-MRP-21 step 4: the by-products transfer already has a line without lot; type the lot on that line. A second line makes 4 L and Validate rightly refuses.",
+  "Slow system, run 3: Validate pressed about 3 s after typing new lot numbers on a receipt answered that there is no such lot and the operation type makes no new ones (WH/IN/05543, Validate 13:42:31, lot workflow done 13:44:45); a later Validate worked.",
+  "Slow system, run 1: Produce All pressed about 50 s after Confirm, while component workflows still ran, said Palm Oil 10 L needed, 0 available although the order read Ready (WH/MO/00394, 12:46:18); pressed again later it worked."
+ ]
+}

@@ -134,7 +134,7 @@ export function autoForm(schema) {
 }
 
 export default function FormScreen({ entry }) {
-  const { notify, confirm, setTitle, openAction, openRecord, replace } = useDeck(); const w = useWidth(); const phone = w < 768; const wide = w >= 1180;
+  const { notify, confirm, setTitle, openAction, openRecord, replace, back, stack } = useDeck(); const w = useWidth(); const phone = w < 768; const wide = w >= 1180;
   const sch = useSchema(entry.ws); const schema = sch.data;
   const action = useMemo(() => formAction(entry.action, wsName(entry.ws) || entry.ws, entry.module), [entry.id, entry.ws]); // eslint-disable-line
   const rec = useLoad(() => record(entry.ws, entry.rowId), [entry.ws, entry.rowId]); const btn = useLoad(async () => buttonsOf(await getSchema(entry.ws), entry.rowId), [entry.ws, entry.rowId]);
@@ -171,7 +171,9 @@ export default function FormScreen({ entry }) {
     }
   };
   const follow = async (name, before) => {
-    const old = row; setBusy(name); const moved = await settle(schema, entry.rowId, before, { onChange: (r) => alive.current && setFresh(r) }); if (!alive.current) return;
+    const old = row; setBusy(name); const moved = await settle(schema, entry.rowId, before, { onChange: (r) => alive.current && setFresh(r) });
+    if (moved === 'gone') { if (alive.current) { back(stack.findIndex((e) => e.id === entry.id) - 1); notify(`“${title}” was deleted.`, 'success'); } changed(entry.ws); return; }
+    if (!alive.current) return;
     setBusy(''); made(old); if (!moved) notify(`“${name}” was started, but this record has not changed yet. The app may still be working on it, or it sent you a message.`, 'warning');
   };
   const press = async (b) => {

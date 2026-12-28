@@ -1,0 +1,9 @@
+const SC = 'Storage Categories', PW = 'Putaway Rules', LOC = 'Locations', SR = 'Stock Rules', row = () => `${st()}/${S.names.row}`, r_ = k => `${row()}/${S.names[k]}`, cold = () => `${B.MA}/${S.names.cold}`;
+const lineAt = async (name, place) => { const x = (await api.find(SQ, name, ['Product', 'Location', 'On Hand', 'Reserved'], {pageSize: 60})).find(y => y.Product === name && String(y.Location) === place); return x && {id: x._rowid, hand: num(x['On Hand']), reserved: num(x.Reserved)}; };
+const lineIs = async (c, name, place, hand, secs = 90) => { const v = await poll(() => lineAt(name, place), x => (x ? x.hand : 0) === hand, secs); c.eq(`${short(name)} at ${short(place)}`, v ? v.hand : 0, hand); return v; };
+// where the lines of a transfer lead for a product: {place: quantity}
+const goes = async (c, id, name, want, secs = 90) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.To] = (o[l.To] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`To of ${short(name)}`, lean(o), lean(want)); return o; };
+// a receipt up to Ready
+const receive = async (c, key, lines, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Receipts', B.supplier, lines, {'Source Document': T.name(`receipt ${key}`), ...more}); await toDo(c, T.need(key), /Ready|Done/); return S[key]; };
+const shut = async () => { await page1.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(700); const q = page1.locator('.hap-modal:visible button').filter({hasText: /^\s*(Discard|Don't Save|Leave|OK|Confirm)\s*$/}); if (await q.count()) await q.last().click().catch(() => {}); await sleep(500); };
+const inView = async (ws, view, word, field) => { await ems.list(ws, view); return ((await search(word)) || []).filter(x => x[field] === word).length; };

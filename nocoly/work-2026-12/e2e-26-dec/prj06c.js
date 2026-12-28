@@ -1,0 +1,25 @@
+const B=T.from('E2E-PRJ-01'), N=B.names, M=S.names;
+const prj=async(name)=>(await api.find('Projects',name,['Name'])).filter(x=>x.Name===name);
+const waitPrj=async(name)=>{ let v=[]; for(let i=0;i<30&&!v.length;i++){ v=await prj(name); if(!v.length) await sleep(3000); } return v[0]?._rowid; };
+const tasks=async(id)=>api.related('Projects',id,'Tasks',['Title']);
+const waitTasks=async(id,n)=>{ let v=[]; for(let i=0;i<30;i++){ v=await tasks(id); if(v.length>=n) break; await sleep(3000); } return v; };
+const miles=async(id)=>api.related('Projects',id,'Milestones',['Name','Deadline','Reached']);
+const F=['Title','Assignees','Allocated Time','Deadline','State','Blocked By','Milestone','Parent Task','Customer','Project'];
+const byTitle=async(id)=>{ const o={}; for(const t of await waitTasks(id,3)){ const g=await api.get('Tasks',t._rowid,F); o[g.Title]={...g,id:t._rowid}; } return o; };
+await T.step(7, async c=>{ await waitTasks(T.need('shop'),3); await sleep(20000); const o=await byTitle(S.shop); c.eq('three tasks',(await tasks(S.shop)).length,3);
+ const a=o[M.survey]||{}, b=o[M.design]||{}, d=o[M.draw]||{}; S.ssurvey=a.id;
+ c.ok('all for the customer',[a,b,d].every(x=>x.Customer===N.customer),[a,b,d].map(x=>x.Customer).join(';'));
+ c.ok('Survey: Travis',/Travis/.test(a.Assignees),a.Assignees); c.eq('Survey hours',a['Allocated Time'],4); c.eq('Survey due',String(a.Deadline).slice(0,16),T.day(12)+' 09:00');
+ c.ok('Design waits for the new Survey',b.State==='Waiting'&&b['Blocked By']===M.survey,`${b.State} / ${b['Blocked By']}`); c.ok('Design given to Travis through the role',/Travis/.test(b.Assignees),b.Assignees); c.eq('Design milestone',b.Milestone,M.ready); c.eq('Draw the plan under Design',d['Parent Task'],M.design);
+ const t=await byTitle(S.tpl); c.ok('template tasks unchanged',/Travis/.test(t[M.survey].Assignees)&&t[M.design].Assignees===''&&t[M.survey].Project===M.tpl&&(await tasks(S.tpl)).length===3,JSON.stringify([t[M.survey].Assignees,t[M.design].Assignees,(await tasks(S.tpl)).length])); },{limit:300});
+await T.step(8, async c=>{ if(!S.kiosk){ await ems.open('Projects',T.need('tpl'),'Templates'); c.saved('Create Project',await ems.press('Create Project',{fill:{'New project':M.kiosk}})); S.kiosk=await waitPrj(M.kiosk); } await sleep(15000);
+ await c.until('Projects',T.need('kiosk'),{'Start Date':T.day(0),'Expiration Date':T.day(14)},90); let m=[]; for(let i=0;i<20&&m.length<2;i++){ m=await miles(S.kiosk); await sleep(3000); } c.eq('milestones due',m.map(x=>String(x.Deadline).slice(0,10)).sort().join(';'),[T.day(7),T.day(14)].join(';')); c.eq('three tasks',(await waitTasks(S.kiosk,3)).length,3); },{limit:300});
+await T.step(9, async c=>{ if(!S.hour){ const r=await ems.create('Analytic Lines',{'Date':T.day(0),'Project':M.shop,'Task':M.survey,'Employee':N.consultant,'Description':M.mins,'Quantity':1},'Timesheets'); c.saved('hour',r); S.hour=r.rowId; }
+ await c.until('Projects',T.need('shop'),{'Time Spent':1,'Costs':60},120);
+ const cn=async()=>(await api.find('Projects',M.shop,['Name'])).filter(x=>x.Name!==M.shop&&x.Name.includes(M.shop)&&/copy/i.test(x.Name));
+ if(!S.copy){ await ems.list('Projects','Projects'); await ems.listRows(M.shop); await sleep(2000); const p=ems.page; const h=p.locator(`.sheetViewTable .control-rowHead.row-id-${S.shop}`).first(); await h.hover(); await h.locator('.checkbox label, .checkbox input, .ming.Checkbox').first().click({force:true}); await sleep(1500);
+  await p.getByText('Copy',{exact:true}).first().click(); await sleep(1500); const ok=p.locator('.hap-modal:visible button, .mdModal:visible button, .ming.Dialog:visible button').filter({hasText:/^\s*(Copy|OK|Confirm)\s*$/}).last(); if(await ok.count()) await ok.click(); let v=[]; for(let i=0;i<30&&!v.length;i++){ v=await cn(); if(!v.length) await sleep(3000); } c.eq('one copy',v.length,1); S.copy=v[0]?._rowid; }
+ await sleep(45000); c.saw('the flow expects (copy) in the name; HAP writes -Copy: the platform names copies, not a business fault'); await c.until('Projects',T.need('copy'),{'Name':/copy/i,'Customer':N.customer,'Allocated Time':30,'Analytic Account':v=>String(v).length>0&&v!==M.shop,'Start Date':'','Expiration Date':'','Sales Order':'','Time Spent':v=>Number(v||0)===0,'Costs':v=>Number(v||0)===0},90);
+ const st=async id=>(await api.related('Projects',id,'Tasks Stages',['Name'])).map(x=>x.Name).sort().join(','); c.eq('same stages',await st(S.copy),await st(S.shop));
+ const m=await miles(S.copy); c.eq('two milestones, not reached',m.filter(x=>!/^(1|on|true)$/i.test(String(x.Reached))).length+'/'+m.length,'2/2'); const t=await waitTasks(S.copy,3); c.eq('three tasks',t.length,3); const sts=[]; for(const x of t) sts.push((await api.get('Tasks',x._rowid,['State'])).State); c.ok('none done',!sts.includes('Done'),sts.join(',')); },{limit:420});
+await T.step(10, async c=>{ await c.rec('Projects',T.need('shop'),{'Name':M.shop,'Time Spent':1,'Costs':60}); c.eq('three tasks',(await tasks(S.shop)).length,3); c.eq('two milestones',(await miles(S.shop)).length,2); });

@@ -145,3 +145,12 @@ As CEO an expense of our own (*TEST UAT HR hotel in Ipoh*) was approved on the E
 
 Five faults of the pages came out and were repaired the same evening: lists were read as a whole and refused; the menu offered closed
 lists; a board was taken for one unnamed record; *Edit* was offered to readers; a changed role needed a reload.
+
+## Changed on 27 December 2026
+
+Found by the end-to-end test (E2E-MASTER-18), only these cells, every other cell of the 34 roles compared and unchanged:
+
+- **Product Manager** can no longer open the page *Settings* (E2E-MASTER-B7).
+- **Accountant**, **Invoicing** and **Accounting Read-only** can open *Valuation Adjustments* (E2E-MASTER-B8).
+
+The roles before and after: `work-2026-12/e2e-26-dec/fixes/REPAIRS.md`, the lines of these two findings.

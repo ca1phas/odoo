@@ -9,7 +9,7 @@
 - *Roles*: all 30 set after `worksheets/44-role-plan.md`, new role *CEO*, tested as seven roles. No members were added: who gets which role is
   Travis's decision, and a role limits a person only once they are no administrator.
 - *Dates*: DD/MM/YYYY and hh:mm:ss AM/PM in English everywhere (`DATE-FORMATS-2026-12.md`); `build/date_formats.py check` looks for new ones.
-- Not done: the Chinese language pack. 6,457 of the 10,229 texts of the app were written or changed after 22 Dec and show in English to somebody who uses HAP in
+- Done 27 Dec 2026: the Chinese language pack (zh_hans) has every text that users see; 1,235 added, 80 corrected (`worksheets/43-language-pack.md` §9). Texts made after that need the same step again: `applang.py` `export` · `plan` · `write` · `check`.
   Chinese (`worksheets/43-language-pack.md` › 8; `build/applang.py plan` lists them).
 
 **Decisions of Travis on 25 Dec, 15:10 to 16:40:** the missing features are built in the live app, rights of roles included; the

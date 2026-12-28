@@ -1,0 +1,4 @@
+const p = ems.page, shot = n => p.screenshot({path: `shots/mrpr/imp${n}.jpg`, type: 'jpeg', quality: 45});
+const tw = p.locator('.ming.Checkbox:visible, .hap-checkbox-wrapper:visible, label:visible').filter({hasText: /^\s*Trigger Workflow\s*$/}).last(); console.log('trigger box', await tw.count(), (await tw.getAttribute('class').catch(() => '')), (await tw.innerHTML().catch(() => '')).slice(0, 260));
+await p.locator('button:visible, .Button:visible').filter({hasText: /^\s*Start Import\s*$/}).last().click(); await sleep(15000); await shot(5);
+console.log('5', (await p.locator('.mui-dialog-dialog:visible, .hap-modal:visible, .hap-notification-notice:visible, .hap-message-notice:visible, [class*=notif]:visible').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').slice(0, 200)).slice(-3).join(' | '));

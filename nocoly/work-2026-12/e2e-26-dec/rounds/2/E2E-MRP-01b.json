@@ -1,0 +1,26 @@
+{
+ "flow": "E2E-MRP-01",
+ "round": "2",
+ "turn": 1,
+ "at": "2026-12-27 16:06",
+ "secs": 647,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "fail",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass"
+ },
+ "lost": [
+  4
+ ],
+ "won": [],
+ "note": [],
+ "failed": []
+}

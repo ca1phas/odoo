@@ -78,10 +78,17 @@ class Slots:
         self.rows.append({'t': t, 'c': c, 'p': p, 'k': k, 'en': en, 'ctx': ctx})
 
 
-def control_slots(sl, ws_id, ws_name, ctrl, collections, sub=False):
+def hidden_controls(ctrls):
+    """Ids of the controls no form shows: hidden themselves, or on a hidden tab."""
+    off = {c['controlId'] for c in ctrls if (c.get('fieldPermission') or '111')[0] == '0'}
+    return off | {c['controlId'] for c in ctrls if c.get('sectionId') in off}
+
+
+def control_slots(sl, ws_id, ws_name, ctrl, collections, sub=False, hidden=False):
     cid = ctrl.get('controlId', '')
     if not HEX24.match(cid):
         return  # system controls are translated by the platform
+    first = len(sl.rows)
     typ = ctrl.get('type')
     adv = ctrl.get('advancedSetting') or {}
     name = ctrl.get('controlName', '')
@@ -110,6 +117,9 @@ def control_slots(sl, ws_id, ws_name, ctrl, collections, sub=False):
                 sl.add(T_FIELD, cid, ws_id, it['key'], it.get('value'), ctx + ' switch label')
     if typ == 10010:
         sl.add(T_FIELD, cid, ws_id, 'remark', ctrl.get('dataSource'), ctx + ' remark text (rich text)')
+    if hidden:
+        for r in sl.rows[first:]:
+            r['hidden'] = True
 
 
 def chart_label_slots(sl, t, rid, parent, info, ctx):
@@ -321,8 +331,10 @@ def export():
         sl.add(T_SHEET, ws_id, sid, 'recordName', info.get('entityName'), ctx + ' record name (one record)')
         sl.add(T_SHEET, ws_id, sid, 'createBtnName', adv.get('btnname'), ctx + ' create button')
         sl.add(T_SHEET, ws_id, sid, 'defaultTabName', adv.get('deftabname'), ctx + ' default tab name')
-        for ctrl in (info.get('template') or {}).get('controls') or []:
-            control_slots(sl, ws_id, ws_name, ctrl, coll_ids)
+        ctrls = (info.get('template') or {}).get('controls') or []
+        off = hidden_controls(ctrls)
+        for ctrl in ctrls:
+            control_slots(sl, ws_id, ws_name, ctrl, coll_ids, hidden=ctrl['controlId'] in off)
             if ctrl.get('type') == 34 and ctrl.get('dataSource'):
                 sub_sheets[ctrl['dataSource']] = f'{ws_name} › subtable "{ctrl.get("controlName")}"'
         for v in info.get('views') or []:
@@ -377,8 +389,10 @@ def export():
         info = sheet_info(sub_id)
         if info.get('type') != 2:
             continue
-        for ctrl in (info.get('template') or {}).get('controls') or []:
-            control_slots(sl, sub_id, sctx, ctrl, coll_ids, sub=True)
+        ctrls = (info.get('template') or {}).get('controls') or []
+        off = hidden_controls(ctrls)
+        for ctrl in ctrls:
+            control_slots(sl, sub_id, sctx, ctrl, coll_ids, sub=True, hidden=ctrl['controlId'] in off)
 
     # Custom pages: name and description here; components are saved for `page_slots`
     page_data = {}
@@ -543,20 +557,31 @@ def lint():
     return problems
 
 
+UNSEEN_NAME = re.compile(r'\(Service\)|^ZZ |ZZ obsolete|^TEST\b|^test\b')
+
+
+def never_seen(r):
+    """Texts no user meets: names of workflows and of their steps, hidden fields, service, "ZZ" and TEST objects,
+    and texts that are only a placeholder, a figure or a sign. They may stay without a Chinese text."""
+    return bool(r['t'] == T_FLOW or (r['t'] == T_NODE and r['k'] == 'nodename') or r.get('hidden')
+                or UNSEEN_NAME.search(r['en']) or UNSEEN_NAME.search(r['ctx'])
+                or not re.search(r'[A-Za-z\u4e00-\u9fff]', PLACEHOLDER.sub('', TAG.sub('', r['en']))))
+
+
 def desired_items():
     src = json.load(open(WORK / 'sources.json', encoding='utf-8'))['slots']
     d = load_dict()
-    want, missing = {}, []
+    want, missing, unseen = {}, [], []
     first_parent = {}  # an item is found by its id alone, except those in BY_PARENT (id + parent)
     for r in src:
         p = r['p'] if r['t'] in BY_PARENT else first_parent.setdefault((r['t'], r['c']), r['p'])
         key = (r['t'], r['c'], p)
         zh = d['overrides'].get(f"{r['t']}|{r['c']}|{r['k']}") or d['strings'].get(r['en'])
         if zh is None:
-            missing.append(r)
+            (unseen if never_seen(r) else missing).append(r)
             continue
         want.setdefault(key, {})[r['k']] = zh
-    return want, missing
+    return want, missing, unseen
 
 
 # Found by id + parent: a field (its worksheet or sub-worksheet), a workflow node (copied workflows share node
@@ -584,14 +609,16 @@ def index_pack(pack):
 def plan(quiet=False):
     pack = json.load(open(WORK / 'pack_live.json', encoding='utf-8'))
     idx = index_pack(pack)
-    want, missing = desired_items()
+    want, missing, unseen = desired_items()
     todo = []
     for (t, c, p), data in want.items():
         cur = find_item(idx, t, c, p)
         old = (cur or {}).get('data') or {}
         new = dict(old)
         new.update(data)
-        if new != old or (cur and (cur.get('parentId') or '') != (p or '')):
+        # A worksheet or page that moved to another menu section keeps its old parentId in the pack: EditAppLang
+        # does not change it, and the app finds these items by their id alone (seen 27 Dec 2026).
+        if new != old:
             todo.append({'id': (cur or {}).get('id'), 'type': t, 'correlationId': c, 'parentId': p,
                          'data': new, 'changed': sorted(k for k in data if old.get(k) != data[k])})
     json.dump(todo, open(WORK / 'plan.json', 'w', encoding='utf-8'), ensure_ascii=False)
@@ -600,7 +627,7 @@ def plan(quiet=False):
         print('items to save', len(todo), dict(sorted(Counter(x['type'] for x in todo).items())))
         print('of them new', sum(1 for x in todo if not x['id']))
         print('texts changed', sum(len(x['changed']) for x in todo))
-        print('texts with no translation', len(missing))
+        print('texts with no translation', len(missing), '(left out, users never see them:', len(unseen), ')')
         for r in missing[:30]:
             print('  NO TRANSLATION', r['t'], repr(r['en'][:80]), r['ctx'][:60])
     return todo, missing

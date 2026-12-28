@@ -1,0 +1,1974 @@
+{
+ "module": "purchase",
+ "flows": [
+  {
+   "id": "E2E-PUR-01",
+   "name": "Set up two vendors, the goods and the agreed prices",
+   "who": "Purchase administrator",
+   "goal": "Buying can start: vendors, products and the prices agreed with a vendor stand in the app, and a first request takes them over by itself.",
+   "kind": "setup",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "PUR-01"
+   ],
+   "start": [
+    "nothing",
+    "Existing set-up used as it is: payment terms 30 Days and 15 Days, purchase taxes 10% G, 5% G and 8% S, unit Units, the warehouse Shah Alam"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make the vendor [Alpha Furniture]: Country Malaysia, State Selangor, City Shah Alam. Tab Sales & Purchase: Vendor Payment Terms 30 Days, Buyer Boon Hong Chai (Travis) (the picker lists you as Myself), Receipt Reminder ticked, Days Before Receipt 3. Tab Notes: Message for Purchase Order “Ask for a delivery slot”. Make the vendor [Beta Trading]: Country Malaysia, State Selangor, Vendor Payment Terms 15 Days. Give neither of them an email or a tax number.",
+     "where": "Contacts › Contacts › + Contact",
+     "expect": "Both vendors are saved with these terms. Days Before Receipt is shown only while Receipt Reminder is ticked. Purchase Order Count, Vendor Bill Count and On-time Rate are not shown yet, because nothing was bought.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "normal",
+     "do": "Make the product category [furniture]. Make three products, each with Purchase ticked and only the purchase tax named here: goods [office chair] (Unit Units, Category [furniture], Cost 80.00, Purchase Taxes 10% G, tab Inventory: Purchase Description “With five-year warranty”); goods [standing desk] (Unit Units, Category [furniture], Cost 180.00, Purchase Taxes 5% G, tab Inventory: Purchase Order Line Warning “Check the desk colour”); service [installation] (Product Type Service, Unit Units, Cost 150.00, Purchase Taxes 8% S).",
+     "where": "Products › Configuration › Product Categories; Products › Products › + Product",
+     "expect": "All are saved and have one variant each. The two goods have Track Inventory ticked and On Hand 0.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "normal",
+     "do": "Write down four prices of [Alpha Furniture]. For [office chair], all with Vendor Product Code ALP-CH01 and Vendor Product Name “Ergo chair”: (a) Quantity 1, Unit Price 100.00, Delivery Lead Time 7; (b) Quantity 50, Unit Price 90.00, Discount 5, Delivery Lead Time 14; (c) Quantity 1, Unit Price 70.00, Delivery Lead Time 3, Start Date 01/11/2026, End Date 30/11/2026. For [standing desk]: (d) Vendor Product Code ALP-DK01, Vendor Product Name “Rise desk”, Quantity 1, Unit Price 200.00, Delivery Lead Time 7.",
+     "where": "Purchase › Vendor Pricelists › + New",
+     "expect": "Four prices are saved, Currency empty (that means ringgit). On the chair, tab Inventory, the list Vendors shows three of them, on the desk one.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "refusal",
+     "do": "Try to save one more price of [Alpha Furniture] for [office chair]: Unit Price 60.00, Start Date 31/12/2026, End Date 01/12/2026. Close the form.",
+     "where": "Purchase › Vendor Pricelists › + New",
+     "expect": "Not saved. The message is “The end date cannot be before the start date.” The chair still has three prices.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "refusal",
+     "do": "Try to save a price with neither Vendor nor Product. Then try one of [Beta Trading] for [office chair] with Unit Price -5.00 and Discount (%) 120. Close the form without saving.",
+     "where": "Purchase › Vendor Pricelists › + New",
+     "expect": "First: the form asks for Vendor and for Product. Second: a price below 0 and a discount above 100 are not accepted (the field is marked, or goes back to 0 and to 100). [Beta Trading] has no price in the list.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "automation",
+     "do": "Start a request: choose Vendor [Alpha Furniture] and look at the form. Type Vendor Reference [Q-01], add one line with 2 [standing desk], type no price, save.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "As soon as Alpha is chosen: Payment Terms 30 Days, Buyer Travis, Receipt Reminder ticked with 3 days, and “Ask for a delivery slot” as Purchase Warning. After saving: a number P…, Status RFQ, Billing Status Nothing to Bill, Fiscal Position MY Domestic, Deliver To Shah Alam: Receipts.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "automation",
+     "do": "Read the line and the totals about 10 seconds after saving. It was only a trial: press Cancel at the end (yes when it asks).",
+     "where": "The request › Order Lines",
+     "expect": "The description names the vendor's code ALP-DK01 and “Rise desk”. 2 Units at 200.00 (Alpha's price, not the cost of 180.00) with 5% G: Untaxed 400.00, Taxes 20.00, Total 420.00. Expected Arrival is the Order Deadline + 7 days. The desk stands under Products with a Purchase Warning. After Cancel the Status is Cancelled.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Vendor Pricelists",
+    "Purchase Orders",
+    "A vendor price ends after it starts (rule)",
+    "Purchase - A line takes its vendor's price (automation)",
+    "Purchase - Fiscal Position from the vendor (automation)",
+    "Purchase - Deliver To of a new order (automation)"
+   ],
+   "basis": "old flow PUR-01; addons/product/models/product_supplierinfo.py; addons/purchase/models/purchase_order_line.py (_compute_price_unit_and_date_planned_and_name); BUSINESS-RULES.md N06, N07, N08. The tester settles: whether a negative price is marked or put back to 0."
+  },
+  {
+   "id": "E2E-PUR-02",
+   "name": "From the request to the paid bill",
+   "who": "Buyer, warehouse clerk, accountant",
+   "goal": "Ten chairs are asked for, ordered, received, billed and paid, and stock, books and order agree at the end.",
+   "kind": "main",
+   "modules": [
+    "wms",
+    "finance",
+    "master"
+   ],
+   "old": [
+    "PUR-02"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Alpha Furniture] with its prices, product [office chair]",
+    "Write down before you begin: On Hand of [office chair]; Purchase Order Count and Vendor Bill Count of [Alpha Furniture] (nothing shown = 0)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make a request for [Alpha Furniture]: Vendor Reference [Q-02], one line with 10 [office chair], type no price. Save and wait about 10 seconds.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Status RFQ. 10 Units at 100.00 with 10% G: Untaxed 1,000.00, Taxes 100.00, Total 1,100.00. Expected Arrival is the Order Deadline + 7 days. Received Qty, Billed Qty and Receipt Status are not shown yet, and Create Bill is not offered.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "automation",
+     "covers": [
+      "PURCHASE-B2"
+     ],
+     "do": "Press Print RFQ to hand the request to the vendor.",
+     "where": "The request",
+     "expect": "A file “Request for Quotation - P….pdf” is downloaded (in the test browser see the run history when no file comes). The Status changes from RFQ to RFQ Sent. Nothing is emailed: Emailed to Vendor is not shown. Confirm Order is still offered."
+    },
+    {
+     "no": 3,
+     "type": "normal",
+     "covers": [
+      "PURCHASE-B3"
+     ],
+     "do": "Read the printed request with your eyes: open the PDF, or Print › Request for Quotation.",
+     "where": "The request › Print",
+     "expect": "The title is Request for Quotation with the P number, then Alpha's name and our address. The line reads the vendor's code ALP-CH01, “Ergo chair” and below it “With five-year warranty”, 10 Units, no prices. Our own product name (office chair) is not printed."
+    },
+    {
+     "no": 4,
+     "type": "automation",
+     "do": "Press Confirm Order and wait about 15 seconds.",
+     "where": "The request",
+     "expect": "Status Purchase Order, Confirmation Date now. One receipt WH/IN/… stands under Receipts: Ready, from Vendors to WH/Stock, 10 chairs, Source Document = the P number, Scheduled Date = Expected Arrival. Receipt Status Not Received, still Nothing to Bill, no Create Bill.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "normal",
+     "do": "Read the printed order with your eyes: Print › Purchase Order.",
+     "where": "The order › Print",
+     "expect": "The title is Purchase Order with the P number, Order Date today as DD/MM/YYYY. 10 chairs at 100.00, the tax 100.00, the total RM 1,100.00, and Payment Terms: 30 Days.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "cross-module",
+     "do": "The goods arrive: open the receipt and press Validate for all 10.",
+     "where": "The order › Receipts › the receipt",
+     "expect": "The receipt is Done. On Hand of [office chair] is 10 higher than before. Order: Received Qty 10, Receipt Status Fully Received, Arrival now, To Bill 10, Billing Status Waiting Bills.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "automation",
+     "covers": [
+      "PURCHASE-B1"
+     ],
+     "do": "Look at Acknowledged and at the buttons of the order, then search the P number in the view Not Acknowledged.",
+     "where": "The order; Purchase › Purchase Orders › Not Acknowledged",
+     "expect": "Receiving the goods acknowledged the order: Acknowledged is ticked, Acknowledge and Send Reminder are not offered, and the order is not in Not Acknowledged."
+    },
+    {
+     "no": 8,
+     "type": "cross-module",
+     "do": "Press Create Bill and wait about 15 seconds.",
+     "where": "The order",
+     "expect": "A draft Vendor Bill for Alpha: 10 chairs at 100.00 with 10% G, Total 1,100.00, Payment Terms 30 Days, Source Document = the P number, “Ask for a delivery slot” as Purchase Warning. Order: Billed Qty 10, To Bill 0, Fully Billed, Bill Count 1, Create Bill gone, Payment Terms and Fiscal Position closed.",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "type": "refusal",
+     "do": "Press Confirm on the bill while Invoice Date is empty.",
+     "where": "The order › Bills › the draft bill",
+     "expect": "Refused: “The Bill/Refund date is required to validate this document.” (a message of the workflow). The bill stays a draft without a number.",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "type": "cross-module",
+     "do": "Fill in Invoice Date today and, on the tab Other Info, Customer Reference [INV-02]. Press Confirm.",
+     "where": "The bill",
+     "expect": "Posted, with a number of its purchase journal. Due Date is today + 30 days. Tab Journal Items: debit 1,000.00 and the tax 100.00 on the cost account (610200 Trade Costs in the journal Purchases), credit 1,100.00 on 440100 Trade Payables - Third Parties. Debit and credit are equal.",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "type": "cross-module",
+     "do": "Press Pay: Payment Method Manual Payment (Bank), Payment Amount 500.00, Payment Date today.",
+     "where": "The bill",
+     "expect": "Payment Status Partially Paid, Amount Due 600.00. A vendor payment of 500.00 exists. Its entry: 440100 Trade Payables debit 500.00, 210100 Cash At Bank credit 500.00.",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "type": "cross-module",
+     "do": "Press Pay again and pay what is offered.",
+     "where": "The bill",
+     "expect": "600.00 is offered. Afterwards the bill is Paid with Amount Due 0.00 and is no longer in the view To Pay.",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "type": "normal",
+     "do": "Look back at the order and at the vendor.",
+     "where": "The order; Contacts › [Alpha Furniture]",
+     "expect": "Order: Purchase Order, Fully Received, Fully Billed; neither Confirm Order nor Create Bill is offered. Alpha: Purchase Order Count and Vendor Bill Count are each 1 higher than before; the order stands on the tab Purchase Orders, the bill on the tab Vendor Bills.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders",
+    "Purchase Orders › Print RFQ",
+    "Purchase Orders › Confirm Order",
+    "Purchase Orders › Create Bill",
+    "Inventory - Purchase Order creates Receipt (automation)",
+    "Inventory - Received quantity to Purchase (automation)",
+    "Purchase - Receipt Status and Arrival follow the order's receipts (automation)",
+    "The terms are fixed once everything is billed (rule)"
+   ],
+   "basis": "old flow PUR-02 with the results seen; repairs PURCHASE-B1, B2, B3; addons/purchase_stock/models/stock.py:40-42; addons/purchase/models/purchase_order.py:617-619. Create Bill takes the first active purchase journal, so the number and the cost account may be those of a test journal."
+  },
+  {
+   "id": "E2E-PUR-03",
+   "name": "The goods come in parts, and so do the bills",
+   "who": "Buyer, warehouse clerk, accountant",
+   "goal": "An order arrives in two deliveries and is billed twice; another one stays short for good and gets a better price.",
+   "kind": "main",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "PUR-04"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Alpha Furniture] with its prices, products [office chair] and [standing desk]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make a request for [Alpha Furniture]: Vendor Reference [Q-03a], 10 [office chair] and 4 [standing desk], type no price. Save, wait for the prices, press Confirm Order.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Chairs 100.00 each with 10% G, desks 200.00 each with 5% G. Untaxed 1,800.00, Taxes 140.00, Total 1,940.00. One receipt, Ready, with two operations: 10 chairs and 4 desks.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "cross-module",
+     "do": "Only 6 chairs and the 4 desks arrive. On the receipt set Quantity of the chairs to 6 in Detailed Operations, save and press Validate.",
+     "where": "The order › Receipts › the receipt › Operations › Detailed Operations",
+     "expect": "Nothing is posted yet. The receipt stays Ready and offers Create Backorder and No Backorder.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "cross-module",
+     "do": "Press Create Backorder.",
+     "where": "The receipt",
+     "expect": "The receipt is Done with 6 chairs and 4 desks. A second receipt for 4 chairs is Ready and names the first under Backorder Of. Order: Received Qty 6 and 4, Partially Received, Acknowledged ticked; it is still in the view To Receive.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "cross-module",
+     "do": "Press Create Bill on the order.",
+     "where": "The order",
+     "expect": "A draft bill with 6 chairs (600.00 + 60.00) and 4 desks (800.00 + 40.00), Total 1,500.00. All that has arrived is billed, so the order reads Fully Billed for now, with To Bill 0.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "cross-module",
+     "do": "On the bill fill in Invoice Date today and Customer Reference [INV-03a], press Confirm.",
+     "where": "The order › Bills › the draft bill",
+     "expect": "Posted, Total 1,500.00, Due Date today + 30 days.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "cross-module",
+     "do": "The 4 chairs arrive: press Validate on the second receipt.",
+     "where": "The order › Receipts › the second receipt",
+     "expect": "Order: Received Qty of the chairs 10, Fully Received, To Bill 4, Billing Status Waiting Bills again. The order is no longer in the view To Receive.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "cross-module",
+     "do": "Press Create Bill again, fill in Invoice Date today and Customer Reference [INV-03b] on the new draft, press Confirm.",
+     "where": "The order; the second bill",
+     "expect": "The second bill has 4 chairs only: 400.00 + 40.00 = 440.00. Order: Bill Count 2, Fully Billed. The two bills together make 1,940.00, the total of the order.",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "cross-module",
+     "do": "Make and confirm a second order for [Alpha Furniture]: Vendor Reference [Q-03b], 10 [office chair]. 7 arrive and the rest never comes: set Quantity to 7, press Validate, then No Backorder.",
+     "where": "Purchase › Purchase Orders; its receipt",
+     "expect": "The receipt is Done with 7 and there is no second receipt. Order: Received Qty 7 of 10, Fully Received, To Bill 7, Waiting Bills.",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "type": "automation",
+     "covers": [
+      "PURCHASE-B5"
+     ],
+     "do": "Alpha gives a better price: change Unit Price of the line to 98.00 on the confirmed order, save, wait one minute and reload.",
+     "where": "The second order › Order Lines; Receipts",
+     "expect": "Untaxed 980.00, Taxes 98.00, Total 1,078.00. No new receipt is made: a new price does not ask for goods. The order stays Fully Received and still has one receipt."
+    },
+    {
+     "no": 10,
+     "type": "cross-module",
+     "do": "Press Create Bill, date the draft today, Customer Reference [INV-03c], press Confirm.",
+     "where": "The second order; its bill",
+     "expect": "7 chairs at 98.00: 686.00 + 68.60 = 754.60, Posted. The order is Fully Billed with To Bill 0.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Create Bill",
+    "Purchase Orders › Confirm Order",
+    "To Receive (view)",
+    "Purchase - A new price on a confirmed order reaches its open operations (automation)",
+    "Purchase Orders: Billing Status follows the lines (automation)"
+   ],
+   "basis": "old flow PUR-04 with the results seen; repair PURCHASE-B5; addons/purchase_stock/models/purchase_order_line.py:101-123"
+  },
+  {
+   "id": "E2E-PUR-04",
+   "name": "Three vendors quote, the best one gets the order",
+   "who": "Buyer",
+   "goal": "The same need is put to three vendors, one of them abroad; the offers are compared in ringgit and the cheapest becomes the order.",
+   "kind": "main",
+   "modules": [
+    "master",
+    "wms"
+   ],
+   "old": [
+    "PUR-03"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendors [Alpha Furniture] and [Beta Trading], category [furniture]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make the goods [conference table]: Purchase ticked, Unit Units, Category [furniture], Cost 200.00, Purchase Taxes only 5% G. Make the vendor [Gamma Pte]: Country Singapore, Vendor Payment Terms 30 Days, Supplier Currency USD, no email.",
+     "where": "Products › Products › + Product; Contacts › Contacts › + Contact",
+     "expect": "Both are saved. The table has one variant and On Hand 0.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "normal",
+     "do": "Request 1: Vendor [Alpha Furniture], Vendor Reference [Q-04], Source “Office move”, 20 [conference table] at Unit Price 210.00. Save.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "The typed price stays. Untaxed 4,200.00, Taxes 210.00 (5 %), Total 4,410.00.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "do": "Press Duplicate on request 1.",
+     "where": "Request 1",
+     "expect": "A new request with a number of its own: same vendor, terms and line (20 at 210.00), Order Deadline now, Vendor Reference and Source empty, no receipts and no bills. The message reads “Request for quotation P… is made, with the lines of P….” Request 1 is unchanged.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "automation",
+     "do": "On the copy (request 2) choose Vendor [Beta Trading] and save. Then type Beta's quote: Unit Price 195.00, Discount 2. Save.",
+     "where": "Request 2",
+     "expect": "Payment Terms follow to 15 Days. Untaxed 3,822.00, Taxes 191.10, Total 4,013.10.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "automation",
+     "do": "Press Duplicate on request 1 once more. On this copy (request 3) choose Vendor [Gamma Pte] and save. Then type Gamma's quote: Unit Price 48.00. Save and wait about 20 seconds.",
+     "where": "Request 3",
+     "expect": "Currency USD, Payment Terms 30 Days, Fiscal Position Foreign Trade, no tax. Total USD 960.00. Currency Rate is the newest USD rate up to today under Invoicing › Configuration › Currency Rates (4.1515 on 24 December) and Total (MYR) is 960.00 times that rate (3,985.44 at 4.1515).",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "normal",
+     "covers": [
+      "PURCHASE-B4"
+     ],
+     "do": "Open request 1 and open its line. Read Price to Compare (MYR) and the list The Same Product on Other Orders.",
+     "where": "Request 1 › Order Lines › the line",
+     "expect": "The line itself: 210.00. The list shows the two other offers in ringgit, the cheapest first: Beta 191.10, then Gamma 48.00 times the rate (199.27 at 4.1515). The own order is not in the list."
+    },
+    {
+     "no": 7,
+     "type": "normal",
+     "do": "As administrator open the list Compare Prices and search [conference table].",
+     "where": "Purchase › System Tables › Purchase Order Lines › Compare Prices",
+     "expect": "Three lines side by side, the cheapest first: Beta 191.10, Gamma 199.27 (at 4.1515), Alpha 210.00.",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "normal",
+     "do": "Press Confirm Order on Beta's request (request 2).",
+     "where": "Request 2",
+     "expect": "Status Purchase Order, one Ready receipt for 20 tables. Requests 1 and 3 stay RFQ.",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "type": "normal",
+     "do": "Press Cancel on requests 1 and 3 (answer yes when it asks). Look at Compare Prices again.",
+     "where": "Requests 1 and 3; Purchase › System Tables › Purchase Order Lines › Compare Prices",
+     "expect": "Both are Cancelled. No line of [conference table] is left in Compare Prices. Beta's order is untouched: Purchase Order, 4,013.10.",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "type": "automation",
+     "do": "The next need: make a request for [Beta Trading] with 5 [conference table], type no price, save and wait about 10 seconds. Read the price, then press Cancel: the need is put off.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Beta's last price is offered: 195.00 less 2 %. Untaxed 955.50, Taxes 47.78, Total 1,003.28. After Cancel the request is Cancelled.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Duplicate",
+    "Purchase Orders › Confirm Order",
+    "Purchase Orders › Cancel",
+    "Purchase Order Lines",
+    "Compare Prices (view)",
+    "Purchase - An order in another currency takes its exchange rate (automation)",
+    "Purchase - The taxes of a line follow the fiscal position (automation)"
+   ],
+   "basis": "old flow PUR-03 with the results seen; repair PURCHASE-B4; addons/purchase/models/product.py:214-273 (last price of a vendor without a price list). Odoo's question about the other requests comes from purchase_requisition, which EMS does not have."
+  },
+  {
+   "id": "E2E-PUR-05",
+   "name": "The agreed price and date come by themselves on a request",
+   "who": "Buyer",
+   "goal": "The buyer types product and quantity only; price, discount, terms, tax and expected day follow the vendor, the quantity and the date, and what he types himself stays.",
+   "kind": "main",
+   "modules": [
+    "master"
+   ],
+   "old": [
+    "PUR-01",
+    "PUR-13"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Alpha Furniture] with its prices for [office chair]: 100.00 from 1 (7 days), 90.00 less 5 % from 50 (14 days), 70.00 in November 2026 (3 days)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make the vendor [Cosy Seats]: Country Malaysia, State Selangor, Vendor Payment Terms 15 Days, no email. Write down its price for [office chair]: Quantity 1, Unit Price 96.00, Delivery Lead Time 4, no code and no name. Make the goods [bookshelf]: Purchase ticked, Unit Units, Cost 150.00, Purchase Taxes only 10% G; it gets no vendor price.",
+     "where": "Contacts › + Contact; Purchase › Vendor Pricelists › + New; Products › + Product",
+     "expect": "All are saved. The chair, tab Inventory, now lists [Cosy Seats] beside Alpha under Vendors.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "automation",
+     "do": "Make a request for [Alpha Furniture], Vendor Reference [Q-05a], with 10 [office chair]. Type no price, save, wait about 10 seconds.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Unit Price 100.00, Discount 0. Untaxed 1,000.00, Taxes 100.00, Total 1,100.00. Expected Arrival is the Order Deadline + 7 days.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "do": "Choose Vendor [Cosy Seats] instead of Alpha and save.",
+     "where": "The request",
+     "expect": "Payment Terms follow to 15 Days. The line takes the other vendor's price: 96.00. Untaxed 960.00, Taxes 96.00, Total 1,056.00. Alpha's code ALP-CH01 is gone from the description. Expected Arrival is the Order Deadline + 4 days.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "automation",
+     "do": "Choose Vendor [Alpha Furniture] again, change the quantity to 60 and save.",
+     "where": "The request",
+     "expect": "Payment Terms 30 Days again. Unit Price 90.00, Discount 5. Untaxed 5,130.00, Taxes 513.00, Total 5,643.00. Expected Arrival is the Order Deadline + 14 days.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "normal",
+     "do": "Type Unit Price 88.00 by hand and save. Then change the quantity to 55 and save.",
+     "where": "The request › Order Lines",
+     "expect": "The typed price stays 88.00, with the 5 % discount. Untaxed 4,598.00, Taxes 459.80, Total 5,057.80.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "automation",
+     "do": "Add a second line: 1 [bookshelf], type no price. Save and wait about 15 seconds.",
+     "where": "The request › Order Lines",
+     "expect": "The bookshelf takes its cost, 150.00, because no vendor price was agreed. Untaxed 4,748.00, Taxes 474.80, Total 5,222.80. Each line has its own Expected Arrival: the chairs Order Deadline + 14 days, the bookshelf the Order Deadline. The order shows the earlier of the two.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "automation",
+     "do": "Delete the bookshelf line and save.",
+     "where": "The request › Order Lines",
+     "expect": "Total 5,057.80 again. Expected Arrival of the order goes back to the Order Deadline + 14 days.",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "automation",
+     "do": "Choose Fiscal Position Foreign Trade, save and wait about 20 seconds. Then choose MY Domestic again and save.",
+     "where": "The request",
+     "expect": "With Foreign Trade the 10% G goes: Taxes 0.00, Total 4,598.00. With MY Domestic it comes back: Taxes 459.80, Total 5,057.80.",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "type": "automation",
+     "do": "Type Expected Arrival today + 30 days 09:00 and save. Then change the quantity to 40, which has a delivery time of 7 days only, and save.",
+     "where": "The request",
+     "expect": "The typed day stays on the order and stands on the line too. The typed Unit Price of 88.00 stays as well.",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "type": "automation",
+     "do": "An order given by phone in November is entered only now: make another request for [Alpha Furniture] with Order Deadline 15/11/2026 09:00, Vendor Reference [Q-05b], 10 [office chair]. Type no price, save.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "The November price is taken, the lowest one valid on that day: 70.00. Untaxed 700.00, Taxes 70.00, Total 770.00. Expected Arrival 18/11/2026.",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "type": "refusal",
+     "do": "Try to save a request without a vendor. Then choose [Alpha Furniture], add a line without a product and try to save. Close the form.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Both are refused: first the form asks for Vendor, then Product and Unit are marked in the line. No new request stands in the list.",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "type": "normal",
+     "covers": [],
+     "do": "Nobody orders after all: press Cancel on both requests of this flow (yes when it asks). Then choose RFQ and RFQ Sent in the filter Status above the list and search the two vendor references.",
+     "where": "The two requests; Purchase › Purchase Orders › Requests for Quotation",
+     "expect": "Both are Cancelled and neither is found among the open requests."
+    }
+   ],
+   "covers": [
+    "Purchase Orders",
+    "Vendor Pricelists",
+    "Purchase - Another vendor: the lines take their prices again (automation)",
+    "Purchase - A line takes its vendor's price (automation)",
+    "Purchase - Expected Arrival follows the lines' delivery times (automation)",
+    "Purchase - Expected Arrival follows when lines are removed (automation)",
+    "Purchase - Another fiscal position: the taxes of the lines follow (automation)",
+    "A product line needs a product (rule)",
+    "A product line needs its unit (rule)"
+   ],
+   "basis": "old flows PUR-01 steps 6 to 12 and PUR-13 step 8 with the results seen; workflow 6b2a8249fde3866cd83c51d5 (price) and 6b2a82d1f628c04aa39e07de (day); addons/purchase/models/purchase_order_line.py:558 and :351. The tester settles: what the discount becomes in step 9."
+  },
+  {
+   "id": "E2E-PUR-06",
+   "name": "The vendor's paper bill is matched with its order",
+   "who": "Accountant, buyer",
+   "goal": "A bill that comes on paper, before or after the goods, posted or not, is put on the right order, with what was never ordered added to it.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "PUR-10"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Alpha Furniture] with its prices, products [office chair], [standing desk] and [installation]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "covers": [
+      "PURCHASE-B7"
+     ],
+     "do": "Order X: [Alpha Furniture], Vendor Reference [Q-06x], 10 [office chair] and 4 [standing desk], type no price. Confirm Order. Receive nothing. Open the page Purchase Matching and look for the number of X.",
+     "where": "Purchase › Purchase Orders; Purchase › Purchase Matching",
+     "expect": "X comes to 1,940.00. Both its lines stand under Order lines to bill although nothing has arrived: a vendor's bill often comes before the goods."
+    },
+    {
+     "no": 2,
+     "type": "cross-module",
+     "do": "The bill comes first. Type it: Type Vendor Bill, Vendor [Alpha Furniture], Invoice Date today, Customer Reference (tab Other Info) [INV-06x], 10 [office chair] at 100.00 and 4 [standing desk] at 205.00. Save, look at Purchase Matching.",
+     "where": "Invoicing › Invoices › Bills › + New; Purchase › Purchase Matching",
+     "expect": "Untaxed 1,820.00, Tax 141.00, Total 1,961.00. The bill names no purchase order. Its two lines stand under Bill lines not matched.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "refusal",
+     "do": "Order W: [Alpha Furniture], Vendor Reference [Q-06w], 1 [installation] at 150.00, Confirm Order. On the bill press Purchase Matching and choose W by mistake.",
+     "where": "The bill › Purchase Matching",
+     "expect": "Message “Nothing was matched: P… has no line, or nothing left to bill, for …” with the two lines of the bill. Bill, X and W are unchanged, the bill still names no order.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "automation",
+     "do": "Press Purchase Matching on the bill again and choose X.",
+     "where": "The bill; order X; Purchase › Purchase Matching",
+     "expect": "Message “Matched with P…. Every product line of this bill is matched.” X: Billed Qty 10 and 4, To Bill -10 and -4 (billed, not here yet), Waiting Bills, Bill Count 1. The bill names X and keeps the vendor's price of 205.00. Its lines are gone from Bill lines not matched.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "automation",
+     "do": "Press Unmatch and answer yes. Look at both documents. Then match the bill with X again.",
+     "where": "The bill › Unmatch; order X",
+     "expect": "After Unmatch X has Billed Qty 0 and 0 and Bill Count 0, the bill names no order and its lines are back under Bill lines not matched. After matching again all is as in step 4.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "cross-module",
+     "do": "The goods arrive: open the receipt of X and press Validate for everything.",
+     "where": "Order X › Receipts › the receipt",
+     "expect": "X: Received Qty 10 and 4, To Bill 0 and 0, Fully Received, Fully Billed. Its lines are gone from Order lines to bill.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "automation",
+     "do": "The paper also charges 1 [installation] at 150.00 with 8% S that was never ordered. Add this line to the draft bill and save. Press Add to Purchase Order and choose X.",
+     "where": "The bill › Add to Purchase Order; order X",
+     "expect": "Bill total 2,123.00. X gets a third line: 1 [installation] at 150.00, 8% S, Billed Qty 1. Total of X 2,102.00, still Fully Billed. Message “One line of this bill was added to P… and is matched with it.”",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "cross-module",
+     "do": "Press Confirm on the bill.",
+     "where": "The bill › Journal Items",
+     "expect": "Posted, Total 2,123.00. Journal items: cost and tax together 2,123.00 debit (1,970.00 + 153.00), 440100 Trade Payables - Third Parties 2,123.00 credit.",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "type": "cross-module",
+     "do": "Order V: [Alpha Furniture], Vendor Reference [Q-06v], 5 [office chair]; confirm and receive it. This time the bill is posted before anybody matches it: Vendor Bill, Alpha, Invoice Date today, Customer Reference [INV-06v], 5 [office chair] at 105.00, press Confirm.",
+     "where": "Purchase › Purchase Orders; Invoicing › Invoices › Bills › + New",
+     "expect": "The bill is Posted: 525.00 + 52.50 = 577.50. V is still Waiting Bills with To Bill 5. The line of the posted bill stands under Bill lines not matched on Purchase Matching.",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "type": "automation",
+     "covers": [
+      "PURCHASE-B9"
+     ],
+     "do": "On the posted bill press Purchase Matching and choose V. Look at order and bill. Then press Unmatch, look, and match with V once more.",
+     "where": "The posted bill; order V",
+     "expect": "V: Billed Qty 5, To Bill 0, Fully Billed; after Unmatch 0 and Waiting Bills; at the end 5 and Fully Billed again. All the time the bill stays Posted with 577.50, the same Amount Due and the same journal items."
+    }
+   ],
+   "covers": [
+    "Purchase Matching",
+    "Purchase Orders",
+    "Invoices › Purchase Matching",
+    "Invoices › Unmatch",
+    "Invoices › Add to Purchase Order",
+    "Purchase - Match a bill with its order (automation)",
+    "Purchase - Unmatch a bill (automation)",
+    "Purchase - Add a bill's lines to an order (automation)"
+   ],
+   "basis": "old flow PUR-10 with the results seen; repairs PURCHASE-B7 and B9; message texts read in workflows 6b2a0550ffa867db911caa42 and 6b2bb219fde3866cd85dd610; addons/purchase/models/purchase_bill_line_match.py:83"
+  },
+  {
+   "id": "E2E-PUR-07",
+   "name": "Goods go back to the vendor and the money comes back",
+   "who": "Warehouse clerk, accountant",
+   "goal": "Broken goods are returned, the vendor's credit note reaches the order and the bill, and a wrong bill is reversed and corrected.",
+   "kind": "exception",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "PUR-12"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Alpha Furniture] with its prices, product [office chair]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "cross-module",
+     "do": "Order [Alpha Furniture], Vendor Reference [Q-07a], 10 [office chair]: confirm it, validate the receipt, press Create Bill, date the bill today, Customer Reference [INV-07a], press Confirm. Write down On Hand of the chair.",
+     "where": "Purchase › Purchase Orders; the receipt; the bill",
+     "expect": "Order Fully Received and Fully Billed. The bill is Posted with 1,100.00.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "cross-module",
+     "do": "2 chairs are broken. On the done receipt press Create Return. On the draft return set Demand to 2 on the tab Operations, press Mark as To Do, then Validate.",
+     "where": "The order › Receipts › the receipt › Create Return",
+     "expect": "A done transfer of 2 chairs from WH/Stock to Vendors, On Hand 2 lower. Order: Received Qty 8, Billed Qty 10, To Bill -2, Waiting Bills. No new receipt is made for the 2.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "do": "Press Create Bill on the order.",
+     "where": "The order",
+     "expect": "Not a bill but a draft Vendor Credit Note for 2 chairs: 200.00 + 20.00 = 220.00. Order: Billed Qty 8, To Bill 0, Fully Billed, Bill Count 2.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "cross-module",
+     "do": "Date the credit note today and press Confirm. Open the bill of step 1, press Add and choose this credit note.",
+     "where": "The credit note; the bill › Add",
+     "expect": "The credit note is Posted. Amount Due of the bill goes from 1,100.00 to 880.00, Partially Paid. The credit note reads Paid.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "cross-module",
+     "do": "Press Pay and pay what is offered with Manual Payment (Bank).",
+     "where": "The bill › Pay",
+     "expect": "880.00 is offered. Afterwards the bill is Paid, Amount Due 0.00.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "cross-module",
+     "covers": [
+      "PURCHASE-B12"
+     ],
+     "do": "One more chair goes back: Create Return on the same receipt, Demand 1, Mark as To Do, Validate. This time Alpha sends its own credit note. Type it: Type Vendor Credit Note, Vendor [Alpha Furniture], Invoice Date today, Customer Reference [CN-07a], 1 [office chair] at 100.00. Look at Purchase Matching, then press Purchase Matching on the credit note and choose the order.",
+     "where": "The receipt; Invoicing › Invoices › Bills › + New; Purchase › Purchase Matching",
+     "expect": "The credit note is 110.00 and stands under Bill lines not matched until it is matched. Order before: Received Qty 7, Billed Qty 8, To Bill -1. After: Billed Qty 7, To Bill 0, Fully Billed, and the credit note is one of its Bills. Add to Purchase Order is not offered on a credit note."
+    },
+    {
+     "no": 7,
+     "type": "cross-module",
+     "do": "Second order: [Alpha Furniture], Vendor Reference [Q-07b], 5 [office chair]; confirm and receive it. 1 chair goes back before the bill: Create Return, Demand 1, Mark as To Do, Validate. Press Create Bill, date the bill today, Customer Reference [INV-07b], press Confirm.",
+     "where": "Purchase › Purchase Orders; the receipt; the bill",
+     "expect": "Received Qty 4. The bill is for 4 chairs only: 400.00 + 40.00 = 440.00. The order is Fully Billed, Bill Count 1.",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "cross-module",
+     "covers": [
+      "PURCHASE-B11"
+     ],
+     "do": "The price on this bill is wrong. Press Credit Note: Reason “Wrong price”, Reversal date today, Make a new draft to correct ticked. Wait one minute and open the order.",
+     "where": "The second bill › Credit Note; the second order › Bills",
+     "expect": "A credit note of 440.00 is Posted and closes the bill: Payment Status Reversed, Amount Due 0.00. A new draft bill of 440.00 is ready. Both name the order, so the order lists three documents, Bill Count 3. Billed Qty is 4 again, Fully Billed."
+    },
+    {
+     "no": 9,
+     "type": "cross-module",
+     "do": "Correct the new draft: Unit Price 95.00, Invoice Date today. Press Confirm.",
+     "where": "The new draft bill; the second order",
+     "expect": "Posted: 380.00 + 38.00 = 418.00. The order stays at Billed Qty 4 of 4 received, Fully Billed.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Create Bill",
+    "Transfers › Create Return",
+    "Invoices › Credit Note",
+    "Invoices › Purchase Matching",
+    "Purchase - The lines of a bill that is cancelled, brought back or switched are counted again (automation)"
+   ],
+   "basis": "old flow PUR-12 with the results seen; repairs PURCHASE-B11 and B12; addons/purchase/models/purchase_order.py (action_create_invoice makes a credit note when less than nothing is left to bill)"
+  },
+  {
+   "id": "E2E-PUR-08",
+   "name": "The order changes after it was confirmed",
+   "who": "Buyer, warehouse clerk, accountant",
+   "goal": "Quantity, price, lines, day and priority change on a confirmed order; its receipt follows each time and the bill is right at the end.",
+   "kind": "exception",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "PUR-06"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Alpha Furniture] with its prices, products [office chair] and [standing desk]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make and confirm an order for [Alpha Furniture]: Vendor Reference [Q-08], 10 [office chair], type no price.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Total 1,100.00. One Ready receipt with 10 chairs.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "automation",
+     "do": "Raise the quantity to 15, save, wait about 30 seconds and open the receipt.",
+     "where": "The order › Order Lines; Receipts",
+     "expect": "Total 1,650.00. The same receipt asks for 15. There is still one receipt.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "do": "Lower the quantity to 8, save, wait about 30 seconds.",
+     "where": "The order › Order Lines; Receipts",
+     "expect": "Total 880.00. The same receipt asks for 8 and is Ready.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "automation",
+     "do": "Change Unit Price to 97.50, save, wait about 30 seconds.",
+     "where": "The order › Order Lines; Receipts",
+     "expect": "Untaxed 780.00, Taxes 78.00, Total 858.00. Still one receipt, still for 8.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "automation",
+     "do": "Add a line with 2 [standing desk], type no price, save, wait about 30 seconds.",
+     "where": "The order › Order Lines; Receipts",
+     "expect": "The desks take Alpha's 200.00 with 5% G. Total of the order 1,278.00. The same receipt gets a second operation with 2 desks.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "refusal",
+     "do": "Try to change Vendor, Currency, Deliver To and Order Deadline of the order, then Product and Unit of the chair line, then to delete a line.",
+     "where": "The order",
+     "expect": "All of them are closed, and there is no way to delete a line: a line of a confirmed order is not removed.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "automation",
+     "do": "The desks are not wanted any more: set their quantity to 0 and save, wait about 30 seconds.",
+     "where": "The order › Order Lines; Receipts",
+     "expect": "Total of the order 858.00. The operation with the desks is Cancelled, the receipt still asks for 8 chairs.",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "automation",
+     "do": "Set Expected Arrival to today + 20 days 09:00 and Priority to Urgent, save, wait about 30 seconds.",
+     "where": "The order; the receipt; Purchase › Purchase Orders › Urgent",
+     "expect": "Every line of the order shows the new Expected Arrival. The receipt's Deadline is that day and hour and its Priority is Urgent. The order stands in the view Urgent and above the normal orders in the view Purchase Orders.",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "type": "automation",
+     "do": "Validate the receipt with its 8 chairs. Then lower the quantity on the order to 5 and save.",
+     "where": "The receipt; the order › Order Lines",
+     "expect": "Received Qty stays 8, no goods move back, To Bill stays 8, Total 536.25. The buyer is told: “Less ordered than received. P…: 8 of [office chair] were received and only 5 are ordered now.”",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "type": "automation",
+     "do": "Raise the quantity to 12, save, wait about 30 seconds.",
+     "where": "The order › Order Lines; Receipts",
+     "expect": "A new Ready receipt asks for the 4 chairs that are missing. Order Partially Received, Total 1,287.00.",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "type": "cross-module",
+     "do": "Press Create Bill, date the draft today, Customer Reference [INV-08a], press Confirm.",
+     "where": "The order; the bill",
+     "expect": "8 chairs at 97.50: 780.00 + 78.00 = 858.00. No line for the desks with quantity 0.",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "type": "cross-module",
+     "do": "The last 4 chairs arrive: validate the second receipt. Press Create Bill, date the draft today, Customer Reference [INV-08b], press Confirm.",
+     "where": "The second receipt; the order; the second bill",
+     "expect": "4 chairs at 97.50: 390.00 + 39.00 = 429.00. The order is Fully Received and Fully Billed, and both bills make 1,287.00, its total.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Confirm Order",
+    "Urgent (view)",
+    "Purchase - Receipts follow the lines of a confirmed order (automation)",
+    "Purchase - A changed line of a confirmed order is marked (automation)",
+    "Purchase - An order's priority goes to its open receipts (automation)",
+    "Inventory - a new Expected Arrival on a purchase order goes to its open receipts (automation)",
+    "Vendor is fixed once the order is confirmed (rule)",
+    "The lines of a confirmed order cannot be removed (rule)"
+   ],
+   "basis": "old flow PUR-06 with the results seen; repairs PURCHASE-B5 and B15; addons/purchase_stock/models/purchase_order_line.py"
+  },
+  {
+   "id": "E2E-PUR-09",
+   "name": "An order is cancelled, brought back and cancelled for good",
+   "who": "Buyer, warehouse clerk, accountant",
+   "goal": "Requests and orders are cancelled at every stage: before and after confirming, half received, and billed; receipts, stock and bills stay right.",
+   "kind": "exception",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "PUR-07"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Alpha Furniture], category [furniture]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make the goods [filing cabinet]: Purchase ticked, Unit Units, Category [furniture], Cost 300.00, Purchase Taxes only 10% G. Make a request for [Alpha Furniture], Vendor Reference [Q-09a], 10 [filing cabinet], type no price, save. Then press Cancel (answer yes when it asks).",
+     "where": "Products › + Product; Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "The request came to 3,300.00 (cost 300.00 each + 10 %). After Cancel: Status Cancelled; Order Lines, Order Deadline and Expected Arrival are closed; Set to Draft is offered, Confirm Order and Cancel are not.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "normal",
+     "do": "The goods are needed after all: press Set to Draft, look, then press Confirm Order.",
+     "where": "The same request",
+     "expect": "First Status RFQ again with the same line and price. Then Purchase Order with one Ready receipt for 10.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "do": "Press Cancel on the confirmed order (yes when it asks). Wait about 20 seconds.",
+     "where": "The order › Receipts; the product",
+     "expect": "The order is Cancelled, and so are its receipt and the operation on it. On Hand of [filing cabinet] is 0. Billing Status Nothing to Bill.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "automation",
+     "do": "Press Set to Draft and Confirm Order once more. Wait about 15 seconds.",
+     "where": "The order › Receipts",
+     "expect": "A new Ready receipt for 10 is made. The first receipt stays Cancelled.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "cross-module",
+     "do": "3 cabinets arrive: set Quantity to 3 in Detailed Operations, press Validate, then Create Backorder. Press Create Bill for the 3 and leave it a draft. The vendor gives up the rest: press Cancel on the order (yes when it asks).",
+     "where": "The second receipt; the order; the draft bill",
+     "expect": "A draft bill does not stand in the way: the order is Cancelled and the backorder of 7 is Cancelled. The receipt with 3 stays Done and On Hand is 3. The draft bill for the 3 (900.00 + 90.00 = 990.00) stays, because they must be paid.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "cross-module",
+     "do": "Second order: [Alpha Furniture], Vendor Reference [Q-09b], 10 [filing cabinet] at 300.00. Confirm it, validate the receipt, press Create Bill, date the bill today, Customer Reference [INV-09b], press Confirm.",
+     "where": "Purchase › Purchase Orders; the receipt; the bill",
+     "expect": "The bill is Posted with 3,300.00. The order is Fully Received and Fully Billed. On Hand is 13.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "refusal",
+     "do": "Press Cancel on this order. Then look for Delete in its more menu (…).",
+     "where": "The second order",
+     "expect": "Refused: “Unable to cancel purchase order(s): P…. You must first cancel their related vendor bills.” The order stays a Purchase Order. There is no Delete: orders are cancelled, not deleted.",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "cross-module",
+     "do": "Take the bill back: press Reset to Draft on the bill, then Cancel and answer yes. Wait one minute and open the order.",
+     "where": "The bill; the second order",
+     "expect": "The bill is Cancelled. Order: Billed Qty 0, To Bill 10, Waiting Bills, and Create Bill is offered again.",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "type": "cross-module",
+     "do": "The whole delivery was wrong and goes back: on the done receipt press Create Return, keep all 10, press Mark as To Do, then Validate. After that press Cancel on the order (yes when it asks) and look for Delete in its more menu.",
+     "where": "The second order › Receipts › the receipt › Create Return; the second order",
+     "expect": "The return is Done, from WH/Stock to Vendors, and On Hand is 3 again. Order: Received Qty 0, To Bill 0. Then the order is Cancelled with Nothing to Bill. A cancelled order has no Delete either.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Cancel",
+    "Purchase Orders › Set to Draft",
+    "Purchase Orders › Confirm Order",
+    "Purchase Orders › Create Bill",
+    "Purchase Orders: Cancel (automation)",
+    "Inventory - A cancelled purchase order cancels its open receipts (automation)",
+    "A cancelled order's lines are closed for editing (rule)",
+    "A cancelled order's dates are closed for editing (rule)"
+   ],
+   "basis": "old flow PUR-07 with the results seen; DECISIONS.md 14 Dec 2026: Odoo's refusal to cancel an order whose receipt is done is not built; BUSINESS-RULES.md DEL-01; addons/purchase/models/purchase_order.py button_cancel"
+  },
+  {
+   "id": "E2E-PUR-10",
+   "name": "Services, headings and goods are bought for a project",
+   "who": "Buyer, project manager, accountant",
+   "goal": "One order holds services, goods and headings for a project; each part is billed when it may be, and the project carries the whole cost.",
+   "kind": "main",
+   "modules": [
+    "project",
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "PUR-05"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Beta Trading], products [installation] and [office chair]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make the goods [toner]: Purchase ticked, Unit Units, Cost 60.00, Purchase Taxes only 10% G, Control Policy On ordered quantities. Make the analytic account [Office move] in the plan Projects. Make the project [Office move] with this analytic account.",
+     "where": "Products › + Product; Analytic Accounting › Analytic Accounts › + New; Project › Projects › + New",
+     "expect": "All three are saved. The analytic account has no items yet.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "normal",
+     "do": "Make a request for [Beta Trading], Vendor Reference [Q-10a], Project [Office move], with these lines in this order: Section “Fit-out”; 2 [installation] at 150.00; Note “Weekdays only”; Section “Goods”; 5 [toner] at 60.00; 2 [office chair] at 80.00. Save.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "A section and a note ask for no product, quantity or price and add nothing. Installation 300.00 + 24.00, toner 300.00 + 30.00, chairs 160.00 + 16.00. Untaxed 760.00, Taxes 70.00, Total 830.00.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "do": "Look at Analytic Distribution about 10 seconds after saving.",
+     "where": "The request › Analytic Distribution",
+     "expect": "Three shares, one for each product line, 100 % each to [Office move]. None for the headings and the note.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "automation",
+     "do": "Delete the toner line and save. Look. Add 5 [toner] at 60.00 again and save.",
+     "where": "The request › Order Lines, Analytic Distribution",
+     "expect": "Without the toner: two shares, Total 500.00. With it: three shares again, Total 830.00.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "automation",
+     "do": "Press Confirm Order and wait about 15 seconds.",
+     "where": "The request",
+     "expect": "The receipt holds 5 toner and 2 chairs, not the service. To Bill: installation 2, toner 5 (both are billed on what was ordered), chairs 0. Billing Status Waiting Bills at once.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "refusal",
+     "do": "The installers are done: type Received Qty 2 on the installation line and save. Then try to type a Received Qty on the chair line.",
+     "where": "The order › Order Lines",
+     "expect": "The service keeps the 2. On the chair line Received Qty is closed: goods are counted by their receipt only.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "cross-module",
+     "do": "Press Create Bill and wait about 15 seconds.",
+     "where": "The order; the draft bill",
+     "expect": "The bill holds, in this order: Fit-out, 2 installation (324.00), Weekdays only, Goods, 5 toner (330.00). Total 654.00. The chairs are not on it, because none has come. Both product lines carry the share 100 % [Office move].",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "cross-module",
+     "do": "Fill in Invoice Date today and Customer Reference [INV-10a], press Confirm. Open the items of the analytic account.",
+     "where": "The bill; Analytic Accounting › Analytic Lines, account [Office move]",
+     "expect": "Posted, 654.00. The account gets two items: -324.00 (installation) and -330.00 (toner). The tax is part of the cost, because it cannot be claimed back.",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "type": "cross-module",
+     "do": "Validate the receipt with toner and chairs. Press Create Bill, date the draft today, Customer Reference [INV-10b], press Confirm.",
+     "where": "The receipt; the order; the second bill",
+     "expect": "To Bill of the chairs became 2. The second bill has the section Goods and 2 chairs: 160.00 + 16.00 = 176.00. The order is Fully Billed, both bills make 830.00. The items of [Office move] add up to -830.00.",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "type": "automation",
+     "do": "Order a service alone: [Beta Trading], Vendor Reference [Q-10b], 1 [installation] at 150.00. Confirm Order, then Create Bill.",
+     "where": "Purchase › Purchase Orders",
+     "expect": "There is no receipt and no Receipt Status. Billing Status is Waiting Bills right after confirming. The draft bill is 150.00 + 12.00 = 162.00, then the order is Fully Billed.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders",
+    "Purchase Orders › Confirm Order",
+    "Purchase Orders › Create Bill",
+    "Purchase - The lines of an order take its project's analytic account (automation)",
+    "Purchase - A new order line takes its project's analytic account (automation)",
+    "Analytic - The shares of a deleted purchase order line go with it (automation)",
+    "Received Qty comes from the receipt for goods (rule)",
+    "A section or a note carries no figures (rule)"
+   ],
+   "basis": "old flow PUR-05 with the results seen; step 8 corrected to the repair FIN-B13 (the SST that cannot be claimed back is part of the share); DECISIONS.md 14 Dec 2026: only lines with something left to bill go on the bill"
+  },
+  {
+   "id": "E2E-PUR-11",
+   "name": "One bill covers several orders",
+   "who": "Accountant, buyer",
+   "goal": "A vendor bills several orders on one paper; every order gets just its own part, whether the bill is typed or made from the orders.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "PUR-10"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendors [Alpha Furniture] with its prices and [Beta Trading], products [office chair] and [standing desk]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "cross-module",
+     "do": "Make, confirm and receive two orders for [Alpha Furniture]: Y with 6 [office chair], Vendor Reference [Q-11y]; Z with 4 [office chair], Vendor Reference [Q-11z].",
+     "where": "Purchase › Purchase Orders; the receipts",
+     "expect": "Both are Fully Received and Waiting Bills, To Bill 6 and 4. Y comes to 660.00, Z to 440.00.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "cross-module",
+     "do": "Type the vendor's bill for both: Type Vendor Bill, Vendor [Alpha Furniture], Invoice Date today, Customer Reference [INV-11], two lines: 6 [office chair] at 100.00 and 4 [office chair] at 100.00. Save.",
+     "where": "Invoicing › Invoices › Bills › + New",
+     "expect": "Untaxed 1,000.00, Tax 100.00, Total 1,100.00. The bill names no order.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "covers": [
+      "PURCHASE-B6"
+     ],
+     "do": "Press Purchase Matching and choose Y.",
+     "where": "The bill › Purchase Matching; order Y",
+     "expect": "Y takes only the line of 6: Billed Qty 6 of 6, To Bill 0, Fully Billed. The message says “Matched with P…. Not matched, because it has no line or nothing left to bill …” and names the other line. Z is unchanged: Billed Qty 0."
+    },
+    {
+     "no": 4,
+     "type": "automation",
+     "do": "Press Purchase Matching again and choose Z.",
+     "where": "The bill; order Z",
+     "expect": "Z: Billed Qty 4 of 4, Fully Billed. The message says that every product line of this bill is matched. The bill names Y and Z, and each order lists it as its one bill.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "refusal",
+     "do": "Press Purchase Matching once more and choose Y.",
+     "where": "The bill; order Y",
+     "expect": "Message “This bill has no product line left to match.” Y stays at Billed Qty 6, Z at 4.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "cross-module",
+     "do": "Press Confirm on the bill.",
+     "where": "The bill; orders Y and Z",
+     "expect": "Posted, 1,100.00. Both orders stay Fully Billed with the same quantities.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "automation",
+     "covers": [
+      "PURCHASE-B8"
+     ],
+     "do": "Make, confirm and receive three more orders: [Alpha Furniture] 2 [office chair], Vendor Reference [Q-11c]; [Alpha Furniture] 3 [office chair], Vendor Reference [Q-11d]; [Beta Trading] 1 [standing desk] at 190.00, Vendor Reference [Q-11e]. Tick the three in the list and press Create Bill above the list.",
+     "where": "Purchase › Purchase Orders › Purchase Orders, ticked rows",
+     "expect": "Two draft bills. One for Alpha with the lines of both orders: 500.00 + 50.00 = 550.00, Source Document and Purchase Orders name both. One for Beta: 190.00 + 9.50 = 199.50. All three orders are Fully Billed, Bill Count 1 each."
+    },
+    {
+     "no": 8,
+     "type": "cross-module",
+     "do": "Alpha sends one bill per order after all: press Cancel on the common draft and answer yes, wait one minute. Then press Create Bill on the order of 2 chairs alone.",
+     "where": "The common draft bill; the two orders of Alpha",
+     "expect": "After the cancel both orders have Billed Qty 0 and are Waiting Bills. The new draft is for 2 chairs, 220.00, and names only this order. The order of 3 chairs is still Waiting Bills with To Bill 3.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Create Bill",
+    "Invoices › Purchase Matching",
+    "Purchase - Create the bills of the orders selected (automation)",
+    "Purchase - The lines of a bill that is cancelled, brought back or switched are counted again (automation)"
+   ],
+   "basis": "old flow PUR-10 steps 7 and 8; repairs PURCHASE-B6 and B8 with what the second tester saw; message texts read in workflow 6b2a0550ffa867db911caa42; addons/purchase/models/purchase_order.py:795 (one bill per vendor and currency)"
+  },
+  {
+   "id": "E2E-PUR-12",
+   "name": "Buying abroad in US dollars, by the dozen, into another warehouse",
+   "who": "Buyer, warehouse clerk, accountant",
+   "goal": "A foreign order runs from the agreed dollar price to the paid bill, with the right rate, trade term, unit and warehouse.",
+   "kind": "main",
+   "modules": [
+    "master",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "PUR-13"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: product [office chair]",
+    "Existing set-up used as it is: currency USD with its rates, Incoterm CIF, the warehouse Kuala Lumpur",
+    "Write down On Hand of [office chair] in KLU/Stock (Inventory › Stock)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make the unit [Dozen]: Contains 12, Reference Unit Units. Make the goods [printer paper]: Purchase ticked, Unit Units, Cost 6.00, Purchase Taxes only 10% G, tab Sales: Packagings [Dozen]. Make the vendor [Oceanic Supplies]: Country Singapore, Vendor Payment Terms 30 Days, Vendor Incoterm CIF, Vendor Incoterm Location Port Klang, no Supplier Currency, no email.",
+     "where": "Products › Configuration › Units & Packagings; Products › + Product; Contacts › + Contact",
+     "expect": "All three are saved.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "automation",
+     "do": "Write down two prices of [Oceanic Supplies], both with Delivery Lead Time 21: [office chair] Quantity 1 at 45.00; [printer paper] Quantity 1, Unit [Dozen], at 12.00. Then notice that the currency was forgotten: set Supplier Currency USD on the vendor and save. Look at the two prices.",
+     "where": "Purchase › Vendor Pricelists › + New; Contacts › [Oceanic Supplies]",
+     "expect": "Before: Currency is empty on both prices. A few seconds after saving the vendor both prices read Currency USD by themselves.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "do": "Make a request for [Oceanic Supplies], Vendor Reference [Q-12], Deliver To Kuala Lumpur Warehouse: Receipts, with 10 [office chair] and 3 [Dozen] of [printer paper]. Type no price. Save and wait about 20 seconds.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Currency USD, Incoterm CIF, Incoterm Location Port Klang, Fiscal Position Foreign Trade. Prices 45.00 and 12.00, no tax, Total USD 486.00. Currency Rate is the newest USD rate up to today under Invoicing › Configuration › Currency Rates (4.1515 on 24 December); Total (MYR) is 486.00 times it (2,017.63 at 4.1515). Expected Arrival is the Order Deadline + 21 days.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "refusal",
+     "do": "Press Confirm Order. Then try to change Vendor, Currency and Deliver To.",
+     "where": "The request",
+     "expect": "One Ready receipt KLU/IN/… from Vendors to KLU/Stock with 10 chairs and 3 [Dozen] of paper. Vendor, Currency and Deliver To are closed.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "cross-module",
+     "do": "Validate the receipt and look at the stock.",
+     "where": "The receipt; Inventory › Stock",
+     "expect": "KLU/Stock holds 36 Units of [printer paper] and 10 [office chair] more than before. Order: Received Qty 10 and 3 (in [Dozen]), Fully Received, Waiting Bills.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "cross-module",
+     "covers": [
+      "PURCHASE-B14"
+     ],
+     "do": "Press Create Bill. Open the draft and its tab Other Info.",
+     "where": "The order; the draft bill › Other Info",
+     "expect": "The bill is in USD: 450.00 + 36.00 = 486.00, the paper as 3 [Dozen] at 12.00, no tax. Incoterm CIF and Incoterm Location Port Klang came along from the order."
+    },
+    {
+     "no": 7,
+     "type": "cross-module",
+     "do": "Fill in Invoice Date today and Customer Reference [INV-12], press Confirm. Read the tab Journal Items.",
+     "where": "The bill",
+     "expect": "Posted, Due Date today + 30 days. The items are in ringgit at the rate of the bill date and balance: payable credit 486.00 times the rate (2,017.63 at 4.1515), cost debit the same in two lines (1,868.18 + 149.45 at 4.1515).",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "cross-module",
+     "do": "Press Pay and pay what is offered with Manual Payment (Bank), today.",
+     "where": "The bill › Pay",
+     "expect": "USD 486.00 is offered. Afterwards Paid, Amount Due 0.00. On the same day there is no exchange difference: the payment's items are the same ringgit amount on both sides.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Vendor Pricelists",
+    "Purchase Orders",
+    "Purchase - A vendor's currency goes to its prices (automation)",
+    "Purchase - An order in another currency takes its exchange rate (automation)",
+    "Purchase - A new request takes the buyer and the trade term of its vendor (automation)",
+    "The currency is fixed once the order is confirmed (rule)",
+    "Deliver To is fixed once the order is confirmed (rule)"
+   ],
+   "basis": "old flow PUR-13 with the results seen; repair PURCHASE-B14; the unit Dozens of the app is archived, so the flow makes its own; addons/purchase_stock/models/account_invoice.py:130"
+  },
+  {
+   "id": "E2E-PUR-13",
+   "name": "The vendor wants a deposit before he delivers",
+   "who": "Accountant, buyer, warehouse clerk",
+   "goal": "A deposit is billed and paid first, stands on the order, and the last bill takes it off, so that the order is paid exactly once.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "PUR-10"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Alpha Furniture] with its prices, product [office chair]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make and confirm an order for [Alpha Furniture]: Vendor Reference [Q-13], 10 [office chair], type no price.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Purchase Order, Total 1,100.00, one Ready receipt for 10 chairs, Nothing to Bill.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "cross-module",
+     "do": "Alpha sends a bill for a deposit. Type it: Type Vendor Bill, Vendor [Alpha Furniture], Invoice Date today, Customer Reference [DEP-13], one line without a product: Label “30 % deposit”, Quantity 1, Price 300.00, no tax. Save.",
+     "where": "Invoicing › Invoices › Bills › + New",
+     "expect": "A draft bill with Total 300.00 and Tax 0.00. It names no order.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "covers": [
+      "PURCHASE-B10"
+     ],
+     "do": "Press Add to Purchase Order and choose the order.",
+     "where": "The deposit bill; the order › Order Lines",
+     "expect": "Message “This deposit is now under Down Payments on P…. The next bill made from the order takes it off.” The order gets the heading Down Payments and below it a line with quantity 0, Unit Price 300.00, Billed Qty 1, To Bill -1. Its Total stays 1,100.00, Bill Count 1, Waiting Bills. The receipt is unchanged."
+    },
+    {
+     "no": 4,
+     "type": "cross-module",
+     "do": "Press Confirm on the deposit bill, then Pay with Manual Payment (Bank), today.",
+     "where": "The deposit bill",
+     "expect": "Posted; 300.00 is offered; afterwards Paid, Amount Due 0.00.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "cross-module",
+     "do": "The goods arrive: validate the receipt for all 10.",
+     "where": "The order › Receipts › the receipt",
+     "expect": "Fully Received. To Bill of the chairs 10, of the deposit -1, Waiting Bills.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "automation",
+     "do": "Press Create Bill and open the draft.",
+     "where": "The order; the draft bill",
+     "expect": "10 chairs 1,000.00 + 100.00 and, under Down Payments, the deposit with quantity -1 at 300.00. Untaxed 700.00, Tax 100.00, Total 800.00. Order: Fully Billed, Bill Count 2, To Bill 0 on every line.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "cross-module",
+     "do": "Date the bill today, Customer Reference [INV-13], press Confirm, then Pay what is offered.",
+     "where": "The last bill › Journal Items; Pay",
+     "expect": "Posted, 800.00. The deposit is credited on the same account that the deposit bill debited; 440100 Trade Payables gets 800.00 credit. 800.00 is offered and paid. Both bills are Paid and make 1,100.00, the total of the order.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Invoices › Add to Purchase Order",
+    "Purchase Orders › Create Bill",
+    "Purchase - Add a bill's lines to an order (automation)"
+   ],
+   "basis": "repair PURCHASE-B10 with what both testers saw; message text read in workflow 6b2bb219fde3866cd85dd610; addons/purchase/wizard/bill_to_po_wizard.py:43. As in Odoo, Create Bill before the goods come would make a credit note of the deposit, so the order is received first."
+  },
+  {
+   "id": "E2E-PUR-14",
+   "name": "More comes than ordered, or the bill says something else",
+   "who": "Warehouse clerk, accountant",
+   "goal": "Delivery, bill and order differ; the order always shows what was received, what was billed and what is left.",
+   "kind": "exception",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "PUR-11"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Alpha Furniture] with its prices, product [office chair]",
+    "Write down On Hand of [office chair]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "cross-module",
+     "do": "Order [Alpha Furniture], Vendor Reference [Q-14a], 10 [office chair]; confirm. 12 chairs arrive: set Quantity to 12 in Detailed Operations and press Validate.",
+     "where": "Purchase › Purchase Orders; the receipt › Operations",
+     "expect": "The receipt is Done with 12, no backorder. On Hand is 12 higher. Order: Received Qty 12 of 10, Fully Received, To Bill 12, Waiting Bills.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "cross-module",
+     "do": "Press Create Bill, date the draft today, Customer Reference [INV-14a], press Confirm.",
+     "where": "The order; the bill",
+     "expect": "The bill is for 12 chairs: 1,200.00 + 120.00 = 1,320.00, Posted. Order: Billed Qty 12, Fully Billed. The order itself stays 1,100.00.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "do": "Second order: [Alpha Furniture], Vendor Reference [Q-14b], 10 [office chair]; confirm. 8 arrive: Quantity 8, Validate, Create Backorder. Press Create Bill. On the draft fill in Invoice Date today and change the quantity to 10, as on the vendor's paper. Save and wait 30 seconds.",
+     "where": "The receipt; the order; the draft bill",
+     "expect": "The bill was made for 8 and is now 1,100.00. Order: Received Qty 8, Billed Qty 10, To Bill -2, Waiting Bills: two are billed that have not come.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "refusal",
+     "do": "Try to change Unit Price and Discount of this order line.",
+     "where": "The second order › Order Lines › the line",
+     "expect": "Both are closed, because the line is billed. Unit Price stays 100.00.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "automation",
+     "do": "The last 2 arrive: validate the backorder.",
+     "where": "The second order › Receipts › the backorder",
+     "expect": "Received Qty 10, Billed Qty 10, To Bill 0, Fully Received, Fully Billed.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "automation",
+     "do": "Third order: [Alpha Furniture], Vendor Reference [Q-14c], 10 [office chair]; confirm, receive all, press Create Bill. The vendor bills only 6 for now: fill in Invoice Date today, change the quantity on the draft to 6, save and wait 30 seconds.",
+     "where": "The third order; the draft bill",
+     "expect": "The draft is 660.00. Order: Billed Qty 6, To Bill 4, Waiting Bills, Create Bill offered.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "automation",
+     "do": "Take the line off the draft bill and save. Wait 30 seconds.",
+     "where": "The draft bill › Lines; the third order",
+     "expect": "The bill is 0.00. Order: Billed Qty 0, To Bill 10, Waiting Bills.",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "cross-module",
+     "do": "Cancel the empty draft (answer yes). Press Create Bill on the order again, date the new draft today, Customer Reference [INV-14c], press Confirm.",
+     "where": "The bills; the third order",
+     "expect": "The new bill has 10 chairs, 1,100.00, Posted. Order: Billed Qty 10, To Bill 0, Fully Billed. The cancelled draft counts for nothing.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Create Bill",
+    "Unit Price and Discount are fixed once billed (rule)",
+    "Purchase - A bill line that is made or changed is counted on its order (automation)",
+    "Purchase - A bill line that is deleted is taken off its order (automation)",
+    "Purchase Order Lines: To Bill follows the quantities (automation)"
+   ],
+   "basis": "old flow PUR-11 with the results seen; addons/purchase/models/purchase_order_line.py (_prepare_qty_invoiced, _compute_amount_to_invoice)"
+  },
+  {
+   "id": "E2E-PUR-15",
+   "name": "The vendor delivers straight to our customer",
+   "who": "Buyer, accountant",
+   "goal": "Goods are bought and sent from the vendor to the customer without passing our warehouse, and the vendor is billed.",
+   "kind": "main",
+   "modules": [
+    "master",
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "PUR-13"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Beta Trading]",
+    "Existing set-up used as it is: the operation type Dropship"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make the customer [Kedai Harapan]: Street Jalan Meru 12, City Klang, State Selangor, Country Malaysia, no email. Make the goods [garden bench]: Purchase ticked, Unit Units, Cost 250.00, Purchase Taxes only 10% G.",
+     "where": "Contacts › + Contact; Products › + Product",
+     "expect": "Both are saved. On Hand of the bench is 0.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "refusal",
+     "covers": [
+      "PURCHASE-B13"
+     ],
+     "do": "Start a request for [Beta Trading], Vendor Reference [Q-15], 3 [garden bench] at 250.00. Choose Deliver To Dropship and try to save.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Dropship is offered in Deliver To beside the receipts of the warehouses. The field Dropship Address appears and is required: saving without it is refused."
+    },
+    {
+     "no": 3,
+     "type": "normal",
+     "do": "Choose Dropship Address [Kedai Harapan] and save.",
+     "where": "The request",
+     "expect": "Saved: RFQ, Untaxed 750.00, Taxes 75.00, Total 825.00.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "automation",
+     "do": "The customer first wants to collect the benches from us: choose Deliver To Shah Alam: Receipts, save, wait 10 seconds. Then it changes its mind: choose Dropship again.",
+     "where": "The request",
+     "expect": "With the warehouse the Dropship Address is gone from the form. With Dropship it is asked for again and is empty. Choose [Kedai Harapan] and save.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "automation",
+     "do": "Press Confirm Order and wait about 15 seconds.",
+     "where": "The request › Receipts",
+     "expect": "One transfer DS/… is Ready: Operation Type Dropship, from Vendors to Partners/Customers, 3 benches, for [Kedai Harapan]. There is no receipt WH/IN/….",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "cross-module",
+     "do": "The vendor reports the delivery: press Validate on the transfer.",
+     "where": "The transfer; the order; the product",
+     "expect": "The transfer is Done. Order: Received Qty 3, Fully Received, Acknowledged ticked, To Bill 3. On Hand of the bench stays 0.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "cross-module",
+     "do": "Press Create Bill, date the draft today, Customer Reference [INV-15], press Confirm.",
+     "where": "The order; the bill",
+     "expect": "Vendor Bill of [Beta Trading]: 750.00 + 75.00 = 825.00, Posted. The order is Fully Billed.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Confirm Order",
+    "Dropship Address goes with a dropship (rule)",
+    "Purchase - The dropship address goes when the order is delivered to a warehouse (automation)",
+    "Inventory - Purchase Order creates Receipt (automation)"
+   ],
+   "basis": "repair PURCHASE-B13 with what both testers saw; addons/stock_dropshipping/views/purchase_order_views.xml:17; addons/purchase_stock/views/purchase_views.xml:74"
+  },
+  {
+   "id": "E2E-PUR-16",
+   "name": "Requests of several colleagues become one order",
+   "who": "Buyer",
+   "goal": "Requests for the same vendor are put together into one order, those that do not fit are left alone, and a quote entered twice is noticed.",
+   "kind": "exception",
+   "modules": [
+    "master",
+    "wms"
+   ],
+   "old": [
+    "PUR-09"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendors [Alpha Furniture] with its prices and [Beta Trading], product [office chair]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make the goods [copy paper]: Purchase ticked, Unit Units, Cost 6.00, Purchase Taxes only 5% G. Make three requests for [Beta Trading]. A: Order Deadline today 09:00, Vendor Reference [Q-16a], Source “List A”, 10 [copy paper] at 6.00. B: Order Deadline today 15:00, Vendor Reference [Q-16b], Source “List B”, 5 [copy paper] at 5.60 and 3 [office chair] at 80.00. C: Order Deadline today 16:00, Vendor Reference [Q-16c], Deliver To Kuala Lumpur Warehouse: Receipts, 4 [copy paper] at 6.00.",
+     "where": "Products › + Product; Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Three requests in Status RFQ: A 63.00, B 293.40, C 25.20.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "refusal",
+     "do": "Tick only A in the list, press Merge above the list and answer yes.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation, ticked row",
+     "expect": "Nothing happens to A. Message “Select at least two requests for quotation that are not confirmed yet.”",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "do": "Tick A, B and C, press Merge and answer yes to “Put the requests selected together into the oldest one?”. Wait about 20 seconds.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation, ticked rows",
+     "expect": "A holds 15 [copy paper] at 5.60 (the lower price) and 3 [office chair] at 80.00: Untaxed 324.00, Taxes 28.20, Total 352.20. Source “List A, List B”, both vendor references joined. B is Cancelled and names A under Merged Into. C is unchanged. The message says that B was merged into A and C was left alone.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "refusal",
+     "do": "Make a request for [Alpha Furniture] with 1 [office chair], Vendor Reference [Q-16d]. Tick it together with C, press Merge, answer yes.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation, ticked rows",
+     "expect": "Both are unchanged (110.00 and 25.20). Message “Nothing was merged. Requests can be merged when they have the same vendor, currency, place of delivery and dropship address.”",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "normal",
+     "do": "Press Confirm Order on A.",
+     "where": "Request A",
+     "expect": "Purchase Order, 352.20, one Ready receipt with 15 [copy paper] and 3 [office chair].",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "automation",
+     "do": "The quote of step 4 is entered a second time by mistake: make another request for [Alpha Furniture] with the same Vendor Reference [Q-16d] and 1 [office chair]. Save, wait about 15 seconds, open both.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation",
+     "expect": "Each of the two names the other under Possible duplicates, with a line that warns the buyer.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "automation",
+     "do": "Press Cancel on the second one (yes when it asks) and open the first. At the end cancel the first one and C as well, nobody needs them.",
+     "where": "The two requests; request C",
+     "expect": "The first request shows no Possible duplicates any more. Afterwards the open requests of this flow are all Cancelled.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Merge",
+    "Purchase Orders › Cancel",
+    "Purchase - Merge requests for quotation (automation)",
+    "Purchase - An order with the same vendor reference is pointed out (automation)",
+    "Merged Into only on a merged request (rule)"
+   ],
+   "basis": "old flow PUR-09 with the results seen; message texts read in workflow 6b2bb159e4b29d3f7d8426aa (the oldest one is the one with the earliest Order Deadline); addons/purchase/models/purchase_order.py button_merge"
+  },
+  {
+   "id": "E2E-PUR-17",
+   "name": "Following up the orders that are still open",
+   "who": "Buyer, warehouse clerk",
+   "goal": "The buyer notes what the vendor confirmed, plans calls, protects an order against changes and sees at once what is late.",
+   "kind": "main",
+   "modules": [
+    "master",
+    "wms"
+   ],
+   "old": [
+    "PUR-08"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: vendor [Beta Trading] (no email), product [office chair]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Make the activity plan [Vendor follow-up] for Purchase Order with two steps: Call “Confirm the date”, 1 day after the plan date; To-Do “Check the delivery note”, 3 days after the plan date. Both for Boon Hong Chai (Travis).",
+     "where": "Activities › Configuration › Activity Plans › + New",
+     "expect": "The plan is saved and has 2 activities to create.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "normal",
+     "do": "Make a request for [Beta Trading]: Vendor Reference [Q-17a], 5 [office chair] at 80.00, save. Press Send RFQ, read the window and close it with Discard. Do not press Send.",
+     "where": "Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "Total 440.00. The window asks “Email this request for quotation to the vendor, with the PDF attached?” Closing it changes nothing: Status RFQ, Emailed to Vendor is not shown.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "normal",
+     "do": "Press Confirm Order. Search the P number in the view Not Acknowledged. The vendor calls and confirms: press Acknowledge on the order and look at the view again.",
+     "where": "The order; Purchase › Purchase Orders › Not Acknowledged",
+     "expect": "Before: the order is in the view and Acknowledged is not ticked. After: Acknowledged is ticked, the buttons Acknowledge and Send Reminder are gone and the order is no longer in the view.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "cross-module",
+     "do": "Press Schedule Activity: Call, Summary “Call about the delivery”, Due Date tomorrow 10:00, for Boon Hong Chai (Travis).",
+     "where": "The order › Schedule Activity",
+     "expect": "The activity stands on the order under Activities as Scheduled, due tomorrow 10:00 as typed, for Travis, and names the order.",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "type": "cross-module",
+     "do": "Press Launch Plan: plan [Vendor follow-up], plan date today.",
+     "where": "The order › Launch Plan",
+     "expect": "Two more activities for Travis on the order: the Call due tomorrow, the To-Do due in 3 days. There are three in all.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "normal",
+     "do": "Tick Receipt Reminder and save.",
+     "where": "The order",
+     "expect": "Days Before Receipt appears and holds 1 after saving. Nothing is sent: the daily reminder is switched off and Reminder Sent is not shown.",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "type": "normal",
+     "do": "Press Lock.",
+     "where": "The order",
+     "expect": "Locked is shown. Cancel is not offered any more, Unlock is. Payment Terms, Fiscal Position, Incoterm and Order Lines are closed.",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "type": "refusal",
+     "do": "Try to change the quantity of the locked order from 5 to 6 and to add a line.",
+     "where": "The order › Order Lines",
+     "expect": "Neither is possible. Quantity 5, Total 440.00, and the receipt still asks for 5.",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "type": "cross-module",
+     "do": "Press Unlock, change the quantity to 6, save, wait 30 seconds. Press Lock again. Validate the receipt.",
+     "where": "The order; the receipt",
+     "expect": "The receipt followed to 6 and the order is 528.00. A locked order can still be received: Received Qty 6, Fully Received, Waiting Bills.",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "type": "automation",
+     "covers": [],
+     "do": "Write down Late receipts on the Purchase Dashboard. An order given by phone last week is entered only now: [Beta Trading], Vendor Reference [Q-17b], Order Deadline today - 5 days 09:00, 5 [office chair] at 80.00. Save, press Confirm Order, wait about 15 seconds. Look at the lists and at the dashboard again.",
+     "where": "Purchase › Purchase Orders › Late, To Receive, Not Acknowledged; Dashboards › Purchase Dashboard",
+     "expect": "Expected Arrival is today - 5 days, because Beta has no delivery time. The order stands in all three lists. Late receipts is 1 higher, and Orders that are late names the order under [Beta Trading] with RM 440.00."
+    },
+    {
+     "no": 11,
+     "type": "normal",
+     "covers": [],
+     "do": "The buyer wants to ask the vendor where the goods are: press Send PO, read the window, Discard. Press Send Reminder, read the window, Discard. Do not press Send.",
+     "where": "The second order",
+     "expect": "The windows ask “Email this purchase order to the vendor, with the PDF attached?” and “Email the vendor a reminder of this order?” Nothing changes: no Emailed to Vendor, no Reminder Sent, the order stays in Not Acknowledged."
+    },
+    {
+     "no": 12,
+     "type": "cross-module",
+     "do": "The goods arrive after all: validate the receipt of the second order.",
+     "where": "The receipt; Purchase › Purchase Orders › Late, To Receive, Not Acknowledged; Dashboards › Purchase Dashboard",
+     "expect": "The order leaves all three lists. Late receipts is back to the figure noted in step 10, and the order is not named there any more.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Orders › Send RFQ",
+    "Purchase Orders › Acknowledge",
+    "Purchase Orders › Schedule Activity",
+    "Purchase Orders › Launch Plan",
+    "Purchase Orders › Lock",
+    "Purchase Orders › Unlock",
+    "Purchase Orders › Send PO",
+    "Purchase Orders › Send Reminder",
+    "Purchase Dashboard",
+    "A locked order is closed for editing (rule)",
+    "Days Before Receipt only with a reminder (rule)"
+   ],
+   "basis": "old flow PUR-08 with the results seen; the typed due date of an activity is kept since the repair MASTER-B2; addons/purchase/models/purchase_order.py (button_lock, action_acknowledge)"
+  },
+  {
+   "id": "E2E-PUR-18",
+   "name": "What did we spend, and which vendor delivers on time",
+   "who": "Purchase manager",
+   "goal": "The dashboard, the lists and the vendor's own page show the same spending and the same on-time rate as the orders behind them.",
+   "kind": "reporting",
+   "modules": [
+    "master",
+    "wms"
+   ],
+   "old": [
+    "PUR-14"
+   ],
+   "start": [
+    "E2E-PUR-01 is done: products [office chair] (10% G) and [standing desk] (5% G), category [furniture]",
+    "The flow makes its own vendor, so its figures start at nothing in every round"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "type": "normal",
+     "do": "Write down from the dashboard: Spent, this month in Spent by month, [furniture] in Spent by category, Open requests, Late receipts. Make the vendor [Delta Office]: Country Malaysia, State Selangor, Vendor Payment Terms 30 Days, no email. Write down its prices: [office chair] Quantity 1 at 90.00, Delivery Lead Time 3; [standing desk] Quantity 1 at 200.00, Delivery Lead Time 10. Choose it on a new request and close the form without saving.",
+     "where": "Dashboards › Purchase Dashboard; Contacts › + Contact; Purchase › Vendor Pricelists › + New",
+     "expect": "The vendor never delivered: neither the contact (On-time Rate) nor the new request (On-Time Delivery) shows a rate. On the dashboard [Delta Office] is in no table.",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "type": "cross-module",
+     "do": "Order 1: [Delta Office], Vendor Reference [Q-18a], Order Deadline now, 10 [office chair]. Confirm and receive all today.",
+     "where": "Purchase › Purchase Orders; the receipt",
+     "expect": "900.00 + 90.00 = 990.00. Expected Arrival is today + 3 days, so the goods came in time: the contact shows On-time Rate 100 %.",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "type": "automation",
+     "do": "Orders given by phone earlier are entered only now. Order 2: [Delta Office], Vendor Reference [Q-18b], Order Deadline today - 12 days 09:00, 30 [office chair]. Confirm, do not receive yet.",
+     "where": "Purchase › Purchase Orders › Late; Dashboards › Purchase Dashboard",
+     "expect": "Expected Arrival is today - 9 days. The order stands in Late. Late receipts is 1 higher than in step 1, and Orders that are late names it under [Delta Office] with RM 2,970.00.",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "type": "automation",
+     "covers": [
+      "PURCHASE-B15"
+     ],
+     "do": "Order 3: [Delta Office], Vendor Reference [Q-18c], Order Deadline today - 8 days 09:00, 5 [office chair] and 5 [standing desk]. Confirm. Read Expected Arrival of the order and of each line.",
+     "where": "The order › Order Lines",
+     "expect": "Each line has its own day: the chairs today - 5 days, the desks today + 2 days. The order and its one receipt show the earlier day. Total 1,450.00 + 95.00 = 1,545.00."
+    },
+    {
+     "no": 5,
+     "type": "cross-module",
+     "do": "Receive orders 2 and 3 completely today.",
+     "where": "The two receipts; Purchase › Purchase Orders › Late, To Receive; Dashboards › Purchase Dashboard",
+     "expect": "Both orders are Fully Received and leave Late and To Receive. Late receipts is back to the figure of step 1.",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "type": "automation",
+     "covers": [
+      "PURCHASE-B16"
+     ],
+     "do": "Read the row of [Delta Office] in On-time deliveries.",
+     "where": "Dashboards › Purchase Dashboard",
+     "expect": "Ordered 50, on time 15 (the 10 chairs of order 1 and the 5 desks of order 3), share 30 %: quantity on time divided by quantity ordered, not the average of the lines (50 %)."
+    },
+    {
+     "no": 7,
+     "type": "normal",
+     "covers": [
+      "PURCHASE-B18"
+     ],
+     "do": "Look where a buyer decides: open the contact, its tab Purchase Orders, and choose [Delta Office] on a new request. Close the form without saving.",
+     "where": "Contacts › [Delta Office]; Purchase › Purchase Orders › Requests for Quotation › + Purchase Order",
+     "expect": "The contact shows Purchase Order Count 3 and On-time Rate 30 %. The list On-time Delivery holds the four lines behind it, together 50 ordered. The new request shows On-Time Delivery 30 % under the vendor."
+    },
+    {
+     "no": 8,
+     "type": "normal",
+     "do": "Compare the spending with the three orders (900.00 + 2,700.00 + 1,450.00 before tax).",
+     "where": "Dashboards › Purchase Dashboard",
+     "expect": "Spent by vendor: [Delta Office] RM 5,050.00. Spent by category: [furniture] is 5,050.00 higher than in step 1. Spent and this month in Spent by month are each higher by 5,050.00 (by more only when somebody else confirmed an order meanwhile).",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "type": "normal",
+     "covers": [
+      "PURCHASE-B17"
+     ],
+     "do": "Make a request for [Delta Office], Vendor Reference [Q-18d], 1 [office chair], and do not confirm it. Look at the dashboard. In the list choose RFQ and RFQ Sent in the filter Status, then clear it and open the filter Billing Status.",
+     "where": "Dashboards › Purchase Dashboard; Purchase › Purchase Orders › Requests for Quotation, filters above the list",
+     "expect": "Open requests is 1 higher than in step 1, and Requests waiting names the request with RM 99.00. The filter Status takes both choices at once and shows as many rows as Open requests. Billing Status offers Nothing to Bill, Waiting Bills and Fully Billed."
+    },
+    {
+     "no": 10,
+     "type": "normal",
+     "do": "Set the filter Order date to last month, read the row of [Delta Office], then clear the filter.",
+     "where": "Dashboards › Purchase Dashboard",
+     "expect": "Last month: [Delta Office] is in no table and this month is not in Spent by month. Cleared: 5,050.00, 50 and 15 are back.",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "type": "normal",
+     "do": "Open the calendar on this month. Then press Cancel on the request of step 9.",
+     "where": "Purchase › Purchase Orders › Calendar; the request",
+     "expect": "Each order of [Delta Office] stands on its Expected Arrival: order 1 on today + 3 days, order 2 on today - 9 days, order 3 on today - 5 days. After the cancel Open requests goes down by 1.",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Purchase Dashboard",
+    "Purchase Orders › Cancel",
+    "Late (view)",
+    "Calendar (view)",
+    "Vendor Pricelists",
+    "On-Time Delivery on a request, when the vendor has delivered before (rule)"
+   ],
+   "basis": "old flow PUR-14 with the results seen; repairs PURCHASE-B15, B16, B17, B18; addons/purchase_stock/report/vendor_delay_report.py. The rate counts all orders, Odoo counts the last 365 days (written in the repair B18)."
+  }
+ ],
+ "not_covered": [
+  {
+   "item": "Purchase Orders › Approve Order",
+   "why": "The company's Purchase Approval Minimum Amount is empty, so no order ever waits for an approval (Status To Approve). Setting it means changing Companies, which the test may not do."
+  },
+  {
+   "item": "Purchase - A large order is approved (automation)",
+   "why": "Same reason as Approve Order."
+  },
+  {
+   "item": "Purchase - A confirmed order is locked (automation)",
+   "why": "Lock Confirmed Purchases is off on the company, and Companies may not be changed. Lock and Unlock by hand are in E2E-PUR-17."
+  },
+  {
+   "item": "The sending behind Send RFQ, Send PO and Send Reminder; Emailed to Vendor; Reminder Sent; the schedule that reminds vendors",
+   "why": "It would send an email out of the app; the schedule is switched off and may not be started by hand. E2E-PUR-17 opens the windows and closes them."
+  },
+  {
+   "item": "Orders and lines made without the form (reordering rule, sales order, import) and their defaults",
+   "why": "Reordering belongs to wms, dropship from a sales order to sales, import to master."
+  },
+  {
+   "item": "No exchange rate yet; A new exchange rate reaches the orders waiting for it",
+   "why": "Only USD and SGD are active and both have rates. Another active currency or a changed rate would change what everybody's price and currency lists offer."
+  },
+  {
+   "item": "A confirmed order or its line is deleted (the automations that follow a deletion on a confirmed order)",
+   "why": "Delete is switched off on orders and lines (DEL-01, D4-01), so the screen cannot start them. E2E-PUR-08 and E2E-PUR-09 prove the refusals."
+  },
+  {
+   "item": "Purchase - A bill that names purchase orders is matched with them (automation)",
+   "why": "The field Purchase Orders of a bill shows only once it is filled, so nobody can choose an order there by hand. Matching with the button is in E2E-PUR-06 and E2E-PUR-11."
+  },
+  {
+   "item": "Value of the goods received (average cost, FIFO, perpetual), landed costs, lots, receipts in two or three steps",
+   "why": "Belongs to wms and finance."
+  },
+  {
+   "item": "Purchase page of the Operation Deck; what the roles Purchase User and Purchase Administrator may do",
+   "why": "Belongs to master; Select Role may not be used."
+  },
+  {
+   "item": "Purchase agreements and linked alternative requests",
+   "why": "A separate Odoo app (purchase_requisition) that EMS does not have. The comparison of offers is in E2E-PUR-04."
+  },
+  {
+   "item": "More than 100 lines or requests in Merge, Purchase Matching or Create Bill",
+   "why": "No step may make more than about 20 records."
+  }
+ ]
+}

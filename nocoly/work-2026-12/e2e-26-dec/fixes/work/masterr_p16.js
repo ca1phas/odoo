@@ -1,0 +1,2 @@
+const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L); const out = {};
+await ems.startNew('Invoices', 'Invoices'); await sleep(2500); await ems.fill({'Type': 'Customer Invoice'}).catch(() => {}); await sleep(2000); for (const n of ['TEST 26DEC FIN Lambat Bayar', 'Lambat', 'TEST 26DEC MASTER', 'Buyer']) out[n] = (await Till.offers('Customer / Vendor', n)).slice(0, 4); await ems.cancelNew(); return out;

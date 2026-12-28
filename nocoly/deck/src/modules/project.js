@@ -70,7 +70,7 @@ const seen = [
   { or: [['Project', 'set'], ['Assignees', '=', 'me']] }];
 const due = { f: 'Deadline', widget: 'remaining', if: [OPEN] };
 const task = {
-  ws: 'Tasks', active: '!Archived', domain: seen, sort: ['-Priority', 'Sequence', 'Deadline'], badge: { State: STATE, Priority: PRIORITY }, measures: ['Allocated Time', 'Time Spent', 'Time Remaining', { f: 'Progress', avg: true }],
+  ws: 'Tasks', defaults: { Assignees: 'nobody' }, active: '!Archived', domain: seen, sort: ['-Priority', 'Sequence', 'Deadline'], badge: { State: STATE, Priority: PRIORITY }, measures: ['Allocated Time', 'Time Spent', 'Time Remaining', { f: 'Progress', avg: true }],
   views: ['list', 'kanban', 'calendar', 'pivot', 'graph'],
   list: {
     columns: ['Title', { f: 'Project', optional: 'show' }, { f: 'Milestone', optional: 'hide' }, { f: 'Customer', optional: 'hide' }, { f: 'Parent Task', optional: 'hide' }, { f: 'Assignees', optional: 'show' }, { ...due, optional: 'show' }, { f: 'Priority', widget: 'stars', width: 110, optional: 'hide' }, '@activity', { f: 'Tags', optional: 'hide' }, { f: 'Allocated Time', optional: 'hide' }, { f: 'Time Spent', optional: 'hide' }, percent('Progress', { optional: 'hide' }), 'State', { f: 'Stage', optional: 'show' }],

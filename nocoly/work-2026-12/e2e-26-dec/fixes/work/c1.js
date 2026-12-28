@@ -1,0 +1,5 @@
+// how long the tax of a new invoice for a customer abroad takes, without any press
+const t0 = Date.now(); M.x0 = await draft(ems, NM('Changi Trading'), NM('advice')); keep(); const saved = Date.now(), seen = {}; let last = '';
+for (; Date.now() - saved < 32000; await sleep(400)) { const [g, l] = await Promise.all([api.get(I, M.x0, ['Fiscal Position', 'Lines swapped for', 'Tax', 'Total', 'Delivery Address']), api.related(I, M.x0, 'Lines', ['Taxes', 'Account', 'Remap token', 'Total'])]).catch(() => [{}, []]); if (!l.length && !g.Total) continue;
+  const v = `fp ${g['Fiscal Position'] || '-'} | deliver ${g['Delivery Address'] ? 'yes' : '-'} | swapped ${g['Lines swapped for'] ? 'noted' : '-'} | line ${l.map(x => `${x.Taxes || 'no tax'} ${x.Account ? 'acc ' + String(x.Account).slice(0, 6) : 'no acc'} token ${x['Remap token'] ? 'yes' : '-'} ${num(x.Total)}`).join()} | tax ${num(g.Tax)} total ${num(g.Total)}`; if (v !== last) { log(((Date.now() - saved) / 1000).toFixed(1) + ' s', v); last = v; } }
+log('saved at', clock(saved));

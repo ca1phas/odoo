@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Store the verdict of one flow, with its findings.   ./vd <module> <<'JSON' … JSON        ./vd <module>   lists what is stored
+{"id":"E2E-CRM-01","verdict":"satisfied|partly|bug","why":"one or two plain sentences","records":["Orders: S00702"],"not_tested":["step 9: would send an e-mail"],
+ "findings":[{"step":4,"kind":"bug|gap","title":"short plain title","happens":"…","should":"…","repeat":"how a stranger sees it again: worksheet, values, button","cause":"proved cause with ids, or 'not proved: …'",
+              "where":"worksheet / workflow / rule with id","owner":"Casimir|Teh Li Wei|Travis|platform|not known","effect":"who is hurt and how","evidence":["run id, record, picture"],"times_seen":2,"old":"CRM-B7 if an earlier finding is back, else ''"}]}
+A finding that is there already is replaced when its "id" (E2E-CRM-B1) is given; a new one gets the next number."""
+import fcntl, json, os, re, sys
+R=os.path.dirname(os.path.abspath(__file__)); M=json.load(open(f'{R}/modules.json'))['modules']; PRE=dict(crm='CRM',sales='SALES',pos='POS',purchase='PUR',wms='WMS',mrp='MRP',service='SVC',finance='FIN',hr='HR',project='PRJ',master='MASTER',extra='NEW')
+if len(sys.argv)<2 or sys.argv[1] not in M: sys.exit(__doc__)
+k=sys.argv[1]; P=f'{R}/verdicts/{k}.json'; lock=open(f'{R}/verdicts/{k}.lock','w'); fcntl.flock(lock,fcntl.LOCK_EX)
+D=json.load(open(P)) if os.path.exists(P) else dict(module=k,flows=[],findings=[],noticed=[])
+import select
+if sys.stdin.isatty() or not select.select([sys.stdin],[],[],3)[0] or not (t:=sys.stdin.read().strip()):      # without input: list what is stored
+    for f in D['flows']: print(f['id'],f['verdict'],'|',f['why'][:200])
+    for f in D['findings']: print(f['id'],f['kind'],f['flow'],f['step'],'|',f['title'])
+    sys.exit()
+try: v=json.loads(t)
+except json.JSONDecodeError as e: sys.exit(f'Not stored. The JSON is not valid: {e}. Near: …{t[max(0,e.pos-80):e.pos+40]!r}')
+flow=next((f for f in json.load(open(f'{R}/flows/{k}.json'))['flows'] if f['id']==v.get('id')),None)
+if not flow: sys.exit(f"Not stored: no flow {v.get('id')} in {k}")
+last={}; allr={}
+for f in sorted(os.listdir(f'{R}/results')):
+    for l in open(f'{R}/results/{f}'):
+        r=json.loads(l)
+        if r['flow']==v['id']: allr.setdefault(r['no'],[]).append(r)
+for n,rs in allr.items(): rs.sort(key=lambda r:r['at']); last[n]=rs[-1]['result']
+bad=[]; F=v.get('findings') or []; open_=[s['no'] for s in flow['steps'] if s['no'] not in last]; fl=[n for n,r in last.items() if r in('fail','error','blocked')]; sk=[n for n,r in last.items() if r=='skip']
+if open_: bad.append(f'steps {open_} have no result yet')
+if any(last[n]=='error' for n in last): bad.append(f"steps {[n for n in last if last[n]=='error']} ended in an error of the script: do them again, or judge them (T.judge) after looking")
+if v.get('verdict') not in('satisfied','partly','bug'): bad.append('verdict is satisfied, partly or bug')
+if not str(v.get('why') or '').strip(): bad.append('no "why"')
+for f in F:
+    for key in('step','kind','title','happens','should','repeat','cause','where','owner','effect','evidence'):
+        if f.get(key) in(None,'',[]): bad.append(f"finding \"{f.get('title','?')}\": no {key}")
+    if f.get('kind') not in('bug','gap'): bad.append(f"finding \"{f.get('title','?')}\": kind is bug or gap")
+    if f.get('kind')=='bug' and int(f.get('times_seen') or 0)<2 and 'run ' not in json.dumps(f.get('evidence')): bad.append(f"finding \"{f.get('title','?')}\": see it a second time with a fresh record (times_seen 2), or give the failed run that proves it")
+named={int(f['step']) for f in F if str(f.get('step','')).isdigit()}
+miss=[n for n in fl if n not in named and not any(str(n) in re.findall(r'\d+',str(f.get('also','')) ) for f in F)]
+if miss: bad.append(f'steps {miss} failed or were blocked, but no finding names them ("step", or "also":"5, 6" for further steps of the same fault)')
+if v.get('verdict')=='bug' and not any(f['kind']=='bug' for f in F if 'kind' in f): bad.append('verdict bug needs a finding of kind bug')
+if v.get('verdict')=='satisfied' and (F or fl): bad.append('satisfied means every step is right: there are findings or failed steps')
+if v.get('verdict')=='partly' and not (F or sk): bad.append('partly needs a finding of kind gap')
+if v.get('verdict')=='partly' and any(f.get('kind')=='bug' for f in F): bad.append('a flow with a bug has the verdict bug')
+if sk and not v.get('not_tested'): bad.append(f'steps {sk} were skipped: say so in "not_tested"')
+if bad: sys.exit('Not stored:\n- '+'\n- '.join(bad))
+pre=f'E2E-{PRE[k]}-'; ids=[]
+for f in F:
+    f['flow']=v['id']
+    if not f.get('id'):
+        n=max([int(x['id'].split('-B')[-1]) for x in D['findings']]+[0])+1; f['id']=f'{pre}B{n}'
+    D['findings']=[x for x in D['findings'] if x['id']!=f['id']]+[f]; ids.append(f['id'])
+D['findings']=[x for x in D['findings'] if x['flow']!=v['id'] or x['id'] in ids]
+D['flows']=[x for x in D['flows'] if x['id']!=v['id']]+[dict(id=v['id'],verdict=v['verdict'],why=v['why'],records=v.get('records') or [],not_tested=v.get('not_tested') or [],findings=ids)]
+D['flows'].sort(key=lambda f:f['id']); D['findings'].sort(key=lambda f:int(f['id'].split('-B')[-1])); D['noticed']+= [x for x in v.get('noticed') or [] if x not in D['noticed']]
+json.dump(D,open(P,'w'),ensure_ascii=False,indent=1); print('stored',v['id'],v['verdict'],ids or '')

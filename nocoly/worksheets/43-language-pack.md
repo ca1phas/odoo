@@ -1,4 +1,4 @@
-# 43 · Simplified Chinese language pack (zh_hans) — re-translated 22 Dec 2026
+# 43 · Simplified Chinese language pack (zh_hans) — re-translated 22 Dec 2026, completed 27 Dec 2026
 
 The user, 22 Dec 2026: "重新翻译 华文语言包 / 要准确". EMS has one app language pack, **zh_hans** (id
 `6b1ffa183766307cd0bd1852`, made 14 Dec 2026, last filled 15 Dec by a machine translation of 4,231 items). It
@@ -173,6 +173,58 @@ account's app language and also its interface language. Nobody's settings were c
 
 New fields, buttons or workflows have no translation until added:
 
-1. `applang.py export` then `applang.py plan`: *texts with no translation* lists them.
+1. `applang.py export` then `applang.py plan`: *texts with no translation* lists them. Texts that users never see (hidden
+   fields, names of workflows and of their steps, *(Service)*, *ZZ …* and *TEST* objects, texts that are only a placeholder)
+   are left out and only counted. An English text that was reworded stands in the list again: give it a new Chinese one.
 2. Add each English text to `applang_zh_hans.json` › `strings` (or an override), following §4 and §5.
 3. `applang.py lint` (OpenCC on the path checks Traditional characters), `write`, `check`.
+4. In a cloud session there is no `~/.hap-venv`: run the script with `python3`, where `hap_cli` is installed.
+
+## 9 · What was added on 27 December 2026
+
+The test of 26–27 December (E2E-NEW-B28) found English words on the Chinese screens. Somebody had filled the pack for
+about 3,200 newer texts on 22–25 December without writing them into the dictionary, and what was built after that had no
+Chinese. The dictionary now holds both.
+
+| | |
+|---|---|
+| Texts in the app | 17,837 (8,538 on 22 December) |
+| Without a Chinese text | 3,706, of which users see 1,136 |
+| Added | all 1,136, and 99 others whose words were known. 284 English texts were translated by hand; the others stood in the dictionary or in the pack already |
+| Corrected | 80 texts, most of them because their English had been changed after the translation: 8 headings of the page *Settings* (*Invoicing* read 仓库设置), names of pages, descriptions, and 20 notices whose placeholders were no longer those of the English text |
+| Left without Chinese | 2,471 that users never see: 1,273 of hidden fields, 679 names of workflows, 409 names of steps, 110 of service, *ZZ* and *TEST* objects or only a placeholder |
+| Dictionary | 5,079 → 8,583 texts (3,159 taken over from the pack as they were), 33 → 48 overrides |
+| Saved | 887 items (342 new, 422 changed, 123 the same), 0 failed; read back as sent; `check` clean. Compared with the backup: nothing outside the plan changed, no text lost |
+| Backup | `build/backups/applang_zh_hans_20261227-064553.json` |
+| Browser (Chinese preview, §2) | Menu, page *Settings*, an order and a lead: names, headings, buttons, menu sections and button groups in Chinese. In English stay the words of HAP itself, the names of records (stage *New*, pricelist *Default*) and values that a formula writes (*Activity State*: *Today*). *More Actions* and *Other Ways to Send* were not offered on the order opened: only read back from the pack |
+
+New terms:
+
+| English | 简体中文 | Note |
+|---|---|---|
+| Operation Deck · Screen Messages · HR | 操作台 · 屏幕消息 · 人力资源 | |
+| Plan · Unplan · Planning (work orders) | 排程 · 取消排程 · 排程 | activity plan: 计划; analytic plan: 方案 |
+| Planned Start · Planned End · Planned Cost · Real Cost | 计划开始 · 计划结束 · 计划成本 · 实际成本 | |
+| Prorated Revenue | 按概率折算收入 | Odoo: 按比例分配的收入 (it is multiplied by the probability) |
+| On-time Delivery · On-time Rate (vendors) | 准时到货 · 准时到货率 | the goods arrive |
+| Original Invoice Debited | 被借记的原发票 | Odoo: 原始结算单借记 |
+| Lots Used · Lots Made · Made In · Used In | 使用的批次 · 产出的批次 · 产自 · 用于 | |
+| Outdated BoM · Update BoM · Unbuilds | 物料清单已过时 · 更新物料清单 · 拆解单 | |
+| Share (analytic) · Suggested (reordering) · To Do | 份额 · 系统建议 · 待办 | |
+| Undo or Stop · More Actions · Other Ways to Send · Discount & Shipping | 撤销或停止 · 更多操作 · 其他发送方式 · 折扣与运费 | button groups |
+| the till · CEO · Product Manager | 收银台 · 首席执行官 · 产品经理 | |
+
+New overrides: *Plan* on manufacturing orders 排程, *Remove* in Remove Shipping 移除 (repair parts: 拆除), *Work from* and
+*Work to* of POS Presets 开始时间 and 结束时间 (elsewhere 上班时间, 下班时间), *Requests* of maintenance teams 保养请求 (purchase:
+询价单数), *Operations* under Settings › Manufacturing 工序; nine others were in the pack already and are now written down.
+
+Found:
+
+- Menu section titles (type 1) and button groups (type 4, the id of the group) can be translated like everything else.
+- **201 of the 470 notices have no words of their own**: their text is only placeholders, in 188 of them with a sentence or value that a
+  workflow step puts together. The pack cannot translate those; the steps write English. (Read from the texts; no notice was
+  sent to try it.) Only a change of the steps could give a Chinese text.
+- A notice whose placeholders were repaired in English keeps the old ones in Chinese until its text is given again: run
+  `export` and `plan` after such a repair.
+- `EditAppLang` does not change the parent of an item that exists. A worksheet that moved to another menu section keeps the
+  old one in the pack, which shows nowhere; `plan` no longer reports it.

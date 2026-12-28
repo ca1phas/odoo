@@ -1,0 +1,32 @@
+{
+ "flow": "E2E-WMS-08",
+ "round": "3",
+ "turn": 0,
+ "at": "2026-12-28 06:55",
+ "secs": 1184,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass",
+  "12": "pass",
+  "13": "pass",
+  "14": "pass",
+  "15": "pass"
+ },
+ "lost": [],
+ "won": [],
+ "note": [],
+ "failed": [
+  "FAILED 06:36:07 Transfers › Inventory - reserve after confirmation | WH/MFG/06855 | 子流程未全部执行成功 at step Prepare Reservation Details (at the same time) | run 6b3192d731bdf1e3a696b239 wf 6ac628f6f43c1c6efbfc45cd",
+  "FAILED 06:36:09 Stock Moves › Inventory - prepare reservation details | TEST 26DEC MRP x3b Screw | 子流程未全部执行成功 at step Plan the detailed lines | run 6b3192d94c46b1d2d17c6483 wf 6ac62902f43c1c6efbfc47c3",
+  "FAILED 06:36:09 Stock Moves › Inventory Sub - plan reservation lines | TEST 26DEC MRP x3b Screw | org.springframework.retry.ExhaustedRetryException: Cannot locate recovery method at step What the other operations already plan to take | run 6b3192d97c71b49e0c97c773 wf 6b0f81ded8ba16a402f3b622"
+ ]
+}

@@ -1,0 +1,5 @@
+const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L); process.mainModule.require(path.join(L.ROOT, 'lib/tillmore.js'))(Till, L); const B = T.from('E2E-POS-01'), P = T.from('E2E-POS-02'), N = {...P.names, ...B.names}, out = {};
+const ms = await api.related('POS Configs', B.shop, 'Payment Methods', ['Sequence', 'Active']).catch(async e => String(e).slice(0, 200)); out.records = Array.isArray(ms) ? ms.map(m => [m.Method || m.Name || m._title || Object.values(m).filter(v => typeof v === 'string')[1], m.Sequence, m._created]) : ms;
+await Till.open(B.till); const st = await Till.say(); if (/Open (the )?session|Opening/i.test(st) && !/Payment/.test(st)) { const r = await Till.openSession({cash: 'as left'}); out.opened = r.head && r.head.session; }
+await Till.tap(N.mug); const d = await Till.toPayment(); out.due = d && d.due; out.buttons = await Till.frame().evaluate(() => [...document.querySelectorAll('button')].map(b => b.innerText.replace(/\s+/g, ' ').trim()).filter(t => t && t.length < 60).slice(0, 24)); await ems.shot('masterr-pay'); await Till.back(); await Till.clear().catch(() => {});
+return out;

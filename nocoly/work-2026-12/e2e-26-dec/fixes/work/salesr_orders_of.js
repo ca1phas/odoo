@@ -1,0 +1,1 @@
+const C = 'TEST 27DEC SALESR Kunci MARK'; const l = await api.find('Orders', '', ['Number', 'Total', 'Status'], {pageSize: 8}); log(JSON.stringify(l.map(x => [x._rowid, x.Number, x.Total, x._created])).slice(0, 900));

@@ -1,0 +1,12 @@
+const fs = process.getBuiltinModule('fs'), out = 'tmp/extraz/out.txt'; const put = (...a) => fs.appendFileSync(L.ROOT + '/' + out, a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' ') + '\n');
+const p = ems.page;
+let auth = null; const h = r => { const a = r.headers()['authorization']; if (a && /nocoly/.test(r.url())) auth = a; }; p.on('request', h); await ems.list('Vendor Pricelists', 'All'); await sleep(5000); p.off('request', h);
+const old = JSON.parse(fs.readFileSync(L.ROOT + '/tmp/extraz/old.json', 'utf8')); const disp = (await api.get('Product Variants', old.v1, ['Display Name', 'Internal Reference', 'Barcode']));
+const call = (path, body) => p.evaluate(async ([path, body, auth]) => { const r = await fetch(path, {method: body ? 'POST' : 'GET', headers: {'Content-Type': 'application/json', Authorization: auth}, body: body ? JSON.stringify(body) : undefined}); return (await r.text()); }, [path, body, auth]);
+const OL = '6ab0c740e43d174ab37535b2', cfg = c => ({projectId: 'f887b7cc-6832-416c-8e7e-c730aec70a21', worksheetId: OL, repeatConfig: null, tigger: false, edited: false, configs: c, accountId: 'f6e0fd6a-2667-4397-a758-e7333e49f24d', errorSkip: [1, 2, 3, 4, 5, 6, 7, 8].map(key => ({key, value: false}))});
+put('save', (await call('/excelapi/ExportExcel/SaveConfig', cfg([{controlId: '6ab0c864e43d174ab37535f8', isAddOption: false, sourceConfig: {worksheetId: '6aa90c161204328eb1af1b82', controlId: '6aa90c161204328eb1af1b83'}}]))).slice(0, 200)); put('stored', (await call('/excelapi/ExportExcel/GetConfig?worksheetId=' + OL)).slice(0, 420));
+const tok = JSON.parse(await call('/wwwapi/AppManagement/GetToken', {worksheetId: '6ab09897e43d174ab3752d7b', tokenType: 7})).data; const vals = [disp['Display Name'], old.names.item1, '00' + old.code + '1', old.v1, disp['Display Name'].toLowerCase()];
+const r = JSON.parse(await call('/excelapi/Import/HandlerPreview', {projectId: 'f887b7cc-6832-416c-8e7e-c730aec70a21', worksheetId: '6ab09897e43d174ab3752d7b', controlId: '6ab0c740e43d174ab37535b0', rows: vals.map((v, i) => ({rowIndex: i, cells: [{controlId: '6ab0c864e43d174ab37535f8', value: v}]})), token: tok, accountId: 'f6e0fd6a-2667-4397-a758-e7333e49f24d', clientId: null}));
+r.data.forEach((x, i) => put('found by', vals[i], '=>', x.cells[0].value.slice(0, 200)));
+
+put('back', (await call('/excelapi/ExportExcel/SaveConfig', cfg([]))).slice(0, 100), (await call('/excelapi/ExportExcel/GetConfig?worksheetId=' + OL)).slice(0, 200));

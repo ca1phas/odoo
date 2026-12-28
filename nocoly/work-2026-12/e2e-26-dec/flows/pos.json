@@ -1,0 +1,2339 @@
+{
+ "module": "pos",
+ "flows": [
+  {
+   "id": "E2E-POS-01",
+   "name": "Set up a new shop with its drawer, card and customer account",
+   "who": "POS manager",
+   "goal": "A new shop is ready to open: own cash and card journals, three ways to pay, the shop and its till.",
+   "kind": "setup",
+   "modules": [
+    "finance"
+   ],
+   "old": [
+    "POS-01"
+   ],
+   "start": [
+    "nothing"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make two accounts. First: Code 2102 followed by the four digits of the time now (for example 21021435), Account Name [drawer], Type Bank and Cash. Second: Code 2103 followed by the same four digits, Account Name [card bank], Type Bank and Cash. If a code is taken, add a digit.",
+     "where": "Invoicing › Configuration › Chart of Accounts › New",
+     "expect": "Both accounts are saved. Display Name shows the code and the name, Balance is empty or 0.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make two journals. [drawer]: Type Cash, Sequence Prefix PC followed by the same four digits, Default Account = the account [drawer]. [card bank]: Type Bank, Sequence Prefix PB followed by the four digits, Default Account = the account [card bank]. On both: Suspense Account = Bank Suspense Account, Profit Account = 999001 Cash Difference Gain, Loss Account = 999002 Cash Difference Loss.",
+     "where": "Invoicing › Configuration › Journals › New",
+     "expect": "Both journals are saved. The list of Loss Account offers 999002 Cash Difference Loss, and it is still there after a reload.",
+     "type": "cross-module",
+     "covers": [
+      "POS-B1"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Make three payment methods, each with Company NOCOLY SDN. BHD.: [cash], Payment Type Cash, Journal [drawer]; [card], Payment Type Bank, Journal [card bank]; [on account], Payment Type Customer Account, no journal. Wait up to a minute and reload each one.",
+     "where": "Point of Sale › POS Configuration › POS Payment Methods › New",
+     "expect": "All three are saved and Active. Is Cash Method reads 1 on [cash], 0 on [card] and 0 on [on account]. Nobody asks for a journal on [on account].",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Start a payment method [wrong method]: Payment Type Cash, Journal [card bank], submit. Then change it to Payment Type Bank and leave Journal empty, submit. Then close the form without saving.",
+     "where": "POS Payment Methods › New",
+     "expect": "Both are refused. First: “A cash method needs a cash journal, and a bank method needs a bank journal.” (or the bank journal is not offered to a cash method at all). Second: Journal is asked for. No record [wrong method] exists.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Start a payment method [second cash], Payment Type Cash, open the list of Journal and search for [drawer]. Close the form without saving.",
+     "where": "POS Payment Methods › New › Journal",
+     "expect": "[drawer] is not offered, because the active cash method [cash] already uses it. One drawer has one cash method.",
+     "type": "refusal",
+     "covers": [
+      "POS-B2"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Make the contact [walk-in customer] (a person, Country Malaysia). Then start a shop: fill in only Point of Sale Name [shop] and submit.",
+     "where": "Contacts › New; Point of Sale › POS Configuration › POS Configs › New",
+     "expect": "The contact is saved. The shop is refused: Operation Type, Closing Journal and Default Customer are asked for (and Company, when it is not filled in by itself).",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "In the same form fill in Company NOCOLY SDN. BHD., Operation Type Shah Alam: Deliveries, Closing Journal Point of Sale Closing, Default Customer [walk-in customer]. Tick Total Rounding, Global Discounts, Tips, Restrict Categories and Set Maximum Difference, leave what belongs to them empty, and submit.",
+     "where": "POS Configs › New",
+     "expect": "Refused. The form asks for Rounding Method, Discount Product, Tip Product, Available PoS Product Categories and Authorized Difference.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Take the ticks Global Discounts, Tips and Restrict Categories off again. Fill in Rounding Method Nearest 0.05, leave Apply only on cash methods ticked, Authorized Difference 5.00, Sales Journal Sales, Price Control on, Receipt Header [Welcome to our shop], Receipt Footer [Thank you and come again]. Leave Payment Methods empty. Submit.",
+     "where": "POS Configs › New",
+     "expect": "The shop [shop] is saved and Active. Warehouse shows Shah Alam Warehouse. Current Session is empty, Last Closing Cash Balance is empty or 0.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Press Open Session on the shop, which has no payment method yet. Reload the shop after half a minute.",
+     "where": "POS Configs › [shop] › Open Session",
+     "expect": "No session is made: Current Session and Sessions stay empty. The user is told to set at least one payment method first, and Last Validation Error on the shop says the same.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Edit the shop: Payment Methods = [cash], [card] and [on account]. Before choosing, search the list for the words UAT Cash.",
+     "where": "POS Configs › [shop]",
+     "expect": "Cash methods that belong to other shops are not offered. The shop is saved with exactly three methods.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Press Consolidate Orders, read the window and close it with Cancel. Do not confirm.",
+     "where": "POS Configs › [shop] › Consolidate Orders",
+     "expect": "The window asks for two dates and both are filled in: the first day and the last day of the present month. After Cancel nothing has changed.",
+     "type": "normal",
+     "covers": [
+      "POS-B23"
+     ]
+    },
+    {
+     "no": 12,
+     "do": "Start a till: submit with only Terminal Name [till], then with only POS Configuration [shop]. Then fill in both and submit.",
+     "where": "Point of Sale › POS Operations › POS Terminals › New",
+     "expect": "The first two are refused: a till needs a name and a shop. With both it is saved.",
+     "type": "refusal",
+     "covers": [
+      "POS-B3"
+     ]
+    },
+    {
+     "no": 13,
+     "do": "Open the record [till] and wait until the till screen has loaded.",
+     "where": "POS Terminals › Register › [till]",
+     "expect": "The till screen names [shop] and says “No open session: open one”. No error text stands on the screen.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Configs",
+    "POS Payment Methods",
+    "POS Terminals",
+    "POS Configs › Open Session",
+    "POS Configs › Consolidate Orders",
+    "POS Payment Methods: a cash method is counted as cash (automation)",
+    "POS Payment Methods: a bank or account method is not cash (automation)",
+    "An active shop has a closing journal and a default customer (rule)",
+    "A shop that rounds has a rounding method (rule)",
+    "A maximum difference needs its amount (rule)",
+    "A cash method has a cash journal, a bank method a bank journal (rule)"
+   ],
+   "basis": "old flow POS-01, steps 1 to 10; repairs POS-B1, B2, B3, B23; sheets/pos.md rules of POS Configs and POS Payment Methods"
+  },
+  {
+   "id": "E2E-POS-02",
+   "name": "Fill the shop with products, gift sets, customers and till aids",
+   "who": "POS manager",
+   "goal": "The till shows the shop's own products with the right prices, tabs, sizes, sets, notes and presets.",
+   "kind": "setup",
+   "modules": [
+    "wms",
+    "master"
+   ],
+   "old": [
+    "POS-02",
+    "POS-05"
+   ],
+   "start": [
+    "E2E-POS-01 (shop [shop], till [till])"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the categories [gifts] (Color Blue), [food] (Color Green) and [paper] (Color Yellow, Parent Category [gifts]). Then try one more, [night], with Availability After 20 and Availability Until 8, and submit; close it without saving. Then edit [gifts] and look for [gifts] itself in the list of Parent Category.",
+     "where": "Point of Sale › POS Configuration › POS Categories › New",
+     "expect": "Three categories are saved. [night] is refused: “The Availability Until must be greater than Availability After.” A category is not offered as its own parent.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make six products, all with Sales and Available in POS ticked. Goods with Track Inventory: [mug] 25.00, cost 10.00, tax 10% G, category [gifts]; [glass] 30.00, cost 12.00, 10% G, [gifts]; [tea] 4.20, cost 1.50, 10% G, [food]; [coffee] 6.00, cost 2.00, 10% G, [food]; [postcard] 2.00, cost 0.50, 0% NA, [paper]. Service: [gift wrapping] 8.00, tax 8% S, [paper]. The category goes into Point of Sale Category.",
+     "where": "Products › New",
+     "expect": "Six products are saved, each with one variant and exactly the tax that was chosen.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Make three more goods with Track Inventory and Available in POS: [radio] 150.00, cost 90.00, 10% G, [gifts], Tracking by unique serial number; [honey] 18.00, cost 9.00, 0% NA, [food], Tracking by lots; [t-shirt] 40.00, cost 15.00, 10% G, [gifts], Attribute Size with the values S, M and L, and an extra price of 10.00 on L for this product.",
+     "where": "Products › New",
+     "expect": "[radio] and [honey] have one variant, [t-shirt] has three. The variants' Sales Price reads 40.00 for S, 40.00 for M and 50.00 for L.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Give the variant of [mug] a barcode of 13 digits: 955 and then month, day, hour, minute and second of now (two digits each). Give [mug] the packaging Pack of 6, and that pack a barcode of its own: 956 and then the same ten digits. Write both codes down for later flows.",
+     "where": "Products › [mug] › Packagings; Product Variants › [mug] › Barcode and Packaging Barcodes",
+     "expect": "Both codes are saved. The Pack of 6 stands on the mug with its own code.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Make three services without price and tax, Available in POS off: [tip], [discount], [service charge]. Then edit the shop: Tips on with Tip Product [tip]; Global Discounts on with Discount Product [discount] and Discount Value 10; Service Charge Product [service charge]; Restrict Categories on with [gifts], [paper] and [food].",
+     "where": "Products › New; POS Configs › [shop]",
+     "expect": "The shop is saved with the three services and the three categories.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Put the opening stock into WH/Stock: make a stock line per article (Product, Location WH/Stock, and the Lot/Serial Number where there is one), press Count, type the number, then press Apply. [mug] 50, [glass] 20, [tea] 100, [coffee] 50, [t-shirt] 5 of each size, [radio] 1 each of the serial numbers [R-001], [R-002] and [R-003], [honey] 10 of the lot [LOT-A]. Nothing for [postcard].",
+     "where": "Inventory › Stock & Tracking › Stock › New; Count, Apply",
+     "expect": "On Hand reads mug 50, glass 20, tea 100, coffee 50, T-shirt 5, 5 and 5, radio 3 (one per serial number), honey 10. Postcard has no stock.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Make the choices of a gift set. [cup]: Free Quantity 1, Maximum Quantity 1, products [mug] and [glass] with Extra Price Surcharge 5.00 on the glass. [drink]: Free 1, Maximum 3, products [tea] and [coffee]. [extra]: Is Upsell on, Free 0, Maximum 1, product [gift wrapping].",
+     "where": "Point of Sale › POS Configuration › Product Combos › New, table Combo Items",
+     "expect": "Combo Price is the lowest price of its products: 25.00 for [cup], 4.20 for [drink], 8.00 for [extra]. Number of Products reads 2, 2 and 1.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Try wrong numbers and discard each time. On [cup]: Maximum Quantity 0; then Free Quantity 0; then Free 2 with Maximum 1. On [extra]: Free Quantity 1.",
+     "where": "Product Combos › [cup] and [extra]",
+     "expect": "Each is refused with its own words: “The maximum quantity must be 1 or more.”, “The free quantity must be 1 or more.”, “The free quantity cannot be more than the maximum quantity.”, “The free quantity of an upsell choice must be 0.” After a reload the old numbers stand.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Make the product [gift set]: Product Type Combo, Sales Price 40.00, Combo Choices [cup], [drink] and [extra], Available in POS, category [gifts].",
+     "where": "Products › New",
+     "expect": "Saved with one variant and three combo choices.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Make the quick notes [in red paper] and [no sugar], Linked POS Terminals [shop]. Then try to make [in red paper] a second time.",
+     "where": "Point of Sale › POS Configuration › POS Notes › New",
+     "expect": "Two notes are saved. The second [in red paper] is refused as a double.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Make four presets for [shop]. [eat in]: Apply Service Fee on; submit once without type and amount, then Percentage (%) and 10. [delivery]: Customer Identification Customer Address. [pick-up]: Manage Orders by Time on, Work from 18:00, Work to 09:00, submit; then Slots per Interval 0, submit; then Slots 1, Interval 20 minutes, all seven days, Work from 08:00 to 22:00. [returns]: Return Mode on.",
+     "where": "Point of Sale › POS Configuration › POS Presets › New",
+     "expect": "The fee without type and amount is refused, so are a start after the end and 0 slots. Then four presets stand on the shop.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Make coins and notes for [shop]: [RM100] 100.00, [RM20] 20.00, [RM10] 10.00, [RM1] 1.00, [5 sen] 0.05. Make the printer [kitchen printer], Preparation (Kitchen/Bar), for [food] and [shop]: submit first without Printer IP / Domain, then with 192.0.2.10.",
+     "where": "POS Configuration › Coins & Bills › New; POS Printers › New",
+     "expect": "Five denominations are saved. The printer without an address is refused, with one it is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Make the price list [members] in MYR with one rule: Apply Discount, 20, for all products. On the shop choose it in Available Pricelists. Then open the list of Default Pricelist, look, and leave it empty. Make the contacts [member] (Pricelist [members]), [regular] (no price list) and [tourist] (Fiscal Position Foreign Trade).",
+     "where": "Products › Pricelists; POS Configs › [shop]; Contacts",
+     "expect": "Default Pricelist offers only [members]: no list in a foreign currency and none that the shop was not given. All records are saved.",
+     "type": "normal",
+     "covers": [
+      "POS-B4"
+     ]
+    },
+    {
+     "no": 14,
+     "do": "Open the till and press ⟳. Go through the tabs and look at the tiles.",
+     "where": "POS Terminals › Register › [till]",
+     "expect": "Tabs [gifts] (with [paper] under it) and [food]. Exactly ten tiles: [mug] RM 25.00, [glass] 30.00, [t-shirt] 3 kinds from 40.00, [radio] 150.00 marked Serial, [gift set] 40.00 marked Combo, [postcard] 2.00, [gift wrapping] 8.00, [tea] 4.20, [coffee] 6.00, [honey] 18.00 marked Lot. Tip, discount and service charge are not among them.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Categories",
+    "Product Combos",
+    "Combo Items",
+    "POS Notes",
+    "POS Presets",
+    "Coins & Bills",
+    "POS Printers",
+    "POS Configs",
+    "A category closes after it opens (rule)",
+    "No more is free than can be taken (rule)",
+    "A service fee needs its type and amount (rule)",
+    "The default pricelist is one of the shop's pricelists (rule)"
+   ],
+   "basis": "old flow POS-02 (prices and messages as seen there) and POS-05 step 7 for the pack; repair POS-B4; Restrict Categories keeps the tiles to the flow's own products"
+  },
+  {
+   "id": "E2E-POS-03",
+   "name": "Open the shop, count the float and close an empty day",
+   "who": "POS manager, cashier",
+   "goal": "A session opened by mistake is taken back, the real one starts with a counted float that is no income, and a day without sales closes clean.",
+   "kind": "main",
+   "modules": [
+    "finance"
+   ],
+   "old": [
+    "POS-03"
+   ],
+   "start": [
+    "E2E-POS-01 and E2E-POS-02 (shop, till, products)",
+    "the shop has never had a session"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "By mistake, press Open Session on the shop. Reload the shop after ten seconds and look for the button again.",
+     "where": "POS Configs › [shop] › Open Session",
+     "expect": "One session in Opening Control stands in Current Session. Open Session is no longer offered, so no second session can be opened.",
+     "type": "automation",
+     "covers": [
+      "POS-B5"
+     ]
+    },
+    {
+     "no": 2,
+     "do": "Open that session and press Cancel Session. Then look at the shop and at the till.",
+     "where": "Sessions › the new session › Cancel Session; POS Terminals › Register › [till]; Dashboards › Operation Deck › Point of Sale › Dashboard",
+     "expect": "The session is gone, Current Session is empty, Open Session is offered again. The till says “No open session: open one”, and the card of [shop] on the dashboard says Closed, with no session behind it.",
+     "type": "automation",
+     "covers": [
+      "POS-B6"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Before the shop is open: tap [mug], press Payment, choose [cash]. Go back and press Clear.",
+     "where": "POS Terminals › Register › [till]",
+     "expect": "The till says “Open a session for this POS before taking payment.” Validate stays grey. After Clear the order is empty.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press “No open session: open one”, then Open a session. Read the window, do not count yet.",
+     "where": "the till › Session window",
+     "expect": "The window asks for the cash in the drawer and says “The last closing left RM 0.00.” The button is Open the register.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Under Count notes and coins type 1 x [RM100], 4 x [RM20], 2 x [RM10]. Note: [float from the safe]. Press Open the register.",
+     "where": "the till › Session window",
+     "expect": "The count adds up to 200.00. The till says “The session is open.” The top bar shows the session's number, 0 orders and RM 0.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open the session in the back office.",
+     "where": "Point of Sale › POS Operations › Sessions › the session",
+     "expect": "Status In Progress, Opened By Boon Hong Chai (Travis), Opening Date now, Opening Cash Counted 200.00, Expected Cash in Drawer 200.00. Opening Notes holds the note and the count. Counted by Method has one row, [card], expected 0.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Look for what the float left in the books: the session's Journal Entries, and the journal items of the journal [drawer].",
+     "where": "Sessions › the session › Journal Entries; Invoicing › Journal Items, filter Journal [drawer]",
+     "expect": "Nothing: no entry, and above all no 200.00 in 999001 Cash Difference Gain. The first float of a shop is no income.",
+     "type": "cross-module",
+     "covers": [
+      "POS-B7"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Try to change the open shop: Payment Methods, Company, Sales Journal, Operation Type, Active, Rounding Method. Then try to change name, type, journal and Active of the payment method [cash].",
+     "where": "POS Configs › [shop]; POS Payment Methods › [cash]",
+     "expect": "All of these are read-only while the session is open. On the shop Current Session and Sessions cannot be edited either.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Nobody came today. Press the session in the top bar, leave Cash counted at 200.00, type 0 as counted for [card] and press Close the session.",
+     "where": "the till › Session window",
+     "expect": "The window shows 0 orders, opening 200.00, expected in the drawer 200.00. Then it says that the session is closed, without a question.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Read the closed session and the shop.",
+     "where": "Sessions › the session; POS Configs › [shop]",
+     "expect": "Status Closed & Posted, Closing Difference 0.00, no closing invoice and no other journal entry. The shop has no Current Session, Last Closing Cash Balance 200.00, Last Closing Date today; its Payment Methods can be edited again.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Sessions",
+    "Counted by Method",
+    "POS Configs › Open Session",
+    "Sessions › Cancel Session",
+    "Sessions: the terminal follows its session (automation)",
+    "A shop is fixed while its session is open (rule)",
+    "A payment method is fixed while a shop using it has a session open (rule)",
+    "A shop's sessions change only through the session buttons (rule)"
+   ],
+   "basis": "old flow POS-03; repairs POS-B5, B6, B7; screens/pos-terminals.terminal-cashier-screen.jsx (session window); Odoo closes a session without orders and keeps no entry: addons/point_of_sale/models/pos_session.py"
+  },
+  {
+   "id": "E2E-POS-04",
+   "name": "A morning at the counter: cash, card and both, up to the books",
+   "who": "Cashier, then accountant",
+   "goal": "Customers pay in cash, by card or with both, the goods leave the stock, and the closed session stands in the books with exactly that money.",
+   "kind": "main",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "POS-04"
+   ],
+   "start": [
+    "E2E-POS-01 to 03 (shop, products, a first session was closed)",
+    "note the On Hand of [mug] and [tea]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Press “No open session: open one”, Open a session, type the amount that the window names as left by the last closing (200.00 after E2E-POS-03), press Open the register.",
+     "where": "POS Terminals › Register › [till]",
+     "expect": "The session is open with 0 orders and RM 0.00. No opening difference is shown or booked.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Tap [tea] twice and [mug] once. Press Payment, [cash], type 50, Validate. Leave Invoice unticked, here and in every later sale.",
+     "where": "the till",
+     "expect": "Untaxed RM 33.40, 10% G RM 3.34, total RM 36.74. For cash the till asks for 36.75 (Rounding 0.01) and gives RM 13.25 change. It says “Paid.”",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Read the receipt on the screen, then press New Order.",
+     "where": "the till › receipt",
+     "expect": "The receipt shows the shop and the company, the cashier, the header and footer of the shop, 2 x tea and 1 x mug, tax 3.34, rounding 0.01, total 36.75, cash 50.00, change 13.25, Total Items 3.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Open this sale in the back office.",
+     "where": "Point of Sale › POS Operations › POS Orders › the order",
+     "expect": "Status Paid, Untaxed Amount 33.40, Taxes 3.34, Total 36.74, Rounding 0.01, Amount Paid 50.00, Change Given 13.25, Balance Due 0.00, Margin 20.40 (61.08 %). Two order lines, one payment.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Open its Delivery Transfer and look at the stock of the two products.",
+     "where": "POS Orders › the order › Delivery Transfer; Inventory › Stock",
+     "expect": "One delivery from Shah Alam: Deliveries, Done, with 2 tea and 1 mug. Inventory Status Delivered. On Hand has fallen by 2 tea and 1 mug.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Put 1 [mug] on the order, Payment. Choose [card] and type 30.00. Take the payment line off, choose [cash] and type 27.52. Take it off again, choose [card], leave 27.50 and press Validate.",
+     "where": "the till › Payment",
+     "expect": "30.00: “Only cash can give change: the other payments cannot be more than the total.” 27.52: the amount must be rounded to 0.05, 27.50 instead of 27.52. Validate stays grey both times. 27.50 by card is paid, without rounding.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Tap [mug], press Qty, type 12 by mistake and correct it to 2. Add a [tea] and take it off again. Payment: [card] 20.00, then [cash] and type 40, Validate.",
+     "where": "the till",
+     "expect": "Total RM 55.00. After the card RM 35.00 remains. Change RM 5.00. One order with two payments, 20.00 card and 40.00 cash.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Sell 1 [tea] for the exact cash the till asks for.",
+     "where": "the till",
+     "expect": "Total RM 4.62, to pay 4.60. The order keeps Total 4.62 and Rounding -0.02.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Compare the session with the four sales.",
+     "where": "Sessions › the session",
+     "expect": "Orders Count 4, Total Sales 123.86, Cash Payments Received 94.60, Change Given 18.25, Bank Payments Received 47.50. Expected Cash in Drawer is the opening cash plus 76.35. Counted by Method: [card] expected 47.50. Pickings 4, Failed Pickings 0.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Press the session in the top bar. Leave Cash counted at the expected amount, type 47.50 for [card], press Close the session.",
+     "where": "the till › Session window",
+     "expect": "No difference and no question. The session is Closed & Posted, all four orders are Posted, Orders to Post is 0. Last Closing Cash Balance of the shop is the opening cash plus 76.35.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Open the closing invoice of the session.",
+     "where": "Sessions › the session › Journal Entries",
+     "expect": "One posted invoice on Point of Sale Closing to [walk-in customer]: untaxed 112.60, 10% G 11.26, rounding -0.01, total 123.85. It reads Paid. There is no credit note.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Read the journal items of the journals [drawer] and [card bank] of today for this session, and the open items of [walk-in customer].",
+     "where": "Invoicing › Journal Items",
+     "expect": "The account [drawer] has gone up by 76.35, and 47.50 was received on the journal [card bank]. Together 123.85, the invoice total. Nothing stays open on [walk-in customer].",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Terminals",
+    "POS Orders",
+    "POS Order Lines",
+    "POS Payments",
+    "Sessions",
+    "Counted by Method",
+    "POS: Auto Mark Paid (automation)",
+    "POS: Apply Payment (automation)",
+    "POS: Deliver Stock (automation)",
+    "POS - An order takes its session's shop (automation)",
+    "POS - A payment moves the count of its bank method (automation)",
+    "POS Sub - Post a session (automation)",
+    "POS Sub - Post a session's sales or refunds (automation)",
+    "POS Sub - Book a till entry (automation)"
+   ],
+   "basis": "old flow POS-04 (all sums seen there); closing as in old POS-13 step 7; rounding of the closing invoice = the orders' roundings 0.01 and -0.02"
+  },
+  {
+   "id": "E2E-POS-05",
+   "name": "Serial numbers, lots, sizes, packs and an article that is not in stock",
+   "who": "Cashier",
+   "goal": "Every kind of article can be sold: with a serial number, from a lot, in a size, by the pack, as a service, and even when the system shows no stock.",
+   "kind": "main",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "POS-05"
+   ],
+   "start": [
+    "E2E-POS-01 to 03",
+    "note the On Hand of all goods and Sold of [mug]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the till with the amount the last closing left.",
+     "where": "POS Terminals › Register › [till] › Session window",
+     "expect": "The session is open.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Tap [radio] and choose the first serial number offered. Then type the barcode of [mug] into the search box and press Enter, as a scanner does.",
+     "where": "the till",
+     "expect": "The window lists only the serial numbers of [radio] that are on hand in WH/Stock. The scan adds 1 [mug]. Total RM 192.50.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Select the line of [radio], press Qty and 2, then Payment. Then set it back to 1.",
+     "where": "the till",
+     "expect": "The line says “serials needed: 2” and the till asks for the serial numbers: it cannot be paid. Back at 1 it can.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Pay by [card], Validate, look at the receipt. Then tap [radio] again, look at the list and close it.",
+     "where": "the till; POS Orders › the order; Point of Sale › POS System Tables › Pack Operation Lots",
+     "expect": "Paid 192.50. The receipt prints the serial number. Pack Operation Lots holds it for this order, and the delivery names it. The till does not offer that number again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Tap [t-shirt] and choose L. Tap [honey], choose the lot [LOT-A], quantity 2. Pay [cash] with 100.00.",
+     "where": "the till",
+     "expect": "S and M cost 40.00, L costs 50.00. Total RM 91.00 with RM 5.00 tax (honey has none), change RM 9.00. On Hand falls by 1 T-shirt L and by 2 honey of that lot.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Type the barcode of the Pack of 6 into the search box and press Enter. Pay by [card].",
+     "where": "the till",
+     "expect": "6 [mug] stand on the order: 150.00 + 15.00 = RM 165.00. On Hand of [mug] falls by 6.",
+     "type": "normal",
+     "covers": [
+      "POS-B8"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Type the unknown code 9990000000017 into the search box and press Enter.",
+     "where": "the till",
+     "expect": "“No product with barcode 9990000000017”. The order stays empty.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Sell 1 [gift wrapping] alone, exact cash.",
+     "where": "the till; POS Orders › the order",
+     "expect": "8.00 + 8 % = 8.64, to pay RM 8.65. It is a service: no delivery is made and Inventory Status is Not Applicable.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Sell 1 [postcard], of which the system shows nothing in stock, exact cash.",
+     "where": "the till; POS Orders › the order; Inventory › Stock",
+     "expect": "RM 2.00, without tax. The sale is not stopped. The delivery is Done and On Hand of [postcard] falls by 1, below zero. (Should Inventory refuse it, the order says why in Inventory Error.)",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Look at the product [mug].",
+     "where": "Products › [mug]",
+     "expect": "Sold has gone up by 7: 1 single mug and 6 of the pack.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Close the session: Cash counted as expected, [card] 357.50.",
+     "where": "the till › Session window; Sessions",
+     "expect": "5 orders, total RM 459.14. Expected in the drawer: opening cash plus 101.65. Difference 0.00, Closed & Posted.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Pack Operation Lots",
+    "POS Order Lines",
+    "POS Orders",
+    "POS Sub: Add Serial (automation)",
+    "POS Sub: Create Stock Move (automation)",
+    "Point of Sale - A paid order counts its products again (automation)",
+    "An inventory error shows only when there is one (rule)"
+   ],
+   "basis": "old flow POS-05; repair POS-B8 (Pack of 6 adds 6); selling below zero as in Odoo, seen in the old test"
+  },
+  {
+   "id": "E2E-POS-06",
+   "name": "Discounts, member price, service charge, tip, tourist, delivery and pick-up time",
+   "who": "Cashier",
+   "goal": "The cashier gives the prices and conditions that belong to each customer, and takes orders for later.",
+   "kind": "main",
+   "modules": [
+    "wms",
+    "master",
+    "finance"
+   ],
+   "old": [
+    "POS-06"
+   ],
+   "start": [
+    "E2E-POS-01 to 03 (presets, price list, customers of E2E-POS-02)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the till with the amount the last closing left.",
+     "where": "POS Terminals › Register › [till] › Session window",
+     "expect": "The session is open.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Tap [mug], press % Disc, type 10. Press Note and pick the quick note [in red paper], Save. Tap [tea], press Price, type 4.00. Press Discount, keep 10 %, Apply.",
+     "where": "the till",
+     "expect": "Mug RM 24.75, tea RM 4.40, discount RM -2.92, all with tax. Untaxed 23.85, tax 2.38, total RM 26.23.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Try 150 as % Disc on the mug, then set it back to 10. Open Discount, choose RM and 500, Apply; then set it back to 10 %.",
+     "where": "the till",
+     "expect": "The line discount stops at 100 %. With RM 500 off the total does not go below 0.00. Back at 10 % and 10 % the total is RM 26.23 again.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Pay the exact cash. Then read the order lines.",
+     "where": "the till; POS Orders › the order › POS Order Lines",
+     "expect": "To pay RM 26.25, rounding 0.02. The mug's line keeps Discount 10 and the note [in red paper]; the tea's line says that the price was set to 4.00 (list 4.20); the discount on the whole sale is a line of its own. The receipt prints note and discount.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Choose the preset [eat in], tap [coffee] twice, Payment, press Tip, type 3.00, Apply. Pay by [card].",
+     "where": "the till",
+     "expect": "Coffee 12.00, service charge 10 % = 1.20, tax 1.32, tip 3.00 without tax: total RM 17.52. The order keeps the POS Preset [eat in] and three lines.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Customer and choose [member]. Tap [mug]. Pay by [card].",
+     "where": "the till",
+     "expect": "The price list changes to [members] by itself, the tile shows 25.00 struck through and 20.00. Total RM 22.00. The order shows the Pricelist [members].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "On a new order without a customer tap [glass], press the price list button (Sales prices), choose [members], then Sales prices again. Press Clear.",
+     "where": "the till",
+     "expect": "The new order starts with the sales prices, not with the member's. With [members] the glass costs 24.00, with the sales prices 30.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Choose the customer [tourist], tap [mug], pay the exact cash.",
+     "where": "the till; POS Orders › the order",
+     "expect": "The tax 10% G is replaced by EX (0 %): total RM 25.00. The order shows Fiscal Position Foreign Trade, its line the tax EX.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Choose the preset [delivery], tap [coffee], press Payment. When a customer is asked for: + New, Name [home delivery], a phone number, Street, City Shah Alam, ZIP 40000, State Selangor, Country Malaysia, Save. Then pay by [card].",
+     "where": "the till; Contacts",
+     "expect": "Without a customer it is refused: this preset needs a customer with an address. The new customer stands on the order and in Contacts with the address. Paid RM 6.60.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Choose the preset [pick-up]. Choose the first free time in the window, tap [coffee], pay by [card].",
+     "where": "the till; POS Orders › the order",
+     "expect": "The window “Time for [pick-up]” offers times in steps of 20 minutes between 08:00 and 22:00, today and the days after. The clock in the top bar, the receipt and the order (Preset Time) show the chosen time. Paid RM 6.60.",
+     "type": "normal",
+     "covers": [
+      "POS-B9"
+     ]
+    },
+    {
+     "no": 11,
+     "do": "Start another order with [pick-up] and look for the same time. Close the window, choose No preset and press Clear.",
+     "where": "the till",
+     "expect": "That time already has its one order: it is marked full and cannot be chosen. The next time can.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Give a [postcard] away: tap it, press % Disc, type 100, Payment. Press Validate without choosing a payment method.",
+     "where": "the till; POS Orders › the order",
+     "expect": "Total RM 0.00, the till says that there is nothing to pay. The order is Paid with Total 0.00 and no payment, and 1 postcard is delivered.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 13,
+     "do": "Close the session: Cash counted as expected, [card] 52.72.",
+     "where": "the till › Session window; Sessions",
+     "expect": "7 orders, total RM 103.95. Expected in the drawer: opening cash plus 51.25. Difference 0.00, Closed & Posted, and the free postcard is Posted too.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Presets",
+    "POS Notes",
+    "POS Orders",
+    "POS Order Lines",
+    "A discount on the whole sale has a product (rule)",
+    "A tip has a product (rule)",
+    "A price list shows on an order that has one (rule)",
+    "A fiscal position shows on an order that has one (rule)",
+    "Preset time shows on an order that has one (rule)",
+    "Rounding shows on an order that was rounded (rule)"
+   ],
+   "basis": "old flow POS-06 (sums seen there); repair POS-B9; till code: choosePreset, openTimes, Discount on the whole sale; slots 1 per interval set in E2E-POS-02 so that one order fills a time"
+  },
+  {
+   "id": "E2E-POS-07",
+   "name": "Sell a gift set with choices",
+   "who": "Cashier",
+   "goal": "A set is sold at one price, extra choices cost more, and the stock loses what is really in the box.",
+   "kind": "main",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "POS-07"
+   ],
+   "start": [
+    "E2E-POS-01 to 03 (gift set of E2E-POS-02)",
+    "note the On Hand of [mug], [glass], [tea] and [coffee]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the till with the amount the last closing left. Tap [gift set] and look at the window before choosing anything.",
+     "where": "POS Terminals › Register › [till]",
+     "expect": "The window shows [cup] with 1 included, [drink] with 1 included and up to 3, [extra] from RM 8.00. The button is grey and says “Choose: [cup] …”.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Choose [mug] and [tea], press Add to order.",
+     "where": "the till",
+     "expect": "One line of RM 40.00 with mug and tea under it. Tax 4.01, total RM 44.01 (34.25 and 5.75, each taxed by itself).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Set the quantity of the set to 2. Press Price and try to type 30. Give the set 10 % with % Disc, then set the discount back to 0.",
+     "where": "the till",
+     "expect": "2 sets: 80.00 + 8.00 = RM 88.00, with 2 mugs and 2 teas. A price is refused: a combo has one price, give a discount instead. With 10 %: RM 79.21. Without: RM 88.00.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Pay by [card]. Read the lines and the delivery.",
+     "where": "POS Orders › the order › POS Order Lines, Delivery Transfer",
+     "expect": "Total 88.00. The line of the set is 0.00 and marked Is Combo Parent; mug 2 x 34.25 and tea 2 x 5.75 name it as Combo Parent Line. The delivery holds 2 mugs and 2 teas, not the set.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Next customer: [gift set] with [glass], [tea], one [coffee] more and [gift wrapping]. Try to add more drinks than three before you press Add to order.",
+     "where": "the till",
+     "expect": "More than 3 drinks cannot be chosen. With glass, tea, coffee and wrapping the window counts RM 57.20 (40.00 + 5.00 + 4.20 + 8.00). On the order with tax RM 62.77.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Press Choices on the line, change [glass] to [mug] and save, then back to [glass]. Pay the exact cash.",
+     "where": "the till",
+     "expect": "Untaxed falls by 5.00 and comes back. To pay RM 62.75, rounding -0.02. The receipt prints the set with one price and what is in it below.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Close the session: Cash counted as expected, [card] 88.00. Then look at the stock.",
+     "where": "the till › Session window; Inventory › Stock",
+     "expect": "2 orders, expected in the drawer opening cash plus 62.75, Closed & Posted without a difference. On Hand has fallen by 2 mugs, 1 glass, 3 teas and 1 coffee.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Product Combos",
+    "Combo Items",
+    "POS Order Lines"
+   ],
+   "basis": "old flow POS-07 (all sums seen there, status satisfied); Odoo shares the price of a combo by the lowest prices of its choices"
+  },
+  {
+   "id": "E2E-POS-08",
+   "name": "Several customers at once: park an order, reload the page, two tills in one shop",
+   "who": "Two cashiers in turn",
+   "goal": "No order is lost or mixed up when the cashier serves someone in between, the page is loaded again, or a second till sells in the same session.",
+   "kind": "exception",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "POS-08"
+   ],
+   "start": [
+    "E2E-POS-01 to 03"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the shop at [till] with the amount the last closing left. Then make a second till [till 2] for the same shop and open it.",
+     "where": "POS Terminals › Register › [till]; POS Terminals › New",
+     "expect": "[till 2] shows the same open session at once. It does not ask for a second opening count.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "At [till]: customer [regular], [t-shirt] S and [tea], Note [no sugar] on the tea. Press Park.",
+     "where": "the till",
+     "expect": "“Order parked”. The counter of parked orders shows 1. The screen is empty and no customer stands on the new order.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Serve the next customer: 1 [coffee], exact cash.",
+     "where": "the till",
+     "expect": "RM 6.60 is paid. The parked order is still counted.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Put a [glass] on the order and load the browser page again.",
+     "where": "the till",
+     "expect": "The glass is still on the order and the parked order is still there.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Open Parked orders and press Resume while the glass is on the screen.",
+     "where": "the till › Parked orders",
+     "expect": "T-shirt S and tea come back with the customer [regular] and the note. The glass is parked instead: the counter stays 1.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Pay by [card].",
+     "where": "the till; POS Orders › the order",
+     "expect": "RM 48.62 is paid. The order belongs to [regular] and its tea line keeps the note [no sugar].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "At [till 2] sell 1 [tea] by [card]. Go back to [till] and press ⟳.",
+     "where": "POS Terminals › Register › [till 2], then [till]",
+     "expect": "The order of [till 2] belongs to the same session. [till] shows the session with 3 orders and RM 59.84.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "At [till] throw the parked glass away. Put a [mug] on the order and press Clear.",
+     "where": "the till › Parked orders",
+     "expect": "No parked order is left and the screen is empty.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Look for traces in the back office.",
+     "where": "POS Orders, search the session",
+     "expect": "Exactly three orders, all Paid. No New or Cancelled order for the glass or the mug.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Close the session at [till]: Cash counted as expected, [card] 53.24. Then open [till 2].",
+     "where": "the till › Session window; POS Terminals › Register › [till 2]",
+     "expect": "Expected in the drawer: opening cash plus 6.60. Closed & Posted without a difference. [till 2] says “No open session: open one” too.",
+     "type": "automation",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Terminals",
+    "POS Orders",
+    "Sessions: the terminal follows its session (automation)"
+   ],
+   "basis": "old flow POS-08 (satisfied); two tills on one shop: deck register README and Terminal Name / POS Configuration on POS Terminals (a shop may have several)"
+  },
+  {
+   "id": "E2E-POS-09",
+   "name": "A regular customer buys on account and pays at the office",
+   "who": "Cashier, then accountant",
+   "goal": "A sale on account becomes a debt of the right customer when the shop closes, and his later payments settle it in two parts.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "POS-09"
+   ],
+   "start": [
+    "E2E-POS-01 to 03 (customer [regular] who owes nothing)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the till with the amount the last closing left. Tap [t-shirt] M and [mug], Payment, and press [on account] without a customer.",
+     "where": "POS Terminals › Register › [till] › Payment",
+     "expect": "Total RM 71.50. The till asks for a customer: “Customer is required for [on account] payment method.” Nothing is paid.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Choose the customer [regular], press [on account], leave Invoice unticked, Validate. Do not press Make the invoice on the next screen.",
+     "where": "the till › Payment; Sessions › the session",
+     "expect": "The screen says that [regular] owes RM 0.00. The order is paid with 71.50 on account. Expected Cash in Drawer has not moved.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Sell him 1 [mug]: [cash] 7.50, the rest [on account], Validate.",
+     "where": "the till › Payment",
+     "expect": "The screen now says that he owes RM 71.50. The rest is RM 20.00. One order of 27.50 with two payments.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press the session in the top bar, read it, leave Cash counted at the expected amount, type 0 for [card], press Close the session.",
+     "where": "the till › Session window",
+     "expect": "The window shows [on account] 91.50 on its own line, not in the drawer. Expected in the drawer: opening cash plus 7.50. Closed & Posted without a difference.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Open the closing invoice of the session.",
+     "where": "Sessions › the session › Journal Entries",
+     "expect": "One posted invoice to [walk-in customer]: untaxed 90.00, 10% G 9.00, total 99.00. It reads Paid: 7.50 in cash and 91.50 on account.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Look at both customers.",
+     "where": "Contacts › [regular] and [walk-in customer]; Invoicing › Journal Items › Receivables",
+     "expect": "[regular] owes 91.50 (Total Receivable), with one open item for this session on his name. [walk-in customer] owes 0.00: the debt has moved to the right person.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "He pays a first part at the office: Partner Type Customer, Payment Type Receive, Journal [card bank], Customer/Vendor [regular], Payment Method Manual Payment, Amount 50.00, Date today, Memo [first part]. Confirm.",
+     "where": "Invoicing › Payments › New",
+     "expect": "The payment takes a number and reads Paid. Total Receivable of [regular] falls to 41.50.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Open the open journal item of this payment (credit 50.00, partner [regular]), press Reconcile, choose the till's item of 91.50 and confirm.",
+     "where": "Invoicing › Accounting › Journal Items › Unreconciled",
+     "expect": "The window shows only open items of the same customer on the other side. Afterwards the payment's Residual Amount is 0.00 and the till's item still has 41.50 open.",
+     "type": "cross-module",
+     "covers": [
+      "POS-B15"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Take the second payment of 41.50 in the same way (Memo [second part]), Confirm, and Reconcile it with the till's item.",
+     "where": "Invoicing › Payments › New; Journal Items › Unreconciled",
+     "expect": "The till's item has residual 0.00 and a Matching #. None of the three items stands in Unreconciled any more. Total Receivable of [regular] is 0.00.",
+     "type": "cross-module",
+     "covers": [
+      "POS-B15"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "At the till choose the customer [regular], tap [tea], press Payment and read what he owes. Go back and press Clear.",
+     "where": "POS Terminals › Register › [till] › Payment",
+     "expect": "He owes RM 0.00 again. Nothing is saved (no session is open).",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Payments",
+    "POS Payment Methods",
+    "Sessions",
+    "A payment on account needs a customer (rule)",
+    "POS Sub - Record what a method took (automation)"
+   ],
+   "basis": "old flow POS-09; repair POS-B15 (button Reconcile, in part or in full, best started from the payment). The credit limit at the till needs the company's Sales Credit Limit, which is off and is not touched"
+  },
+  {
+   "id": "E2E-POS-10",
+   "name": "Refund goods with the receipt: in part, in full, a serial number, a set, from an earlier day",
+   "who": "Cashier",
+   "goal": "A customer brings goods back with the receipt and gets exactly his money; nothing can be refunded twice and the goods return to the stock.",
+   "kind": "exception",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "POS-10",
+    "POS-17"
+   ],
+   "start": [
+    "E2E-POS-01 to 04 (the sale of 1 [mug] by card of E2E-POS-04 has not been refunded)",
+    "note the On Hand of [mug], [tea] and [radio]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the till with the amount the last closing left. Make four sales: A = 2 [mug] by [card]; B = [radio] with a serial number by [card]; C = 2 x [gift set] with [mug] and [tea] by [card]; D = [mug] with 10 % line discount, [tea] at the price 4.00 and Discount 10 % on the whole sale, exact cash.",
+     "where": "POS Terminals › Register › [till]",
+     "expect": "A RM 55.00, B RM 165.00, C RM 88.00, D RM 26.23 (paid 26.25). The session shows 4 orders and RM 334.23.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Press Orders, look up sale A and press Receipt. Go back to selling.",
+     "where": "the till › Orders",
+     "expect": "The same receipt as after the sale: 2 mugs, tax 5.00, total 55.00, paid by [card].",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Orders › sale A › Refund. Then tap [tea]. Then select the line of the mugs, press Price and type 10.",
+     "where": "the till › Orders",
+     "expect": "The two mugs stand at -2 with their old price; the top bar says “Refund of” that order. Another product is refused: “Finish or clear the refund first.” The price too: “Refund lines keep the original price.”",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Type 3 as quantity, then 1. Press Refund, choose [cash] and type 20.00, then 30.00, then 27.50. Press Validate refund.",
+     "where": "the till › Payment",
+     "expect": "More than 2 is not taken. With 1 the refund is RM 27.50. At 20.00 RM 7.50 is still to pay out and Validate refund stays grey. At 30.00: “What is paid out must be exactly the refund.” At 27.50: “Refund paid.”",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Read the refund, the sale and the stock.",
+     "where": "POS Orders › both orders; Inventory › Stock",
+     "expect": "The refund is Paid, Total -27.50, Refund Of names sale A. Sale A has Refundable Qty 1. The Return Transfer is Done and 1 mug is on hand again.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Refund sale A again, pay out by [card]. Then look it up a third time, and look at the refund itself.",
+     "where": "the till › Orders",
+     "expect": "Only 1 mug is offered: RM 27.50 back to the card. After that sale A has no Refund button, and a refund never has one.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Refund sale D in full, in cash.",
+     "where": "the till › Orders",
+     "expect": "Mug, tea and the discount on the whole sale come back together: total -26.23, paid out RM 26.25.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Refund sale B by [card]. Then tap [radio] on a new order, look at the list and close it.",
+     "where": "the till; Inventory › Stock",
+     "expect": "RM 165.00 back. The serial number is on hand in WH/Stock again and is offered at the till.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Refund one of the two sets of sale C by [card].",
+     "where": "the till › Orders",
+     "expect": "Mug and tea follow the set: -40.00 and tax -4.01 = RM 44.01 back. 1 mug and 1 tea are on hand again. One set is left to refund.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "A customer brings the mug of an earlier day: Orders, look up the sale of 1 [mug] by card of E2E-POS-04, Refund, pay out in cash.",
+     "where": "the till › Orders",
+     "expect": "A posted order of a closed session can be refunded too. RM 27.50 in cash. The refund belongs to today's session; the old session keeps its figures.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Close the session: Cash counted as expected, [card] 71.49.",
+     "where": "the till › Session window; Sessions",
+     "expect": "10 orders, Total Sales 16.49. Expected in the drawer: opening cash minus 55.00. Closed & Posted without a difference.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Read the closing invoice and the closing credit note.",
+     "where": "Sessions › the session › Journal Entries",
+     "expect": "Invoice 334.25: untaxed 303.85, tax 30.38, rounding 0.02; paid by cash 26.25 and card 308.00. Credit note 317.76: untaxed 288.85, tax 28.89, rounding 0.02; paid back by cash 81.25 and card 236.51. Both are paid in full.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Orders",
+    "POS Order Lines",
+    "POS Payments",
+    "Pack Operation Lots",
+    "POS: Return Stock (automation)",
+    "POS Sub: Copy Refund Line (automation)",
+    "A return transfer shows on an order that has one (rule)"
+   ],
+   "basis": "old flow POS-10 (single amounts and the credit note 263.85 + 26.39 + 0.02 seen there; here 25.00 + 2.50 more for the mug of the earlier day); addons/point_of_sale/models/pos_order.py refund goes to the open session"
+  },
+  {
+   "id": "E2E-POS-11",
+   "name": "Goods without a receipt, and exchanges",
+   "who": "Cashier",
+   "goal": "The shop takes goods back without a receipt and swaps one article for another on one order.",
+   "kind": "exception",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "POS-11"
+   ],
+   "start": [
+    "E2E-POS-01 to 03 (preset [returns])",
+    "note the On Hand of all goods"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the till with the amount the last closing left. Sell 1 [radio] by [card] and write down its serial number.",
+     "where": "POS Terminals › Register › [till]",
+     "expect": "RM 165.00 is paid. This number is no longer on hand.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Tap [tea], then choose the preset [returns], then tap [coffee].",
+     "where": "the till",
+     "expect": "The tea turns to -1 and the coffee comes in at -1. The till says that everything on this order comes back. The refund is RM 11.22 and the button reads Refund.",
+     "type": "normal",
+     "covers": [
+      "POS-B10"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Press Refund, [cash], Validate refund. Look at the order and the stock.",
+     "where": "the till › Payment; POS Orders › the order; Inventory › Stock",
+     "expect": "RM 11.20 is paid out. The order is Paid, Total -11.22, rounding 0.02, with a Return Transfer that is Done. 1 tea and 1 coffee are on hand again.",
+     "type": "automation",
+     "covers": [
+      "POS-B10",
+      "POS-B11"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Preset [returns] again, tap [radio]. In the window choose the serial number of step 1. Pay out by [card].",
+     "where": "the till",
+     "expect": "The window lists numbers that are out and could come back, not those on hand. RM 165.00 back to the card. The number is on hand again.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Choose No preset. Type the barcode of [mug] into the search box and press Enter. Press Clear.",
+     "where": "the till",
+     "expect": "The mug is sold again: quantity 1, total RM 27.50, button Payment. After Clear the order is empty.",
+     "type": "normal",
+     "covers": [
+      "POS-B10"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Without a preset tap [honey], choose [LOT-A], press +/-. Pay out in cash.",
+     "where": "the till",
+     "expect": "The quantity turns to -1. RM 18.00 is paid out, without tax. 1 honey of that lot is on hand again.",
+     "type": "normal",
+     "covers": [
+      "POS-B11"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Exchange on one order: tap [t-shirt] S and press +/-, then tap [t-shirt] L. Pay by [card].",
+     "where": "the till; POS Orders › the order",
+     "expect": "To pay RM 11.00 (55.00 less 44.00). The order has two transfers, both Done: Delivery Transfer with 1 L out, Return Transfer with 1 S in.",
+     "type": "normal",
+     "covers": [
+      "POS-B11"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Exchange the other way: [glass] at -1, [mug] at 1. Pay out in cash.",
+     "where": "the till",
+     "expect": "The customer gets RM 5.50 back (33.00 less 27.50). 1 glass comes in, 1 mug goes out.",
+     "type": "normal",
+     "covers": [
+      "POS-B11"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Tap [tea], set its quantity to 0 and press Payment. Then press Clear.",
+     "where": "the till",
+     "expect": "The till says “A quantity is 0. Change it or remove the line.” and Payment stays grey.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Close the session: Cash counted as expected, [card] 11.00.",
+     "where": "the till › Session window; Sessions",
+     "expect": "6 orders. Expected in the drawer: opening cash minus 34.70. Closed & Posted without a difference, Failed Pickings 0.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Read the closing documents.",
+     "where": "Sessions › the session › Journal Entries",
+     "expect": "Invoice 176.00 (160.00 and 16.00 tax), paid by card. Credit note 199.70 (183.20, tax 16.52, rounding -0.02), paid back by cash 34.70 and card 165.00. Net -23.70, the money that really moved.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Presets",
+    "POS Orders",
+    "POS: Return Stock (automation)",
+    "POS: Deliver Stock (automation)"
+   ],
+   "basis": "old flow POS-11 with the repairs POS-B10 and POS-B11; till code tapProduct, choosePreset, signsWhy. The tester settles: whether an exchange below zero stands in the credit note with its difference (5.50) or with both lines; net total and money must be as given"
+  },
+  {
+   "id": "E2E-POS-12",
+   "name": "Put mistakes right: wrong payment method, typed order, cancelled order",
+   "who": "Cashier, POS manager",
+   "goal": "A wrong payment method can be corrected, everything else of a paid order is fixed, and an order typed in the back office is priced by itself and paid at the till or cancelled.",
+   "kind": "exception",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "POS-12",
+    "POS-15"
+   ],
+   "start": [
+    "E2E-POS-01 to 03"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the till with the amount the last closing left. Sell 1 [mug] and press [card] by mistake, although the customer paid in cash. Note Expected Cash in Drawer and the expected amount of [card] on the session.",
+     "where": "POS Terminals › Register › [till]; Sessions › the session",
+     "expect": "The order is paid with 27.50 by [card]. [card] expected 27.50, the drawer stands at the opening cash.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Open the payment and change Payment Method from [card] to [cash]. Reload the session after a minute.",
+     "where": "Point of Sale › POS Operations › POS Payments › the payment",
+     "expect": "Saved, and the order stays Paid. Expected Cash in Drawer goes up by 27.50, [card] expected in Counted by Method goes down to 0.00.",
+     "type": "automation",
+     "covers": [
+      "POS-B12"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Try to change more: on the payment Amount, POS Order and Session; on the order Session, Order Date, Company and POS Preset; on its line product, price, quantity, discount and tax.",
+     "where": "POS Payments; POS Orders › the order; its POS Order Lines",
+     "expect": "All of these are read-only. What was sold and paid cannot be rewritten.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "On the paid order choose the Customer [regular] and type an Internal Note [asked for his name later]. Save.",
+     "where": "POS Orders › the order",
+     "expect": "Saved: a paid order without an invoice may still get its customer and a note. Status stays Paid.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Look for a way to undo the paid order: Cancel Order on the order, Delete in its menu, Delete on the payment in the list POS Payments and in the order's own table of payments.",
+     "where": "POS Orders › the order; POS Payments",
+     "expect": "Cancel Order is not offered. Neither the order nor its payment can be deleted. The way back is a refund at the till.",
+     "type": "refusal",
+     "covers": [
+      "POS-B13"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "Type an order in the back office: Session = the open session, no customer. First line [tea], quantity 1. Second line [t-shirt] L, quantity 1. Do not type prices or taxes. Submit.",
+     "where": "POS Orders › New › POS Order Lines",
+     "expect": "Choosing the product fills Unit Price 4.20 and 50.00 (with the extra of the size) and Tax 10% G. The order is New: Untaxed 54.20, Taxes 5.42, Total 59.62, Balance Due 59.62. No delivery yet. The list of Session offers only sessions that are In Progress.",
+     "type": "automation",
+     "covers": [
+      "POS-B14"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Open this order on the Point of Sale page and press Take Payment. When the page asks which terminal, choose [till]. On the till pay by [card], Validate.",
+     "where": "Dashboards › Operation Deck › Point of Sale › Orders › Orders › the order",
+     "expect": "The till opens with this order on its payment screen, total RM 59.62; its lines cannot be changed. Afterwards the order is Paid and its goods are delivered.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Type a second order in the back office: 1 [tea] in the open session. The customer leaves. Press Cancel Order.",
+     "where": "POS Orders › New, then Cancel Order",
+     "expect": "The order was New, 4.62. Now it is Cancelled and fixed, nothing is delivered, and it is not in Total Sales of the session.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Look at the lists of payments: the view Unpaid Orders, and the buttons above the list All.",
+     "where": "POS Payments › Unpaid Orders, All",
+     "expect": "Unpaid Orders holds no payment of this session. There is no New: a payment is made only at the till.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Close the session: Cash counted as expected, [card] 59.62.",
+     "where": "the till › Session window; Sessions",
+     "expect": "Orders Count 2, Total Sales 87.12 (27.50 and 59.62). Expected in the drawer: opening cash plus 27.50. Closed & Posted without a difference.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Orders",
+    "POS Order Lines",
+    "POS Payments",
+    "POS Orders › Cancel Order",
+    "A line of a paid order is fixed (rule)",
+    "A paid order keeps its session, date and lines (rule)",
+    "A payment of a paid order keeps its order and amount (rule)",
+    "POS - A payment moves the count of its bank method (automation)",
+    "POS Sub - Keep the count of one bank method (automation)"
+   ],
+   "basis": "old flow POS-12; repairs POS-B12, B13, B14; Take Payment on the Point of Sale page of the Operation Deck (deck/src/modules/pos.js). A part payment is no longer possible (repair note of POS-B18)"
+  },
+  {
+   "id": "E2E-POS-13",
+   "name": "Close the day: cash in and out, count, small differences and the closing entries",
+   "who": "POS manager, then accountant",
+   "goal": "The day is closed with a counted drawer and card machine, small differences are booked, and the books show each tax and each way of payment.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "POS-13"
+   ],
+   "start": [
+    "E2E-POS-01 to 03 (maximum difference 5.00)",
+    "note the balance of the accounts [drawer] and [card bank]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the till with the amount the last closing left (this is O below). Sell: S1 = 2 [tea] and 1 [mug] for cash with 50.00; S2 = [t-shirt] L, [gift wrapping] and 1 [honey] by [card]; S3 = [glass] to a new customer [tennis club] (Customer, + New, only the name) by [on account]. Then refund 1 [tea] of S1 in cash.",
+     "where": "POS Terminals › Register › [till]",
+     "expect": "S1 RM 36.74 (paid 36.75), S2 RM 81.64, S3 RM 33.00, refund -4.62 (paid out 4.60). The session shows 4 orders, Total Sales 146.76.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Take 50.00 out of the drawer: press the session in the top bar, Cash in / out, Cash out, 50.00, Reason [bank drop], Save. Then put 20.00 in with the button on the session: Cash In, 20.00, Reason [coins from the safe].",
+     "where": "the till › Session window; Sessions › the session › Cash In / Out",
+     "expect": "Two cash moves stand on the session. Expected Cash in Drawer is O plus 2.15 (36.75 - 4.60 - 50.00 + 20.00).",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open the Journal Entry of each cash move.",
+     "where": "Point of Sale › POS Operations › Cash Moves › the move › Journal Entry",
+     "expect": "Both are posted on the journal [drawer]. Out: debit Bank Suspense Account 50.00, credit [drawer] 50.00. In: debit [drawer] 20.00, credit Bank Suspense Account 20.00.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Try a cash move with the amount 0 and a reason, then one of 5.00 without a reason. Look for New above the list Cash Moves.",
+     "where": "Sessions › the session › Cash In / Out; Cash Moves",
+     "expect": "0: “The amount must be above 0.” Without a reason it is refused too. The list has no New.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Print the sales report while the shop is open, close the print view.",
+     "where": "the till › Session window › Sales report",
+     "expect": "The report opens with the sales so far: 4 orders, the taxes and the payments. The session stays In Progress.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Leave an unpaid order (type 1 [tea] in POS Orders) and try to close: at the till, and with Close & Reconcile on the session.",
+     "where": "POS Orders › New; the till › Session window; Sessions › Close & Reconcile",
+     "expect": "Both refuse. The till says “Cannot close session …: 1 order(s) are still in draft (New) state” and names the order. The session stays In Progress. Then cancel the order with Cancel Order.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Count the day: Cash counted = the expected amount less 0.50; [card] 82.64, one ringgit more than the expected 81.64. Closing note [counted twice]. Press Close the session, read the question, press Proceed anyway.",
+     "where": "the till › Session window",
+     "expect": "The window shows opening O, both cash moves, the expected amounts and [on account] 33.00. It asks whether the difference (-0.50, +1.00) shall be logged. Both are within RM 5.00, so the session closes.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Read the closed session, the shop and the till.",
+     "where": "Sessions › the session; POS Configs › [shop]; POS Terminals › [till]",
+     "expect": "Closed & Posted, Closing Difference -0.50, the note in Closing Notes, Orders to Post 0, the paid orders are Posted. Last Closing Cash Balance is O plus 1.65. The till is Closed.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Read the closing invoice.",
+     "where": "Sessions › the session › Journal Entries",
+     "expect": "One posted invoice to [walk-in customer]: 10% G on 113.40 = 11.34, 8% S on 8.00 = 0.64, 0% NA on 18.00, rounding 0.01, total 151.39. Paid in full: cash 36.75, card 81.64, on account 33.00.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Read the closing credit note.",
+     "where": "Sessions › the session › Journal Entries",
+     "expect": "One posted credit note: untaxed 4.20, tax 0.42, rounding -0.02, total 4.60, paid back in cash.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Add up the journal items of this session on the accounts [drawer], [card bank], 999002 Cash Difference Loss and 999001 Cash Difference Gain.",
+     "where": "Invoicing › Accounting › Journal Items",
+     "expect": "[drawer] has gone up by 1.65, as the money in the drawer. 0.50 stands in Cash Difference Loss against [drawer], 1.00 in Cash Difference Gain against the card's bank side, which ends at 82.64.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Try to change the closed day: customer note and cashier of a posted order, method and Delete of its payment, reason and amount of a cash move.",
+     "where": "POS Orders; POS Payments; Cash Moves",
+     "expect": "All of it is read-only and the payment has no Delete.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Cash Moves",
+    "Sessions",
+    "Sessions › Cash In / Out",
+    "Counted by Method",
+    "POS - Book a cash move (automation)",
+    "The amount is above 0 (rule)",
+    "A posted or cancelled order is fixed (rule)",
+    "A payment of a posted or cancelled order is fixed (rule)",
+    "A cash move is fixed once its session is being closed (rule)",
+    "POS Sub - Post a session (automation)",
+    "POS Sub - Work out what an order posts (automation)",
+    "POS Sub - Book what a bank count differs by (automation)"
+   ],
+   "basis": "old flow POS-13; closing invoice worked out: 33.40 + 50.00 + 30.00 at 10 %, 8.00 at 8 %, 18.00 at 0 %. A card count above the payments was never tried before (repair note of POS-B17): the tester settles which bank account carries the 1.00"
+  },
+  {
+   "id": "E2E-POS-14",
+   "name": "A difference that is too large waits for the manager",
+   "who": "Cashier, POS manager, accountant",
+   "goal": "A drawer that is 20.00 short does not close by itself; the manager accepts it, and cash and bank end at what was really counted.",
+   "kind": "exception",
+   "modules": [
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "POS-14"
+   ],
+   "start": [
+    "E2E-POS-01 to 04 (the shop has closed at least one session; maximum difference 5.00)",
+    "note the balance of the accounts [drawer] and [card bank]"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the shop from the back office: Open Session on the shop, then Confirm Opening on the new session with Opening Cash Counted = Opening Cash Expected less 5.00 and the note [five short this morning].",
+     "where": "POS Configs › [shop] › Open Session; Sessions › the session › Confirm Opening",
+     "expect": "The session is In Progress. Opening Difference is -5.00 and the user is told about it.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Look at the books of the opening.",
+     "where": "Sessions › the session › Journal Entries; Invoicing › Journal Items",
+     "expect": "One posted entry on the journal [drawer]: 5.00 debit in 999002 Cash Difference Loss, 5.00 credit on [drawer]. Only the first float of a shop is left unbooked.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Sell 1 [mug] for exact cash and 1 [glass] by [card].",
+     "where": "POS Terminals › Register › [till]",
+     "expect": "RM 27.50 and RM 33.00. Expected Cash in Drawer is the counted opening cash plus 27.50.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Close & Reconcile on the session and type a Closing Cash Counted that is 20.00 below Expected Cash in Drawer.",
+     "where": "Sessions › the session › Close & Reconcile",
+     "expect": "The session waits in Closing Control: “The maximum difference allowed is RM 5.00. Please contact your manager to accept the closing difference.” Nothing is posted, both orders stay Paid.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Try to go on selling: open the till, put a [tea] on the order, press Payment. Open the session window. Look at the buttons of the session.",
+     "where": "POS Terminals › Register › [till]; Sessions › the session",
+     "expect": "The till says that the session is being closed and takes no payment. Neither the window nor the session offers Cash in / out. Press Clear.",
+     "type": "refusal",
+     "covers": [
+      "POS-B16"
+     ]
+    },
+    {
+     "no": 6,
+     "do": "The card machine shows 30.00 instead of 33.00: type 30.00 as Counted in the row of [card].",
+     "where": "Sessions › the session › Counted by Method",
+     "expect": "Expected 33.00, Counted 30.00, Difference -3.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "As manager press Accept Difference & Close.",
+     "where": "Sessions › the session › Accept Difference & Close",
+     "expect": "Closed & Posted, Closing Difference -20.00, Difference Accepted By Boon Hong Chai (Travis). Both orders are Posted, the till is Closed. Last Closing Cash Balance is the amount that was counted.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Read the closing invoice and the entries of the differences.",
+     "where": "Sessions › the session › Journal Entries; Invoicing › Journal Items",
+     "expect": "Invoice 60.50 (55.00 and 5.50 tax), paid in full. 20.00 stand in Cash Difference Loss against [drawer], 3.00 in Cash Difference Loss against the bank side of [card bank].",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Compare the accounts and the walk-in customer with the counts.",
+     "where": "Invoicing › Journal Items, by account; Contacts › [walk-in customer]",
+     "expect": "[drawer] has moved by +2.50 in this session (-5.00 + 27.50 - 20.00), the card money by +30.00. Nothing stays open on [walk-in customer] or on Trade Receivable.",
+     "type": "cross-module",
+     "covers": [
+      "POS-B17"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Try to change the counts now.",
+     "where": "Sessions › the session; Counted by Method",
+     "expect": "Opening Cash Counted, Closing Cash Counted and Counted are read-only.",
+     "type": "refusal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Sessions",
+    "Counted by Method",
+    "Sessions › Confirm Opening",
+    "Sessions › Close & Reconcile",
+    "Sessions › Accept Difference & Close",
+    "POS Configs › Open Session",
+    "Counts by method are fixed once the session is posted (rule)",
+    "The count is fixed once the session is posted (rule)",
+    "An opened session keeps its shop, opening cash, orders and payments (rule)",
+    "POS Sub - Book what a bank count differs by (automation)"
+   ],
+   "basis": "old flow POS-14; repairs POS-B7 (later openings are booked), B16, B17; the sums differ from the old test because the opening is 5.00 short"
+  },
+  {
+   "id": "E2E-POS-15",
+   "name": "A whole day on the Point of Sale page of the Operation Deck",
+   "who": "Cashier, shop manager",
+   "goal": "The page Point of Sale opens the shop, sells exactly like the till, takes goods back, answers price questions and closes the shop.",
+   "kind": "main",
+   "modules": [
+    "wms",
+    "master",
+    "finance"
+   ],
+   "old": [
+    "POS-15"
+   ],
+   "start": [
+    "E2E-POS-01 to 03; no session of [shop] is open"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Find the card of [shop] on the dashboard and press Open Register. In the window Opening Control type the amount that is expected (what the last closing left) and press Open Register. When the page asks which terminal, choose [till].",
+     "where": "Dashboards › Operation Deck › Point of Sale › Dashboard",
+     "expect": "The card said Closed. The window names the expected cash. Then the till of [shop] opens on the page and shows the new session.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Compare this till with the one under POS Terminals: tabs, tiles, sizes, prices, set. Look also at the tabs of POS Terminals.",
+     "where": "Operation Deck › Point of Sale (the till); Point of Sale › POS Operations › POS Terminals",
+     "expect": "The same tabs and the same ten tiles: [t-shirt] L 50.00, [gift set] 40.00 with its choices, [postcard] 2.00; no tip, discount or service charge product. POS Terminals has the tabs All, Point of Sale and Register, no unfinished tab Custom View.",
+     "type": "normal",
+     "covers": [
+      "POS-B18",
+      "POS-B21"
+     ]
+    },
+    {
+     "no": 3,
+     "do": "Sell [tea] and [t-shirt] L. Payment [cash], type 60, Validate.",
+     "where": "the till on the page",
+     "expect": "54.20 + 5.42 = RM 59.62. Cash is rounded to 5 sen: to pay RM 59.60, change RM 0.40.",
+     "type": "normal",
+     "covers": [
+      "POS-B19"
+     ]
+    },
+    {
+     "no": 4,
+     "do": "Choose the customer [member], tap [mug], press Park. For the next customer tap [coffee] and pay by [card].",
+     "where": "the till on the page",
+     "expect": "After Park the order is empty: no customer, the normal prices. Coffee costs 6.00, paid RM 6.60 (a card is not rounded).",
+     "type": "normal",
+     "covers": [
+      "POS-B20",
+      "POS-B19"
+     ]
+    },
+    {
+     "no": 5,
+     "do": "Take the parked order back and pay it by [card].",
+     "where": "the till on the page › Parked orders",
+     "expect": "Customer [member], his price list and the mug at 20.00 come back. RM 22.00 is paid.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open the first order of this session and press Refund (terminal [till]). On the till take the line of the T-shirt out (⌫ until it is gone) and give only the tea back, in cash.",
+     "where": "Operation Deck › Point of Sale › Orders › Orders › the order › Refund",
+     "expect": "The till opens with the goods of this order. RM 4.62 back, paid out 4.60. The tea is on hand again. The order can still be refunded for the T-shirt only.",
+     "type": "normal",
+     "covers": [
+      "POS-B19"
+     ]
+    },
+    {
+     "no": 7,
+     "do": "Open the order of [member], press Refund and pay the mug back by [card]. Open the order again and look for Refund.",
+     "where": "Operation Deck › Point of Sale › Orders › Orders",
+     "expect": "RM 22.00 back to the card. The order offers no Refund any more: everything has been taken back.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Ask the price of [mug]: first without a customer, then with the customer [member].",
+     "where": "Operation Deck › Point of Sale › Products › Price Check",
+     "expect": "Without a customer 25.00, the sales price. For [member] 20.00, with the rule of [members] (20 % discount) that gives it.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Look at the pages Payments, Deliveries and Customers for this session and for [member].",
+     "where": "Operation Deck › Point of Sale › Orders › Payments, Deliveries, Customers",
+     "expect": "Five payments of this session: [cash] and [card], the refunds with a minus. The deliveries and returns of its orders are Done. [member] shows his sale and his refund of today.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Go to the dashboard, read the card of [shop]. Look also at the tab Point of Sale of POS Terminals. Then press Close Session on the dashboard. In the window Closing Register count the expected cash and 6.60 for [card], and close.",
+     "where": "Operation Deck › Point of Sale › Dashboard; POS Terminals › Point of Sale",
+     "expect": "The card shows the opening cash and Sold with 5 orders and RM 61.60; the tab on POS Terminals shows the same session. Expected in the drawer: opening cash plus 55.00. The page says that the session is closed, difference RM 0.00. The card reads Closed.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Open the report of this session.",
+     "where": "Operation Deck › Point of Sale › Reporting › Session Report",
+     "expect": "Sales 88.22, refunds -26.62, net 61.60. The same figures as in the Daily Sales Report on the session itself.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 12,
+     "do": "Read the closing documents of the session.",
+     "where": "Sessions › the session › Journal Entries",
+     "expect": "Invoice 88.20 (80.20, tax 8.02, rounding -0.02), paid by cash 59.60 and card 28.60. Credit note 26.60 (24.20, tax 2.42, rounding -0.02), paid back by cash 4.60 and card 22.00.",
+     "type": "cross-module",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Operation Deck › Point of Sale",
+    "POS Terminals",
+    "POS Orders",
+    "POS Payments",
+    "Sessions",
+    "POS Configs"
+   ],
+   "basis": "old flow POS-15 (sums), repairs POS-B18 to B21; since 25 Dec 18:53 the page is part of the Operation Deck (deck/src/modules/pos.js, register/, dash/posDashboard.js, dash/posCash.js)"
+  },
+  {
+   "id": "E2E-POS-16",
+   "name": "What did we sell: session report, sales details and analysis",
+   "who": "POS manager, accountant",
+   "goal": "The reports of the till show the same money as the orders, by product, tax, method, cashier and shop.",
+   "kind": "reporting",
+   "modules": [],
+   "old": [
+    "POS-16"
+   ],
+   "start": [
+    "E2E-POS-13 (its closed session)",
+    "no session of [shop] is open"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the session of E2E-POS-13 and read its Daily Sales Report (press Show the sales report when it is empty).",
+     "where": "Point of Sale › POS Operations › Sessions › the session › Daily Sales Report",
+     "expect": "Title Daily Sales Report Z. Sales 151.38, refunds -4.62, net 146.76. Taxes on sales: 10% G 11.34, 8% S 0.64; on refunds 0.42. Payments after change: [cash] 32.15, [card] 81.64, [on account] 33.00, together 146.79 with the cash rounding 0.03.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Read the part Session Control of the same report.",
+     "where": "Sessions › the session › Daily Sales Report",
+     "expect": "[cash]: opening, cash out 50.00 [bank drop], cash in 20.00 [coins from the safe], expected, counted, difference -0.50. [card]: expected 81.64, counted 82.64, difference 1.00. The cancelled order of that day is counted under Cancelled orders.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open Sales Details, press Today, choose the shop [shop]. Add up Total of all Paid and Posted orders of this shop of today in the list POS Orders.",
+     "where": "Point of Sale › POS Operations › Sales Details; POS Orders, filter Point of Sale [shop], Order Date today",
+     "expect": "The net total of the report equals the sum of the orders. The products stand under [gifts], [paper] and [food]; an article sold at another price or with a discount has a line of its own; discounts on whole sales stand apart.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Type a period that lies before the shop was made (the first day of last month, 00:00 to 23:59) with [shop] chosen. Then type an end that is before the start.",
+     "where": "Sales Details",
+     "expect": "First: “Nothing was sold.” Then: “The end of the period is before its start.” Press Today to come back.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Press Print and look at the print view. Close it.",
+     "where": "Sales Details › Print",
+     "expect": "The print view opens without an error: company, shop, period, sales by product, taxes, payments, readable on A4 with nothing cut off.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Open the page POS Analysis and read the row of [shop] and the figures by payment method, category and day.",
+     "where": "Point of Sale › POS Analysis",
+     "expect": "The row [shop] has the number of its paid orders, untaxed amount, taxes and total, the same as the list POS Orders gives for this shop and period. The methods [cash], [card] and [on account] are listed with what they took. Categories and days add up to the same total.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Press Open Session on [shop], look at the view Active Sessions, then press Cancel Session on that session and look again.",
+     "where": "Sessions › Active Sessions",
+     "expect": "The new session is there while it is open; the closed sessions of [shop] are not. After Cancel Session it is gone.",
+     "type": "normal",
+     "covers": [
+      "POS-B22"
+     ]
+    },
+    {
+     "no": 8,
+     "do": "Look at the views Session Reconciliation and Orders to Post.",
+     "where": "Sessions › Session Reconciliation, Orders to Post",
+     "expect": "Session Reconciliation lists the closed sessions of [shop] with Expected Cash in Drawer, Closing Cash Counted and Closing Difference side by side (-0.50 for E2E-POS-13). Orders to Post has no session of [shop].",
+     "type": "normal",
+     "covers": [
+      "POS-B22"
+     ]
+    },
+    {
+     "no": 9,
+     "do": "Look at the views Orders List, Orders by Status, Cashier Orders and POS Fulfillment & Delivery.",
+     "where": "POS Orders",
+     "expect": "The orders of [shop] stand under Posted, the cancelled one under Cancelled. Cashier Orders groups them under the cashier Boon Hong Chai (Travis). Goods read Delivered with their transfer, a pure service Not Applicable.",
+     "type": "normal",
+     "covers": [
+      "POS-B22"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Open Orders Analysis and look up [gift wrapping] and [t-shirt]: Product Quantity and Total by product.",
+     "where": "Dashboards › Operation Deck › Point of Sale › Reporting › Orders Analysis",
+     "expect": "Quantity and total of both equal the sum of their lines in POS Order Lines (paid and posted orders, refunds with a minus). Cancelled orders are not counted.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "Sales Details",
+    "POS Analysis",
+    "Sessions",
+    "POS Orders",
+    "POS Order Lines",
+    "Sessions › Cancel Session"
+   ],
+   "basis": "old flow POS-16; repair POS-B22; code screens/sessions.daily-sales-report.jsx and sales-details.report.jsx (Z for a closed session, X for an open one)"
+  },
+  {
+   "id": "E2E-POS-17",
+   "name": "A customer asks for a receipt or an e-invoice",
+   "who": "Cashier",
+   "goal": "The cashier finds the receipt and the e-invoice windows ready and checked, without anything leaving the company.",
+   "kind": "exception",
+   "modules": [
+    "wms",
+    "finance"
+   ],
+   "old": [
+    "POS-17"
+   ],
+   "start": [
+    "E2E-POS-01 to 03 (customer [regular])"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Open the till with the amount the last closing left. Tap [mug], Payment, press Invoice without a customer. Close the window that opens and leave Invoice unticked.",
+     "where": "POS Terminals › Register › [till] › Payment",
+     "expect": "“An invoice needs a customer. Choose one, then press Invoice again.” The box stays empty.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Choose the customer [regular] and pay by [card]. Read the receipt. Do not press Make the invoice. Compare with the order in the back office.",
+     "where": "the till › receipt; POS Orders › the order",
+     "expect": "RM 27.50 is paid. The receipt carries a code, and it is the Ticket Code of the order. When the company offers its own request page, the receipt also says “Need an e-invoice?” with the address.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Type “no address” into Email address on the receipt screen and press Send.",
+     "where": "the till › receipt",
+     "expect": "“Give an email address first.” Nothing is sent; Receipt Sent on the order stays empty.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Press Send Receipt on the order, read the window and close it with Cancel.",
+     "where": "POS Orders › the order › Send Receipt",
+     "expect": "The window asks for an email address. After Cancel Receipt Sent is still empty.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "Tick this order and one more paid or posted order of [shop] in the list, press Create Invoices, read the window and close it with Cancel.",
+     "where": "POS Orders › Orders List › Create Invoices",
+     "expect": "The window offers Consolidated Billing. After Cancel both orders still read To Invoice and have no invoice.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Look at the three views of the requests that customers send with the code of their receipt. Then press New, submit the empty form and close it without saving.",
+     "where": "Point of Sale › POS Operations › E-Invoice Requests › To look at, Waiting for LHDN, All requests, New",
+     "expect": "The views open. The empty form is refused: it asks for Name, ID Type, ID Number, Malaysian TIN, Email, Phone, Street, City, Country and State. No request is saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Close the session: Cash counted as expected, [card] 27.50.",
+     "where": "the till › Session window",
+     "expect": "1 order. Expected in the drawer is the opening cash. Closed & Posted without a difference.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "E-Invoice Requests",
+    "POS Orders",
+    "POS Orders › Send Receipt",
+    "POS Orders › Create Invoices"
+   ],
+   "basis": "old flow POS-17; till code (payProblem, mailReceipt, receipt). Sending, invoicing and requests go to MyInvois or by e-mail and are left out"
+  },
+  {
+   "id": "E2E-POS-18",
+   "name": "Open a second small shop, change its range during the day and give it up",
+   "who": "POS manager",
+   "goal": "A kiosk sells only food with its own drawer, follows price changes at once, closes without a limit for differences and can be switched off.",
+   "kind": "setup",
+   "modules": [
+    "finance",
+    "wms"
+   ],
+   "old": [
+    "POS-01",
+    "POS-02"
+   ],
+   "start": [
+    "E2E-POS-01 and 02 (card method, products)"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the account [kiosk drawer] (Code 2104 and the four digits of the time now, Type Bank and Cash), the journal [kiosk drawer] (Cash, Sequence Prefix PK and the four digits, this account, Bank Suspense Account, 999001 and 999002 as in E2E-POS-01) and the payment method [kiosk cash] (Cash, journal [kiosk drawer]).",
+     "where": "Invoicing › Configuration › Chart of Accounts, Journals; POS Payment Methods › New",
+     "expect": "All three are saved. Is Cash Method of [kiosk cash] becomes 1.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make the shop [kiosk]: Company NOCOLY SDN. BHD., Operation Type Shah Alam: Deliveries, Sales Journal Sales, Closing Journal Point of Sale Closing, Default Customer [walk-in customer], Restrict Categories with [food]. In Payment Methods search [cash] first, then choose [kiosk cash] and [card]. No rounding, tips, discount or maximum difference. Then make the till [kiosk till] for it.",
+     "where": "POS Configs › New; POS Terminals › New",
+     "expect": "[cash] is not offered, because a cash method belongs to one shop; [card] may serve several. Shop and till are saved.",
+     "type": "refusal",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open [kiosk till] and look at the tiles and buttons.",
+     "where": "POS Terminals › Register › [kiosk till]",
+     "expect": "Only [tea], [coffee] and [honey]. No list of presets, no button Discount and, on the payment screen, no Tip: the kiosk has none.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Open its session with 50.00 in the drawer. Sell 1 [tea] for cash.",
+     "where": "the till › Session window",
+     "expect": "The last closing left RM 0.00. To pay RM 4.62 exactly: this shop does not round. [shop] is not touched, it has no open session.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "While the kiosk is open, change the Sales Price of [coffee] to 6.50 and take Available in POS off [honey]. At the till press ⟳ and sell 1 [coffee] by [card].",
+     "where": "Products › [coffee], [honey]; the till",
+     "expect": "The tile of the coffee shows 6.50 and the honey is gone. RM 7.15 is paid.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Put both back: [coffee] 6.00, [honey] Available in POS on. Press ⟳. Look at the sale of step 5.",
+     "where": "Products; the till; POS Orders › the order",
+     "expect": "The tiles are as before. The order that was sold keeps 6.50 and RM 7.15.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Close with Cash counted 44.62, 10.00 less than expected, and [card] 7.15. Read the question and press Proceed anyway.",
+     "where": "the till › Session window",
+     "expect": "Expected 54.62. The till asks whether to log the difference of -10.00. Without a maximum difference no manager is needed: the session is Closed & Posted.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Read the closing invoice and the difference.",
+     "where": "Sessions › the session › Journal Entries",
+     "expect": "Invoice 11.77 (10.70 and 1.07 tax), paid by cash 4.62 and card 7.15. 10.00 stand in 999002 Cash Difference Loss against [kiosk drawer].",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "The kiosk is given up: take the tick Active off the shop [kiosk]. Look for Open Session on it, then open [kiosk till].",
+     "where": "POS Configs › [kiosk]; POS Terminals › Register › [kiosk till]",
+     "expect": "Open Session is not offered. The till says that the shop is switched off and that Active must be ticked to sell here again.",
+     "type": "refusal",
+     "covers": [
+      "POS-B5"
+     ]
+    },
+    {
+     "no": 10,
+     "do": "Take the tick Active off the payment method [kiosk cash]. Then start a new cash method, open the list of Journal, look for [kiosk drawer] and close the form without saving.",
+     "where": "POS Payment Methods",
+     "expect": "The journal [kiosk drawer] is free again and is offered. The method and the shop stay in the app with their history.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Configs",
+    "POS Payment Methods",
+    "POS Terminals",
+    "A shop that sells some categories says which (rule)",
+    "POS Payment Methods: a cash method is counted as cash (automation)"
+   ],
+   "basis": "old flows POS-01 steps 6 to 9 and POS-02 steps 11 and 12 (the kiosk was never really used there); till code (shop switched off, rounding, tiles); repairs POS-B2 and B5"
+  },
+  {
+   "id": "E2E-POS-19",
+   "name": "Sell at label prices that already contain the tax",
+   "who": "POS manager, cashier, accountant",
+   "goal": "The customer pays exactly the price on the label, and the books still show untaxed amount and tax.",
+   "kind": "main",
+   "modules": [
+    "finance",
+    "wms",
+    "master"
+   ],
+   "old": [],
+   "start": [
+    "E2E-POS-01 to 03; no session of [shop] is open"
+   ],
+   "steps": [
+    {
+     "no": 1,
+     "do": "Make the tax [10% inside]: Tax Type Sales, Tax Computation Percentage, Amount 10, Included in Price = Tax Included, Tax Group SST 10%, Malaysian Tax Type Sales Tax, Tax Scope Goods, Country Malaysia, Tax Account and Refund Tax Account the same as on the tax 10% G.",
+     "where": "Invoicing › Configuration › Taxes › New",
+     "expect": "The tax is saved and Active, Included in Price reads Tax Included. The tax 10% G is not changed.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 2,
+     "do": "Make two goods with Track Inventory, Available in POS, category [gifts] and only the tax [10% inside]: [scarf] 55.00, cost 20.00, and [umbrella] 19.90, cost 8.00. Put 10 of each into WH/Stock (stock line, Count, Apply).",
+     "where": "Products › New; Inventory › Stock",
+     "expect": "Both are saved with this one tax. On Hand 10 and 10.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 3,
+     "do": "Open the till with the amount the last closing left. Tap [scarf], pay by [card].",
+     "where": "POS Terminals › Register › [till]",
+     "expect": "The tile shows RM 55.00 and the customer pays RM 55.00: untaxed 50.00, tax 5.00 out of the price, nothing on top.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 4,
+     "do": "Sell 3 [umbrella], [cash] with 100.",
+     "where": "the till",
+     "expect": "Total RM 59.70 (3 x 19.90): untaxed 54.27, tax 5.43. Change RM 40.30.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 5,
+     "do": "One order with both kinds of price: [scarf] with 10 % line discount and 1 [tea] (tax on top). Pay the exact cash.",
+     "where": "the till",
+     "expect": "Scarf 49.50 with the tax in it, tea 4.62. Untaxed 49.20, two taxes: 4.50 for [10% inside] and 0.42 for 10% G. Total RM 54.12, to pay RM 54.10.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 6,
+     "do": "Read the order and its two lines in the back office.",
+     "where": "POS Orders › the order › POS Order Lines",
+     "expect": "Scarf: Unit Price 55.00, Discount 10, Subtotal (Tax Excl.) 45.00, Tax Amount 4.50, Total (Tax Incl.) 49.50. Tea: 4.20, 0.42, 4.62. The order: 49.20, 4.92, 54.12, Status Paid.",
+     "type": "automation",
+     "covers": []
+    },
+    {
+     "no": 7,
+     "do": "Choose the customer [member], tap [scarf], pay by [card].",
+     "where": "the till",
+     "expect": "20 % off the label price: RM 44.00, untaxed 40.00, tax 4.00.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 8,
+     "do": "Refund 1 of the 3 [umbrella] in cash.",
+     "where": "the till › Orders",
+     "expect": "RM 19.90 is paid out: untaxed -18.09, tax -1.81. The umbrella is on hand again.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 9,
+     "do": "Close the session: Cash counted as expected, [card] 99.00.",
+     "where": "the till › Session window; Sessions",
+     "expect": "5 orders, Total Sales 192.92. Expected in the drawer: opening cash plus 93.90. Closed & Posted without a difference.",
+     "type": "normal",
+     "covers": []
+    },
+    {
+     "no": 10,
+     "do": "Read the closing invoice and the credit note.",
+     "where": "Sessions › the session › Journal Entries",
+     "expect": "Invoice 212.80: untaxed 193.47, [10% inside] 18.93, 10% G 0.42, rounding -0.02; paid by cash 113.80 and card 99.00. Credit note 19.90: untaxed 18.09, tax 1.81, paid back in cash. No tax is added on top of the label prices.",
+     "type": "cross-module",
+     "covers": []
+    },
+    {
+     "no": 11,
+     "do": "Clean up: take Available in POS off [scarf] and [umbrella], and the tick Active off the tax [10% inside]. At the till press ⟳.",
+     "where": "Products; Taxes; the till",
+     "expect": "Both articles are gone from the till. The sold orders keep their tax and their sums.",
+     "type": "normal",
+     "covers": []
+    }
+   ],
+   "covers": [
+    "POS Orders",
+    "POS Order Lines",
+    "Sessions",
+    "POS Sub - Work out what an order posts (automation)"
+   ],
+   "basis": "new: the old test sold only at prices without tax, while shops in Malaysia mostly show prices with SST; POS Order Lines keep Tax rate in the price (%). The tester settles: the names of the two tax lines on the screen and in the closing invoice"
+  }
+ ],
+ "not_covered": [
+  {
+   "item": "POS Orders › Invoice",
+   "why": "Not pressed: it posts the invoice of a till order at once, and that invoice is sent to MyInvois by itself. It was tried once on 25 December (the e-invoice was cancelled afterwards)."
+  },
+  {
+   "item": "POS Orders › Register Payment",
+   "why": "The button is shown in no place where a cashier works, and a part payment is no longer possible at the till. An unpaid order is paid with Take Payment on the Point of Sale page (E2E-POS-12 step 7)."
+  },
+  {
+   "item": "POS Orders › Validate Order",
+   "why": "The button is shown nowhere: the till validates an order when it is paid. The rule An order is paid only when nothing is due cannot be reached for the same reason (Status is read-only)."
+  },
+  {
+   "item": "POS Orders › Deliver & Post Inventory",
+   "why": "The button is shown nowhere: the delivery is made by itself when the order is paid (E2E-POS-04 step 5)."
+  },
+  {
+   "item": "POS Orders › Refund",
+   "why": "The button is hidden; its helper automations Copy Refund Line and Copy Refund Serial run only from it. Refunds are made at the till (E2E-POS-10) and from the order window on the Point of Sale page (E2E-POS-15 steps 6 and 7)."
+  },
+  {
+   "item": "Confirming Create Invoices, Consolidate Orders and Send Receipt",
+   "why": "The windows are opened and read (E2E-POS-01 step 11, E2E-POS-17 steps 4 and 5). Confirming would send e-invoices to LHDN or an e-mail to a customer."
+  },
+  {
+   "item": "Point of Sale - A customer asks for an e-invoice (automation)",
+   "why": "A saved request makes an invoice, sends it to MyInvois and writes to the customer. Only the views and the refusal of an empty form are tested (E2E-POS-17 step 6)."
+  },
+  {
+   "item": "POS Sub - Take an order back out of its closing entry, Move a payment back to the customer, One till line / One payment of a till order on its invoice, The lines / The payments of one till order on its invoice, One order follows its e-invoices (automations)",
+   "why": "They run only when a till order is invoiced, which sends it to MyInvois."
+  },
+  {
+   "item": "An invoiced order keeps its customer, cashier and payments (rule)",
+   "why": "It needs a till order with an invoice."
+  },
+  {
+   "item": "POS - Post the sessions each night, Point of Sale - A session open for more than a week, POS Sub - Is this session open too long? (schedules)",
+   "why": "Schedules are not started by hand, and every session is closed within its flow. The posting itself is proved by the closing (E2E-POS-04, 09, 10, 11, 13)."
+  },
+  {
+   "item": "The credit limit at the till (“This sale goes over the limit.”)",
+   "why": "It works only while Sales Credit Limit is on for the company, and nothing on Companies is changed. It was seen once on 25 December."
+  },
+  {
+   "item": "POS - A deleted payment moves the count of its bank method (automation)",
+   "why": "Only a payment of an unpaid order can be deleted, and no part payment can be made any more. E2E-POS-12 steps 5 and 9 prove that the others cannot be deleted."
+  },
+  {
+   "item": "What a cashier without manager rights may do (locked prices and discounts, no cash in or out, no accepted difference)",
+   "why": "One person tests, as administrator; no Select Role."
+  },
+  {
+   "item": "Point of Sale - A category made without the form gets what the form fills in, Point of Sale - A paid order is deleted (automations)",
+   "why": "The first runs only for records from a file or the API, the second only when somebody deletes a paid order, which the app no longer allows (E2E-POS-12 step 5)."
+  },
+  {
+   "item": "Receipt printer, kitchen printer, cash drawer, card terminal, QR payment, customer display, scanner",
+   "why": "They need hardware. A scan is typed as a code with Enter; the printer is only set up (E2E-POS-02 step 12)."
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+const PO = 'Purchase Orders', two = await ems.twin(), g = async k => api.get(PO, M[k], ['Status', 'Total', 'Billing Status']), bills = async k => (await api.related(PO, M[k], 'Bills', ['Total', 'Status'])).map(x => `${num(x.Total)} ${x.Status}`);
+try { log('after Merge', (await Promise.all(['r1', 'r2', 'r3', 'r4', 'r5', 'r6'].map(g))).map((x, i) => 'r' + (i + 1) + ' ' + x.Status + ' ' + num(x.Total)).join(' | '));
+  const q = ['r1', 'r3', 'r5']; const work = async e => { while (q.length) { const k = q.shift(); if (/^RFQ/.test((await g(k)).Status)) { await e.open(PO, M[k]); await e.press('Confirm Order').catch(x => log(k, String(x).slice(0, 200))); } } }; await Promise.all([work(ems), work(two)]); await poll(async () => (await Promise.all(['r1', 'r3', 'r5'].map(g))).every(x => x.Status === 'Purchase Order') && 1, x => x, 60); await sleep(8000);
+  await ems.open(PO, M.r1); await two.open(PO, M.r3); const r = await Promise.all([ems.press('Create Bill'), two.press('Create Bill')].map(p => p.catch(x => ({error: String(x).slice(0, 160)})))); log('two orders at once:', r.map(x => x.error || 'pressed').join(' / ')); await sleep(14000);
+  await ems.open(PO, M.r5); const x = await twice(ems, () => ems.press('Create Bill')).catch(x => ({error: String(x).slice(0, 160)})); log('one order twice:', x.error || x.got.join(' / ')); await sleep(14000);
+  for (const k of ['r1', 'r3', 'r5']) { const a = await g(k); log(k, a.Status, num(a.Total), a['Billing Status'], '| bills:', (await bills(k)).join(', ') || 'none'); }
+} finally { await two.page.close(); }

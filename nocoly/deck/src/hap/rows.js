@@ -57,7 +57,14 @@ export async function complete(schema, rows, need) {
   try { const more = await byIds(schema, rows); merge(rows, more, open); const got = open.filter((i) => more.some((r) => filled(r[i]))); if (got.length) learn(schema.id, got); open.filter((i) => !got.includes(i)).forEach((i) => blank.set(schema.id + i, Date.now())); } catch (e) { /* the values stay empty, the rows are right */ }
   return rows;
 }
-async function fetchRows(schema, controls, { q = '', sort, page = 1, size = 80, need }) {
+// HAP's word search looks at the first five words only: the words after them are looked for among the records that these five bring.
+async function narrow(schema, controls, q) {
+  const w = q.split(/\s+/).filter(Boolean); if (w.length < 6) return { controls, q }; const five = w.splice(0, 5).join(' '); const ids = [];
+  for (let page = 1; ids.length < CAP; page++) { const l = check(await ask(schema, { pageIndex: page, pageSize: CHUNK, keyWords: five, filterControls: controls }), 'Reading the records').data || []; ids.push(...l.map((r) => r.rowid)); if (l.length < CHUNK) break; }
+  return ids.length ? narrow(schema, ID_FILTER(ids), w.join(' ')) : { never: true };
+}
+async function fetchRows(schema, all, { q: typed = '', sort, page = 1, size = 80, need }) {
+  const { controls, q, never } = await narrow(schema, all, typed); if (never) return { rows: [], total: 0 };
   const base = { pageIndex: page, pageSize: size, keyWords: q, filterControls: controls, sortControls: sorts(schema, sort) }; const known = (need || []).filter((i) => (lazy[schema.id] || []).includes(i));
   const [r, more] = await Promise.all([ask(schema, base).then((x) => check(x, 'Reading the records')), known.length ? ask(schema, { ...base, getType: 7 }).catch(() => null) : null]);
   const rows = r.data || [];
@@ -108,7 +115,7 @@ export async function names(idOrName) {
   const p = (async () => { const s = await getSchema(id); const r = await searchAll({ ws: id, fields: [], cap: 1000 }); return r.rows.map((x) => ({ id: x.rowid, name: text(s.titleField, x[s.titleField.id]) })); })();
   small.set(id, { at: Date.now(), p }); p.catch(() => small.delete(id)); return p;
 }
-const found = async (id, q) => { const s = await getSchema(id); const r = await search({ ws: id, q, size: 200 }); return r.rows.map((x) => ({ id: x.rowid, name: text(s.titleField, x[s.titleField.id]) })); };
+const found = async (id, q) => { const s = await getSchema(id); const r = await searchAll({ ws: id, q, fields: [] }); return r.rows.map((x) => ({ id: x.rowid, name: text(s.titleField, x[s.titleField.id]) })); };
 setNamesOf((id) => names(id), found);
 
 // The stages behind a relation, in order; and which of them a record may stand in. conf = {sort, fold, domain} of a module
@@ -145,7 +152,7 @@ export async function write(id, rowId, cells) {
 }
 
 // ---------- open activities of a worksheet's records, one request for all of them ----------
-export const ACT_LINK = { Leads: 'Lead', Orders: 'Order', Invoices: 'Invoice', Contacts: 'Contact', 'Purchase Orders': 'Purchase Order', Tasks: 'Task', Employees: 'Employee', Applicants: 'Applicant', 'Maintenance Requests': 'Maintenance Request' };
+export const ACT_LINK = { Leads: 'Lead', Orders: 'Order', Invoices: 'Invoice', Contacts: 'Contact', 'Purchase Orders': 'Purchase Order', Tasks: 'Task', Employees: 'Employee', Applicants: 'Applicant', 'Maintenance Requests': 'Maintenance Request', 'Manufacturing Orders': 'Manufacturing Order' };
 const ACT_FIELDS = ['Summary', 'Activity Types', 'Due Date', 'Assigned To ', 'Status', 'Notes'];
 export const ACT = { ws: 'Activities', done: 'Mark Done' };
 export function activityOf(schema, r) {

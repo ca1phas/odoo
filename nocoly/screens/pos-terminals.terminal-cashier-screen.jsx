@@ -253,6 +253,12 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
   const refused = (what, id, r) => new Error(r && r.resultCode === 7 ? 'You do not have the right to do this (' + called(id) + '). Ask an administrator.' : what + ' ' + called(id) + ' failed (code ' + (r && r.resultCode) + ').');
   // Every record with every field: getType 7 is what the form's own record picker asks for. The plain list leaves fields out.
   async function rows(worksheetId, filterControls, keyWords, most) {
+    // the word search looks at five words at most: the words after them are looked for among the records that the first five bring
+    const words = String(keyWords || '').split(/\s+/).filter(Boolean);
+    if (words.length > 5) {
+      const first = await rows(worksheetId, filterControls, words.slice(0, 5).join(' '));
+      return first.length ? rows(worksheetId, [{ controlId: 'rowid', dataType: 2, spliceType: 1, filterType: 2, values: first.map((r) => r.rowid) }], words.slice(5).join(' '), most) : [];
+    }
     let out = [], page = 1;
     while (page < 21) {
       const r = await api('GetFilterRows', { worksheetId, pageSize: most || 500, pageIndex: page, searchType: 1, status: 1, getType: 7, keyWords: keyWords || '',
@@ -326,7 +332,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
       const tmpl = {};
       prods.forEach((p) => { tmpl[p.rowid] = p; });
       const values = {};                                                         // {a value on a product: its attribute, where it stands}
-      valueRows.forEach((x) => { values[x.rowid] = { of: (rel(x[F.tvAttr])[0] || {}).name || '', seq: num(x[F.tvSeq]) }; });
+      valueRows.sort(inOrder(F.tvSeq)).forEach((x, i) => { values[x.rowid] = { of: (rel(x[F.tvAttr])[0] || {}).name || '', seq: i }; });
       const limit = on(F.cfgLimit) ? ids(cfg[F.cfgTabs]) : null;
       const products = {};
       vars.forEach((v) => {
@@ -345,7 +351,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
       const items = {}, choices = {}, combos = {};
       cis.sort((a, b) => String(a.ctime).localeCompare(String(b.ctime))).forEach((it) => { const slot = one(it[F.ciCombo]), pv = one(it[F.ciProduct]); if (!slot || !products[pv]) return;
         (items[slot] = items[slot] || []).push({ id: it.rowid, name: products[pv].name, productId: pv, extra: num(it[F.ciExtra]) }); });
-      cbs.sort((a, b) => num(a[F.cbSeq]) - num(b[F.cbSeq])).forEach((c, i) => {
+      cbs.sort(inOrder(F.cbSeq)).forEach((c, i) => {
         const free = c[F.cbUpsell] === '1' ? 0 : filled(c[F.cbFree]) ? Math.max(0, num(c[F.cbFree])) : 1;
         if (items[c.rowid]) choices[c.rowid] = { id: c.rowid, name: c[F.cbName], at: i, base: num(c[F.cbPrice]), free, max: Math.max(1, free, num(c[F.cbMax])), items: items[c.rowid] };
       });
@@ -363,7 +369,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
 
       const allowed = ids(cfg[F.cfgMethods]), offered = ids(cfg[F.cfgLists]);
       const lists = listRows.filter((l) => l[F.liActive] === '1' && keys(l[F.liStatus])[0] !== K.liLoop && (!l[F.liCurrency] || l[F.liCurrency] === 'MYR'))
-        .sort((a, b) => num(a[F.liSeq]) - num(b[F.liSeq])).map((l) => ({ id: l.rowid, name: l[F.liName] || '' }));
+        .sort(inOrder(F.liSeq)).map((l) => ({ id: l.rowid, name: l[F.liName] || '' }));
       const moment = (v, end) => (!v ? '' : v.length > 16 ? v.slice(0, 19) : v.length > 10 ? v + (end ? ':59' : ':00') : v + (end ? ' 23:59:59' : ' 00:00:00'));
       const rules = rls.map((r) => {
         const how = keys(r[F.rCompute])[0], from = keys(r[F.rBase])[0], other = one(r[F.rBasePl]), up = how === K.rSurcharge;
@@ -378,8 +384,8 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
         id: configId, name: cfg[F.cfgName], manager, companyId: one(cfg[F.cfgCompany]), header: cfg[F.cfgHeader] || '', footer: cfg[F.cfgFooter] || '',
         company: { name: company[F.coName] || '', address: company[F.coAddress] || '', phone: company[F.coPhone] || '', email: company[F.coEmail] || '', website: company[F.coWebsite] || '',
           vat: company[F.coVat] || '', sst: company[F.coSst] || '', registration: company[F.coRegistration] || '', logo: picture(company[F.coLogo]), page: company[F.coSelf] === '1' ? company[F.coPage] || '' : '' },
-        methods: pms.filter((m) => allowed.includes(m.rowid) && m[F.pmActive] === '1')
-          .map((m) => ({ id: m.rowid, name: m[F.pmName], isCash: keys(m[F.pmType])[0] === K.pmCash, onAccount: keys(m[F.pmType])[0] === K.pmAccount, seq: num(m[F.pmSeq]) })).sort((a, b) => a.seq - b.seq),
+        methods: pms.filter((m) => allowed.includes(m.rowid) && m[F.pmActive] === '1').sort(inOrder(F.pmSeq))
+          .map((m) => ({ id: m.rowid, name: m[F.pmName], isCash: keys(m[F.pmType])[0] === K.pmCash, onAccount: keys(m[F.pmType])[0] === K.pmAccount, seq: num(m[F.pmSeq]) })),
         products, catalog, packs, combos, taxes, rules, tabs: Object.values(tabs).sort((a, b) => a.seq - b.seq || a.name.localeCompare(b.name)), tabUp,
         lists: offered.length ? lists.filter((l) => offered.includes(l.id) || l.id === one(cfg[F.cfgList])) : lists, list: one(cfg[F.cfgList]), position: one(cfg[F.cfgPosition]),
         rounding: rounding ? { step: num(rounding[F.rmStep]), how: how === K.rmUp ? 'UP' : how === K.rmDown ? 'DOWN' : 'HALF-UP', cashOnly: on(F.cfgRoundCash), name: rounding[F.rmName] } : null,
@@ -388,8 +394,8 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
         tipProduct: on(F.cfgTipOn) ? products[one(cfg[F.cfgTip])] || null : null,
         // of this shop, or of every shop when none is named
         coins: coinRows.filter((c) => !ids(c[F.billConfigs]).length || ids(c[F.billConfigs]).includes(configId)).map((c) => ({ id: c.rowid, name: c[F.billName] || '', value: num(c[F.billValue]) })).filter((c) => c.value > 0).sort((a, b) => b.value - a.value),
-        notes: noteRows.filter((n) => n[F.ntText] && (!ids(n[F.ntConfigs]).length || ids(n[F.ntConfigs]).includes(configId))).sort((a, b) => num(a[F.ntSeq]) - num(b[F.ntSeq])).map((n) => n[F.ntText]),
-        presets: prs.filter((p) => ids(p[F.prConfigs]).includes(configId)).map((p) => ({ id: p.rowid, name: p[F.prName], isReturn: p[F.prReturn] === '1', ident: keys(p[F.prIdent])[0] || '',
+        notes: noteRows.filter((n) => n[F.ntText] && (!ids(n[F.ntConfigs]).length || ids(n[F.ntConfigs]).includes(configId))).sort(inOrder(F.ntSeq)).map((n) => n[F.ntText]),
+        presets: prs.filter((p) => ids(p[F.prConfigs]).includes(configId)).sort(inOrder()).map((p) => ({ id: p.rowid, name: p[F.prName], isReturn: p[F.prReturn] === '1', ident: keys(p[F.prIdent])[0] || '',
           fee: p[F.prFee] === '1', feePct: keys(p[F.prFeeType])[0] === K.prFeePct, feeAmt: num(p[F.prFeeAmt]), list: one(p[F.prPricelist]), position: one(p[F.prPosition]),
           timed: p[F.prTimed] === '1' && p[F.prReturn] !== '1', slots: num(p[F.prSlots]), every: num(p[F.prEvery]), days: keys(p[F.prDays]).map((k) => K.days.indexOf(k)), from: minutes(p[F.prFrom], 0), to: minutes(p[F.prTo], 1439) })),
         contacts: ctcs.map(asContact).sort((a, b) => a.name.localeCompare(b.name)), unread,
@@ -408,7 +414,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
     (c.options || []).forEach((o) => { out[o.key] = o.color || ''; });
     return out;
   }
-  function asContact(c) { return { id: c.rowid, name: c[F.cName] || '(no name)', phone: c[F.cPhone] || '', email: c[F.cEmail] || '', vat: c[F.cVat] || '' }; }
+  function asContact(c) { return { id: c.rowid, name: c[F.cName] || '(no name)', phone: c[F.cPhone] || '', email: c[F.cEmail] || '', vat: c[F.cVat] || '', street: c[F.cStreet] || c[F.cStreet2] || '' }; }
   // The shop's session that is not closed yet: {id, name, state, count, total, expected}, or null.
   async function readSession() {
     const s = (await rows(W.sessions, relEq(F.sesConfig, configId))).filter((x) => keys(x[F.sesState])[0] !== K.sesClosed).sort((x, y) => String(y.ctime).localeCompare(String(x.ctime)))[0];
@@ -423,16 +429,16 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
     const paid = await Promise.all(open.map((o) => rows(W.payments, relEq(F.pyOrder, o.rowid))));
     return R([].concat(...paid).filter((p) => keys(p[F.pyType]).includes(K.pmAccount)).reduce((a, p) => a + num(p[F.pyAmount]), 0));
   }
-  async function loadCustomer(id, name) {
+  async function loadCustomer(id, name, street = (sh.contacts.find((c) => c.id === id) || {}).street) {
     whoRef.current = id;
-    setCustomer({ id, name: name || '', list: '', position: '', owes: 0, limit: null, vat: '' });
+    setCustomer({ id, name: name || '', list: '', position: '', owes: 0, limit: null, vat: '', street });
     setListPick(null);
     try {
       const d = await detail(W.contacts, id), list = rel(d[F.cPricelist])[0] || {}, position = rel(d[F.cPosition])[0] || {};
       const sold = await soldOnAccount(id).catch(() => 0);
       if (whoRef.current !== id) return;
       setCustomer({ id, name: d[F.cName] || name || '', list: list.sid || '', position: position.sid || '', positionName: position.name || '', vat: d[F.cVat] || '',
-        phone: d[F.cPhone] || '', owes: R(num(d[F.cOwes]) + sold), limit: num(d[F.cLimit]) > 0 ? num(d[F.cLimit]) : null });
+        phone: d[F.cPhone] || '', street: d[F.cStreet] || d[F.cStreet2] || '', owes: R(num(d[F.cOwes]) + sold), limit: num(d[F.cLimit]) > 0 ? num(d[F.cLimit]) : null });
     } catch (e) { setToast('Could not read the customer: their price list and taxes are not used. Choose them again.'); }
   }
 
@@ -553,7 +559,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
     } catch (e) { setModal(null); setToast(e.message); }
   }
   function chooseLot(m, lot) {
-    const x = { id: lot.id, name: lot.name };
+    const x = { id: lot.id, name: lot.name, here: lot.onHand > 0 };
     setModal(null);
     if (!m.lineKey) { addLine(m.product, [x], m.qty); return; }
     setCart((prev) => prev.map((l) => {
@@ -563,15 +569,14 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
       return { ...l, lots, qty: below(l) ? Math.min(l.qty, -lots.length) : Math.max(l.qty, lots.length) };
     }));
   }
+  // why this line takes no other price or discount, '' when it does
+  const fixed = (line, k) => (k === 'qty' ? '' : line.refundedLine ? 'Refund lines keep the original price.' : !mayPrice ? 'Only a POS manager can change prices or discounts.'
+    : k === 'price' && (line.isComboParent || line.comboParent) ? 'A combo has one price, shared by what is chosen in it. Give a discount instead.' : '');
   function pressPad(k) {
     const line = cart.find((l) => l.key === sel);
     if (readOnly || !line) return;
-    if (k === 'qty' || k === 'disc' || k === 'price') {
-      if (k !== 'qty' && line.refundedLine) { setToast('Refund lines keep the original price.'); return; }
-      if (k !== 'qty' && !mayPrice) { setToast('Only a POS manager can change prices or discounts.'); return; }
-      if (k === 'price' && (line.isComboParent || line.comboParent)) { setToast('A combo has one price, shared by what is chosen in it. Give a discount instead.'); return; }
-      setMode(k); setBuf(''); return;
-    }
+    // the digits that follow belong to the key pressed last, also when it was refused: they never go to the quantity instead
+    if (k === 'qty' || k === 'disc' || k === 'price') { setMode(k); setBuf(''); if (fixed(line, k)) setToast(fixed(line, k)); return; }
     if (line.comboParent && cart.some((l) => l.key === line.comboParent)) { setToast('Change the combo itself: it is one line.'); return; }
     if (k === 'sign') {
       if (line.refundedLine) { setToast('A refund only gives back goods.'); return; }
@@ -579,6 +584,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
       if (takesBack) { setToast('With ' + preset.name + ' everything on the order comes back.'); return; }
       setCart((prev) => prev.map((l) => (l.key === line.key || l.comboParent === line.key ? turned(l) : l))); setBuf(''); setMode('qty'); return;
     }
+    if (fixed(line, mode)) { setToast(fixed(line, mode)); return; }
     let nb = buf;
     if (k === 'back') {
       if (!buf) { if (mode === 'qty') removeLine(sel); else applyLine(line, 0); return; }
@@ -589,8 +595,8 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
     setBuf(nb);
     applyLine(line, nb === '' || nb === '-' ? 0 : parseFloat(nb));
   }
-  // goods handed over become goods that come back, and the other way round; their serial numbers are picked again
-  const turned = (l) => ({ ...l, qty: -l.qty, lots: [] });
+  // goods handed over become goods that come back, and the other way round. A lot stays, unless it would be handed over and is not here; serial numbers are picked again
+  const turned = (l) => ({ ...l, qty: -l.qty, lots: l.tracked === 'Lot' && (!below(l) || (l.lots || []).every((x) => x.here)) ? l.lots : [] });
   function applyLine(line, n) {
     if (isNaN(n)) return;
     const by = me.fullname || '';
@@ -725,7 +731,6 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
   // barcode scanner: fast keystrokes ending in Enter
   useEffect(() => {
     const onKey = (e) => {
-      if (screen !== 'products' || readOnly || modal) return;
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const at = Date.now(), s = scanRef.current;
@@ -734,6 +739,8 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
       if (e.key === 'Enter') {
         const code = s.buf.trim(); s.buf = '';
         if (code.length >= 4) {
+          e.preventDefault();                                                    // or the button touched last, which still has the focus, is pressed once more
+          if (screen !== 'products' || readOnly || modal) return;
           const own = sh.catalog.find((x) => x.barcode === code || x.code === code), pack = own ? null : sh.packs[code];
           const p = own || (pack && sh.catalog.find((x) => x.id === pack.productId));
           if (p) { tapProduct(p, pack ? pack.qty : 1); setToast('Scanned ' + (pack ? pack.qty + ' x ' : '') + p.name); } else setToast('No product with barcode ' + code);
@@ -752,7 +759,11 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
   const nonCash = R(tenders.filter((p) => !p.isCash).reduce((a, p) => a + p.amount, 0));
   const offStep = m && tenders.find((p) => (p.isCash || !m.cashOnly) && Math.abs(toStep(p.amount, { ...m, how: 'HALF-UP' }) - p.amount) > 0.004);
   const unnamed = tenders.find((p) => p.onAccount && !customer);
+  // what the preset wants to know of the customer and the order does not say yet
+  const lacking = !preset || isRefund ? '' : !customer && (preset.ident === K.prNameOnly || preset.ident === K.prAddress) ? preset.name + ' orders need a customer.'
+    : preset.ident === K.prAddress && !customer.street ? preset.name + ' orders need the address of the customer.' : '';
   const payProblem = unnamed ? 'Customer is required for ' + unnamed.name + ' payment method.'
+    : lacking ? lacking
     : offStep ? 'The amount of your payment lines must be rounded to validate the transaction. The rounding precision is ' + m.step.toFixed(2) + ' so you should set ' + toStep(offStep.amount, { ...m, how: 'HALF-UP' }).toFixed(2) + ' as payment amount instead of ' + offStep.amount.toFixed(2) + '.'
     : !payOut && nonCash > st.due + 0.001 ? 'Only cash can give change: the other payments cannot be more than the total.'
     : payOut && (st.change || tenders.some((p) => p.amount > 0)) ? 'What is paid out must be exactly the refund.'
@@ -781,8 +792,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
   }
   function goPay() {
     if (lotProblem) { setToast('Pick the ' + (lotProblem.tracked === 'Serial' ? 'serial numbers' : 'lot') + ' of ' + lotProblem.name + '.'); return; }
-    const known = preset && !isRefund && (preset.ident === K.prNameOnly || preset.ident === K.prAddress);
-    if (known && !customer) { setModal({ type: 'customer', q: '', why: preset.name + ' orders need a customer.' }); return; }
+    if (lacking) { if (customer) editCustomer(customer, lacking); else setModal({ type: 'customer', q: '', why: lacking }); return; }
     if (preset && preset.timed && !isRefund && !time) { openTimes(preset, preset.name + ' orders need a time.'); return; }
     setPays([]); setPaySel(null); setPayBuf(''); setScreen('payment');
     if (sh.methods.length === 1 && !sh.methods[0].onAccount) addPay(sh.methods[0], true);
@@ -922,13 +932,16 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
   async function receiptFor(id) {
     const [o, ls, ps, lots] = await Promise.all([detail(W.orders, id), rows(W.lines, relEq(F.lOrder, id)), rows(W.payments, relEq(F.pyOrder, id)), rows(W.packLots, relEq(F.plOrder, id))]);
     ls.sort((a, b) => num(a[F.lPlace]) - num(b[F.lPlace]) || byNumber(a, b));
-    const lines = underParents(ls.map((l) => ({ id: l.rowid, of: one(l[F.lComboParent]), ...asSold(l), child: ids(l[F.lComboParent]).length > 0, parent: l[F.lIsComboParent] === '1', shown: R(asSold(l).sums.gross + ls.filter((x) => one(x[F.lComboParent]) === l.rowid).reduce((a, x) => a + asSold(x).sums.gross, 0)), lots: lots.filter((x) => one(x[F.plLine]) === l.rowid).map((x) => x[F.plName]) })), 'id', 'of');
+    // Whoever adds the lines up comes to a figure below them: with a price that has its tax in it on the receipt every line is shown with its
+    // taxes, as Odoo does, and they make the total; without one no line is, and they make the subtotal.
+    const taxed = ls.some((l) => asSold(l).rates.included), seen = (l, qty = l.qty, disc = l.disc) => lineSums(l.price, qty, disc, l.rates)[taxed ? 'total' : 'gross'];
+    const lines = underParents(ls.map((l) => ({ id: l.rowid, of: one(l[F.lComboParent]), ...asSold(l), child: ids(l[F.lComboParent]).length > 0, parent: l[F.lIsComboParent] === '1', each: seen(asSold(l), 1, 0), shown: R(seen(asSold(l)) + ls.filter((x) => one(x[F.lComboParent]) === l.rowid).reduce((a, x) => a + seen(asSold(x)), 0)), lots: lots.filter((x) => one(x[F.plLine]) === l.rowid).map((x) => x[F.plName]) })), 'id', 'of');
     const who = rel(o[F.oPartner])[0] || {}, sum = (f) => R(lines.reduce((a, l) => a + f(l), 0));
     const card = who.sid ? sh.contacts.find((c) => c.id === who.sid) || {} : {};
     return { id, name: o[F.oName] || '', code: o[F.oCode] || '', email: o[F.oEmail] || card.email || '', date: String(o[F.oDate] || o.ctime || '').slice(0, 16), cashier: (rel(o[F.oUser])[0] || {}).fullname || '', customer: who.sid && who.name ? who.name : '', vat: card.vat || '',
       isRefund: ids(o[F.oRefundOf]).length > 0, refundOf: (rel(o[F.oRefundOf])[0] || {}).name || '', note: o[F.oNote] || '', preset: (rel(o[F.oPreset])[0] || {}).name || '', time: String(o[F.oTime] || '').slice(0, 16), lines,
-      sub: sum((l) => l.sums.sub), total: sum((l) => l.sums.total), taxes: taxTotals([].concat(...lines.map((l) => taxParts(l.sums, l.taxIds, sh.taxes)))), rounding: num(o[F.oRounding]), change: num(o[F.oChange]),
-      off: R(sum((l) => (l.price < 0 ? -l.sums.gross : lineSums(l.price, l.qty, 0, l.rates).gross - l.sums.gross))), items: lines.filter((l) => !l.parent && !(l.price < 0 && ids(o[F.oRefundOf]).length)).reduce((a, l) => R(a + Math.abs(l.qty)), 0),
+      taxed, sub: sum((l) => l.sums.sub), total: sum((l) => l.sums.total), taxes: taxTotals([].concat(...lines.map((l) => taxParts(l.sums, l.taxIds, sh.taxes)))), rounding: num(o[F.oRounding]), change: num(o[F.oChange]),
+      off: R(sum((l) => (l.price < 0 ? -seen(l) : seen(l, l.qty, 0) - seen(l)))), items: lines.filter((l) => !l.parent && !(l.price < 0 && ids(o[F.oRefundOf]).length)).reduce((a, l) => R(a + Math.abs(l.qty)), 0),
       pays: ps.sort((a, b) => String(a.ctime).localeCompare(String(b.ctime))).map((p) => ({ name: (rel(p[F.pyMethod])[0] || {}).name || '', amount: num(p[F.pyAmount]) })), invoice: rel(o[F.oInvoice])[0] || null };
   }
   // The receipt by email: the order is ticked when the email has gone out, which takes up to a minute; the cashier can go on.
@@ -970,14 +983,14 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
     } catch (e) { inWindow((x) => ({ ...x, noPlaces: true })); }
   }
   function newCustomer(name) { setModal({ type: 'newCustomer', name, idType: K.cBrn }); loadPlaces('', true); }
-  async function editCustomer(c) {
-    setModal({ type: 'newCustomer', id: c.id, name: c.name, busy: true });
+  async function editCustomer(c, why) {
+    setModal({ type: 'newCustomer', id: c.id, name: c.name, busy: true, why });
     try {
       const { row: d, allowEdit } = await record(W.contacts, c.id);
       if (!d.rowid) throw new Error('This customer could not be read.');
       const was = { name: d[F.cName] || '', phone: d[F.cPhone] || '', email: d[F.cEmail] || '', vat: d[F.cVat] || '', idType: keys(d[F.cIdType])[0] || '', idNumber: d[F.cIdNumber] || '',
         street: d[F.cStreet] || '', street2: d[F.cStreet2] || '', city: d[F.cCity] || '', zip: d[F.cZip] || '', state: (rel(d[F.cState])[0] || {}).sid || '', country: (rel(d[F.cCountry])[0] || {}).sid || '' };
-      setModal({ type: 'newCustomer', id: c.id, ...was, idType: was.idType || K.cBrn, was, company: (rel(d[F.cParent])[0] || {}).name || '', locked: !allowEdit });
+      setModal({ type: 'newCustomer', id: c.id, ...was, idType: was.idType || K.cBrn, was, company: (rel(d[F.cParent])[0] || {}).name || '', locked: !allowEdit, why });
       loadPlaces(was.country, false);
     } catch (e) { setModal({ type: 'customer', q: c.name, error: e.message }); }
   }
@@ -987,9 +1000,9 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
       .concat(WHERE.filter((f) => (now[f[1]] || '') !== x.was[f[1]]).map((f) => ctl(f[0], 29, JSON.stringify(now[f[1]] ? [{ sid: now[f[1]] }] : []))));
     if (x.idNumber && x.idType !== x.was.idType) changed.push(pick(F.cIdType, x.idType));
     if (changed.length) await update(W.contacts, x.id, changed);
-    const c = { id: x.id, name: now.name, phone: now.phone, email: x.email || '', vat: x.vat || '' };
+    const c = { id: x.id, name: now.name, phone: now.phone, email: x.email || '', vat: x.vat || '', street: x.street || x.street2 || '' };
     setShop((s) => ({ ...s, contacts: s.contacts.filter((o) => o.id !== c.id).concat([c]).sort((a, b) => a.name.localeCompare(b.name)) }));
-    if (customer && customer.id === c.id) { loadCustomer(c.id, c.name); setModal(null); } else setModal({ type: 'customer', q: c.name });
+    if (customer && customer.id === c.id) { loadCustomer(c.id, c.name, c.street); setModal(null); } else setModal({ type: 'customer', q: c.name });
     setToast(changed.length ? c.name + ' saved' : 'Nothing was changed');
   }
   async function saveCustomer(x) {
@@ -1002,9 +1015,9 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
       const own = ABOUT.map((f) => ctl(f[0], f[1], now[f[2]] || '')).concat([x.idNumber ? pick(F.cIdType, x.idType || K.cBrn) : null]).filter((c) => c && c.value)
         .concat(WHERE.filter((f) => x[f[1]]).map((f) => ctl(f[0], 29, JSON.stringify([{ sid: x[f[1]] }]))));
       const row = await add(W.contacts, own.concat(await formStart(W.contacts, own)));
-      const c = { id: row.rowid, name: x.name.trim(), phone: phoneOf(x.phone), email: x.email || '', vat: x.vat || '' };
+      const c = { id: row.rowid, name: x.name.trim(), phone: phoneOf(x.phone), email: x.email || '', vat: x.vat || '', street: x.street || x.street2 || '' };
       setShop((s) => ({ ...s, contacts: s.contacts.concat([c]).sort((a, b) => a.name.localeCompare(b.name)) }));
-      loadCustomer(c.id, c.name); setModal(null); setToast(c.name + ' added');
+      loadCustomer(c.id, c.name, c.street); setModal(null); setToast(c.name + ' added');
     } catch (e) { setModal({ ...x, busy: false, error: e.message }); }
   }
   // what the worksheet's own form starts with, for the fields not given here
@@ -1185,6 +1198,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
         </div>))}
     </div></>));
   if (modal && modal.type === 'newCustomer') modalEl = modalBox(modal.id ? 'Edit customer' : 'New customer', (<>
+    {modal.why && <div className="px-4 py-2 text-sm text-amber-800 bg-amber-50">{modal.why}</div>}
     {modal.locked && <div className="px-4 py-2 text-sm text-amber-800 bg-amber-50">You may see this customer but not change it. Ask a manager.</div>}
     <div className="p-4 grid grid-cols-2 gap-3 overflow-y-auto">
       <div className="col-span-2">{entry('Name', 'name', 'text', true)}</div>
@@ -1197,7 +1211,7 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
           <option value={K.cMyKad}>MyKad/MyTentera/MyPR/MyKAS</option><option value={K.cBrn}>Business Registration Number</option><option value={K.cPassport}>Passport</option><option value={K.cArmy}>Army</option>
         </select></label>}
       {!modal.company && entry('ID Number', 'idNumber')}
-      {!modal.company && <div className="col-span-2 text-xs text-slate-500 border-t pt-2">Address: only needed for an e-invoice.</div>}
+      {!modal.company && <div className="col-span-2 text-xs text-slate-500 border-t pt-2">{modal.why ? 'Address' : 'Address: only needed for an e-invoice.'}</div>}
       {!modal.company && <div className="col-span-2">{entry('Street', 'street')}</div>}
       {!modal.company && entry('Street 2', 'street2')}
       {!modal.company && entry('City', 'city')}
@@ -1446,14 +1460,14 @@ function POSTerminal({ value, onChange, disabled, formData, env, currentControl 
         {s.lines.map((l) => (
           <div key={l.id} className={'mb-1 ' + (l.child ? 'pl-3' : '')}>
             <div className="flex justify-between gap-2"><span>{l.qty * up} {l.name}</span>{!l.child && <span className="font-mono">{n(l.shown)}</span>}</div>
-            {!l.child && !l.parent && l.price > 0 && Math.abs(l.qty) !== 1 && <div className="text-[11px] pl-3">{l.price.toFixed(2)} / unit</div>}
-            {l.disc > 0 && !l.child && <div className="text-[11px] pl-3">{l.disc}% discount off{l.parent ? '' : ' on ' + l.price.toFixed(2)}</div>}
+            {!l.child && !l.parent && l.price > 0 && Math.abs(l.qty) !== 1 && <div className="text-[11px] pl-3">{l.each.toFixed(2)} / unit</div>}
+            {l.disc > 0 && !l.child && <div className="text-[11px] pl-3">{l.disc}% discount off{l.parent ? '' : ' on ' + l.each.toFixed(2)}</div>}
             {l.lots.length > 0 && <div className="text-[11px] pl-3">SN/Lot: {l.lots.join(', ')}</div>}
             {l.note && <div className="text-[11px] pl-3 italic">{l.note}</div>}
           </div>))}
         {s.note && <div className="italic">{s.note}</div>}
         {rule}
-        {pair('Subtotal', n(s.sub))}
+        {pair(s.taxed ? 'Subtotal without tax' : 'Subtotal', n(s.sub))}
         {s.taxes.map((t) => <div key={t.id}>{pair(t.name + (t.rate ? '' : ' (0%)'), n(t.amount))}<div className="text-[11px] pl-3 text-slate-600">Base {n(t.base)}</div></div>)}
         {s.rounding !== 0 && pair('Rounding', n(s.rounding))}
         {pair('Total', money(R(s.total + s.rounding) * up), 'font-bold text-sm mt-1')}
@@ -1884,6 +1898,8 @@ function one(v) { return ids(v)[0] || ''; }
 function keys(v) { if (!v) return []; if (Array.isArray(v)) return v; const a = json(v, null); return Array.isArray(a) ? a : [String(v)]; }
 function filled(v) { return v !== undefined && v !== null && v !== ''; }
 function num(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+// by Sequence; with the same one, or without, what was made first stands first, as in the lists of the app (autoid: the place in what was made in one go)
+function inOrder(seq) { return (a, b) => num(a[seq]) - num(b[seq]) || String(a.ctime).localeCompare(String(b.ctime)) || num(a.autoid) - num(b.autoid); }
 function setOf(taxIds) { return (taxIds || []).slice().sort().join(','); }
 function upFrom(id, up) { const out = []; let c = id; while (c && out.length < 20) { out.push(c); c = up[c]; } return out; }
 function ctl(controlId, type, value) { return { controlId, type, value }; }

@@ -1,0 +1,53 @@
+{
+ "flow": "E2E-NEW-29",
+ "round": "3",
+ "turn": 1,
+ "at": "2026-12-28 10:26",
+ "secs": 1192,
+ "got": {
+  "1": "error",
+  "2": "pass",
+  "3": "pass",
+  "4": "error",
+  "5": "pass",
+  "6": "error",
+  "7": "error",
+  "8": "blocked",
+  "9": "error",
+  "10": "error",
+  "11": "error",
+  "12": "blocked",
+  "14": "fail",
+  "15": "error",
+  "16": "error",
+  "17": "error"
+ },
+ "lost": [
+  1,
+  4,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17
+ ],
+ "won": [],
+ "note": [],
+ "failed": [
+  "FAILED 10:08:27 Invoices › Purchase - A posted bill gives the goods received their value | TRB/2026/00054 | 筛选条件值为空 Purchase Order Lines at step What the dropshipped goods are worth now | run 6b31c49bbecccd95cf47afc2 wf 6b2b5d95ffa867db910600f2",
+  "FAILED 10:10:17 Invoices › Purchase - A posted bill gives the goods received their value | TRB/2026/00055 | 筛选条件值为空 Purchase Order Lines at step What the dropshipped goods are worth now | run 6b31c509fde3866cd8520bb4 wf 6b2b5d95ffa867db910600f2",
+  "FAILED 10:11:14 Invoices › Purchase - A posted bill gives the goods received their value | TRB/2026/00056 | 筛选条件值为空 Purchase Order Lines at step What the dropshipped goods are worth now | run 6b31c542becccd95cf47bd18 wf 6b2b5d95ffa867db910600f2",
+  "FAILED 10:11:44 Invoices › Purchase - A posted bill gives the goods received their value | TRB/2026/00055 | 筛选条件值为空 Purchase Order Lines at step What the dropshipped goods are worth now | run 6b31c560ffa867db91f876a1 wf 6b2b5d95ffa867db910600f2",
+  "FAILED 10:11:48 Invoices › Purchase - A posted bill gives the goods received their value | TRB/2026/00056 | 筛选条件值为空 Purchase Order Lines at step What the dropshipped goods are worth now | run 6b31c564fde3866cd8521547 wf 6b2b5d95ffa867db910600f2",
+  "FAILED 10:12:14 Invoices › Purchase - A posted bill gives the goods received their value | TRB/2026/00055 | 筛选条件值为空 Purchase Order Lines at step What the dropshipped goods are worth now | run 6b31c57effa867db91f88167 wf 6b2b5d95ffa867db910600f2",
+  "FAILED 10:12:17 Invoices › Purchase - A posted bill gives the goods received their value | TRB/2026/00056 | 筛选条件值为空 Purchase Order Lines at step What the dropshipped goods are worth now | run 6b31c581ffa867db91f88328 wf 6b2b5d95ffa867db910600f2",
+  "FAILED 10:16:20 Invoices › Purchase - A posted bill gives the goods received their value | TRB/2026/00056 | 筛选条件值为空 Purchase Order Lines at step What the dropshipped goods are worth now | run 6b31c674e4b29d3f7d6b95e8 wf 6b2b5d95ffa867db910600f2"
+ ]
+}

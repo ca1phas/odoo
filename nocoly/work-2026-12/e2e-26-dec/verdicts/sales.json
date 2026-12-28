@@ -1,0 +1,388 @@
+{
+ "module": "sales",
+ "flows": [
+  {
+   "id": "E2E-SALES-01",
+   "verdict": "satisfied",
+   "why": "Five customers and addresses, a category, two goods, three services and 300 of each good on the shelf were made as a user would. The invoice and the delivery contact were saved without a refusal (SALES-B1 is gone), each product got its variant with price, cost and weight by itself, and the services ask for no stock.",
+   "records": [
+    "Contacts: TEST 26DEC SALES Kilang Maju, Maju accounts, Maju store, Johor Office Dealer, Lion City Trading",
+    "Products: TEST 26DEC SALES oak desk, office chair, assembly, site visit, delivery charge",
+    "Product Categories: TEST 26DEC SALES furniture",
+    "Stock: 300 oak desk and 300 office chair at WH/Stock"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-02",
+   "verdict": "satisfied",
+   "why": "A quotation went all the way to the bank: addresses, terms and prices came by themselves, the print is right, delivery, invoice, journal entry, payment and the figures of customer and product all agree. A line without a product or without a unit is refused; the red mark on the cell says what to fill in.",
+   "records": [
+    "Orders: S00977 (all steps), S00992 (steps 1-4 again)",
+    "Invoices: INV/2026/00060",
+    "Products: TEST 26DEC SALES oak desk, assembly"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-03",
+   "verdict": "satisfied",
+   "why": "Six of ten stools went out, the rest came back as a waiting delivery that reserved by itself when the purchase arrived; two invoices made the total of the order and were paid in parts. The line shows what is there and what is coming, a delivery closed short tells the salesperson and lets the order be invoiced as finished, and a cancelled order gives everything back (SALES-G1, G2 and G3 hold). Settled: a partly reserved delivery shows a second detailed line with 0 for what is missing; Quantity To Invoice is no column of the order's lines, just as in Odoo.",
+   "records": [
+    "Contacts: TEST 26DEC SALES r4 Bukit Stool Supplier",
+    "Products: TEST 26DEC SALES r4 bar stool",
+    "Orders with Customer Reference TEST 26DEC SALES r4 stools, five more, all at once",
+    "Transfers: WH/OUT/04494 closed short"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-04",
+   "verdict": "satisfied",
+   "why": "A deposit of 30 percent was invoiced per tax, posted to 440400 and paid; the final invoice took it off again, both invoices make the total of the order and the deposit account ends at zero for it. Three wrong values were refused with the reason, a cancelled deposit was not taken off, and Recreate gave a clean quotation without the old deposit lines (SALES-B5 stays repaired).",
+   "records": [
+    "Orders: S01042 (deposit and balance), S01043 (cancelled deposit, order cancelled at the end to free its desk), S01044 (recreated quotation)",
+    "Invoices: INV/2026/00071 (deposit) and the final invoice of S01042"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-05",
+   "verdict": "satisfied",
+   "why": "Dealer prices by category, quantity and date, a second list on top of the first, six wrong rules refused with a clear message, a loop caught and shown, and the order took the right price each time, also by the pack through delivery and invoice. Settled: a price list in ringgit has an empty Currency, because the form says so and the picker offers only foreign money.",
+   "records": [
+    "Pricelists: TEST 26DEC SALES Dealer prices, VIP prices, Loop A and Loop B (both archived)",
+    "Contacts: TEST 26DEC SALES Johor Office Dealer has the price list Dealer prices",
+    "Orders: three quotations with Customer Reference TEST 26DEC SALES dealer 1, 2, 3; dealer 3 is delivered and has a draft invoice"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-06",
+   "verdict": "satisfied",
+   "why": "Typed discounts and hand prices stayed, a discount on the whole order and a fixed one came per tax, invoices said what the quotation said, also with tax included. No failed run.",
+   "records": [
+    "Orders of TEST SALES Kilang Maju (disc, incl)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-07",
+   "verdict": "bug",
+   "why": "Templates, dealer prices, the print and optional extras work. Recreate put the extras that the customer had taken to 0; after the repair of 26 December still when the copy was made in the last seconds of a minute.",
+   "records": [
+    "Orders: template S01078, S01087, S01089 (recreated copies)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SALES-B1",
+    "E2E-SALES-B8"
+   ]
+  },
+  {
+   "id": "E2E-SALES-08",
+   "verdict": "satisfied",
+   "why": "Variants and their prices, the price rule, the combo with its messages when a choice is missing, changes of quantity, discount and choice, delivery and invoice all gave the expected figures. A combo product has no Sales Taxes field, as in Odoo; the flow text is wrong there.",
+   "records": [
+    "Products: TEST SALES lamp, Desk set",
+    "Orders S01095 and the orders of later runs"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-09",
+   "verdict": "satisfied",
+   "why": "Methods of both providers were set up, wrong set-ups and unfit orders were refused with their reason, and archive and unarchive work. The reasons come as cards, seen in the run history.",
+   "records": [
+    "Delivery Methods: TEST SALES Van, Courier, Parcel locker (six archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-10",
+   "verdict": "satisfied",
+   "why": "The charge was added, updated, made free, carried to the print, delivery and invoice, refused after invoicing, removed again, and the real cost arrived after delivery. No failed run.",
+   "records": [
+    "Orders: S01141, S01146",
+    "Delivery Methods: TEST SALES Own truck (archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-11",
+   "verdict": "satisfied",
+   "why": "Quantities up, down, to 0 and back, a new line, new address and date: the open delivery followed each change, no second delivery before the back order. Closed fields, the refusal below the delivered quantity, lock and unlock and both invoices were right. No failed run.",
+   "records": [
+    "Orders: S01153"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-12",
+   "verdict": "satisfied",
+   "why": "Cancel asked first and left nothing open: draft invoice and open delivery cancelled, reservation given back, done delivery and posted invoice stayed. Credit notes, the deposit given back with a Send payment, the lock and the list buttons on two quotations all worked. Salesperson stays open on a cancelled order, as in Odoo.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-13",
+   "verdict": "satisfied",
+   "why": "Return before and after payment: stock, order quantities, the automatic credit note, the refund with a Send payment, Nothing to Deliver and the customer's Total Invoiced all agreed.",
+   "records": [],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-14",
+   "verdict": "bug",
+   "why": "Grouping, splitting, one payment for three invoices, upselling and Invoicing Closed work. After cancelling a grouped draft one order stays Fully Invoiced and cannot be invoiced, and a delivery address chosen by hand as the customer itself is overwritten.",
+   "records": [
+    "Orders: S01196-S01198 (run 1), S01205, S01206 (run 3, S01206 was stuck)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SALES-B2",
+    "E2E-SALES-B3"
+   ]
+  },
+  {
+   "id": "E2E-SALES-15",
+   "verdict": "bug",
+   "why": "Warnings, duplicate notice, change of customer, expiry, activity plan and prepayment work. A call marked Done stays in My Activities, and the Send window does not show who the mail goes to.",
+   "records": [
+    "Orders: S01214, S01217"
+   ],
+   "not_tested": [
+    "step 9: nothing was sent (window only read)"
+   ],
+   "findings": [
+    "E2E-SALES-B4",
+    "E2E-SALES-B5"
+   ]
+  },
+  {
+   "id": "E2E-SALES-16",
+   "verdict": "satisfied",
+   "why": "Price list in SGD, export tax, rate of the document date, print, delivery, invoice, entry, payment and the closed currency all behaved. As in Odoo the invoice is rounded per line (2,222.63 against 2,222.64 for total x rate) and that one sen is booked as an exchange difference.",
+   "records": [
+    "Invoices: INV/2026/00194",
+    "Exchange: EXCH/2026/00027"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-SALES-17",
+   "verdict": "bug",
+   "why": "Dropship, buy-to-order, their receipts, deliveries, invoice and the to-do on a cancelled order all work. The message about a missing vendor stays on the order after the vendor is added and the request is made.",
+   "records": [
+    "Orders: S01289, S01295, S01309",
+    "Purchase Orders: P00619"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SALES-B6"
+   ]
+  },
+  {
+   "id": "E2E-SALES-18",
+   "verdict": "partly",
+   "why": "Route on the line and from the category, both transfers, dates, carrier, changes, cancels and archiving all work. The waiting delivery reads 'Waiting' instead of 'Waiting Another Operation'.",
+   "records": [
+    "Orders: S01315, S01318"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-SALES-B7"
+   ]
+  },
+  {
+   "id": "E2E-SALES-19",
+   "verdict": "satisfied",
+   "why": "Every figure moved by the right amount for the own customer and product, read with the pages' own chart requests filtered to them: quotation, confirm, date filter and click, delivery, invoice, payment, overdue and credit note, cancel, export order in ringgit, opportunity and Lost.",
+   "records": [
+    "Contacts: TEST 26DEC SALES Report customer"
+   ],
+   "not_tested": [],
+   "findings": []
+  }
+ ],
+ "findings": [
+  {
+   "step": 12,
+   "kind": "bug",
+   "title": "Recreate zeroes an optional extra that the customer had taken",
+   "happens": "The copy has the chair under the Optional section at Quantity 0, Total 832.20. The source order has Quantity 1, Total 957.60. No message.",
+   "should": "The copy keeps all quantities of the source order (Odoo does): extra chair 1, Total 957.60.",
+   "repeat": "Confirmed order with a section ticked Optional Line and 1 product under it with Quantity 1; row menu (...) of the order in Sales > Orders > Recreate; Submit; wait 30 s.",
+   "cause": "Workflow 'Sales - The lines of an optional section start at quantity 0' (6b2e1d7ee4b29d3f7ddf1839) also runs when the copied heading is created with Optional Line already ticked; it ran at the time of each copy (run 6b2f9891f628c04aa3421a11, 26 Dec 18:36:04) and set the quantities under it to 0.",
+   "where": "workflow 6b2e1d7ee4b29d3f7ddf1839 on Order Lines",
+   "owner": "Travis",
+   "effect": "A repeat order silently leaves out goods the customer bought before; the quotation is too low.",
+   "evidence": [
+    "run 6b2f9891f628c04aa3421a11",
+    "orders S01087, S01089"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "id": "E2E-SALES-B1",
+   "flow": "E2E-SALES-07"
+  },
+  {
+   "step": 3,
+   "also": "4",
+   "kind": "bug",
+   "title": "Cancelling a grouped invoice leaves all but one order Fully Invoiced",
+   "happens": "A and B stand on one draft. After Cancel on it, one order reads To Invoice again, the other stays Fully Invoiced although its line has Quantity Invoiced 0 and To Invoice 2. Create Invoice is not offered on it.",
+   "should": "Every order on the cancelled invoice reads To Invoice again.",
+   "repeat": "Two confirmed orders of one customer, tick both, Create Invoice, Each customer. Cancel the draft. Wait two minutes and read both orders.",
+   "cause": "Workflow 'Orders: Invoice Status when an invoice's Status changes' 6ab9fa1e94093ab76b2bc09e looks up one single order from the invoice's Sales Orders relation and sets only that one. The line workflow 6ab2d2df94093ab76bdda713 is not triggered, as no trigger field of the line changes.",
+   "where": "Workflow 6ab9fa1e94093ab76b2bc09e (Invoices)",
+   "owner": "Casimir",
+   "effect": "The order can never be invoiced unless someone retypes a line: goods are delivered and not billed.",
+   "evidence": [
+    "S01206: Lines to invoice 1, Invoice Status Fully Invoiced; run 6b2fd521e4b29d3f7d2b1c90 changed only S01205",
+    "seen in runs 1, 2 and 3 of the flow"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-SALES-14",
+   "id": "E2E-SALES-B2"
+  },
+  {
+   "step": 1,
+   "kind": "bug",
+   "title": "A delivery address chosen by hand as the customer itself is replaced by the store",
+   "happens": "On a new quotation the Delivery Address is set by hand to the customer. About 20 s after saving it is changed to the customer's delivery address (the store).",
+   "should": "What was chosen by hand stays, as the workflow's own description and Odoo say.",
+   "repeat": "Customer with an address of type Delivery. New Quotation, Customer, set Delivery Address to the customer itself, submit, wait 30 s.",
+   "cause": "Workflow 'Sales - A new order takes the addresses and the salesperson of its customer' 6b2ab55abecccd95cf9c6a8c: its path Yes treats Delivery Address = customer as not chosen (the new form pre-fills the customer, so both look the same).",
+   "where": "Orders / workflow 6b2ab55abecccd95cf9c6a8c",
+   "owner": "Casimir",
+   "effect": "Goods go to the wrong place without any notice. Way round: choose the address again on the saved order.",
+   "evidence": [
+    "S01198: chosen on the new form, stored as Maju store",
+    "seen again in runs 2 and 3 and in a hand test"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-SALES-14",
+   "id": "E2E-SALES-B3"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Activities marked Done stay in My Activities",
+   "happens": "After Mark Done the call reads Done on the quotation but is still listed in My Activities.",
+   "should": "My Activities lists only what is still to do, as in Odoo.",
+   "repeat": "Activities > My Activities: search a call that was marked Done.",
+   "cause": "View My Activities 6ab0d3afe43d174ab3753767 of worksheet Activities 6ab0cfb1805aef703286d929 filters only Assigned To = current user, with no filter on Status or Active; Mark Done leaves Active on.",
+   "where": "Activities, view My Activities",
+   "owner": "not known",
+   "effect": "The personal to-do list fills with finished work.",
+   "evidence": [
+    "TEST 26DEC SALES ask for an answer: Status Done, still listed",
+    "an older Done activity of S00741 is listed the same way"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SALES-15",
+   "id": "E2E-SALES-B4"
+  },
+  {
+   "step": 9,
+   "kind": "gap",
+   "title": "The Send window of an order does not show who the mail goes to",
+   "happens": "The window has only Message and Copy To. No recipient, no customer name, no subject.",
+   "should": "The salesperson sees the recipient (and subject) before sending, as in Odoo's composer.",
+   "repeat": "A quotation, button Send; read the window and close it.",
+   "cause": "not proved: the button's form was read on screen only and holds Message and Copy To",
+   "where": "Orders, button Send",
+   "owner": "not known",
+   "effect": "A mail can go to a wrong or missing address without the sender seeing it.",
+   "evidence": [
+    "picture and text of the window on S01217"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SALES-15",
+   "id": "E2E-SALES-B5"
+  },
+  {
+   "step": 7,
+   "kind": "bug",
+   "title": "Delivery Message 'dropship product has no vendor' stays after the order is bought",
+   "happens": "Order with a dropship product without vendor gets the Delivery Message. Vendor added, order Cancel, Set to Quotation, Confirm: the request for quotation is made, but the order still says 'A dropship product has no vendor: add one under the product's Vendors.'",
+   "should": "The message goes once the line is bought (or at Cancel).",
+   "repeat": "Goods without vendor, order line Route Dropship, Confirm; add the vendor on the product; on the order Cancel, Set to Quotation, Confirm; open Other Info > Delivery Message.",
+   "cause": "Workflow 6b25321cbecccd95cfac4e50 'buy one dropship line' writes the message in 'Say the vendor is missing' and its vendor branch never clears it. 6b10ae657550ca82e6bcedd7 (cancelled order) step 'Nothing more to say about its delivery' clears Delivery Message only when it contains 'could not be ordered', so this text survives the cancel too.",
+   "where": "Orders > Delivery Message 6b252abcbb0a1fd6d9bf7694; workflows 6b25321cbecccd95cfac4e50 (Teh Li Wei), 6b10ae657550ca82e6bcedd7 (Casimir)",
+   "owner": "Teh Li Wei",
+   "effect": "The salesperson believes the goods are still not ordered and may order them again.",
+   "evidence": [
+    "run 1 and run 2 of step 7",
+    "shots/salesd/E2E-SALES-17-r2-7.jpg",
+    "S01295 with request P00619"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-SALES-17",
+   "id": "E2E-SALES-B6"
+  },
+  {
+   "step": 2,
+   "kind": "gap",
+   "title": "A delivery waiting for the step before reads 'Waiting', not 'Waiting Another Operation'",
+   "happens": "In a two-step route the delivery from the showroom has Status Waiting, the same word as a delivery that waits for stock.",
+   "should": "Waiting Another Operation, as in Odoo (the Transfers Status field already has this option).",
+   "repeat": "Route with two Pull From rules (Stock to Showroom; Showroom to Customers, Trigger Another Rule); order with that route, Confirm; open the delivery.",
+   "cause": "Workflow 'Inventory Sub - One line of a confirmed sales order reaches its delivery' step 'Confirm delivery (Waiting)' writes option be5f6b70-28aa-46da-bd47-0d7aa857c302 (Waiting) into Transfers Status ba0a.",
+   "where": "workflow 'Inventory Sub - One line of a confirmed sales order reaches its delivery' (Casimir)",
+   "owner": "Casimir",
+   "effect": "The warehouse clerk cannot tell whether a delivery lacks stock or waits for the internal transfer.",
+   "evidence": [
+    "run 1 step 2",
+    "shots/salesd/E2E-SALES-18-r1-2.jpg"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "flow": "E2E-SALES-18",
+   "id": "E2E-SALES-B7"
+  },
+  {
+   "step": 12,
+   "kind": "bug",
+   "title": "Recreate puts extras to 0 when the copy is made at the end of a minute",
+   "happens": "The copy of an order with an extra the customer had taken (quantity 1, total 957.60) had the extra at 0 and the total 832.20. Copies made at 12:18:58, 17:29:57 and 17:30:57 were wrong, copies made earlier in a minute were right (12:35:35, 17:25:54 and three more).",
+   "should": "The copy keeps the quantities of the order it was made from, as Duplicate does in Odoo.",
+   "repeat": "Sales > Orders > Quotations & Orders: Recreate an order with an optional section whose product has quantity 1, press Submit at second 55 to 58 of a minute, look at the quantity after 15 seconds.",
+   "cause": "proved: step Did Recreate copy this heading? of workflow 6b2e1d7ee4b29d3f7ddf1839 allowed 30 seconds between the time the order was made and the time its heading was changed, but both times reach the step without seconds; made at 12:18:58 and changed at 12:19:05 counted as 60 seconds.",
+   "where": "Order Lines / workflow Sales - The lines of an optional section start at quantity 0 6b2e1d7ee4b29d3f7ddf1839",
+   "owner": "Travis",
+   "effect": "About one copy in ten is offered without the extras, at a lower total.",
+   "evidence": [
+    "S01378 (repeat 1), S01545, S01546: wrong; S01540 to S01543: right; what the step got: 2026-12-27 17:25 / 2026-12-27 17:25 / 2026-12-27 17:25"
+   ],
+   "times_seen": 3,
+   "old": "E2E-SALES-B1",
+   "flow": "E2E-SALES-07",
+   "id": "E2E-SALES-B8"
+  }
+ ],
+ "noticed": [
+  "Not on records of these flows, seen twice on 26 December: 'Inventory - Initialize Transfer Draft' (6ac5ac57c95312eaa1687e27) failed on WH/OUT/04450 at 14:49:57 (run 6b2f6395ffa867db91a45423) and on WH/OUT/04462 at 14:55:36 (run 6b2f64e8f628c04aa3354bf1), 'data does not exist' at the step 'As soon as possible, as in the form'. Whose transfers they are and why the record was missing is not proved.",
+  "Pricelists: the Rules table and the row window show Fixed Price without its currency; the rule's own form shows SGD.",
+  "Sales Analysis counts the export order as 2,222.63 (sum of rounded lines); the order's Total (MYR) says 2,222.64."
+ ]
+}

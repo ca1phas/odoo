@@ -1,0 +1,2 @@
+const p = ems.page; const d = p.locator('.mui-dialog-dialog:visible, .hap-modal:visible, [class*=dialog]:visible').filter({hasText: /Import Confirm/}).last();
+const bs = d.locator('button:visible, .Button:visible, .ming.Button:visible'); console.log('buttons', JSON.stringify(await bs.allInnerTexts())); const ok = bs.filter({hasText: /^\s*(OK|Confirm|Import|Start Import|Sure)\s*$/}).last(); if (await ok.count()) { await ok.click(); await sleep(20000); } await p.screenshot({path: 'shots/mrpr/imp6.jpg', type: 'jpeg', quality: 45});

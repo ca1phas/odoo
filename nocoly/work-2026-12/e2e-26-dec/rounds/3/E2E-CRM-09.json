@@ -1,0 +1,29 @@
+{
+ "flow": "E2E-CRM-09",
+ "round": "3",
+ "turn": 0,
+ "at": "2026-12-28 02:23",
+ "secs": 557,
+ "got": {
+  "1": "fail",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass",
+  "11": "pass",
+  "12": "pass",
+  "13": "pass",
+  "14": "pass"
+ },
+ "lost": [
+  1
+ ],
+ "won": [],
+ "note": [],
+ "failed": []
+}

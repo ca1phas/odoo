@@ -1,0 +1,611 @@
+{
+ "module": "wms",
+ "flows": [
+  {
+   "id": "E2E-WMS-01",
+   "verdict": "partly",
+   "why": "Both warehouses open by themselves with places, operation types, routes, rules, station and the resupply route, and every refusal works. After the short name was corrected everything follows except the barcodes of the places, which keep the wrong short name.",
+   "records": [
+    "Warehouses: TEST 26DEC WMS Main (XVQ, first LHZ) and TEST 26DEC WMS Branch (CRQ)",
+    "Contacts: TEST 26DEC WMS Supplier, Customer, Owner, Branch address",
+    "Unit TEST 26DEC WMS Carton of 12, category TEST 26DEC WMS Hardware",
+    "Locations: Shelf A, Shelf B, Bin 1, Bin 2, Rack North, Level 1, Branch shelf"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B1"
+   ]
+  },
+  {
+   "id": "E2E-WMS-02",
+   "verdict": "satisfied",
+   "why": "The delivery was received, put on two shelves by hand and valued: 100 brackets are worth 800.00 and two cartons of hinges count as 24 pieces worth 60.00, the same on the operation, the stock line and the product. An unannounced receipt posts straight from the draft, a done receipt is closed, and the product shows its places and movements.",
+   "records": [
+    "Products: TEST 26DEC WMS bracket, hinge",
+    "Transfers: XVQ/IN/04402 and the second receipt of 10 brackets"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-03",
+   "verdict": "satisfied",
+   "why": "150 panels were promised to three deliveries, moved to the urgent one, shipped with slip and tracking link, the rest followed by itself when goods came, and two people at the same moment did not reserve the same goods twice. The drawn signature is stored and shown on the delivery (tested on 27 December, when the test browser had learned to send a drawing).",
+   "records": [
+    "Transfers: XVQ/OUT/04419 (delivery B), XVQ/OUT/04421 (delivery C), delivery A with its backorder, D and E (cancelled)",
+    "Product TEST 26DEC WMS panel, delivery method TEST 26DEC WMS Courier"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-04",
+   "verdict": "partly",
+   "why": "Less, more or nothing on the truck is booked as it came: 40 of 60 with a backorder of 20, 15 of those 20 without a rest, 12 instead of 10, seals that did not come at all, a type that always or never splits. Late dates, an extra product on the receipt and closing the special type work, and the seven receipts add up to the 81 valves on hand. A line that the app has just made cannot be changed in its first seconds, because its Date is still empty (repeats of 28 December).",
+   "records": [
+    "Products: TEST 26DEC WMS valve, seal",
+    "Transfers: XVQ/IN/04438 with backorder XVQ/IN/04441, XVQ/IN/04465 and the receipts between them, two with XVQ/SPL/",
+    "Operation type TEST 26DEC WMS Split receipts (archived at the end)"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B16"
+   ]
+  },
+  {
+   "id": "E2E-WMS-05",
+   "verdict": "satisfied",
+   "why": "The reservation follows every change of a confirmed delivery: 20 to 35 to 8, an added product, a second shelf, a deleted line, a quantity set to 0, only the picked goods shipped, a split and a sale at the counter. One expectation of step 10 was put right: when the place goes from Shelf A back to MA/Stock, the 10 pins are reserved again after Check Availability, not by themselves; Odoo 19 does the same (stock_move.py, write looks again only for lines that lie outside the new place) and workflow 6b2d9789becccd95cf7c017d says so in its code.",
+   "records": [
+    "Products: TEST 26DEC WMS brace, pin",
+    "Transfers: receipt of 80 and 30, delivery D with backorder XVQ/OUT/04479 (cancelled), XVQ/OUT/04490 and 04491, 04500 and 04502 (cancelled), counter sale of 2"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-06",
+   "verdict": "partly",
+   "why": "Returns work from start to end: a part comes back with its value, 0 and nothing left are refused with a reason, an exchange sends the replacement, goods go back to the vendor. But a repair made from a return of the second warehouse opens with the repair type and the stock place of the first warehouse, because a new warehouse gets no Repairs operation type.",
+   "records": [
+    "Transfers: receipt R, delivery B and C and six returns of TEST 26DEC WMS stool",
+    "Repair Orders: one cancelled repair of the stool"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B2"
+   ]
+  },
+  {
+   "id": "E2E-WMS-07",
+   "verdict": "satisfied",
+   "why": "The opening stock, planned counts, corrections, a stock that changed during the count, a count of reserved goods, set to 0, a taken-back correction, an over-pick, a serial number and goods with lots all end with the right quantity and value; every wrong count is refused with a reason.",
+   "records": [
+    "Stock lines, deliveries and counts of TEST 26DEC WMS r2 gasket, scanner and paint"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-08",
+   "verdict": "satisfied",
+   "why": "A minimum and maximum per place tells what to buy, in full cartons; one press makes the request, a second one orders nothing twice, two rules ticked together land on the open request, and the goods arrive on the shelf where the rule stands. Snooze, a quantity by hand, Automate, Replenish on the product, a missing route and a second rule for the same place all behave.",
+   "records": [
+    "Reordering rules, requests, receipts and deliveries of TEST 26DEC WMS r2 filter, gauge, nozzle and orphan part"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-09",
+   "verdict": "satisfied",
+   "why": "Goods change their shelf by transfer and by Relocate without changing their value, a promised line moves together with its reservation, an own rule refills the picking shelf from the bulk place, and the branch is supplied over the road: 45, then 18 of 30, with one piece lost on the way and written off.",
+   "records": [
+    "Internal transfers, two reordering rules, route and stock rule of TEST 26DEC WMS block, clip and screw"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-10",
+   "verdict": "satisfied",
+   "why": "Received goods find their shelf by themselves: by weight and by number, on the shelf used last, on the fixed shelf, and on to the cold room by a push rule with a condition, with and without a transfer of its own. Wrong capacities, wrong rules and an unreadable condition are refused or explained.",
+   "records": [
+    "Storage category, places, putaway rules, route, stock rule and receipts of TEST 26DEC WMS dowel, plate, lead brick, rope and vaccine"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-11",
+   "verdict": "bug",
+   "why": "Packing, boxes in bigger boxes, shelf rules for boxes, moving, partly emptying and shipping them all give the right contents and places. But when a box inside a bigger one is unpacked, the bigger one keeps its place although it holds nothing, and the next change of its Container stops the workflow. A box chosen as container of its own container is taken out again without a word. Moving a whole box with Relocate sometimes takes one of its products out of the box (repeats of 28 December).",
+   "records": [
+    "Package types, two archived operation types and putaway rules, deliveries, receipts and packages of TEST 26DEC WMS mug, saucer and tile",
+    "Packages PACK/00172 and PACK/00181 to PACK/00185"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B3",
+    "E2E-WMS-B4",
+    "E2E-WMS-B15"
+   ]
+  },
+  {
+   "id": "E2E-WMS-12",
+   "verdict": "partly",
+   "why": "Lots work from the vendor to the recall: numbers and dates come by themselves, the first to expire leaves first, expired lots stay, a return and a return to the vendor take only the right lots. Only the refusal of an unknown lot number gives a wrong reason: it says that no number was entered.",
+   "records": [
+    "Transfers: XVQ/KL/04960, XVQ/KL/04980, XVQ/OUT/04965",
+    "Lots & Serial Numbers: TEST 26DEC WMS L-1, L-2, L-101 to L-103, L-A, L-B"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B5"
+   ]
+  },
+  {
+   "id": "E2E-WMS-13",
+   "verdict": "bug",
+   "why": "In the repeats a return of 1 piece with a serial number took 2 pieces out of the stock. Everything else is right.",
+   "records": [
+    "Transfers: XVQ/OUT/05026",
+    "Lots & Serial Numbers: TEST 26DEC WMS S-0001 to S-0005, S-1001 to S-1010"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B14"
+   ]
+  },
+  {
+   "id": "E2E-WMS-14",
+   "verdict": "bug",
+   "why": "Scrap takes the goods out with reason and value, asks before it goes below zero, frees the reservation of an open delivery and orders again when asked. But choosing the lot on a scrap throws away the shelf that was typed and puts WH/Stock there, and the stock move of a scrap can be looked up only in the first five minutes.",
+   "records": [
+    "Scrap: SCRAP/00118, 00122, 00126, 00127, 00128",
+    "Products: TEST 26DEC WMS washer, resin, nail"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B6",
+    "E2E-WMS-B7"
+   ]
+  },
+  {
+   "id": "E2E-WMS-15",
+   "verdict": "partly",
+   "why": "Goods are held as the business wants: by hand, some days before, urgent customers first, only full cartons, and arriving goods go to the deliveries that wait, from one receipt or from a batch of two. Only the list Allocation shows the urgent delivery below the normal one, although the urgent one gets its goods first.",
+   "records": [
+    "Transfers: XVQ/OUT/05124 (Normal), XVQ/OUT/05126 (Urgent), XVQ/IN/05127",
+    "Batch Transfers: BATCH/00183"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B8"
+   ]
+  },
+  {
+   "id": "E2E-WMS-16",
+   "verdict": "partly",
+   "why": "A warehouse with three steps in and three steps out works from opening to closing: every next transfer comes by itself with goods, shelf and priority, a short pick, a cancelled order and a return take the right way, one step works at once after the change, and archive, refusals and unarchive are right. Only the stock reference of an order lists its operations as equal lines.",
+   "records": [
+    "Warehouses: TEST 26DEC WMS Hub (MHR), archived",
+    "Orders: S01280",
+    "Stock References: S01280"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B9"
+   ]
+  },
+  {
+   "id": "E2E-WMS-17",
+   "verdict": "partly",
+   "why": "Goods bought, shipped by the vendor or made for one order follow this order in every step: more, less, cancelled by the buyer, cancelled by the customer, and the delivery takes exactly the goods that were ordered for it. Only the to-do about a manufacturing order whose sales order was cancelled cannot be seen on the manufacturing order.",
+   "records": [
+    "Orders: S01296 (O2), S01310 (O6)",
+    "Purchase Orders: P00618",
+    "Manufacturing Orders: WH/MO/00374"
+   ],
+   "not_tested": [],
+   "findings": [
+    "E2E-WMS-B10"
+   ]
+  },
+  {
+   "id": "E2E-WMS-18",
+   "verdict": "satisfied",
+   "why": "Routes on the order line, the product and the category are followed; every step is made, changed and cancelled with the order, and the print shows the delivery charge and its description. Under load some automations took one to two minutes (the next step of a chain, the reservation after a changed quantity).",
+   "records": [
+    "Orders: S01375 (O1), S01395 (O5)",
+    "Routes: TEST 26DEC WMS r3 Via the counter, From the reserve (archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-19",
+   "verdict": "satisfied",
+   "why": "Batches keep their deliveries from planning to validation: date, packing, labels, partial quantities with and without backorder, merge, cancel and Add to Batch all give the right result. Under load the batch steps took up to some minutes (the join of chosen transfers, the question after Validate).",
+   "records": [
+    "Batch Transfers: BATCH/00186, BATCH/00190, BATCH/00191, BATCH/00192"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-20",
+   "verdict": "satisfied",
+   "why": "Waves, automatic batches and waves, dock, vehicle, loading and the four batch views all work. A dock moves the operations and their lines, the transfer header keeps MA/Stock, as in Odoo. A product volume has two decimals, as in Odoo, so the script uses 0.01.",
+   "records": [
+    "Batch Transfers: BATCH/00198, BATCH/00206, BATCH/00208",
+    "Operation Types: TEST 26DEC WMS Auto deliveries (archived)"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-21",
+   "verdict": "satisfied",
+   "why": "Average, first in first out and standard values are right to the sen after purchase, bill price change, sale, return, count, scrap, cost change and owner goods; all ten steps pass on fresh records (run 4).",
+   "records": [
+    "run 4: TEST 26DEC WMS r4 average bolt, fifo bolt, average nut, standard bolt"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-22",
+   "verdict": "satisfied",
+   "why": "Five split methods, the refused Validate, posting with the entry for the perpetual category, a late and a negative landed cost, and the landed cost from the bill all give the expected figures to the sen. All eleven steps pass (run 1, after script corrections in steps 4 to 6).",
+   "records": [
+    "Landed Costs: LC/2026/0045 and the three after it",
+    "run 1: TEST 26DEC WMS desk lamp, lamp cable, ledger bolt"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-23",
+   "verdict": "satisfied",
+   "why": "Labels, the scan station for receipts, deliveries, batches and counts, the packing and scan rules and the archive all work and agree with the transfers; all fifteen steps pass on fresh records (run 3). Step 7 is run with Allow Extra Products unticked: it is ticked by default, as in Odoo, and the station then adds the product and names it.",
+   "records": [
+    "run 3: TEST 26DEC WMS r3 Scan receipts, Scan deliveries, torch, paint pot",
+    "XVQ/SCRCWC/05721"
+   ],
+   "not_tested": [],
+   "findings": []
+  },
+  {
+   "id": "E2E-WMS-24",
+   "verdict": "bug",
+   "why": "Every figure of the stock reports is right. The hourly refresh had stopped after a busy hour; it is repaired, and all lines of that time reached the history by themselves at 17:00. The pages do not say when their figures were last made.",
+   "records": [
+    "Operation Types: TEST 26DEC WMS Report deliveries (archived)",
+    "Products: TEST 26DEC WMS report item, report item b, sold out item"
+   ],
+   "not_tested": [
+    "step 6: read with one open delivery of 5 (35, -5, 30), not with the flow's own 40, 8, -5, 43",
+    "step 9: Moves and Returns figures not compared with their lists, nor the item's 3 adjustment and 1 delivered line",
+    "step 10: no result stored; only some screens were seen"
+   ],
+   "findings": [
+    "E2E-WMS-B12",
+    "E2E-WMS-B13"
+   ]
+  }
+ ],
+ "findings": [
+  {
+   "step": 3,
+   "kind": "gap",
+   "title": "The places of a warehouse with a corrected short name keep barcodes with the old short name",
+   "happens": "The short name was changed from LHZ to XVQ. The five places read XVQ/Stock, XVQ/Input and so on within seconds, and the operation types got the barcodes XVQIN, XVQOUT. The barcodes of the places stay LHZSTOCK, LHZINPUT, LHZQUALITY, LHZOUTPUT, LHZPACKING. A search for LHZ in Locations still finds XVQ/Stock.",
+   "should": "The barcodes follow the new short name, as nocoly/INVENTORY-2026-12-16.md says (\"The barcodes and names follow a new short name\"). Odoo itself leaves the barcodes of the places as they were (stock_warehouse.py, _update_name_and_code), but a new place there never takes a barcode that is in use (_valid_barcode).",
+   "repeat": "Warehouses > New Warehouse with a free short name. Wait a minute. Change the Short Name, wait a minute, open Locations and read Barcode Value of <short name>/Stock.",
+   "cause": "Workflow 6b2bd5e8becccd95cf97885e (A renamed warehouse takes its locations, operation types, rules and routes along) writes the root place, the operation types, the rules, the routes and the station. It has no step for the Barcode Value of the places.",
+   "where": "Locations › Barcode Value; workflow 6b2bd5e8becccd95cf97885e",
+   "owner": "Teh Li Wei",
+   "effect": "Labels of the places go on showing the wrong short name. A warehouse that is opened later with the short name that became free would make the same barcodes again (workflow 6adad257c097d7e121383549 writes <short name>STOCK without a look whether it is in use); this second part was not tried.",
+   "evidence": [
+    "Warehouse TEST 26DEC WMS Main: XVQ/Stock has LHZSTOCK, 26 Dec 13:47",
+    "older renamed warehouses: URD/Stock has URCSTOCK, UWA/Stock has UWXSTOCK",
+    "shots/wms/E2E-WMS-01-r1-3.jpg"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-WMS-01",
+   "id": "E2E-WMS-B1",
+   "closed": "No fault: Odoo leaves the barcodes of the places alone too, so that printed labels keep working."
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "A repair started in the second warehouse opens with the repair type and stock place of the first one",
+   "happens": "Create Repair on a done return (and on a done receipt) of our own warehouse Main opens the repair order with Operation Type Shah Alam: Repairs and Location WH/Stock. The picker offers no Repairs type of Main: a new warehouse gets none.",
+   "should": "Odoo gives every warehouse its own operation type Repairs (prefix .../RO/, from its own stock) and opens the repair with the type of the transfer's warehouse, so its parts leave the right stock.",
+   "repeat": "Make a second warehouse. Receive a product there and validate. On the done receipt press Create Repair and read Operation Type and Location. Search Operation Types for Repairs: only Shah Alam: Repairs is there.",
+   "cause": "Proved: only one operation type of the kind Repair exists (Shah Alam: Repairs, warehouse Shah Alam); the default of Repair Orders > Operation Type (6b20174da62994a5e39a449e) is a search on Operation Types (query 6b2bbb9e3c113f177061f252) that does not know the transfer's warehouse, and Location (6b20174da62994a5e39a44a0) follows that type. Odoo: addons/repair/models/stock_warehouse.py (_get_picking_type_create_values, repair_type_id) and stock_picking.py (action_repair_return, warehouse of the picking).",
+   "where": "Warehouses: what a new warehouse gets; Repair Orders > Operation Type 6b20174da62994a5e39a449e and Location 6b20174da62994a5e39a44a0; button Transfers > Create Repair",
+   "owner": "Casimir",
+   "effect": "A repairer in the branch who does not notice it takes the parts from the main warehouse: the stock of both is wrong. He can choose the Location by hand, but has no repair type of his own warehouse.",
+   "evidence": [
+    "step 7, picture shots/wmsb/E2E-WMS-06-r1-7.jpg",
+    "seen again on the receipt R of the same warehouse",
+    "Operation Types searched for Repairs: only Shah Alam: Repairs"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-WMS-06",
+   "id": "E2E-WMS-B2"
+  },
+  {
+   "step": 11,
+   "kind": "bug",
+   "title": "An outer package keeps its place after the box in it was unpacked, and the next change of its Container stops the workflow",
+   "happens": "A box with goods lies in an outer package, both on a shelf. After Unpack on the box the goods lie loose and the box has no place any more, but the outer package still says it stands on the shelf, with Quantity in Package 0. Refresh Contents does not change that. When the outer package is then put into another package, the workflow run fails and the third package gets the shelf as its place and keeps it, although all three are empty.",
+   "should": "A package that holds nothing, also not in the packages inside it, stands nowhere (Odoo: stock_package.py, _compute_package_info). No run may fail.",
+   "repeat": "Stock: Relocate a loose stock line, Relocate To its own place, Relocate To Package a new package X. Make a package Y; on X choose Y as Container: both stand on the shelf. On X press Unpack. Open Y: Location is still the shelf, Quantity in Package 0. Make a package Z; on Y choose Z as Container. Read the run history of the workflow; open Z: Location is the shelf.",
+   "cause": "Proved. (1) Unpack (6ac61d12f43c1c6efbfb7d0e) empties only the package that is unpacked, not the one that holds it; Refresh Contents (6ac5c08bacc2cad9b0372348) leaves the place as soon as a package lies inside (branch Holds packages?), also an empty one. (2) In the workflow Inventory - a Container chosen on a package: both packages follow (6b2e77b0e4b29d3f7dfd39ac) the sub-process Left empty: no place any more empties the Location of the very package that started the run; the next search, Still at its place without stock of their own, compares with that Location, which is read anew and empty now: the filter value is empty, the run fails, and What held a package left empty is never reached.",
+   "where": "Packages > Unpack 6ac61d12f43c1c6efbfb7d0e, Refresh Contents 6ac5c08bacc2cad9b0372348, workflow 6b2e77b0e4b29d3f7dfd39ac",
+   "owner": "Teh Li Wei",
+   "effect": "The list of packages shows empty outer boxes on shelves where they do not count any more, and Put In Pack treats them as standing there. Nothing is lost: stock and value are right.",
+   "evidence": [
+    "failed run 6b2fd6acfde3866cd8189966 on PACK/00172, 23:01",
+    "failed run 6b2fd7b1f628c04aa349fc9a on PACK/00184, 23:05",
+    "PACK/00185 still at XVQ/Stock/TEST 26DEC WMS Bin 1 after Refresh Contents"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-WMS-11",
+   "id": "E2E-WMS-B3"
+  },
+  {
+   "step": 10,
+   "kind": "gap",
+   "title": "A package chosen as container of its own container is taken out again without a word",
+   "happens": "The box lies in the outer package. On the outer one the list of Container offers the box; it can be chosen and saved. A few seconds later a workflow empties Container again. Nothing tells the user; the open form still shows the box until it is loaded again.",
+   "should": "The box is not offered, or the choice is refused with the reason, as in Odoo: A package can't have one of its contained packages as destination container.",
+   "repeat": "Make two empty packages. On the first choose the second as Container and save. Open the second, choose the first as Container, save. Load the record again: Container is empty, no message came.",
+   "cause": "Proved: workflow 6b2e77b0e4b29d3f7dfd39ac, step Not into a package that lies inside it, empties the field and has no notice and no card after it.",
+   "where": "Packages > Container; workflow Inventory - a Container chosen on a package: both packages follow 6b2e77b0e4b29d3f7dfd39ac",
+   "owner": "Teh Li Wei",
+   "effect": "The worker believes that the boxes are packed as he chose.",
+   "evidence": [
+    "run of 22:59:48 on PACK/00182",
+    "run of 23:07:21 on PACK/00172, step 10"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-WMS-11",
+   "id": "E2E-WMS-B4"
+  },
+  {
+   "step": 5,
+   "kind": "gap",
+   "title": "Validate says that no lot number was entered although an unknown one stands on the line",
+   "happens": "On a receipt whose operation type makes no new lots, a number that does not exist is typed into Lot/Serial Number Name. It stays on the line and no lot is made, which is right. But Validate says: A line of a lot- or serial-tracked product has no Lot/Serial Number: enter one on every line with a quantity.",
+   "should": "The reason names the typed number: there is no lot with this number for this product, and this operation type makes no new ones. Choose a lot that exists.",
+   "repeat": "Operation Types: a Receipt with Create New Lots/Serial Numbers off and Use Existing Lots/Serial Numbers on. Transfers: receive 2 of a product with lots with it, Mark as To Do, type a new number into Lot/Serial Number Name of the detailed line, Save, Validate.",
+   "cause": "Workflow Validate, code step \"The reason in plain words\": the text LOTS is one and the same for a line without any number and for a line whose typed number has no lot. The step does not look at Lot/Serial Number Name of the line.",
+   "where": "Transfers › Validate, workflow 6ac5a9a7a7d67805999c1b2e, step The reason in plain words",
+   "owner": "Teh Li Wei",
+   "effect": "The worker sees his number on the line and is told to enter one. He does not learn that the number is unknown and that he has to choose an existing lot.",
+   "evidence": [
+    "run 6b2fdcb5ffa867db91b971d7 (XVQ/KL/04960, line SML/12088)",
+    "run 6b2fe23affa867db91bb5cac (XVQ/KL/04980, line SML/12166)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-WMS-12",
+   "id": "E2E-WMS-B5"
+  },
+  {
+   "step": 6,
+   "kind": "bug",
+   "title": "Choosing the lot on a scrap changes the Source Location that was typed to WH/Stock",
+   "happens": "A scrap of a product with lots is saved with Source Location Shelf B. The user then chooses the Lot/Serial Number, and the form puts WH/Stock into Source Location, without a word. On the new form it is the same when the place is chosen before the lot. Confirm then says that there is no stock at this location; when the same lot also lies in WH/Stock, that stock would be scrapped.",
+   "should": "A place that a person has chosen stays when the lot is chosen, as in Odoo: there Source Location follows only the company and the transfer. A proposal may fill an empty field only.",
+   "repeat": "Scrap › New Scrap: a product with lots that lies on a shelf of another warehouse than WH, Source Location that shelf, then Lot/Serial Number. Look at Source Location. The same on a saved draft.",
+   "cause": "Source Location has a search as its default value (search 6b2bb228bb0a1fd6d9c46ef9 on Locations), fed by the hidden field Place to Take It From (Service). When the lot is chosen the hidden field Put On by the Transfer (Service) is searched again and changes, and the default of Source Location is written once more over the typed place. The log of SCRAP/00122 at 01:01:31 shows one save with the three fields Lot/Serial Number, Source Location (Shelf B to WH/Stock) and Put On by the Transfer (Service). Not proved: the exact conditions of these searches, they could not be read.",
+   "where": "Scrap, fields Source Location 6ac3253c… default search, Place to Take It From (Service), Put On by the Transfer (Service)",
+   "owner": "Teh Li Wei",
+   "effect": "Whoever scraps a lot from a shelf, or in any warehouse but the first, has to type the place twice. Who does not look again gets a refusal, or scraps the lot at the wrong place.",
+   "evidence": [
+    "log of SCRAP/00122, 27/12/2026 01:01:31",
+    "SCRAP/00126, picture shots/wmsc/14-lot-changes-place.jpg",
+    "SCRAP/00128, step 6 at 01:17",
+    "run 6b2ff2f3fde3866cd81d2cbf: There is no stock of this product at this location"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-WMS-14",
+   "id": "E2E-WMS-B6"
+  },
+  {
+   "step": 9,
+   "kind": "bug",
+   "title": "Stock Operation on a scrap works only for five minutes, then it says Record is locked",
+   "happens": "The button Stock Operation stands on every done scrap. Five minutes after the scrap was done a press opens no window; for a moment the app says: Record is locked.",
+   "should": "The stock move of a scrap, with its value, can be looked up at any time, as the smart button Product Moves does in Odoo.",
+   "repeat": "Scrap: open a scrap that was done more than five minutes ago and press Stock Operation.",
+   "cause": "The rule A done scrap cannot be changed or deleted locks the record when Closed is ticked (24 Dec), and the workflow Inventory - A done scrap is closed (6b2c8562e4b29d3f7d14a325) ticks it five minutes after. Stock Operation (button 6ac540ef5e337edf2bf1f025) opens a form with the fields of the scrap itself, and the platform opens no such form on a locked record. A list of related moves on the record, or a button that does not fill in fields of the scrap, would go on working.",
+   "where": "Scrap › Stock Operation, rule A done scrap cannot be changed or deleted",
+   "owner": "Casimir",
+   "effect": "Nobody can see from an older scrap which move it made and what it was worth.",
+   "evidence": [
+    "SCRAP/00118 at 00:56 and 01:18 (twice)",
+    "SCRAP/00127 at 01:23, picture shots/wmsc/E2E-WMS-14-r1-9.jpg",
+    "SCRAP/00126, one minute old: the window opened"
+   ],
+   "times_seen": 3,
+   "old": "",
+   "flow": "E2E-WMS-14",
+   "id": "E2E-WMS-B7"
+  },
+  {
+   "step": 7,
+   "also": "8, 9",
+   "kind": "gap",
+   "title": "The list Allocation of a receipt shows the older delivery first, not the urgent one",
+   "happens": "Two deliveries wait for the same product: first one with Priority Normal (6), a minute later one with Priority Urgent (10). Allocation on the receipt of 12 gives the urgent one its 10 and the other one 2, which is right, but it lists the normal one on top and the urgent one below it. After Assign, Unassign and Assign All the order is the same.",
+   "should": "The urgent delivery stands on top, in the order in which the goods are given, as in Odoo (reservation date, then priority, then date).",
+   "repeat": "Transfers: a delivery with Priority Normal and after it one with Priority Urgent for a product without stock, both Mark as To Do. A receipt of fewer pieces than both want, Mark as To Do, press Allocation and read the tab Allocation from the top.",
+   "cause": "The list (field 6b25390f3c113f17705cfaa2) is sorted by Reservation Date, then by the hidden field Priority of the operation, then by Scheduled Date. That Priority is empty on every operation, also when its transfer is Urgent: read on the operations of XVQ/OUT/05126, of a delivery made as Urgent (step 5) and of one made Urgent afterwards (step 3). So the Scheduled Date decides. The share of each delivery is right because it is worked out from the Priority of the transfer.",
+   "where": "Transfers › tab Allocation, field Allocation 6b25390f3c113f17705cfaa2; Stock Moves › Priority (hidden) 6ac322a60e590eb436fe2d99; the same field on Batch Transfers",
+   "owner": "Teh Li Wei",
+   "effect": "Whoever assigns line by line from the top serves the normal customer first. With many waiting deliveries the urgent ones have to be searched for.",
+   "evidence": [
+    "picture shots/wmsc/E2E-WMS-15-r1-7.jpg (XVQ/IN/05127)",
+    "operation f64f9de6-17e5-44f0-aeec-22d1f6f5c7b1 of XVQ/OUT/05126: Priority empty"
+   ],
+   "times_seen": 1,
+   "old": "WMSD-B3 (the shares were repaired, the order on the screen is what is left)",
+   "flow": "E2E-WMS-15",
+   "id": "E2E-WMS-B8"
+  },
+  {
+   "step": 7,
+   "kind": "gap",
+   "title": "A stock reference shows its operations as equal lines, without naming the transfers",
+   "happens": "The reference of a sales order from a warehouse with three steps lists three times the same line: product, 10, 10, Done. Neither the tab Stock Moves nor the window of the button says which line is the Pick, which the Pack and which the delivery.",
+   "should": "Each line names its transfer, or its two places. Odoo names the transfers on the reference itself (field Transfers of stock.reference).",
+   "repeat": "Warehouse with Outgoing Shipments in 3 steps: confirm a sales order for one product and validate Pick, Pack and delivery. Inventory › System Tables › Stock References: open the number of the order, press Stock Moves.",
+   "cause": "The list Stock Moves on Stock References shows only the four columns Product, Demand, Quantity and Status. Transfer, Source Location and Destination Location are fields of the operation, they are only not chosen as columns.",
+   "where": "Stock References › Stock Moves (worksheet 6ac325820e590eb436fe2f39)",
+   "owner": "Teh Li Wei",
+   "effect": "Whoever follows an order through a warehouse with several steps has to open every line to see what it is.",
+   "evidence": [
+    "picture shots/wmsc/E2E-WMS-16-r1-7.jpg (reference S01280)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-WMS-16",
+   "id": "E2E-WMS-B9"
+  },
+  {
+   "step": 11,
+   "kind": "gap",
+   "title": "A manufacturing order does not show the to-do that its sales order was cancelled",
+   "happens": "A sales order that a manufacturing order was made for is cancelled. The app makes the to-do: S01310 was cancelled: is WH/MO/00374 still needed? It hangs on the cancelled sales order and stands under My Activities of the salesperson. The manufacturing order itself stays Confirmed and shows nothing: it has no Activities.",
+   "should": "The to-do stands on the manufacturing order too, as it does on a purchase order (step 6: the purchase order lists its to-do under Activities).",
+   "repeat": "A product with the route Replenish on Order (MTO) and a bill of materials, a sales order for it, Confirm, then Cancel. Open the manufacturing order of this sales order.",
+   "cause": "The worksheet Manufacturing Orders has no list of Activities, and Activities has a relation to Orders, Purchase Orders, Tasks, Maintenance Requests and others, but none to Manufacturing Orders. The workflow Inventory - A cancelled sales order cancels its open deliveries (6b10ae657550ca82e6bcedd7), steps A to-do for the person who makes it and A to-do about making it for the salesperson, therefore links the to-do to the sales order only.",
+   "where": "Manufacturing Orders (no Activities); Activities (no relation to Manufacturing Orders)",
+   "owner": "Travis",
+   "effect": "The person in the workshop who opens the order sees Confirmed and makes the goods, although nobody wants them any more. An order without a Responsible tells only the salesperson.",
+   "evidence": [
+    "to-do 1d6ec6b9-d3f1-4cf3-8885-eb7ce6f0c67b: Order S01310, no other link",
+    "WH/MO/00374 read on the screen twice: no Activities on the page"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-WMS-17",
+   "id": "E2E-WMS-B10"
+  },
+  {
+   "id": "E2E-WMS-B12",
+   "flow": "E2E-WMS-24",
+   "step": 1,
+   "kind": "bug",
+   "title": "The hourly stock report stops for good after a busy hour",
+   "happens": "When more than 100 stock operations were closed between two runs, the job stops with \"too much source data\" and stops again at every later run: Incoming, Outgoing and the forecast stay old.",
+   "should": "The report is refreshed every hour, whatever was done.",
+   "repeat": "Close more than 100 operations within an hour (cancel or deliver long orders), then wait for the next full hour.",
+   "cause": "The step that removes the forecast rows of closed operations takes no more than 100 rows, and the search before it had no limit. Seen in the run history of 27 December, 15:00 and 15:41.",
+   "where": "Inventory Sub - stock report: what is new and what changed 6b2a8e35ffa867db91683d52",
+   "owner": "Teh Li Wei",
+   "times_seen": 2
+  },
+  {
+   "step": 2,
+   "kind": "gap",
+   "title": "Inventory at Date and Forecast do not say when their figures were last made",
+   "happens": "Both pages say only 'updated every hour; Refresh does it now'. No time is shown.",
+   "should": "Each page shows when its figures were last made.",
+   "repeat": "Open Inventory at Date, then Forecast, and read the text at the top.",
+   "cause": "not proved: the page text holds no time field",
+   "where": "Pages 6afc10386e43cc3f393393a0 and 6afc10396e43cc3f393393a4",
+   "owner": "Teh Li Wei",
+   "effect": "A user reads old figures as current when a refresh fails.",
+   "evidence": [
+    "screen pictures of both pages"
+   ],
+   "id": "E2E-WMS-B13",
+   "flow": "E2E-WMS-24"
+  },
+  {
+   "id": "E2E-WMS-B14",
+   "flow": "E2E-WMS-13",
+   "step": 7,
+   "kind": "bug",
+   "title": "A return of 1 of 5 serial numbers takes out more than 1",
+   "happens": "Create Return on a receipt of 5 pieces with serial numbers, Clear, Demand 1, Mark as To Do: the lines of all numbers that are still in stock stay on the return, and Validate sends them all (2 instead of 1).",
+   "should": "Only the demand goes back: 1 piece (Odoo reserves the demand from the numbers of the original receipt).",
+   "repeat": "As described; seen in both repeats of 27 December.",
+   "cause": "The lines a return is made with stayed whatever the demand said (Inventory Sub - plan reservation lines, step Plan, plan again, keep or default?).",
+   "where": "6b0f81ded8ba16a402f3b622",
+   "owner": "Travis",
+   "times_seen": 2
+  },
+  {
+   "step": 8,
+   "kind": "bug",
+   "title": "Relocate takes one product out of a box that is moved whole",
+   "happens": "Both stock lines of a box (15 mugs and 12 saucers) are ticked and moved to another shelf with Relocate. The line that is moved first keeps the box, the other one arrives loose: the box holds 12 or 15 instead of 27. In 4 of 6 tries (28 Dec 04:41, 05:03, 08:53 and 10:45); in the two others both stayed in the box.",
+   "should": "A box whose lines are all chosen moves as it is (Odoo: stock.quant.relocate takes goods out only when a line of the package is not chosen).",
+   "repeat": "A box with two products on one shelf; Stock > On Hand, search the box, tick both lines, Relocate, Relocate To another shelf. Then Packages > the box: Quantity in Package. It does not happen every time.",
+   "cause": "Proved with the run details: the two lines are moved by two runs of the sub-process, one after the other. The second one asks 'Something of the package that stays here' (key contains the package, not this line, On Hand over 0, Relocation Note is not this press) and finds the new stock line that the first one has just made at the new place (60a836e8-a4c7-480e-a8fb-a6731d9f5311): it is in the box and carries no note. So it thinks that something stays and takes its goods out. When both runs ask at the same moment, all is right.",
+   "where": "Stock > sub-process 'Inventory - Relocate one stock line' 6b2bc182fde3866cd882992e, step 'Something of the package that stays here' 6b2bc185fde3866cd882ad1e, called by the button Relocate 6b2bc3cffde3866cd887d9d1. Proposal: the search also leaves out balances whose Location is the new location (a package cannot stand in two places).",
+   "owner": "Teh Li Wei",
+   "effect": "The contents of a moved box are wrong in the app: it is delivered, counted and traced with goods missing, and nobody is told.",
+   "evidence": [
+    "run 6b31b327f628c04aa3892200 (saucer, keeps the box) and run 6b31b327f628c04aa3892201 (mug, taken out): the step found 60a836e8-a4c7-480e-a8fb-a6731d9f5311 = 'A new stock line' of the first run",
+    "Stock Move Lines of TEST 26DEC WMS x3 mug and x2g saucer from Shelf B to Shelf A: Source Package set, Destination Package empty"
+   ],
+   "times_seen": 4,
+   "flow": "E2E-WMS-11",
+   "id": "E2E-WMS-B15"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "A new detailed line has no Date at first, so a changed quantity cannot be saved",
+   "happens": "After Mark as To Do the detailed line is there, but its required Date is empty for 5 seconds; on a busy day for more than a minute (75 s and 53 s on 28 Dec, 10:44 and 10:46). Who opens the line then, types the quantity that came and presses Save gets 'Please fill in Date'.",
+   "should": "The line has its Date from the start (Odoo: date of a stock.move.line is now when it is made).",
+   "repeat": "Receipt of 5, Mark as To Do, open the line under Detailed Operations as soon as it shows, set Quantity 3, Save. Easier to see while many workflows run.",
+   "cause": "The step that makes the line does not write Date; the workflow 'Inventory - Detailed Quantity in Move Unit' 6ac5b16b5fa8a0f2966bab6c, which starts on the new line, writes it. When the workflow queue is long it comes late.",
+   "where": "Stock Move Lines > Date 6ac3239c0e590eb436fe2dea (required); 'Inventory Sub - plan one reservation line' 6b0f821ed65a9e3ec9a2a6dd makes the line. Proposal: write Date = now in the step that adds the line.",
+   "owner": "Teh Li Wei",
+   "effect": "A quick worker is stopped by a message about a field that is none of his business; the scan screen is not touched.",
+   "evidence": [
+    "SML/16993: made 10:44:39, Date at 10:45:54 by run 6b31cd1dbecccd95cf48bdbc; the next line: made 10:46:07, Date at 10:47:00",
+    "pictures shots/wmsk/E2E-WMS-04-r1-8.jpg and E2E-WMS-04-r1-9.jpg",
+    "six lines of 28 Dec, 05:39 to 05:46: Date 5 seconds after the line"
+   ],
+   "times_seen": 3,
+   "flow": "E2E-WMS-04",
+   "id": "E2E-WMS-B16"
+  }
+ ],
+ "noticed": [
+  "Not from these flows: Inventory - Initialize Transfer Draft (6ac5ac57c95312eaa1687e27) failed twice on 26 Dec, 14:49 on WH/OUT/04450 and 14:55 on WH/OUT/04462, at the step 'As soon as possible, as in the form': the record does not exist. Both transfers are gone now; who made and removed them was not looked into.",
+  "A delivery that got only a part of its goods shows a second detailed line with quantity 0 at the transfer's own place (seen on XVQ/OUT/04419: 50 from Shelf A and 0 from XVQ/Stock). It does no harm at Validate.",
+  "Step 5: the new delivery of an exchange does not name the return; only the return names the delivery (field Exchange). Odoo does the same for deliveries.",
+  "After a refused count of 2 on a serial number the 2 stays typed in Counted until it is corrected; Apply does not post it.",
+  "A second reordering rule for the same product and place is refused on the form now, with the place to look; the flow expected it to be saved and archived. The same for a rule moved to a place that has one.",
+  "Automatic Move is not on the form of a Pull From rule, as in Odoo; the flow asks for it.",
+  "When the destination of a receipt is changed to a place below and back again, the lines stay at the lower place, as in Odoo; the flow expected them to follow the putaway rule again.",
+  "The columns Quantity and Unit of Package History stand off the screen at 1600 pixels: scroll to the right to see them.",
+  "Unpack has a branch Is anything left in the package? now: the open fault about Clear Empty Package may be repaired already.",
+  "More exact than the remark on Unpack before this one: the steps of the known open fault (Empty Check, Empty Package Result, Clear Empty Package) are not in Unpack any more, which has a branch Is anything left in the package? instead; they stand in Refresh Contents. Refresh Contents on a box with 10 tiles (GJM0000008, 26 Dec 23:08) left contents and place alone and did not run Clear Empty Package. Not tested: Unpack of a box that keeps a part of its goods.",
+  "E2E-WMS-18 step 9: the transfer for a line with its own route was once made more than two minutes after Confirm (workflow 6b2cb191fde3866cd846afdc ran 12:44:44 for a delivery confirmed 12:42:28, run history), after the order had already been cancelled; later tries took 15 to 130 s.",
+  "E2E-WMS-18 step 7: Stock > Relocate has no quantity and moves the whole line, as in Odoo; 4 of 10 were moved by an internal transfer.",
+  "E2E-WMS-19 step 10: Confirm pressed a few seconds after saving a new batch with Transfers to Add can answer 'Add at least one transfer' when the workflow that joins them is still queued (run history BATCH/00190: Confirm 13:44:51, join 13:45:20); seen once, under load.",
+  "E2E-WMS-19 step 8: the flow expects the whole finished batch read-only; Description stays editable, as in Odoo 19 and BUSINESS-RULES.md N41.",
+  "E2E-WMS-19 step 3: End Date stays when the batch is moved earlier, as in Odoo.",
+  "E2E-WMS-20 step 7, not proved, seen once: two deliveries in a batch with Dock 1 (operation type with Dispatch Management) still had Source Location XVQ/Stock several minutes later; needs a second test.",
+  "E2E-WMS-20 step 7: Vehicle Category and Driver fill in only after the batch is saved, not on the new form.",
+  "E2E-WMS-20 step 6: cancelling a wave and the two original deliveries leaves the split transfers of the wave open and reserved (as Odoo splits them); they were cancelled in step 10."
+ ]
+}
