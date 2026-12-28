@@ -84,6 +84,10 @@ await T.step(10, async c => {
   await ems.open('Employees', S.emp, 'Employees'); await ems.tab('Activities'); await sleep(2500); c.ok('listed under Activities', (await ems.page.getByText(S.todoName, {exact: true}).filter({visible: true}).count()) > 0);
   await ems.open('Activities', S.act, 'All'); await press(c, 'Mark Done'); await c.until('Activities', S.act, {'Status': 'Done'}, 90);
 }, {limit: 240});
+// the chart draws only the cards that are in view: it is walked from left to right until all wanted names have been seen; {name: height on the screen}
+const sweep = async want => { const seen = {}; for (let x = 0; ; x += 900) { const max = await ems.page.evaluate(x => { let q = document.querySelector('.hierarchyViewMinWrap'), m = 0; while (q) { if (q.scrollWidth > q.clientWidth + 50) { q.scrollLeft = x; m = Math.max(m, q.scrollWidth - q.clientWidth); } q = q.parentElement; } return m; }, x); await sleep(700);
+  for (const [n, y] of await ems.page.evaluate(() => [...document.querySelectorAll('.titleText')].map(e => [e.textContent.trim(), Math.round(e.getBoundingClientRect().y)]))) seen[n] = y;
+  if (want.every(n => n in seen) || x >= max) return seen; } };
 await T.step(11, async c => {
   await ems.list('Employees', 'Employees (public)'); await ems.listRows(N.daniel); await sleep(2000);
   const heads = (await ems.page.locator('[class*=columnHead]:visible, [class*=head-] .titleText:visible').allInnerTexts()).map(x => x.trim()).filter(Boolean); log('public columns: ' + [...new Set(heads)].join(' | '));
@@ -95,8 +99,10 @@ await T.step(11, async c => {
   c.not && c.ok('no permit number', !txt.includes(S.permit)); c.ok('no badge number', !txt.includes(S.badge));
   await ems.page.keyboard.press('Escape'); await sleep(1500);
   await ems.list('Employees', 'Organisation Chart'); await sleep(3000); await ems.listRows('TEST Expense 37 - Mona'); await sleep(5000); await ems.shot('hr05-chart');
-  const chart = await ems.page.locator('body').innerText(); c.ok('in the chart under his manager', chart.includes('TEST Expense 37 - Mona') && chart.includes(N.daniel));
-  await ems.list('Employees', 'By Department'); await ems.listRows('TEST 26DEC').catch(() => {}); await sleep(3000); await ems.shot('hr05-dept');
-  const dep = await ems.page.locator('body').innerText(); for (const n of [N.daniel, N.erin]) c.ok('under Packing: ' + n, dep.includes(B.pack) && dep.includes(n));
+  const at = await sweep(['TEST Expense 37 - Mona (manager)', N.daniel]), boss = at['TEST Expense 37 - Mona (manager)']; c.ok('in the chart under his manager', boss !== undefined && at[N.daniel] > boss, `manager at ${boss}, he at ${at[N.daniel]}, ${Object.keys(at).length} cards seen`);
+  await ems.list('Employees', 'By Department'); await ems.listRows(N.daniel.replace(/\s*Daniel Lim$/, '')).catch(() => {}); await sleep(3000);
+  const cols = ems.page.locator('.boardDataRecordListWrap'); let pack = [];
+  for (let i = 0; i < await cols.count() && !pack.length; i++) { const w = cols.nth(i); await w.scrollIntoViewIfNeeded().catch(() => {}); await sleep(900); const head = await w.locator('.boardTitleWrap').first().innerText().catch(() => ''); if (head.replace(/\s+/g, ' ').includes(B.pack)) pack = (await w.locator('.boardDataRecordItemWrap .titleText').allInnerTexts()).map(x => x.trim()); }
+  await ems.shot('hr05-dept'); for (const n of [N.daniel, N.erin]) c.ok('under Packing: ' + n, pack.includes(n), pack.join(' ; ') || 'no column ' + B.pack);
   for (const k of ['emp', 'erin']) await c.rec('Employees', S[k], {'Department': B.pack});
 }, {limit: 240});

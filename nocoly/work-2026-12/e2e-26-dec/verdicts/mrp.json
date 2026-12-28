@@ -4,9 +4,9 @@
   {
    "id": "E2E-MRP-01",
    "verdict": "bug",
-   "why": "In round 4.1 the Overview of the new table bill left out the by-product, so one table cost 176.60 and not 158.94; the bill of round 3 still shows it.",
+   "why": "In round 4.1 the Overview of every new bill left out the by-product, so one table cost 176.60 and not 158.94. Repaired on 28 December, 13:03.",
    "records": [
-    "Bills of Materials: TEST 26DEC MRP x4.1 and x4.1d BOM-TABLE"
+    "Bills of Materials: TEST 26DEC MRP x4.1, x4.1b and x4.1d BOM-TABLE"
    ],
    "not_tested": [],
    "findings": [
@@ -53,10 +53,10 @@
   {
    "id": "E2E-MRP-05",
    "verdict": "bug",
-   "why": "In repeat round 4.1 (both tries) the drawer order made by the automatic reordering rule did not name the order it was made for, so Sub-Assemblies of the cabinet order stayed empty.",
+   "why": "In round 4.1 (both tries) the drawer order made by the automatic reordering rule did not name the order it was made for. Repaired on 28 December, 13:10.",
    "records": [
-    "Manufacturing Orders: WH/MO/00567, 00568, 00574",
-    "Reordering Rules: REO/00623"
+    "Manufacturing Orders: WH/MO/00567, 00568, 00574, 00575",
+    "Reordering Rules: REO/00623, REO/00630"
    ],
    "not_tested": [],
    "findings": [
@@ -182,13 +182,15 @@
   },
   {
    "id": "E2E-MRP-16",
-   "verdict": "satisfied",
-   "why": "Cancelling a draft, a ready order, a running clock and a To Close order freed the parts, stopped the clocks and kept the worked minutes; the cancelled order is closed; Duplicate and Produce All right after Confirm work. The confirm window's second button is the platform's Cancel, not Discard, and the new copy is not first in the list, which is sorted by Start.",
+   "verdict": "bug",
+   "why": "Right in the first test, but Produce All pressed right after Confirm was refused in all four repeats. Repaired on 28 December, 13:59.",
    "records": [
-    "Manufacturing Orders of 'TEST 26DEC MRP order K, L, M, N, L again'"
+    "Manufacturing Orders: WH/MO/00454, 00461, 00545, 00602"
    ],
    "not_tested": [],
-   "findings": []
+   "findings": [
+    "E2E-MRP-B7"
+   ]
   },
   {
    "id": "E2E-MRP-17",
@@ -333,43 +335,68 @@
    "id": "E2E-MRP-B4"
   },
   {
+   "id": "E2E-MRP-B5",
    "step": 6,
    "kind": "bug",
-   "title": "Automatic sub-order sometimes has no Made For",
-   "happens": "The drawer order is made (Source REO/00623) but Made For is empty and Sub-Assemblies of the cabinet order has no line.",
+   "title": "Order made by an automatic rule has no Made For",
+   "happens": "The drawer order is made (Source REO/00623) but Made For is empty and Sub-Assemblies of the cabinet order has no line. Every order since 28 December, 04:58 (8 of 8); before that all 4 were right.",
    "should": "Made For names the cabinet order (Odoo links them).",
-   "repeat": "Confirm a cabinet order whose drawers have an automatic Manufacture rule, open the new drawer order.",
-   "cause": "not proved: the reorder workflow 6ac5be1dacc2cad9b036c5d4 sets Made For only from the order handed to it with a fresh request; the rule's log shows it is also asked by the newer workflow 6b318547ffa867db91ee3a0e, which writes only the time asked",
-   "where": "Reordering Rules / Inventory Reordering: Order",
+   "repeat": "Confirm a cabinet order whose drawers have an automatic Manufacture rule, open the new drawer order (between 28 December, 04:58 and 13:10).",
+   "cause": "proved: since the version of 28 December, 04:58, Inventory Reordering: Order 6ac5be1dacc2cad9b036c5d4 empties Asked to Order At in the step This run orders it now, at the start of the run; the later step How much is made, and for whom? reads the emptied field and takes the order for one that nobody asked for. Which workflow asks does not matter: 6b318547ffa867db91ee3a0e asked first in the wrong cases and in the right ones after the repair.",
+   "where": "Reordering Rules / Inventory Reordering: Order 6ac5be1dacc2cad9b036c5d4",
    "owner": "Teh Li Wei",
-   "effect": "The operator cannot see which order the sub-assembly belongs to.",
+   "effect": "The operator cannot see which order the sub-assembly belongs to, and the order does not name its sales order.",
    "evidence": [
     "WH/MO/00568, 28/12 11:37",
-    "WH/MO/00574, 28/12 11:5x",
+    "WH/MO/00575, 28/12 11:55",
+    "WH/MO/00495, 498, 500, 28/12 05:02 to 05:10",
     "same empty field in MRP-06 step 1, round 3"
    ],
-   "times_seen": 2,
-   "flow": "E2E-MRP-05",
-   "id": "E2E-MRP-B5"
+   "times_seen": 8,
+   "flow": "E2E-MRP-05"
   },
   {
+   "id": "E2E-MRP-B6",
    "step": 10,
    "kind": "bug",
-   "title": "Overview of a bill sometimes leaves out the by-product",
-   "happens": "No By-product line; Cost by the Bill 176.60. Compute Cost from Bill then gives 176.60 too.",
+   "title": "Overview of a new bill leaves out its by-product",
+   "happens": "No By-product line; Cost by the Bill 176.60. Compute Cost from Bill then gives 176.60 too. Every bill whose by-product was made after 28 December, 06:47, every time; older bills were right.",
    "should": "By-product line 17.66 and cost 158.94.",
-   "repeat": "Make the bill of E2E-MRP-01 with a by-product at 10 %, press Overview.",
-   "cause": "not proved: the by-product record has the same values as in round 3 (share 10, Bill key = the bill); workflows of the overview unchanged since 23/12",
-   "where": "Bills of Materials / Manufacturing - Overview of a bill of materials 6b2b76dde4b29d3f7d478337",
+   "repeat": "Make the bill of E2E-MRP-01 with a by-product at 10 %, press Overview (before 28 December, 13:03).",
+   "cause": "proved: Manufacturing Sub - Ten bills of materials are read 6b2b76e4f628c04aa346711e searches the by-products of up to ten bills and handed over an empty text for each place without a bill. An empty value also finds every by-product without a bill (126 of manufacturing orders). The search takes the 100 oldest; the 100th such line was made on 28 December, 06:47, so newer by-products of bills were never among them. Not a late figure and not the load: pressed again at 13:01 the bills of the morning were still wrong.",
+   "where": "Bills of Materials / Manufacturing Sub - Ten bills of materials are read 6b2b76e4f628c04aa346711e, step Which bills are read now?",
    "owner": "Casimir",
    "effect": "The product gets too high a cost.",
    "evidence": [
-    "x4.1 bill 10:22 and 10:27",
-    "x4.1d bill 11:04"
+    "x4.1 bill 10:18, 10:22 and 10:27",
+    "x4.1b bill 10:40",
+    "x4.1d bill 11:01 and 11:04",
+    "all three again 13:01"
    ],
-   "times_seen": 3,
-   "flow": "E2E-MRP-01",
-   "id": "E2E-MRP-B6"
+   "times_seen": 4,
+   "flow": "E2E-MRP-01"
+  },
+  {
+   "step": 8,
+   "kind": "bug",
+   "title": "Produce All pressed right after Confirm is refused",
+   "happens": "The order stays Confirmed. Who pressed is told that its components were not used up; the components transfer says: Nothing is reserved on this transfer. Once it asked for a backorder although everything was there.",
+   "should": "The order goes on by itself and ends Done, with no refusal (Odoo reserves within Confirm).",
+   "repeat": "Confirm an order whose parts are all in stock and press Produce All within about 15 seconds (before 28 December, 13:59).",
+   "cause": "proved: Manufacturing Orders: Produce All 6b200e7b7550ca82e61f3b4e let Inventory validate the components transfer while Inventory - reserve after confirmation was still at work on it. In all four wrong tries the validation began 7 to 11 s after the reservation had taken the transfer (Reserving Now) and before it gave it back; in the right try of the first test it began in the second in which the reservation ended.",
+   "where": "Manufacturing Orders / Manufacturing Orders: Produce All 6b200e7b7550ca82e61f3b4e",
+   "owner": "Travis",
+   "effect": "The operator has to press again and does not know why.",
+   "evidence": [
+    "WH/MO/00454, 27/12 23:34",
+    "WH/MO/00461, 27/12 23:58",
+    "WH/MO/00545, 28/12 08:45",
+    "WH/MO/00602, 28/12 13:44"
+   ],
+   "times_seen": 4,
+   "old": "",
+   "flow": "E2E-MRP-16",
+   "id": "E2E-MRP-B7"
   }
  ],
  "noticed": [

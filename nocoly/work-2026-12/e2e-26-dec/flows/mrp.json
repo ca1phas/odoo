@@ -2170,7 +2170,7 @@
      "no": 2,
      "do": "New order for 4 [Panel], Source [late panels], Deadline yesterday; Confirm. Reload the page.",
      "where": "Manufacturing Orders › New; Production Dashboard",
-     "expect": "Orders open and Orders late are each 1 higher than in step 1, apart from what colleagues did meanwhile: the two numbers agree with the lists of open and of late orders at that moment.",
+     "expect": "Orders open and Orders late are each 1 higher than in step 1, apart from what colleagues did meanwhile: the two numbers agree with the lists of open and of late orders at that moment (late: open with a deadline before today).",
      "type": "automation",
      "covers": []
     },

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Workflow run history (read-only). A failed run shows nothing in the app, so read this after every flow.
    ./hist.py --since "2026-12-24 17:05" [--until "..."] [--module crm | --ws Orders,Invoices | --wf <id>,<id>] [--status failed|stopped|all] [--by me]
-   Prints failed and stopped runs only (default); --status all lists every run with its result."""
+   Prints failed and stopped runs only (default); --status all lists every run with its result.
+   HAP gives 50 runs of a workflow at a time, the newest. --title "<name of the record>" asks HAP for the runs of that record; --every reads all pages."""
 import argparse, concurrent.futures as cf, json, os, sys, time
 from hap_cli.core.session import Session
 from hap_cli.core.instance import _history_moment as moment
 R=os.path.dirname(os.path.abspath(__file__))
-ap=argparse.ArgumentParser(); ap.add_argument('--since',required=True); ap.add_argument('--until',default=''); ap.add_argument('--module',default=''); ap.add_argument('--ws',default=''); ap.add_argument('--wf',default=''); ap.add_argument('--status',default='bad'); ap.add_argument('--grep',default=''); ap.add_argument('--full',action='store_true')
+ap=argparse.ArgumentParser(); ap.add_argument('--since',required=True); ap.add_argument('--until',default=''); ap.add_argument('--module',default=''); ap.add_argument('--ws',default=''); ap.add_argument('--wf',default=''); ap.add_argument('--status',default='bad'); ap.add_argument('--grep',default=''); ap.add_argument('--full',action='store_true'); ap.add_argument('--title',default=''); ap.add_argument('--every',action='store_true')
 a=ap.parse_args()
 W=json.load(open(f'{R}/snap/wfindex.json'))
 sel=W
@@ -21,9 +22,12 @@ def one(t):
     w,st=t; d={'pageIndex':1,'pageSize':50,'processId':w['id'],'startDate':moment(a.since)}
     if st: d['status']=st
     if a.until: d['endDate']=moment(a.until)
+    if a.title: d['title']=a.title
     for k in range(4):
         try:
-            r=s.workflow_call('instance/getHistoryList',d,method='GET'); r=r if isinstance(r,list) else (r.get('data') or r.get('list') or []); return [(w,x) for x in r]
+            r=s.workflow_call('instance/getHistoryList',d,method='GET'); r=r if isinstance(r,list) else (r.get('data') or r.get('list') or [])
+            while a.every and len(r)==50*d['pageIndex'] and d['pageIndex']<40: d['pageIndex']+=1; q=s.workflow_call('instance/getHistoryList',d,method='GET'); r+=q if isinstance(q,list) else (q.get('data') or q.get('list') or [])
+            return [(w,x) for x in r]
         except Exception as e: err=e; time.sleep(.7*(k+1))
     return [(w,{'error':repr(err)[:200]})]
 with cf.ThreadPoolExecutor(14) as ex: res=[x for y in ex.map(one,[(w,st) for w in sel for st in want]) for x in y]

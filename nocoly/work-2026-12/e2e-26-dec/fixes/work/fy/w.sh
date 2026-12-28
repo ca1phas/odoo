@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/540252497051/scratchpad/uft; F=fixes/work/fy/chain.txt; n=$(wc -l < $F); for i in $(seq 1 22); do [ "$(wc -l < $F)" != "$n" ] && break; sleep 10; done; tail -n +$((n+1)) $F | cut -c1-420; T=$(tail -1 $F | awk '{print $2}'); echo "now: $(tail -1 $F | cut -c1-60) | $(tail -1 rounds/4.0/$T.log 2>/dev/null | cut -c1-120)"

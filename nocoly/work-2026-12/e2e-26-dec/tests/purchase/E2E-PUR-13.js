@@ -35,7 +35,7 @@ await T.step(3, async c => {
 await T.step(4, async c => {
   if ((await api.get('Invoices', T.need('dep'), ['Status'])).Status === 'Draft') { await ems.open('Invoices', S.dep, 'Bills'); await press(c, 'Confirm'); }
   await c.until('Invoices', S.dep, {'Status': 'Posted'}, 120);
-  if ((await api.get('Invoices', S.dep, ['Payment Status']))['Payment Status'] !== 'Paid') { await ems.open('Invoices', S.dep, 'Bills'); await ems.press('Pay', {confirm: false}); c.eq('amount offered', await ems.value('Payment Amount'), 300); await ems.fill({'Payment Method': 'Manual Payment (Bank)', 'Payment Date': T.day(0)}); c.saved('payment', await ems.submit()); }
+  if ((await api.get('Invoices', S.dep, ['Payment Status']))['Payment Status'] !== 'Paid') { await c.until('Invoices', S.dep, {'Amount Due': 300}, 90); await ems.open('Invoices', S.dep, 'Bills'); await ems.press('Pay', {confirm: false}); for (let i = 0; i < 30 && !String(await ems.value('Payment Amount') || ''); i++) await sleep(1000); /* the window fills the amount a moment after it opens */ c.eq('amount offered', await ems.value('Payment Amount'), 300); await ems.fill({'Payment Method': 'Manual Payment (Bank)', 'Payment Date': T.day(0)}); c.saved('payment', await ems.submit()); }
   await c.until('Invoices', S.dep, {'Payment Status': 'Paid', 'Amount Due': 0}, 120);
 }, {limit: 300});
 
@@ -68,7 +68,7 @@ await T.step(7, async c => {
   const lines = JSON.stringify(l.map(x => [x.Account, x.Debit, x.Credit]));
   c.ok('last bill credits the same account 300', l.some(x => x.Account === acc && n(x.Credit) === 300), lines);
   c.ok('440100 gets 800 credit', l.filter(x => /440100/.test(x.Account)).reduce((s, x) => s + n(x.Credit), 0) === 800, lines);
-  if ((await api.get('Invoices', S.bill, ['Payment Status']))['Payment Status'] !== 'Paid') { await ems.open('Invoices', S.bill, 'Bills'); await ems.press('Pay', {confirm: false}); c.eq('amount offered', await ems.value('Payment Amount'), 800); await ems.fill({'Payment Method': 'Manual Payment (Bank)', 'Payment Date': T.day(0)}); c.saved('payment', await ems.submit()); }
+  if ((await api.get('Invoices', S.bill, ['Payment Status']))['Payment Status'] !== 'Paid') { await c.until('Invoices', S.bill, {'Amount Due': 800}, 90); await ems.open('Invoices', S.bill, 'Bills'); await ems.press('Pay', {confirm: false}); for (let i = 0; i < 30 && !String(await ems.value('Payment Amount') || ''); i++) await sleep(1000); /* the window fills the amount a moment after it opens */ c.eq('amount offered', await ems.value('Payment Amount'), 800); await ems.fill({'Payment Method': 'Manual Payment (Bank)', 'Payment Date': T.day(0)}); c.saved('payment', await ems.submit()); }
   await c.until('Invoices', S.bill, {'Payment Status': 'Paid', 'Amount Due': 0}, 120); await c.until('Invoices', S.dep, {'Payment Status': 'Paid', 'Total': 300}, 30);
   await c.until('Purchase Orders', S.po, {'Total': 1100, 'Billing Status': 'Fully Billed'}, 30);
 }, {limit: 300});

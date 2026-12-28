@@ -19,6 +19,6 @@ while True:
     if stop or time.time()-t0>T: break
     time.sleep(10)
 # steps that passed go on one line
-line=[x for x in out if ' pass ' in x and '\n' not in x]; rest=[x for x in out if x not in line]
+line=[x for x in out if ' pass ' in x and '\n' not in x and x[0] in '0123456789']; rest=[x for x in out if x not in line]
 if line: print('ok:',' '.join(x.split(' ')[1]+'('+x.split(' ')[3]+')' for x in line))
 print('\n'.join(rest) if rest else ('' if line else 'nothing new'),'| load',open('/proc/loadavg').read().split()[0],time.strftime('%H:%M',time.gmtime(time.time()+28800)))

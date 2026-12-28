@@ -25,9 +25,9 @@ await T.step(2, async c => {
   await register(c, 'aini', {'Departure Date': today, 'Archive Employee On': T.day(1)}, {'Active': 'on', 'Departure Date': today, 'Archive Employee On': T.day(1), 'Departure planned (Service)': 'on', 'Archive on day (Service)': dayNo(T.day(1))}); await sleep(6000);
   await register(c, 'dara', {'Departure Date': T.day(10)}, {'Active': 'on', 'Departure Date': T.day(10), 'Archive Employee On': T.day(11), 'Departure planned (Service)': 'on', 'Archive on day (Service)': dayNo(T.day(11))});
   for (const k of ['aini', 'dara']) { c.eq(`${k} in Leaving`, (await found(E, 'Leaving', N[k])).length, 1); await ems.open(E, S[k], 'Employees'); c.has(`buttons of ${k}`, await offered(), 'Cancel Departure'); }
-  // As the flow words it: the last day is today, the archive day is left empty. The help of that field says "Left empty: the day after the departure, or at once when they have already left."
+  // The last day is today and the archive day is left empty: archived at once, as in Odoo 19 and as the words of the window say since 27 December (fixes/REPAIRS.md, E2E-NEW-B26)
   if (!S.esah) { const r = await ems.create(E, {'Employee Name': N.esah}, 'Employees'); c.saved('esah', r); S.esah = r.rowId; } await c.until(E, S.esah, {'Current Version': /\S/}, 90);
-  await register(c, 'esah', {'Departure Date': today}, {'Departure Date': today}); await sleep(8000); await c.until(E, S.esah, {'Active': 'on', 'Archive Employee On': T.day(1)}, 20);
+  await register(c, 'esah', {'Departure Date': today}, {'Departure Date': today}); await sleep(8000); await c.until(E, S.esah, {'Active': 'off', 'Archive Employee On': today}, 60); c.eq('esah in Archived', (await found(E, 'Archived', N.esah)).length, 1); c.eq('esah in Leaving', (await found(E, 'Leaving', N.esah)).length, 0);
 }, {limit: 330});
 await T.step(3, async c => {
   c.saved('wage of today', await ems.edit(V, T.need('balaVer'), {'Wage': 3800}, 'All'));
@@ -108,9 +108,10 @@ await T.step(9, async c => {
   night(); await c.rec('Allocations', T.need('accr'), {'Status': 'Approved', 'Number of Days': S.eve.accrued + 1, 'Date of the last accrual allocation': today, 'Date of the next accrual allocation': T.day(1)}); await ems.open('Allocations', S.accr, 'Allocations'); await c.form({'Number of Days': S.eve.accrued + 1});
 }, {limit: 120});
 await T.step(10, async c => {
-  night(); const end = inWords(S.eve.chen['Contract End Date']); await c.rec(E, T.need('chen'), {'Ending Soon': `Contract: ${String(S.eve.chen['Contract End Date']).slice(0, 10).split('-').reverse().join('/')}`}); c.eq('Chen in Ending Soon', (await found(E, 'Ending Soon', N.chen)).length, 1);
+  night(); const day = String(S.eve.chen['Contract End Date']).slice(0, 10).split('-').reverse().join('/'), end = `(${day}|${inWords(S.eve.chen['Contract End Date'])})`;      // notices write a date as DD/MM/YYYY since 26 December
+  await c.rec(E, T.need('chen'), {'Ending Soon': `Contract: ${String(S.eve.chen['Contract End Date']).slice(0, 10).split('-').reverse().join('/')}`}); c.eq('Chen in Ending Soon', (await found(E, 'Ending Soon', N.chen)).length, 1);
   await c.rec(E, T.need('dara'), {'Ending Soon': ''}); c.eq('Dara in Ending Soon', (await found(E, 'Ending Soon', N.dara)).length, 0);
-  const l = said('6b2ab333e4b29d3f7da16fef', `${S.eve.day} 23:00`, N.chen).filter(x => x.includes(`ends on ${end}`)); c.eq('HR Responsible told', l.length, 1); c.eq('Dara: told', said('6b2ab333e4b29d3f7da16fef', `${S.eve.day} 23:00`, N.dara).length, 0); c.saw((l[0] || 'no notice').slice(0, 260));
+  const l = said('6b2ab333e4b29d3f7da16fef', `${S.eve.day} 23:00`, N.chen).filter(x => new RegExp(`ends on ${end}`).test(x)); c.eq('HR Responsible told', l.length, 1); c.eq('Dara: told', said('6b2ab333e4b29d3f7da16fef', `${S.eve.day} 23:00`, N.dara).length, 0); c.saw((l[0] || 'no notice').slice(0, 260));
 }, {limit: 200});
 await T.step(11, async c => {
   night(); for (const [wf, what, at] of [['6b2aa43ee4b29d3f7d954e52', 'Balances that change today', '00:10'], ['6b2bb20fbecccd95cf641ec1', 'Look where everybody is', '00:10'], ['6b2bb222ffa867db913e2b44', 'Who has left is archived', '00:15'], ['6b202d77a7d279fdd1bf57a7', 'Update the current version', '00:20'], ['6b2aaa03f628c04aa3be1ef1', 'Accrual allocations due tonight', '00:40'], ['6b2ab359becccd95cf9850e3', 'Look for what ends', '00:40']]) await job(c, wf, what, at);

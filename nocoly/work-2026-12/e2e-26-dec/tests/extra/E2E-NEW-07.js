@@ -16,7 +16,7 @@ const cardOf = async name => { let t = ''; for (const t0 = Date.now(); Date.now(
 
 await T.step(1, async c => {
   if (!S.journal) {
-    const old = (await api.find('Journals', 'Cash', ['Journal Name', 'Type', 'Default Account', 'Suspense Account', 'Profit Account', 'Loss Account'])).find(x => x['Journal Name'] === 'Cash'); c.ok('the journal Cash is there to copy from', old && old.Type === 'Cash', JSON.stringify(old)); S.accounts = {}; for (const f of ['Default Account', 'Suspense Account', 'Profit Account', 'Loss Account']) if (old[f]) S.accounts = {...S.accounts, [f]: old[f]};
+    const old = (await api.find('Journals', '', ['Journal Name', 'Type', 'Default Account', 'Suspense Account', 'Profit Account', 'Loss Account'], {where: {'Journal Name': 'Cash'}})).find(x => x['Journal Name'] === 'Cash'); c.ok('the journal Cash is there to copy from', old && old.Type === 'Cash', JSON.stringify(old)); S.accounts = {}; for (const f of ['Default Account', 'Suspense Account', 'Profit Account', 'Loss Account']) if (old[f]) S.accounts = {...S.accounts, [f]: old[f]};
     await Till.fresh('Journals', 'Journals'); await ems.fill({'Journal Name': N.journal, 'Type': 'Cash', 'Sequence Prefix': T.code('pfx', 4)}); await ems.fill(S.accounts); const r = await ems.submit(); c.saved('journal', r); S.journal = r.rowId;
   }
   await c.rec('Journals', T.need('journal'), {'Journal Name': N.journal, 'Type': 'Cash', 'Sequence Prefix': T.code('pfx', 4), ...S.accounts});
@@ -94,7 +94,7 @@ if (!T.upto && T.day(0) < D.morning) throw new Error(`this half is for ${D.morni
 await T.step(5, async c => {
   const now = await booked(); c.eq('the entries of the session and of its drawer, as in the evening', JSON.stringify(Object.entries(now).sort()), JSON.stringify(Object.entries(T.need('booked')).sort())); c.eq('entries', Object.keys(now).length, 2);
   await c.rec('Sessions', T.need('session'), {'Status': 'Closed & Posted', 'Orders to Post': zero, 'Closing Difference': zero}); await c.rec('POS Orders', T.need('order'), {'Status': 'Posted'}); await ems.open('Sessions', S.session); await c.form({'Status': 'Closed & Posted', 'Orders to Post': zero});
-  once(c, 'POS - Post the sessions each night', '6b175b417550ca82e60bb2b0', '04:00'); c.eq('runs of its sub-process about this session', sh('hist.py', '--since', night, '--wf', '6b175b4d7550ca82e60bc6d1', '--status', 'all', '--grep', T.need('sessionNo')).length, 0);
+  once(c, 'POS - Post the sessions each night', '6b175b417550ca82e60bb2b0', '04:00'); c.eq('runs of its sub-process about this session', sh('hist.py', '--since', night, '--wf', '6b175b4d7550ca82e60bc6d1', '--status', 'all', '--title', T.need('sessionNo'), '--grep', T.need('sessionNo')).length, 0);
 }, {limit: 240});
 
 await T.step(6, async c => {
