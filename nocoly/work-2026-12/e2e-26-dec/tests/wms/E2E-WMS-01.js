@@ -1,4 +1,6 @@
 // ═══ part 1
+// a repeat stands for itself: the other flows go on with the two warehouses of the first test (T.from looks at S.alone), and at its end the two new ones are archived
+if (T.round) S.alone = true;
 const V = {supplier: 'Supplier', customer: 'Customer', owner: 'Owner', branchAddress: 'Branch address', carton: 'Carton of 12', hardware: 'Hardware', mian: 'Mian', main: 'Main', branch: 'Branch', other: 'Other', shelfA: 'Shelf A', shelfB: 'Shelf B', shelfC: 'Shelf C', bin1: 'Bin 1', bin2: 'Bin 2', rack: 'Rack', rackNorth: 'Rack North', level1: 'Level 1', branchShelf: 'Branch shelf', wrongItem: 'Wrong item', forklift: 'Forklift damage'};
 if (!S.names) S.names = Object.fromEntries(Object.entries(V).map(([k, v]) => [k, T.name(v)]));
 // the new form is drawn a moment after its window: wait for its fields
@@ -14,7 +16,7 @@ const free = async key => {
 };
 // a radio button that is chosen already is cleared by a second click: choose only what is not chosen yet
 const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await ems.fill({[f]: w}); } };
-const poll = async (read, good, secs = 90) => { let v; for (const t0 = Date.now(); ;) { v = await read(); if (good(v) || Date.now() - t0 > secs * 1000) return v; await sleep(2000); } };
+const poll = async (read, good, secs = 180) => { let v; for (const t0 = Date.now(); ;) { v = await read(); if (good(v) || Date.now() - t0 > secs * 1000) return v; await sleep(2000); } };
 await T.step(1, async c => {
   const N = S.names;
   const make = async (key, ws, view, v) => { if (S[key]) return; await fresh(ws, view); await ems.fill(v); const r = await ems.submit(); c.saved(key, r); S[key] = r.rowId; };
@@ -23,7 +25,7 @@ await T.step(1, async c => {
   await c.rec('Units & Packagings', T.need('carton'), {'Unit Name': N.carton, 'Contains': 12, 'Reference Unit': 'Units'});
   await make('hardware', 'Product Categories', 'Categories', {'Name': N.hardware, 'Costing Method': 'Standard Price', 'Inventory Valuation': 'Periodic (at closing)'});
   await ems.open('Product Categories', T.need('hardware')); await c.form({'Name': N.hardware, 'Costing Method': 'Standard Price', 'Inventory Valuation': 'Periodic (at closing)'});
-}, {limit: 300});
+}, {limit: 1200});
 await T.step(2, async c => {
   const N = S.names, XX = await free('XX'), NN = N.mian;
   if (!S.main) {
@@ -44,7 +46,7 @@ await T.step(2, async c => {
   await ems.list('Locations', 'Archived'); const a = await ems.listRows(XX); c.eq('view Archived of the places', JSON.stringify(a), ['Input', 'Quality Control', 'Output', 'Packing Zone']);
   await ems.list('Operation Types', 'Archived'); const b = await ems.listRows(NN); c.eq('view Archived of the types', JSON.stringify(b), ['Storage', 'Quality Control', 'Pick', 'Pack']);
   await ems.list('Barcode', 'Stations'); const d = await ems.listRows(NN); c.has('view Stations', JSON.stringify(d), NN);
-}, {limit: 300});
+}, {limit: 1200});
 
 // ═══ part 2
 const fresh = async (ws, view) => { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
@@ -57,7 +59,7 @@ const free = async key => {
   }
   throw new Error('no free short name found');
 };
-const poll = async (read, good, secs = 90) => { let v; for (const t0 = Date.now(); ;) { v = await read(); if (good(v) || Date.now() - t0 > secs * 1000) return v; await sleep(2000); } };
+const poll = async (read, good, secs = 180) => { let v; for (const t0 = Date.now(); ;) { v = await read(); if (good(v) || Date.now() - t0 > secs * 1000) return v; await sleep(2000); } };
 // the search box of the list itself (the first magnifying glass on the page is the search of the whole app)
 const search = async word => { const h = ems.page.locator('.sheetHeader .searchInputComp').first(); await h.waitFor({timeout: 25000}); if (!(await h.locator('input:visible').count())) { await h.locator('.icon-search').first().click(); await sleep(400); } return ems.listRows(word); };
 await T.step(3, async c => {
@@ -77,7 +79,7 @@ await T.step(3, async c => {
   await ems.list('Operation Types', 'Operation Types'); const l = await search(XX); c.eq('types found by a search for the old short name', l.length, 0);
   await ems.list('Locations', 'Locations'); const l2 = await search(XX); c.eq('places found by a search for the old short name', l2.map(x => x['Full Location Path'] || Object.values(x)[0]).join(', '), '');
   const st = await api.find('Barcode', N.main, ['Station', 'Warehouse']); c.saw('station: ' + st.map(x => `${x.Station} of ${x.Warehouse}`).join(', '));
-}, {limit: 300});
+}, {limit: 1200});
 await T.step(4, async c => {
   const N = S.names, YY = await free('YY');
   const tryIt = async (name, code) => { await fresh('Warehouses', 'Warehouses'); await ems.fill({'Warehouse': name, 'Short Name': code}); await choose({'Incoming Shipments': 'Receive and Store (1 step)', 'Outgoing Shipments': 'Deliver (1 step)'}); const r = await ems.submit(); await ems.cancelNew(); return r; };
@@ -87,7 +89,7 @@ await T.step(4, async c => {
   const w = [...await api.find('Warehouses', N.main, ['Warehouse']), ...await api.find('Warehouses', N.other, ['Warehouse'])]; c.eq('warehouses', w.map(x => x.Warehouse).join(', '), N.main);
   const x = [...await api.find('Locations', YY, ['Location Name']), ...await api.find('Operation Types', N.other, ['Operation Type']), ...await api.find('Operation Types', YY, ['Operation Type'])]; c.eq('places and types made by the refused forms', x.length, 0);
   c.eq('types of the first', (await api.find('Operation Types', N.main, ['Operation Type'])).length, 8);
-}, {limit: 200});
+}, {limit: 1200});
 
 // ═══ part 3
 const fresh = async (ws, view) => { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
@@ -96,34 +98,34 @@ await T.step(5, async c => {
   const N = S.names, stock = `${N.MA}/Stock`, bar = 'LOC-' + T.code('shelfBarcode', 8, '0123456789');
   const make = async (key, more = {}) => {
     if (!S[key]) { await fresh('Locations', 'Locations'); await ems.fill({'Location Name': N[key], 'Parent Location': stock}); await choose({'Location Type': 'Internal'}); if (Object.keys(more).length) await ems.fill(more); const r = await ems.submit(); c.saved(key, r); S[key] = r.rowId; }
-    await c.until('Locations', T.need(key), {'Full Location Path': `${stock}/${N[key]}`, 'Location Type': 'Internal', 'Parent Location': stock}, 60);
+    await c.until('Locations', T.need(key), {'Full Location Path': `${stock}/${N[key]}`, 'Location Type': 'Internal', 'Parent Location': stock}, 90);
   };
   await make('shelfA', {'Barcode Value': bar}); await make('shelfB', {'Inventory Frequency': 2}); await make('bin1'); await make('bin2');
-  await c.until('Locations', S.shelfB, {'Inventory Frequency': 2, 'Next Inventory': T.day(2)}, 60);
+  await c.until('Locations', S.shelfB, {'Inventory Frequency': 2, 'Next Inventory': T.day(2)}, 90);
   await ems.open('Locations', S.shelfA); c.eq('title of the record', await ems.title(), `${stock}/${N.shelfA}`); await c.form({'Barcode Value': bar, 'Location Name': N.shelfA});
   c.eq('Barcode Preview shown', await ems.visible('Barcode Preview'), true); c.ok('a picture stands in it', await (await ems.item('Barcode Preview')).loc.locator('img, canvas, svg').count() > 0);
-}, {limit: 300});
+}, {limit: 1200});
 await T.step(6, async c => {
   const N = S.names, stock = `${N.MA}/Stock`, bar = 'LOC-' + T.code('shelfBarcode', 8, '0123456789');
   const tryIt = async more => { await fresh('Locations', 'Locations'); await ems.fill({'Location Name': N.shelfC, 'Parent Location': stock}); await choose({'Location Type': 'Internal'}); await ems.fill(more); const r = await ems.submit(); await ems.cancelNew(); return r; };
   c.refused('barcode of another place', await tryIt({'Barcode Value': bar}), /duplicate|already|unique|exist|used/i);
   c.refused('frequency -5', await tryIt({'Inventory Frequency': -5}), /negative|frequency|less than|0/i);
   await sleep(4000); c.eq('places named [Shelf C]', (await api.find('Locations', N.shelfC, ['Location Name'])).filter(x => x['Location Name'] === N.shelfC).length, 0);
-}, {limit: 200});
+}, {limit: 1200});
 await T.step(7, async c => {
   const N = S.names, stock = `${N.MA}/Stock`;
   const make = async (key, name, parent) => { if (S[key]) return; await fresh('Locations', 'Locations'); await ems.fill({'Location Name': name, 'Parent Location': parent}); await choose({'Location Type': 'Internal'}); const r = await ems.submit(); c.saved(name, r); S[key] = r.rowId; };
-  await make('rack', N.rack, stock); await c.until('Locations', T.need('rack'), {'Full Location Path': /Rack/}, 60);
-  if (!S.level1) { await make('level1', N.level1, `${stock}/${N.rack}`); await c.until('Locations', T.need('level1'), {'Full Location Path': `${stock}/${N.rack}/${N.level1}`}, 60); }
+  await make('rack', N.rack, stock); await c.until('Locations', T.need('rack'), {'Full Location Path': /Rack/}, 90);
+  if (!S.level1) { await make('level1', N.level1, `${stock}/${N.rack}`); await c.until('Locations', T.need('level1'), {'Full Location Path': `${stock}/${N.rack}/${N.level1}`}, 90); }
   await ems.open('Locations', S.rack); if ((await ems.value('Location Name')) !== N.rackNorth) c.saved('new name', await ems.edit(null, null, {'Location Name': N.rackNorth}));
   await c.until('Locations', S.level1, {'Full Location Path': `${stock}/${N.rackNorth}/${N.level1}`}, 90); await c.rec('Locations', S.rack, {'Full Location Path': `${stock}/${N.rackNorth}`});
   await ems.open('Locations', S.level1); c.eq('title of the record', await ems.title(), `${stock}/${N.rackNorth}/${N.level1}`);
-}, {limit: 300});
+}, {limit: 1200});
 
 // ═══ part 4
 const fresh = async (ws, view) => { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 5000); };
 const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await ems.fill({[f]: w}); } };
-const poll = async (read, good, secs = 90) => { let v; for (const t0 = Date.now(); ;) { v = await read(); if (good(v) || Date.now() - t0 > secs * 1000) return v; await sleep(2000); } };
+const poll = async (read, good, secs = 180) => { let v; for (const t0 = Date.now(); ;) { v = await read(); if (good(v) || Date.now() - t0 > secs * 1000) return v; await sleep(2000); } };
 const free = async key => {
   if (S.names[key]) return S.names[key];
   for (let i = 0; i < 10; i++) {
@@ -141,7 +143,7 @@ await T.step(8, async c => {
   await c.rec('Return Reasons', T.need('wrongItem'), {'Reason': N.wrongItem}); await c.rec('Scrap Reasons', T.need('forklift'), {'Name': N.forklift});
   await fresh('Scrap Reasons', 'Scrap Reasons'); await ems.fill({'Name': N.forklift}); const r = await ems.submit(); await ems.cancelNew(); c.refused('the same scrap reason again', r, /duplicate|already|unique|exist|used/i);
   c.eq('scrap reasons of this name', (await api.find('Scrap Reasons', N.forklift, ['Name'])).filter(x => x.Name === N.forklift).length, 1);
-}, {limit: 240});
+}, {limit: 1200});
 await T.step(9, async c => {
   const N = S.names, MA = N.MA, BR = await free('BR');
   if (!S.branch) {
@@ -164,8 +166,8 @@ await T.step(9, async c => {
     c.ok('all rules of the route are active', rules.every(x => x.Active === 'on'), rules.map(x => `${x['Rule Name']} ${x.Active}`).join(' · '));
   }
   if (!S.branchShelf) { await fresh('Locations', 'Locations'); await ems.fill({'Location Name': N.branchShelf, 'Parent Location': `${BR}/Stock`}); await choose({'Location Type': 'Internal'}); const r = await ems.submit(); c.saved('Branch shelf', r); S.branchShelf = r.rowId; }
-  await c.until('Locations', T.need('branchShelf'), {'Full Location Path': `${BR}/Stock/${N.branchShelf}`}, 60);
-}, {limit: 300});
+  await c.until('Locations', T.need('branchShelf'), {'Full Location Path': `${BR}/Stock/${N.branchShelf}`}, 90);
+}, {limit: 1200});
 await T.step(10, async c => {
   const N = S.names, MA = N.MA;
   const win = async () => { const w = ems.page.locator('.hap-modal:visible, .mdModal:visible').last(); let t = ''; for (const t0 = Date.now(); Date.now() - t0 < 20000; await sleep(600)) { const n = (await w.innerText()).replace(/\s+/g, ' ').trim(); if (n === t && /Total \d+ row/.test(n)) break; t = n; } return t; };
@@ -175,4 +177,10 @@ await T.step(10, async c => {
   await ems.press('Locations', {confirm: false}); const b = await win(); await shut(); for (const x of ['', ...[N.shelfA, N.shelfB, N.bin1, N.bin2, N.rackNorth, `${N.rackNorth}/${N.level1}`].map(y => '/' + y)]) c.has('Locations', b, `${MA}/Stock${x} Internal`);
   const st = (await api.find('Locations', MA, ['Full Location Path'])).find(x => x['Full Location Path'] === `${MA}/Stock`); S.stock = st._rowid; await ems.open('Locations', S.stock);
   await ems.press('Putaway Rules', {confirm: false}); const d = await win(); await shut(); c.has('Putaway Rules', d, 'Total 0 row'); await ems.press('Products', {confirm: false}); const e = await win(); await shut(); c.has('Products', e, 'Total 0 row');
-}, {limit: 200});
+}, {limit: 1200});
+if (T.round && !T.upto) for (const k of ['branch', 'main']) if (S[k]) {
+  try {
+    if ((await api.get('Warehouses', S[k], ['Active'])).Active === 'on') { await sleep(6000); await ems.open('Warehouses', S[k]); await ems.press('Archive'); }
+    const r = await api.wait('Warehouses', S[k], 'Active', 'off', 120), left = (await api.find('Operation Types', S.names[k], ['Operation Type', 'Active'])).filter(x => x.Active === 'on').length; log(`${k}: archived ${r.ok}, its operation types still active: ${left}`); if (r.ok) S[k + 'Closed'] = true;
+  } catch (e) { log(`${k} is not archived: ${String(e).slice(0, 200)}`); }
+}

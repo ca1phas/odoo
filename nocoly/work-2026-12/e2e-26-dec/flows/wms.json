@@ -1150,17 +1150,17 @@
     },
     {
      "no": 11,
-     "do": "The branch sells more: change its rule to Min 70 and Max 75, press Refresh Replenishment, then Order. Only 18 of the 30 fit on the truck: set Quantity 18, Validate, Create Backorder. The rest will not be sent: press Cancel Transfer on the backorder of 12.",
+     "do": "The branch sells more: change its rule to Min 70 and Max 75, press Refresh Replenishment, then Order. Only 18 of the 30 fit on the truck: set Quantity 18, Validate, Create Backorder. The rest will not be sent: press Cancel Transfer on the backorder of 12. Then press Refresh Replenishment on the rule.",
      "where": "Reordering Rules; Transfers",
-     "expect": "To Order was 30. The branch expects 18, and no receipt for the 12 is open. After Refresh Replenishment the rule shows Forecast 63 and To Order 12.",
+     "expect": "To Order was 30. The receipt of the branch goes on to expect all 30, 18 of them reserved: the supply route does not cancel the next transfer (Cancel Next Move is off, as in Odoo), the branch itself has to give the 12 up. The rule shows Forecast 75 and To Order 0.",
      "type": "normal",
      "covers": []
     },
     {
      "no": 12,
-     "do": "At the branch only 17 arrive: set Quantity 17 on the receipt, Validate, No Backorder. Validate the Storage transfer. Then find the stock line of [block] in Inter-warehouse transit, press Count, 0, Apply.",
+     "do": "At the branch only 17 arrive: set the Quantity on the receipt to 17 in all, Validate, No Backorder (so the 12 that will not come are given up too). Validate the Storage transfer. Press Refresh Replenishment on the rule. Then find the stock line of [block] in Inter-warehouse transit, press Count, 0, Apply.",
      "where": "Transfers; Stock > Physical Inventory",
-     "expect": "BR/Stock has 62. Physical Inventory lists 1 [block] in Inter-warehouse transit. After the count it is written off with -8.00: On Hand 99 (37 and 62), Total Value 792.00.",
+     "expect": "BR/Stock has 62. The rule shows Forecast 62 and To Order 13. Physical Inventory lists 1 [block] in Inter-warehouse transit. After the count it is written off with -8.00: On Hand 99 (37 and 62), Total Value 792.00.",
      "type": "normal",
      "covers": []
     },
@@ -1580,7 +1580,7 @@
      "no": 9,
      "do": "[L-A] has expired: set its Expiration Date to yesterday. Make a delivery of 47 [glue], Mark as To Do. Read Product Availability and the lots. Cancel it.",
      "where": "Lots & Serial Numbers; Transfers",
-     "expect": "Only 41 are reserved: the 6 of [L-A] are left out and the operation is Partially Available. No line names [L-A]. Product Availability reads Not available, because expired goods do not count.",
+     "expect": "Only 41 are reserved: the 6 of [L-A] are left out and the operation is Partially Available. No line names [L-A]. Product Availability reads Not available, because expired goods do not count. The stock line of [L-A] shows On Hand 6 and Free To Use 0: goods past their Removal Date are not free.",
      "type": "automation",
      "covers": [
       "WMS-B10"
@@ -1746,7 +1746,7 @@
      "no": 1,
      "do": "Make the contact [Washer vendor] and the product [washer]: Goods, Cost 2.00, Category [Hardware], under Vendors [Washer vendor] with Unit Price 1.50. Count 40 on [Shelf B]. New scrap: [washer], Quantity 3, Source Location [Shelf B], Scrap Reason [Forklift damage], Source Document [scrap note 1]. Press Confirm, then Stock Operation.",
      "where": "Products > New; Stock > New; Scrap > New",
-     "expect": "Unit fills in as Units. The scrap is Done, Effective Date now. [Shelf B] has 37. Stock Operation shows a move of 3 from [Shelf B] to Scrap worth -6.00.",
+     "expect": "Unit fills in as Units. The scrap is Done, Effective Date now. [Shelf B] has 37. Stock Operation shows a move of 3 from [Shelf B] to Inventory adjustment worth -6.00 (the first place of the type Inventory Loss, as in Odoo 19).",
      "type": "normal",
      "covers": []
     },
@@ -2209,9 +2209,9 @@
     },
     {
      "no": 8,
-     "do": "Make [rare part]: Goods, Cost 9.00, Routes Replenish on Order (MTO), no vendor. Sales order O4 for 3, Confirm. Then cancel O4.",
+     "do": "Make [rare part]: Goods, Cost 9.00, Routes Replenish on Order (MTO), no vendor; and [odd part] the same way, but with Purchase not ticked. Sales order O4 for 3 [rare part] and 2 [odd part], Confirm. Then cancel O4.",
      "where": "Products; Orders > tab Other Info > Delivery Message",
-     "expect": "No RFQ is made. Delivery Message names [rare part] and says to add a vendor price to buy it or a bill of materials to make it. The delivery is Waiting for stock.",
+     "expect": "No RFQ is made. Delivery Message names both: [rare part] has no vendor price, add one under its Vendors; for [odd part] nothing says where it comes from, add a vendor price to buy it or a bill of materials to make it. The delivery is Waiting.",
      "type": "refusal",
      "covers": [
       "WMSB-G2"
@@ -2270,7 +2270,7 @@
    "steps": [
     {
      "no": 1,
-     "do": "Make the places [Reserve], [Packing table] and [Counter] under MA/Stock. Make [lamp] (Goods, Cost 10.00, Sales Price 50.00, Weight 2, Category [Hardware]) with 30 pieces in [Reserve] and 10 on [Shelf B]. Make the route [Via the counter] with Sales Order Lines ticked and three rules on it, all Action Pull From, Automatic Move Manual Operation: R1 from [Reserve] to [Packing table], [Main]: Internal Transfers, Take From Stock, Lead Time 1, Propagate Carrier and Cancel Next Move ticked; R2 from [Packing table] to [Counter], [Main]: Internal Transfers, Trigger Another Rule, Lead Time 1; R3 from [Counter] to Partners/Customers, [Main]: Delivery Orders, Trigger Another Rule, Lead Time 2.",
+     "do": "Make the places [Reserve], [Packing table] and [Counter] under MA/Stock. Make [lamp] (Goods, Cost 10.00, Sales Price 50.00, Weight 2, Category [Hardware]) with 30 pieces in [Reserve] and 10 on [Shelf B]. Make the route [Via the counter] with Sales Order Lines ticked and three rules on it, all Action Pull From, Automatic Move Manual Operation: R1 from [Reserve] to [Packing table], [Main]: Internal Transfers, Take From Stock, Lead Time 1, Propagate Carrier and Cancel Next Move ticked; R2 from [Packing table] to [Counter], [Main]: Internal Transfers, Trigger Another Rule, Lead Time 1, Cancel Next Move ticked; R3 from [Counter] to Partners/Customers, [Main]: Delivery Orders, Trigger Another Rule, Lead Time 2.",
      "where": "Locations; Products; Stock; Routes > New; Stock Rules > New",
      "expect": "The route lists its three rules. On Hand of [lamp] is 40.",
      "type": "normal",
@@ -2288,7 +2288,7 @@
      "no": 3,
      "do": "Press Confirm on O1 and look at its transfers.",
      "where": "Orders > O1; Transfers",
-     "expect": "The delivery of 6 leaves from [Counter], waits with nothing reserved and is planned for today + 8. A transfer of 6 from [Reserve] to [Packing table] is Ready, planned for today + 6, belongs to O1 and has Carrier [Van]. The 10 on [Shelf B] are not touched.",
+     "expect": "The whole chain is there at once: a transfer of 6 from [Reserve] to [Packing table], Ready, planned for today + 6, belongs to O1 and has Carrier [Van]; one from [Packing table] to [Counter] for today + 7 and the delivery of 6 from [Counter] for today + 8, both Waiting Another Operation with nothing reserved. The 10 on [Shelf B] are not touched.",
      "type": "automation",
      "covers": []
     },
@@ -2296,7 +2296,7 @@
      "no": 4,
      "do": "Set Priority Urgent on the first transfer and Validate it. Validate the transfer that follows.",
      "where": "Transfers",
-     "expect": "By itself comes a transfer of 6 from [Packing table] to [Counter], Ready and with Priority Urgent. After it the delivery is Ready with 6 reserved on [Counter].",
+     "expect": "After the first one the transfer from [Packing table] to [Counter] is Ready by itself with its 6; no further transfer is made. After it the delivery is Ready with 6 reserved on [Counter].",
      "type": "automation",
      "covers": []
     },
@@ -2312,15 +2312,15 @@
      "no": 6,
      "do": "Sales order O2: 5 [lamp] with Route [Via the counter], Confirm. Then press Cancel on the order.",
      "where": "Orders; Transfers",
-     "expect": "The delivery and the transfer from [Reserve] are both Cancelled. All 22 in [Reserve] are free again.",
+     "expect": "The delivery and both transfers before it are Cancelled. All 22 in [Reserve] are free again.",
      "type": "automation",
      "covers": []
     },
     {
      "no": 7,
-     "do": "Sales order O3: 4 [lamp] with the same route, Confirm. Press Cancel Transfer on the transfer from [Reserve]. Then untick Cancel Next Move on R1 and do the same with a new order O4. Relocate 4 [lamp] from [Shelf B] to [Counter] and press Check Availability on the delivery of O4. Cancel O3 and O4.",
+     "do": "Sales order O3: 4 [lamp] with the same route, Confirm. Press Cancel Transfer on the transfer from [Reserve]. Then untick Cancel Next Move on R1 and do the same with a new order O4. Bring 4 [lamp] from [Shelf B] to [Packing table] with an internal transfer, press Check Availability on the transfer of O4 to [Counter] and validate it. Cancel O3 and O4.",
      "where": "Orders; Transfers; Stock Rules; Stock > Relocate",
-     "expect": "O3: the waiting operation of the delivery is cancelled along. O4: it stays open and is served from the stock at [Counter]: once 4 are there it is Ready.",
+     "expect": "O3: the transfer to [Counter] and the delivery are cancelled along, because R1 and R2 cancel the next move. O4: the transfer to [Counter] stays open and is served from the stock at [Packing table]: once 4 are there it is Ready, and after it the delivery is Ready with 4 on [Counter].",
      "type": "automation",
      "covers": []
     },
@@ -2336,7 +2336,7 @@
      "no": 9,
      "do": "Sales order O6: 1 [bulb] with Route [Via the counter] on the line, Confirm. Then cancel O6.",
      "where": "Orders; Transfers",
-     "expect": "The route on the order line goes first: a transfer from [Reserve] to [Packing table] is made and the delivery leaves from [Counter]. Both are Cancelled with the order.",
+     "expect": "The route on the order line goes first: the three transfers of [Via the counter] are made, and the delivery leaves from [Counter]. All are Cancelled with the order.",
      "type": "automation",
      "covers": []
     },
@@ -3045,9 +3045,9 @@
     },
     {
      "no": 2,
-     "do": "Read the text on the page Inventory at Date and on the page Forecast.",
+     "do": "Read the text on the page Inventory at Date and on the page Forecast, and the small table Stock figures at the top of both.",
      "where": "Inventory at Date; Forecast",
-     "expect": "Both say that they are updated every hour and when their figures were last made. That time is not older than an hour, and after Refresh it is new.",
+     "expect": "Both say that they are updated every hour, and the table says when their figures were last made: one time only. That time is not older than an hour, and after the Refresh of step 1 it is new.",
      "type": "normal",
      "covers": [
       "WMSC-G3"

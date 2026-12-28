@@ -1,5 +1,7 @@
 // ═══ part 1
-const B = T.from('E2E-MRP-01'), G = B.names, MO = 'Manufacturing Orders', PO = 'Purchase Orders', ME = 'Boon Hong Chai (Travis)', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0;
+const OWN = process.mainModule.require(path.join(L.ROOT, 'tests/mrp/_own.js'));
+await OWN.make({T, S, ems, api, sleep, log}, '02');
+const B = OWN.of(T, S), G = B.names, MO = 'Manufacturing Orders', PO = 'Purchase Orders', ME = 'Boon Hong Chai (Travis)', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0;
 S.names = S.names || {supplier: T.name('Timber Supplier'), order: T.name('order 1'), parts: T.name('parts for five tables')}; const N = S.names;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -47,7 +49,8 @@ await T.step(6, async c => {
 }, {limit: 200});
 
 // ═══ part 2
-const B = T.from('E2E-MRP-01'), G = B.names, N = S.names, MO = 'Manufacturing Orders', WO = 'Work Orders', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0, stamp = x => Date.parse(String(x || '').replace(' ', 'T') + '+08:00');
+const OWN = process.mainModule.require(path.join(L.ROOT, 'tests/mrp/_own.js'));
+const B = OWN.of(T, S), G = B.names, N = S.names, MO = 'Manufacturing Orders', WO = 'Work Orders', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0, stamp = x => Date.parse(String(x || '').replace(' ', 'T') + '+08:00');
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
 const born = async (ws, id, table, had = []) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)))) || [])[0]?._rowid;
@@ -86,7 +89,8 @@ await T.step(10, async c => {
 }, {limit: 200});
 
 // ═══ part 3
-const B = T.from('E2E-MRP-01'), G = B.names, N = S.names, MO = 'Manufacturing Orders', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0, cents = x => Math.round(x * 100) / 100;
+const OWN = process.mainModule.require(path.join(L.ROOT, 'tests/mrp/_own.js'));
+const B = OWN.of(T, S), G = B.names, N = S.names, MO = 'Manufacturing Orders', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0, cents = x => Math.round(x * 100) / 100;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
 const born = async (ws, id, table, had = []) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)))) || [])[0]?._rowid;

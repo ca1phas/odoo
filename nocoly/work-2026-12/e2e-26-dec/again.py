@@ -75,10 +75,10 @@ def parts(flow):
 def play(flow):
     """one replay; returns {step: result}"""
     call('/start',json.dumps(dict(flow=flow,run='new',round=rnd,upto=0,code='\n'.join('{\n'+p+'\n}' for p in parts(flow)))).encode()); t0=time.time(); note=[]
-    while time.time()-t0<2700:
+    while time.time()-t0<int(os.environ.get('AGAIN_MAX') or 2700):      # AGAIN_MAX=5400 ./again.py …  gives a flow longer on a busy machine
         r=call('/poll'); note+=[l for l in r.get('lines') or [] if l.startswith('ERROR')]
         if r.get('done'): break
-    else: note.append('not finished after 45 minutes'); fresh()
+    else: note.append(f"not finished after {int(os.environ.get('AGAIN_MAX') or 2700)//60} minutes"); fresh()
     st=json.load(open(f'{D}/state/{flow}.json')) if os.path.exists(f'{D}/state/{flow}.json') else dict(run=0); got={}
     for l in open(f'{D}/{k}.jsonl') if os.path.exists(f'{D}/{k}.jsonl') else []:
         r=json.loads(l)

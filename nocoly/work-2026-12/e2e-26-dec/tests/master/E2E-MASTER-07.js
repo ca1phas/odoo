@@ -57,6 +57,9 @@ const items = async (c, ws_id, want) => { const rows = await poll(async () => aw
   const sum = {}; for (const r of rows) { const a = String(r.Account).slice(0, 6); const n = x => Number(String(x || 0).replace(/[^\d.-]/g, '')); sum[a] = sum[a] || [0, 0]; sum[a][0] += n(r.Debit); sum[a][1] += n(r.Credit); }
   const got = JSON.stringify(Object.keys(sum).sort().map(k => [k, sum[k][0], sum[k][1]])); c.ok('journal ' + want.map(w => w.join('/')).join(' '), got === JSON.stringify(want), got); };
 await T.step(6, async c => {
+  // the app fills a line's account by a run of its own, up to 20 s or more after the line: change the product only when every line is at least 45 s old and at rest
+  const ms = x => Date.parse(String(x).replace(' ', 'T') + '+08:00'); const still = await poll(async () => await api.related('Invoices', S.inv, 'Lines', ['Account', 'Creation Time', 'Last Modified Time']), v => v && v.length && v.every(x => x.Account && Date.now() - ms(x['Creation Time']) > 45000 && Date.now() - ms(x['Last Modified Time']) > 10000), 90);
+  c.ok('the lines of the draft are at rest', !!(still && still.length), JSON.stringify(still).slice(0, 150));
   c.saved('account on vase', await ems.edit('Products', T.need('vase'), {'Income Account': '520200'}));
   await c.until('Products', S.vase, {'Income Account': /^520200/}, 30);
   if (!S.added) { await ems.open('Invoices', T.need('inv')); await ems.addRow('Lines', {'Product': N.vase, 'Quantity': 1}); c.saved('invoice', await ems.save()); S.added = 1; }

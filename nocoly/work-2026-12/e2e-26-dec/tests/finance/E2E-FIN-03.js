@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
@@ -32,6 +33,7 @@ await T.step(3, async c => {
 }, {limit: 300});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, pp = B.code_pfx_purchase_journal;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, rx = name => new RegExp('^' + name.slice(0, 6));
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.ok(`${name}: no error`, !(p.errors || []).length, [...(p.errors || []), ...(p.messages || [])].join(' ')); return p; };
@@ -75,6 +77,7 @@ await T.step(7, async c => {
 }, {limit: 300});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, pp = B.code_pfx_purchase_journal;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, rx = name => new RegExp('^' + name.slice(0, 6));

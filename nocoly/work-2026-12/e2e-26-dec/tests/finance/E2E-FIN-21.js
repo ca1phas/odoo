@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -51,6 +52,7 @@ await T.step(4, async c => {
 }, {limit: 240});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -89,7 +91,7 @@ await T.step(5, async c => {
   let F = {}; try { F = T.from('E2E-FIN-15'); } catch (e) {} const keys = ['acc1', 'acc2', 'rev1'].filter(k => F[k]); let e; for (const k of keys) { const g = await api.get(INV, F[k], ['Status', 'Type']); if (g.Status === 'Posted' && g.Type === 'Journal Entry') { e = F[k]; break; } } if (!e) { c.saw('no posted entry of E2E-FIN-15, so the entry of another own document is read'); e = (await api.find(INV, B.code_pfx_entries_journal + '/', ['Status', 'Type'], {pageSize: 50})).find(x => x.Status === 'Posted' && x.Type === 'Journal Entry')?._rowid; } c.ok('a posted journal entry was found', !!e, 'none');
   for (const [label, id, view, want] of [['the posted invoice', T.need('inv'), 'Invoices', true], ['the draft', S.d10, 'Invoices', false], ['the sales receipt', S.sr, 'Invoices', false], ['the journal entry', e, 'Journal Entries', false]]) { const b = await offered(id, view); c.ok(`${label} ${want ? 'offers' : 'does not offer'} ${SEND}`, b.length > 0 && b.includes(SEND) === want, b.join(', ') || 'no button was read'); }
   if (await statusOf(S.d10) === 'Draft') { await ems.open(INV, S.d10, 'Invoices'); await press(c, 'Cancel'); } await c.until(INV, S.d10, {'Status': 'Cancelled'}, 60);
-}, {limit: 330});
+}, {limit: 420});
 await T.step(6, async c => {
   if (S.ex && await statusOf(S.ex) === 'Cancelled') S.ex = '';      // sent again
   await draft(c, 'ex', {Type: 'Customer Invoice', partner: M.full, journal: N.sales_journal, ref: 'exempt'}, [{'Label': 'Exempt service', 'Quantity': 1, 'Unit Price': 100, 'Taxes': 'EX'}], 'Invoices', 100); await c.rec(INV, S.ex, {'Tax': 0}); const seen = async () => { await ems.open(INV, S.ex, 'Invoices'); await ems.tab('MyInvois').catch(() => {}); return !!(await ems.visible('Tax Exemption Reason')); };

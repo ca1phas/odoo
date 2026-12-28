@@ -157,16 +157,15 @@
   },
   {
    "id": "E2E-MASTER-15",
-   "verdict": "satisfied",
-   "why": "All 9 steps pass: every counter agrees with the list it opens, the pages and the app show the same records, and archive, cancel and untick take the records off their pages.",
+   "verdict": "bug",
+   "why": "After Cancel Repair on the Operation Deck the page can keep showing New although the repair is stored as Cancelled.",
    "records": [
-    "Purchase Orders: P00585",
-    "Transfers: WH/IN/05050",
-    "Maintenance Teams: TEST 26DEC MASTER deck team",
-    "Vehicles: own plate, archived"
+    "Repair Orders: the repair of TEST 26DEC MASTER x3b glass sheet"
    ],
    "not_tested": [],
-   "findings": []
+   "findings": [
+    "E2E-MASTER-B9"
+   ]
   },
   {
    "id": "E2E-MASTER-16",
@@ -363,6 +362,25 @@
    "times_seen": 2,
    "flow": "E2E-MASTER-18",
    "id": "E2E-MASTER-B8"
+  },
+  {
+   "step": 6,
+   "kind": "bug",
+   "title": "Operation Deck stops looking before the button's workflow has written (Cancel Repair still shows New)",
+   "happens": "After Cancel Repair the page shows status New for more than 45 s, until it is loaded again. The record is Cancelled after about 5 s.",
+   "should": "The page shows Cancelled without a reload.",
+   "repeat": "Operation Deck > Repairs, open a New repair, press Cancel Repair, watch the status bar.",
+   "cause": "deck/src/hap/buttons.js settle(): the press itself writes Requested action (log 07:11:34), settle sees that change, finds no further change 2.5 s later and stops; the workflow Repair Orders: Cancel Repair writes Status at 07:11:39.",
+   "where": "nocoly/deck/src/hap/buttons.js, function settle",
+   "owner": "not known",
+   "effect": "The user thinks the button did nothing and presses again. Other deck buttons that work through Requested action may be stale in the same way (not tried).",
+   "evidence": [
+    "record log of the repair of round 3",
+    "failed in 5 of the repeats on 27 and 28 Dec"
+   ],
+   "times_seen": 5,
+   "flow": "E2E-MASTER-15",
+   "id": "E2E-MASTER-B9"
   }
  ],
  "noticed": [

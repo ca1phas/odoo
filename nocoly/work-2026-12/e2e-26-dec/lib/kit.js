@@ -85,7 +85,12 @@ module.exports = (L, getApi) => {
     // something an earlier step had to make
     need(k) { if (this.S[k] === undefined || this.S[k] === '' || this.S[k] === null) { const e = new Error(`"${k}" is missing: the step that makes it did not work`); e.blocked = true; throw e; } return this.S[k]; }
     // what another flow made (its last run)
-    from(id) { const g = path.join(R, 'rounds', String(this.round), 'state', id + '.json'), f = this.round && fs.existsSync(g) ? g : path.join(R, 'state', id + '.json'); if (!fs.existsSync(f)) { const e = new Error(`${id} has not been run yet`); e.blocked = true; throw e; } const o = JSON.parse(fs.readFileSync(f)); return o.runs[o.run] || {}; }
+    // A repeat that stands for itself sets S.alone = true (E2E-WMS-01: its new warehouses are closed at its end): the other flows then go on with what the first test made.
+    from(id) {
+      const last = f => { const o = JSON.parse(fs.readFileSync(f)); return o.runs[o.run] || {}; }, g = path.join(R, 'rounds', String(this.round), 'state', id + '.json'), f = path.join(R, 'state', id + '.json');
+      if (this.round && fs.existsSync(g)) { const s = last(g); if (!s.alone || !fs.existsSync(f)) return s; }
+      if (!fs.existsSync(f)) { const e = new Error(`${id} has not been run yet`); e.blocked = true; throw e; } return last(f);
+    }
     write(no, result, x = {}) {
       const s = this.flow.steps.find(q => q.no === no); if (!s) throw new Error(`${this.id} has no step ${no}`);
       const at = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
@@ -98,6 +103,8 @@ module.exports = (L, getApi) => {
       if (this.done[no] === 'pass' && !again) { this.log(`${no} passed before, not done again`); return 'pass'; }
       const c = new Checks(this.ems), t0 = Date.now(); let err = null, late = false;
       try { await Promise.race([fn(c), new Promise((_, x) => setTimeout(() => { late = true; x(new Error(`not finished after ${limit} s`)); }, limit * 1000))]); } catch (e) { err = e; }
+      // the page of the browser can die (memory of the machine, not the app): a new page, and the step once more, twice in a flow at most. A step looks itself what it has made already
+      if (err && !late && /Page crashed|Target crashed|browser has been closed/i.test(String(err.message || err)) && (this.died = (this.died || 0) + 1) < 3) { this.log(`${no}: the page of the browser died (${String(err.message).split('\n')[0].slice(0, 60)}), done once more on a new page`); await this.ems.newPage(); this.ems.hops = 0; return this.step(no, fn, { limit, again }); }
       const secs = Math.round((Date.now() - t0) / 1000), bad = c.list.filter(k => !k.pass);
       const result = err ? (err.blocked ? 'blocked' : bad.length ? 'fail' : 'error') : bad.length ? 'fail' : c.list.length ? 'pass' : 'error';
       const shot = path.basename(await this.ems.shot(`${this.id}-r${this.run}-${no}`).catch(() => ''));

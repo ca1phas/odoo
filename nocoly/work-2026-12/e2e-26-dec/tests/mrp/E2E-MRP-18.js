@@ -25,7 +25,7 @@ await T.step(1, async c => {
   const o = await c.lines(BM, T.need('bill'), 'Operations', [{'Operation': N.op}], {exact: true, secs: 40}); S.oper = o[0]?._rowid;
   if (!S.rec) { await ems.startNew(TR, 'Receipts'); await ems.fill({'Operation Type': 'Shah Alam: Receipts', 'Source Document': N.inbox}); await ems.idle(500, 4000); await ems.addRow('Operations', {'Product': N.sheet, 'Demand': 30}); const r = await ems.submit(); c.saved('receipt', r); S.rec = r.rowId; }
   if (await state(TR, T.need('rec')) === 'Draft') { await sleep(3000); await ems.open(TR, S.rec); await press(c, 'Mark as To Do'); } await c.until(TR, S.rec, {'Status': /Ready|Done/}, 90); if (await state(TR, S.rec) !== 'Done') { await sleep(5000); await ems.open(TR, S.rec); await press(c, 'Validate'); } await c.until(TR, S.rec, {'Status': 'Done'}, 120);
-}, {limit: 300});
+}, {limit: 480});
 await T.step(2, async c => {
   await order(c, 'p1', 3, 100); await order(c, 'p2', 1, 40);
   for (const k of ['p1', 'p2']) { if (await state(MO, S[k], 'State') !== 'Done') { await sleep(5000); await ems.open(MO, S[k]); await press(c, 'Produce All'); } await c.until(MO, S[k], {'State': 'Done'}, 150); }

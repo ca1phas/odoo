@@ -56,7 +56,7 @@ await T.step(7, async c => {
   S.receipt = S.receipt || await born('Purchase Orders', S.po, 'Receipts'); await c.until('Transfers', T.need('receipt'), {'Status': /Ready|Done/}, 90);
   if ((await api.get('Transfers', S.receipt, ['Status'])).Status === 'Ready') { await ems.open('Transfers', S.receipt); await press(c, 'Validate'); }
   await c.until('Transfers', S.receipt, {'Status': 'Done'}, 90); if (!S.so) await c.until('Products', S.candle, {'On Hand': 144, 'Forecasted': 144, 'Total Value': 216}, 90);
-}, {limit: 240});
+}, {limit: 300});
 await T.step(8, async c => {
   if (!S.so) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': C.co, 'Customer Reference': N.ref}); await sleep(2500);
     await ems.addRow('Order Lines', {'Product': N.candle, 'Quantity': 1, 'Unit': N.box}); await ems.addRow('Order Lines', {'Product': N.candle, 'Quantity': 5}); const r = await ems.submit(); c.saved('quotation', r); S.so = r.rowId; }
@@ -69,7 +69,7 @@ await T.step(8, async c => {
   if ((await api.get('Transfers', S.delivery, ['Status'])).Status === 'Ready') { await ems.open('Transfers', S.delivery); await press(c, 'Validate'); }
   await c.until('Products', S.candle, {'On Hand': 127, 'Sold': 17, 'Total Value': 190.5}, 90);
   await c.lines('Orders', S.so, 'Order Lines', [{'Quantity': 1, 'Quantity Delivered': 1}, {'Quantity': 5, 'Quantity Delivered': 5}], {secs: 45});
-}, {limit: 240});
+}, {limit: 300});
 await T.step(9, async c => {
   if (!S.invoice) { await ems.open('Orders', T.need('so')); await press(c, 'Create Invoice', {fill: {'One Invoice For': 'Each order'}}); S.invoice = await born('Orders', S.so, 'Invoices'); }
   await c.until('Invoices', T.need('invoice'), {'Total': 68}, 90);
@@ -78,7 +78,7 @@ await T.step(9, async c => {
       await ems.editRow('Lines', n, {'Unit': unit}); await sleep(3000); c.saved('unit ' + unit, await ems.save()); await c.lines('Invoices', S.invoice, 'Lines', [{'Quantity': 1, 'Unit Price': 48}, {'Quantity': 5, 'Unit Price': price}], {secs: 45}); }
     await sleep(7000); await ems.open('Invoices', S.invoice); await press(c, 'Confirm'); }
   await c.until('Invoices', S.invoice, {'Status': 'Posted', 'Total': 68}, 90);
-}, {limit: 240});
+}, {limit: 300});
 await T.step(10, async c => {
   const UV = 'Units & Packagings', Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
   const offered = async () => { await ems.startNew('Products', 'Products'); await ems.fill({'Unit': 'Units'}); await ems.tab('Sales'); const o = await Till.offers('Packagings', N.carton); await ems.cancelNew(); return o.some(x => String(x).includes(N.carton)); };
@@ -89,4 +89,4 @@ await T.step(10, async c => {
     await c.lines('Purchase Orders', S.po, 'Order Lines', [{'Unit': N.box, 'Quantity': 2}, {'Unit': N.carton, 'Quantity': 1}], {secs: 20});
     await ems.open(UV, S.carton, 'Archived'); await press(c, 'Unarchive'); S.back = true; await sleep(6000); }
   c.ok('offered again', await offered(), 'not offered');
-}, {limit: 240});
+}, {limit: 300});

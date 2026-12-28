@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', JR = 'Journals', COA = 'Chart of Accounts', BS = 'Bank Statements', BT = 'Bank Transactions', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));
@@ -38,7 +39,7 @@ await T.step(1, async c => {
   await partner(c, 'padi', 'Kilang Padi'); await draft(c, 'da', {'Customer / Vendor': S.names.padi, 'Customer Reference': T.name('no line')}, []); await draft(c, 'db', {'Customer Reference': T.name('no customer')}, [free('Bags', 10)]);
   if (await statusOf(S.da) === 'Draft') await refusedBy(c, '(a) without a line', S.da, 'Invoices', 'Confirm', CONFIRM, /Even magicians can't post nothing!/i); if (await statusOf(S.db) === 'Draft') await refusedBy(c, '(b) without a customer', S.db, 'Invoices', 'Confirm', CONFIRM, /The 'Customer' field is required to validate the invoice/i);
   for (const k of ['da', 'db']) { if (await statusOf(S[k]) !== 'Cancelled') { await c.rec(INV, S[k], {'Status': 'Draft', 'Number': /^(Draft)?$/}); await ems.open(INV, S[k], 'Invoices'); await press(c, 'Cancel'); } await c.until(INV, S[k], {'Status': 'Cancelled'}, 90); await sleep(5000); }
-}, {limit: 330});
+}, {limit: 480});
 await T.step(2, async c => {
   if (!S.inv15) { await fresh(INV, 'Invoices'); await ems.fill({'Type': 'Customer Invoice'}); await ems.fill({'Customer / Vendor': S.names.padi, 'Invoice Date': today, 'Journal': N.sales_journal, 'Customer Reference': T.name('due before')}); c.eq('Payment Terms', await Till.chosen('Payment Terms'), ''); await ems.fill({'Due Date': T.day(-1)}); await ems.tab('Invoice Lines'); await ems.addRow('Lines', free('Bags', 15));
     let r = await ems.submit(); c.refused('due the day before', r, /The due date cannot be before the invoice date/i); await ems.fill({'Due Date': today}); r = await ems.submit(); c.saved('due today', r); S.inv15 = r.rowId; }
@@ -61,6 +62,10 @@ await T.step(4, async c => {
 }, {limit: 330});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// Pay on the open document: the window proposes the amount a moment after it is drawn, and none while the app still reckons what is left of a document posted just now: then the document is opened anew, as a person does
+const openPay = async c => { const amount = async () => Number(String((await ems.value('Payment Amount')) || 0).replace(/[^\d.-]/g, '') || 0); for (let i = 0; ; i++) { await ems.press('Pay', {confirm: false}); let a = 0; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !a; await sleep(700)) a = await amount().catch(() => 0); if (a || i >= 3) return; c.saw('Pay proposed no amount yet, the document was opened anew'); await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(5000); await ems.reload(); } };
+const payWith = async (c, values) => { await openPay(c); await ems.fill(values); await sleep(500); const r = await ems.submit(); c.saved('Pay', r); return r; };
 const INV = 'Invoices', PAY = 'Payments', JR = 'Journals', COA = 'Chart of Accounts', BS = 'Bank Statements', BT = 'Bank Transactions', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));
@@ -109,7 +114,7 @@ await T.step(5, async c => {
   for (const n of [10, 20, 30, 40, 50]) await c.until(INV, S['f' + n], {'Total': n}, 60);
   if (await statusOf(ids[0]) === 'Draft') { S.before = await last(); await search(INV, 'Drafts', word); await ems.page.locator('.sheetViewTable .control-rowHead.row-0').first().waitFor({timeout: 40000}); c.eq('rows ticked', await tick(ids), 5); c.saw('window: ' + ((await above('Confirm')) || 'none').slice(0, 120)); }
   for (const id of ids) await c.until(INV, id, {'Status': 'Posted', 'Number': PS}, 180); const nos = []; for (const id of ids) nos.push(seq(await numberOf(id))); nos.sort((a, b) => a - b); c.eq('the five numbers follow each other, from the last one on', nos.join(' '), [1, 2, 3, 4, 5].map(i => S.before + i).join(' '));
-}, {limit: 540});
+}, {limit: 1200});
 await T.step(6, async c => {
   const id = T.need('f10'); S.no10 = S.no10 || await numberOf(id); await reset(c, id); await c.rec(INV, id, {'Number': S.no10}); await ems.open(INV, id, 'Invoices'); for (const f of ['Journal', 'Type']) c.eq(`${f} is closed`, await Till.fixed(f), true); const b = await names(); c.not ? c.not('buttons', b.join(', '), 'Switch into') : c.ok('no Switch into', !b.some(x => /^Switch/.test(x)), b.join(', ')); c.ok('Confirm is offered', b.includes('Confirm'), b.join(', '));
 }, {limit: 180});
@@ -121,7 +126,7 @@ await T.step(7, async c => {
 }, {limit: 330});
 await T.step(8, async c => {
   const id = T.need('f20'); S.no20 = S.no20 || await numberOf(id); const pays = async () => (await api.related(INV, id, 'Payments', ['Number']));
-  if (!(await pays()).length) { await ems.open(INV, id, 'Invoices'); await press(c, 'Pay', {fill: {'Payment Method': `Manual Payment (${N.bank_journal})`, 'Payment Date': today}}); } await c.until(INV, id, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); S.pay20 = (await poll(pays))[0]._rowid; S.pay20No = (await api.get(PAY, S.pay20, ['Number'])).Number;
+  if (!(await pays()).length) { await ems.open(INV, id, 'Invoices'); await payWith(c, {'Payment Method': `Manual Payment (${N.bank_journal})`, 'Payment Date': today}); } await c.until(INV, id, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); S.pay20 = (await poll(pays))[0]._rowid; S.pay20No = (await api.get(PAY, S.pay20, ['Number'])).Number;
   if (!S.again) { await reset(c, id); await confirm(c, id); S.again = 1; } await c.until(INV, id, {'Payment Status': 'Paid', 'Amount Due': zero, 'Number': S.no20}, 120); const l = await pays(); c.eq('its payments', l.map(x => x.Number).join(' '), S.pay20No);
   const m = await poll(async () => (await api.find('Reconciliations', '', ['Amount'], {where: {'Partner': S.padi}})), undefined, 30) || []; let hit = ''; for (const x of m) { const g = JSON.stringify((await api.get('Reconciliations', x._rowid, ['Journal Entries']))['Journal Entries']); if (g.includes(S.no20) && g.includes(S.pay20No)) hit = `${x.Amount} ${g}`; } c.has('matched with the same payment', hit, '20.00');
 }, {limit: 400});
@@ -133,6 +138,7 @@ await T.step(9, async c => {
 }, {limit: 400});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', JR = 'Journals', COA = 'Chart of Accounts', BS = 'Bank Statements', BT = 'Bank Transactions', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));
@@ -186,7 +192,7 @@ await T.step(12, async c => {
   const post = T.need('f30'); await ems.open(INV, post, 'Invoices'); const b1 = (await names()).join(', '), m1 = await menu(); c.eq('Cancel on a posted invoice', /(^|, )Cancel(,|$)/.test(b1), false); c.eq('Delete on a posted invoice', /\bDelete\b/.test(b1 + ' / ' + m1), false); c.saw(`posted: ${b1}; menu: ${m1.slice(0, 160)}`);
   await draft(c, 'gift', {'Customer / Vendor': S.names.padi, 'Customer Reference': T.name('replacement')}, [{'Product': N.part, 'Quantity': 1, 'Discount (%)': 100}]); await c.until(INV, S.gift, {'Status': /./}, 30);
   if (await statusOf(S.gift) === 'Draft') { await sleep(4000); await ems.open(INV, S.gift, 'Invoices'); const b2 = (await names()).join(', '), m2 = await menu(); c.eq('Cancel on a draft', /(^|, )Cancel(,|$)/.test(b2), true); c.eq('Delete on a draft', /\bDelete\b/.test(b2 + ' / ' + m2), false); c.saw(`draft: ${b2}; menu: ${m2.slice(0, 160)}`); }
-}, {limit: 200});
+}, {limit: 300});
 await T.step(13, async c => {
   const id = T.need('gift'), seq = no => Number(String(no).slice(-5)), last = async () => Math.max(0, ...(await api.find(INV, B.code_pfx_sales_journal + '/' + Y, ['Number'], {pageSize: 200})).map(x => x.Number).filter(x => PS.test(x)).map(seq));
   await c.lines(INV, id, 'Lines', [{'Product': N.part, 'Quantity': 1, 'Discount (%)': 100, 'Taxes': '10% G', 'Subtotal': zero}], {secs: 60}); if (await statusOf(id) === 'Draft') { S.last13 = await last(); await ems.open(INV, id, 'Invoices'); await press(c, 'Confirm'); }

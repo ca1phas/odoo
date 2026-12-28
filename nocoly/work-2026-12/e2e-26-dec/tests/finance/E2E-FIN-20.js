@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -46,6 +47,7 @@ await T.step(3, async c => {
 }, {limit: 200});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -84,12 +86,13 @@ await T.step(5, async c => { await ems.open(INV, T.need('inv'), 'Invoices'); con
 await T.step(6, async c => {
   await draft(c, 'inv2', {Type: 'Customer Invoice', partner: N.kedai, journal: N.sales_journal, ref: 'KA-20'}, [{'Product': N.advice, 'Quantity': 10, 'Unit Price': 100}], 'Invoices', 1080); if (!S.six) { await lineIs(c, 'the line at first', S.inv2, '8% S', N.sales, 1000); await calm(INV, S.inv2); await ems.open(INV, S.inv2, 'Invoices'); c.ok('no button at first', !(await names()).includes(UPD), (await names()).join(', ')); c.saved('fiscal position by hand', await ems.edit(INV, S.inv2, {'Fiscal Position': M.zone}, 'Invoices')); S.six = 1; }
   await c.until(INV, S.inv2, {'Fiscal Position': M.zone}, 30); await sleep(15000); await lineIs(c, 'the line after the change', S.inv2, '8% S', N.sales, 1000); await c.rec(INV, S.inv2, {'Total': 1080}); await ems.open(INV, S.inv2, 'Invoices'); c.ok('the button appears', (await names()).includes(UPD), (await names()).join(', '));
-}, {limit: 240});
+}, {limit: 300});
 await T.step(7, async c => {
   await ems.open(INV, T.need('inv2'), 'Invoices'); if ((await names()).includes(UPD)) await press(c, UPD); await c.until(INV, S.inv2, {'Total': 1000, 'Tax': 0}, 60); await lineIs(c, 'the line', S.inv2, M.tax, S.names.exp, 1000); await ems.reload(); c.ok('the button is gone', !(await names()).includes(UPD), (await names()).join(', '));
 }, {limit: 200});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');

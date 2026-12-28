@@ -38,16 +38,18 @@ module.exports = (getEms, L) => {
   function rowOut(m, r, show) { const o = { _rowid: r.rowid }; const cs = show ? show.map(f => fieldOf(m, f)) : [m.controls.find(c => c.attribute === 1)].filter(Boolean); cs.forEach((c, i) => { o[show ? show[i] : c.controlName] = nice(c, r[c.controlId]); }); return o; }
   // find records.  api.find('Contacts', 'TEST UAT', ['Name','Email'])  — a word search over the whole worksheet, newest first
   // where: {Field: value}  exact match on text, number, option label, or relation (row id)
-  async function find(ws, word, show, { where = {}, pageSize = 50, status = 1 } = {}) {
+  async function find(ws, word, show, { where = {}, pageSize = 50, status = 1, page = 1 } = {}) {
     const m = wsMeta(ws);
     const fc = Object.entries(where).map(([k, v]) => { const c = fieldOf(m, k); const base = { controlId: c.controlId, dataType: c.type, spliceType: 1, dynamicSource: [] };
       if ([9, 10, 11].includes(c.type)) { const o = c.options.find(x => x.value === v || x.key === v); if (!o) throw new Error(`No option "${v}" in ${k}`); return { ...base, filterType: 2, values: [o.key] }; }
       if (c.type === 29) return { ...base, filterType: 24, values: [v] };
       if (c.type === 36) return { ...base, filterType: 2, value: v ? 1 : 0, values: [v ? '1' : '0'] };
       return { ...base, filterType: 2, value: String(v), values: [String(v)] }; });
-    const d = await call('Worksheet/GetFilterRows', { worksheetId: m.id, viewId: m.id, appId: APP, searchType: 1, status, pageSize, pageIndex: 1, keyWords: word || '', filterControls: fc, sortControls: [{ controlId: 'ctime', datatype: 16, isAsc: false }], isGetWorksheet: false });
+    const d = await call('Worksheet/GetFilterRows', { worksheetId: m.id, viewId: m.id, appId: APP, searchType: 1, status, pageSize, pageIndex: page, keyWords: word || '', filterControls: fc, sortControls: [{ controlId: 'ctime', datatype: 16, isAsc: false }], isGetWorksheet: false });
     return (d.data || []).map(r => ({ ...rowOut(m, r, show), _created: r.ctime }));
   }
+  // all records that fit, page after page (find gives one page, 1,000 at most).   api.every('Invoices', ['Number','Total'], {Type: 'Customer Invoice', Status: 'Posted'})
+  async function every(ws, show, where = {}, pageSize = 500) { const out = new Map(); for (let page = 1; page <= 60; page++) { const l = await find(ws, '', show, { where, pageSize, page }); for (const r of l) out.set(r._rowid, r); if (l.length < pageSize) break; } return [...out.values()]; }
   // the record's own change log, newest first
   async function log(ws, rowId, n = 12) {
     const m = wsMeta(ws); const d = await call('Worksheet/GetWorksheetOperationLogs', { worksheetId: m.id, rowId, pageIndex: 1, pageSize: n, objectType: 2 });
@@ -59,5 +61,5 @@ module.exports = (getEms, L) => {
     while (Date.now() - t0 < secs * 1000) { const r = await get(ws, rowId, [field]).catch(() => ({})); v = r[field]; if (typeof want === 'function' ? want(v) : norm(v) === norm(want)) return { ok: true, value: v, after: ((Date.now() - t0) / 1000).toFixed(1) + ' s' }; await L.sleep(1500); }
     return { ok: false, value: v, after: secs + ' s' };
   }
-  return { call, get, find, related, log, wait };
+  return { call, get, find, every, related, log, wait };
 };

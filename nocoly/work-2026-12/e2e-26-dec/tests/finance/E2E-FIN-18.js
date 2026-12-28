@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -34,9 +35,12 @@ await T.step(1, async c => {
   const t = await api.get(AR, S.tb, ['Total Initial Balance', 'Total Debit', 'Total Credit', 'Total End Balance', 'Journals']); c.eq('trial balance: debit equals credit', num(t['Total Debit']), num(t['Total Credit'])); c.eq('trial balance: end balance', num(t['Total End Balance']), 0); c.ok('it has figures', num(t['Total Debit']) > 0, t['Total Debit']); c.eq('journals chosen', t.Journals.split(' ; ').length, 5);
   c.ok('balance sheet has assets', b.ASSETS > 0, b.ASSETS); c.eq('assets equal liabilities plus equity', b.ASSETS, b['LIABILITIES + EQUITY']); c.eq('that sum is right', r2(b.LIABILITIES + b.EQUITY), b['LIABILITIES + EQUITY']); c.eq('Current Year Earnings equals the Net Profit of the year', b['Current Year Earnings'], y['Net Profit']);
   const own = Object.entries(S.pl0).filter(([k]) => /^\d{6}$/.test(k)); c.ok('the lines of the profit and loss add up to its Net Profit', r2(S.pl0['Gross Profit'] - S.pl0['Less Operating Expenses'] + S.pl0['Plus Other Income'] - S.pl0['Less Other Expenses']) === S.pl0['Net Profit'], `${own.length} accounts, Net Profit ${S.pl0['Net Profit']}`);
-}, {limit: 300, again: true});
+}, {limit: 540, again: true});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// Pay on the open document: the window proposes the amount a moment after it is drawn, and none while the app still reckons what is left of a document posted just now: then the document is opened anew, as a person does
+const openPay = async c => { const amount = async () => Number(String((await ems.value('Payment Amount')) || 0).replace(/[^\d.-]/g, '') || 0); for (let i = 0; ; i++) { await ems.press('Pay', {confirm: false}); let a = 0; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !a; await sleep(700)) a = await amount().catch(() => 0); if (a || i >= 3) return; c.saw('Pay proposed no amount yet, the document was opened anew'); await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(5000); await ems.reload(); } };
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -70,18 +74,19 @@ const old = T.day(-40), oldEnd = (o => ymd(o.getUTCFullYear(), o.getUTCMonth() +
 await T.step(2, async c => {
   await partner(c, 'satu', 'Laporan Satu', {}, 'Customers'); await partner(c, 'dua', 'Laporan Dua', {}, 'Vendors');
   await draft(c, 'inv', {Type: 'Customer Invoice', partner: S.names.satu, journal: N.sales_journal, ref: 'PO-18'}, [{'Product': N.advice, 'Quantity': 10, 'Unit Price': 100, 'Taxes': '8% S'}], 'Invoices', 1080); await confirm(c, 'inv', 'Invoices', SP, 1080);
-  if ((await api.get(INV, S.inv, ['Payment Status']))['Payment Status'] !== 'Paid') { await ems.open(INV, S.inv, 'Invoices'); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); c.eq('amount offered', await ems.value('Payment Amount'), 1080); const way = `Manual Payment (${N.bank_journal})`; if ((await ems.value('Payment Method')) !== way) await ems.fill({'Payment Method': way}); await ems.fill({'Payment Date': today}); c.eq('Payment Method', await ems.value('Payment Method'), way); c.saved('Pay', await ems.submit()); }
+  if ((await api.get(INV, S.inv, ['Payment Status']))['Payment Status'] !== 'Paid') { await ems.open(INV, S.inv, 'Invoices'); await openPay(c); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); c.eq('amount offered', await ems.value('Payment Amount'), 1080); const way = `Manual Payment (${N.bank_journal})`; if ((await ems.value('Payment Method')) !== way) await ems.fill({'Payment Method': way}); await ems.fill({'Payment Date': today}); c.eq('Payment Method', await ems.value('Payment Method'), way); c.saved('Pay', await ems.submit()); }
   await c.until(INV, S.inv, {'Payment Status': 'Paid', 'Amount Due': 0}, 120); S.pay = S.pay || (await poll(() => api.related(INV, S.inv, 'Payments', [])) || [])[0]?._rowid; await c.until(PAY, T.need('pay'), {'Status': 'Paid', 'Amount': 1080, 'Journal': N.bank_journal}, 60);
   await draft(c, 'bill', {Type: 'Vendor Bill', partner: S.names.dua, journal: N.purchase_journal, date: old, ref: 'OLD-18', more: {'Due Date': old}}, [{'Label': 'Office costs of last month', 'Quantity': 1, 'Unit Price': 400, 'Account': N.office_costs, 'Taxes': '10% G'}], 'Bills', 440); await confirm(c, 'bill', 'Bills', PP, 440);
   await c.until(INV, S.bill, {'Amount Due': 440, 'Accounting Date': oldEnd, 'Invoice Date': old, 'Due Date': old, 'Payment Status': 'Not Paid'}, 60);
   c.saw('the flow expected Accounting Date today; the app books a bill of a past month on the last day of that month, as Odoo does with its monthly numbers for bills (account_move._get_accounting_date; the code of Confirm one document says so)');
-}, {limit: 480});
+}, {limit: 600});
 await T.step(3, async c => {
   await compute(c, T.need('plM'), 'Profit and Loss'); await compute(c, T.need('plY'), 'Profit and Loss'); await compute(c, T.need('bs'), 'Balance Sheet'); const p = await sheet(S.plM), y = await sheet(S.plY), b = await sheet(S.bs), dp = k => r2(get(p, k) - get(S.pl0, k)), dy = k => r2(get(y, k) - get(S.y0, k)), db = k => r2(get(b, k) - get(S.bs0, k));
   c.eq('this month: [sales]', dp(code(N.sales)), 1000); c.eq('this month: [office costs], the bill stands in its own month', dp(code(N.office_costs)), 0); c.eq('this month: Net Profit', dp('Net Profit'), 1000); c.eq('this year: [sales]', dy(code(N.sales)), 1000); c.eq('this year: [office costs]', dy(code(N.office_costs)), 440); c.eq('this year: Net Profit', dy('Net Profit'), 560); c.eq('[bank]', db(code(N.bank)), 1080); c.eq('440100', db('440100'), 440); c.eq('470200', db('470200'), 80); c.eq('Current Year Earnings', db('Current Year Earnings'), 560); c.eq('220100', db('220100'), 0); c.eq('it still balances', b.ASSETS, b['LIABILITIES + EQUITY']); c.eq('Current Year Earnings equals the Net Profit of the year', b['Current Year Earnings'], y['Net Profit']);
 }, {limit: 240});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -122,7 +127,7 @@ await T.step(4, async c => {
 await T.step(5, async c => {
   await report(c, 'cmp', 'Profit and Loss', {'Date From': M0, 'Date To': M1, 'Compare With': 'Previous Period', 'Periods to Compare': 1}); await report(c, 'last', 'Profit and Loss', {'Date From': P0, 'Date To': P1});
   const look = async () => { const last = await sheet(S.last), seen = {}, bad = []; const l = await api.related(AR, S.cmp, 'Compared Lines', ['Name', 'Balance', 'Comparison 1', 'Change'], 1000); for (const x of l) { let k = key(x); if (k in seen) k += ' (2)'; seen[k] = 1; const now = num(x.Balance), was = num(x['Comparison 1']); if (was !== r2(last[k] || 0)) bad.push(`${k}: ${was}, last month ${last[k]}`); if (r2(now - was) !== num(x.Change)) bad.push(`${k}: ${now} less ${was} is not ${x.Change}`); } for (const k of Object.keys(last)) if (!(k in seen) && last[k]) bad.push(`${k} is missing`); return {n: l.length, bad, np: l.find(x => key(x) === 'Net Profit') || {}}; };
-  let r = await look(); if (r.bad.length) { c.saw('others booked in between, worked out once more: ' + r.bad.join(' ; ').slice(0, 200)); await compute(c, S.cmp, 'Profit and Loss'); await compute(c, S.last, 'Profit and Loss'); r = await look(); }
+  let r = await look(); for (let i = 0; i < 3 && r.bad.length; i++) { c.saw('others booked in between, worked out once more: ' + r.bad.join(' ; ').slice(0, 200)); await compute(c, S.cmp, 'Profit and Loss'); await compute(c, S.last, 'Profit and Loss'); r = await look(); }
   c.ok('the second column is the report of last month, line by line, and Change is the difference', r.n > 10 && !r.bad.length, `${r.n} lines; ${r.bad.join(' ; ').slice(0, 300) || 'all agree'}`); c.saw(`Net Profit ${r.np.Balance}, last month ${r.np['Comparison 1']}, change ${r.np.Change}`); c.saw('periods: ' + (await api.get(AR, S.cmp, ['Comparison Periods']))['Comparison Periods']);
   await ems.open(AR, S.cmp, 'Profit and Loss'); await ems.shot(T.id + '-5-compared');
 }, {limit: 300});
@@ -134,6 +139,7 @@ await T.step(6, async c => {
 }, {limit: 200});
 
 // ═══ part 4
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -170,16 +176,30 @@ await T.step(7, async c => {
   c.eq('Partner Ledger, Laporan Satu (initial, debit, credit, end)', of(S.names.satu), '0 1080 1080 0'); const late = oldEnd < M0; c.eq('Partner Ledger, Laporan Dua (initial, debit, credit, end)', of(S.names.dua), late ? '-440 0 0 -440' : '0 0 440 -440'); if (late) c.saw('the bill is booked in the month before, so its 440.00 stand in the Initial Balance and not under Credit');
   const cols = ['At Date', '1-30', '31-60', '61-90', '91-120', 'Older', 'Total'], a = (await api.related(AR, S.aged, 'Aged Balances', ['Name', ...cols], 1000)).filter(x => x.Name.trim() === S.names.dua); c.eq('Aged Payable, Laporan Dua', a.map(x => cols.map(k => `${k}: ${num(x[k])}`).join(', ')).join(' ; '), cols.map(k => `${k}: ${/31-60|Total/.test(k) ? 440 : 0}`).join(', '));
   await ems.open(AR, S.aged, 'Aged Payable'); await ems.shot(T.id + '-7-aged');
-}, {limit: 200});
+}, {limit: 240});
+// what was booked, taken back or changed on income and cost accounts since a moment, entry by entry: {no, on: it is posted now, sum: what it adds to the profit of this year, made and at: when its items were made and last written}
+const lately = async (since, kind) => {
+  const m = L.wsMeta(JI), id = n => L.fieldOf(m, n).controlId, F = {a: id('Account'), d: id('Debit'), k: id('Credit'), s: id('Status'), n: id('Number'), t: id('Date')}, posted = L.fieldOf(m, 'Status').options.find(o => o.value === 'Posted').key, out = {};
+  for (let i = 1; i <= 15; i++) { const rows = (await api.call('Worksheet/GetFilterRows', {worksheetId: m.id, viewId: m.id, appId: L.APP, searchType: 1, status: 1, pageSize: 100, pageIndex: i, keyWords: '', filterControls: [], sortControls: [{controlId: 'utime', datatype: 16, isAsc: false}], isGetWorksheet: false})).data || [];
+    for (const x of rows) { if (x.utime < since) return Object.values(out); const code = (((JSON.parse(x[F.a] || '[]')[0] || {}).name || '').match(/^\d+/) || [''])[0], on = String(x[F.s]).includes(posted), day = String(x[F.t]).slice(0, 10); if (!/income|expense|cost|revenue|depreciation/i.test(kind[code] || '') || day < Y0 || day > Y1) continue;
+      const k = x[F.n] + on, e = out[k] = out[k] || {no: x[F.n], on, sum: 0, made: x.ctime, at: x.utime}; e.sum = r2(e.sum + num(x[F.k]) - num(x[F.d])); if (x.utime > e.at) e.at = x.utime; if (x.ctime < e.made) e.made = x.ctime; }
+    if (rows.length < 100) break; }
+  return Object.values(out); };
+const stamp = plus => new Date(Date.now() + 8 * 3600e3 + plus * 1000).toISOString().slice(0, 19).replace('T', ' '), timed = async f => { const from = stamp(-5); await f(); return {from, to: stamp(5)}; };      // 5 s more on both sides: the clocks may differ
+// which bookings make up a difference? The sure ones all count, of the others (booked while a report was being worked out, or only changed) any may → their names, or null when nothing explains it
+const explain = (diff, sure, maybe) => { const eff = x => x.on ? x.sum : -x.sum, rest = r2(diff - sure.reduce((q, x) => q + eff(x), 0)), m = maybe.filter(x => x.sum).slice(0, 14); for (let b = 0; b < 1 << m.length; b++) { const pick = m.filter((x, i) => b >> i & 1); if (r2(pick.reduce((q, x) => q + eff(x), 0)) === rest) return [...sure, ...pick].map(x => `${x.no} ${eff(x)}`); } return null; };
 await T.step(8, async c => {
-  const J0 = ymd(yy + 1, 0, 1), J1 = ymd(yy + 1, 0, 31); await report(c, 'yAll', 'Profit and Loss', {'Date From': Y0, 'Date To': Y1}); await report(c, 'jan', 'Trial Balance', {'Date From': J0, 'Date To': J1}); await report(c, 'years', 'Profit and Loss', {'Date From': '2000-01-01', 'Date To': ymd(yy - 1, 11, 31)}); const before = get(await sheet(S.years), 'Net Profit');      // the results of earlier years stand there too
-  const kind = {}; for (let p = 0; p < 1; p++) for (const x of await api.find(COA, '', ['Code', 'Type'], {pageSize: 1000})) kind[String(x.Code)] = x.Type; c.ok('the types of the accounts were read', Object.keys(kind).length > 50, Object.keys(kind).length + ' accounts');
-  const tb = async () => (await api.related(AR, S.jan, 'Balances', ['Name', 'Initial Balance', 'Debit', 'Credit', 'End Balance'], 1000)).map(x => ({...x, k: (x.Name.trim().match(/^\d+/) || [''])[0], i: num(x['Initial Balance'])})), profit = async () => (await sheet(S.yAll))['Net Profit']; let a = await profit(), l = await tb(), b = a;
-  const nine = () => (l.find(x => x.k === '999999') || {}).i, res = () => r2(-(nine() ?? NaN) - before), fits = () => res() >= Math.min(a, b) - 0.005 && res() <= Math.max(a, b) + 0.005, pl = async () => { await compute(c, S.yAll, 'Profit and Loss'); return profit(); };      // others book meanwhile: the profit is read before and after the trial balance, and the figure must lie between the two
-  if (!fits()) b = await pl(); for (let n = 0; n < 2 && !fits(); n++) { a = await pl(); await compute(c, S.jan, 'Trial Balance'); l = await tb(); b = await pl(); }
-  const wrong = l.filter(x => x.i && /income|expense|cost|revenue|depreciation/i.test(kind[x.k] || '') && x.k !== '999999'); c.eq('income or cost accounts with an Initial Balance', wrong.map(x => `${x.Name.trim()} ${x.i}`).join(' ; '), ''); c.ok('999999 holds the result of this year, and of the years before', fits(), `${res()} against ${a}${a === b ? '' : ' to ' + b}, years before ${before}`); const u = l.filter(x => !kind[x.k]).map(x => x.Name.trim()); c.ok('every line is a known account', !u.length, u.join(' ; ').slice(0, 200) || `${l.length} lines`);
-  const t = await api.get(AR, S.jan, ['Total Initial Balance', 'Total Debit', 'Total Credit', 'Total End Balance']); c.eq('Total Debit equals Total Credit', num(t['Total Debit']), num(t['Total Credit'])); c.eq('Total Initial Balance', num(t['Total Initial Balance']), 0); c.eq('Total End Balance', num(t['Total End Balance']), 0);
-}, {limit: 480});
+  const J0 = ymd(yy + 1, 0, 1), J1 = ymd(yy + 1, 0, 31), make = (k, view, v) => S[k] ? compute(c, S[k], view) : report(c, k, view, v); await report(c, 'years', 'Profit and Loss', {'Date From': '2000-01-01', 'Date To': ymd(yy - 1, 11, 31)}); const before = get(await sheet(S.years), 'Net Profit');      // the results of earlier years stand there too
+  let wa = await timed(() => make('yAll', 'Profit and Loss', {'Date From': Y0, 'Date To': Y1})), wj = await timed(() => make('jan', 'Trial Balance', {'Date From': J0, 'Date To': J1}));
+  const kind = {}; for (const x of await api.find(COA, '', ['Code', 'Type'], {pageSize: 1000})) kind[String(x.Code)] = x.Type; c.ok('the types of the accounts were read', Object.keys(kind).length > 50, Object.keys(kind).length + ' accounts');
+  const tb = async () => (await api.related(AR, S.jan, 'Balances', ['Name', 'Initial Balance', 'Debit', 'Credit', 'End Balance'], 1000)).map(x => ({...x, k: (x.Name.trim().match(/^\d+/) || [''])[0], i: num(x['Initial Balance'])})), profit = async () => (await sheet(S.yAll))['Net Profit'], sums = async () => { const t = await api.get(AR, S.jan, ['Total Initial Balance', 'Total Debit', 'Total Credit', 'Total End Balance']); return {i: num(t['Total Initial Balance']), d: num(t['Total Debit']), k: num(t['Total Credit']), e: num(t['Total End Balance'])}; };
+  let a = await profit(), l = await tb(), t = await sums(), why = null; const nine = () => (l.find(x => x.k === '999999') || {}).i, res = () => r2(-(nine() ?? NaN) - before);
+  for (let n = 0; ; n++) {      // others book meanwhile: the two reports agree, or their difference is the sum of bookings with a name; else both are worked out once more
+    const q = res() === a ? [] : await lately(wa.from, kind), sure = q.filter(x => x.on && x.made > wa.to && x.at < wj.from), maybe = q.filter(x => !sure.includes(x) && x.made < wj.to); why = explain(r2(res() - a), sure, maybe); if ((why && t.d === t.k && !t.i && !t.e) || n >= 3) break;
+    c.saw(`worked out once more: ${res()} against ${a}, booked meanwhile: ${q.map(x => `${x.no} ${x.on ? '' : 'taken back '}${x.sum}`).join(', ').slice(0, 160) || 'nothing'}`); wa = await timed(() => compute(c, S.yAll, 'Profit and Loss')); a = await profit(); wj = await timed(() => compute(c, S.jan, 'Trial Balance')); l = await tb(); t = await sums(); }
+  const wrong = l.filter(x => x.i && /income|expense|cost|revenue|depreciation/i.test(kind[x.k] || '') && x.k !== '999999'); c.eq('income or cost accounts with an Initial Balance', wrong.map(x => `${x.Name.trim()} ${x.i}`).join(' ; '), ''); c.ok('999999 holds the result of this year, and of the years before', !!why, `${res()} against ${a}${why && why.length ? ', booked in between: ' + why.join(', ') : ''}, years before ${before}`); const u = l.filter(x => !kind[x.k]).map(x => x.Name.trim()); c.ok('every line is a known account', !u.length, u.join(' ; ').slice(0, 200) || `${l.length} lines`);
+  c.eq('Total Debit equals Total Credit', t.d, t.k); c.eq('Total Initial Balance', t.i, 0); c.eq('Total End Balance', t.e, 0);
+}, {limit: 540});
 await T.step(9, async c => { await ems.startNew(AR, 'Trial Balance'); await ems.fill({'Report': 'Trial Balance', 'Date From': today, 'Date To': T.day(-1)}); const r = await ems.submit(); c.refused('end before start', r, /The end date cannot be before the start date/i); await ems.cancelNew(); });
 await T.step(10, async c => {
   S.payEntry = S.payEntry || (await api.related(PAY, T.need('pay'), 'Journal Entry', []))[0]?._rowid; const no = (await api.get(INV, T.need('payEntry'), ['Number'])).Number, list = async (ws, v, w) => { await ems.list(ws, v); const r = await ems.listRows(w); return (Array.isArray(r) ? r : []).filter(x => Object.values(x).some(y => String(y).includes(w))).length; };
@@ -188,6 +208,7 @@ await T.step(10, async c => {
 }, {limit: 240});
 
 // ═══ part 5
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');

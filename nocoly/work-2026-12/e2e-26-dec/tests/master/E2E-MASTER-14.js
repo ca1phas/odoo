@@ -55,9 +55,9 @@ await T.step(1, async c => {
   c.ok('every view shows its page with a menu and no error', !bad.length, bad.join(' | ') || '16 pages');
   const f = await view('CRM'); await f.locator('button.dk-nav-b.apps').click(); await sleep(1200); c.eq('tiles behind the Home Menu button', (await f.locator('button.dk-tile').allInnerTexts()).map(x => x.trim()).join(), PAGES.join());
   await f.locator('button.dk-tile', {hasText: /^Purchase$/}).click(); await sleep(2500); c.eq('a tile opens its page', await f.locator('.dk-brand').innerText(), 'Purchase');
-  await ems.list('Operation Deck', 'All'); await sleep(3000); const tiles = (await ems.page.frames().find(x => /widgetview/.test(x.url()))?.locator('button.dk-tile').count().catch(() => 0)) || 0;
-  c.saw('the view All shows: ' + (await ems.page.locator('body').innerText()).replace(/\s+/g, ' ').match(/Total \d+ row[^.]{0,80}/)?.[0]);
-  c.eq('tiles on the view All', tiles, 16);
+  // the view All is hidden from users (fixes/changes.jsonl, E2E-MASTER-B4: only administrators see it): the start page is the Home Menu above
+  const m = L.wsMeta('Operation Deck'), all = ((await api.call('Worksheet/GetWorksheetInfo', {worksheetId: m.id, getViews: true})).views || []).find(x => x.name === 'All');
+  c.eq('the view All is hidden from users', all && all.advancedSetting && all.advancedSetting.showhide, 'hide');
 }, {limit: 235});
 
 // ═══ part 4
@@ -169,7 +169,8 @@ const cardSum = col => col.cards.reduce((a, t) => a + num((t.match(/RM\s*[\d,]+\
 const k = T.from('E2E-MASTER-01');
 await T.step(8, async c => {
   const co = (await api.find('Contacts', '', ['Name'], {where: {'Name': k.names.co}}))[0]._rowid;
-  let f = await view('Contacts'); await Deck.search(k.names.co); await f.locator('.dk-card:not(.ghost), .dk-row').filter({hasText: k.names.co}).first().click(); await f.locator('.dk-form').first().waitFor({timeout: 30000}); await Deck.quiet(); await sleep(2000);
+  let f = await view('Contacts'); await Deck.go('Contacts'); await f.locator('input[placeholder^="Search"]:visible').first().waitFor({timeout: 90000});   // the page opens what was open last
+  await Deck.search(k.names.co); await f.locator('.dk-card:not(.ghost), .dk-row').filter({hasText: k.names.co}).first().click(); await f.locator('.dk-form').first().waitFor({timeout: 30000}); await Deck.quiet(); await sleep(2000);
   const statb = w => f.locator('[class*=stat]:visible').filter({hasText: w}).last(); const stat = async w => { const el = f.getByText(w, {exact: true}).first(); return (await el.evaluate(e => e.parentElement.innerText)).replace(/\s+/g, ' ').replace(w, '').trim(); };
   const app = await api.get('Contacts', co, ['Opportunity Count', 'Sales Order Count', 'Total Invoiced']); const onPage = {opp: await stat('Opportunities'), sales: await stat('Sales'), inv: await stat('Invoiced')};
   c.eq('Opportunities', onPage.opp, num(app['Opportunity Count'])); c.eq('Sales', onPage.sales, num(app['Sales Order Count'])); c.eq('Invoiced', onPage.inv, num(app['Total Invoiced']));
@@ -193,10 +194,12 @@ const shownSum = t => { const m = t.match(/RM\s*([\d,.]+)\s*([kM]?)/); return m 
 const cardSum = col => col.cards.reduce((a, t) => a + num((t.match(/RM\s*[\d,]+\.\d\d/) || ['0'])[0]), 0);
 await T.step(9, async c => {
   let f = await view('Point of Sale'); await Deck.go('Dashboard'); await sleep(3000);
-  const read = async () => ({cards: (await f.locator('.pos-card').allInnerTexts()).map(x => x.trim()), shops: (await api.find('POS Configs', '', ['Point of Sale Name', 'Active'], {pageSize: 500})).filter(x => x.Active !== 'off').map(x => x['Point of Sale Name']), open: (await api.find('Sessions', '', ['Status', 'POS Configuration', 'Opened By'], {pageSize: 2000})).filter(x => x.Status !== 'Closed & Posted')});
+  const read = async () => ({cards: (await f.locator('.pos-card').allInnerTexts()).map(x => x.trim()), shops: (await api.find('POS Configs', '', ['Point of Sale Name', 'Active'], {pageSize: 500})).filter(x => x.Active !== 'off').map(x => x['Point of Sale Name']), open: (await api.find('Sessions', '', ['Status', 'POS Configuration', 'Opened By'], {pageSize: 2000})).filter(x => x.Status !== 'Closed & Posted'), withTerminal: (await api.find('POS Terminals', '', ['Point of Sale', 'Active'], {pageSize: 1000})).filter(x => x.Active !== 'off').map(x => x['Point of Sale'])});
   const a = await read(), names = a.cards.map(t => t.split('\n')[0].trim());
   c.eq('one card for every active shop', names.slice().sort().join(' | '), a.shops.slice().sort().join(' | '));
-  const wrong = []; for (const t of a.cards) { const n = t.split('\n')[0].trim(), x = a.open.find(o => o['POS Configuration'] === n); if (x ? !(/Continue Selling|\bClose\b/.test(t.replace('Closed', '')) && t.includes(x['Opened By'])) : !/Open Register/.test(t)) wrong.push(n + ': ' + t.replace(/\s+/g, ' ').slice(0, 100)); }
+  const wrong = []; for (const t of a.cards) { const n = t.split('\n')[0].trim(), x = a.open.find(o => o['POS Configuration'] === n);
+    // a shop without a terminal cannot sell yet: its card offers New Terminal (work-2026-12/point-of-sale-plug-in/CHANGES.md)
+    if (!a.withTerminal.includes(n)) { if (!/New Terminal/.test(t) || (x && !t.includes(x['Opened By']))) wrong.push(n + ' (no terminal): ' + t.replace(/\s+/g, ' ').slice(0, 100)); } else if (x ? !(/Continue Selling|\bClose\b/.test(t.replace('Closed', '')) && t.includes(x['Opened By'])) : !/Open Register/.test(t)) wrong.push(n + ': ' + t.replace(/\s+/g, ' ').slice(0, 100)); }
   c.ok('open shops offer Continue Selling or Close and name who opened, the others Open Register', !wrong.length, wrong.join(' ; ') || `${a.open.length} open of ${a.cards.length}`);
   const shop = 'TEST 26DEC POS shop', ses = (await api.find('Sessions', '', ['Session ID', 'POS Configuration'], {pageSize: 2000})).filter(x => x['POS Configuration'] === shop).map(x => x['Session ID']);
   const card = f.locator('.pos-card').filter({hasText: shop}).first(); await card.locator('button[title*="ore"], button[title*="enu"], [class*=dots], button:has(svg):not(:has-text("Open Register"))').first().click(); await sleep(800); await f.locator('button:visible, [role=menuitem]:visible, a:visible').filter({hasText: /^\s*Orders\s*$/}).last().click(); await sleep(5000);

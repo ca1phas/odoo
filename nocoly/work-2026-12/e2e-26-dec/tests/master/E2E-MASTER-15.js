@@ -59,6 +59,8 @@ const one = async (ws, col, value, show = []) => api.find(ws, '', [col, ...show]
 await T.step(3, async c => {
   const t = await api.get('Transfers', T.need('receipt'), ['Reference', 'Operation Type', 'Status']); S.ref = t.Reference; const [house] = t['Operation Type'].split(':');
   let f = await view('Inventory'); await Deck.go('Overview'); await sleep(2000);
+  // the glass is the product of flow 02 and every run of this flow receives 10 more: count from what is on hand before this receipt
+  if (S.hand0 === undefined && t.Status !== 'Done') S.hand0 = num((await api.find('Products', '', ['Name', 'On Hand'], {where: {'Name': B.glass}}))[0]['On Hand']);
   if (t.Status !== 'Done') {
     const card = f.locator('article.dk-bcard').filter({has: f.locator('button.title', {hasText: /^Receipts$/})}).filter({has: f.locator('.dk-bsub', {hasText: house})}).first(); await card.waitFor({timeout: 30000});
     const main = card.locator('.dk-bmain button.primary'); for (let i = 0; i < 40 && !/\d/.test(await main.innerText()); i++) await sleep(700); const said = num((await main.innerText()).match(/\d[\d,]*/)?.[0]); c.saw('button: ' + await main.innerText());
@@ -70,7 +72,7 @@ await T.step(3, async c => {
 }, {limit: 235});
 await T.step(4, async c => {
   const p = await api.find('Products', '', ['Name', 'On Hand'], {where: {'Name': B.glass}}); let f = await view('Inventory'); await Deck.go('Reporting', 'Stock'); await Deck.search(B.glass); await sleep(1500);
-  const r = await Deck.rows(); c.saw('row: ' + JSON.stringify(r[0]).slice(0, 200)); const row = r.find(x => Object.values(x).some(v => v.endsWith(B.glass))) || {}; c.eq('On Hand on the page', row['On Hand'], 10); await c.rec('Products', p[0]._rowid, {'On Hand': 10});
+  const r = await Deck.rows(); c.saw('row: ' + JSON.stringify(r[0]).slice(0, 200)); const row = r.find(x => Object.values(x).some(v => v.endsWith(B.glass))) || {}; c.ok('the figure before the receipt was read', S.hand0 !== undefined, S.hand0); c.eq('On Hand on the page', row['On Hand'], S.hand0 + 10); await c.rec('Products', p[0]._rowid, {'On Hand': S.hand0 + 10});
 }, {limit: 235});
 
 // ═══ part 4

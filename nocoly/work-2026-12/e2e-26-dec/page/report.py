@@ -209,8 +209,11 @@ F = list(FLOW.values()); count = {s: sum(f['v'] == s for f in F) for s in STATES
 bugs, gaps, fixed = (sum(bool(y) for y in x) for x in zip(*[(x['kind'] == 'bug' and not x['repaired'], x['kind'] == 'gap' and not x['repaired'], x['repaired']) for x in FIND] or [(0, 0, 0)]))
 lead = {
     'attention': f"{n(bugs, 'open bug') if bugs else 'No open bug'}, {n(gaps, 'missing thing')}{f', {fixed:,}\u00a0repaired' if fixed else ''}." if FIND else 'No finding yet.',
+import importlib.util as _iu, os as _os                      # steady/progress.py: the goal of 28 December, flows right in their last two repeats
+_sp=_iu.spec_from_file_location('progress',_os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))),'steady','progress.py')); _pm=_iu.module_from_spec(_sp); _sp.loader.exec_module(_pm)
+_t=_pm.table(); STEADY=f"{sum(c['steady'] for _,c,_ in _t.values())} of {sum(a for a,_,_ in _t.values())}\xa0flows were right in every step in their last two repeats; the goal is all of them. "
     'flows': f"{n(len(F), 'flow')} with {n(sum(len(f['steps']) for f in F), 'step')} in {n(len(M), 'module')}.",
-    'stable': f"{sum(all(eq for *_, eq, _ in H) for H in HIST.values()):,} of {n(len(HIST), 'repeated step')} came out the same every time." if HIST else 'No flow has been repeated yet.',
+    'stable': STEADY + f"{sum(all(eq for *_, eq, _ in H) for H in HIST.values()):,} of {n(len(HIST), 'repeated step')} came out the same every time." if HIST else 'No flow has been repeated yet.',
     'new': f"{len(ready)} of {n(len(TOPIC), 'topic')} {'is' if len(ready) == 1 else 'are'} tested" + (': ' + ', '.join(f'{ready.count(s)}\u00a0{w}' for s, w in zip(STATES, ('satisfied', 'repaired since', 'partly', 'with a bug')) if s in ready) if ready else '') + '.',
     'screens': f"{len(S):,}{f' of {everything:,}' if everything else ''} screens opened, {n(len(ERROR), 'error') if ERROR else 'no error'}.",
     'not-tested': f"{n(len(UNTESTED), 'thing')}, each with its reason."}

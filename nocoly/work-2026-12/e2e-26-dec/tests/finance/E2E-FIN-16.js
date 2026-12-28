@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -44,13 +45,14 @@ await T.step(2, async c => {
   if (!S.sh40) { await onForm(S.bill); const r = await ems.addRow('Analytic Distribution', {'Invoice Line': 'Rent', 'Analytic Account': M.pg, 'Percentage': 40}); c.saved('share of 40', r); S.sh40 = r.rowId; }
   await c.rec(AD, S.sh60, {'Percentage': 60, 'Analytic Account': M.kl, 'Invoice Line': /Rent/}); await c.rec(AD, S.sh40, {'Percentage': 40, 'Analytic Account': M.pg, 'Invoice Line': /Rent/}); c.eq('two shares on the bill', (await api.related(INV, S.bill, 'Analytic Distribution', ['Percentage'])).length, 2);
   await ems.reload(); await c.form({'Total': 1100, 'Status': 'Draft'}); c.eq('no analytic line yet', (await lines(S.kl)).length + (await lines(S.pg)).length, 0);
-}, {limit: 240});
+}, {limit: 360});
 await T.step(3, async c => {
   await confirm(c, 'bill', 'Bills', PP, 1100); await line1(c, 'Kuala Lumpur', S.kl, S.bill, -660, 'Vendor Bill'); await line1(c, 'Penang', S.pg, S.bill, -440, 'Vendor Bill');
   await money(c, 'the SST is part of the cost', S.bill, [[rx(N.office_costs), 1000, 0], [rx(N.office_costs), 100, 0], [/^440100/, 0, 1100]]);
 }, {limit: 240});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -104,9 +106,10 @@ await T.step(6, async c => {
   c.ok('the share of Kuala Lumpur is gone', !!(await api.get(AD, S.b2kl, ['Percentage'])).missing || !(await api.get(AD, S.b2kl, ['Percentage'])).Percentage, 'still there');
   if (num((await api.get(AD, S.b2pg, ['Percentage'])).Percentage) !== 100) { await calm(INV, S.bill2); await onForm(S.bill2); c.saved('Penang takes all', await ems.editRow('Analytic Distribution', 1, {'Percentage': 100})); }
   await c.until(AD, S.b2pg, {'Percentage': 100, 'Analytic Account': M.pg}, 20); await c.rec(INV, S.bill2, {'Status': 'Draft'});
-}, {limit: 300});
+}, {limit: 360});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -141,7 +144,7 @@ await T.step(7, async c => {
   await partner(c, 'dewan', 'Dewan Kota', {}, 'Customers'); await draft(c, 'inv', {Type: 'Customer Invoice', partner: M.dewan, journal: N.sales_journal, ref: 'PO-16'}, [{'Product': N.advice, 'Quantity': 10, 'Unit Price': 200, 'Taxes': '8% S'}], 'Invoices', 2160);
   if (!S.shInv) { await calm(INV, S.inv); await onForm(S.inv, 'Invoices'); const r = await ems.addRow('Analytic Distribution', {'Invoice Line': N.advice, 'Analytic Account': M.kl, 'Percentage': 100}); c.saved('share of 100', r); S.shInv = r.rowId; }
   await confirm(c, 'inv', 'Invoices', SP, 2160); await line1(c, 'Kuala Lumpur', S.kl, S.inv, 2000, 'Customer Invoice');
-}, {limit: 240});
+}, {limit: 420});
 await T.step(8, async c => {
   const id = T.need('inv'); if (!S.cn) { await ems.open(INV, id, 'Invoices'); await press(c, 'Credit Note', {fill: {'Reason displayed on Credit Note': 'Two hours too many', 'Reversal date': today, 'Make a new draft to correct': 'off'}}); S.cn = ((await poll(() => api.find(INV, '', ['Number'], {where: {'Reversal of': id}}))) || [])[0]?._rowid; }
   await c.until(INV, T.need('cn'), {'Type': 'Customer Credit Note', 'Total': 2160}, 90); await calm(INV, S.cn); c.eq('the share came along', (await api.related(INV, S.cn, 'Analytic Distribution', ['Percentage'])).map(x => num(x.Percentage)).join(' '), '100');
@@ -150,6 +153,7 @@ await T.step(8, async c => {
 }, {limit: 300});
 
 // ═══ part 4
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');

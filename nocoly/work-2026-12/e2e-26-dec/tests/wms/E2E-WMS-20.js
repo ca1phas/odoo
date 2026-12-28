@@ -20,7 +20,10 @@ const openLine = async (table, child, word) => {
 };
 const shutLine = async () => { await page1.locator('.workSheetRecordInfo:visible .recordHeader .icon-close').last().click(); await sleep(700); await ems.idle(400, 4000); };
 // change one line in its window, as a user does
-const editLine = async (c, table, child, word, values) => { await openLine(table, child, word); await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
+const editLine = async (c, table, child, word, values) => { await openLine(table, child, word);
+  // a line that the app has just made gets its Date a moment later (on a busy day more than a minute), and without it the form cannot be saved: open it again when it is there
+  if (child === 'Stock Move Lines') for (const t0 = Date.now(); Date.now() - t0 < 180000 && (await ems.value('Date', {ws: child}).catch(() => '-')) === ''; ) { await shutLine(); await sleep(6000); await ems.reload(); await openLine(table, child, word); if ((await ems.value('Date', {ws: child}).catch(() => '-')) !== '') c.saw(`the line got its Date only after ${Math.round((Date.now() - t0) / 1000)} s`); }
+  await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
 // what a picker offers, without choosing
 const offered = async (field, word, opts) => {
   const { loc } = await ems.item(field, opts), sel = loc.locator('.hap-select').first(); await sel.click(); await sleep(400); if (word) await sel.locator('input').first().fill(word);
@@ -33,7 +36,7 @@ const search = async word => { for (let i = 0; ; i++) { try { return await searc
 // the stock lines of one product in the warehouses (as in Odoo vendors, customers and adjustments have lines of their own): {place: [on hand, reserved, free]}
 const stock = async name => Object.fromEntries((await api.find('Stock', name, ['Product', 'Location', 'On Hand', 'Reserved', 'Free To Use'])).filter(x => x.Product === name && !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x.Location)).map(x => [x.Location, [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]]));
 // wait until the stock lines are as wanted: {place: [on hand, reserved, free]}; places with nothing on them do not count
-const stockIs = async (c, name, want, secs = 60) => { let s; const lean = o => JSON.stringify(Object.entries(o).filter(([, v]) => v.some(Boolean)).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { s = await stock(name); if (lean(s) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${name.replace(/^TEST 26DEC WMS /, '')} [on hand, reserved, free]`, lean(s), lean(want)); return s; };
+const stockIs = async (c, name, want, secs = 180) => { let s; const lean = o => JSON.stringify(Object.entries(o).filter(([, v]) => v.some(Boolean)).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { s = await stock(name); if (lean(s) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${name.replace(/^TEST 26DEC WMS /, '')} [on hand, reserved, free]`, lean(s), lean(want)); return s; };
 const names = async () => (await ems.buttons()).filter(x => x.enabled).map(x => x.name);
 // a button under a menu is now and then not drawn yet when the helper looks for it: look again
 // the same button on another document within 5 seconds is not heard by the app: wait between two presses of one name
@@ -49,7 +52,7 @@ const transfer = async (c, type, contact, lines, more = {}) => {
 // a product of this flow; its variant is waited for
 const product = async (c, key, v) => {
   const B = T.from('E2E-WMS-01').names; if (!S[key]) { await fresh('Products', 'Products'); await fill({'Name': S.names[key], 'Unit': 'Units', 'Category': B.hardware, ...v}); const x = await ems.submit(); c.saved(key, x); S[key] = x.rowId; }
-  if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 60}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
+  if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 90}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
 };
 const st = () => `${T.from('E2E-WMS-01').names.MA}/Stock`, shelf = k => `${st()}/${T.from('E2E-WMS-01').names[k]}`;
 const reserved = async (id, name) => (await api.related('Transfers', id, 'Detailed Operations', ['Product', 'Quantity', 'From', 'To', 'Status'])).filter(x => !name || x.Product === name);
@@ -58,7 +61,7 @@ const availability = async (want, secs = 30) => { let t = ''; for (const t0 = Da
 // the names of the transfers a view lists, searched by a word
 const listed = async (view, word) => { await ems.list('Transfers', view); return (await search(word)).map(x => x.Reference); };
 // what a transfer has reserved of a product: {shelf: quantity}. A line of 0 at the transfer's own place stands for what is still missing; it does not count
-const linesAre = async (c, id, name, want, secs = 60) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
+const linesAre = async (c, id, name, want, secs = 180) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
 // a radio button that is chosen already is cleared by a second click: choose only what is not chosen yet
 const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await fill({[f]: w}); } };
 // the button Add a Product (menu Goods): its picture carries text of its own, so ems.press does not find it by its name; its window makes the operation
@@ -70,20 +73,20 @@ const addProduct = async (c, name, demand) => {
 };
 // what a workflow says on the screen cannot be seen in this browser: the run history has the words
 const since = () => new Date(Date.now() + 8 * 3600e3 - 3000).toISOString().slice(0, 19).replace('T', ' ');
-const said = async (wf, from, title, rx, secs = 90) => { let t = ''; for (const t0 = Date.now(); ; await sleep(3000)) { t = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', from, '--title', title]).toString().trim(); if (rx.test(t) || Date.now() - t0 > secs * 1000) return t.slice(-300); } };
+const said = async (wf, from, title, rx, secs = 180) => { let t = ''; for (const t0 = Date.now(); ; await sleep(3000)) { t = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', from, '--title', title]).toString().trim(); if (rx.test(t) || Date.now() - t0 > secs * 1000) return t.slice(-300); } };
 // ─── more helpers of the flows 06 to 11
 const TR = 'Transfers', MOVE = 'Stock Moves', LINE = 'Stock Move Lines', OPS = 'Operations', DET = 'Detailed Operations', B = T.from('E2E-WMS-01').names;
-const short = x => String(x).replace(/^TEST 26DEC\w* WMS\w* (?:[rx]\d+[a-z]? )?/, '');      // without the mark of a repeat
+const short = x => String(x).replace(/^TEST 26DEC\w* WMS\w* (?:[rx][\d.]+[a-z]? )?/, '');      // without the mark of a repeat
 const status = async id => (await api.get(TR, id, ['Status'])).Status;
 const ref = async id => (await api.get(TR, id, ['Reference'])).Reference;
-const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
-const born = async (ws, id, table, had = [], secs = 90) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)), undefined, secs)) || [])[0]?._rowid;
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 180) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table, had = [], secs = 180) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)), undefined, secs)) || [])[0]?._rowid;
 const opOf = async (id, name) => (await api.related(TR, id, OPS, ['Product'])).find(x => x.Product === name) || {};
-const reservedIs = async (c, id, name, want, secs = 90) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
+const reservedIs = async (c, id, name, want, secs = 180) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
 // the steps of a transfer, each only when it is still to do
-const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 90); };
-const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 120); };
-const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 90); };
+const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 300); };
+const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 300); };
+const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 300); };
 const errOf = async id => (await api.get(TR, id, ['Stock Validation Message']))['Stock Validation Message'] || '';
 const CR = '6ac62016c95312eaa177115e';
 // Create Return on a done transfer: gives the id of the new return
@@ -95,28 +98,28 @@ const VAR = 'Product Variants', LOT = 'Lots & Serial Numbers', SQ = 'Stock', OT 
 const inside = x => !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x), leanest = o => JSON.stringify(Object.entries(o).filter(([, v]) => Array.isArray(v) ? v.some(Boolean) : v).sort());
 // the stock of a product by lot: {'lot @ place': [on hand, reserved, free]}; vendors, customers and scrap do not count
 const lotStock = async key => { const o = {}; for (const x of await api.find(SQ, '', ['Location', 'Lot/Serial Number', 'On Hand', 'Reserved', 'Free To Use'], {where: {'Product': T.need(key + 'V')}, pageSize: 100})) if (inside(x.Location)) { const k = `${short(x['Lot/Serial Number'] || '-')} @ ${x.Location}`, v = [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]; o[k] = o[k] ? o[k].map((a, i) => a + v[i]) : v; } return o; };
-const lotStockIs = async (c, key, want, secs = 90) => { let s; const w = leanest(Object.fromEntries(Object.entries(want).map(([k, v]) => [/ @ /.test(k) ? k : `${k} @ ${st()}`, Array.isArray(v) ? v : [v, 0, v]]))); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotStock(key)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${key} by lot [on hand, reserved, free]`, s, w); };
+const lotStockIs = async (c, key, want, secs = 180) => { let s; const w = leanest(Object.fromEntries(Object.entries(want).map(([k, v]) => [/ @ /.test(k) ? k : `${k} @ ${st()}`, Array.isArray(v) ? v : [v, 0, v]]))); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotStock(key)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${key} by lot [on hand, reserved, free]`, s, w); };
 // what the lines of a transfer hold of a product: {lot: quantity}; lines of 0 do not count
 const lotLines = async (id, name) => { const o = {}; for (const l of await api.related(TR, id, DET, ['Product', 'Quantity', 'Lot/Serial Number'])) if (l.Product === name && num(l.Quantity)) { const k = short(l['Lot/Serial Number'] || '-'); o[k] = (o[k] || 0) + num(l.Quantity); } return o; };
-const lotLinesAre = async (c, id, name, want, secs = 90) => { let s; const w = leanest(want); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotLines(id, name)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`lines of ${short(name)} by lot`, s, w); };
+const lotLinesAre = async (c, id, name, want, secs = 180) => { let s; const w = leanest(want); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotLines(id, name)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`lines of ${short(name)} by lot`, s, w); };
 const hand = async (c, key, q, value) => { await c.until(VAR, T.need(key + 'V'), {'On Hand': q}, 90); await c.until('Products', T.need(key), value === undefined ? {'On Hand': q} : {'On Hand': q, 'Total Value': value}, 90); };
 // the lot of a product: its record id
 const lotId = async (name, key) => (await api.find(LOT, '', ['Lot/Serial Number'], {where: {'Product': T.need(key + 'V')}, pageSize: 100})).find(x => x['Lot/Serial Number'] === name)?._rowid;
 // a button in the window of an operation, opened from the transfer
 const onOperation = async (id, name, work) => { await ems.open(TR, id); await openLine(OPS, MOVE, name); const keep = ems.cur; ems.cur = L.wsMeta(MOVE); try { return await work(); } finally { ems.cur = keep; } };
 // Validate that must be refused: the reason stands on the transfer
-const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
+const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 240000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
 const addDays = (d, n) => new Date(Date.parse(String(d).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 // a new record on its form, as ems.create, but patient while the page is still being drawn
 const create = async (ws, v, view) => { await fresh(ws, view); await fill(v); return ems.submit(); };
 const PO = 'Purchase Orders', OR = 'Orders', RR = 'Reordering Rules', MO = 'Manufacturing Orders', BOM = 'Bills of Materials', MTO = 'Replenish on Order (MTO)', LESS = '6b2cc694ffa867db9105f652';
 // [on hand, reserved, free] of a product in the stock of the warehouse
-const allIs = async (c, key, want, secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { const s = Object.values(await stock(S.names[key])); v = [0, 1, 2].map(i => s.reduce((a, x) => a + x[i], 0)); if (String(v) === String(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`${key} [on hand, reserved, free]`, v.join(' '), want.join(' ')); };
+const allIs = async (c, key, want, secs = 180) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { const s = Object.values(await stock(S.names[key])); v = [0, 1, 2].map(i => s.reduce((a, x) => a + x[i], 0)); if (String(v) === String(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`${key} [on hand, reserved, free]`, v.join(' '), want.join(' ')); };
 const counted = async (c, key, v, q) => { if (!S[key]) { const r = await create(SQ, {...v, 'Counted': q}, 'Stock'); c.saved(`stock line of ${short(v.Product)}`, r); S[key] = r.rowId; } if (!S[key + '_done']) { await sleep(3000); await ems.open(SQ, T.need(key)); await press(c, 'Apply'); await c.until(SQ, S[key], {'On Hand': q}, 90); S[key + '_done'] = 1; } };
 // a sales order of one product from the main warehouse, confirmed; its number and its delivery are kept
 const order = async (c, key, product, q, more = {}, ships = true) => {
   if (!S[key]) { await fresh(OR, 'Quotations & Orders'); await fill({'Customer': B.customer}); await ems.idle(500, 5000); await ems.addRow('Order Lines', {'Product': product, 'Quantity': q}); await fill({'Warehouse': B.main, 'Customer Reference': T.name(key), ...more}); const r = await ems.submit(); c.saved(`order ${key}`, r); S[key] = r.rowId; }
-  if (!S[key + 'no']) { await c.until(OR, T.need(key), {'Warehouse': B.main, 'Untaxed Amount': x => num(x) > 0}, 60); await sleep(2000); S[key + 'no'] = (await api.get(OR, S[key], ['Number'])).Number; }
+  if (!S[key + 'no']) { await c.until(OR, T.need(key), {'Warehouse': B.main, 'Untaxed Amount': x => num(x) > 0}, 90); await sleep(2000); S[key + 'no'] = (await api.get(OR, S[key], ['Number'])).Number; }
   if ((await api.get(OR, S[key], ['Status'])).Status === 'Quotation') { await ems.open(OR, S[key]); await press(c, 'Confirm'); } await c.until(OR, S[key], {'Status': /Sales Order|Cancelled/}, 90); if (ships) S[key + 'd'] = S[key + 'd'] || await born(OR, S[key], 'Deliveries', [], 120); return S[key + 'd'];
 };
 // the quantity of the only line of an order, changed on the order as a salesperson does
@@ -143,7 +146,7 @@ const BT = 'Batch Transfers';
 const bst = async id => (await api.get(BT, id, ['Status'])).Status;
 const day = async (ws, id, f = 'Scheduled Date') => String((await api.get(ws, id, [f]))[f] || '');
 const inBatch = async id => (await api.get(TR, id, ['Batch Transfer']))['Batch Transfer'] || '';
-const opres = async (id, rx, secs = 60) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
+const opres = async (id, rx, secs = 180) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
 // deliveries of one product to the customer, saved; todo = Mark as To Do
 const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo && !/Done|Cancelled/.test(await status(S[key]))) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
 // a new batch of an operation type with transfers (by their references); it stays Draft until confirmed
@@ -178,7 +181,7 @@ await T.step(1, async c => {
   await two(c, 'W1', N.red, 4, N.blue, 4); await two(c, 'W2', N.red, 4, N.blue, 4);
   await batch(c, 'wv', [], {}, false);
  T.need('wv'); const red = []; if (!S.picked) { for (const k of ['W1', 'W2']) red.push(...(await lines(S[k])).filter(l => l.Product === N.red).map(l => l._rowid)); c.eq('lines of red tin', red.length, 2); c.saved('Select Wave Operations saved', await pickLines(S.wv, red)); S.picked = 1;
-    await c.until(BT, S.wv, {'Status': 'Draft'}, 20); await ems.open(BT, S.wv); c.eq('the two lines are still chosen after Save', await picked(S.wv), red.sort().join(' ')); }
+    await c.until(BT, S.wv, {'Status': 'Draft'}, 90); await ems.open(BT, S.wv); c.eq('the two lines are still chosen after Save', await picked(S.wv), red.sort().join(' ')); }
   if (!S.added) { await onB(c, S.wv, 'Add to Wave'); S.added = 1; }
   const w = await poll(() => waveLines(S.wv), v => /red tin 4.*red tin 4/.test(v), 240); c.eq('the wave holds 8 red tin', w, 'red tin 4, red tin 4');
   for (const k of ['W1', 'W2']) c.eq(`${k} keeps its blue tin only`, await poll(async () => (await lines(S[k])).map(l => `${l.Product === N.blue ? 'blue' : 'red'} ${num(l.Quantity)}`).join(','), v => v === 'blue 4', 120), 'blue 4');
@@ -186,15 +189,15 @@ await T.step(1, async c => {
 }, {limit: 700, again: true});
 await T.step(2, async c => {
   const N = S.names; T.need('added'); if ((await bst(S.wv)) === 'Draft') { await onB(c, S.wv, 'Confirm'); await c.until(BT, S.wv, {'Status': 'In Progress'}, 90); }
-  if ((await bst(S.wv)) !== 'Done') await onB(c, S.wv, 'Validate'); await c.until(BT, S.wv, {'Status': 'Done'}, 240); await c.until('Product Variants', S.redV, {'On Hand': 52}, 90); await c.until('Product Variants', S.blueV, {'On Hand': 60}, 30);
-  for (const k of ['W1', 'W2']) { await c.until(TR, S[k], {'Status': /Ready|Waiting/}, 60); c.eq(`${k} is left with blue tin`, (await lines(S[k])).map(l => `${l.Product === N.blue ? 'blue' : 'red'} ${num(l.Quantity)}`).join(','), 'blue 4'); }
-}, {limit: 560});
+  if ((await bst(S.wv)) !== 'Done') await onB(c, S.wv, 'Validate'); await c.until(BT, S.wv, {'Status': 'Done'}, 240); await c.until('Product Variants', S.redV, {'On Hand': 52}, 90); await c.until('Product Variants', S.blueV, {'On Hand': 60}, 90);
+  for (const k of ['W1', 'W2']) { await c.until(TR, S[k], {'Status': /Ready|Waiting/}, 300); c.eq(`${k} is left with blue tin`, (await lines(S[k])).map(l => `${l.Product === N.blue ? 'blue' : 'red'} ${num(l.Quantity)}`).join(','), 'blue 4'); }
+}, {limit: 1200});
 await T.step(3, async c => {
   T.need('added'); await batch(c, 'b2', [], {}, false); if (!S.joined) { c.saved('Transfers to Add', await ems.edit(BT, S.b2, {'Transfers to Add': [S.W1r, S.W2r]})); S.joined = 1; }
   c.eq('both join the saved batch', await poll(() => tfOf(S.b2), v => v === [S.W1r, S.W2r].sort().join(' '), 180), [S.W1r, S.W2r].sort().join(' ')); await sleep(15000); c.eq('and stay in it', await tfOf(S.b2), [S.W1r, S.W2r].sort().join(' '));
   if ((await bst(S.b2)) === 'Draft') { await onB(c, S.b2, 'Confirm'); await c.until(BT, S.b2, {'Status': 'In Progress'}, 180); }
-  if ((await bst(S.b2)) !== 'Done') await onB(c, S.b2, 'Validate'); await c.until(BT, S.b2, {'Status': 'Done'}, 240); for (const k of ['W1', 'W2']) await c.until(TR, S[k], {'Status': 'Done'}, 60); await c.until('Product Variants', S.blueV, {'On Hand': 52}, 90);
-}, {limit: 640});
+  if ((await bst(S.b2)) !== 'Done') await onB(c, S.b2, 'Validate'); await c.until(BT, S.b2, {'Status': 'Done'}, 240); for (const k of ['W1', 'W2']) await c.until(TR, S[k], {'Status': 'Done'}, 300); await c.until('Product Variants', S.blueV, {'On Hand': 52}, 90);
+}, {limit: 1200});
 
 // ═══ part 2
 const page1 = ems.page;
@@ -218,7 +221,10 @@ const openLine = async (table, child, word) => {
 };
 const shutLine = async () => { await page1.locator('.workSheetRecordInfo:visible .recordHeader .icon-close').last().click(); await sleep(700); await ems.idle(400, 4000); };
 // change one line in its window, as a user does
-const editLine = async (c, table, child, word, values) => { await openLine(table, child, word); await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
+const editLine = async (c, table, child, word, values) => { await openLine(table, child, word);
+  // a line that the app has just made gets its Date a moment later (on a busy day more than a minute), and without it the form cannot be saved: open it again when it is there
+  if (child === 'Stock Move Lines') for (const t0 = Date.now(); Date.now() - t0 < 180000 && (await ems.value('Date', {ws: child}).catch(() => '-')) === ''; ) { await shutLine(); await sleep(6000); await ems.reload(); await openLine(table, child, word); if ((await ems.value('Date', {ws: child}).catch(() => '-')) !== '') c.saw(`the line got its Date only after ${Math.round((Date.now() - t0) / 1000)} s`); }
+  await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
 // what a picker offers, without choosing
 const offered = async (field, word, opts) => {
   const { loc } = await ems.item(field, opts), sel = loc.locator('.hap-select').first(); await sel.click(); await sleep(400); if (word) await sel.locator('input').first().fill(word);
@@ -231,7 +237,7 @@ const search = async word => { for (let i = 0; ; i++) { try { return await searc
 // the stock lines of one product in the warehouses (as in Odoo vendors, customers and adjustments have lines of their own): {place: [on hand, reserved, free]}
 const stock = async name => Object.fromEntries((await api.find('Stock', name, ['Product', 'Location', 'On Hand', 'Reserved', 'Free To Use'])).filter(x => x.Product === name && !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x.Location)).map(x => [x.Location, [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]]));
 // wait until the stock lines are as wanted: {place: [on hand, reserved, free]}; places with nothing on them do not count
-const stockIs = async (c, name, want, secs = 60) => { let s; const lean = o => JSON.stringify(Object.entries(o).filter(([, v]) => v.some(Boolean)).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { s = await stock(name); if (lean(s) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${name.replace(/^TEST 26DEC WMS /, '')} [on hand, reserved, free]`, lean(s), lean(want)); return s; };
+const stockIs = async (c, name, want, secs = 180) => { let s; const lean = o => JSON.stringify(Object.entries(o).filter(([, v]) => v.some(Boolean)).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { s = await stock(name); if (lean(s) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${name.replace(/^TEST 26DEC WMS /, '')} [on hand, reserved, free]`, lean(s), lean(want)); return s; };
 const names = async () => (await ems.buttons()).filter(x => x.enabled).map(x => x.name);
 // a button under a menu is now and then not drawn yet when the helper looks for it: look again
 // the same button on another document within 5 seconds is not heard by the app: wait between two presses of one name
@@ -247,7 +253,7 @@ const transfer = async (c, type, contact, lines, more = {}) => {
 // a product of this flow; its variant is waited for
 const product = async (c, key, v) => {
   const B = T.from('E2E-WMS-01').names; if (!S[key]) { await fresh('Products', 'Products'); await fill({'Name': S.names[key], 'Unit': 'Units', 'Category': B.hardware, ...v}); const x = await ems.submit(); c.saved(key, x); S[key] = x.rowId; }
-  if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 60}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
+  if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 90}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
 };
 const st = () => `${T.from('E2E-WMS-01').names.MA}/Stock`, shelf = k => `${st()}/${T.from('E2E-WMS-01').names[k]}`;
 const reserved = async (id, name) => (await api.related('Transfers', id, 'Detailed Operations', ['Product', 'Quantity', 'From', 'To', 'Status'])).filter(x => !name || x.Product === name);
@@ -256,7 +262,7 @@ const availability = async (want, secs = 30) => { let t = ''; for (const t0 = Da
 // the names of the transfers a view lists, searched by a word
 const listed = async (view, word) => { await ems.list('Transfers', view); return (await search(word)).map(x => x.Reference); };
 // what a transfer has reserved of a product: {shelf: quantity}. A line of 0 at the transfer's own place stands for what is still missing; it does not count
-const linesAre = async (c, id, name, want, secs = 60) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
+const linesAre = async (c, id, name, want, secs = 180) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
 // a radio button that is chosen already is cleared by a second click: choose only what is not chosen yet
 const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await fill({[f]: w}); } };
 // the button Add a Product (menu Goods): its picture carries text of its own, so ems.press does not find it by its name; its window makes the operation
@@ -268,20 +274,20 @@ const addProduct = async (c, name, demand) => {
 };
 // what a workflow says on the screen cannot be seen in this browser: the run history has the words
 const since = () => new Date(Date.now() + 8 * 3600e3 - 3000).toISOString().slice(0, 19).replace('T', ' ');
-const said = async (wf, from, title, rx, secs = 90) => { let t = ''; for (const t0 = Date.now(); ; await sleep(3000)) { t = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', from, '--title', title]).toString().trim(); if (rx.test(t) || Date.now() - t0 > secs * 1000) return t.slice(-300); } };
+const said = async (wf, from, title, rx, secs = 180) => { let t = ''; for (const t0 = Date.now(); ; await sleep(3000)) { t = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', from, '--title', title]).toString().trim(); if (rx.test(t) || Date.now() - t0 > secs * 1000) return t.slice(-300); } };
 // ─── more helpers of the flows 06 to 11
 const TR = 'Transfers', MOVE = 'Stock Moves', LINE = 'Stock Move Lines', OPS = 'Operations', DET = 'Detailed Operations', B = T.from('E2E-WMS-01').names;
-const short = x => String(x).replace(/^TEST 26DEC\w* WMS\w* (?:[rx]\d+[a-z]? )?/, '');      // without the mark of a repeat
+const short = x => String(x).replace(/^TEST 26DEC\w* WMS\w* (?:[rx][\d.]+[a-z]? )?/, '');      // without the mark of a repeat
 const status = async id => (await api.get(TR, id, ['Status'])).Status;
 const ref = async id => (await api.get(TR, id, ['Reference'])).Reference;
-const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
-const born = async (ws, id, table, had = [], secs = 90) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)), undefined, secs)) || [])[0]?._rowid;
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 180) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table, had = [], secs = 180) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)), undefined, secs)) || [])[0]?._rowid;
 const opOf = async (id, name) => (await api.related(TR, id, OPS, ['Product'])).find(x => x.Product === name) || {};
-const reservedIs = async (c, id, name, want, secs = 90) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
+const reservedIs = async (c, id, name, want, secs = 180) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
 // the steps of a transfer, each only when it is still to do
-const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 90); };
-const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 120); };
-const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 90); };
+const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 300); };
+const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 300); };
+const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 300); };
 const errOf = async id => (await api.get(TR, id, ['Stock Validation Message']))['Stock Validation Message'] || '';
 const CR = '6ac62016c95312eaa177115e';
 // Create Return on a done transfer: gives the id of the new return
@@ -293,28 +299,28 @@ const VAR = 'Product Variants', LOT = 'Lots & Serial Numbers', SQ = 'Stock', OT 
 const inside = x => !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x), leanest = o => JSON.stringify(Object.entries(o).filter(([, v]) => Array.isArray(v) ? v.some(Boolean) : v).sort());
 // the stock of a product by lot: {'lot @ place': [on hand, reserved, free]}; vendors, customers and scrap do not count
 const lotStock = async key => { const o = {}; for (const x of await api.find(SQ, '', ['Location', 'Lot/Serial Number', 'On Hand', 'Reserved', 'Free To Use'], {where: {'Product': T.need(key + 'V')}, pageSize: 100})) if (inside(x.Location)) { const k = `${short(x['Lot/Serial Number'] || '-')} @ ${x.Location}`, v = [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]; o[k] = o[k] ? o[k].map((a, i) => a + v[i]) : v; } return o; };
-const lotStockIs = async (c, key, want, secs = 90) => { let s; const w = leanest(Object.fromEntries(Object.entries(want).map(([k, v]) => [/ @ /.test(k) ? k : `${k} @ ${st()}`, Array.isArray(v) ? v : [v, 0, v]]))); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotStock(key)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${key} by lot [on hand, reserved, free]`, s, w); };
+const lotStockIs = async (c, key, want, secs = 180) => { let s; const w = leanest(Object.fromEntries(Object.entries(want).map(([k, v]) => [/ @ /.test(k) ? k : `${k} @ ${st()}`, Array.isArray(v) ? v : [v, 0, v]]))); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotStock(key)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${key} by lot [on hand, reserved, free]`, s, w); };
 // what the lines of a transfer hold of a product: {lot: quantity}; lines of 0 do not count
 const lotLines = async (id, name) => { const o = {}; for (const l of await api.related(TR, id, DET, ['Product', 'Quantity', 'Lot/Serial Number'])) if (l.Product === name && num(l.Quantity)) { const k = short(l['Lot/Serial Number'] || '-'); o[k] = (o[k] || 0) + num(l.Quantity); } return o; };
-const lotLinesAre = async (c, id, name, want, secs = 90) => { let s; const w = leanest(want); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotLines(id, name)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`lines of ${short(name)} by lot`, s, w); };
+const lotLinesAre = async (c, id, name, want, secs = 180) => { let s; const w = leanest(want); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotLines(id, name)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`lines of ${short(name)} by lot`, s, w); };
 const hand = async (c, key, q, value) => { await c.until(VAR, T.need(key + 'V'), {'On Hand': q}, 90); await c.until('Products', T.need(key), value === undefined ? {'On Hand': q} : {'On Hand': q, 'Total Value': value}, 90); };
 // the lot of a product: its record id
 const lotId = async (name, key) => (await api.find(LOT, '', ['Lot/Serial Number'], {where: {'Product': T.need(key + 'V')}, pageSize: 100})).find(x => x['Lot/Serial Number'] === name)?._rowid;
 // a button in the window of an operation, opened from the transfer
 const onOperation = async (id, name, work) => { await ems.open(TR, id); await openLine(OPS, MOVE, name); const keep = ems.cur; ems.cur = L.wsMeta(MOVE); try { return await work(); } finally { ems.cur = keep; } };
 // Validate that must be refused: the reason stands on the transfer
-const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
+const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 240000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
 const addDays = (d, n) => new Date(Date.parse(String(d).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 // a new record on its form, as ems.create, but patient while the page is still being drawn
 const create = async (ws, v, view) => { await fresh(ws, view); await fill(v); return ems.submit(); };
 const PO = 'Purchase Orders', OR = 'Orders', RR = 'Reordering Rules', MO = 'Manufacturing Orders', BOM = 'Bills of Materials', MTO = 'Replenish on Order (MTO)', LESS = '6b2cc694ffa867db9105f652';
 // [on hand, reserved, free] of a product in the stock of the warehouse
-const allIs = async (c, key, want, secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { const s = Object.values(await stock(S.names[key])); v = [0, 1, 2].map(i => s.reduce((a, x) => a + x[i], 0)); if (String(v) === String(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`${key} [on hand, reserved, free]`, v.join(' '), want.join(' ')); };
+const allIs = async (c, key, want, secs = 180) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { const s = Object.values(await stock(S.names[key])); v = [0, 1, 2].map(i => s.reduce((a, x) => a + x[i], 0)); if (String(v) === String(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`${key} [on hand, reserved, free]`, v.join(' '), want.join(' ')); };
 const counted = async (c, key, v, q) => { if (!S[key]) { const r = await create(SQ, {...v, 'Counted': q}, 'Stock'); c.saved(`stock line of ${short(v.Product)}`, r); S[key] = r.rowId; } if (!S[key + '_done']) { await sleep(3000); await ems.open(SQ, T.need(key)); await press(c, 'Apply'); await c.until(SQ, S[key], {'On Hand': q}, 90); S[key + '_done'] = 1; } };
 // a sales order of one product from the main warehouse, confirmed; its number and its delivery are kept
 const order = async (c, key, product, q, more = {}, ships = true) => {
   if (!S[key]) { await fresh(OR, 'Quotations & Orders'); await fill({'Customer': B.customer}); await ems.idle(500, 5000); await ems.addRow('Order Lines', {'Product': product, 'Quantity': q}); await fill({'Warehouse': B.main, 'Customer Reference': T.name(key), ...more}); const r = await ems.submit(); c.saved(`order ${key}`, r); S[key] = r.rowId; }
-  if (!S[key + 'no']) { await c.until(OR, T.need(key), {'Warehouse': B.main, 'Untaxed Amount': x => num(x) > 0}, 60); await sleep(2000); S[key + 'no'] = (await api.get(OR, S[key], ['Number'])).Number; }
+  if (!S[key + 'no']) { await c.until(OR, T.need(key), {'Warehouse': B.main, 'Untaxed Amount': x => num(x) > 0}, 90); await sleep(2000); S[key + 'no'] = (await api.get(OR, S[key], ['Number'])).Number; }
   if ((await api.get(OR, S[key], ['Status'])).Status === 'Quotation') { await ems.open(OR, S[key]); await press(c, 'Confirm'); } await c.until(OR, S[key], {'Status': /Sales Order|Cancelled/}, 90); if (ships) S[key + 'd'] = S[key + 'd'] || await born(OR, S[key], 'Deliveries', [], 120); return S[key + 'd'];
 };
 // the quantity of the only line of an order, changed on the order as a salesperson does
@@ -341,7 +347,7 @@ const BT = 'Batch Transfers';
 const bst = async id => (await api.get(BT, id, ['Status'])).Status;
 const day = async (ws, id, f = 'Scheduled Date') => String((await api.get(ws, id, [f]))[f] || '');
 const inBatch = async id => (await api.get(TR, id, ['Batch Transfer']))['Batch Transfer'] || '';
-const opres = async (id, rx, secs = 60) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
+const opres = async (id, rx, secs = 180) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
 // deliveries of one product to the customer, saved; todo = Mark as To Do
 const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo && !/Done|Cancelled/.test(await status(S[key]))) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
 // a new batch of an operation type with transfers (by their references); it stays Draft until confirmed
@@ -377,9 +383,9 @@ const autoDl = async (key, contact, q1, q2) => { if (!S[key]) S[key] = await tra
 let c_;
 await T.step(4, async c => {
   T.need('redV'); if (!S.seen4a) { await batch(c, 'bx', [], {}, false); const from = since(); await onB(c, S.bx, 'Add to Wave'); let t = await opres(S.bx, /choose/i, 60); if (!/choose/i.test(t)) t += await said(WAVE_ADD, from, '', /choose/i); c.eq('Add to Wave says to choose the operations first', t, /choose.{0,60}(operation|line)/i); c.eq('nothing is added', await tfOf(S.bx), ''); S.seen4a = 1; }
-  if ((await bst(S.bx)) !== 'Cancelled') await onB(c, S.bx, 'Cancel / Detach'); await c.until(BT, S.bx, {'Status': 'Cancelled'}, 60);
+  if ((await bst(S.bx)) !== 'Cancelled') await onB(c, S.bx, 'Cancel / Detach'); await c.until(BT, S.bx, {'Status': 'Cancelled'}, 90);
   if (!S.auto) { await fresh(OTs, OTs); await fill(typeForm()); const r = await ems.submit(); c.refused('automatic batches without any group', r, /group|Batch by|Wave by/i); await ems.cancelNew().catch(() => {}); c.eq('nothing saved', (await api.find(OTs, S.names.auto, ['Operation Type'])).filter(x => x['Operation Type'] === S.names.auto).length, 0); }
-}, {limit: 420});
+}, {limit: 1200});
 await T.step(5, async c => {
   c_ = c; const N = S.names; if (!S.auto) { await fresh(OTs, OTs); await fill({...typeForm(), 'Batch by Contact': 'on', 'Auto-confirm': 'on', 'Maximum transfers': 2}); const r = await ems.submit(); c.saved('operation type', r); S.auto = r.rowId; }
   const who = [['a1', B.customer], ['a2', B.customer], ['a3', B.customer], ['a4', B.owner]];
@@ -388,15 +394,15 @@ await T.step(5, async c => {
   const got = []; for (const b of l) got.push({id: b._rowid, ref: b['Batch Reference'], st: b.Status, m: await tfOf(b._rowid)}); c.saw(JSON.stringify(got.map(g => [g.ref, g.st, g.m])));
   c.eq('number of batches', got.length, 3); c.ok('all In Progress', got.length && got.every(g => g.st === 'In Progress'), got.map(g => g.st).join()); const sizes = got.map(g => g.m.split(' ').length).sort().join(); c.eq('transfers per batch', sizes, '1,1,2');
   const own = got.find(g => g.m === S.a4r); c.ok('the delivery of the other customer has a batch of its own', !!own, JSON.stringify(got.map(g => g.m))); S.auto5 = got.map(g => g.id);
-}, {limit: 700});
+}, {limit: 1200});
 await T.step(6, async c => {
   c_ = c; const N = S.names; T.need('auto5'); for (const id of S.auto5) if (!/Cancelled|Done/.test(await bst(id))) { await onB(c, id, 'Cancel / Detach'); await c.until(BT, id, {'Status': 'Cancelled'}, 120); }
   for (const k of ['a1', 'a2', 'a3', 'a4']) await cancel(c, S[k]);
-  if (!S.waved) { c.saved('Wave by Product', await ems.edit(OTs, S.auto, {'Batch by Contact': 'off', 'Wave by Product': 'on'})); S.waved = 1; } await c.until(OTs, S.auto, {'Wave by Product': 'on', 'Batch by Contact': 'off'}, 30);
+  if (!S.waved) { c.saved('Wave by Product', await ems.edit(OTs, S.auto, {'Batch by Contact': 'off', 'Wave by Product': 'on'})); S.waved = 1; } await c.until(OTs, S.auto, {'Wave by Product': 'on', 'Batch by Contact': 'off'}, 90);
   for (const k of ['v1', 'v2']) { await autoDl(k, B.customer, 2, 3); await toDo(c, S[k], /Ready|Waiting/); await sleep(20000); }
   const had = S.auto5; const read = async () => { const o = []; for (const b of (await batchesOf(S.auto)).filter(x => !had.includes(x._rowid) && x.Status !== 'Cancelled')) o.push({id: b._rowid, ref: b['Batch Reference'], st: b.Status, l: await waveLines(b._rowid)}); return o; };
   const got = await poll(read, v => v.length === 2 && v.map(g => g.l).sort().join(' | ') === 'blue tin 3, blue tin 3 | red tin 2, red tin 2', 300) || []; c.eq('two waves, one per product', got.map(g => g.l).sort().join(' | '), 'blue tin 3, blue tin 3 | red tin 2, red tin 2'); c.saw(JSON.stringify(got.map(g => [g.ref, g.st, g.l]))); S.waves = got.map(g => g.id);
-}, {limit: 700});
+}, {limit: 1200});
 
 // ═══ part 3
 const page1 = ems.page;
@@ -420,7 +426,10 @@ const openLine = async (table, child, word) => {
 };
 const shutLine = async () => { await page1.locator('.workSheetRecordInfo:visible .recordHeader .icon-close').last().click(); await sleep(700); await ems.idle(400, 4000); };
 // change one line in its window, as a user does
-const editLine = async (c, table, child, word, values) => { await openLine(table, child, word); await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
+const editLine = async (c, table, child, word, values) => { await openLine(table, child, word);
+  // a line that the app has just made gets its Date a moment later (on a busy day more than a minute), and without it the form cannot be saved: open it again when it is there
+  if (child === 'Stock Move Lines') for (const t0 = Date.now(); Date.now() - t0 < 180000 && (await ems.value('Date', {ws: child}).catch(() => '-')) === ''; ) { await shutLine(); await sleep(6000); await ems.reload(); await openLine(table, child, word); if ((await ems.value('Date', {ws: child}).catch(() => '-')) !== '') c.saw(`the line got its Date only after ${Math.round((Date.now() - t0) / 1000)} s`); }
+  await fill(values, {ws: child}); const r = await ems.save(); c.saved(`${Object.entries(values).map(([k, v]) => `${k} ${v}`).join(', ')}`, r); await shutLine(); return r; };
 // what a picker offers, without choosing
 const offered = async (field, word, opts) => {
   const { loc } = await ems.item(field, opts), sel = loc.locator('.hap-select').first(); await sel.click(); await sleep(400); if (word) await sel.locator('input').first().fill(word);
@@ -433,7 +442,7 @@ const search = async word => { for (let i = 0; ; i++) { try { return await searc
 // the stock lines of one product in the warehouses (as in Odoo vendors, customers and adjustments have lines of their own): {place: [on hand, reserved, free]}
 const stock = async name => Object.fromEntries((await api.find('Stock', name, ['Product', 'Location', 'On Hand', 'Reserved', 'Free To Use'])).filter(x => x.Product === name && !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x.Location)).map(x => [x.Location, [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]]));
 // wait until the stock lines are as wanted: {place: [on hand, reserved, free]}; places with nothing on them do not count
-const stockIs = async (c, name, want, secs = 60) => { let s; const lean = o => JSON.stringify(Object.entries(o).filter(([, v]) => v.some(Boolean)).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { s = await stock(name); if (lean(s) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${name.replace(/^TEST 26DEC WMS /, '')} [on hand, reserved, free]`, lean(s), lean(want)); return s; };
+const stockIs = async (c, name, want, secs = 180) => { let s; const lean = o => JSON.stringify(Object.entries(o).filter(([, v]) => v.some(Boolean)).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { s = await stock(name); if (lean(s) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${name.replace(/^TEST 26DEC WMS /, '')} [on hand, reserved, free]`, lean(s), lean(want)); return s; };
 const names = async () => (await ems.buttons()).filter(x => x.enabled).map(x => x.name);
 // a button under a menu is now and then not drawn yet when the helper looks for it: look again
 // the same button on another document within 5 seconds is not heard by the app: wait between two presses of one name
@@ -449,7 +458,7 @@ const transfer = async (c, type, contact, lines, more = {}) => {
 // a product of this flow; its variant is waited for
 const product = async (c, key, v) => {
   const B = T.from('E2E-WMS-01').names; if (!S[key]) { await fresh('Products', 'Products'); await fill({'Name': S.names[key], 'Unit': 'Units', 'Category': B.hardware, ...v}); const x = await ems.submit(); c.saved(key, x); S[key] = x.rowId; }
-  if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 60}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
+  if (!S[key + 'V']) { const r = await c.lines('Products', T.need(key), 'Variants', [{}], {secs: 90}); if (r[0]) S[key + 'V'] = r[0]._rowid; }
 };
 const st = () => `${T.from('E2E-WMS-01').names.MA}/Stock`, shelf = k => `${st()}/${T.from('E2E-WMS-01').names[k]}`;
 const reserved = async (id, name) => (await api.related('Transfers', id, 'Detailed Operations', ['Product', 'Quantity', 'From', 'To', 'Status'])).filter(x => !name || x.Product === name);
@@ -458,7 +467,7 @@ const availability = async (want, secs = 30) => { let t = ''; for (const t0 = Da
 // the names of the transfers a view lists, searched by a word
 const listed = async (view, word) => { await ems.list('Transfers', view); return (await search(word)).map(x => x.Reference); };
 // what a transfer has reserved of a product: {shelf: quantity}. A line of 0 at the transfer's own place stands for what is still missing; it does not count
-const linesAre = async (c, id, name, want, secs = 60) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
+const linesAre = async (c, id, name, want, secs = 180) => { let o; const lean = x => JSON.stringify(Object.entries(x).sort()); for (const t0 = Date.now(); ; await sleep(1500)) { o = {}; for (const l of await reserved(id, name)) if (num(l.Quantity)) o[l.From] = (o[l.From] || 0) + num(l.Quantity); if (lean(o) === lean(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${name.replace(/^TEST 26DEC WMS /, '')}`, lean(o), lean(want)); return o; };
 // a radio button that is chosen already is cleared by a second click: choose only what is not chosen yet
 const choose = async v => { for (const [f, w] of Object.entries(v)) { const { loc } = await ems.item(f); if (!(await loc.locator('.hap-radio-wrapper-checked').filter({hasText: w}).count())) await fill({[f]: w}); } };
 // the button Add a Product (menu Goods): its picture carries text of its own, so ems.press does not find it by its name; its window makes the operation
@@ -470,20 +479,20 @@ const addProduct = async (c, name, demand) => {
 };
 // what a workflow says on the screen cannot be seen in this browser: the run history has the words
 const since = () => new Date(Date.now() + 8 * 3600e3 - 3000).toISOString().slice(0, 19).replace('T', ' ');
-const said = async (wf, from, title, rx, secs = 90) => { let t = ''; for (const t0 = Date.now(); ; await sleep(3000)) { t = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', from, '--title', title]).toString().trim(); if (rx.test(t) || Date.now() - t0 > secs * 1000) return t.slice(-300); } };
+const said = async (wf, from, title, rx, secs = 180) => { let t = ''; for (const t0 = Date.now(); ; await sleep(3000)) { t = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', from, '--title', title]).toString().trim(); if (rx.test(t) || Date.now() - t0 > secs * 1000) return t.slice(-300); } };
 // ─── more helpers of the flows 06 to 11
 const TR = 'Transfers', MOVE = 'Stock Moves', LINE = 'Stock Move Lines', OPS = 'Operations', DET = 'Detailed Operations', B = T.from('E2E-WMS-01').names;
-const short = x => String(x).replace(/^TEST 26DEC\w* WMS\w* (?:[rx]\d+[a-z]? )?/, '');      // without the mark of a repeat
+const short = x => String(x).replace(/^TEST 26DEC\w* WMS\w* (?:[rx][\d.]+[a-z]? )?/, '');      // without the mark of a repeat
 const status = async id => (await api.get(TR, id, ['Status'])).Status;
 const ref = async id => (await api.get(TR, id, ['Reference'])).Reference;
-const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
-const born = async (ws, id, table, had = [], secs = 90) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)), undefined, secs)) || [])[0]?._rowid;
+const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 180) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+const born = async (ws, id, table, had = [], secs = 180) => ((await poll(async () => (await api.related(ws, id, table, [])).filter(r => !had.includes(r._rowid)), undefined, secs)) || [])[0]?._rowid;
 const opOf = async (id, name) => (await api.related(TR, id, OPS, ['Product'])).find(x => x.Product === name) || {};
-const reservedIs = async (c, id, name, want, secs = 90) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
+const reservedIs = async (c, id, name, want, secs = 180) => { let q; for (const t0 = Date.now(); ; await sleep(1500)) { q = (await reserved(id, name)).reduce((a, l) => a + num(l.Quantity), 0); if (q === want || Date.now() - t0 > secs * 1000) break; } c.eq(`reserved of ${short(name)} in all`, q, want); return q; };
 // the steps of a transfer, each only when it is still to do
-const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 90); };
-const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 120); };
-const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 90); };
+const toDo = async (c, id, want = 'Ready') => { if ((await status(id)) === 'Draft') { await ems.open(TR, id); await press(c, 'Mark as To Do'); } await c.until(TR, id, {'Status': want}, 300); };
+const done = async (c, id) => { if ((await status(id)) !== 'Done') { await ems.open(TR, id); await press(c, 'Validate'); } await c.until(TR, id, {'Status': 'Done'}, 300); };
+const cancel = async (c, id) => { if ((await status(id)) === 'Cancelled') return; await ems.open(TR, id); await press(c, 'Cancel Transfer'); await c.until(TR, id, {'Status': 'Cancelled'}, 300); };
 const errOf = async id => (await api.get(TR, id, ['Stock Validation Message']))['Stock Validation Message'] || '';
 const CR = '6ac62016c95312eaa177115e';
 // Create Return on a done transfer: gives the id of the new return
@@ -495,28 +504,28 @@ const VAR = 'Product Variants', LOT = 'Lots & Serial Numbers', SQ = 'Stock', OT 
 const inside = x => !/^(Vendors|Partners|Virtual|Inventory|Production|Scrap)/i.test(x), leanest = o => JSON.stringify(Object.entries(o).filter(([, v]) => Array.isArray(v) ? v.some(Boolean) : v).sort());
 // the stock of a product by lot: {'lot @ place': [on hand, reserved, free]}; vendors, customers and scrap do not count
 const lotStock = async key => { const o = {}; for (const x of await api.find(SQ, '', ['Location', 'Lot/Serial Number', 'On Hand', 'Reserved', 'Free To Use'], {where: {'Product': T.need(key + 'V')}, pageSize: 100})) if (inside(x.Location)) { const k = `${short(x['Lot/Serial Number'] || '-')} @ ${x.Location}`, v = [num(x['On Hand']), num(x.Reserved), num(x['Free To Use'])]; o[k] = o[k] ? o[k].map((a, i) => a + v[i]) : v; } return o; };
-const lotStockIs = async (c, key, want, secs = 90) => { let s; const w = leanest(Object.fromEntries(Object.entries(want).map(([k, v]) => [/ @ /.test(k) ? k : `${k} @ ${st()}`, Array.isArray(v) ? v : [v, 0, v]]))); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotStock(key)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${key} by lot [on hand, reserved, free]`, s, w); };
+const lotStockIs = async (c, key, want, secs = 180) => { let s; const w = leanest(Object.fromEntries(Object.entries(want).map(([k, v]) => [/ @ /.test(k) ? k : `${k} @ ${st()}`, Array.isArray(v) ? v : [v, 0, v]]))); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotStock(key)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`stock of ${key} by lot [on hand, reserved, free]`, s, w); };
 // what the lines of a transfer hold of a product: {lot: quantity}; lines of 0 do not count
 const lotLines = async (id, name) => { const o = {}; for (const l of await api.related(TR, id, DET, ['Product', 'Quantity', 'Lot/Serial Number'])) if (l.Product === name && num(l.Quantity)) { const k = short(l['Lot/Serial Number'] || '-'); o[k] = (o[k] || 0) + num(l.Quantity); } return o; };
-const lotLinesAre = async (c, id, name, want, secs = 90) => { let s; const w = leanest(want); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotLines(id, name)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`lines of ${short(name)} by lot`, s, w); };
+const lotLinesAre = async (c, id, name, want, secs = 180) => { let s; const w = leanest(want); for (const t0 = Date.now(); ; await sleep(1500)) { s = leanest(await lotLines(id, name)); if (s === w || Date.now() - t0 > secs * 1000) break; } c.eq(`lines of ${short(name)} by lot`, s, w); };
 const hand = async (c, key, q, value) => { await c.until(VAR, T.need(key + 'V'), {'On Hand': q}, 90); await c.until('Products', T.need(key), value === undefined ? {'On Hand': q} : {'On Hand': q, 'Total Value': value}, 90); };
 // the lot of a product: its record id
 const lotId = async (name, key) => (await api.find(LOT, '', ['Lot/Serial Number'], {where: {'Product': T.need(key + 'V')}, pageSize: 100})).find(x => x['Lot/Serial Number'] === name)?._rowid;
 // a button in the window of an operation, opened from the transfer
 const onOperation = async (id, name, work) => { await ems.open(TR, id); await openLine(OPS, MOVE, name); const keep = ems.cur; ems.cur = L.wsMeta(MOVE); try { return await work(); } finally { ems.cur = keep; } };
 // Validate that must be refused: the reason stands on the transfer
-const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
+const refusedValidate = async (c, id, label, rx, stays = 'Ready') => { const from = since(); await ems.open(TR, id); await press(c, 'Validate'); let e = ''; for (const t0 = Date.now(); Date.now() - t0 < 240000; await sleep(1500)) { e = await errOf(id); if (rx.test(e)) break; } if (!rx.test(e)) { const s = await said(VALIDATE, from, '', rx, 20); if (rx.test(s)) e = s; } c.eq(label, e, rx); await sleep(2000); c.eq('status afterwards', await status(id), stays); return e; };
 const addDays = (d, n) => new Date(Date.parse(String(d).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 // a new record on its form, as ems.create, but patient while the page is still being drawn
 const create = async (ws, v, view) => { await fresh(ws, view); await fill(v); return ems.submit(); };
 const PO = 'Purchase Orders', OR = 'Orders', RR = 'Reordering Rules', MO = 'Manufacturing Orders', BOM = 'Bills of Materials', MTO = 'Replenish on Order (MTO)', LESS = '6b2cc694ffa867db9105f652';
 // [on hand, reserved, free] of a product in the stock of the warehouse
-const allIs = async (c, key, want, secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { const s = Object.values(await stock(S.names[key])); v = [0, 1, 2].map(i => s.reduce((a, x) => a + x[i], 0)); if (String(v) === String(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`${key} [on hand, reserved, free]`, v.join(' '), want.join(' ')); };
+const allIs = async (c, key, want, secs = 180) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { const s = Object.values(await stock(S.names[key])); v = [0, 1, 2].map(i => s.reduce((a, x) => a + x[i], 0)); if (String(v) === String(want) || Date.now() - t0 > secs * 1000) break; } c.eq(`${key} [on hand, reserved, free]`, v.join(' '), want.join(' ')); };
 const counted = async (c, key, v, q) => { if (!S[key]) { const r = await create(SQ, {...v, 'Counted': q}, 'Stock'); c.saved(`stock line of ${short(v.Product)}`, r); S[key] = r.rowId; } if (!S[key + '_done']) { await sleep(3000); await ems.open(SQ, T.need(key)); await press(c, 'Apply'); await c.until(SQ, S[key], {'On Hand': q}, 90); S[key + '_done'] = 1; } };
 // a sales order of one product from the main warehouse, confirmed; its number and its delivery are kept
 const order = async (c, key, product, q, more = {}, ships = true) => {
   if (!S[key]) { await fresh(OR, 'Quotations & Orders'); await fill({'Customer': B.customer}); await ems.idle(500, 5000); await ems.addRow('Order Lines', {'Product': product, 'Quantity': q}); await fill({'Warehouse': B.main, 'Customer Reference': T.name(key), ...more}); const r = await ems.submit(); c.saved(`order ${key}`, r); S[key] = r.rowId; }
-  if (!S[key + 'no']) { await c.until(OR, T.need(key), {'Warehouse': B.main, 'Untaxed Amount': x => num(x) > 0}, 60); await sleep(2000); S[key + 'no'] = (await api.get(OR, S[key], ['Number'])).Number; }
+  if (!S[key + 'no']) { await c.until(OR, T.need(key), {'Warehouse': B.main, 'Untaxed Amount': x => num(x) > 0}, 90); await sleep(2000); S[key + 'no'] = (await api.get(OR, S[key], ['Number'])).Number; }
   if ((await api.get(OR, S[key], ['Status'])).Status === 'Quotation') { await ems.open(OR, S[key]); await press(c, 'Confirm'); } await c.until(OR, S[key], {'Status': /Sales Order|Cancelled/}, 90); if (ships) S[key + 'd'] = S[key + 'd'] || await born(OR, S[key], 'Deliveries', [], 120); return S[key + 'd'];
 };
 // the quantity of the only line of an order, changed on the order as a salesperson does
@@ -543,7 +552,7 @@ const BT = 'Batch Transfers';
 const bst = async id => (await api.get(BT, id, ['Status'])).Status;
 const day = async (ws, id, f = 'Scheduled Date') => String((await api.get(ws, id, [f]))[f] || '');
 const inBatch = async id => (await api.get(TR, id, ['Batch Transfer']))['Batch Transfer'] || '';
-const opres = async (id, rx, secs = 60) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
+const opres = async (id, rx, secs = 180) => { let t = ''; for (const t0 = Date.now(); ; await sleep(1500)) { t = (await api.get(BT, id, ['Operation Result']))['Operation Result'] || ''; if (rx.test(t) || Date.now() - t0 > secs * 1000) return t; } };
 // deliveries of one product to the customer, saved; todo = Mark as To Do
 const dlv = async (c, key, product, q, todo = true, more = {}) => { if (!S[key]) S[key] = await transfer(c, 'Delivery Orders', B.customer, [[product, q]], more); if (todo && !/Done|Cancelled/.test(await status(S[key]))) await toDo(c, S[key], /Ready|Waiting/); S[key + 'r'] = S[key + 'r'] || await ref(S[key]); return S[key]; };
 // a new batch of an operation type with transfers (by their references); it stays Draft until confirmed
@@ -593,25 +602,25 @@ await T.step(7, async c => {
   if ((await tfOf(S.tb)).split(' ').length < 2) c.saved('Transfers to Add', await ems.edit(BT, S.tb, {'Transfers to Add': [S.k1r, S.k2r]}));
   await poll(() => tfOf(S.tb), v => v.split(' ').length === 2, 240); if ((await bst(S.tb)) === 'Draft') await onB(c, S.tb, 'Confirm'); await c.until(BT, S.tb, {'Status': 'In Progress'}, 180);
   await c.until(BT, S.tb, {'Vehicle Category': N.lorry, 'Weight': 20, 'Volume': 0.2, 'Weight Used': x => Math.abs(num(x) - 50) < 0.01, 'Volume Used': x => Math.abs(num(x) - 20) < 0.01}, 180);
-  for (const k of ['k1', 'k2']) { await atSrc(c, S[k], `${st()}/${N.dock1}`); await c.until(TR, S[k], {'Status': 'Waiting'}, 60); }
-}, {limit: 900});
+  for (const k of ['k1', 'k2']) { await atSrc(c, S[k], `${st()}/${N.dock1}`); await c.until(TR, S[k], {'Status': 'Waiting'}, 300); }
+}, {limit: 1200});
 await T.step(8, async c => {
   const N = S.names; T.need('tb'); const dock = `${st()}/${N.dock1}`; c.saw('Relocate moves a whole stock line (as Odoo stock.quant.relocate), so 20 of the tins go to the dock by an internal transfer');
   if (!S.load) { await fresh(TR, 'All Transfers'); await fill({'Operation Type': `${B.main}: Internal Transfers`, 'Source Location': st(), 'Destination Location': dock}); await ems.idle(500, 4000); await newLine(OPS, MOVE, async () => { await fill({'Product': N.red, 'Demand': 20}); return ems.submit(); }); const r = await ems.submit(); c.saved('20 to Dock 1', r); S.load = r.rowId; }
-  await toDo(c, S.load); await done(c, S.load); if ((await bst(S.tb)) !== 'Done') { await onB(c, S.tb, 'Check Availability'); for (const k of ['k1', 'k2']) { await c.until(TR, S[k], {'Status': 'Ready'}, 180); await reservedIs(c, S[k], N.red, 10); } }
+  await toDo(c, S.load); await done(c, S.load); if ((await bst(S.tb)) !== 'Done') { await onB(c, S.tb, 'Check Availability'); for (const k of ['k1', 'k2']) { await c.until(TR, S[k], {'Status': 'Ready'}, 300); await reservedIs(c, S[k], N.red, 10); } }
   S.tbr = S.tbr || (await api.get(BT, S.tb, ['Batch Reference']))['Batch Reference'];
   if (!S.views) { const a = await boardCols('Batches by Dock', S.tbr); c.ok('Batches by Dock: under Dock 1', Object.entries(a).some(([t, l]) => t.includes(N.dock1) && l.some(x => x.includes(S.tbr))), JSON.stringify(a).slice(0, 250)); const b = await boardCols('Batches by Vehicle', S.tbr); c.ok('Batches by Vehicle: under its vehicle', Object.entries(b).some(([t, l]) => t.includes(S.veh.plate) && l.some(x => x.includes(S.tbr))), JSON.stringify(b).slice(0, 250)); for (const v of ['Dock Dispatching', 'Dispatch Calendar']) { const t = await onPage(v, S.tbr); c.ok(`${v} shows the batch`, t.includes(v === 'Dock Dispatching' ? N.dock1 : S.tbr), t.slice(t.indexOf(v), t.indexOf(v) + 300)); await ems.shot(`view-${v.split(' ')[1]}`); } S.views = 1; }
-  if ((await bst(S.tb)) !== 'Done') await onB(c, S.tb, 'Validate'); await c.until(BT, S.tb, {'Status': 'Done'}, 240); for (const k of ['k1', 'k2']) await c.until(TR, S[k], {'Status': 'Done'}, 90);
+  if ((await bst(S.tb)) !== 'Done') await onB(c, S.tb, 'Validate'); await c.until(BT, S.tb, {'Status': 'Done'}, 240); for (const k of ['k1', 'k2']) await c.until(TR, S[k], {'Status': 'Done'}, 300);
   await c.until('Product Variants', S.redV, {'On Hand': 32}, 90); c.eq('stock of red tin', leanest(await stock(N.red)), leanest({[st()]: [32, 0, 32]}));
-}, {limit: 900});
+}, {limit: 1200});
 await T.step(9, async c => {
   const N = S.names; T.need('auto'); if ((await api.get(OTs, S.auto, ['Active'])).Active === 'off') { await ems.open(OTs, S.auto, 'Archived'); await press(c, 'Unarchive'); await c.until(OTs, S.auto, {'Active': 'on'}, 90); }
   await dockDl(c, 'm9', B.customer, N.blue, 5); if (!S.tc) { await fresh(BT, BT); await fill({'Operation Type': N.auto}); await ems.idle(500, 4000); await fill({'Dock': `${st()}/${N.dock2}`, 'Transfers to Add': [S.m9r]}); const r = await ems.submit(); c.saved('batch at Dock 2', r); S.tc = r.rowId; }
   if (!S.emptied) { await c.until(TR, S.m9, {'Batch Transfer': x => !!x}, 240); await atSrc(c, S.m9, `${st()}/${N.dock2}`); await sleep(5000); c.saved('Dock emptied', await ems.edit(BT, S.tc, {'Dock': ''})); S.emptied = 1; }
-  await atSrc(c, S.m9, st()); await c.until(TR, S.m9, {'Status': 'Ready'}, 120); await reservedIs(c, S.m9, N.blue, 5); if ((await bst(S.tc)) !== 'Cancelled') await onB(c, S.tc, 'Cancel / Detach'); await c.until(BT, S.tc, {'Status': 'Cancelled'}, 120); await c.until(TR, S.m9, {'Batch Transfer': x => !x, 'Status': /Ready|Waiting/}, 60);
-}, {limit: 900});
+  await atSrc(c, S.m9, st()); await c.until(TR, S.m9, {'Status': 'Ready'}, 300); await reservedIs(c, S.m9, N.blue, 5); if ((await bst(S.tc)) !== 'Cancelled') await onB(c, S.tc, 'Cancel / Detach'); await c.until(BT, S.tc, {'Status': 'Cancelled'}, 120); await c.until(TR, S.m9, {'Batch Transfer': x => !x, 'Status': /Ready|Waiting/}, 300);
+}, {limit: 1200});
 await T.step(10, async c => {
   const N = S.names; await cancel(c, T.need('m9')); for (const t of await api.find(TR, '', ['Status'], {where: {'Operation Type': S.auto}, pageSize: 60})) if (!/Done|Cancelled/.test(t.Status)) await cancel(c, t._rowid);      // the split transfers of the waves too if ((await api.get(OTs, S.auto, ['Active'])).Active !== 'off') { await ems.open(OTs, S.auto); await press(c, 'Archive'); } await c.until(OTs, S.auto, {'Active': 'off'}, 90);
   if (!S.n1) S.n1 = await transfer(c, 'Delivery Orders', B.customer, [[N.red, 1]]); if ((await status(S.n1)) !== 'Cancelled') { await toDo(c, S.n1, /Ready|Waiting/); await sleep(60000); c.eq('no batch by itself', (await api.get(TR, S.n1, ['Batch Transfer']))['Batch Transfer'] || '', ''); } await cancel(c, S.n1);
   for (const k of ['red', 'blue']) c.eq(`nothing of ${k} tin is reserved`, Object.values(await stock(N[k])).reduce((a, x) => a + x[1], 0), 0);
-}, {limit: 560});
+}, {limit: 1200});

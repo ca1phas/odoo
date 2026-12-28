@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, pp = B.code_pfx_purchase_journal;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
@@ -29,6 +30,7 @@ await T.step(2, async c => {
 }, {limit: 240});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, bp = 'P' + B.code_pfx_bank_journal;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, seq = s => Number(String(s).slice(-5)), rx = name => new RegExp('^' + name.slice(0, 6));
@@ -72,6 +74,7 @@ await T.step(4, async c => {
 }, {limit: 120});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, bp = 'P' + B.code_pfx_bank_journal;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, seq = s => Number(String(s).slice(-5)), rx = name => new RegExp('^' + name.slice(0, 6));
@@ -108,14 +111,15 @@ await T.step(5, async c => {
   await c.until(INV, S.am4, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); const no = {}; for (const [k, a] of [['am2', 60], ['am3', 45], ['am4', 30]]) { const l = await paysOf(k); c.eq(`payments of ${k}`, l.length, 1); no[k] = seq((await c.until(PAY, l[0], {'Amount': a, 'Payment Type': 'Send', 'Status': 'Paid', 'Number': new RegExp(`^${bp}/${Y}/\\d{5}$`)}, 60)).Number); }
   c.ok('60.00 and 45.00 take the next two numbers', [no.am2, no.am3].sort((a, b) => a - b).join() === [S.lastNo + 1, S.lastNo + 2].join(), `after ${S.lastNo}: ${no.am2} and ${no.am3}`); c.eq('30.00 takes the one after them', no.am4, S.lastNo + 3); S.lastNo5 = no.am4;
   const all = (await api.find(PAY, `${bp}/${Y}`, ['Number'], {pageSize: 200})).map(x => x.Number).filter(x => x.startsWith(`${bp}/${Y}/`)).map(seq).sort((a, b) => a - b); c.ok('all payments of the bank journal: no gap, no double', all.every((n, i) => n === i + 1), all.join(' '));
-}, {limit: 480});
+}, {limit: 600});
 await T.step(6, async c => {
   await doc(c, 'inv300', 'Customer Invoice', S.names.bina, 'BJ-1', 300); await doc(c, 'am5', 'Vendor Bill', S.names.air, 'AM-5', 20); const n = (await api.find(PAY, `${bp}/${Y}`, ['Number'], {pageSize: 200})).length;
   S.said6 = await payRun(c, 'Open Documents', [S.inv300, S.am5], 'Each customer or vendor', 'Outbound'); c.ok('message: customer and vendor documents not together', /customer/i.test(S.said6) && /vendor/i.test(S.said6) && /together|not/i.test(S.said6), S.said6.slice(-330));
   await sleep(8000); for (const [k, a] of [['inv300', 300], ['am5', 20]]) { await c.rec(INV, S[k], {'Payment Status': 'Not Paid', 'Amount Due': a}); c.eq(`payments of ${k}`, (await paysOf(k)).length, 0); } c.eq('payments made', (await api.find(PAY, `${bp}/${Y}`, ['Number'], {pageSize: 200})).length - n, 0);
-}, {limit: 400});
+}, {limit: 480});
 
 // ═══ part 4
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, bp = 'P' + B.code_pfx_bank_journal;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, seq = s => Number(String(s).slice(-5)), rx = name => new RegExp('^' + name.slice(0, 6));

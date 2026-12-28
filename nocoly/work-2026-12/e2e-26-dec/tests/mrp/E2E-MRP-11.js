@@ -1,4 +1,6 @@
 // ═══ part 1
+const OWN = process.mainModule.require(path.join(L.ROOT, 'tests/mrp/_own.js'));
+await OWN.make({T, S, ems, api, sleep, log}, '11');
 const MO = 'Manufacturing Orders', WO = 'Work Orders', TR = 'Transfers', SO = 'Orders', ME = 'Boon Hong Chai (Travis)', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -7,9 +9,9 @@ const state = async (ws, id, f = 'Status') => (await api.get(ws, id, [f]))[f];
 const now = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
 // what a workflow told the user since a moment: the lines that carry every word of `words`, waited for
 const told = async (wf, since, words, secs = 90) => { let l = []; for (const t0 = Date.now(); ; await sleep(3000)) { const o = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', since], {maxBuffer: 2e7}).toString().trim(); l = o.split('\n').filter(x => words.every(w => x.includes(w)) && !/\| running \|/.test(x)); if (l.length || Date.now() - t0 > secs * 1000) return l.join('\n') || 'no message: ' + o.slice(-200); } };
-const B = T.from('E2E-MRP-01'); S.names = S.names || {parts: T.name('parts for changes'), orderE: T.name('order E'), orderF: T.name('order F'), orderG: T.name('order G'), chips: T.name('Wood Chips'), stand: T.name('Display Stand'), glue: T.name('Glue the stand'), one: T.name('one stand')}; const N = S.names, goods = {top: B.topV, leg: B.legV, screw: B.screwV, varnish: B.varnishV, pad: B.padV, offcut: B.offcutV, table: B.tableV, chips: S.chipsV, stand: S.standV}, ALL = '6b200e7b7550ca82e61f3b4e', CHANGE = '6b2b2861f628c04aa3251142';
+const B = OWN.of(T, S); S.names = S.names || {parts: T.name('parts for changes'), orderE: T.name('order E'), orderF: T.name('order F'), orderG: T.name('order G'), chips: T.name('Wood Chips'), stand: T.name('Display Stand'), glue: T.name('Glue the stand'), one: T.name('one stand')}; const N = S.names, goods = {top: B.topV, leg: B.legV, screw: B.screwV, varnish: B.varnishV, pad: B.padV, offcut: B.offcutV, table: B.tableV, chips: S.chipsV, stand: S.standV}, ALL = '6b200e7b7550ca82e61f3b4e', CHANGE = '6b2b2861f628c04aa3251142';
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
-const G = T.from('E2E-MRP-01').names, BM = 'Bills of Materials';
+const G = OWN.of(T, S).names, BM = 'Bills of Materials';
 // what stands in WH/Stock of the goods {key: id of the variant} → {key: {on, held, free}}
 const stock = async (at = /WH\/Stock/) => { const o = {}; await Promise.all(Object.entries(goods).filter(([, id]) => id).map(async ([k, id]) => { const l = (await api.find('Stock', '', ['Location', 'On Hand', 'Reserved', 'Free To Use'], {where: {'Product': id}, pageSize: 100})).filter(r => at.test(r.Location)), sum = f => Math.round(l.reduce((a, r) => a + num(r[f]), 0) * 1e4) / 1e4; o[k] = {on: sum('On Hand'), held: sum('Reserved'), free: sum('Free To Use')}; })); return o; };
 // On Hand (or another figure) of the goods in WH/Stock, waited for
@@ -55,6 +57,7 @@ await T.step(4, async c => {
 }, {limit: 240});
 
 // ═══ part 2
+const OWN = process.mainModule.require(path.join(L.ROOT, 'tests/mrp/_own.js'));
 const MO = 'Manufacturing Orders', WO = 'Work Orders', TR = 'Transfers', SO = 'Orders', ME = 'Boon Hong Chai (Travis)', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -63,9 +66,9 @@ const state = async (ws, id, f = 'Status') => (await api.get(ws, id, [f]))[f];
 const now = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
 // what a workflow told the user since a moment: the lines that carry every word of `words`, waited for
 const told = async (wf, since, words, secs = 90) => { let l = []; for (const t0 = Date.now(); ; await sleep(3000)) { const o = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', since], {maxBuffer: 2e7}).toString().trim(); l = o.split('\n').filter(x => words.every(w => x.includes(w)) && !/\| running \|/.test(x)); if (l.length || Date.now() - t0 > secs * 1000) return l.join('\n') || 'no message: ' + o.slice(-200); } };
-const B = T.from('E2E-MRP-01'); S.names = S.names || {parts: T.name('parts for changes'), orderE: T.name('order E'), orderF: T.name('order F'), orderG: T.name('order G'), chips: T.name('Wood Chips'), stand: T.name('Display Stand'), glue: T.name('Glue the stand'), one: T.name('one stand')}; const N = S.names, goods = {top: B.topV, leg: B.legV, screw: B.screwV, varnish: B.varnishV, pad: B.padV, offcut: B.offcutV, table: B.tableV, chips: S.chipsV, stand: S.standV}, ALL = '6b200e7b7550ca82e61f3b4e', CHANGE = '6b2b2861f628c04aa3251142';
+const B = OWN.of(T, S); S.names = S.names || {parts: T.name('parts for changes'), orderE: T.name('order E'), orderF: T.name('order F'), orderG: T.name('order G'), chips: T.name('Wood Chips'), stand: T.name('Display Stand'), glue: T.name('Glue the stand'), one: T.name('one stand')}; const N = S.names, goods = {top: B.topV, leg: B.legV, screw: B.screwV, varnish: B.varnishV, pad: B.padV, offcut: B.offcutV, table: B.tableV, chips: S.chipsV, stand: S.standV}, ALL = '6b200e7b7550ca82e61f3b4e', CHANGE = '6b2b2861f628c04aa3251142';
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
-const G = T.from('E2E-MRP-01').names, BM = 'Bills of Materials';
+const G = OWN.of(T, S).names, BM = 'Bills of Materials';
 // what stands in WH/Stock of the goods {key: id of the variant} → {key: {on, held, free}}
 const stock = async (at = /WH\/Stock/) => { const o = {}; await Promise.all(Object.entries(goods).filter(([, id]) => id).map(async ([k, id]) => { const l = (await api.find('Stock', '', ['Location', 'On Hand', 'Reserved', 'Free To Use'], {where: {'Product': id}, pageSize: 100})).filter(r => at.test(r.Location)), sum = f => Math.round(l.reduce((a, r) => a + num(r[f]), 0) * 1e4) / 1e4; o[k] = {on: sum('On Hand'), held: sum('Reserved'), free: sum('Free To Use')}; })); return o; };
 // On Hand (or another figure) of the goods in WH/Stock, waited for
@@ -113,6 +116,7 @@ await T.step(8, async c => {
 }, {limit: 300});
 
 // ═══ part 3
+const OWN = process.mainModule.require(path.join(L.ROOT, 'tests/mrp/_own.js'));
 const MO = 'Manufacturing Orders', WO = 'Work Orders', TR = 'Transfers', SO = 'Orders', ME = 'Boon Hong Chai (Travis)', num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')), zero = x => num(x) === 0;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -121,9 +125,9 @@ const state = async (ws, id, f = 'Status') => (await api.get(ws, id, [f]))[f];
 const now = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
 // what a workflow told the user since a moment: the lines that carry every word of `words`, waited for
 const told = async (wf, since, words, secs = 90) => { let l = []; for (const t0 = Date.now(); ; await sleep(3000)) { const o = process.getBuiltinModule('child_process').execFileSync(L.ROOT + '/said.py', ['--wf', wf, '--since', since], {maxBuffer: 2e7}).toString().trim(); l = o.split('\n').filter(x => words.every(w => x.includes(w)) && !/\| running \|/.test(x)); if (l.length || Date.now() - t0 > secs * 1000) return l.join('\n') || 'no message: ' + o.slice(-200); } };
-const B = T.from('E2E-MRP-01'); S.names = S.names || {parts: T.name('parts for changes'), orderE: T.name('order E'), orderF: T.name('order F'), orderG: T.name('order G'), chips: T.name('Wood Chips'), stand: T.name('Display Stand'), glue: T.name('Glue the stand'), one: T.name('one stand')}; const N = S.names, goods = {top: B.topV, leg: B.legV, screw: B.screwV, varnish: B.varnishV, pad: B.padV, offcut: B.offcutV, table: B.tableV, chips: S.chipsV, stand: S.standV}, ALL = '6b200e7b7550ca82e61f3b4e', CHANGE = '6b2b2861f628c04aa3251142';
+const B = OWN.of(T, S); S.names = S.names || {parts: T.name('parts for changes'), orderE: T.name('order E'), orderF: T.name('order F'), orderG: T.name('order G'), chips: T.name('Wood Chips'), stand: T.name('Display Stand'), glue: T.name('Glue the stand'), one: T.name('one stand')}; const N = S.names, goods = {top: B.topV, leg: B.legV, screw: B.screwV, varnish: B.varnishV, pad: B.padV, offcut: B.offcutV, table: B.tableV, chips: S.chipsV, stand: S.standV}, ALL = '6b200e7b7550ca82e61f3b4e', CHANGE = '6b2b2861f628c04aa3251142';
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
-const G = T.from('E2E-MRP-01').names, BM = 'Bills of Materials';
+const G = OWN.of(T, S).names, BM = 'Bills of Materials';
 // what stands in WH/Stock of the goods {key: id of the variant} → {key: {on, held, free}}
 const stock = async (at = /WH\/Stock/) => { const o = {}; await Promise.all(Object.entries(goods).filter(([, id]) => id).map(async ([k, id]) => { const l = (await api.find('Stock', '', ['Location', 'On Hand', 'Reserved', 'Free To Use'], {where: {'Product': id}, pageSize: 100})).filter(r => at.test(r.Location)), sum = f => Math.round(l.reduce((a, r) => a + num(r[f]), 0) * 1e4) / 1e4; o[k] = {on: sum('On Hand'), held: sum('Reserved'), free: sum('Free To Use')}; })); return o; };
 // On Hand (or another figure) of the goods in WH/Stock, waited for

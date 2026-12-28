@@ -31,7 +31,7 @@ await T.step(1, async c => {
 }, {limit: 450});
 await T.step(2, async c => {
   const l = await overview(c, '', 149); costs(c, l, [['top', 1, 80], ['frame', 1, 49], ['tube', 4, 24], ['weld', 25, 25], ['mount', 20, 20]]); c.eq('lines (product, top, frame, tube, two operations)', l.length, 6); c.eq('kind of the frame', line(l, new RegExp(N.frame))?.Kind, 'Sub-assembly');
-  await ems.open(BM, S.bd); await ems.tab('Overview').catch(() => {}); await sleep(2500); await ems.shot('ov1'); await c.form({'Cost by the Bill': 149, 'Result': /149\.00/});
+  await ems.open(BM, S.bd); await ems.tab('Overview').catch(() => {}); await sleep(2500); await poll(() => ems.value('Cost by the Bill'), v => /149/.test(v || ''), 30); await ems.shot('ov1'); await c.form({'Cost by the Bill': 149, 'Result': /149\.00/});
 }, {limit: 300});
 await T.step(3, async c => {
   const l = await overview(c, 10, 131); c.eq('cost of ten', line(l, new RegExp(N.desk))?.Cost, 1310); costs(c, l, [['top', 10, 800], ['frame', 10, 400], ['tube', 40, 240], ['weld', 160, 160], ['mount', 110, 110]]); c.eq('lines, not doubled', l.length, 6); c.eq('result', (await api.get(BM, S.bd, ['Result'])).Result, /131\.00/);
@@ -68,7 +68,7 @@ await T.step(1, async c => {
 }, {limit: 450});
 await T.step(2, async c => {
   const l = await overview(c, '', 149); costs(c, l, [['top', 1, 80], ['frame', 1, 49], ['tube', 4, 24], ['weld', 25, 25], ['mount', 20, 20]]); c.eq('lines (product, top, frame, tube, two operations)', l.length, 6); c.eq('kind of the frame', line(l, new RegExp(N.frame))?.Kind, 'Sub-assembly');
-  await ems.open(BM, S.bd); await ems.tab('Overview').catch(() => {}); await sleep(2500); await ems.shot('ov1'); await c.form({'Cost by the Bill': 149, 'Result': /149\.00/});
+  await ems.open(BM, S.bd); await ems.tab('Overview').catch(() => {}); await sleep(2500); await poll(() => ems.value('Cost by the Bill'), v => /149/.test(v || ''), 30); await ems.shot('ov1'); await c.form({'Cost by the Bill': 149, 'Result': /149\.00/});
 }, {limit: 300});
 await T.step(3, async c => {
   const l = await overview(c, 10, 1310); costs(c, l, [['top', 10, 800], ['frame', 10, 400], ['tube', 40, 240], ['weld', 160, 160], ['mount', 110, 110]]); c.eq('lines, not doubled', l.length, 6); c.eq('result', (await api.get(BM, S.bd, ['Result'])).Result, /131\.00/);

@@ -1,0 +1,27 @@
+{
+ "flow": "E2E-FIN-01",
+ "round": "4.1",
+ "turn": 0,
+ "at": "2026-12-28 10:27",
+ "secs": 765,
+ "got": {
+  "1": "pass",
+  "2": "pass",
+  "3": "pass",
+  "4": "pass",
+  "5": "pass",
+  "6": "pass",
+  "7": "pass",
+  "8": "pass",
+  "9": "pass",
+  "10": "pass"
+ },
+ "lost": [],
+ "won": [
+  7
+ ],
+ "note": [],
+ "failed": [
+  "FAILED 10:16:20 Invoices › Purchase - A posted bill gives the goods received their value | TRB/2026/00056 | 筛选条件值为空 Purchase Order Lines at step What the dropshipped goods are worth now | run 6b31c674e4b29d3f7d6b95e8 wf 6b2b5d95ffa867db910600f2"
+ ]
+}

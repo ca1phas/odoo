@@ -47,7 +47,7 @@
      "no": 4,
      "do": "Make the product category [Workshop]: Costing Method Average Cost (AVCO), Inventory Valuation Periodic (at closing). Then make the goods in this category, all with Track Inventory on: [Table Top] cost 50.00; [Table Leg] cost 8.00; [Screw] cost 0.10; [Varnish] unit L, cost 20.00; [Felt Pad] cost 0.50; [Offcut Board] no cost; [Dining Table] sales price 250.00, no cost.",
      "where": "Products › Product Categories › New; Products › Products › New",
-     "expect": "Seven products are saved. Each has exactly one variant with the same cost: 50.00, 8.00, 0.10, 20.00, 0.50, 0.00 and 0.00.",
+     "expect": "Seven products are saved. Each has exactly one variant with the same cost: 50.00, 8.00, 0.10, 20.00, 0.50, 0.00 and 0.00. A new product has Purchase ticked, as in Odoo (since 27 December).",
      "type": "normal",
      "covers": []
     },

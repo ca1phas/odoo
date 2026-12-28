@@ -47,7 +47,7 @@ await T.step(3, async c => {
   await c.until('Products', S.sample, {'Tracking': 'No Tracking', 'Track Inventory': off}, 90);
 });
 await T.step(4, async c => {
-  const listed = async () => { await page.reload(); await sleep(3000); await ems.list('Products', 'Expense Categories'); const r = await ems.listRows(N.parking); await sleep(1500); return JSON.stringify(r).includes(N.parking); };
+  const listed = async () => { await page.reload({waitUntil: 'domcontentloaded', timeout: 60000}); await sleep(3000); await ems.list('Products', 'Expense Categories'); const r = await ems.listRows(N.parking); await sleep(1500); return JSON.stringify(r).includes(N.parking); };
   const tick = async (f) => { await ems.tab(f === 'Purchase' || f === 'Expenses' || f === 'Sales' ? 'General Information' : 'x').catch(() => {}); };
   if (!S.parking) { await ems.startNew('Products', 'Products'); await ems.fill({'Name': N.parking, 'Product Type': 'Service', 'Unit': 'Units', 'Cost': 0, 'Sales': 'off', 'Purchase': 'off', 'Expenses': 'on'}); await sleep(1500);
     c.ok('no tab Sales', !(await hasTab('Sales')), 'tab'); await hasTab('General Information'); c.ok('no Invoicing Policy', !(await vis('Invoicing Policy')), 'shown');

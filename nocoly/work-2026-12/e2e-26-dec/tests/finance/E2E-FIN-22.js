@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -40,14 +41,15 @@ await T.step(2, async c => {
 await T.step(3, async c => {
   await draft(c, 'inv', {Type: 'Customer Invoice', partner: N.kedai, journal: N.sales_journal, ref: 'levy'}, [{'Label': 'Goods with a levy', 'Quantity': 1, 'Unit Price': 100, 'Taxes': [M.levy, '10% G']}], 'Invoices', 112.2); await confirm(c, 'inv', 'Invoices', SP, 112.2); await c.until(INV, S.inv, {'Untaxed Amount': 100, 'Tax': 12.2, 'Total': 112.2}, 30);
   await money(c, 'the items', S.inv, [[/^470200/, 0, 2], [/^470200/, 0, 10.2], [rx(N.sales), 0, 100], [/^220100/, 112.2, 0]]);
-}, {limit: 200});
+}, {limit: 240});
 await T.step(4, async c => {
   await draft(c, 'inc', {Type: 'Customer Invoice', partner: N.kedai, journal: N.sales_journal, ref: 'price with tax', more: {'Tax mode': 'Tax Excluded'}}, [{'Label': 'Price with tax', 'Quantity': 1, 'Unit Price': 108, 'Taxes': M.incl}], 'Invoices', S.inc ? x => true : 116.64);
   if (!S.mode) { await c.until(INV, S.inc, {'Tax mode': 'Tax Excluded', 'Untaxed Amount': 108, 'Tax': 8.64, 'Total': 116.64}, 30); await calm(INV, S.inc); c.saved('Tax Included', await ems.edit(INV, S.inc, {'Tax mode': 'Tax Included'}, 'Invoices')); S.mode = 1; } await c.until(INV, S.inc, {'Tax mode': 'Tax Included', 'Untaxed Amount': 100, 'Tax': 8, 'Total': 108}, 60);
   if (await statusOf(S.inc) === 'Draft') { await calm(INV, S.inc); await ems.open(INV, S.inc, 'Invoices'); await press(c, 'Cancel'); } await c.until(INV, S.inc, {'Status': 'Cancelled'}, 60);
-}, {limit: 240});
+}, {limit: 300});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -91,9 +93,10 @@ await T.step(7, async c => {
   await c.until(PT, S.broken, {'Does not add up to 100%': 'on'}, 60); c.eq('lines', (await api.related(PT, S.broken, 'Due Terms', ['Due', 'After'])).map(x => `${num(x.Due)}/${num(x.After)}`).sort().join(' '), '30/0 60/30');
   if (await active(PT, S.broken) === 'on') { c.eq('in the view Does not add up to 100%', await inList(PT, 'Does not add up to 100%', M.broken, 1), 1); c.eq('offered on an invoice', await onInvoice('Payment Terms', M.broken), false); c.eq('others are offered there', await onInvoice('Payment Terms', '30 Days'), true); }
   await turn(c, PT, S.broken, 'Payment Terms', 'Archive', 'off'); c.eq('archived: in Archived', await inList(PT, 'Archived', M.broken, 1), 1); c.eq('archived: in Payment Terms', await inList(PT, 'Payment Terms', M.broken, 0), 0); await turn(c, PT, S.broken, 'Archived', 'Unarchive', 'on'); c.eq('unarchived: in Payment Terms', await inList(PT, 'Payment Terms', M.broken, 1), 1); await turn(c, PT, S.broken, 'Payment Terms', 'Archive', 'off');
-}, {limit: 300});
+}, {limit: 360});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -134,9 +137,9 @@ await T.step(9, async c => {
   const P = T.code('pfx_ref'); if (!S.ref) { const r = await ems.create(JR, {'Journal Name': M.ref, 'Type': 'Sales', 'Sequence Prefix': P, 'Company': 'NOCOLY SDN. BHD.', 'Default Account': N.sales, 'Communication Type': 'Based on Invoice', 'Communication Standard': 'European (RF83INV202400001)'}, 'Journals'); c.saved('journal', r); S.ref = r.rowId; } await c.until(JR, S.ref, {'Active': 'on', 'Type': 'Sales', 'Communication Type': 'Based on Invoice', 'Communication Standard': 'European (RF83INV202400001)'}, 30);
   await draft(c, 'inv9', {Type: 'Customer Invoice', partner: N.kedai, journal: M.ref, ref: 'euro'}, [{'Label': 'Small thing', 'Quantity': 1, 'Unit Price': 10, 'Taxes': '0% NA'}], 'Invoices', 10); await confirm(c, 'inv9', 'Invoices', P, 10); await sleep(3000); const v = (await api.get(INV, S.inv9, ['Payment Reference', 'Number'])); await ems.open(INV, S.inv9, 'Invoices'); await ems.tab('Other Info').catch(() => {}); c.saw(`Number ${v.Number}, Payment Reference on the form ${await ems.value('Payment Reference')}`); await ems.shot(T.id + '-9-reference');
   c.eq('Payment Reference in the European form', v['Payment Reference'].replace(/\s/g, ''), new RegExp('^RF\\d{2}' + P)); c.ok('it is not simply the number', v['Payment Reference'] !== v.Number, v['Payment Reference']);
-}, {limit: 240});
+}, {limit: 300});
 await T.step(10, async c => {
   const id = T.need('ref'); if (!S.d5) await draft(c, 'd5', {Type: 'Customer Invoice', partner: N.kedai, journal: M.ref, ref: 'still a draft'}, [{'Label': 'Small thing', 'Quantity': 1, 'Unit Price': 5, 'Taxes': '0% NA'}], 'Invoices', 5);
   if (await statusOf(S.d5) === 'Draft') { await calm(INV, S.d5); await ems.open(JR, id, 'Journals'); const since = clock(), p = await ems.press('Archive'), says = await reason(p, JARCH, since, /draft/i, []); c.ok('it says that there are still drafts', /draft/i.test(says), says.slice(-260)); await sleep(4000); c.eq('the journal stays active', await active(JR, id), 'on'); await ems.open(INV, S.d5, 'Invoices'); await press(c, 'Cancel'); } await c.until(INV, S.d5, {'Status': 'Cancelled'}, 60);
   await turn(c, JR, id, 'Journals', 'Archive', 'off'); c.eq('archived: offered on an invoice', await onInvoice('Journal', M.ref), false); c.eq('archived: in Archived', await inList(JR, 'Archived', M.ref, 1), 1); await turn(c, JR, id, 'Archived', 'Unarchive', 'on'); c.eq('unarchived: in the list Journals', await inList(JR, 'Journals', M.ref, 1), 1); c.eq('unarchived: offered on an invoice', await onInvoice('Journal', M.ref), true); await turn(c, JR, id, 'Journals', 'Archive', 'off'); c.eq('archived for good', await active(JR, id), 'off');
-}, {limit: 330});
+}, {limit: 480});

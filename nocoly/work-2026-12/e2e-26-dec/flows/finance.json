@@ -810,7 +810,7 @@
     },
     {
      "no": 5,
-     "do": "Confirm invoice 2: [advice hour] 1 x 100.00 with 8% S. Press Add and choose the deposit again.",
+     "do": "Confirm invoice 2: [advice hour] 1 x 100.00 with 8% S. Press Add (it shows some seconds after Confirm) and choose the deposit again.",
      "where": "Invoice 2 > Add",
      "expect": "Invoice 2 is Partially Paid with 24.00 left. The deposit is used up.",
      "type": "normal",
@@ -834,7 +834,7 @@
     },
     {
      "no": 8,
-     "do": "Press Reset to Draft on the rejected payment, then Cancel.",
+     "do": "Press Reset to Draft on the rejected payment, let the app follow it (some seconds), then press Cancel.",
      "where": "Payment > Reset to Draft, Cancel",
      "expect": "The payment is Canceled and has no Journal Entry any more. Invoice 3 is Not Paid again with 108.00.",
      "type": "automation",
@@ -884,7 +884,8 @@
    ],
    "start": [
     "accounts, journals and the method Cheque made in E2E-FIN-01",
-    "[statement 1] of [bank journal] made in E2E-FIN-04; S below is the Ending Balance of the last statement of this journal"
+    "[statement 1] of [bank journal] made in E2E-FIN-04; S below is the Ending Balance of the last statement of this journal",
+    "the amounts 200.00, 150.00 and 132.00 get some sen of the repeat itself (X, 0.01 to 0.98), because payments of an earlier repeat may still be open in the same bank journal; S - 222.25 and S - 135.25 below are then S - 222.25 - X and S - 135.25 - X"
    ],
    "steps": [
     {
@@ -1898,7 +1899,8 @@
    ],
    "start": [
     "accounts, journals, [advice hour] and [machine part] made in E2E-FIN-01",
-    "the late return for 1 July to 31 August 2026 is used, because no other test books in these months; what earlier rounds booked there is in the figures of step 1"
+    "the late return for 1 July to 31 August 2026 is used, because no other test books in these months; what earlier rounds booked there is in the figures of step 1",
+    "the bank transaction of step 5 gets some sen of the repeat itself, for the same reason: 540.00 + n x 0.27, of it income 500.00 + n x 0.25 and tax 40.00 + n x 0.02 (n 1 to 40); the boxes 11c, 12, 14 and 16 of step 6 follow"
    ],
    "steps": [
     {
@@ -2038,7 +2040,7 @@
      "no": 2,
      "do": "Add the customer [Laporan Satu] and the vendor [Laporan Dua] (Malaysia, no terms). Confirm an invoice dated today in [sales journal], [advice hour] 10 x 100.00 with 8% S, and pay its 1,080.00 today from [bank journal]. Confirm a bill in [purchase journal] with Invoice Date and Due Date today - 40 days, 400.00 on [office costs] with the purchase tax 10% G.",
      "where": "Contacts; Invoices > + New > Confirm; Pay",
-     "expect": "The invoice is Paid. The bill is Posted with 440.00 to pay and Accounting Date today.",
+     "expect": "The invoice is Paid. The bill is Posted with 440.00 to pay; its Accounting Date is the last day of the month of its Invoice Date (a late bill stays in its own month, as in Odoo with monthly numbers).",
      "type": "normal",
      "covers": []
     },
@@ -2046,7 +2048,7 @@
      "no": 3,
      "do": "Press Compute on the Profit and Loss of this month and on the Balance Sheet, and compare with step 1.",
      "where": "Accounting Reports > Compute",
-     "expect": "Profit and Loss: [sales] + 1,000.00, [office costs] + 440.00, Net Profit + 560.00. Balance Sheet: [bank] + 1,080.00, 440100 + 440.00, 470200 + 80.00, Current Year Earnings + 560.00; it still balances.",
+     "expect": "Profit and Loss of this month: [sales] + 1,000.00, Net Profit + 1,000.00 (the bill stands in its own month); of this year: [sales] + 1,000.00, [office costs] + 440.00, Net Profit + 560.00. Balance Sheet: [bank] + 1,080.00, 440100 + 440.00, 470200 + 80.00, Current Year Earnings + 560.00; it still balances.",
      "type": "automation",
      "covers": []
     },
@@ -2080,7 +2082,7 @@
      "no": 7,
      "do": "Make a Partner Ledger for this month and an Aged Payable with Date To today. Read the lines of [Laporan Satu] and [Laporan Dua].",
      "where": "Accounting Reports > view Partner Ledger, view Aged Payable > + New",
-     "expect": "Partner Ledger: [Laporan Satu] Debit 1,080.00, Credit 1,080.00, End Balance 0.00; [Laporan Dua] Credit 440.00, End Balance -440.00. Aged Payable: [Laporan Dua] 440.00 under 31-60 and nothing in another column.",
+     "expect": "Partner Ledger: [Laporan Satu] Debit 1,080.00, Credit 1,080.00, End Balance 0.00; [Laporan Dua] 440.00 on the credit side (as Initial Balance, because the bill is booked in the month before), End Balance -440.00. Aged Payable: [Laporan Dua] 440.00 under 31-60 and nothing in another column.",
      "type": "normal",
      "covers": []
     },
@@ -2088,7 +2090,7 @@
      "no": 8,
      "do": "Make a Trial Balance for January of next year, without Journals.",
      "where": "Accounting Reports > view Trial Balance > + New",
-     "expect": "No income or cost account has an Initial Balance. The result of this year stands in the Initial Balance of 999999 Undistributed Profits/Losses. Total Debit equals Total Credit.",
+     "expect": "No income or cost account has an Initial Balance. The result of this year stands in the Initial Balance of 999999 Undistributed Profits/Losses; it may differ from the Profit and Loss made just before only by entries of others booked in between, each named. Total Debit equals Total Credit.",
      "type": "normal",
      "covers": []
     },

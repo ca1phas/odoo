@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -35,15 +36,16 @@ await T.step(1, async c => {
   await sleep(2000); if (!S.b0) { S.b0 = await boxes(S.r02); S.a0 = await boxes(S.r02a); } const b = S.b0; c.saw('SST-02 ' + JSON.stringify(b).slice(0, 700)); c.saw('SST-02A ' + JSON.stringify(S.a0));
   c.ok('the boxes were read', b['11a'] && b['11b'] && b['11c 8%'] && b['12'] && b['13a'] && b['14'] && b['16'] && b['18a'] && S.a0['10a'], Object.keys(b).join(',')); c.eq('box 12 is the sum of 11', b['12'][1], r2(b['11a'][1] + b['11b'][1] + b['11c 6%'][1] + b['11c 8%'][1] + b['11d 8%'][1] + (b['11d Units'] || [0, 0])[1]));
   c.eq('box 14 is 12 less 13', b['14'][1], r2(b['12'][1] - b['13a'][1] - b['13b'][1] - b['13c'][1] - b['13A'][1])); c.eq('box 16 equals 14', b['16'][1], b['14'][1]);
-}, {limit: 240});
+}, {limit: 360});
 await T.step(2, async c => {
   await partner(c, 'cukaiId', 'Cukai Tepat', {}, 'Customers');
   await draft(c, 'inv', {Type: 'Customer Invoice', partner: T.name('Cukai Tepat'), journal: N.sales_journal, date: D1, ref: 'PO-17'}, [{'Product': N.advice, 'Quantity': 10, 'Unit Price': 100, 'Taxes': '8% S'}, {'Label': 'Goods A', 'Quantity': 1, 'Unit Price': 500, 'Taxes': '10% G'}, {'Label': 'Goods B', 'Quantity': 1, 'Unit Price': 200, 'Taxes': '5% G'}], 'Invoices', 1840);
   await confirm(c, 'inv', 'Invoices', SP, 1840); await c.until(INV, S.inv, {'Untaxed Amount': 1700, 'Tax': 140, 'Total': 1840, 'Accounting Date': D1, 'Invoice Date': D1}, 60);
   const t = await poll(() => item(S.inv, /^470200/), l => l && l.length === 3 && l.every(x => x['Tax Grids']), 60) || []; c.eq('SST booked', t.map(x => num(x.Credit)).sort((a, b) => a - b).join(' '), '10 50 80'); c.ok('each with Tax Grids', t.length === 3 && t.every(x => x['Tax Grids']), t.map(x => `${x.Credit} ${x['Tax Grids'] || 'none'}`).join(' ; '));
-}, {limit: 240});
+}, {limit: 480});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -73,6 +75,8 @@ const boxes = async id => { const out = {}; let k = ''; for (const x of await ap
 const compute = async (c, id, view = 'SST-02') => { const was = (await api.get(AR, id, ['Computed On']))['Computed On']; await ems.open(AR, id, view); await press(c, 'Compute'); const g = await poll(() => api.get(AR, id, ['Status', 'Computed On']), v => v && v.Status === 'Ready' && v['Computed On'] !== was, 120) || {}; c.ok('computed anew', g.Status === 'Ready' && g['Computed On'] !== was, `${g.Status} ${g['Computed On']} (before ${was})`); await sleep(1500); return boxes(id); };
 const plus = (c, now, before, want) => { for (const [k, s, t] of want) { const a = now[k] || [], b = before[k] || []; if (s !== null) c.eq(`box ${k}: value against step 1`, r2(a[0] - b[0]), s); if (t !== null) c.eq(`box ${k}: tax against step 1`, r2(a[1] - b[1]), t); } };
 const item = async (id, rxA, more) => (await Promise.all((await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit'])).filter(x => rxA.test(x.Account)).map(async x => ({...x, ...(await api.get(JI, x._rowid, ['Tax Grids', 'Taxes', 'Originator Tax', 'Base Amount', 'Date']))}))));
+// the amount of the bank transaction is this repeat's own (some sen more than 540.00), so that no open payment of an earlier repeat has it: 500.00 + n x 0.25 and its tax of 8% split without a rest
+if (!S.n) S.n = 1 + Math.floor(Math.random() * 40); const NET = r2(500 + S.n * 0.25), SST8 = r2(40 + S.n * 0.02);
 await T.step(3, async c => {
   const id = T.need('inv'); if (!S.cn) { await ems.open(INV, id, 'Invoices'); await press(c, 'Credit Note', {fill: {'Reason displayed on Credit Note': 'One hour too many', 'Reversal date': D1, 'Make a new draft to correct': 'off'}}); S.cn = ((await poll(() => api.find(INV, '', ['Number'], {where: {'Reversal of': id}}))) || [])[0]?._rowid; }
   await c.until(INV, T.need('cn'), {'Type': 'Customer Credit Note'}, 90);
@@ -85,22 +89,23 @@ await T.step(4, async c => {
   await partner(c, 'orchidId', 'Orchid Export', {'Country': 'Singapore'}, 'Customers');
   await draft(c, 'exp', {Type: 'Customer Invoice', partner: T.name('Orchid Export'), journal: N.sales_journal, date: D1, ref: 'PO-SG'}, [{'Product': N.part, 'Quantity': 2}], 'Invoices', 836.7);
   await confirm(c, 'exp', 'Invoices', SP, 836.7); await c.until(INV, S.exp, {'Fiscal Position': /Foreign Trade/, 'Untaxed Amount': 836.7, 'Tax': 0, 'Total': 836.7, 'Accounting Date': D1}, 60); await c.lines(INV, S.exp, 'Lines', [{'Quantity': 2, 'Taxes': /\bEX\b/, 'Subtotal': 836.7}], {secs: 30});
-}, {limit: 240});
+}, {limit: 300});
 await T.step(5, async c => {
   if (!S.word) S.word = 'AGENSI ' + T.code('agensi', 5);
   if (!S.model) { const r = await ems.create(RM, {'Name': T.name('agency commission'), 'Type': 'Other', 'Direction': 'Money In', 'Words to Find': S.word, 'Account': N.sales, 'Tax': '8% S', 'Amount Type': 'Percentage', 'Amount': 100}, 'Reconciliation Models'); c.saved('model', r); S.model = r.rowId; }
   await c.until(RM, S.model, {'Direction': 'Money In', 'Account': rx(N.sales), 'Tax': '8% S', 'Amount': 100, 'Active': 'on'}, 30);
   try {
     if (S.bt && (await api.get(RM, S.model, ['Active'])).Active !== 'on' && (await api.get(BT, S.bt, ['Is Reconciled']))['Is Reconciled'] !== 'on') { await ems.edit(RM, S.model, {'Active': 'on'}, 'Archived'); await sleep(5000); }      // sent again
-    if (!S.bt) { const r = await ems.create(BT, {'Journal': N.bank_journal, 'Date': D1, 'Label': S.word + ' ' + T.name('commission of August'), 'Amount': 540}, 'All'); c.saved('bank transaction', r); S.bt = r.rowId; }
+    if (!S.bt) { const r = await ems.create(BT, {'Journal': N.bank_journal, 'Date': D1, 'Label': S.word + ' ' + T.name('commission of August'), 'Amount': r2(NET + SST8)}, 'All'); c.saved('bank transaction', r); S.bt = r.rowId; }
     if ((await api.get(BT, S.bt, ['Is Reconciled']))['Is Reconciled'] !== 'on') { await c.until(BT, S.bt, {'Proposal': /agency commission|Agen/i}, 90); await ems.open(BT, S.bt, 'To Reconcile'); await press(c, 'Validate'); } await c.until(BT, S.bt, {'Is Reconciled': 'on', 'Residual Amount': zero}, 120);
   } finally { if ((await api.get(RM, S.model, ['Active'])).Active === 'on') c.saved('model out of use', await ems.edit(RM, S.model, {'Active': 'off'})); }
   await c.until(RM, S.model, {'Active': 'off'}, 20); S.btEntry = S.btEntry || (await api.related(BT, S.bt, 'Journal Entry', []))[0]?._rowid; const e = T.need('btEntry');
   const a = await poll(() => item(e, rx(N.sales)), l => l && l[0] && l[0]['Tax Grids'], 60) || [], t = await poll(() => item(e, /^470200/), l => l && l[0] && l[0]['Tax Grids'], 60) || [];
-  c.eq('income', a.map(x => `${num(x.Credit)} ${x.Taxes}`).join(' ; '), '500 8% S'); c.eq('SST', t.map(x => `${num(x.Credit)} ${x['Originator Tax']}`).join(' ; '), '40 8% S'); c.ok('Tax Grids on both', !!(a[0] || {})['Tax Grids'] && !!(t[0] || {})['Tax Grids'], `${(a[0] || {})['Tax Grids'] || 'none'} / ${(t[0] || {})['Tax Grids'] || 'none'}`); await c.rec(INV, e, {'Status': 'Posted', 'Accounting Date': D1});
+  c.eq('income', a.map(x => `${num(x.Credit)} ${x.Taxes}`).join(' ; '), `${NET} 8% S`); c.eq('SST', t.map(x => `${num(x.Credit)} ${x['Originator Tax']}`).join(' ; '), `${SST8} 8% S`); c.ok('Tax Grids on both', !!(a[0] || {})['Tax Grids'] && !!(t[0] || {})['Tax Grids'], `${(a[0] || {})['Tax Grids'] || 'none'} / ${(t[0] || {})['Tax Grids'] || 'none'}`); await c.rec(INV, e, {'Status': 'Posted', 'Accounting Date': D1});
 }, {limit: 300});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');
@@ -130,8 +135,10 @@ const boxes = async id => { const out = {}; let k = ''; for (const x of await ap
 const compute = async (c, id, view = 'SST-02') => { const was = (await api.get(AR, id, ['Computed On']))['Computed On']; await ems.open(AR, id, view); await press(c, 'Compute'); const g = await poll(() => api.get(AR, id, ['Status', 'Computed On']), v => v && v.Status === 'Ready' && v['Computed On'] !== was, 120) || {}; c.ok('computed anew', g.Status === 'Ready' && g['Computed On'] !== was, `${g.Status} ${g['Computed On']} (before ${was})`); await sleep(1500); return boxes(id); };
 const plus = (c, now, before, want) => { for (const [k, s, t] of want) { const a = now[k] || [], b = before[k] || []; if (s !== null) c.eq(`box ${k}: value against step 1`, r2(a[0] - b[0]), s); if (t !== null) c.eq(`box ${k}: tax against step 1`, r2(a[1] - b[1]), t); } };
 const item = async (id, rxA, more) => (await Promise.all((await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit'])).filter(x => rxA.test(x.Account)).map(async x => ({...x, ...(await api.get(JI, x._rowid, ['Tax Grids', 'Taxes', 'Originator Tax', 'Base Amount', 'Date']))}))));
+// the amount of the bank transaction is this repeat's own (some sen more than 540.00), so that no open payment of an earlier repeat has it: 500.00 + n x 0.25 and its tax of 8% split without a rest
+if (!S.n) S.n = 1 + Math.floor(Math.random() * 40); const NET = r2(500 + S.n * 0.25), SST8 = r2(40 + S.n * 0.02);
 await T.step(6, async c => {
-  S.b6 = await compute(c, T.need('r02')); plus(c, S.b6, S.b0, [['11a', 200, 10], ['11b', 500, 50], ['11c 8%', 1500, 120], ['12', null, 180], ['13a', null, 8], ['14', null, 172], ['16', null, 172], ['18a', 836.7, null]]);
+  S.b6 = await compute(c, T.need('r02')); plus(c, S.b6, S.b0, [['11a', 200, 10], ['11b', 500, 50], ['11c 8%', r2(1000 + NET), r2(80 + SST8)], ['12', null, r2(140 + SST8)], ['13a', null, 8], ['14', null, r2(132 + SST8)], ['16', null, r2(132 + SST8)], ['18a', 836.7, null]]);
   await ems.open(AR, S.r02, 'SST-02'); await ems.shot(T.id + '-6-sst02');
 }, {limit: 240});
 await T.step(7, async c => {
@@ -139,7 +146,7 @@ await T.step(7, async c => {
   await draft(c, 'bill', {Type: 'Vendor Bill', partner: T.name('Perth Consulting'), journal: N.purchase_journal, date: D1, ref: 'AU-17', more: {'Accounting Date': D1}}, [{'Label': 'Consulting', 'Quantity': 1, 'Unit Price': 1000, 'Account': N.office_costs, 'Taxes': M.tax}], 'Bills', 1080);
   await c.rec(INV, S.bill, {'Accounting Date': D1, 'Tax': 80}); await confirm(c, 'bill', 'Bills', PP, 1080); await c.until(INV, S.bill, {'Accounting Date': D1, 'Invoice Date': D1, 'Tax': 80, 'Untaxed Amount': 1000}, 60); await c.lines(INV, S.bill, 'Lines', [{'Label': 'Consulting', 'Taxes': M.tax, 'Subtotal': 1000}], {secs: 30});
   const a = await compute(c, S.r02a, 'SST-02A'); plus(c, a, S.a0, [['10a', 1000, 80], ['10b', 0, 0]]); const b = await compute(c, S.r02); plus(c, b, S.b6, [['11a', 0, 0], ['11b', 0, 0], ['11c 8%', 0, 0], ['12', null, 0], ['14', null, 0], ['16', null, 0]]); S.b7 = b;
-}, {limit: 300});
+}, {limit: 420});
 await T.step(8, async c => {
   const want = S.b7['14'][1]; if (S.closing && await statusOf(S.closing) === 'Cancelled') { S.closing = ''; S.typed = 0; }      // sent again after step 11: a new entry may be made
   if (!S.closing) { await ems.open(AR, T.need('r02'), 'SST-02'); await press(c, 'Make Closing Entry'); S.closing = ((await poll(async () => { const l = await api.related(AR, S.r02, 'Closing Entry', []); return l.length && await statusOf(l[0]._rowid) === 'Draft' ? l : null; })) || [])[0]?._rowid; }
@@ -148,6 +155,7 @@ await T.step(8, async c => {
 }, {limit: 240, again: true});
 
 // ═══ part 4
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', COA = 'Chart of Accounts', JI = 'Journal Items', CON = 'Contacts', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));      // an account by its code
 const errs = p => [...((p || {}).errors || []), ...((p || {}).messages || [])].join(' ');

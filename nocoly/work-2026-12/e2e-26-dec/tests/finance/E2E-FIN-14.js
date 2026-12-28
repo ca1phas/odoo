@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', JR = 'Journals', COA = 'Chart of Accounts', BS = 'Bank Statements', BT = 'Bank Transactions', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));
@@ -33,13 +34,15 @@ const choose = async (f, v) => { const {loc} = await ems.item(f), l = loc.locato
 const openForm = async (id, button, ws) => { await ems.open(INV, id, 'Invoices'); await ems.press(button, {confirm: false}); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(600, 7000); ems.cur = L.wsMeta(ws); };
 const acts = async () => (await api.find(ACT, '', ['Summary', 'Due Date', 'Assigned To ', 'Activity Types', 'Status'], {where: {'Invoice': S.s1}}));
 const statement = async c => { const had = (await api.find(SOA, '', ['Name'], {where: {'Customer': T.need('lambat')}})).map(x => x._rowid); await ems.open('Contacts', S.lambat, 'Contacts'); await press(c, 'Statement of Account'); return ((await poll(async () => (await api.find(SOA, '', ['Name'], {where: {'Customer': S.lambat}})).filter(x => !had.includes(x._rowid)))) || [])[0]?._rowid; };
+const calm = async (ws, id) => { let last = '', since = Date.now(); for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { const u = (await api.get(ws, id, ['Last Modified Time']))['Last Modified Time']; if (u !== last) { last = u; since = Date.now(); } else if (Date.now() - since >= 6000) return; } };
 await T.step(1, async c => {
   await partner(c, 'lambat', 'Lambat Bayar', {'Customer Payment Terms': '30 Days'}); const who = {Type: 'Customer Invoice', partner: S.names.lambat, journal: N.sales_journal};
   await doc(c, 's1', {...who, date: T.day(-80), ref: 'S1'}, [{'Label': 'Services of the autumn', 'Quantity': 1, 'Unit Price': 1000, 'Taxes': '0% NA'}], 'Invoices', 1000, PF); await doc(c, 's2', {...who, date: T.day(-51), ref: 'S2'}, [{'Product': N.advice, 'Quantity': 5, 'Unit Price': 100}], 'Invoices', 540, PF); await doc(c, 's3', {...who, ref: 'S3'}, [{'Product': N.advice, 'Quantity': 3, 'Unit Price': 100}], 'Invoices', 324, PF);
   for (const [k, due, total] of [['s1', T.day(-50), 1000], ['s2', T.day(-21), 540], ['s3', T.day(30), 324]]) await c.until(INV, S[k], {'Payment Terms': '30 Days', 'Due Date': due, 'Amount Due': total, 'Payment Status': 'Not Paid'}, 60);
   if (!S.account) { await fresh(PAY, 'Customer Payments'); await ems.fill({'Partner Type': 'Customer'}); await choose('Payment Type', 'Receive'); await ems.fill({'Journal': N.bank_journal, 'Customer/Vendor': S.names.lambat, 'Amount': 200, 'Date': today, 'Memo': T.name('On account')}); if (!(await ems.value('Payment Method')).includes(N.bank_journal)) await ems.fill({'Payment Method': `Manual Payment (${N.bank_journal})`}); const r = await ems.submit(); c.saved('payment', r); S.account = r.rowId; }
-  if ((await api.get(PAY, S.account, ['Status'])).Status === 'Draft') { await ems.open(PAY, S.account, 'Customer Payments'); await press(c, 'Confirm'); } S.accountNo = (await c.until(PAY, S.account, {'Status': 'Paid', 'Amount': 200, 'Number': /\d/}, 120)).Number;
-}, {limit: 560});
+  if ((await api.get(PAY, S.account, ['Status'])).Status === 'Draft') { await calm(PAY, S.account); await ems.open(PAY, S.account, 'Customer Payments'); await press(c, 'Confirm'); } S.accountNo = (await c.until(PAY, S.account, {'Status': 'Paid', 'Amount': 200, 'Number': /\d/}, 120)).Number;
+  const e = await poll(() => api.related(PAY, S.account, 'Journal Entry', ['Number', 'Status']), v => v && v[0] && v[0].Number === S.accountNo, 60) || []; c.eq('its entry carries the number of the payment', (e[0] || {}).Number, S.accountNo);
+}, {limit: 960});
 await T.step(2, async c => {
   for (const [view, want] of [['To Collect', {s1: true, s2: true, s3: true}], ['Overdue', {s1: true, s2: true, s3: false}]]) for (const k of ['s1', 's2', 's3']) c.eq(`${k.toUpperCase()} in ${view}`, await inView(INV, view, S[k], want[k], S[k + 'No']), want[k]);
 }, {limit: 300});
@@ -56,6 +59,7 @@ await T.step(4, async c => {
 }, {limit: 150});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', JR = 'Journals', COA = 'Chart of Accounts', BS = 'Bank Statements', BT = 'Bank Transactions', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));
@@ -124,6 +128,10 @@ await T.step(9, async c => {
 }, {limit: 330});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// Pay on the open document: the window proposes the amount a moment after it is drawn, and none while the app still reckons what is left of a document posted just now: then the document is opened anew, as a person does
+const openPay = async c => { const amount = async () => Number(String((await ems.value('Payment Amount')) || 0).replace(/[^\d.-]/g, '') || 0); for (let i = 0; ; i++) { await ems.press('Pay', {confirm: false}); let a = 0; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !a; await sleep(700)) a = await amount().catch(() => 0); if (a || i >= 3) return; c.saw('Pay proposed no amount yet, the document was opened anew'); await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(5000); await ems.reload(); } };
+const payWith = async (c, values) => { await openPay(c); await ems.fill(values); await sleep(500); const r = await ems.submit(); c.saved('Pay', r); return r; };
 const INV = 'Invoices', PAY = 'Payments', JR = 'Journals', COA = 'Chart of Accounts', BS = 'Bank Statements', BT = 'Bank Transactions', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));
@@ -158,21 +166,23 @@ const choose = async (f, v) => { const {loc} = await ems.item(f), l = loc.locato
 const openForm = async (id, button, ws) => { await ems.open(INV, id, 'Invoices'); await ems.press(button, {confirm: false}); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(600, 7000); ems.cur = L.wsMeta(ws); };
 const acts = async () => (await api.find(ACT, '', ['Summary', 'Due Date', 'Assigned To ', 'Activity Types', 'Status'], {where: {'Invoice': S.s1}}));
 const statement = async c => { const had = (await api.find(SOA, '', ['Name'], {where: {'Customer': T.need('lambat')}})).map(x => x._rowid); await ems.open('Contacts', S.lambat, 'Contacts'); await press(c, 'Statement of Account'); return ((await poll(async () => (await api.find(SOA, '', ['Name'], {where: {'Customer': S.lambat}})).filter(x => !had.includes(x._rowid)))) || [])[0]?._rowid; };
-const add = async (c, id, no, view) => { await ems.open(INV, id, view); await ems.press('Add', {confirm: false}); await (await ems.item('Item to Add')).loc.locator('.customFormItemControl').first().click(); const o = ems.page.locator('.hap-select-dropdown:visible, .hap-popover:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible, body > div:visible').getByText(no, {exact: false}).last(); await o.waitFor({timeout: 15000}); await o.click(); await sleep(600); c.saved(`Add ${no}`, await ems.submit()); };
+// an open item stands on the invoice some seconds after its entry was confirmed (Outstanding Credits); then Add offers it
+const add = async (c, id, no, view, entry) => { const t0 = Date.now(), ids = new Set((await api.related(INV, entry, 'Items', [])).map(x => x._rowid)), there = await poll(async () => (await api.related(INV, id, 'Outstanding Credits', [])).some(x => ids.has(x._rowid)), undefined, 90); c.ok(`${no} stands under Outstanding Credits`, !!there, `after ${Math.round((Date.now() - t0) / 1000)} s`); await poll(async () => { await ems.open(INV, id, view); return (await ems.buttons()).some(b => b.enabled && b.name === 'Add'); }, undefined, 60); await ems.press('Add', {confirm: false}); await (await ems.item('Item to Add')).loc.locator('.customFormItemControl').first().click(); const o = ems.page.locator('.hap-select-dropdown:visible, .hap-popover:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible, body > div:visible').getByText(no, {exact: false}).last(); await o.waitFor({timeout: 15000}); await o.click(); await sleep(600); c.saved(`Add ${no}`, await ems.submit()); };
+const calm = async (ws, id) => { let last = '', since = Date.now(); for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { const u = (await api.get(ws, id, ['Last Modified Time']))['Last Modified Time']; if (u !== last) { last = u; since = Date.now(); } else if (Date.now() - since >= 6000) return; } };
 await T.step(10, async c => {
-  const id = T.need('s1'); if ((await api.get(INV, id, ['Payment Status']))['Payment Status'] !== 'Paid') { await ems.open(INV, id, 'Invoices'); await press(c, 'Pay', {fill: {'Payment Method': `Manual Payment (${N.bank_journal})`, 'Payment Amount': 1000, 'Payment Date': today}}); }
+  const id = T.need('s1'); if ((await api.get(INV, id, ['Payment Status']))['Payment Status'] !== 'Paid') { await ems.open(INV, id, 'Invoices'); await payWith(c, {'Payment Method': `Manual Payment (${N.bank_journal})`, 'Payment Amount': 1000, 'Payment Date': today}); }
   await c.until(INV, id, {'Payment Status': 'Paid', 'Amount Due': zero}, 120); c.eq('S1 in Overdue', await inView(INV, 'Overdue', id, false, S.s1No), false); c.eq('S2 in Overdue', await inView(INV, 'Overdue', S.s2, true, S.s2No), true);
 }, {limit: 240});
 await T.step(11, async c => {
   if (!S.lost) {
     await fresh(INV, 'Journal Entries'); await ems.fill({'Type': 'Journal Entry'}); await ems.idle(500, 4000); await ems.fill({'Accounting Date': today, 'Journal': N.entries_journal}); await ems.tab('Other Info'); await ems.fill({'Customer Reference': T.name('lost: Lambat Bayar')}); await ems.tab('Journal Items');
     await ems.addRow('Items', {'Label': 'Debt lost', 'Account': N.bad_debts, 'Debit': 540}); await ems.addRow('Items', {'Label': 'Debt lost', 'Account': '220100', 'Partner': S.names.lambat, 'Credit': 540}); const r = await ems.submit(); c.saved('entry', r); S.lost = r.rowId; }
-  if ((await api.get(INV, S.lost, ['Status'])).Status === 'Draft') { await sleep(4000); await ems.open(INV, S.lost, 'Journal Entries'); await press(c, 'Confirm'); }
+  if ((await api.get(INV, S.lost, ['Status'])).Status === 'Draft') { await calm(INV, S.lost); await ems.open(INV, S.lost, 'Journal Entries'); await press(c, 'Confirm'); }
   S.lostNo = (await c.until(INV, S.lost, {'Status': 'Posted', 'Number': new RegExp(`^${B.code_pfx_entries_journal}/${Y}/\\d+$`)}, 120)).Number; await money(c, 'entry', S.lost, [[rx(N.bad_debts), 540, 0], [/^220100/, 0, 540]]);
-  if ((await api.get(INV, T.need('s2'), ['Payment Status']))['Payment Status'] !== 'Paid') { await c.rec(INV, S.s2, {'Status': 'Posted'}); await add(c, S.s2, S.lostNo, 'Invoices'); }
+  if ((await api.get(INV, T.need('s2'), ['Payment Status']))['Payment Status'] !== 'Paid') { await c.rec(INV, S.s2, {'Status': 'Posted'}); await add(c, S.s2, S.lostNo, 'Invoices', S.lost); }
   await c.until(INV, S.s2, {'Payment Status': 'Paid', 'Amount Due': zero, 'Status': 'Posted'}, 120); c.eq('S2 in Overdue', await inView(INV, 'Overdue', S.s2, false, S.s2No), false);
 }, {limit: 330});
 await T.step(12, async c => {
-  if (!S.soa2) S.soa2 = await statement(c); await c.until(SOA, T.need('soa2'), {'Customer': S.names.lambat, 'Total Due': /RM\s*124\.00/, 'Overdue (MYR)': zero, 'Overdue': /^(RM\s*0\.00)?$/, 'Not Due': 124}, 90); c.saw('the flow expected the text RM 0.00 in Overdue; the app leaves the text empty when nothing is late and shows 0.00 in Overdue (MYR)');
+  if (!S.soa2) S.soa2 = await statement(c); await c.until(SOA, T.need('soa2'), {'Customer': S.names.lambat, 'Total Due': /RM\s*124\.00/, 'Overdue (MYR)': zero, 'Overdue': /^RM\s*0\.00$/, 'Not Due': 124}, 90);
   const l = await poll(() => api.related(SOA, S.soa2, 'Lines', ['Number', 'Amount Due']), v => v && v.length >= 2, 60) || []; c.eq('lines', l.length, 2); c.eq('S3', (l.find(x => x.Number.includes(S.s3No)) || {})['Amount Due'], 324); c.eq('the payment', (l.find(x => x.Number.includes(S.accountNo)) || {})['Amount Due'], -200); await ems.open(SOA, S.soa2, SOA); await c.form({'Total Due': /RM\s*124\.00/, 'Overdue (MYR)': zero});
 }, {limit: 200});

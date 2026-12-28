@@ -1,11 +1,13 @@
 // ═══ part 1
+const OWN = process.mainModule.require(path.join(L.ROOT, 'tests/mrp/_own.js'));
+await OWN.make({T, S, ems, api, sleep, log}, '15');
 const MO = 'Manufacturing Orders', TR = 'Transfers', UB = 'Unbuild Orders', BM = 'Bills of Materials', SM = 'Stock Moves', UNBUILD = '6b2a005de4b29d3f7d1f9b31', num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
 const born = async (ws, id, table) => ((await poll(async () => await api.related(ws, id, table, []))) || [])[0]?._rowid;
 const state = async (ws, id, f = 'Status') => (await api.get(ws, id, [f]))[f];
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
-const G = T ? T.from('E2E-MRP-01').names : {}, B = T ? T.from('E2E-MRP-01') : {};
+const G = T ? OWN.of(T, S).names : {}, B = T ? OWN.of(T, S) : {};
 const goods = {table: B.tableV, offcut: B.offcutV, top: B.topV, leg: B.legV, screw: B.screwV, varnish: B.varnishV};
 const stock = async () => { const o = {}; await Promise.all(Object.entries(goods).map(async ([k, id]) => { o[k] = Math.round((await api.find('Stock', '', ['Location', 'On Hand'], {where: {'Product': id}, pageSize: 100})).filter(r => /WH\/Stock/.test(r.Location)).reduce((a, r) => a + num(r['On Hand']), 0) * 1e4) / 1e4; })); return o; };
 const moved = async (c, label, was, want, secs = 90) => { let d = {}; await poll(async () => { const s = await stock(); d = {}; for (const k in want) d[k] = Math.round((s[k] - was[k]) * 1e4) / 1e4; return Object.keys(want).every(k => Math.abs(d[k] - want[k]) < 0.0051); }, v => v === true, secs); for (const k in want) c.eq(`${label}: ${k}`, d[k], want[k]); };
@@ -47,13 +49,14 @@ await T.step(5, async c => {
 }, {limit: 300});
 
 // ═══ part 2
+const OWN = process.mainModule.require(path.join(L.ROOT, 'tests/mrp/_own.js'));
 const MO = 'Manufacturing Orders', TR = 'Transfers', UB = 'Unbuild Orders', BM = 'Bills of Materials', SM = 'Stock Moves', UNBUILD = '6b2a005de4b29d3f7d1f9b31', num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(1500)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
 const born = async (ws, id, table) => ((await poll(async () => await api.related(ws, id, table, []))) || [])[0]?._rowid;
 const state = async (ws, id, f = 'Status') => (await api.get(ws, id, [f]))[f];
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
-const G = T ? T.from('E2E-MRP-01').names : {}, B = T ? T.from('E2E-MRP-01') : {};
+const G = T ? OWN.of(T, S).names : {}, B = T ? OWN.of(T, S) : {};
 const goods = {table: B.tableV, offcut: B.offcutV, top: B.topV, leg: B.legV, screw: B.screwV, varnish: B.varnishV};
 const stock = async () => { const o = {}; await Promise.all(Object.entries(goods).map(async ([k, id]) => { o[k] = Math.round((await api.find('Stock', '', ['Location', 'On Hand'], {where: {'Product': id}, pageSize: 100})).filter(r => /WH\/Stock/.test(r.Location)).reduce((a, r) => a + num(r['On Hand']), 0) * 1e4) / 1e4; })); return o; };
 const moved = async (c, label, was, want, secs = 90) => { let d = {}; await poll(async () => { const s = await stock(); d = {}; for (const k in want) d[k] = Math.round((s[k] - was[k]) * 1e4) / 1e4; return Object.keys(want).every(k => Math.abs(d[k] - want[k]) < 0.0051); }, v => v === true, secs); for (const k in want) c.eq(`${label}: ${k}`, d[k], want[k]); };

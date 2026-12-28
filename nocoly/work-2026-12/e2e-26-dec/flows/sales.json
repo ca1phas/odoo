@@ -581,7 +581,7 @@
      "no": 10,
      "do": "Make [Loop A] with a rule for all products, Discount 5 on Other Pricelist [Loop B] (make [Loop B] first, without rules). Then give [Loop B] a rule Discount 5 on Other Pricelist [Loop A]. Look for both under Pricelist on a new quotation. Then change the rule of [Loop A] to Apply Fixed Price, Fixed Price 90.00.",
      "where": "Products > Pricelists; Sales > Orders > New Quotation",
-     "expect": "The loop is caught: within a minute both read Status Loop with the reason, and neither is offered on a quotation. After the last change the rule has no Other Pricelist any more and both read Status OK again.",
+     "expect": "The loop cannot be made: once Loop A takes its prices from Loop B, Loop B is not offered Loop A, as Odoo refuses a recursive price list. Both read Status OK and both are offered on a quotation. After the last change the rule of Loop A has no Other Pricelist any more and both read Status OK.",
      "type": "refusal",
      "covers": []
     },

@@ -63,7 +63,7 @@ await T.step(4, async c => {
 }, {limit: 240});
 await T.step(5, async c => {
   S.at5 = S.at5 || now(); if (await state(SO, T.need('order')) !== 'Cancelled') { await ems.open(SO, S.order); await press(c, 'Cancel'); } await c.until(SO, S.order, {'Status': 'Cancelled'}, 90); await c.until(TR, S.delivery, {'Status': 'Cancelled'}, 90); await ems.open(SO, S.order); await c.form({'Status': 'Cancelled'});
-  const m = await told(LESS, S.at5, [S.number]); c.eq('the message', m, /\b4(\.0+)? Units of .* are no longer needed, the delivery was cancelled/); c.has('names the goods', m, N.cabinet); c.has('names the first order', m, S.no1); c.has('names the second order', m, S.no2); c.saw(m.slice(-330));
+  const m = await told(LESS, S.at5, [S.number, 'the delivery was cancelled']); c.eq('the message', m, /\b4(\.0+)? Units of .* are no longer needed, the delivery was cancelled/); c.has('names the goods', m, N.cabinet); c.has('names the first order', m, S.no1); c.has('names the second order', m, S.no2); c.saw(m.slice(-330));
   await sleep(20000); for (const k of ['mo1', 'mo2']) await c.rec(MO, S[k], {'State': 'Confirmed', 'Quantity To Produce': 2}); c.eq('orders for cabinets', (await cabinets()).length, 2);
 }, {limit: 300});
 await T.step(6, async c => {

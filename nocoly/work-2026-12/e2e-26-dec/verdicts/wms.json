@@ -40,15 +40,17 @@
   },
   {
    "id": "E2E-WMS-04",
-   "verdict": "satisfied",
-   "why": "Less, more or nothing on the truck is booked as it came: 40 of 60 with a backorder of 20, 15 of those 20 without a rest, 12 instead of 10, seals that did not come at all, a type that always or never splits. Late dates, an extra product on the receipt and closing the special type work, and the seven receipts add up to the 81 valves on hand.",
+   "verdict": "partly",
+   "why": "Less, more or nothing on the truck is booked as it came: 40 of 60 with a backorder of 20, 15 of those 20 without a rest, 12 instead of 10, seals that did not come at all, a type that always or never splits. Late dates, an extra product on the receipt and closing the special type work, and the seven receipts add up to the 81 valves on hand. A line that the app has just made cannot be changed in its first seconds, because its Date is still empty (repeats of 28 December).",
    "records": [
     "Products: TEST 26DEC WMS valve, seal",
     "Transfers: XVQ/IN/04438 with backorder XVQ/IN/04441, XVQ/IN/04465 and the receipts between them, two with XVQ/SPL/",
     "Operation type TEST 26DEC WMS Split receipts (archived at the end)"
    ],
    "not_tested": [],
-   "findings": []
+   "findings": [
+    "E2E-WMS-B16"
+   ]
   },
   {
    "id": "E2E-WMS-05",
@@ -117,7 +119,7 @@
   {
    "id": "E2E-WMS-11",
    "verdict": "bug",
-   "why": "Packing, boxes in bigger boxes, shelf rules for boxes, moving, partly emptying and shipping them all give the right contents and places. But when a box inside a bigger one is unpacked, the bigger one keeps its place although it holds nothing, and the next change of its Container stops the workflow. A box chosen as container of its own container is taken out again without a word.",
+   "why": "Packing, boxes in bigger boxes, shelf rules for boxes, moving, partly emptying and shipping them all give the right contents and places. But when a box inside a bigger one is unpacked, the bigger one keeps its place although it holds nothing, and the next change of its Container stops the workflow. A box chosen as container of its own container is taken out again without a word. Moving a whole box with Relocate sometimes takes one of its products out of the box (repeats of 28 December).",
    "records": [
     "Package types, two archived operation types and putaway rules, deliveries, receipts and packages of TEST 26DEC WMS mug, saucer and tile",
     "Packages PACK/00172 and PACK/00181 to PACK/00185"
@@ -125,7 +127,8 @@
    "not_tested": [],
    "findings": [
     "E2E-WMS-B3",
-    "E2E-WMS-B4"
+    "E2E-WMS-B4",
+    "E2E-WMS-B15"
    ]
   },
   {
@@ -544,6 +547,45 @@
    "where": "6b0f81ded8ba16a402f3b622",
    "owner": "Travis",
    "times_seen": 2
+  },
+  {
+   "step": 8,
+   "kind": "bug",
+   "title": "Relocate takes one product out of a box that is moved whole",
+   "happens": "Both stock lines of a box (15 mugs and 12 saucers) are ticked and moved to another shelf with Relocate. The line that is moved first keeps the box, the other one arrives loose: the box holds 12 or 15 instead of 27. In 4 of 6 tries (28 Dec 04:41, 05:03, 08:53 and 10:45); in the two others both stayed in the box.",
+   "should": "A box whose lines are all chosen moves as it is (Odoo: stock.quant.relocate takes goods out only when a line of the package is not chosen).",
+   "repeat": "A box with two products on one shelf; Stock > On Hand, search the box, tick both lines, Relocate, Relocate To another shelf. Then Packages > the box: Quantity in Package. It does not happen every time.",
+   "cause": "Proved with the run details: the two lines are moved by two runs of the sub-process, one after the other. The second one asks 'Something of the package that stays here' (key contains the package, not this line, On Hand over 0, Relocation Note is not this press) and finds the new stock line that the first one has just made at the new place (60a836e8-a4c7-480e-a8fb-a6731d9f5311): it is in the box and carries no note. So it thinks that something stays and takes its goods out. When both runs ask at the same moment, all is right.",
+   "where": "Stock > sub-process 'Inventory - Relocate one stock line' 6b2bc182fde3866cd882992e, step 'Something of the package that stays here' 6b2bc185fde3866cd882ad1e, called by the button Relocate 6b2bc3cffde3866cd887d9d1. Proposal: the search also leaves out balances whose Location is the new location (a package cannot stand in two places).",
+   "owner": "Teh Li Wei",
+   "effect": "The contents of a moved box are wrong in the app: it is delivered, counted and traced with goods missing, and nobody is told.",
+   "evidence": [
+    "run 6b31b327f628c04aa3892200 (saucer, keeps the box) and run 6b31b327f628c04aa3892201 (mug, taken out): the step found 60a836e8-a4c7-480e-a8fb-a6731d9f5311 = 'A new stock line' of the first run",
+    "Stock Move Lines of TEST 26DEC WMS x3 mug and x2g saucer from Shelf B to Shelf A: Source Package set, Destination Package empty"
+   ],
+   "times_seen": 4,
+   "flow": "E2E-WMS-11",
+   "id": "E2E-WMS-B15"
+  },
+  {
+   "step": 8,
+   "kind": "gap",
+   "title": "A new detailed line has no Date at first, so a changed quantity cannot be saved",
+   "happens": "After Mark as To Do the detailed line is there, but its required Date is empty for 5 seconds; on a busy day for more than a minute (75 s and 53 s on 28 Dec, 10:44 and 10:46). Who opens the line then, types the quantity that came and presses Save gets 'Please fill in Date'.",
+   "should": "The line has its Date from the start (Odoo: date of a stock.move.line is now when it is made).",
+   "repeat": "Receipt of 5, Mark as To Do, open the line under Detailed Operations as soon as it shows, set Quantity 3, Save. Easier to see while many workflows run.",
+   "cause": "The step that makes the line does not write Date; the workflow 'Inventory - Detailed Quantity in Move Unit' 6ac5b16b5fa8a0f2966bab6c, which starts on the new line, writes it. When the workflow queue is long it comes late.",
+   "where": "Stock Move Lines > Date 6ac3239c0e590eb436fe2dea (required); 'Inventory Sub - plan one reservation line' 6b0f821ed65a9e3ec9a2a6dd makes the line. Proposal: write Date = now in the step that adds the line.",
+   "owner": "Teh Li Wei",
+   "effect": "A quick worker is stopped by a message about a field that is none of his business; the scan screen is not touched.",
+   "evidence": [
+    "SML/16993: made 10:44:39, Date at 10:45:54 by run 6b31cd1dbecccd95cf48bdbc; the next line: made 10:46:07, Date at 10:47:00",
+    "pictures shots/wmsk/E2E-WMS-04-r1-8.jpg and E2E-WMS-04-r1-9.jpg",
+    "six lines of 28 Dec, 05:39 to 05:46: Date 5 seconds after the line"
+   ],
+   "times_seen": 3,
+   "flow": "E2E-WMS-04",
+   "id": "E2E-WMS-B16"
   }
  ],
  "noticed": [

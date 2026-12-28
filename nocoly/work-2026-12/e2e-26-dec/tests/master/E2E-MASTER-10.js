@@ -27,11 +27,13 @@ await T.step(2, async c => {
 }, {limit: 240});
 
 // ═══ part 2
+const sh = async args => (await new Promise((ok, no) => process.getBuiltinModule('child_process').execFile('python3', args, {cwd: L.ROOT, maxBuffer: 3e7}, (e, o) => e ? no(e) : ok(o))));      // never blocks the browser's own loop
 const A = T.from('E2E-MASTER-01'), M = A.names, N = S.names, p = ems.page, C9 = T.from('E2E-MASTER-09');
 const cp = process.getBuiltinModule('child_process');
 const nowApp = () => new Date(Date.now() + 8 * 3600e3 - 5000).toISOString().slice(0, 19).replace('T', ' ');
-const said = async (since, who) => { let o = []; for (let i = 0; i < 14; i++) { await sleep(5000); o = cp.execFileSync('python3', [path.join(L.ROOT, 'said.py'), '--wf', '6b2b1fbafde3866cd8b28399', '--since', since], {cwd: L.ROOT}).toString().split('\n').filter(x => x.includes('|') && (!who || x.includes(who))); if (o.length) break; } return o.join(' / ').replace(/\s+/g, ' ').slice(-500); };
-const bulk = async (c, ids, dest, anyway) => { await ems.list('Contacts', 'Contacts'); await ems.listRows(M.co.match(/^TEST \S+ \S+/)[0]); await sleep(1500);
+const said = async (since, who) => { let o = []; for (let i = 0; i < 14; i++) { await sleep(5000); o = (await sh([path.join(L.ROOT, 'said.py'), '--wf', '6b2b1fbafde3866cd8b28399', '--since', since])).toString().split('\n').filter(x => x.includes('|') && (!who || x.includes(who))); if (o.length) break; } return o.join(' / ').replace(/\s+/g, ' ').slice(-500); };
+const bulk = async (c, ids, dest, anyway) => { await ems.list('Contacts', 'Contacts'); // the list is long: search with the words that the names to tick have in common (ticks are lost by a new search), so all stand on the first page
+  const nm = []; for (const id of ids) nm.push(String((await api.get('Contacts', id, ['Name'])).Name)); let word = nm[0]; for (const n of nm) while (!n.startsWith(word)) word = word.slice(0, -1); await ems.listRows(word.trim()); await sleep(1500);
   const tick = async () => { for (const id of ids) { const h = p.locator(`.sheetViewTable .control-rowHead.row-id-${id}`).first(); await h.scrollIntoViewIfNeeded().catch(() => {}); await h.hover(); await h.locator('.checkbox label, .checkbox input').first().click({force: true}); await sleep(400); } await sleep(1000); return Number((await p.locator('body').innerText()).match(/Selected (\d+) items/)?.[1] || 0); };
   if (await tick() !== ids.length) await tick();   // rows ticked before stay ticked: a second pass ticks them again
   c.eq('rows ticked', (await p.locator('body').innerText()).match(/Selected (\d+) items/)?.[1], ids.length);
@@ -53,11 +55,13 @@ await T.step(5, async c => {
 });
 
 // ═══ part 3
+const sh = async args => (await new Promise((ok, no) => process.getBuiltinModule('child_process').execFile('python3', args, {cwd: L.ROOT, maxBuffer: 3e7}, (e, o) => e ? no(e) : ok(o))));      // never blocks the browser's own loop
 const A = T.from('E2E-MASTER-01'), M = A.names, N = S.names, p = ems.page, C9 = T.from('E2E-MASTER-09');
 const cp = process.getBuiltinModule('child_process');
 const nowApp = () => new Date(Date.now() + 8 * 3600e3 - 5000).toISOString().slice(0, 19).replace('T', ' ');
-const said = async (since, who) => { let o = []; for (let i = 0; i < 14; i++) { await sleep(5000); o = cp.execFileSync('python3', [path.join(L.ROOT, 'said.py'), '--wf', '6b2b1fbafde3866cd8b28399', '--since', since], {cwd: L.ROOT}).toString().split('\n').filter(x => x.includes('|') && (!who || x.includes(who))); if (o.length) break; } return o.join(' / ').replace(/\s+/g, ' ').slice(-500); };
-const bulk = async (c, ids, dest, anyway) => { await ems.list('Contacts', 'Contacts'); await ems.listRows(M.co.match(/^TEST \S+ \S+/)[0]); await sleep(1500);
+const said = async (since, who) => { let o = []; for (let i = 0; i < 14; i++) { await sleep(5000); o = (await sh([path.join(L.ROOT, 'said.py'), '--wf', '6b2b1fbafde3866cd8b28399', '--since', since])).toString().split('\n').filter(x => x.includes('|') && (!who || x.includes(who))); if (o.length) break; } return o.join(' / ').replace(/\s+/g, ' ').slice(-500); };
+const bulk = async (c, ids, dest, anyway) => { await ems.list('Contacts', 'Contacts'); // the list is long: search with the words that the names to tick have in common (ticks are lost by a new search), so all stand on the first page
+  const nm = []; for (const id of ids) nm.push(String((await api.get('Contacts', id, ['Name'])).Name)); let word = nm[0]; for (const n of nm) while (!n.startsWith(word)) word = word.slice(0, -1); await ems.listRows(word.trim()); await sleep(1500);
   const tick = async () => { for (const id of ids) { const h = p.locator(`.sheetViewTable .control-rowHead.row-id-${id}`).first(); await h.scrollIntoViewIfNeeded().catch(() => {}); await h.hover(); await h.locator('.checkbox label, .checkbox input').first().click({force: true}); await sleep(400); } await sleep(1000); return Number((await p.locator('body').innerText()).match(/Selected (\d+) items/)?.[1] || 0); };
   if (await tick() !== ids.length) await tick();   // rows ticked before stay ticked: a second pass ticks them again
   c.eq('rows ticked', (await p.locator('body').innerText()).match(/Selected (\d+) items/)?.[1], ids.length);

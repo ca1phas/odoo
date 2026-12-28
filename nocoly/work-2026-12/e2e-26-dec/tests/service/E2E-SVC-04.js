@@ -20,7 +20,7 @@ const act = async (c, ws, id, name, kind, want) => {
 };
 // a repair taken through its buttons, each only when the repair is not there yet
 const rank = ['New', 'Confirmed', 'Under Repair', 'Repaired'];
-const go = async (c, id, name, to, secs = 90) => { if (rank.indexOf(await status(RO, id)) >= rank.indexOf(to)) return; await press(c, RO, id, name); await c.until(RO, id, {'Status': to}, secs); };
+const go = async (c, id, name, to, secs = 240) => { if (rank.indexOf(await status(RO, id)) >= rank.indexOf(to)) return; await press(c, RO, id, name); await c.until(RO, id, {'Status': to}, secs); };
 // Create Invoice on an order; the draft, checked, then confirmed
 const invoiceOf = async (c, order, want, lines) => {
   if (!S.inv) { const p = await press(c, O, order, 'Create Invoice'); c.saw('window: ' + (p.window || 'none').slice(0, 200));
@@ -59,14 +59,14 @@ await T.step(4, async c => {
   if (!(await api.related(RO, T.need('repair'), 'Parts', ['Product'])).length) {
     await ems.open(RO, S.repair); await ems.fill({'Product to Repair': N.machine}); await ems.addRow('Parts', {'Type': 'Add', 'Product': N.gasket, 'Demand': 2}); const r = await ems.save(); c.saved('machine and part', r);
   }
-  await c.until(RO, S.repair, {'Product to Repair': N.machine, 'Parts Transfer': /^WH\/REP\/\d+/, 'Parts Availability': 'Available'}, 90);
+  await c.until(RO, S.repair, {'Product to Repair': N.machine, 'Parts Transfer': /^WH\/REP\/\d+/, 'Parts Availability': 'Available'}, 240);
   const ref = (await api.get(RO, S.repair, ['Repair Reference', 'Parts Transfer'])); S.ref = ref['Repair Reference'];
   const tr = await api.find(TR, '', ['Reference', 'Status'], {where: {'Source Document': S.ref}}); c.eq('transfers of the repair', tr.length, 1); S.rep = tr[0] && tr[0]._rowid;
   await c.lines(TR, T.need('rep'), 'Operations', [{'Product': N.gasket, 'Demand': 2, 'Quantity': 2, 'Status': 'Ready'}], {exact: true, secs: 60});
   await c.until('Stock', B.gasketQ, {'Reserved': S.before.gasket.r + 2, 'On Hand': S.before.gasket.h}, 30);
   await c.until(O, S.order, {'Untaxed Amount': 180, 'Tax': 15, 'Total': 195}, 90);
   await c.lines(O, S.order, 'Order Lines', [{'Product': S.serviceName, 'Quantity': 1, 'Unit Price': 150}, {'Product': N.gasket, 'Quantity': 2, 'Unit Price': 15, 'Taxes': '10% G'}], {exact: true, secs: 40});
-}, {limit: 300});
+}, {limit: 600});
 
 // ═══ part 2
 const B = T.from('E2E-SVC-01'), N = B.names, num = v => Number(String(v ?? '').replace(/[^\d.-]/g, '') || 0);
@@ -90,7 +90,7 @@ const act = async (c, ws, id, name, kind, want) => {
 };
 // a repair taken through its buttons, each only when the repair is not there yet
 const rank = ['New', 'Confirmed', 'Under Repair', 'Repaired'];
-const go = async (c, id, name, to, secs = 90) => { if (rank.indexOf(await status(RO, id)) >= rank.indexOf(to)) return; await press(c, RO, id, name); await c.until(RO, id, {'Status': to}, secs); };
+const go = async (c, id, name, to, secs = 240) => { if (rank.indexOf(await status(RO, id)) >= rank.indexOf(to)) return; await press(c, RO, id, name); await c.until(RO, id, {'Status': to}, secs); };
 // Create Invoice on an order; the draft, checked, then confirmed
 const invoiceOf = async (c, order, want, lines) => {
   if (!S.inv) { const p = await press(c, O, order, 'Create Invoice'); c.saw('window: ' + (p.window || 'none').slice(0, 200));
@@ -101,10 +101,10 @@ const invoiceOf = async (c, order, want, lines) => {
 };
 const repairsOf = async order => api.related(O, order, 'Repairs', ['Repair Reference', 'Status']);
 await T.step(5, async c => {
-  await go(c, T.need('repair'), 'Start Repair', 'Under Repair'); await go(c, S.repair, 'End Repair', 'Repaired', 120);
+  await go(c, T.need('repair'), 'Start Repair', 'Under Repair'); await go(c, S.repair, 'End Repair', 'Repaired', 240);
   await c.until('Stock', B.gasketQ, {'On Hand': S.before.gasket.h - 2, 'Reserved': S.before.gasket.r}, 60);
   await c.lines(O, S.order, 'Order Lines', [{'Product': S.serviceName}, {'Product': N.gasket, 'Quantity': 2, 'Quantity Delivered': 2}], {exact: true, secs: 60});
-}, {limit: 300});
+}, {limit: 600});
 await T.step(6, async c => {
   await invoiceOf(c, T.need('order'), {'Customer / Vendor': N.customer, 'Untaxed Amount': 180, 'Tax': 15, 'Total': 195}, [{'Product': S.serviceName, 'Quantity': 1, 'Unit Price': 150}, {'Product': N.gasket, 'Quantity': 2, 'Unit Price': 15}]);
 }, {limit: 300});
@@ -131,7 +131,7 @@ const act = async (c, ws, id, name, kind, want) => {
 };
 // a repair taken through its buttons, each only when the repair is not there yet
 const rank = ['New', 'Confirmed', 'Under Repair', 'Repaired'];
-const go = async (c, id, name, to, secs = 90) => { if (rank.indexOf(await status(RO, id)) >= rank.indexOf(to)) return; await press(c, RO, id, name); await c.until(RO, id, {'Status': to}, secs); };
+const go = async (c, id, name, to, secs = 240) => { if (rank.indexOf(await status(RO, id)) >= rank.indexOf(to)) return; await press(c, RO, id, name); await c.until(RO, id, {'Status': to}, secs); };
 // Create Invoice on an order; the draft, checked, then confirmed
 const invoiceOf = async (c, order, want, lines) => {
   if (!S.inv) { const p = await press(c, O, order, 'Create Invoice'); c.saw('window: ' + (p.window || 'none').slice(0, 200));

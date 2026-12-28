@@ -347,7 +347,9 @@ const w = this.page.locator('.hap-modal:visible, .hap-drawer-content:visible, .m
         }
         if (k >= 0 && Date.now() - t0 > 4500) (this.slow = this.slow || []).push({ what: 'picker', field: c.controlName, want: String(w), secs: Math.round((Date.now() - t0) / 1000) });
         if (k < 0) { const seen = texts.slice(0, 12).join(' | ') || norm(await pop.innerText().catch(() => '')) || 'nothing'; await this.closePop(); throw new Error(`"${c.controlName}" does not offer "${w}". It offers: ${seen}`); }
-        await opts.nth(k).click(); await sleep(350);
+        await opts.nth(k).click({ timeout: 5000 }).catch(async () => {                                       // the list was drawn anew under the click (a slow page): find the same line again
+          await sleep(800); const again = await opts.evaluateAll(es => es.map(e => ((e.querySelector('.title') || e).getAttribute('title') || (e.querySelector('.title') || e).innerText || '').replace(/\s+/g, ' ').trim())), j = again.indexOf(texts[k]); await opts.nth(j < 0 ? k : j).click();
+        }); await sleep(350);
       }
       await this.closePop();
       await this.idle(500, 4000); return;

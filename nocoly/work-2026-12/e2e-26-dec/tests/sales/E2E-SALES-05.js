@@ -140,12 +140,18 @@ await T.step(9, async c => {
   c.ok('Currency of a price list in use is closed', s.shown && s.readonly, JSON.stringify(s).slice(0, 160));
 });
 await T.step(10, async c => {
+  // the app keeps the loop from being made, as Odoo does (product_pricelist_item.py, _check_pricelist_recursion): once Loop A takes its prices from Loop B, Loop B is not offered Loop A
   const make = async (key, rule) => { if (S[key]) return; await fresh('Pricelists', 'Pricelists'); await ems.fill({'Pricelist Name': P[key]}); if (rule) await ems.addRow('Rules', rule); const r = await ems.submit(); c.saved(key, r); S[key] = r.rowId; };
   await make('loopB'); await make('loopA', {'Apply': 'Discount', 'Discount': 5, 'Other Pricelist': P.loopB});
-  if (!S.looped) { await ems.open('Pricelists', T.need('loopB')); await ems.addRow('Rules', {'Apply': 'Discount', 'Discount': 5, 'Other Pricelist': P.loopA}); c.saved('the rule that closes the loop', await ems.save()); S.looped = 1; }
-  if (S.looped === 1) {
-    for (const k of ['loopA', 'loopB']) await c.until('Pricelists', T.need(k), {'Status': 'Loop', 'Reason': /\w{3}/}, 90);
-    await fresh('Orders', 'Quotations & Orders'); for (const k of ['loopA', 'loopB']) c.eq(`${k} offered on a quotation`, await offered(P[k], false), false); c.eq('Dealer prices offered', await offered(P.dealerPrices, true), true); await ems.cancelNew();
+  if (S.looped !== 2) {
+    const chain = async () => String((await api.get('Pricelists', T.need('loopA'), ['Pricelist chain']))['Pricelist chain'] || '');
+    let ch = ''; for (const t0 = Date.now(); Date.now() - t0 < 90000 && !(ch.includes(P.loopB) || ch.includes(S.loopB)); await sleep(2000)) ch = await chain(); c.ok('Loop A is known to take its prices from Loop B', ch.includes(P.loopB) || ch.includes(S.loopB), ch);
+    await ems.open('Pricelists', T.need('loopB')); const keep = ems.pickWait; ems.pickWait = 6000; let offeredA = true;
+    try { await ems.addRow('Rules', {'Apply': 'Discount', 'Discount': 5, 'Other Pricelist': P.loopA}); } catch (e) { if (!/does not offer/.test(e.message)) throw e; offeredA = false; } finally { ems.pickWait = keep; await ems.discard().catch(() => {}); }
+    c.eq('the rule that would close the loop is offered', offeredA, false);
+    c.eq('rules of Loop B', (await api.related('Pricelists', S.loopB, 'Rules', [])).length, 0);
+    for (const k of ['loopA', 'loopB']) await c.until('Pricelists', T.need(k), {'Status': 'OK', 'Reason': ''}, 90);
+    await fresh('Orders', 'Quotations & Orders'); for (const k of ['loopA', 'loopB']) c.eq(`${k} offered on a quotation`, await offered(P[k], true), true); c.eq('Dealer prices offered', await offered(P.dealerPrices, true), true); await ems.cancelNew();
     await ems.open('Pricelists', S.loopA); await ems.editRow('Rules', 1, {'Apply': 'Fixed Price', 'Fixed Price': 90}); c.saved('the rule changed to a fixed price', await ems.save()); S.looped = 2;
   }
   await c.lines('Pricelists', S.loopA, 'Rules', [{'Apply': 'Fixed Price', 'Fixed Price': 90, 'Other Pricelist': ''}], {secs: 60});

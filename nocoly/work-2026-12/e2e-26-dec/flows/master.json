@@ -318,7 +318,7 @@
     {
      "no": 6,
      "type": "cross-module",
-     "do": "Add the vendor price on the jar: tab Inventory > Vendors: [Kilang Kaca Pte. Ltd.], Quantity 10, Unit Price 9.00, Delivery Lead Time 5. Buy 20 jars from this vendor (Vendor Reference [first jars]), press Confirm Order, open the receipt and press Validate.",
+     "do": "Add the vendor price on the jar: tab Inventory > Vendors: an own vendor in Singapore [kiln works], Quantity 10, Unit Price 9.00, Delivery Lead Time 5. Buy 20 jars from this vendor (Vendor Reference [first jars]), press Confirm Order, open the receipt and press Validate.",
      "where": "[glass jar] > tab Inventory; Purchase > Purchase Orders > New; the receipt",
      "expect": "The line has 'Pack in straw' in its description, Unit Price 9.00 and tax 10% G. Untaxed 180.00, tax 18.00, Total 198.00. After the receipt the jar shows On Hand 20, Forecasted 20 and Total Value 200.00 (20 at the cost of 10.00).",
      "covers": []
@@ -1492,9 +1492,9 @@
     {
      "no": 1,
      "type": "normal",
-     "do": "Open the view All and read the tiles. Then open each of the sixteen views, one after the other.",
+     "do": "Open a page of the Operation Deck, press the Home Menu button and read the tiles. Then open each of the sixteen views, one after the other.",
      "where": "Dashboards > Operation Deck",
-     "expect": "Sixteen tiles: CRM, Sales, Point of Sale, Purchase, Inventory, Manufacturing, Repairs, Maintenance, Fleet, Invoicing, Expenses, Employees, Time Off, Recruitment, Project, Contacts. A tile opens its page. Every view shows the page of its name with its own menu on top, without an error text.",
+     "expect": "Sixteen tiles: CRM, Sales, Point of Sale, Purchase, Inventory, Manufacturing, Repairs, Maintenance, Fleet, Invoicing, Expenses, Employees, Time Off, Recruitment, Project, Contacts. A tile opens its page. Every view shows the page of its name with its own menu on top, without an error text. The view All is hidden from users.",
      "covers": []
     },
     {

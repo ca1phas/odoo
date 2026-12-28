@@ -1,4 +1,5 @@
 // ═══ part 1
+const sh = async args => (await new Promise((ok, no) => process.getBuiltinModule('child_process').execFile('python3', args, {cwd: L.ROOT, maxBuffer: 3e7}, (e, o) => e ? no(e) : ok(o))));      // never blocks the browser's own loop
 const fs = process.getBuiltinModule('fs'); let A3 = T.from('E2E-MASTER-03');
 // a jar that an abandoned combo form holds cannot be archived any more (finding of step 1): then the jar of the first run of flow 03 is taken
 if ((await api.find('Combo Items', A3.names.jar, ['Product Variant', 'Combo Choice Slot'])).some(x => !x['Combo Choice Slot'] && String(x['Product Variant']).endsWith(A3.names.jar))) A3 = JSON.parse(fs.readFileSync(path.join(L.ROOT, 'state/E2E-MASTER-03.json'))).runs['1'];
@@ -11,17 +12,22 @@ const off = v => !v || /^(0|off|false)$/i.test(String(v)), on = v => /^(1|on|tru
 const since = () => new Date(Date.now() + 8 * 3600e3 - 2000).toISOString().slice(0, 19).replace('T', ' ');
 const items = async () => api.related('Product Combos', pick, 'Combo Items', ['Product Variant']);
 const isJar = x => String(x['Product Variant']).endsWith(jarName);
+// every run of flow 08 puts the jar of flow 03 into a combo choice of its own: the message counts them all, and the jar leaves them all before Archive
+const holds = async () => (await api.find('Combo Items', jarName, ['Product Variant', 'Combo Choice Slot'], {pageSize: 100})).filter(isJar);
 await T.step(1, async c => {
   if (!(await items()).some(isJar)) { await ems.open('Product Combos', pick); await ems.addRow('Combo Items', {'Product Variant': `[${A3.code}] ${jarName}`}); await ems.save().catch(() => {}); await ems.discard().catch(() => {}); await sleep(5000); }
+  const n = (await holds()).length; c.ok('the jar stands in a combo choice', n >= 1, n);
   S.onHand = S.onHand || (await api.get('Products', A3.jar, ['On Hand']))['On Hand'];
   await ems.open('Products', A3.jar); const t0 = since(); const p = await ems.press('Archive'); let msg = JSON.stringify([p.messages, p.errors, p.window]);
-  for (let i = 0; i < 12 && !/cannot archive/i.test(msg); i++) { await sleep(5000); msg = cp.execFileSync('python3', [path.join(L.ROOT, 'said.py'), '--wf', '6aa8eb452fe3e8d6b31a6da2', '--since', t0], {cwd: L.ROOT}).toString().replace(/\s+/g, ' '); }
-  c.ok('message: part of a combo', /You cannot archive[^]*it is part of a combo, set as a special product in a Point of Sale, or sold at the till while a till session is open/i.test(msg) && /Combo choices: 1/i.test(msg) && /Shops[^:]*: 0/i.test(msg), msg.slice(-500));
+  for (let i = 0; i < 12 && !/cannot archive/i.test(msg); i++) { await sleep(5000); msg = (await sh([path.join(L.ROOT, 'said.py'), '--wf', '6aa8eb452fe3e8d6b31a6da2', '--since', t0])).toString().replace(/\s+/g, ' '); }
+  c.ok('message: part of a combo', /You cannot archive[^]*it is part of a combo, set as a special product in a Point of Sale, or sold at the till while a till session is open/i.test(msg) && new RegExp('Combo choices: ' + n + '\\b', 'i').test(msg) && /Shops[^:]*: 0/i.test(msg), msg.slice(-500));
   await sleep(5000); await c.rec('Products', A3.jar, {'Active': on});
 }, {limit: 200});
 await T.step(2, async c => {
-  const rows = await items(); if (rows.some(isJar)) { await ems.open('Product Combos', pick); const n = (await ems.rows('Combo Items')).findIndex(isJar) + 1; await ems.deleteRow('Combo Items', n); await ems.save().catch(() => {}); await ems.discard().catch(() => {}); await sleep(8000); }
+  const combos = [pick]; for (const name of new Set((await holds()).map(x => String(x['Combo Choice Slot'])).filter(Boolean))) for (const x of await api.find('Product Combos', name, ['Combo Choice Name'])) if (x['Combo Choice Name'] === name && x._rowid !== pick) combos.push(x._rowid);
+  for (const id of combos) if ((await api.related('Product Combos', id, 'Combo Items', ['Product Variant'])).some(isJar)) { await ems.open('Product Combos', id); const n = (await ems.rows('Combo Items')).findIndex(isJar) + 1; await ems.deleteRow('Combo Items', n); await ems.save().catch(() => {}); await ems.discard().catch(() => {}); await sleep(8000); }
   c.ok('not in pick one', !(await items()).some(isJar), JSON.stringify(await items()).slice(0, 200));
+  c.eq('combo choices that still hold the jar', (await holds()).filter(x => x['Combo Choice Slot']).length, 0);
   if (on((await api.get('Products', A3.jar, ['Active'])).Active)) { await ems.open('Products', A3.jar); const p = await ems.press('Archive', {confirm: false}); c.ok('it asks first', !!p.window, JSON.stringify(p).slice(0, 250)); await ems.page.locator('.Dialog:visible button, .hap-modal:visible button, .mdModal:visible button, button:visible').filter({hasText: /^\s*(Archive|OK|Confirm)\s*$/}).last().click(); await sleep(3000); }
   await c.until('Products', A3.jar, {'Active': off}, 75); await c.until('Product Variants', A3.jarV, {'Active': off}, 75);
   const inView = async (ws, v) => { await ems.list(ws, v); const r = await ems.listRows(jarName); await sleep(1500); return JSON.stringify(r).includes(jarName); };
@@ -44,6 +50,7 @@ await T.step(3, async c => {
 }, {limit: 240});
 
 // ═══ part 2
+const sh = async args => (await new Promise((ok, no) => process.getBuiltinModule('child_process').execFile('python3', args, {cwd: L.ROOT, maxBuffer: 3e7}, (e, o) => e ? no(e) : ok(o))));      // never blocks the browser's own loop
 const A3 = JSON.parse(process.getBuiltinModule('fs').readFileSync(path.join(L.ROOT, 'state/E2E-MASTER-03.json'))).runs; const cur = T.from('E2E-MASTER-03'), largeName = cur.names.large;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 const off = v => !v || /^(0|off|false)$/i.test(String(v)), on = v => /^(1|on|true|yes)$/i.test(String(v));
@@ -69,8 +76,8 @@ await T.step(5, async c => {
   const want = m => /cannot archive/i.test(m) && /Combo choices: 0/i.test(m) && /Open till sessions: [1-9]/i.test(m) && /close all till sessions/i.test(m);
   for (const [ws, id] of [['Products', S.large], ['Product Variants', S.largeV]]) {
     await ems.open(ws, id); const t0 = since(); const p = await ems.press('Archive'); let m = JSON.stringify([p.messages, p.errors, p.window]);
-    for (let i = 0; i < 10 && !want(m); i++) { await sleep(5000); const rows = cp.execFileSync('python3', [path.join(L.ROOT, 'hist.py'), '--since', t0, '--status', 'all'], {cwd: L.ROOT}).toString().split('\n').filter(x => x.includes(largeName) && /rchive/.test(x)); c.saw && (S.hist = rows.slice(0, 3).join(' / ').slice(0, 300));
-      m = cp.execFileSync('python3', [path.join(L.ROOT, 'said.py'), '--wf', ws === 'Products' ? '6aa8eb452fe3e8d6b31a6da2' : '6aa90fc08475f61d4ccd0f8b', '--since', t0], {cwd: L.ROOT}).toString().replace(/\s+/g, ' '); }
+    for (let i = 0; i < 10 && !want(m); i++) { await sleep(5000);
+      m = (await sh([path.join(L.ROOT, 'said.py'), '--wf', ws === 'Products' ? '6aa8eb452fe3e8d6b31a6da2' : '6aa90fc08475f61d4ccd0f8b', '--since', t0])).toString().replace(/\s+/g, ' '); }
     c.ok(ws + ': reason given', want(m), m.slice(-500));
     await sleep(8000); await c.rec(ws, id, {'Active': on}); }
   await c.rec('Products', S.large, {'Active': on});

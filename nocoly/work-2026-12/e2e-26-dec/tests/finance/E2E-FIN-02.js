@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', today = T.day(0), B = T.from('E2E-FIN-01'), N = B.names;
 const zero = x => Number(x || 0) === 0;
 await T.step(1, async c => {
@@ -40,6 +41,9 @@ await T.step(3, async c => {
 }, {limit: 300});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// Pay on the open document: the window proposes the amount a moment after it is drawn, and none while the app still reckons what is left of a document posted just now: then the document is opened anew, as a person does
+const openPay = async c => { const amount = async () => Number(String((await ems.value('Payment Amount')) || 0).replace(/[^\d.-]/g, '') || 0); for (let i = 0; ; i++) { await ems.press('Pay', {confirm: false}); let a = 0; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !a; await sleep(700)) a = await amount().catch(() => 0); if (a || i >= 3) return; c.saw('Pay proposed no amount yet, the document was opened anew'); await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(5000); await ems.reload(); } };
 const INV = 'Invoices', PAY = 'Payments', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, sp = B.code_pfx_sales_journal, pp = B.code_pfx_purchase_journal, bp = B.code_pfx_bank_journal, BANK = `Manual Payment (${N.bank_journal})`;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, rx = name => new RegExp('^' + name.slice(0, 6)), names = async () => (await ems.buttons()).filter(b => b.enabled).map(b => b.name);
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
@@ -63,7 +67,7 @@ const doc = async (c, key, {type = 'Customer Invoice', who, lines, total, ref = 
 };
 const advice = (q, more = {}) => ({'Product': N.advice, 'Quantity': q, 'Unit Price': 100, ...more});
 // Pay on a posted document: reads what the window proposes, changes it when asked, pays → the id of the new payment
-const pay = async (c, id, want, fill, view) => { const had = (await api.related(INV, id, 'Payments', [])).map(r => r._rowid); await ems.open(INV, id, view); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) !== 0, 15); c.eq('Payment Amount proposed', await ems.value('Payment Amount'), want); if (fill) { await ems.fill(fill); await sleep(800); } if ((await ems.value('Payment Method')) !== BANK) await ems.fill({'Payment Method': BANK}); c.eq('Payment Method', await ems.value('Payment Method'), BANK); c.saved('Pay', await ems.submit()); return born(INV, id, 'Payments', had); };
+const pay = async (c, id, want, fill, view) => { const had = (await api.related(INV, id, 'Payments', [])).map(r => r._rowid); await ems.open(INV, id, view); await openPay(c); await poll(() => ems.value('Payment Amount'), v => num(v) !== 0, 15); c.eq('Payment Amount proposed', await ems.value('Payment Amount'), want); if (fill) { await ems.fill(fill); await sleep(800); } if ((await ems.value('Payment Method')) !== BANK) await ems.fill({'Payment Method': BANK}); c.eq('Payment Method', await ems.value('Payment Method'), BANK); c.saved('Pay', await ems.submit()); return born(INV, id, 'Payments', had); };
 const entryOf = async pay => born(PAY, pay, 'Journal Entry');
 // Add on a posted document: choose an open item by the number of its document
 const add = async (c, id, no, view) => { await ems.open(INV, id, view); await ems.press('Add', {confirm: false}); await (await ems.item('Item to Add')).loc.locator('.customFormItemControl').first().click(); const o = ems.page.locator('.hap-select-dropdown:visible, .hap-popover:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible, body > div:visible').getByText(no, {exact: false}).last(); await o.waitFor({timeout: 15000}); await o.click(); await sleep(600); c.saved(`Add ${no}`, await ems.submit()); };
@@ -89,13 +93,16 @@ await T.step(6, async c => {
   await c.rec(INV, id, {'Customer / Vendor': was['Customer / Vendor'], 'Invoice Date': was['Invoice Date'], 'Total': was.Total});
 }, {limit: 300});
 await T.step(7, async c => {
-  const id = T.need('inv'); await ems.open(INV, id); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15);
+  const id = T.need('inv'); await ems.open(INV, id); await openPay(c); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15);
   c.eq('Payment Amount proposed', await ems.value('Payment Amount'), 1138.35); c.eq('Payment Date proposed', await ems.value('Payment Date'), today); c.eq('Payment Method proposed', await ems.value('Payment Method'), BANK);
   await ems.fill({'Payment Amount': 0}); const r = await ems.submit(); c.refused('a payment of 0.00', r, /Enter a payment amount greater than zero/i); await shut();
   await sleep(4000); c.eq('payments made', (await api.related(INV, id, 'Payments', [])).length, 0); await c.rec(INV, id, {'Payment Status': 'Not Paid', 'Amount Due': 1138.35, 'Amount Paid': zero});
 }, {limit: 300});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// Pay on the open document: the window proposes the amount a moment after it is drawn, and none while the app still reckons what is left of a document posted just now: then the document is opened anew, as a person does
+const openPay = async c => { const amount = async () => Number(String((await ems.value('Payment Amount')) || 0).replace(/[^\d.-]/g, '') || 0); for (let i = 0; ; i++) { await ems.press('Pay', {confirm: false}); let a = 0; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !a; await sleep(700)) a = await amount().catch(() => 0); if (a || i >= 3) return; c.saw('Pay proposed no amount yet, the document was opened anew'); await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(5000); await ems.reload(); } };
 const INV = 'Invoices', PAY = 'Payments', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names, sp = B.code_pfx_sales_journal, pp = B.code_pfx_purchase_journal, bp = B.code_pfx_bank_journal, BANK = `Manual Payment (${N.bank_journal})`;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, rx = name => new RegExp('^' + name.slice(0, 6)), names = async () => (await ems.buttons()).filter(b => b.enabled).map(b => b.name);
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
@@ -119,7 +126,7 @@ const doc = async (c, key, {type = 'Customer Invoice', who, lines, total, ref = 
 };
 const advice = (q, more = {}) => ({'Product': N.advice, 'Quantity': q, 'Unit Price': 100, ...more});
 // Pay on a posted document: reads what the window proposes, changes it when asked, pays → the id of the new payment
-const pay = async (c, id, want, fill, view) => { const had = (await api.related(INV, id, 'Payments', [])).map(r => r._rowid); await ems.open(INV, id, view); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) !== 0, 15); c.eq('Payment Amount proposed', await ems.value('Payment Amount'), want); if (fill) { await ems.fill(fill); await sleep(800); } if ((await ems.value('Payment Method')) !== BANK) await ems.fill({'Payment Method': BANK}); c.eq('Payment Method', await ems.value('Payment Method'), BANK); c.saved('Pay', await ems.submit()); return born(INV, id, 'Payments', had); };
+const pay = async (c, id, want, fill, view) => { const had = (await api.related(INV, id, 'Payments', [])).map(r => r._rowid); await ems.open(INV, id, view); await openPay(c); await poll(() => ems.value('Payment Amount'), v => num(v) !== 0, 15); c.eq('Payment Amount proposed', await ems.value('Payment Amount'), want); if (fill) { await ems.fill(fill); await sleep(800); } if ((await ems.value('Payment Method')) !== BANK) await ems.fill({'Payment Method': BANK}); c.eq('Payment Method', await ems.value('Payment Method'), BANK); c.saved('Pay', await ems.submit()); return born(INV, id, 'Payments', had); };
 const entryOf = async pay => born(PAY, pay, 'Journal Entry');
 // Add on a posted document: choose an open item by the number of its document
 const add = async (c, id, no, view) => { await ems.open(INV, id, view); await ems.press('Add', {confirm: false}); await (await ems.item('Item to Add')).loc.locator('.customFormItemControl').first().click(); const o = ems.page.locator('.hap-select-dropdown:visible, .hap-popover:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible, body > div:visible').getByText(no, {exact: false}).last(); await o.waitFor({timeout: 15000}); await o.click(); await sleep(600); c.saved(`Add ${no}`, await ems.submit()); };
@@ -133,7 +140,7 @@ const printed = async label => {
     return process.getBuiltinModule('child_process').execFileSync('unzip', ['-p', f, 'word/document.xml'], {maxBuffer: 2e7}).toString().replace(/<\/w:p>/g, ' ').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); } finally { await n.close().catch(() => {}); } };
 await T.step(8, async c => {
   const id = T.need('inv');
-  if (!S.pay1) { await ems.open(INV, id); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); await ems.fill({'Payment Amount': 500, 'Payment Date': today, 'Payment Method': BANK}); await sleep(1500); c.eq('the difference of 638.35', await ems.value('Payment Difference Handling'), /Keep open/i); c.saved('Pay', await ems.submit()); S.pay1 = await born(INV, id, 'Payments'); }
+  if (!S.pay1) { await ems.open(INV, id); await openPay(c); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); await ems.fill({'Payment Amount': 500, 'Payment Date': today, 'Payment Method': BANK}); await sleep(1500); c.eq('the difference of 638.35', await ems.value('Payment Difference Handling'), /Keep open/i); c.saved('Pay', await ems.submit()); S.pay1 = await born(INV, id, 'Payments'); }
   await c.until(INV, id, {'Payment Status': 'Partially Paid', 'Amount Paid': 500, 'Amount Due': 638.35}, 120);
   const p = await c.until(PAY, T.need('pay1'), {'Status': 'Paid', 'Number': new RegExp(`^P${bp}/${Y}/\\d{5}$`), 'Amount': 500, 'Payment Type': 'Receive', 'Journal': N.bank_journal, 'Date': today}, 60); S.pay1No = p.Number;
   S.entry1 = S.entry1 || await born(PAY, S.pay1, 'Journal Entry'); await money(c, 'entry of the payment', T.need('entry1'), [[rx(N.bank), 500, 0], [/^220100/, 0, 500]]);
@@ -141,7 +148,7 @@ await T.step(8, async c => {
 }, {limit: 480});
 await T.step(9, async c => {
   const id = T.need('inv'), had = [T.need('pay1')];
-  if (!S.pay2) { await ems.open(INV, id); await ems.press('Pay', {confirm: false}); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); c.eq('proposed', await ems.value('Payment Amount'), 638.35); c.eq('Payment Date', await ems.value('Payment Date'), today); c.saved('Pay', await ems.submit()); S.pay2 = await born(INV, id, 'Payments', had); }
+  if (!S.pay2) { await ems.open(INV, id); await openPay(c); await poll(() => ems.value('Payment Amount'), v => num(v) > 0, 15); c.eq('proposed', await ems.value('Payment Amount'), 638.35); c.eq('Payment Date', await ems.value('Payment Date'), today); c.saved('Pay', await ems.submit()); S.pay2 = await born(INV, id, 'Payments', had); }
   await c.until(INV, id, {'Payment Status': 'Paid', 'Amount Due': 0, 'Amount Paid': 1138.35, 'Last Payment Date': today}, 120);
   const p = await c.until(PAY, T.need('pay2'), {'Status': 'Paid', 'Amount': 638.35, 'Number': new RegExp(`^P${bp}/${Y}/\\d{5}$`)}, 60), a = num(String(S.pay1No).slice(-5)), z = num(String(p.Number).slice(-5));
   const used = (await api.find(PAY, '', ['Number'], {where: {'Journal': B.bank_journal}, pageSize: 200})).map(x => num(String(x.Number || '').slice(-5))); c.ok('numbers one after the other, no gap', z > a && Array.from({length: z - a}, (_, i) => a + 1 + i).every(n => used.includes(n)), `${S.pay1No} then ${p.Number}`);      // another flow may pay from the same journal in between

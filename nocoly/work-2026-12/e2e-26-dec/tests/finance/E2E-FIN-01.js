@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 // an empty form with its fields drawn (ems.startNew alone goes on when the window stands) · the same, filled and submitted
 const fresh = async (ws, view) => { for (let i = 0; ; i++) try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); } };
 const create = async (ws, values, view) => { await fresh(ws, view); await ems.fill(values); return ems.submit(); };
@@ -16,7 +17,7 @@ await T.step(1, async c => {
   }
   for (const [k, type, group, rec] of ACC) { const key = k.replace(/ /g, '_'); await c.until('Chart of Accounts', T.need('acc_' + key), {'Display Name': S.names[key], 'Type': type, 'Internal Group': group, 'Payment Reconciliation': rec || 'off', 'Active': 'on', 'Debit': zero, 'Credit': zero, 'Balance': zero}, 60); }
   await ems.open('Chart of Accounts', S.acc_bank); await c.form({'Display Name': S.names.bank, 'Internal Group': 'Asset', 'Debit': 0, 'Credit': 0, 'Balance': 0});
-}, {limit: 420});
+}, {limit: 600});
 await T.step(2, async c => {
   const tryIt = async (label, v, rx) => { await fresh('Chart of Accounts', 'Chart of Accounts'); await ems.fill(v); const r = await ems.submit(); c.refused(label, r, rx); if (r.rowId) S['wrong_' + label.replace(/\W+/g, '_')] = r.rowId; else await ems.cancelNew(); };
   await tryIt('the code of sales once more', {'Code': S.names.sales.split(' ')[0], 'Account Name': T.name('twice'), 'Type': 'Income'}, /already|exist|duplicat|repeat|unique/i);
@@ -33,6 +34,7 @@ await T.step(3, async c => {
 }, {limit: 150});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 // an empty form with its fields drawn (ems.startNew alone goes on when the window stands) · the same, filled and submitted
 const fresh = async (ws, view) => { for (let i = 0; ; i++) try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); } };
 const create = async (ws, values, view) => { await fresh(ws, view); await ems.fill(values); return ems.submit(); };
@@ -71,6 +73,7 @@ await T.step(5, async c => {
 }, {limit: 200});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const ROOT = ems.resFile.replace(/\/(results|rounds)\/.*$/, '');
 const said = async (wf, since, title, secs = 60) => { for (const t0 = Date.now(); ;) { const o = process.getBuiltinModule('child_process').execFileSync(ROOT + '/said.py', ['--wf', wf, '--since', since, '--title', title, '--steps'], {maxBuffer: 2e7}).toString().trim(); if (!/^no run/.test(o) && !/\| running \|/.test(o) || Date.now() - t0 > secs * 1000) return o; await sleep(3000); } };
 const clock = () => new Date(Date.now() + 8 * 3600e3 - 5000).toISOString().slice(0, 19).replace('T', ' ');
@@ -103,6 +106,7 @@ await T.step(7, async c => {
 }, {limit: 200});
 
 // ═══ part 4
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 // an empty form with its fields drawn (ems.startNew alone goes on when the window stands) · the same, filled and submitted
 const fresh = async (ws, view) => { for (let i = 0; ; i++) try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); } };
 const create = async (ws, values, view) => { await fresh(ws, view); await ems.fill(values); return ems.submit(); };

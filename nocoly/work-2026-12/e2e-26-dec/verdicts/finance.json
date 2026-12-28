@@ -91,14 +91,17 @@
   },
   {
    "id": "E2E-FIN-08",
-   "verdict": "satisfied",
-   "why": "A deposit was booked, its double was pointed out and cancelled, and it paid two invoices in part; 6.00 paid too much stayed as a credit and was used later. A rejected payment left the invoice paid as in Odoo, and a cancelled or corrected one opened it again with the right rest.",
+   "verdict": "bug",
+   "why": "A deposit was booked, its double was pointed out and cancelled, and it paid two invoices in part; 6.00 paid too much stayed as a credit and was used later. A rejected payment left the invoice paid as in Odoo, and a cancelled or corrected one opened it again with the right rest. Two faults of a quick hand: a payment confirmed right after it was saved can be booked without its number (seen once), and Cancel right after Reset to Draft is followed only two minutes later. Two faults of a quick hand: a payment confirmed right after it was saved can be booked without its number (seen once), and Cancel right after Reset to Draft is followed only two minutes later.",
    "records": [
     "Payments of TEST 26DEC FIN Taman Hijau: PHJWFW/2026/00016 to 00019",
     "Invoices KZWSQ/2026/00011 to 00013"
    ],
    "not_tested": [],
-   "findings": []
+   "findings": [
+    "E2E-FIN-B12",
+    "E2E-FIN-B11"
+   ]
   },
   {
    "id": "E2E-FIN-09",
@@ -483,6 +486,49 @@
    "old": "",
    "flow": "E2E-FIN-17",
    "id": "E2E-FIN-B10"
+  },
+  {
+   "id": "E2E-FIN-B11",
+   "step": 8,
+   "kind": "gap",
+   "title": "Reset to Draft and Cancel pressed one after the other on a payment: its entry stands and the invoice reads Paid for two more minutes",
+   "happens": "Reset to Draft at 00:23:42, Cancel at 00:23:52: the payment reads Canceled at once, but its journal entry was taken off at 00:25:55 and the invoice read Paid until 00:26:03. The same at 00:37 (second try). When some 15 seconds lie between the two presses, both follow within 5 to 10 seconds.",
+   "should": "The entry goes and the invoice is open again within seconds after Cancel, as after any other change of a payment (Odoo does it in the same step).",
+   "repeat": "Pay an invoice, open the payment, press Mark as Sent, Reject, Reset to Draft and at once Cancel; look at the invoice.",
+   "cause": "proved: workflow Payments: number it, and the invoice follows 6ac47926a7d6780599905412 still runs for the change to Draft when Cancel comes, so HAP starts no run for Cancel. The running one sees the cancelled payment, goes into the branch \"Was a confirmed payment cancelled?\" and waits there two minutes (\"Wait until its expenses have followed\") before it looks whether the payment changed meanwhile and books it again.",
+   "where": "Payments / Payments: number it, and the invoice follows 6ac47926a7d6780599905412, steps Was a confirmed payment cancelled? and Did the payment change meanwhile?",
+   "owner": "Casimir",
+   "effect": "The cashier who cancels a payment sees the invoice as paid for two minutes and may think that Cancel did not work.",
+   "evidence": [
+    "run 6b313b93f628c04aa37958c4 (28 December 00:23:47 to 00:28:10)",
+    "payment 76396f1e-8ddb-49bd-9f82-215d9ad9b940, invoice XWVCB/2026/00013",
+    "payment a8e1d036-5bd7-4def-b96d-c46e0a9fcb33 (second try)"
+   ],
+   "times_seen": 2,
+   "old": "",
+   "flow": "E2E-FIN-08"
+  },
+  {
+   "id": "E2E-FIN-B12",
+   "step": 2,
+   "kind": "bug",
+   "title": "A payment confirmed right after it was saved can be booked without a number: its posted entry reads \"Draft\" for good",
+   "happens": "Payment PRKXNY/2026/00040 (RM 200.00) was saved at 12:54:42 and confirmed at 12:54:51 on 27 December. Its journal entry was made at 12:54:52, the number came at 12:54:57. The entry is Posted and its Number still reads \"Draft\"; the statement of account lists the payment as \"Draft\", and Add on an invoice shows \"Draft\" as well. It is the only posted entry of the app with this number (looked through on 28 December).",
+   "should": "A posted entry always carries a number, and the entry of a payment the number of the payment (Odoo: account_payment.action_post posts the entry, and posting gives the number in the same step).",
+   "repeat": "Payments > + New, save, open it and press Confirm at once, so that the press falls into the first run of \"Payments: number it, and the invoice follows\". Seen once in the repeats (E2E-FIN-14, round 2, second try, steps 1, 5, 7 and 12); four quick tries on 28 December (Confirm answered 9 to 17 s after saving) went right.",
+   "cause": "proved: sub-process Invoicing Sub - Book one payment 6b1613c4406cffbe8ad9d1f5 is started for the draft (12:54:47) and reads the payment as it now stands 4 s later: Paid already, but not yet numbered. Its code step \"Work out its journal entry\" makes the entry with an empty Number (act = make when there is no entry); the next run gives the number, but the same step compares only the items of the entry, not its Number, so the entry is left as it is.",
+   "where": "Payments / Invoicing Sub - Book one payment 6b1613c4406cffbe8ad9d1f5, step Work out its journal entry",
+   "owner": "Casimir",
+   "effect": "The bookkeeper finds a posted entry without a number in the bank journal, and the customer reads \"Draft\" on his statement.",
+   "evidence": [
+    "run 6b309a1be4b29d3f7d3e452d (Confirm, 12:54:51)",
+    "run 6b309a175f5d49a633dddc80 (Book one payment, 12:54:51, made the entry)",
+    "run 6b309a20fde3866cd82f0f09 (number, 12:54:56)",
+    "payment 2cd53e26-ef16-4a39-8e46-29d10c348897, entry aa507553-b07a-4639-9d2c-88c3aa097614"
+   ],
+   "times_seen": 1,
+   "old": "",
+   "flow": "E2E-FIN-08"
   }
  ],
  "noticed": [

@@ -1,6 +1,6 @@
 // ═══ part 1
 const C = T.from('E2E-MASTER-01').names, V = T.from('E2E-MASTER-02').names;
-S.names = S.names || {jar: T.name('glass jar'), large: T.name('glass jar large'), eco: T.name('eco'), ref: T.name('jars'), first: T.name('first jars'), bad1: T.name('bad cost'), bad2: T.name('bad price')}; const N = S.names;
+S.names = S.names || {jar: T.name('preserving jar'), large: T.name('preserving jar large'), eco: T.name('eco'), ref: T.name('jars'), first: T.name('first jars'), bad1: T.name('bad cost'), bad2: T.name('bad price')}; const N = S.names;
 S.code = S.code || T.code('jarcode', 8, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'); S.bar = S.bar || T.code('jarbar', 13, '0123456789');
 await T.step(1, async c => {
   for (const [label, v, re] of [['no name', {'Sales Price': 1}, /name/i], ['cost -1', {'Name': N.bad1, 'Cost': -1}, /cost of a product can.t be negative/i], ['price -1', {'Name': N.bad2, 'Sales Price': -1}, /greater than or equal to 0|at least 0/i]]) {
@@ -36,8 +36,10 @@ const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs
 const born = async (ws, id, table) => ((await poll(async () => (await api.related(ws, id, table, [])))) || [])[0]?._rowid;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 await T.step(6, async c => {
-  if (!S.price) { await ems.open('Products', S.jar); await ems.tab('Inventory'); const r = await ems.addRow('Vendors', {'Vendor': V.ven, 'Quantity': 10, 'Unit Price': 9, 'Delivery Lead Time': 5}); c.saved('price', r); S.price = r.rowId; }
-  if (!S.po) { await ems.startNew('Purchase Orders', 'Requests for Quotation'); await ems.fill({'Vendor': V.ven, 'Vendor Reference': N.first}); await sleep(2500); await ems.addRow('Order Lines', {'Product': N.jar, 'Quantity': 20}); const r = await ems.submit(); c.saved('request', r); S.po = r.rowId; }
+  // an own vendor like the one of flow 02: a request for quotation that another flow left open with a shared vendor would take in the replenishment of step 13
+  if (!S.ven) { const v = await ems.create('Contacts', {'Name': T.name('kiln works'), 'Country': 'Singapore', 'Vendor Payment Terms': '45 Days', 'Buyer': 'Boon Hong Chai (Travis)'}, 'Contacts'); c.saved('own vendor', v); S.ven = v.rowId; S.venName = T.name('kiln works'); }
+  if (!S.price) { await ems.open('Products', S.jar); await ems.tab('Inventory'); const r = await ems.addRow('Vendors', {'Vendor': S.venName, 'Quantity': 10, 'Unit Price': 9, 'Delivery Lead Time': 5}); c.saved('price', r); S.price = r.rowId; }
+  if (!S.po) { await ems.startNew('Purchase Orders', 'Requests for Quotation'); await ems.fill({'Vendor': S.venName, 'Vendor Reference': N.first}); await sleep(2500); await ems.addRow('Order Lines', {'Product': N.jar, 'Quantity': 20}); const r = await ems.submit(); c.saved('request', r); S.po = r.rowId; }
   // the vendor is in Singapore: the request takes Foreign Trade, which has no domestic taxes (Odoo map_tax drops 10% G); the flow expected 198
   await c.until('Purchase Orders', T.need('po'), {'Fiscal Position': /Foreign Trade/, 'Untaxed Amount': 180, 'Taxes': 0, 'Total': 180}, 90);
   await c.lines('Purchase Orders', S.po, 'Order Lines', [{'Product': new RegExp(N.jar + '$'), 'Unit Price': 9, 'Description': /Pack in straw/}], {secs: 30});
@@ -61,10 +63,10 @@ await T.step(8, async c => {
 await T.step(9, async c => {
   const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
   // the flow's delivery address was added without a country (orders then take Foreign Trade and no tax): complete it, as a user with a real address would
-  if (!S.dlv) { const d = T.from('E2E-MASTER-01').dlv; c.saved('country on the delivery address', await ems.edit('Contacts', d, {'Country': 'Malaysia'})); S.dlv = d; await sleep(6000); }
+  if (!S.dlv) { const d = T.from('E2E-MASTER-01').dlv; if (!/Malaysia/.test((await api.get('Contacts', d, ['Country']))['Country'] || '')) { c.saved('country on the delivery address', await ems.edit('Contacts', d, {'Country': 'Malaysia'})); await sleep(6000); } await c.until('Contacts', d, {'Country': /Malaysia/}, 30); S.dlv = d; }
   if (!S.so) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': C.co, 'Customer Reference': N.ref}); await sleep(2000);
     const ws = (await ems.item('Order Lines')).c.dataSource; await ems.addRow('Order Lines', {}); await ems.openRow('Order Lines', 1);
-    for (const [what, word] of [['code', S.code], ['part of name', N.jar.slice(-9)], ['barcode', S.bar]]) { const o = await Till.offers('Product', word, {ws}); c.ok('search by ' + what + ' offers the jar', JSON.stringify(o).includes(N.jar), JSON.stringify(o).slice(0, 200)); }
+    for (const [what, word] of [['code', S.code], ['part of name', N.jar.split(' ').slice(3).join(' ')], ['barcode', S.bar]]) { const o = await Till.offers('Product', word, {ws}); c.ok('search by ' + what + ' offers the jar', JSON.stringify(o).includes(N.jar), JSON.stringify(o).slice(0, 200)); }
     await ems.fill({'Product': N.jar, 'Quantity': 3}, {ws}); await sleep(1500); await ems.closeRow();
     const r = await ems.submit(); c.saved('quotation', r); S.so = r.rowId; }
   await c.until('Orders', T.need('so'), {'Untaxed Amount': 75, 'Tax': 7.5, 'Total': 82.5}, 75);
@@ -106,8 +108,10 @@ await T.step(12, async c => {
   for (const [f, o, n] of [['Sales Price', '25', '27.5'], ['Cost', '10', '11']]) c.ok('log names ' + f, new RegExp('"name":"' + f + '".{0,200}?"oldValue":"' + o + '(\\.0+)?".{0,200}?"newValue":"' + n.replace('.', '\\.') + '0*(\\.0+)?"').test(lg), (lg.match(new RegExp('"name":"' + f + '".{0,160}')) || ['not in the log'])[0]);
 }, {limit: 240});
 await T.step(13, async c => {
-  if (!S.repl) { S.had = (await api.find('Purchase Orders', '', ['Status'], {where: {'Vendor': T.from('E2E-MASTER-02').ven}, pageSize: 100})).map(x => x._rowid); await ems.open('Product Variants', T.need('jarV')); await press(c, 'Replenish', {fill: {'Replenish: Quantity': 12, 'Replenish: Warehouse': 'Shah Alam Warehouse'}}); S.repl = true; }
-  let po; for (let i = 0; i < 50 && !po; i++) { po = (await api.find('Purchase Orders', '', ['Status'], {where: {'Vendor': S.vend || T.from('E2E-MASTER-02').ven}, pageSize: 100})).find(x => !S.had.includes(x._rowid) && x._rowid !== S.po); if (!po) await sleep(1500); }
+  if (!S.repl) { S.had = (await api.find('Purchase Orders', '', ['Status'], {where: {'Vendor': T.need('ven')}, pageSize: 100})).map(x => x._rowid); await ems.open('Product Variants', T.need('jarV')); await press(c, 'Replenish', {fill: {'Replenish: Quantity': 12, 'Replenish: Warehouse': 'Shah Alam Warehouse'}}); S.repl = true; }
+  // other flows buy from the same vendor at the same time: the own request is the new one with a line of the own jar
+  let po; const mine = new RegExp(N.jar + '$');
+  for (let i = 0; i < 50 && !po; i++) { for (const x of (await api.find('Purchase Orders', '', ['Status'], {where: {'Vendor': S.ven}, pageSize: 100})).filter(x => !S.had.includes(x._rowid) && x._rowid !== S.po)) if ((await api.related('Purchase Orders', x._rowid, 'Order Lines', ['Product'])).some(l => mine.test(l.Product))) { po = x; break; } if (!po) await sleep(1500); }
   c.ok('a request to the vendor was made', !!po, 'none'); S.po2 = po && po._rowid;
   await c.lines('Purchase Orders', T.need('po2'), 'Order Lines', [{'Product': new RegExp(N.jar + '$'), 'Quantity': 12, 'Unit Price': 9}], {secs: 45});
   await c.until('Products', S.jar, {'Forecasted': 15}, 20);

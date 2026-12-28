@@ -43,6 +43,7 @@ await T.step(4, async c => {
 }, {limit: 240});
 
 // ═══ part 3
+const sh = async args => (await new Promise((ok, no) => process.getBuiltinModule('child_process').execFile('python3', args, {cwd: L.ROOT, maxBuffer: 3e7}, (e, o) => e ? no(e) : ok(o))));      // never blocks the browser's own loop
 const N = S.names, goods = T.from('E2E-MASTER-10').names.goods, today = T.day(0), cahaya = T.from('E2E-MASTER-09').cahaya;
 const cp = process.getBuiltinModule('child_process');
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
@@ -63,7 +64,7 @@ await T.step(6, async c => {
   c.saw(`the flow expected the credit note ${n} as a line, but it was set against ${a} by itself (Amount Due 0): a statement of what is still owed shows ${a} with 70.00 open. The draft is not listed`);
   const before = (await sts(cahaya)).length; const since = new Date(Date.now() + 8 * 3600e3 - 2000).toISOString().slice(0, 19).replace('T', ' ');
   await ems.open('Contacts', cahaya); const p = await ems.press('Statement of Account'); let msg = JSON.stringify([p.messages, p.errors, p.window]);
-  for (let i = 0; i < 12 && !/nothing open/i.test(msg); i++) { await sleep(5000); msg = cp.execFileSync('python3', [path.join(L.ROOT, 'said.py'), '--wf', '6b2ac62bf628c04aa3d2fbb2', '--since', since], {cwd: L.ROOT}).toString().replace(/\s+/g, ' '); }
+  for (let i = 0; i < 12 && !/nothing open/i.test(msg); i++) { await sleep(5000); msg = (await sh([path.join(L.ROOT, 'said.py'), '--wf', '6b2ac62bf628c04aa3d2fbb2', '--since', since])).toString().replace(/\s+/g, ' '); }
   c.ok('message: nothing open', /has nothing open, so no statement was made/i.test(msg), msg.slice(-300)); c.eq('statements of the second company', (await sts(cahaya)).length, before);
 }, {limit: 240});
 await T.step(7, async c => {
@@ -78,6 +79,7 @@ await T.step(7, async c => {
 }, {limit: 240});
 
 // ═══ part 4
+const sh = async args => (await new Promise((ok, no) => process.getBuiltinModule('child_process').execFile('python3', args, {cwd: L.ROOT, maxBuffer: 3e7}, (e, o) => e ? no(e) : ok(o))));      // never blocks the browser's own loop
 const N = S.names, goods = T.from('E2E-MASTER-10').names.goods, B = T.from('E2E-MASTER-02'), ven = B.ven, vname = B.names.ven;
 const cp = process.getBuiltinModule('child_process');
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
@@ -104,7 +106,7 @@ await T.step(9, async c => {
 await T.step(10, async c => {
   const now = Date.now() + 8 * 3600e3, stamp = ms => new Date(ms).toISOString().slice(0, 19).replace('T', ' ');
   for (const [name, wf, hours] of [['credit limit, nightly', '6b2ad3f7ffa867db91ab4278', 24.5], ['total invoiced, hourly', '6b2af23de4b29d3f7df06c8d', 1.2], ['count sold, nightly', '6b2ba7ecbecccd95cf4c44ef', 24.5]]) {
-    const rows = cp.execFileSync('python3', [path.join(L.ROOT, 'hist.py'), '--since', stamp(now - 25 * 3600e3), '--wf', wf, '--status', 'all'], {cwd: L.ROOT}).toString().split('\n').filter(x => /^\d{4}-\d\d-\d\d /.test(x));
+    const rows = (await sh([path.join(L.ROOT, 'hist.py'), '--since', stamp(now - 25 * 3600e3), '--wf', wf, '--status', 'all'])).toString().split('\n').filter(x => /^\d{4}-\d\d-\d\d /.test(x));
     const last = rows.map(x => x.slice(0, 19)).sort().pop(); const age = last ? (now - Date.parse(last.replace(' ', 'T') + 'Z')) / 3600e3 : 999;
     const bad = rows.filter(x => /\|\s*(fail|stop|error)/i.test(x));
     c.ok(name + ': ran in time, none failed', age <= hours && !bad.length, `runs ${rows.length}, last ${last}, not done ${bad.length}`); }

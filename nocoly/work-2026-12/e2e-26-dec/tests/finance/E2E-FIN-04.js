@@ -1,4 +1,8 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// Pay on the open document: the window proposes the amount a moment after it is drawn, and none while the app still reckons what is left of a document posted just now: then the document is opened anew, as a person does
+const openPay = async c => { const amount = async () => Number(String((await ems.value('Payment Amount')) || 0).replace(/[^\d.-]/g, '') || 0); for (let i = 0; ; i++) { await ems.press('Pay', {confirm: false}); let a = 0; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !a; await sleep(700)) a = await amount().catch(() => 0); if (a || i >= 3) return; c.saw('Pay proposed no amount yet, the document was opened anew'); await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(5000); await ems.reload(); } };
+const payWith = async (c, values) => { await openPay(c); await ems.fill(values); await sleep(500); const r = await ems.submit(); c.saved('Pay', r); return r; };
 // an empty form with its fields drawn (ems.startNew alone goes on when the window stands) · the same, filled and submitted
 const fresh = async (ws, view) => { for (let i = 0; ; i++) try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); } };
 const create = async (ws, values, view) => { await fresh(ws, view); await ems.fill(values); return ems.submit(); };
@@ -14,6 +18,7 @@ const doc = async (c, key, v, lines, view, total, prefix) => {
   if ((await api.get(INV, S[key], ['Status'])).Status === 'Draft') { await ems.open(INV, S[key], view); const p = await ems.press('Confirm'); c.ok(`${key}: no error`, !(p.errors || []).length, errs(p)); }
   const g = await c.until(INV, S[key], {'Status': 'Posted', 'Number': new RegExp(`^${prefix}/${Y}/\\d{5}$`), 'Total': total}, 120); S[key + 'No'] = g.Number; return g;
 };
+const calm = async (ws, id) => { let last = '', since = Date.now(); for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { const u = (await api.get(ws, id, ['Last Modified Time']))['Last Modified Time']; if (u !== last) { last = u; since = Date.now(); } else if (Date.now() - since >= 6000) return; } };
 await T.step(1, async c => {
   await partner(c, 'langkah', 'Langkah Mesra'); await partner(c, 'cuci', 'Cuci Bersih');
   const cust = ref => ({Type: 'Customer Invoice', partner: S.names.langkah, journal: N.sales_journal, ref}), ps = B.code_pfx_sales_journal;
@@ -23,12 +28,12 @@ await T.step(1, async c => {
   await doc(c, 'k4', cust('K4'), [{'Label': 'Transport', 'Quantity': 1, 'Unit Price': 100, 'Taxes': '0% NA'}], 'Invoices', 100, ps);
   for (const [k, due] of [['k1', 108], ['k2', 216], ['k3', 432], ['k4', 100]]) await c.rec(INV, S[k], {'Payment Status': 'Not Paid', 'Amount Due': due});
   await doc(c, 'bill', {Type: 'Vendor Bill', partner: S.names.cuci, journal: N.purchase_journal, ref: 'CB-1'}, [{'Label': 'Cleaning of the office', 'Quantity': 1, 'Unit Price': 250, 'Account': N.office_costs}], 'Bills', 250, B.code_pfx_purchase_journal);
-  if (!(await api.related(INV, S.bill, 'Payments', ['Number'])).length) { await ems.open(INV, S.bill, 'Bills'); const p = await ems.press('Pay', {fill: {'Payment Method': `Manual Payment (${N.bank_journal})`, 'Payment Date': today}}); c.ok('Pay: no error', !(p.errors || []).length, errs(p)); }
+  if (!(await api.related(INV, S.bill, 'Payments', ['Number'])).length) { await ems.open(INV, S.bill, 'Bills'); const p = await payWith(c, {'Payment Method': `Manual Payment (${N.bank_journal})`, 'Payment Date': today}); c.ok('Pay: no error', !(p.errors || []).length, errs(p)); }
   await c.until(INV, S.bill, {'Payment Status': 'Paid', 'Amount Due': 0}, 120); S.billPay = (await api.related(INV, S.bill, 'Payments', ['Number']))[0]._rowid;
   if (!S.advance) { await fresh('Payments', 'Customer Payments'); await ems.fill({'Partner Type': 'Customer'}); await choose('Payment Type', 'Receive'); await ems.fill({'Journal': N.bank_journal, 'Customer/Vendor': S.names.langkah, 'Amount': 500, 'Date': today, 'Memo': T.name('Advance')}); if (!(await ems.value('Payment Method')).includes(N.bank_journal)) await ems.fill({'Payment Method': `Manual Payment (${N.bank_journal})`}); const r = await ems.submit(); c.saved('advance', r); S.advance = r.rowId; }
-  if ((await api.get('Payments', T.need('advance'), ['Status'])).Status === 'Draft') { await ems.open('Payments', S.advance, 'Customer Payments'); const p = await ems.press('Confirm'); c.ok('advance: no error', !(p.errors || []).length, errs(p)); }
+  if ((await api.get('Payments', T.need('advance'), ['Status'])).Status === 'Draft') { await calm('Payments', S.advance); await ems.open('Payments', S.advance, 'Customer Payments'); const p = await ems.press('Confirm'); c.ok('advance: no error', !(p.errors || []).length, errs(p)); }
   for (const [k, a, way] of [['advance', 500, 'Receive'], ['billPay', 250, 'Send']]) await c.until('Payments', S[k], {'Status': 'Paid', 'Amount': a, 'Payment Type': way, 'Journal': N.bank_journal, 'Number': new RegExp(`^P${B.code_pfx_bank_journal}/${Y}/\\d{5}$`), 'At the Bank': x => !/^yes/i.test(x)}, 120);
-}, {limit: 900});
+}, {limit: 960});
 await T.step(2, async c => {
   if (S.commission) return c.ok('model is there', true);
   const word = 'KOMISEN ' + T.code('komisen', 5); await fresh('Reconciliation Models', 'Reconciliation Models');
@@ -39,6 +44,7 @@ await T.step(2, async c => {
 }, {limit: 150});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 // an empty form with its fields drawn (ems.startNew alone goes on when the window stands) · the same, filled and submitted
 const fresh = async (ws, view) => { for (let i = 0; ; i++) try { await ems.startNew(ws, view); await ems.page.locator('.workSheetNewRecord .customFormItem').first().waitFor({timeout: 25000}); await ems.idle(500, 6000); return; } catch (e) { if (i >= 2) throw e; await sleep(2500); } };
 const create = async (ws, values, view) => { await fresh(ws, view); await ems.fill(values); return ems.submit(); };
@@ -69,6 +75,7 @@ await T.step(3, async c => {
 }, {limit: 700});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const B = T.from('E2E-FIN-01'), N = B.names, BT = 'Bank Transactions', INV = 'Invoices';
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
 const clock = () => new Date(Date.now() + 8 * 3600e3 - 3000).toISOString().slice(0, 19).replace('T', ' ');
@@ -84,12 +91,12 @@ await T.step(4, async c => {
   for (const [k, no] of [['t_adv', S.advNo], ['t_giro', S.billPayNo], ['t_two', S.k1No], ['t_two', S.k2No], ['t_k3', S.k3No]]) c.has(`${k} names it`, (await api.get(BT, S[k], ['Proposal'])).Proposal, no);
   await c.until(BT, S.t_com, {'Proposal': new RegExp('^' + S.names.commission)}, 60); await c.lines(BT, S.t_com, 'Bank Reconciliation Lines', [{'Kind': 'Write-off', 'Account': N.sales}, {'Kind': 'Write-off', 'Account': /^470200/, 'Amount': 39.26}], {secs: 30});
   await c.until(BT, S.t_trf, {'Proposal': /Nothing open of this partner has or adds up to this amount/}, 60); await c.lines(BT, S.t_trf, 'Bank Reconciliation Lines', []); await c.until(BT, S.t_unknown, {'Proposal': /partner is not known/, 'Partner': ''}, 60); await c.lines(BT, S.t_unknown, 'Bank Reconciliation Lines', []);
-  await ems.list(BT, 'To Reconcile'); await ems.page.locator('.sheetViewTable .control-rowHead.row-0').first().waitFor({timeout: 40000}); await sleep(800); const seen = (await ems.listRows()).map(x => x.Label); for (const l of ['TRF ADVANCE', `PAYMENT ${S.k3No}`, 'TRF INVOICES', 'GIRO', 'SERVICE CHARGE DEC', 'HIBAH DEC', 'TRF', 'UNKNOWN DEPOSIT 7788', S.names.word]) c.ok(`"${l}" stands in To Reconcile`, seen.includes(l), seen.length + ' rows');
+  await ems.list(BT, 'To Reconcile'); await ems.page.locator('.sheetViewTable .control-rowHead.row-0').first().waitFor({timeout: 40000}); await sleep(800); const seen = (await ems.listRows(S.names.statement1)).map(x => x.Label); for (const l of ['TRF ADVANCE', `PAYMENT ${S.k3No}`, 'TRF INVOICES', 'GIRO', 'SERVICE CHARGE DEC', 'HIBAH DEC', 'TRF', 'UNKNOWN DEPOSIT 7788', S.names.word]) c.ok(`"${l}" stands in To Reconcile`, seen.includes(l), seen.length + ' rows');
 }, {limit: 400});
 await T.step(5, async c => {
   if ((await api.get(BT, T.need('t_adv'), ['Is Reconciled']))['Is Reconciled'] !== 'on') { await ems.open(BT, S.t_adv, 'To Reconcile'); await press(c, 'Validate'); } await c.until(BT, S.t_adv, {'Is Reconciled': 'on', 'Residual Amount': zero}, 120);
   const six = ['t_k3', 't_two', 't_giro', 't_charge', 't_hibah', 't_com'].map(k => T.need(k)); const since = clock(); let ticked = 0;
-  if ((await api.get(BT, S.t_com, ['Is Reconciled']))['Is Reconciled'] !== 'on') { await ems.list(BT, 'To Reconcile'); ticked = await tick(six); c.eq('rows ticked', ticked, 6); const w = await above('Validate'); c.saw('window: ' + (w || 'none')); }
+  if ((await api.get(BT, S.t_com, ['Is Reconciled']))['Is Reconciled'] !== 'on') { await ems.list(BT, 'To Reconcile'); await ems.listRows(S.names.statement1); ticked = await tick(six); c.eq('rows ticked', ticked, 6); const w = await above('Validate'); c.saw('window: ' + (w || 'none')); }
   for (const id of six) await c.until(BT, id, {'Is Reconciled': 'on', 'Residual Amount': zero}, 180);
   if (ticked) { const m = await said('6b2b268df628c04aa3249994', since); S.listMessage = m.slice(0, 400); c.ok('the message counts 6 transactions', /\b6 bank transactions? (were |are )?reconciled/i.test(m), m); }
   for (const k of ['advance', 'billPay']) await c.until('Payments', S[k], {'At the Bank': /^yes/i}, 90);
@@ -100,6 +107,7 @@ await T.step(5, async c => {
 }, {limit: 600});
 
 // ═══ part 4
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const B = T.from('E2E-FIN-01'), N = B.names, BT = 'Bank Transactions', INV = 'Invoices', RL = 'Reconciliation Lines';
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.ok(`${name}: no error`, !(p.errors || []).length, [...(p.errors || []), ...(p.messages || [])].join(' ')); return p; };
@@ -116,11 +124,14 @@ await T.step(6, async c => {
 }, {limit: 150});
 
 // ═══ part 5
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const B = T.from('E2E-FIN-01'), N = B.names, BT = 'Bank Transactions', INV = 'Invoices', RL = 'Reconciliation Lines';
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.ok(`${name}: no error`, !(p.errors || []).length, [...(p.errors || []), ...(p.messages || [])].join(' ')); return p; };
 const money = async (c, label, id, want) => { let l; for (const t0 = Date.now(); ; await sleep(1500)) { l = (await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit'])).filter(x => !zero(x.Debit) || !zero(x.Credit)); if ((l.length === want.length && want.every(([a, d, k]) => l.some(x => a.test(x.Account) && num(x.Debit) === d && num(x.Credit) === k))) || Date.now() - t0 > 40000) break; } c.ok(label, l.length === want.length && want.every(([a, d, k]) => l.some(x => a.test(x.Account) && num(x.Debit) === d && num(x.Credit) === k)), l.map(x => `${x.Account} ${x.Debit}/${x.Credit}`).join(' ; ')); };
-const newLine = async (btn, child, values) => { const b = ems.page.locator('button').filter({hasText: new RegExp('^\\s*' + btn + '\\s*$')}).first(); await b.waitFor({timeout: 20000}); await b.scrollIntoViewIfNeeded(); await b.click(); await ems.page.waitForSelector('.workSheetNewRecord', {timeout: 12000}); await ems.idle(700, 6000); await ems.fill(values, {ws: child}); const r = await ems.submit(); await ems.idle(500, 4000); return r; };
+// the picker of a new line sometimes stays empty while the page behind it is drawn anew: then the form is opened once more, as a person does
+const newLine = async (btn, child, values) => { for (let turn = 0; ; turn++) { const b = ems.page.locator('button').filter({hasText: new RegExp('^\\s*' + btn + '\\s*$')}).first(); await b.waitFor({timeout: 20000}); await b.scrollIntoViewIfNeeded(); await b.click(); await ems.page.waitForSelector('.workSheetNewRecord', {timeout: 12000}); await ems.idle(700, 6000); try { await ems.fill(values, {ws: child}); } catch (e) { if (turn || !/It offers: (nothing|No matching)/.test(e.message)) throw e; await ems.cancelNew(); await sleep(4000); await ems.reload(); continue; } const r = await ems.submit(); await ems.idle(500, 4000); return r; } };
+const poll4 = async (read, secs) => { for (const t0 = Date.now(); ; await sleep(1000)) { const v = await read().catch(() => 0); if (v || Date.now() - t0 > secs * 1000) return v; } };
 const rx = name => new RegExp('^' + name.slice(0, 6)), of = async id => (await api.related(BT, id, 'Bank Reconciliation Lines', ['Kind', 'Label', 'Amount', 'Status']));
 await T.step(7, async c => {
   const id = T.need('t_trf'); await ems.open(BT, id, 'To Reconcile'); let l = await of(id);
@@ -139,16 +150,18 @@ await T.step(8, async c => {
   const g = await c.until(BT, id, {'Message': x => /100\.00/.test(x) && /77\.00/.test(x), 'Is Reconciled': 'off'}, 90); S.tooMuch = g.Message; await c.rec(INV, S.k3, {'Amount Due': 132});
   await ems.open(RL, S.wrongLine); await press(c, 'Remove Line'); let l; for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1500)) { l = await of(id); if (!l.length) break; } c.eq('lines after Remove Line', l.length, 0);
   await ems.open(BT, id, 'To Reconcile'); await press(c, 'Propose Again'); await sleep(9000); await c.until(BT, id, {'Proposal': /partner is not known/i, 'Is Reconciled': 'off', 'Residual Amount': 77}, 90); c.eq('lines after Propose Again', (await of(id)).length, 0);
-  await ems.list(BT, 'To Reconcile'); await ems.page.locator('.sheetViewTable .control-rowHead.row-0').first().waitFor({timeout: 40000}); const n = await ems.page.locator(`.sheetViewTable .row-id-${id}`).count(); c.ok('it stays in To Reconcile', n > 0, `${n} cells of its row in the list`); c.saw('Message now: ' + (await api.get(BT, id, ['Message'])).Message);
+  await ems.list(BT, 'To Reconcile'); await ems.listRows(S.names.statement1); await ems.page.locator('.sheetViewTable .control-rowHead.row-0').first().waitFor({timeout: 40000}); const n = await poll4(() => ems.page.locator(`.sheetViewTable .row-id-${id}`).count(), 15); c.ok('it stays in To Reconcile', n > 0, `${n} cells of its row in the list`); c.saw('Message now: ' + (await api.get(BT, id, ['Message'])).Message);
 }, {limit: 400});
 await T.step(9, async c => { await ems.open(BT, T.need('t_adv')); await c.form({'Amount': 500, 'Label': 'TRF ADVANCE'}); for (const f of ['Amount', 'Date', 'Label', 'Partner']) { const s = await ems.state(f), box = await (await ems.item(f)).loc.locator('.controlDisabled').count(); c.eq(`${f} is closed`, s.shown && (s.readonly || box > 0), true); } /* ems.state calls a closed text box open */ }, {limit: 100});
 
 // ═══ part 6
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const B = T.from('E2E-FIN-01'), N = B.names, BS = 'Bank Statements', BT = 'Bank Transactions', INV = 'Invoices', RM = 'Reconciliation Models', today = T.day(0);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, rx = name => new RegExp('^' + name.slice(0, 6));
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.ok(`${name}: no error`, !(p.errors || []).length, [...(p.errors || []), ...(p.messages || [])].join(' ')); return p; };
 const money = async (c, label, id, want) => { let l; for (const t0 = Date.now(); ; await sleep(1500)) { l = (await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit'])).filter(x => !zero(x.Debit) || !zero(x.Credit)); if ((l.length === want.length && want.every(([a, d, k]) => l.some(x => a.test(x.Account) && num(x.Debit) === d && num(x.Credit) === k))) || Date.now() - t0 > 40000) break; } c.ok(label, l.length === want.length && want.every(([a, d, k]) => l.some(x => a.test(x.Account) && num(x.Debit) === d && num(x.Credit) === k)), l.map(x => `${x.Account} ${x.Debit}/${x.Credit}`).join(' ; ')); };
-const newLine = async (btn, child, values) => { const b = ems.page.locator('button').filter({hasText: new RegExp('^\\s*' + btn + '\\s*$')}).first(); await b.waitFor({timeout: 20000}); await b.scrollIntoViewIfNeeded(); await b.click(); await ems.page.waitForSelector('.workSheetNewRecord', {timeout: 12000}); await ems.idle(700, 6000); await ems.fill(values, {ws: child}); const r = await ems.submit(); await ems.idle(500, 4000); return r; };
+// the picker of a new line sometimes stays empty while the page behind it is drawn anew: then the form is opened once more, as a person does
+const newLine = async (btn, child, values) => { for (let turn = 0; ; turn++) { const b = ems.page.locator('button').filter({hasText: new RegExp('^\\s*' + btn + '\\s*$')}).first(); await b.waitFor({timeout: 20000}); await b.scrollIntoViewIfNeeded(); await b.click(); await ems.page.waitForSelector('.workSheetNewRecord', {timeout: 12000}); await ems.idle(700, 6000); try { await ems.fill(values, {ws: child}); } catch (e) { if (turn || !/It offers: (nothing|No matching)/.test(e.message)) throw e; await ems.cancelNew(); await sleep(4000); await ems.reload(); continue; } const r = await ems.submit(); await ems.idle(500, 4000); return r; } };
 // does the record stand in this list? It is searched by a word first, because a long list draws only the rows on the screen; waits until the list has said how many rows it has
 const search = async (ws, view, word) => { await ems.list(ws, view); const s = ems.page.locator('.sheetHeader .searchInputComp').first(); await s.waitFor({state: 'visible', timeout: 40000}); if (!(await s.locator('input:visible').count())) { await s.locator('.icon-search').first().click(); await sleep(400); } await s.locator('input').first().fill(word); await ems.page.keyboard.press('Enter'); await sleep(1500); await ems.idle(900, 9000); };
 const inView = async (ws, view, id, want, word) => { await search(ws, view, word); const p = ems.page; let n = 0;

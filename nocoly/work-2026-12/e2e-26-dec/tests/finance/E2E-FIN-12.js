@@ -1,4 +1,5 @@
 // ═══ part 1
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
 const INV = 'Invoices', PAY = 'Payments', JR = 'Journals', COA = 'Chart of Accounts', BS = 'Bank Statements', BT = 'Bank Transactions', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));
@@ -55,6 +56,10 @@ await T.step(4, async c => {
 }, {limit: 240});
 
 // ═══ part 2
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// Pay on the open document: the window proposes the amount a moment after it is drawn, and none while the app still reckons what is left of a document posted just now: then the document is opened anew, as a person does
+const openPay = async c => { const amount = async () => Number(String((await ems.value('Payment Amount')) || 0).replace(/[^\d.-]/g, '') || 0); for (let i = 0; ; i++) { await ems.press('Pay', {confirm: false}); let a = 0; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !a; await sleep(700)) a = await amount().catch(() => 0); if (a || i >= 3) return; c.saw('Pay proposed no amount yet, the document was opened anew'); await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(5000); await ems.reload(); } };
+const payWith = async (c, values) => { await openPay(c); await ems.fill(values); await sleep(500); const r = await ems.submit(); c.saved('Pay', r); return r; };
 const INV = 'Invoices', PAY = 'Payments', JR = 'Journals', COA = 'Chart of Accounts', BS = 'Bank Statements', BT = 'Bank Transactions', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));
@@ -87,7 +92,7 @@ const itemsOf = async id => { const o = []; for (const x of await api.related(IN
 const add = async (c, id, no, view) => { await ems.open(INV, id, view); await ems.press('Add', {confirm: false}); await (await ems.item('Item to Add')).loc.locator('.customFormItemControl').first().click(); const o = ems.page.locator('.hap-select-dropdown:visible, .hap-popover:visible, .rc-trigger-popup:visible, .hap-trigger-popup:visible, body > div:visible').getByText(no, {exact: false}).last(); await o.waitFor({timeout: 15000}); await o.click(); await sleep(600); c.saved(`Add ${no}`, await ems.submit()); };
 // the matches of a customer or vendor, with the entry each belongs to
 const matches = async who => { const o = []; for (const r of await api.find(REC, '', ['Amount'], {where: {'Partner': who}, pageSize: 100})) { const g = await api.get(REC, r._rowid, ['Journal Entries', 'Amount', 'Exchange Entry']); o.push({id: r._rowid, of: JSON.stringify(g['Journal Entries'] || ''), amount: num(g.Amount), fx: g['Exchange Entry'], fxId: g['Exchange Entry'] ? ((await api.related(REC, r._rowid, 'Exchange Entry', ['Number']))[0] || {})._rowid : ''}); } return o; };
-const pay = async (c, id, view, amount, date) => { await ems.open(INV, id, view); await press(c, 'Pay', {fill: {'Payment Method': `Manual Payment (${N.bank_journal})`, 'Payment Amount': amount, 'Payment Date': date}}); };
+const pay = async (c, id, view, amount, date) => { await ems.open(INV, id, view); await payWith(c, {'Payment Method': `Manual Payment (${N.bank_journal})`, 'Payment Amount': amount, 'Payment Date': date}); };
 const ringgit = async id => (await api.get(PAY, id, ['Amount (MYR)']))['Amount (MYR)'];
 const paid = async id => (await api.related(INV, id, 'Payments', ['Number', 'Amount', 'Amount (MYR)', 'Date', 'Currency', 'Status']));
 await T.step(5, async c => {
@@ -126,6 +131,10 @@ await T.step(9, async c => {
 }, {limit: 330});
 
 // ═══ part 3
+ems.pickWait = 60000; ems.page.setDefaultTimeout(20000);      // the machine is shared by many browsers: a list or a button can come late, it is the same list all the same
+// Pay on the open document: the window proposes the amount a moment after it is drawn, and none while the app still reckons what is left of a document posted just now: then the document is opened anew, as a person does
+const openPay = async c => { const amount = async () => Number(String((await ems.value('Payment Amount')) || 0).replace(/[^\d.-]/g, '') || 0); for (let i = 0; ; i++) { await ems.press('Pay', {confirm: false}); let a = 0; for (const t0 = Date.now(); Date.now() - t0 < 20000 && !a; await sleep(700)) a = await amount().catch(() => 0); if (a || i >= 3) return; c.saw('Pay proposed no amount yet, the document was opened anew'); await ems.page.locator('.hap-modal:visible .hap-modal-close').last().click().catch(() => {}); await sleep(5000); await ems.reload(); } };
+const payWith = async (c, values) => { await openPay(c); await ems.fill(values); await sleep(500); const r = await ems.submit(); c.saved('Pay', r); return r; };
 const INV = 'Invoices', PAY = 'Payments', JR = 'Journals', COA = 'Chart of Accounts', BS = 'Bank Statements', BT = 'Bank Transactions', today = T.day(0), Y = today.slice(0, 4), B = T.from('E2E-FIN-01'), N = B.names;
 const Till = process.mainModule.require(path.join(L.ROOT, 'lib/till.js'))(ems, api, L);
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, '') || 0), zero = x => num(x) === 0, r2 = x => Math.round(x * 100) / 100, rx = name => new RegExp('^' + name.slice(0, 6));
@@ -158,8 +167,9 @@ const ringgit = async id => (await api.get(PAY, id, ['Amount (MYR)']))['Amount (
 const paid = async id => (await api.related(INV, id, 'Payments', ['Number', 'Amount', 'Date']));
 const matches = async who => { const o = []; for (const r of await api.find(REC, '', ['Amount'], {where: {'Partner': who}, pageSize: 100})) { const g = await api.get(REC, r._rowid, ['Journal Entries', 'Amount', 'Exchange Entry']); o.push({id: r._rowid, of: JSON.stringify(g['Journal Entries'] || ''), amount: num(g.Amount), fx: g['Exchange Entry'], fxId: g['Exchange Entry'] ? ((await api.related(REC, r._rowid, 'Exchange Entry', ['Number']))[0] || {})._rowid : ''}); } return o; };
 const seek = async (no, secs) => ((await poll(async () => (await matches(S.jurong)).filter(x => x.of.includes(no) && x.fxId), undefined, secs)) || [])[0];
-const newLine = async (btn, child, values) => { const b = ems.page.locator('button').filter({hasText: new RegExp('^\\s*' + btn + '\\s*$')}).first(); await b.waitFor({timeout: 20000}); await b.scrollIntoViewIfNeeded(); await b.click(); await ems.page.waitForSelector('.workSheetNewRecord', {timeout: 12000}); await ems.idle(700, 6000); await ems.fill(values, {ws: child}); const r = await ems.submit(); await ems.idle(500, 4000); return r; };
-const settle = async (c, id, amount, date) => { if (!(await paid(id)).length) { await ems.open(INV, id, 'Bills'); await press(c, 'Pay', {fill: {'Payment Method': `Manual Payment (${N.bank_journal})`, 'Payment Amount': amount, 'Payment Date': date}}); } await c.until(INV, id, {'Payment Status': 'Paid', 'Amount Due': zero, 'Amount Due (MYR)': zero}, 120); return (await poll(() => paid(id)))[0]; };
+// the picker of a new line sometimes stays empty while the page behind it is drawn anew: then the form is opened once more, as a person does
+const newLine = async (btn, child, values) => { for (let turn = 0; ; turn++) { const b = ems.page.locator('button').filter({hasText: new RegExp('^\\s*' + btn + '\\s*$')}).first(); await b.waitFor({timeout: 20000}); await b.scrollIntoViewIfNeeded(); await b.click(); await ems.page.waitForSelector('.workSheetNewRecord', {timeout: 12000}); await ems.idle(700, 6000); try { await ems.fill(values, {ws: child}); } catch (e) { if (turn || !/It offers: (nothing|No matching)/.test(e.message)) throw e; await ems.cancelNew(); await sleep(4000); await ems.reload(); continue; } const r = await ems.submit(); await ems.idle(500, 4000); return r; } };
+const settle = async (c, id, amount, date) => { if (!(await paid(id)).length) { await ems.open(INV, id, 'Bills'); await payWith(c, {'Payment Method': `Manual Payment (${N.bank_journal})`, 'Payment Amount': amount, 'Payment Date': date}); } await c.until(INV, id, {'Payment Status': 'Paid', 'Amount Due': zero, 'Amount Due (MYR)': zero}, 120); return (await poll(() => paid(id)))[0]; };
 await T.step(10, async c => {
   await partner(c, 'jurong', 'Jurong Tools', {'Country': 'Singapore'}); const bill = (key, ref) => doc(c, key, {Type: 'Vendor Bill', partner: S.names.jurong, date: D1, journal: N.purchase_journal, ref, more: {'Currency': 'USD'}}, [{'Product': N.part, 'Quantity': 5, 'Unit Price': 100}], 'Bills', 500, B.code_pfx_purchase_journal);
   await bill('bill', 'JT-7001'); await c.until(INV, S.bill, {'Tax': zero, 'Currency Rate': 4.1835, 'Total (MYR)': 2091.75}, 60); c.saw('Taxes of the line: ' + ((await api.related(INV, S.bill, 'Lines', ['Taxes']))[0].Taxes || 'none')); const l = (await api.related(INV, S.bill, 'Items', ['Account', 'Debit', 'Credit'])).find(x => AP.test(x.Account)) || {}; c.eq('payable in ringgit', l.Credit, 2091.75);

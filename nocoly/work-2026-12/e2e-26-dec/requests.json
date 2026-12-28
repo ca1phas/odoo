@@ -205,7 +205,7 @@
   "asked": "need all flow everytime and all steps",
   "title": "Every round has all 251 flows, and every step comes out right every time",
   "state": "running",
-  "result": "So far 228 flows ran a second time and 210 a third time; 2,015 of 2,324 repeated steps came out the same every time. Now the test scripts that were not steady are put right, the flows left out so far are added (phone, company settings, night, e-mails, e-invoices, signature), and a clean round is run.",
+  "result": "28 December, 11:18: 147 of 251 flows were right in every step in their last two repeats. Six agents make the other test scripts steady, module by module; the flows left out so far (phone, company settings, night, e-mails, e-invoices, signature) come in after that, then one clean round is run.",
   "where": [
    "result page, Is it stable?"
   ],
