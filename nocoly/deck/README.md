@@ -40,6 +40,7 @@ python3 tools/show.py <new version>                  # all sixteen pages show it
   name, before anybody imports it. HAP's own report only counts them. Nothing is saved.
 - **The look follows the NOCOLY brand guide** (28 December 2026, guide of 25 December, commit `86101b3`; [mingdaocom/mingdao-brand-skill](https://github.com/mingdaocom/mingdao-brand-skill)).
   **Live on all sixteen pages since 28 December 2026, 11:25** (Malaysia time), version `6b31d5e8d6740cf1110e0b56`; the way back is `python3 tools/show.py 6b30b031d6740cf1110e0b40`.
+  **Live now, since 28 December 2026, 13:29:** version `6b31e836d6740cf1110e0b5b`, the same look, and after a button is pressed the page goes on looking until something you can see has changed (`src/hap/buttons.js`, `src/ui/Form.js`, `src/ui/Screen.js`; fault E2E-MASTER-B9). The source here is exactly this version; the way back to the look alone is `python3 tools/show.py 6b31d5e8d6740cf1110e0b56`.
   Do not show version `6b31d4dbd6740cf1110e0b55`: it was made from an older source and lacks the till's receipt of 26 December.
   The pages still work like Odoo; only the look is NOCOLY's. Ink blue bar, brand blue for what is pressed, the guide's greys, Inter in 400, 500 and 700,
   Material Symbols, no shadows, gradients or emoji. Use the names in `tokens.css`, never a loose colour.

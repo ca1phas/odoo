@@ -223,5 +223,17 @@
    "steady/handover-*.md"
   ],
   "left": ""
+ },
+ {
+  "no": 19,
+  "at": "28 Dec, 14:58",
+  "asked": "可以，你自己合并到 main",
+  "title": "Claude merges the pull requests of this test into main itself",
+  "state": "done",
+  "result": "Pull requests 21, 22 and 23 are merged. Li Wei and Casimir see the notes about changed workflows, and the source of the Operation Deck holds the new look and the repair, exactly as it is live.",
+  "where": [
+   "pull requests 21, 22 and 23"
+  ],
+  "left": ""
  }
 ]
