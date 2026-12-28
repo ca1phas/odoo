@@ -6,7 +6,7 @@ module.exports = (getEms, L) => {
     if (!ALLOW.test(ctlAct)) throw new Error('api.call only reads; ' + ctlAct + ' is not on its list');
     const p = getEms().page;
     if (!/nocoly\.com/.test(p.url())) await p.goto(L.BASE + '/favicon.ico').catch(() => {});
-    if (!p.url().startsWith('https://www.nocoly.com')) await p.goto('https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9', { waitUntil: 'domcontentloaded', timeout: 60000 });      // a new page has no address yet
+    if (!p.url().startsWith('https://www.nocoly.com')) { await p.goto('https://www.nocoly.com/app/6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9', { waitUntil: 'domcontentloaded', timeout: 60000 }); getEms().hops = -1; }      // a new page has no address yet. The app then goes to its own first page a moment later: the next ems.list or ems.open has to load anew, or that late jump wins ("Journal Name" is not on this form now)
     const r = await p.evaluate(async ([u, d]) => { const x = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', 'x-requested-with': 'XMLHttpRequest' }, body: JSON.stringify(d) }); const t = await x.text(); try { return JSON.parse(t); } catch (e) { return { status: x.status, text: t.slice(0, 300) }; } }, ['/wwwapi/' + ctlAct, data]);
     if (r.state !== 1 && !r.data) throw new Error(ctlAct + ': ' + JSON.stringify(r).slice(0, 300));
     return r.data;

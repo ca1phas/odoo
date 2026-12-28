@@ -40,7 +40,7 @@ export default function NavBar({ onApps, home }) {
   const now = stack[0] ? `${stack[0].module}.${stack[0].action}` : ''; const isNow = (r) => { const a = getAction(r, module); return a && `${a.module}.${a.key}` === now; };
   const part = (p, i) => (p.items ? <div key={i} className="dk-mgroup"><h6>{p.label}</h6>{p.items.map((x) => <Item key={x.ref} className={cx('in', isNow(x.ref) && 'now')} onClick={() => openMenu(x.ref)}>{x.label}</Item>)}</div> : <Item key={p.ref} className={cx(isNow(p.ref) && 'now')} onClick={() => openMenu(p.ref)}>{p.label}</Item>);
   return (
-    <nav className="dk-nav" style={m && m.bar && !home ? { background: m.bar, borderColor: m.bar } : undefined}>
+    <nav className="dk-nav">
       <button type="button" className={cx('dk-nav-b apps', home && 'on')} title="Home Menu" onClick={onApps}><Icon name="apps" size={18} /></button>
       {m && !home && <button type="button" className="dk-brand" onClick={() => openMenu(m.home)}>{m.name}</button>}
       {!home && !phone && known && menus.map((x) => (x.single ? <button type="button" key={x.label} className="dk-nav-b" onClick={() => openMenu(x.parts[0].ref)}>{x.label}</button> : <Drop key={x.label} hover className="dk-nav-b" menuClass="dk-navmenu" button={x.label}>{x.parts.map(part)}</Drop>))}
@@ -53,5 +53,5 @@ export default function NavBar({ onApps, home }) {
 export function Launcher() {
   const { openModule, notify } = useDeck(); const [busy, set] = useState(''); const tiles = allowed(TILES.filter((t) => ready(t, MODULES)));
   return (
-    <div className="dk-home"><div className="dk-tiles">{tiles.map((t) => <button type="button" key={t.key} className="dk-tile" onClick={() => { if (!t.to.module) set(t.key); if (!openTile(t, openModule, MODULES)) { set(''); notify('This page is not ready yet.', 'warning'); } }}><span>{busy === t.key ? <Spin size={30} /> : <ModuleIcon name={t.key} size={52} color={(MODULES[t.key] || {}).color} />}</span><em>{t.name}</em></button>)}</div></div>);
+    <div className="dk-home"><div className="dk-tiles">{tiles.map((t) => <button type="button" key={t.key} className="dk-tile" onClick={() => { if (!t.to.module) set(t.key); if (!openTile(t, openModule, MODULES)) { set(''); notify('This page is not ready yet.', 'warning'); } }}><span>{busy === t.key ? <Spin size={32} /> : <ModuleIcon name={t.key} size={40} />}</span><em>{t.name}</em></button>)}</div></div>);
 }

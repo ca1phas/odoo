@@ -93,7 +93,7 @@ const line = {
 export const address = { used: false }; const setup = (o) => ({ sort: 'Sequence', ...o }); const shopsOf = { f: 'Linked POS Terminals|Point of Sales', widget: 'links' };
 
 export default {
-  key: 'pos', name: 'Point of Sale', color: '#EE8F3B', home: 'dashboard',
+  key: 'pos', name: 'Point of Sale', home: 'dashboard',
   // ?pos=<id of a terminal> in the address opens its till at once, the first time
   start() { let id = ''; if (address.used) return null; for (const w of [window, window.parent]) { try { id = id || new URLSearchParams(w.location.search).get('pos') || ''; } catch (e) { /* another address */ } } return /^[0-9a-f-]{36}$/i.test(id) ? { action: 'register', from: { ws: 'POS Terminals', rowId: id } } : null; },
   menus: [

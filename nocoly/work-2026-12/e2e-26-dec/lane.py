@@ -6,7 +6,7 @@ R=os.path.dirname(os.path.abspath(__file__)); lane=sys.argv[1]; rounds=sys.argv[
 def left(k,n):
     try: V=[v['id'] for v in json.load(open(f'{R}/verdicts/{k}.json'))['flows']]
     except Exception: return 0
-    import re; once=set(re.findall(r"E2E-WMS-01",'E2E-WMS-01'))|{f'E2E-NEW-{i:02}' for i in (*range(1,8),18,19,20,*range(25,29),*range(31,45))}
+    import re; once=set(re.findall(r"E2E-WMS-01",'E2E-WMS-01'))|{f'E2E-NEW-{i:02}' for i in (*range(1,8),*range(25,29),*range(31,45))}
     return sum(v not in once and not os.path.exists(f'{R}/rounds/{n}/{v}.json') for v in V)
 while time.time()-idle<3600 and not os.path.exists(f'{R}/NOLANE'):
     did=False

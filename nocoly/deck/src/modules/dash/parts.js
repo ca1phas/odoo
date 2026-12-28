@@ -9,7 +9,7 @@ import { field, getSchema } from '../../hap/schema.js';
 import { links } from '../../hap/format.js';
 
 const CSS = `.dk-cp:has(+ .dk-dash){display:none}.dk-dash{flex:1;min-height:0;display:flex;flex-direction:column}.dk-dash>.dk-dash-b{flex:1;min-height:0;overflow:auto;background:var(--page);padding-bottom:16px}.dk-dash .dk-board{grid-template-columns:repeat(auto-fill,minmax(min(100%,312px),1fr));gap:12px}
-.dk-dash .dk-bsub{min-height:18px}.dk-dash .dk-bcounts button{justify-content:space-between}.dk-dash .danger b{color:var(--danger)}.dk-dash h4{display:flex;align-items:center;gap:8px;margin:14px 16px 0;font-size:15px;font-weight:600;cursor:pointer;user-select:none}.dk-dash h4 em{font-style:normal;font-weight:400;color:var(--muted);font-size:13px}.dk-dash h4 em.late{color:var(--danger)}.dk-dash section .dk-board{padding-top:8px;padding-bottom:8px}`;
+.dk-dash .dk-bsub{min-height:18px}.dk-dash .dk-bcounts button{justify-content:space-between}.dk-dash .danger b{color:var(--danger)}.dk-dash h4{display:flex;align-items:center;gap:8px;margin:16px 16px 0;font-size:16px;font-weight:700;cursor:pointer;user-select:none}.dk-dash h4 em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px}.dk-dash h4 em.late{color:var(--danger)}.dk-dash section .dk-board{padding-top:8px;padding-bottom:8px}`;
 
 export function DashFrame({ action, schema, st, setSt, onRefresh, menu, error, none, children }) {
   const gear = <Drop className="dk-btn ghost icon" title="Actions" button={<Icon name="gear" size={14} />}><Item icon="refresh" onClick={onRefresh}>Refresh</Item>{menu}</Drop>;

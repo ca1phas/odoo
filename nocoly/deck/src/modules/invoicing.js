@@ -98,7 +98,7 @@ const customer = { or: [['Sales Order Count', '>', 0], ['Invoice Count', '>', 0]
 const people = (title, on, extra) => ({ ...contacts, title, views: ['list', 'kanban'], list: { columns: ['Display Name|Name', { f: 'Phone', optional: 'show' }, { f: 'Email', optional: 'show' }, { f: 'City', optional: 'show' }, { f: 'Country', optional: 'show' }, ...extra] }, search: { ...contacts.search, filters: contacts.search.filters.map((f) => (f.label === 'Customers' ? F('Customers', [customer]) : f.label === 'Vendors' ? F('Vendors', [vendor]) : f)), default: [on] } });
 
 export default {
-  key: 'invoicing', name: 'Invoicing', color: '#714B67', home: 'dashboard',
+  key: 'invoicing', name: 'Invoicing', home: 'dashboard',
   menus: [
     { label: 'Dashboard', action: 'dashboard' },
     { label: 'Customers', items: ['invoices', 'creditNotes', 'customerPayments', 'statements', 'customerProducts', 'customers'] },

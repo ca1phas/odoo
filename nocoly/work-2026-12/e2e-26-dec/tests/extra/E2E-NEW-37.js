@@ -1,6 +1,6 @@
 // ═══ part 1
 // a replay (LIVE = false) leaves Email of both applicants empty: nothing is mailed
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), ME = 'Boon Hong Chai (Travis)', STAGE = '6b2abd98e4b29d3f7db4e98d';
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), ME = 'Boon Hong Chai (Travis)', STAGE = '6b2abd98e4b29d3f7db4e98d';
 S.names = S.names || {room: T.name('Mail Room'), job: T.name('Mail Clerk'), aina: T.name('Aina'), badrul: T.name('Badrul'), place: T.name('meeting room')}; const N = S.names;
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l));
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
@@ -33,8 +33,8 @@ await T.step(3, async c => {
     if (S.moved && S.moved.includes(stage)) continue; const t = nowS(); c.saved(`moved to ${stage}`, await ems.edit('Applicants', T.need('aina'), {'Stage': stage}, 'All Applications')); await c.until('Applicants', S.aina, {'Stage': stage}, 60);
     const l = await poll(async () => said(STAGE, t, N.aina), v => v && v.length && v.every(x => /\| done \|/.test(x)), 75); c.eq(`runs after ${stage}`, (l || []).length, 1); c.eq(`mails after ${stage}`, (l || []).filter(x => /Email to the applicant/.test(x)).length, 0); S.moved = [...(S.moved || []), stage]; await sleep(6000);
   }
-  const all = await poll(async () => said(STAGE, S.since2, N.aina), v => v && v.length >= 4 && v.every(x => /\| done \|/.test(x)), 60); c.eq('runs since the application (one for each stage reached)', (all || []).length, 4); c.eq('mails since the application', (all || []).filter(x => /Email to the applicant/.test(x)).length, !T.round && T.run === 1 ? 1 : 0);
-}, {limit: 235});
+  const all = await poll(async () => said(STAGE, S.since2, N.aina), v => v && v.length >= 4 && v.every(x => /\| done \|/.test(x)), 60); c.eq('runs since the application (one for each stage reached)', (all || []).length, 4); c.eq('mails since the application', (all || []).filter(x => /Email to the applicant/.test(x)).length, process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L) ? 1 : 0);
+}, {limit: 420});
 await T.step(4, async c => {
   const t = nowS(); await ems.open('Applicants', S.aina, 'All Applications'); const p = await ems.press('Meeting', {fill: {'Interviewers': ME, 'Interview Start': T.day(1) + ' 10:00', 'Interview End': T.day(1) + ' 09:00', 'Invite the Applicant': 'on'}});
   const l = await poll(async () => said(PLAN, t, N.aina), v => v && v.length && v.every(x => /\| done \|/.test(x)), 60); c.has('what Travis is told', [...(p.messages || []), ...(p.errors || []), ...(l || []).map(x => x.split('|')[3])].join(' '), `No interview with ${N.aina} was planned: it has to end after it starts.`);
@@ -42,7 +42,7 @@ await T.step(4, async c => {
 }, {limit: 150});
 
 // ═══ part 3
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), STAGE = '6b2abd98e4b29d3f7db4e98d', PLAN = '6b2ac35dfde3866cd8701c52', N = S.names, ME = 'Boon Hong Chai (Travis)';
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), STAGE = '6b2abd98e4b29d3f7db4e98d', PLAN = '6b2ac35dfde3866cd8701c52', N = S.names, ME = 'Boon Hong Chai (Travis)';
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l) && l.slice(0, 19) >= since);      // the history rounds the start to the minute
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(3000)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -66,10 +66,10 @@ await T.step(6, async c => {
   const emps = () => api.find('Employees', '', ['Employee Name'], {where: {'Employee Name': N.aina}, pageSize: 10}); if (!(await emps()).length) { await ems.open('Applicants', S.aina, 'All Applications'); c.saved('Create Employee', await ems.press('Create Employee')); }
   const e = await poll(emps, v => v && v.length, 90); c.eq('employees', (e || []).length, 1); S.emp = (e || [])[0]?._rowid; await c.until('Employees', T.need('emp'), {'Department': N.room, 'Job Position': N.job}, 60); c.eq('Private Email', own((await api.get('Employees', S.emp, ['Private Email']))['Private Email']), LIVE ? 'own address' : 'empty');
   const l = [...said(STAGE, S.since6, N.aina), ...said(PLAN, S.since6, N.aina)]; c.eq('mails since the interview', l.filter(x => /Email to the applicant/.test(x)).length, 0);
-}, {limit: 235});
+}, {limit: 420});
 
 // ═══ part 4
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), STAGE = '6b2abd98e4b29d3f7db4e98d', PLAN = '6b2ac35dfde3866cd8701c52', REF = '6b2037eea7d279fdd1bfd68a', N = S.names, MAIL = /Email to the applicant/;
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), STAGE = '6b2abd98e4b29d3f7db4e98d', PLAN = '6b2ac35dfde3866cd8701c52', REF = '6b2037eea7d279fdd1bfd68a', N = S.names, MAIL = /Email to the applicant/;
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l) && l.slice(0, 19) >= since);      // the history rounds the start to the minute
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(3000)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -90,7 +90,7 @@ await T.step(7, async c => {
 }, {limit: 200});
 
 // ═══ part 5
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), STAGE = '6b2abd98e4b29d3f7db4e98d', PLAN = '6b2ac35dfde3866cd8701c52', REF = '6b2037eea7d279fdd1bfd68a', N = S.names, MAIL = /Email to the applicant/;
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), STAGE = '6b2abd98e4b29d3f7db4e98d', PLAN = '6b2ac35dfde3866cd8701c52', REF = '6b2037eea7d279fdd1bfd68a', N = S.names, MAIL = /Email to the applicant/;
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l) && l.slice(0, 19) >= since);      // the history rounds the start to the minute
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(3000)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -111,7 +111,7 @@ await T.step(8, async c => {
   if (LIVE) mailed(8, S.sent8, 'refusal', `Your Job Application: ${N.job}`, '', N.badrul);
   c.saw('the flow expected a letter that says the job is filled; the reason Job already fulfilled has the general refusal, as in Odoo 19.0 (addons/hr_recruitment/data/hr_recruitment_data.xml, email_template_data_applicant_refuse)');
   await ems.list('Applicants', 'Applications'); await ems.listRows(N.badrul); await sleep(2500); c.eq('cards on the board', await ems.page.locator('.boardDataRecordItemWrap').filter({hasText: N.badrul}).count(), 0);
-}, {limit: 220});
+}, {limit: 420});
 await T.step(9, async c => {
   const since = S.since2, runs = [], out = []; for (const [wf, kind] of [[STAGE, 'stage'], [PLAN, 'interview'], [REF, 'refusal']]) for (const n of [N.aina, N.badrul]) for (const l of said(wf, since, n)) { runs.push(l); if (MAIL.test(l)) out.push(`${l.slice(0, 19)} ${kind} ${n}`); }
   c.saw('mails: ' + out.join(' ; ')); c.eq('mails', out.length, LIVE ? 3 : 0); c.eq('failed or stopped runs', runs.filter(l => /\| (failed|stopped) \|/.test(l)).length, 0);

@@ -109,18 +109,14 @@ export function useMessages() {
 }
 
 // ---------- people, badges, tags, stars ----------
-const TONES = ['#8f3b76', '#1b7f8c', '#b0662a', '#3f6fb5', '#5d8a3a', '#a34a4a', '#6a55a8', '#2f8f6f', '#a8782a', '#4b5f8c'];
-const hash = (s) => [...String(s || '')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 export function Avatar({ person, size = 24, title }) {
   const [bad, set] = useState(false); if (!person) return null;
   const src = person.avatar && !bad ? String(person.avatar).replace(/\/w\/\d+\/h\/\d+/, size <= 24 ? '/w/48/h/48' : '/w/100/h/100') : '';
   const name = title || person.name;
-  return src ? <img className="dk-av" src={src} width={size} height={size} alt="" title={name} onError={() => set(true)} /> : <span className="dk-av" title={name} style={{ width: size, height: size, fontSize: size * 0.46, background: TONES[hash(person.name) % TONES.length] }}>{(person.name || '?').trim().charAt(0).toUpperCase()}</span>;
+  return src ? <img className="dk-av" src={src} width={size} height={size} alt="" title={name} onError={() => set(true)} /> : <span className="dk-av" title={name} style={{ width: size, height: size, fontSize: 2 * Math.round(size * 0.23) }}>{(person.name || '?').trim().charAt(0).toUpperCase()}</span>;
 }
-// Odoo's soft tag colours
-const SOFT = ['#e9ecef', '#ff9c9c', '#f7c698', '#fde388', '#bbd7f8', '#d9a8cc', '#f8d6c8', '#89e1db', '#97a6f9', '#ff9ecc', '#b7edbe', '#e6dbfc'];
-export const softColor = (name) => SOFT[1 + (hash(name) % (SOFT.length - 1))];
-export const Tag = ({ children, color }) => <span className="dk-tag" style={{ background: color || softColor(children) }}>{children}</span>;
+// All tags look the same: a colour that means nothing is not used.
+export const Tag = ({ children }) => <span className="dk-tag">{children}</span>;
 export const TONE = { info: 1, success: 1, warning: 1, danger: 1, muted: 1, primary: 1 };
 // The app's own colour of an option, made soft.
 export function Badge({ children, tone, color }) {
@@ -143,7 +139,7 @@ export function Stars({ value, max = 3, onChange, size = 15 }) {
 export const Spin = ({ size = 18 }) => <span className="dk-spin" style={{ width: size, height: size }} />;
 export const Bone = ({ w = '100%', h = 12, style }) => <span className="dk-bone" style={{ width: w, height: h, ...style }} />;
 export function Empty({ title, help, action }) {
-  return <div className="dk-empty"><div className="dk-face" aria-hidden="true"><i /><i /><b /></div><h3>{title}</h3>{help && <p>{help}</p>}{action}</div>;
+  return <div className="dk-empty calm"><h3>{title}</h3>{help && <p>{help}</p>}{action}</div>;
 }
 export function Problem({ error, onRetry }) {
   const no = error && error.code === 7;

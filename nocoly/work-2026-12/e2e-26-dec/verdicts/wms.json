@@ -291,7 +291,8 @@
    ],
    "findings": [
     "E2E-WMS-B12",
-    "E2E-WMS-B13"
+    "E2E-WMS-B13",
+    "E2E-WMS-B17"
    ]
   }
  ],
@@ -586,6 +587,26 @@
    "times_seen": 3,
    "flow": "E2E-WMS-04",
    "id": "E2E-WMS-B16"
+  },
+  {
+   "step": 2,
+   "kind": "bug",
+   "title": "The report pages show old times beside the new one",
+   "happens": "The small table Stock figures at the top of Inventory at Date and Forecast has one line for each time it finds. On 28 Dec, 10:14 it read 'Figures made at 27/12/2026 11:00 PM' first and '28/12/2026 10:00 AM' half cut off below it; at 11:09 there were three lines (11:00 AM, 27/12 11:00 PM, 10:00 AM).",
+   "should": "One time only: the last one.",
+   "repeat": "Open a new warehouse, wait for the next full hour, open Inventory at Date: a line with the time before stays.",
+   "cause": "Proved: the table groups Operation Types by the hidden look-up 'Stock Figures Made At (Service)' 6b30f6364c38d63d3e84c91b. When a warehouse is opened its eight types are made at once, and for two of them the value that lists and charts read stays at the time of their making (the record itself shows the right one): TEST 26DEC WMS x2 Hub: Storage and Pick (made 27/12 23:38, value 27/12 11:00 PM), TEST LW 28-12: Quality Control and Internal Transfers (made 28/12 10:49, value 10:00 AM).",
+   "where": "Charts 'When the stock figures were made' 6b30dc7f54f0997e1910b6f5 (Inventory at Date) and 6b30dc7fedbe0c4353aa1c31 (Forecast), filter 'is not empty' only. Proposal: let the filter keep one operation type only (for example the oldest one, by its record), so that there is one line whatever the others hold.",
+   "owner": "Travis",
+   "effect": "Everybody who reads the two pages sees first a time that is hours or days old and thinks that the stock figures are out of date.",
+   "evidence": [
+    "report/getData of both charts, 28 Dec 10:56: two times; 11:04 and 11:09: three times",
+    "picture shots/wmsl/look-atdate.jpg",
+    "filter on the look-up: 27/12 -> 2 types, 10:00 AM -> 2 types, 11:00 AM -> 292 types"
+   ],
+   "times_seen": 3,
+   "id": "E2E-WMS-B17",
+   "flow": "E2E-WMS-24"
   }
  ],
  "noticed": [

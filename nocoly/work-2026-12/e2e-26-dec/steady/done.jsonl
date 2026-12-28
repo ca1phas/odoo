@@ -1,1 +1,6 @@
 {"flow": "E2E-MASTER-05", "at": "12-28 14:10", "rounds": ["4.1", "4.1"], "why": "step limits run over only under load with two repeats at once; right twice with one, script unchanged"}
+{"flow": "E2E-MASTER-11", "at": "12-28 14:55", "rounds": ["3", "4.1"], "why": "said.py call blocked the browser loop; now asynchronous; earlier figure wrong once"}
+{"flow": "E2E-MRP-01", "at": "12-28 14:20", "rounds": ["4.1", "4.2"], "why": "fault E2E-MRP-B6 repaired: the overview left out the by-product of every new bill; the script deletes a line again when the first press did not reach it"}
+{"flow": "E2E-MRP-05", "at": "12-28 14:35", "rounds": ["4.1", "4.2"], "why": "fault E2E-MRP-B5 repaired: an order made by an automatic rule named no order in Made For; step 8 waits 300 s, the order was done after 179 s when the app was busy"}
+{"flow": "E2E-MASTER-03", "at": "12-28 15:40", "rounds": ["4.1", "4.2"], "why": "jar shared first five words with another product; own vendor; delivery address set only when empty"}
+{"flow": "E2E-MASTER-04", "at": "12-28 15:40", "rounds": ["4.1", "4.2"], "why": "step limit over under load; product-warning table read before it had loaded"}

@@ -66,7 +66,7 @@ const line = {
 };
 
 export default {
-  key: 'purchase', name: 'Purchase', color: '#D9434E', home: 'rfqs',
+  key: 'purchase', name: 'Purchase', home: 'rfqs',
   menus: [
     { label: 'Orders', items: ['rfqs', 'orders', 'vendors'] },
     { label: 'To Bill', items: ['toBill', 'toBillLines'] },

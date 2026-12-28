@@ -55,7 +55,7 @@ export default function List({ schema, action, rows, groups, loading, sort, setS
     if (!groups || level >= groups.length) { const n = open['n' + path] || 80; return [...list.slice(0, n).map((r) => line(r, list)), list.length > n ? <tr key={'more' + path} className="dk-more"><td colSpan={width}><button type="button" className="dk-link" onClick={() => setOpen({ ...open, ['n' + path]: n + 80 })}>Load more... ({list.length - n} remaining)</button></td></tr> : null]; }
     const p = parseRef(groups[level]); const c = field(schema, groups[level]); if (!c) return [];
     return groupRows(c, list, p.interval).flatMap((g) => { const id = path + '/' + g.key; const on = !!open[id]; const first = cols.findIndex((x) => x.sum); const span = (first < 0 ? cols.length : Math.max(first, 1)) + 1; return [
-      <tr key={id} className={'dk-group l' + level} onClick={() => setOpen({ ...open, [id]: !on })}><th colSpan={span} style={{ paddingLeft: 16 + level * 20 }}><Icon name={on ? 'caret' : 'caretRight'} size={13} /><span>{g.label}</span> <em>({g.rows.length})</em></th>
+      <tr key={id} className={'dk-group l' + level} onClick={() => setOpen({ ...open, [id]: !on })}><th colSpan={span} style={{ paddingLeft: 16 + level * 20 }}><Icon name={on ? 'caret' : 'caretRight'} size={16} /><span>{g.label}</span> <em>({g.rows.length})</em></th>
         {cols.slice(span - 1).map((x) => <td key={x.key} className={cx(x.num && 'num')}><Sum col={x} rows={g.rows} schema={schema} action={action} /></td>)}{rowButtons && <td />}<td /></tr>,
       ...(on ? tree(g.rows, level + 1, id) : [])]; });
   };

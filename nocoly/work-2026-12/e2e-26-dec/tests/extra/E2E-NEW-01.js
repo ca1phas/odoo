@@ -94,14 +94,14 @@ await T.step(6, async c => {
 await T.step(7, async c => {
   night(); await c.rec('Sales Teams', T.need('team'), {'Invoiced This Month': 500, 'Invoicing Target': 5000}); await ems.open('Sales Teams', S.team); await c.form({'Invoiced This Month': 500, 'Invoicing Target': 5000});
   // the figure was 500.00 in the evening already (paying the invoice writes it), so the run of the night for this team is looked at too
-  const l = hist('--since', `${today} 00:10`, '--until', `${today} 00:25`, '--wf', '6b2e308de4b29d3f7deeb984', '--status', 'all', '--grep', N.team); c.eq('the team was added up in the night', l.length, 1); c.ok('ended well', / \| done \| /.test(l[0] || ''), l[0] || 'no run'); c.saw(`in the evening: ${S.eve.team}`);
+  const l = hist('--since', `${today} 00:10`, '--until', `${today} 00:25`, '--wf', '6b2e308de4b29d3f7deeb984', '--status', 'all', '--title', N.team, '--grep', N.team); c.eq('the team was added up in the night', l.length, 1); c.ok('ended well', / \| done \| /.test(l[0] || ''), l[0] || 'no run'); c.saw(`in the evening: ${S.eve.team}`);
 }, {limit: 150});
 await T.step(8, async c => {
   // The flow expected Total Receivable 270.00. That cannot come true while the company's Sales Credit Limit is off: the code of "Contacts Sub - A customer's limit and total due" (6b2ad396ffa867db91aa9996) then sets
   // "Limit that holds" to 0 for everybody, and the job of 01:40 takes only contacts whose limit is above 0; "Invoicing - What the customer of an invoice owes" has the same condition. The two fields are out of sight on the
   // form then, so nobody reads them. Right is: the job leaves the customer alone. What the customer really owes is read from the invoices.
   night(); const co = await api.find('Companies', '', ['Company Name', 'Sales Credit Limit']), on = co.some(x => x['Sales Credit Limit'] === 'on'), r = await api.get('Contacts', T.need('buyer'), ['Total Receivable', 'Still to Invoice', 'Limit that holds']);
-  const l = hist('--since', `${today} 01:40`, '--until', `${today} 01:58`, '--wf', '6b2ad396ffa867db91aa9996', '--status', 'all', '--grep', N.buyer);
+  const l = hist('--since', `${today} 01:40`, '--until', `${today} 01:58`, '--wf', '6b2ad396ffa867db91aa9996', '--status', 'all', '--title', N.buyer, '--grep', N.buyer);
   c.saw(`Sales Credit Limit is ${on ? 'on' : 'off'}; evening: receivable ${S.eve.receivable}, limit ${S.eve.limit}`); c.eq('Still to Invoice', r['Still to Invoice'], zero);
   if (on) { c.eq('Limit that holds', r['Limit that holds'], 100); c.eq('Total Receivable', r['Total Receivable'], 270); c.eq('worked out in the night', l.length, 1); }
   else { c.eq('Limit that holds', r['Limit that holds'], zero); c.eq('Total Receivable is as in the evening (or 270.00 when the switch was on for a while)', r['Total Receivable'], x => num(x) === num(S.eve.receivable) || num(x) === 270); c.eq('worked out in the night', l.length, 0); }

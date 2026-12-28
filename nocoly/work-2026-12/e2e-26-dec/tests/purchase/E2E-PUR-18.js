@@ -142,10 +142,13 @@ const make = async (c, key, ref, extra, lines, total) => {
 const receive = async (c, key) => { if ((await api.get('Transfers', T.need(key + 'In'), ['Status'])).Status !== 'Done') { await ems.open('Transfers', S[key + 'In']); await press(c, 'Validate'); } await c.until('Transfers', S[key + 'In'], {'Status': 'Done'}, 120); await c.until(PO, S[key], {'Receipt Status': 'Fully Received'}, 120); };
 const rowCount = async () => num(((await ems.page.locator('body').innerText()).replace(/\s+/g, ' ').match(/Total (\d+) row/) || [])[1]);
 const chip = async name => { await ems.page.locator('body').getByText(name, {exact: true}).filter({visible: true}).first().click(); await sleep(2500); await ems.idle(700, 8000); };
+// the requests in RFQ or RFQ Sent, of everybody (other testers make and confirm their own all the time): the figure is read while this set stands still
+const openNow = async () => { const o = []; for (const st of ['RFQ', 'RFQ Sent']) o.push(...(await api.find(PO, '', ['Order Reference'], {where: {'Status': st}, pageSize: 1000})).map(r => r['Order Reference'])); return o.sort(); };
+const dashStill = async shot => { let d, a, b; for (let i = 0; i < 4; i++) { a = await openNow(); d = await dash(shot); b = await openNow(); if (a.join() === b.join()) break; } return {d, set: b}; };
 await T.step(9, async c => {
   if (!S.d) { await fresh(PO, V); await ems.fill({'Vendor': N.delta, 'Vendor Reference': T.name('Q-18d')}); await ems.addRow('Order Lines', {'Product': N.chair, 'Quantity': 1}); const r = await ems.submit(); c.saved('request Q-18d', r); S.d = r.rowId; }
   await c.until(PO, T.need('d'), {'Total': 99, 'Status': 'RFQ'}, 90); S.dNo = (await api.get(PO, S.d, ['Order Reference']))['Order Reference'];
-  const d = await dash('PUR-18-open'); c.ok('Open requests 1 higher', d.open === S.open0 + 1, `${S.open0} -> ${d.open} (others work at the same time)`); const w = rows(d.tables, S.dNo); c.ok('Requests waiting names it with RM 99.00', /99\.00/.test(w.join()), w.join('; ') || 'not named');
+  const {d, set} = await dashStill('PUR-18-open'); c.eq('Open requests = all requests in RFQ or RFQ Sent', d.open, set.length); c.ok('the new request is one of them', set.includes(S.dNo), `${S.dNo}; before ${S.open0}, now ${d.open}`); const w = rows(d.tables, S.dNo); c.ok('Requests waiting names it with RM 99.00', /99\.00/.test(w.join()), w.join('; ') || 'not named');
   await ems.list(PO, V); await sleep(3000); const all = await rowCount(); await chip('RFQ'); await chip('RFQ Sent'); const two = await rowCount(); c.saw(`rows: all ${all}, RFQ + RFQ Sent ${two}, Open requests ${d.open}`);
   c.eq('as many rows as Open requests', two, d.open); await chip('RFQ Sent'); await chip('RFQ'); c.eq('cleared', await rowCount(), all);
   await ems.page.mouse.click(915, 104); await sleep(2000); const t = (await ems.page.locator('body').innerText()).replace(/\s+/g, ' '); c.has('Billing Status choices', t, 'Billing Status Nothing to Bill Waiting Bills Fully Billed');
@@ -165,5 +168,5 @@ await T.step(11, async c => {
     if (!at.length) { const cell = ems.page.locator(`td[data-date="${want}"]`).first(); const more = cell.locator('a[class*=more], .fc-daygrid-more-link, .fc-more-link').first(); if (await more.count()) { await more.click({force: true}); await sleep(2000); const t = await ems.page.locator('.fc-popover:visible, .fc-more-popover:visible').first().innerText().catch(() => ''); if (t.includes(no)) at = [want]; await ems.page.locator('.fc-popover-close').first().click().catch(() => {}); await sleep(600); } }
     c.ok(`${no} stands on ${want}`, at.includes(want) && at.every(x => x === want), at.join(', ') || 'not found in the month'); }
   if ((await api.get(PO, T.need('d'), ['Status'])).Status !== 'Cancelled') { await ems.open(PO, S.d); await press(c, 'Cancel'); }
-  await c.until(PO, S.d, {'Status': 'Cancelled'}, 90); const d = await dash(); c.eq('Open requests back', d.open, S.open0);
+  await c.until(PO, S.d, {'Status': 'Cancelled'}, 90); const {d, set} = await dashStill(); c.eq('Open requests = all requests in RFQ or RFQ Sent', d.open, set.length); c.ok('the cancelled request is counted no more', !set.includes(S.dNo) && !rows(d.tables, S.dNo).length, `${S.dNo}; before ${S.open0}, now ${d.open}`);
 }, {limit: 700});

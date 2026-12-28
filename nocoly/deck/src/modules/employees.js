@@ -78,7 +78,7 @@ const department = {
 };
 
 export default {
-  key: 'employees', name: 'Employees', color: '#8C4B72', home: 'employees',
+  key: 'employees', name: 'Employees', home: 'employees',
   menus: [
     { label: 'Employees', action: 'employees' }, { label: 'Directory', action: 'directory' }, { label: 'Org Chart', action: 'orgChart' }, { label: 'Departments', action: 'departments' },
     { label: 'Reporting', items: ['analysis', 'versions', 'endingSoon', 'leaving'] },

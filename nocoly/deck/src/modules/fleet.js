@@ -23,7 +23,7 @@ const reading = {
 };
 
 export default {
-  key: 'fleet', name: 'Fleet', color: '#4F6D8F', home: 'vehicles',
+  key: 'fleet', name: 'Fleet', home: 'vehicles',
   menus: [
     { label: 'Fleet', items: ['vehicles', 'contracts', 'services', 'odometers', 'drivers'] },
     { label: 'Reporting', items: ['costs', 'odometerAnalysis'] },

@@ -58,7 +58,7 @@ const job = {
 const plain = (title, ws, sort, columns, o) => ({ title, ws, sort, open: 'window', list: { columns }, ...o });
 
 export default {
-  key: 'recruitment', name: 'Recruitment', color: '#3C8DAD', home: 'jobs',
+  key: 'recruitment', name: 'Recruitment', home: 'jobs',
   menus: [
     { label: 'Applications', items: ['jobs', 'pools', 'applications'] },
     { label: 'Reporting', items: ['analysis'] },

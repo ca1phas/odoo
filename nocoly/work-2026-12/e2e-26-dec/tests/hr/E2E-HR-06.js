@@ -61,10 +61,14 @@ await T.step(9, async c => {
   c.saved('manager Lim', await ems.edit('Departments', T.need('asm'), {'Manager': N.lim}, 'All'));
   for (const k of ['grace', 'harun']) await c.until('Employees', T.need(k), {'Manager': N.lim, 'Coach': N.lim}, 90);
 }, {limit: 240});
+// the chart draws only the cards that are in view: it is walked from left to right until all wanted names have been seen; {name: [height on the screen, place from the left of the chart]}
+const sweep = async want => { const seen = {}; for (let x = 0; ; x += 900) { const max = await ems.page.evaluate(x => { let q = document.querySelector('.hierarchyViewMinWrap'), m = 0; while (q) { if (q.scrollWidth > q.clientWidth + 50) { q.scrollLeft = x; m = Math.max(m, q.scrollWidth - q.clientWidth); } q = q.parentElement; } return m; }, x); await sleep(700);
+  for (const [n, y] of await ems.page.evaluate(() => [...document.querySelectorAll('.titleText')].map(e => { let q = e; while (q && !(q.scrollWidth > q.clientWidth + 50 && q.scrollLeft !== undefined && q.querySelector('.titleText') && getComputedStyle(q).overflowX !== 'visible' && getComputedStyle(q).overflowX !== 'hidden')) q = q.parentElement; const b = e.getBoundingClientRect(); return [e.textContent.trim(), [Math.round(b.y), Math.round(b.x + (q ? q.scrollLeft : 0))]]; }))) seen[n] = y;
+  if (want.every(n => n in seen) || x >= max) return seen; } };
 await T.step(10, async c => {
   c.saved('manager Grace', await ems.edit('Departments', T.need('asm'), {'Manager': N.grace}, 'All'));
   await c.until('Employees', T.need('harun'), {'Manager': N.grace, 'Coach': N.grace}, 90); await sleep(8000);
   await c.rec('Employees', S.grace, {'Manager': N.lim, 'Coach': N.lim});
-  await ems.list('Employees', 'Organisation Chart'); await sleep(3000); await ems.listRows(N.lim); await sleep(5000); await ems.page.getByText(/^Expa/).last().click(); await sleep(800); await ems.page.getByText('Level 3', {exact: true}).last().click(); await sleep(5000); await ems.shot('hr06-chart');
-  const chart = await ems.page.locator('body').innerText(); const at = [N.lim, N.grace, N.harun].map(n => chart.indexOf(n)); c.ok('chart shows Lim, Grace, Harun', at.every(i => i >= 0) && at[0] < at[1] && at[1] < at[2], at.join(','));
+  /* no word in the search: with one HAP sends only the found person and those directly below (recorded, REPAIRS.md E2E-HR-B1) */ await ems.list('Employees', 'Organisation Chart'); await sleep(5000); await ems.page.getByText(/^Expa/).last().click(); await sleep(800); await ems.page.getByText('Level 3', {exact: true}).last().click(); await sleep(5000); await ems.shot('hr06-chart');
+  const seen = await sweep([N.lim, N.grace, N.harun]); const [l, g, h] = [N.lim, N.grace, N.harun].map(n => seen[n] || null); /* the chart draws the last level to the right of its head, not below him */ c.ok('chart shows Lim, then Grace under him, then Harun under her', !!(l && g && h) && g[0] > l[0] && (h[0] > g[0] || (h[0] === g[0] && h[1] > g[1])), JSON.stringify([l, g, h]));
 }, {limit: 240});

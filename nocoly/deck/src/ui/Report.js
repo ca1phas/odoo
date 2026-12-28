@@ -8,7 +8,10 @@ import { CAP, groupKey, groupRows, searchAll, sumOf, useLoad } from '../hap/rows
 import { field, parseRef } from '../hap/schema.js';
 import { addDays, bucket, kind, money, number, short } from '../hap/format.js';
 
-export const COLORS = ['#4ea7f2', '#ea6175', '#43c5b1', '#f4a261', '#8481dd', '#ffd86d', '#3188e6', '#ce4257', '#00a78d', '#f48935', '#5752d1', '#ffbc2c'];
+// The brand's blue scale and greys, dark and light in turn, so that two parts side by side differ also for somebody who does not see colours well.
+export const COLORS = ['#1677FF', '#082C5E', '#71ABFC', '#004DBA', '#9EC5FC', '#4E535C', '#4391FD', '#003B8D', '#C1C7CF', '#0060E7', '#767A80', '#CADFFD'];
+export const MARKS = ['#1677FF', '#767A80', '#082C5E', '#71ABFC', '#4E535C', '#004DBA', '#4391FD', '#003B8D']; // for the calendar, which mixes them with white: the palest would be gone
+export const COLOR_LATE = 'var(--danger)', COLOR_NOW = COLORS[0], COLOR_LATER = COLORS[4]; // a state, not a series: red only for what is late
 const val = (m, rows) => (m.key === '#' ? rows.length : m.avg ? (rows.length ? sumOf(m.c, rows) / rows.length : 0) : sumOf(m.c, rows));
 const show = (m, v) => (m.key === '#' ? number(v, 0) : m.money ? money(v) : number(v, Math.min((m.c && m.c.dot) || 0, 2)));
 const nameOf = (r) => { const p = parseRef(r); return (p.label || p.name).trim() + (p.interval ? ` (${p.interval})` : ''); };
@@ -22,7 +25,7 @@ function useRows(schema, action, domain, q, refs, ms) {
 }
 const Limit = ({ data }) => (data && data.total > CAP ? <div className="dk-alert info">Only the first {number(CAP, 0)} of {number(data.total, 0)} records are counted here. Filter to see fewer.</div> : null);
 const Measures = ({ list, on, pick, many }) => (
-  <Drop className="dk-btn primary" button={<>Measures <Icon name="caret" size={11} /></>}>
+  <Drop className="dk-btn primary" button={<>Measures <Icon name="caret" size={16} /></>}>
     {list.filter((m) => m.key !== '#').map((m) => <Item key={m.key} keep={many} on={on.includes(m.key)} onClick={() => pick(m.key)}>{m.label}</Item>)}{list.length > 1 && <Divider />}<Item keep={many} on={on.includes('#')} onClick={() => pick('#')}>Count</Item>
   </Drop>);
 

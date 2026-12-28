@@ -136,7 +136,7 @@ const month = {
 };
 
 export default {
-  key: 'project', name: 'Project', color: '#5C6BC0', home: 'projects',
+  key: 'project', name: 'Project', home: 'projects',
   menus: [
     { label: 'Projects', action: 'projects' },
     { label: 'Tasks', items: ['myTasks', 'tasks'] },

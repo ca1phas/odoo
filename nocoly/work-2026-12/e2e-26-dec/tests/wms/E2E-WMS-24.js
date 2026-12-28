@@ -386,7 +386,9 @@ await T.step(2, async c => {
   const pressed = Date.parse(T.need('t0').replace(' ', 'T') + '+08:00');
   for (const k of ['atdate', 'forecast']) {
     await openPage(k); const v = await poll(times, x => x && x.length, 60) || [], t = await flat(), s = (t.match(/[^.]*updated every hour[^.]*\.?/i) || [''])[0], all = v.map(x => x.text).join(' · ') || 'no time';
-    c.ok(`${k}: says it is updated every hour`, !!s, s); c.ok(`${k}: says when the figures were last made, one time only`, v.length === 1, all); c.ok(`${k}: the time is not older than an hour`, v.length > 0 && v.every(x => Date.now() - x.at < 61 * 60e3), all); c.ok(`${k}: it is new since Refresh was pressed at ${S.t0.slice(11, 16)}`, v.length > 0 && v[0].at >= pressed - 60e3, all);
+    c.ok(`${k}: says it is updated every hour`, !!s, s); c.ok(`${k}: says when the figures were last made, one time only`, v.length === 1, all);
+    const seen_ = v.length ? await page1.getByText(/Figures made at/).first().evaluate(e => { const w = e.closest('.widgetContent'), a = e.getBoundingClientRect(), b = w && w.getBoundingClientRect(); return {inside: !!b && a.height > 0 && a.top >= b.top - 1 && a.bottom <= b.bottom + 1 && a.left >= b.left - 1 && a.right <= b.right + 1, shortened: e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0}; }).catch(e => ({error: String(e).slice(0, 120)})) : {}; await ems.shot(`time-${k}`);
+    c.ok(`${k}: the time is not cut off`, seen_.inside === true && !seen_.shortened, JSON.stringify(seen_)); c.ok(`${k}: the time is not older than an hour`, v.length > 0 && v.every(x => Date.now() - x.at < 61 * 60e3), all); c.ok(`${k}: it is new since Refresh was pressed at ${S.t0.slice(11, 16)}`, v.length > 0 && v[0].at >= pressed - 60e3, all);
   }
 }, {limit: 1200});
 await T.step(3, async c => {

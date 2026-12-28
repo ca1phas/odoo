@@ -2,7 +2,7 @@
 // not paid yet, the last closing. Every number is counted with the filter of the list it opens (SOLD, UNPAID of pos.js), so both always agree.
 import React, { useMemo, useState } from 'react';
 import Icon from '../../ui/Icon.js';
-import { Chart } from '../../ui/Report.js';
+import { Chart, COLOR_NOW } from '../../ui/Report.js';
 import { Badge, Bone, Divider, Drop, Item, cx, useDeck } from '../../ui/kit.js';
 import { DashFrame, Waiting, readAll } from './parts.js';
 import { domainOf, initial, useKept } from '../../engine/search.js';
@@ -16,7 +16,7 @@ import { at, say } from './posParts.js';
 import { CloseRegister, OpenRegister } from './posCash.js';
 import { lastTerminal } from './posRegister.js';
 
-const CSS = `.pos-card .dk-bmain{align-items:stretch}.pos-go{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.pos-go .dk-pair .dk-btn+.dk-btn{padding:5px 7px}.pos-card .dk-bcounts>div{display:flex;justify-content:space-between;gap:8px;color:var(--g700)}.pos-card .dk-bcounts>div span{white-space:nowrap}.pos-card .dk-bsub{align-items:center;min-height:21px}.pos-card header .dk-badge{flex:none}.pos-card .dk-bmain{gap:12px}.pos-card .dk-bcounts{align-content:start}`;
+const CSS = `.pos-card .dk-bmain{align-items:stretch}.pos-go{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.pos-go .dk-pair .dk-btn+.dk-btn{padding:4px 8px}.pos-card .dk-bcounts>div{display:flex;justify-content:space-between;gap:8px;color:var(--g700)}.pos-card .dk-bcounts>div span{white-space:nowrap}.pos-card .dk-bsub{align-items:center;min-height:21px}.pos-card header .dk-badge{flex:none}.pos-card .dk-bmain{gap:12px}.pos-card .dk-bcounts{align-content:start}`;
 const LOOK = { 'Opening Control': 'info', 'In Progress': 'success', 'Closing Control': 'warning' }; const WORD = { 'In Progress': 'Open' };
 const READ = {
   sessions: { ws: 'Sessions', domain: LIVE, sort: [{ f: 'Session ID', desc: true }], fields: ['Session ID', 'POS Configuration', 'Status', 'Opened By', 'Opening Date', 'Opening Cash Counted', 'Closing Cash Counted', 'Expected Cash in Drawer', 'Orders Count', 'Total Sales'], by: 'POS Configuration' },
@@ -49,14 +49,14 @@ export default function Dashboard({ action }) {
         {(err || !linkCount(at(schema, c.r, 'Payment Methods'))) && <div className="dk-alert danger">{err || 'No payment method yet. Add one under Configure.'}</div>}
         <div className="dk-bmain"><div className="pos-go">
           {closing ? <button type="button" className="dk-btn primary" onClick={() => setWin({ close: c.s.id })}>Close</button> : g && !c.terminals.length ? <button type="button" className="dk-btn primary" onClick={() => addTerminal(c)}>New Terminal</button>
-            : c.terminals.length > 1 ? <span className="dk-pair">{c.main && <button type="button" className="dk-btn primary" disabled={!active} title={c.main.name} onClick={() => sell(c, c.main)}>{word}</button>}<Drop className="dk-btn primary" title="Choose the terminal" disabled={!active} button={<>{!c.main && word} <Icon name="caret" size={11} /></>}>{choice}</Drop></span>
+            : c.terminals.length > 1 ? <span className="dk-pair">{c.main && <button type="button" className="dk-btn primary" disabled={!active} title={c.main.name} onClick={() => sell(c, c.main)}>{word}</button>}<Drop className="dk-btn primary" title="Choose the terminal" disabled={!active} button={<>{!c.main && word} <Icon name="caret" size={16} /></>}>{choice}</Drop></span>
               : <button type="button" className="dk-btn primary" disabled={!active || !g} title={c.main ? c.main.name : ''} onClick={() => sell(c, c.main)}>{word}</button>}
           {selling && <button type="button" className="dk-btn second" onClick={() => setWin({ close: c.s.id })}>Close</button>}</div>
           <div className="dk-bcounts">{!g ? <><Bone /><Bone w="70%" /></> : !c.known ? <small className="muted">Access denied</small> : <>
             {c.s ? <><div><span>Opening</span><b>{has(c.s.opening) ? money(c.s.opening) : 'To count'}</b></div>{c.s.n > 0 && <Line label="Sold" n={c.s.n} sum={c.s.sum} onClick={() => openAction('pos.orders', { title: `${c.s.name}: Sold`, only: true, domain: [['Session', '=', c.s.id], ...SOLD] })} />}</>
               : has(at(schema, c.r, 'Last Closing Date')) && <><div><span>Closing</span><b>{date(at(schema, c.r, 'Last Closing Date'))}</b></div><div><span>Balance</span><b>{money(at(schema, c.r, 'Last Closing Cash Balance'))}</b></div></>}
             {c.today.length > 0 && <Line label="Today" n={c.today.length} sum={c.total(c.today)} onClick={() => go(c, 'pos.orders', 'Sold Today', [...SOLD, ['Order Date', '=', 'today']])} />}{c.open.length > 0 && <Line label="Not Paid" n={c.open.length} sum={c.total(c.open)} tone="danger" onClick={() => go(c, 'pos.orders', 'Not Paid', UNPAID)} />}{c.more > 0 && <Line label={`more open session${c.more > 1 ? 's' : ''}`} n={c.more} tone="danger" onClick={() => go(c, 'pos.sessions', 'Open Sessions', LIVE)} />}</>}</div></div>
-        <div className="dk-bchart">{c.sums ? <Chart bare height={64} type="bar" xs={c.days.map((d, i) => (i === 6 ? 'Today' : WEEKDAYS[weekday(d)].slice(0, 3)))} m={{ key: 'Total', money: true, c: { dot: 2 } }} series={[{ label: 'Sales', color: '#4ea7f2', values: c.sums }]} onPick={(i) => go(c, 'pos.orders', date(c.days[i]), [...SOLD, ['Order Date', '=', c.days[i]]])} /> : !g && <Bone h={48} />}</div>
+        <div className="dk-bchart">{c.sums ? <Chart bare height={64} type="bar" xs={c.days.map((d, i) => (i === 6 ? 'Today' : WEEKDAYS[weekday(d)].slice(0, 3)))} m={{ key: 'Total', money: true, c: { dot: 2 } }} series={[{ label: 'Sales', color: COLOR_NOW, values: c.sums }]} onPick={(i) => go(c, 'pos.orders', date(c.days[i]), [...SOLD, ['Order Date', '=', c.days[i]]])} /> : !g && <Bone h={48} />}</div>
       </article>);
   };
   const onNew = schema && schema.allowAdd ? () => openNewWindow(schema, {}, (r) => r && r.rowid && openRecord(schema.id, r.rowid, '')) : null;

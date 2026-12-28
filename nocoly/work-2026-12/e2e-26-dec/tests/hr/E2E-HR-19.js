@@ -101,7 +101,7 @@ await T.step(7, async c => {
   await ems.list('Time Off', 'By Status'); await ems.listRows(N.tan); await sleep(2500);
   const cols = ems.page.locator('.boardDataRecordListWrap'), out = {}; for (let i = 0; i < await cols.count(); i++) { const w = cols.nth(i); await w.scrollIntoViewIfNeeded().catch(() => {}); await sleep(900); const t = (await w.locator('.boardTitle').count()) ? (await w.locator('.boardTitle').first().innerText()).trim() : 'Not specified'; out[t] = (await w.locator('.boardDataRecordItemWrap').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim()); }
   await ems.shot('bystatus'); c.saw('By Status: ' + JSON.stringify(out).slice(0, 700));
-  const mine = col => ((Object.entries(out).find(([t]) => t.startsWith(col)) || [0, []])[1]).filter(x => x.includes('Employee ' + N.tan + ' '));
+  const mine = col => ((Object.entries(out).find(([t]) => t.startsWith(col)) || [0, []])[1]).filter(x => x.startsWith(N.tan + ' ') || x.includes('Employee ' + N.tan + ' '));      // a card is headed by the employee
   for (const [col, day] of [['To Approve', '20/09/2027'], ['Approved', '06/09/2027'], ['Refused', '27/09/2027']]) c.eq(`card of ${day} under ${col}`, mine(col).filter(x => x.includes(day)).length, 1);
   const all = Object.keys(out).flatMap(mine); c.ok('each card says which type of time off it is', all.length > 0 && all.every(x => x.includes(N.leave) || x.includes(N.hours)), JSON.stringify(all).slice(0, 300));
   await ems.list('Time Off Balances', 'Balances'); const r = await ems.listRows(N.tan); await sleep(1000); const row = (Array.isArray(r) ? r : []).find(x => Object.values(x).includes(N.leave)) || {};

@@ -1,6 +1,6 @@
 // ═══ part 1
 // a replay (LIVE = false) leaves out step 5: nothing is mailed
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS';
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS';
 S.names = S.names || {zul: T.name('Driver Zul'), mei: T.name('Driver Mei'), motors: T.name('Mail Motors'), van: T.name('Mail Van'), m1: T.name('MAIL 1'), m2: T.name('MAIL 2'), m3: T.name('MAIL 3')}; const N = S.names;
 await T.step(1, async c => {
   for (const [k, v] of [['zul', LIVE ? {'Work Email': T.mail} : {}], ['mei', {}]]) if (!S[k]) { const r = await ems.create('Employees', {'Employee Name': N[k], ...v}, 'Employees'); c.saved(k, r); S[k] = r.rowId; }
@@ -8,7 +8,7 @@ await T.step(1, async c => {
   if (!S.van) { const r = await ems.create('Models', {'Model name': N.van, 'Manufacturer': N.motors, 'Vehicle Type': 'Car'}, 'All'); c.saved('model', r); S.van = r.rowId; } S.vanName = (await c.until('Models', S.van, {'Display Name': new RegExp(N.van)}, 60))['Display Name'];
   for (const k of ['m1', 'm2', 'm3']) if (!S[k]) { const r = await ems.create('Vehicles', {'License Plate': N[k], 'Model': N.van}, 'All Vehicles'); c.saved(N[k], r); S[k] = r.rowId; }
   for (const k of ['zul', 'mei']) { await c.until('Employees', S[k], {'Work Contact': N[k]}, 90); const l = await api.find('Contacts', '', ['Name', 'Email'], {where: {'Name': N[k]}, pageSize: 10}); c.eq(`contacts named ${N[k]}`, l.length, 1); S[k + 'C'] = l[0]?._rowid; c.eq(`Email of the contact ${N[k]}`, own((await api.get('Contacts', T.need(k + 'C'), ['Email'])).Email), k === 'zul' && LIVE ? 'own address' : 'empty'); }
-}, {limit: 235});
+}, {limit: 420});
 
 await T.step(2, async c => {
   for (const [k, d] of [['m1', 'zul'], ['m2', 'mei']]) { if (!String((await api.get('Vehicles', T.need(k), ['Driver'])).Driver || '')) c.saved(`driver of ${N[k]}`, await ems.edit('Vehicles', S[k], {'Driver': N[d]}, 'All Vehicles')); await c.until('Vehicles', S[k], {'Driver': N[d], 'Driver (Employee)': N[d]}, 90); }
@@ -16,7 +16,7 @@ await T.step(2, async c => {
 }, {limit: 150});
 
 // ═══ part 2
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), ALL = '6b2b5b5dffa867db9103d49e', ONE = '6b2b5b6be4b29d3f7d3fd846', N = S.names, WORDS = 'Please bring the vehicle in on Monday.';
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), ALL = '6b2b5b5dffa867db9103d49e', ONE = '6b2b5b6be4b29d3f7d3fd846', N = S.names, WORDS = 'Please bring the vehicle in on Monday.';
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l) && l.slice(0, 19) >= since);      // the history rounds the start to the minute
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(3000)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -37,7 +37,7 @@ await T.step(4, async c => {
 }, {limit: 150});
 
 // ═══ part 3
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), ALL = '6b2b5b5dffa867db9103d49e', ONE = '6b2b5b6be4b29d3f7d3fd846', N = S.names, WORDS = 'Please bring the vehicle in on Monday.';
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), ALL = '6b2b5b5dffa867db9103d49e', ONE = '6b2b5b6be4b29d3f7d3fd846', N = S.names, WORDS = 'Please bring the vehicle in on Monday.';
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l) && l.slice(0, 19) >= since);      // the history rounds the start to the minute
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(3000)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -63,14 +63,14 @@ if (!LIVE) T.skip(5, 'a repeat mails nothing'); else await T.step(5, async c => 
   }
   const l = await poll(async () => said(ALL, S.sent5), done, 60); c.saw('what Travis is told: ' + told(l)); c.has('MAIL 3 is named', told(l), N.m3); c.eq('one email is on its way', told(l), /1 email|One email|an email/i);
   const one = await poll(async () => said(ONE, S.sent5, N.motors), done, 60); c.eq('mails', (one || []).filter(x => /Email to the driver/.test(x)).length, 1); mailed(5, S.sent5, 'message to a driver', subject, map, N.m1);
-}, {limit: 200});
+}, {limit: 420});
 await T.step(6, async c => {
   await sleep(3000); const w = await openWindow(c, [T.need('m1')]); c.eq('subject', await ems.value('Email Subject') || '', ''); c.eq('text', await ems.value('Email Text') || '', ''); c.not('attachment of the last mail', (await w.innerText()).replace(/\s+/g, ' '), 'workshop map'); await shut();
   for (const k of ['m1', 'm2']) { if (String((await api.get('Vehicles', S[k], ['Driver'])).Driver || '')) c.saved(`driver taken off ${N[k]}`, await ems.edit('Vehicles', S[k], {'Driver': ''}, 'All Vehicles')); await c.until('Vehicles', S[k], {'Driver': ''}, 60); }
 }, {limit: 200});
 
 // ═══ part 4
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), ALL = '6b2b5b5dffa867db9103d49e', ONE = '6b2b5b6be4b29d3f7d3fd846', N = S.names, WORDS = 'Please bring the vehicle in on Monday.';
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), ALL = '6b2b5b5dffa867db9103d49e', ONE = '6b2b5b6be4b29d3f7d3fd846', N = S.names, WORDS = 'Please bring the vehicle in on Monday.';
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l) && l.slice(0, 19) >= since);      // the history rounds the start to the minute
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(3000)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };

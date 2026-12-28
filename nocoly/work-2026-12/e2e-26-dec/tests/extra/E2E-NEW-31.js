@@ -1,6 +1,6 @@
 // ═══ part 1
 // A replay sends nothing: the customer has no e-mail address then.
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs');
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs');
 S.names = S.names || {survey: T.name('garden survey'), customer: T.name('Signing Garden'), leaflet: T.name('survey leaflet'), first: T.name('signed quotation'), deposit: T.name('deposit first'), withdrawn: T.name('withdrawn offer'), shortened: T.name('shortened offer'), signer: 'Nurul Huda'}; const N = S.names;
 const num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));
 const makePdf = (file, line) => { const s = `BT /F1 16 Tf 60 760 Td (${line}) Tj ET`, o = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>', `<< /Length ${s.length} >>\nstream\n${s}\nendstream`, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];
@@ -30,7 +30,7 @@ await T.step(3, async c => {
 });
 
 // ═══ part 2
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), N = S.names;
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), N = S.names;
 const ran = (wf, title, since) => process.getBuiltinModule('child_process').execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--title', title, '--steps'], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').trim();
 const now = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 await T.step(4, async c => {
@@ -50,121 +50,81 @@ await T.step(4, async c => {
 }, {limit: 160});
 
 // ═══ part 3
-const LIVE = !T.round && T.run === 1, N = S.names, mask = t => String(t).replace(/\s+/g, ' ').split(T.mail).join('[own address]');
-// the customer's browser: a fresh window that has never seen the app
-const signer = async id => { const link = (await api.get('Orders', id, ['Signing Link']))['Signing Link']; const g = await ems.browser.newContext({viewport: {width: 1200, height: 1500}, locale: 'en-US', timezoneId: 'Asia/Kuala_Lumpur'}); const p = await g.newPage(); p.setDefaultTimeout(15000); p.calls = [];
-  p.on('response', async r => { if (/(submit|pass|SubmitWorkItem|getWorkItem|qiniu|upload|AddWorksheetRow|instance)/i.test(r.url()) && r.request().method() === 'POST') { let b = ''; try { b = (await r.text()).slice(0, 260); } catch (e) {} p.calls.push(`${r.status()} ${r.url().replace(/^https:\/\//, '').replace(/[0-9a-f]{20,}/g, '…').slice(0, 90)} ${b}`); } });
-  await p.goto(link, {waitUntil: 'domcontentloaded', timeout: 60000}); await p.locator('.customFormItem, .Font17, .Font20').first().waitFor({timeout: 40000}).catch(() => {}); await sleep(5000); return {p, close: () => g.close().catch(() => {})}; };
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), N = S.names, {signer} = process.mainModule.require(path.join(L.ROOT, 'lib/signer.js'))(ems, api, L, T);      // the customer's browser: a fresh window that has never seen the app
 await T.step(5, async c => {
   const w = await signer(T.need('order')), p = w.p;
   try {
     c.ok('no login asked', !/login|sign.?in/i.test(p.url()) && !(await p.locator('input[type=password]:visible').count()), p.url().replace(/[0-9a-f]{20,}/g, '…'));
-    const t = mask(await p.locator('body').innerText()); for (const x of [S.number, N.customer, N.survey, '2.00', '500.00', '1,000.00', '80.00', '1,080.00']) c.has('page shows', t, x); c.ok('no cost, no margin', !/\bcost\b|margin/i.test(t), (t.match(/.{0,20}(\bcost\b|margin).{0,20}/i) || ['neither word'])[0]);
-    const edit = await p.locator('.customFormItem').evaluateAll(es => es.filter(e => [...e.querySelectorAll('input, textarea, [contenteditable=true], .customFormControlBox:not(.controlDisabled)')].some(i => i.offsetWidth && !i.disabled && !i.readOnly && !i.closest('.controlDisabled'))).map(e => (e.querySelector('.customFormItemLabel') || e).innerText.replace(/[\s*]+/g, ' ').trim().slice(0, 30)));
-    c.saw('fields that take something: ' + edit.join(', ')); const adds = await p.getByText('Add Signature', {exact: true}).count(); c.eq('Add Signature', adds, 1);
-    await p.getByText('Accept & Sign', {exact: true}).last().click(); const seen = new Set(); for (let i = 0; i < 20; i++) { for (const m of await p.locator('.hap-message-notice:visible, .ant-message-notice:visible, .alertDialog:visible, .hap-modal:visible, .customFormErrorMessage:visible, .customFormItemError:visible, [class*=rrorMessage]:visible').allInnerTexts().catch(() => [])) if (m.trim()) seen.add(m.replace(/\s+/g, ' ').trim().slice(0, 120)); await sleep(200); }
-    c.ok('refused without signature and name', [...seen].some(m => /please|required|correct|fill/i.test(m)), [...seen].join(' · ') || 'no message'); await p.screenshot({path: ems.dir + '/E2E-NEW-31-refused.jpg', type: 'jpeg', quality: 60});
-    c.ok('nothing was submitted', !p.calls.some(x => /submit|pass/i.test(x.split(' ')[1])), p.calls.map(x => x.slice(0, 80)).join(' ; '));
+    const t = await w.text(); for (const x of [S.number, N.customer, N.survey, '2.00', '500.00', '1,000.00', '80.00', '1,080.00']) c.has('page shows', t, x); c.ok('no cost, no margin', !/\bcost\b|margin/i.test(t), (t.match(/.{0,20}(\bcost\b|margin).{0,20}/i) || ['neither word'])[0]);
+    c.eq('Add Signature', await p.getByText('Add Signature', {exact: true}).count(), 1);
+    const seen = await w.press(4000); c.ok('refused without signature and name', seen.some(m => /please|required|correct|fill/i.test(m)), seen.join(' · ') || 'no message'); await p.screenshot({path: `${ems.dir}/${T.id}-refused.jpg`, type: 'jpeg', quality: 60});
+    c.ok('nothing was submitted', !w.calls.some(x => /submit|pass/i.test(x.split(' ')[1])), w.calls.map(x => x.slice(0, 80)).join(' ; '));
   } finally { await w.close(); }
   await sleep(4000); const g = await api.get('Orders', S.order, ['Status', 'Signed By', 'Signed On']); c.eq('Status', g.Status, LIVE ? 'Quotation Sent' : 'Quotation'); c.eq('Signed By', g['Signed By'], ''); c.eq('Signed On', g['Signed On'], '');
-});
+}, {limit: 240});
 
 // ═══ part 4
-const LIVE = !T.round && T.run === 1, N = S.names, mask = t => String(t).replace(/\s+/g, ' ').split(T.mail).join('[own address]');
-// the customer's browser: a fresh window that has never seen the app
-const signer = async id => { const link = (await api.get('Orders', id, ['Signing Link']))['Signing Link']; const g = await ems.browser.newContext({viewport: {width: 1200, height: 1500}, locale: 'en-US', timezoneId: 'Asia/Kuala_Lumpur'}); const p = await g.newPage(); p.setDefaultTimeout(15000); p.up = '';
-  p.on('requestfinished', async r => { if (/\/putb64\//.test(r.url())) { const a = await r.response(); let b = ''; try { b = (await a.text()).slice(0, 80).trim(); } catch (e) {} p.up = `${a.status()} ${b}`; } });
-  await p.goto(link, {waitUntil: 'domcontentloaded', timeout: 60000}); await p.locator('.customFormItem').first().waitFor({timeout: 25000}).catch(() => {}); await sleep(5000);
-  return {p, text: async () => mask(await p.locator('body').innerText()), offers: async () => (await p.getByText('Add Signature', {exact: true}).filter({visible: true}).count()) > 0, close: () => g.close().catch(() => {})}; };
-// draw a signature with the mouse and confirm it; '' = stored, else what the upload answered
-const draw = async p => { await p.getByText('Add Signature', {exact: true}).click(); const cv = p.locator('canvas:visible').last(); await cv.waitFor({timeout: 10000}); await sleep(500); const b = await cv.boundingBox(), y = b.y + b.height / 2; await p.mouse.move(b.x + 40, y); await p.mouse.down();
-  for (const [dx, dy] of [[70, -30], [90, 25], [120, -25], [150, 20], [190, -10], [230, 5]]) await p.mouse.move(b.x + dx, y + dy, {steps: 6}); await p.mouse.up(); await sleep(400); await p.getByText(/^\s*Confirm\s*$/).last().click(); for (let i = 0; i < 60 && !p.up; i++) await sleep(250); await sleep(1500); return /^200/.test(p.up) ? '' : (p.up || 'no answer'); };
-const accept = async (p, name) => { const it = p.locator('.customFormItem').filter({hasText: 'Signed By'}).first(); await it.locator('.customFormControlBox, input, textarea').first().click(); await p.keyboard.type(name); await p.keyboard.press('Tab'); await sleep(500); await p.getByText('Accept & Sign', {exact: true}).last().click(); await sleep(6000); return mask(await p.locator('body').innerText()).slice(0, 300); };
-const WHY = up => `The signature drawn on the page cannot be stored with this test connection: POST www.nocoly.com/file/mingdao/upload/putb64/… answered "${up}" (BUILDING.md: the connection replaces the header that the upload needs). `;
-{ const w = await signer(T.need('order')); let up = ''; try { up = await draw(w.p); await w.p.screenshot({path: `${ems.dir}/${T.id}-6-upload.jpg`, type: 'jpeg', quality: 60});
-  if (up) { S.noSign = up; const shown = await w.p.locator('.hap-message-notice:visible, .alertDialog:visible, .hap-modal:visible').allInnerTexts(); T.skip(6, WHY(up) + `The page says ${shown.length ? '"' + shown.join(' ').slice(0, 80) + '"' : 'nothing'}, the drawing window stays open. Accept & Sign was not pressed: no signature, no confirmation, no second mail.`); T.skip(7, 'needs the first signature of step 6'); }
-  else {
-    await T.step(6, async c => { S.signAt = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); c.saw('page after signing: ' + await accept(w.p, N.signer)); const g = await c.until('Orders', S.order, {'Status': 'Sales Order', 'Signed By': N.signer, 'Signed On': x => String(x).slice(0, 10) === T.day(0)}, 120); S.signedOn = g['Signed On']; c.ok('signature stored', !!(await api.get('Orders', S.order, ['Signature'])).Signature); });
-    await T.step(7, async c => { const v = await signer(S.order); try { const t = await v.text(); c.saw('second visit: ' + t.slice(0, 160)); c.ok('no second signature', !(await v.offers()), t.slice(0, 120)); } finally { await v.close(); }
-      await c.rec('Orders', S.order, {'Signed By': N.signer, 'Signed On': T.need('signedOn')}); await ems.open('Orders', S.order); c.ok('Share for Signature is gone', !(await ems.buttons()).some(b => b.name === 'Share for Signature' && b.enabled)); });
-  } } finally { await w.close(); } }
-const g = await api.get('Orders', S.order, ['Status', 'Signed By']); log(g);
+// The customer signs. The machine does it on the page of the link; if it cannot store the drawing, a person has to sign (the step says so and is blocked) and steady/mails.sh signed goes on from here
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), N = S.names, {signer} = process.mainModule.require(path.join(L.ROOT, 'lib/signer.js'))(ems, api, L, T), fs = process.getBuiltinModule('fs');
+const ran = (wf, title, since) => process.getBuiltinModule('child_process').execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--title', title, '--steps'], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => l.includes(title));
+const poll = async (read, good, secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(3000)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
+await T.step(6, async c => {
+  if (!(await api.get('Orders', T.need('order'), ['Signed By']))['Signed By']) {
+    const w = await signer(S.order); try { const no = await w.sign(N.signer); await w.p.screenshot({path: `${ems.dir}/${T.id}-6-signed.jpg`, type: 'jpeg', quality: 60});
+      if (no) { const e = new Error(`${no}. A PERSON HAS TO SIGN: open the link in the field Signing Link of order ${S.number} (it also stands in the e-mail of step 4), draw a signature, type a name, press Accept & Sign. Then: steady/mails.sh signed`); e.blocked = true; throw e; }
+      S.byMachine = true; c.saw('the page says: ' + w.said); } finally { await w.close(); } }
+  const g = await c.until('Orders', S.order, {'Status': 'Sales Order', 'Signed By': S.byMachine ? N.signer : /\S/, 'Signed On': S.byMachine ? x => String(x).slice(0, 10) === T.day(0) : /^\d{4}-/}, 120); S.signedOn = g['Signed On']; c.saw(S.byMachine ? 'signed by the machine' : 'signed by hand'); c.ok('signature stored', !!(await api.get('Orders', S.order, ['Signature'])).Signature);
+  const day = String(S.signedOn).slice(0, 10) + ' 00:00', told = ran('6ab28144e606b26d2601895f', S.number, day); c.has('Travis is told', told.join(' '), `${S.number} was signed by ${g['Signed By']}`);
+  const l = await poll(async () => ran('6ab0aac1789584ded3230fe1', S.number, day).filter(x => /Email order confirmation/.test(x)), v => v && (!LIVE || v.length), LIVE ? 90 : 5); c.eq('order confirmations that went out by themselves', (l || []).length, LIVE ? 1 : 0);
+  if (LIVE && !S.logged6) { S.logged6 = true; fs.appendFileSync(path.join(L.ROOT, 'mails.jsonl'), JSON.stringify({flow: T.id, step: 6, at: String(S.signedOn).slice(11, 16), subject: `NOCOLY SDN. BHD. Order ${S.number} (${N.first})`, attachment: `Order - ${S.number}.pdf; ${N.leaflet}.pdf`, record: S.number}) + '\n'); }
+}, {limit: 330});
+await T.step(7, async c => {
+  const w = await signer(T.need('order')); try { const t = await w.text(); c.saw('second visit: ' + t.slice(0, 160)); c.ok('no second signature', !(await w.offers()), t.slice(0, 120)); } finally { await w.close(); }
+  await c.rec('Orders', S.order, {'Signed On': T.need('signedOn')}); await ems.open('Orders', S.order); c.ok('Share for Signature is gone', !(await ems.buttons()).some(b => b.name === 'Share for Signature' && b.enabled));
+}, {limit: 200});
 
 // ═══ part 5
-const LIVE = !T.round && T.run === 1, N = S.names, mask = t => String(t).replace(/\s+/g, ' ').split(T.mail).join('[own address]');
-// the customer's browser: a fresh window that has never seen the app
-const signer = async id => { const link = (await api.get('Orders', id, ['Signing Link']))['Signing Link']; const g = await ems.browser.newContext({viewport: {width: 1200, height: 1500}, locale: 'en-US', timezoneId: 'Asia/Kuala_Lumpur'}); const p = await g.newPage(); p.setDefaultTimeout(15000); p.up = '';
-  p.on('requestfinished', async r => { if (/\/putb64\//.test(r.url())) { const a = await r.response(); let b = ''; try { b = (await a.text()).slice(0, 80).trim(); } catch (e) {} p.up = `${a.status()} ${b}`; } });
-  await p.goto(link, {waitUntil: 'domcontentloaded', timeout: 60000}); await p.locator('.customFormItem').first().waitFor({timeout: 25000}).catch(() => {}); await sleep(5000);
-  return {p, text: async () => mask(await p.locator('body').innerText()), offers: async () => (await p.getByText('Add Signature', {exact: true}).filter({visible: true}).count()) > 0, close: () => g.close().catch(() => {})}; };
-// draw a signature with the mouse and confirm it; '' = stored, else what the upload answered
-const draw = async p => { await p.getByText('Add Signature', {exact: true}).click(); const cv = p.locator('canvas:visible').last(); await cv.waitFor({timeout: 10000}); await sleep(500); const b = await cv.boundingBox(), y = b.y + b.height / 2; await p.mouse.move(b.x + 40, y); await p.mouse.down();
-  for (const [dx, dy] of [[70, -30], [90, 25], [120, -25], [150, 20], [190, -10], [230, 5]]) await p.mouse.move(b.x + dx, y + dy, {steps: 6}); await p.mouse.up(); await sleep(400); await p.getByText(/^\s*Confirm\s*$/).last().click(); for (let i = 0; i < 60 && !p.up; i++) await sleep(250); await sleep(1500); return /^200/.test(p.up) ? '' : (p.up || 'no answer'); };
-const accept = async (p, name) => { const it = p.locator('.customFormItem').filter({hasText: 'Signed By'}).first(); await it.locator('.customFormControlBox, input, textarea').first().click(); await p.keyboard.type(name); await p.keyboard.press('Tab'); await sleep(500); await p.getByText('Accept & Sign', {exact: true}).last().click(); await sleep(6000); return mask(await p.locator('body').innerText()).slice(0, 300); };
-const WHY = up => `The signature drawn on the page cannot be stored with this test connection: POST www.nocoly.com/file/mingdao/upload/putb64/… answered "${up}" (BUILDING.md: the connection replaces the header that the upload needs). `;
+const N = S.names, {signer} = process.mainModule.require(path.join(L.ROOT, 'lib/signer.js'))(ems, api, L, T);
 const quote = async (c, key, ref, days, more) => { if (!S[key]) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': N.customer, 'Customer Reference': ref, 'Expiration': T.day(days), 'Online Signature': 'on', ...more}); await ems.addRow('Order Lines', {'Product': N.survey, 'Quantity': 1}); const r = await ems.submit(); c.saved('quotation', r); S[key] = r.rowId; }
   await c.until('Orders', T.need(key), {'Status': 'Quotation', 'Total': 540, 'Expiration': T.day(days), 'Online Signature': /^(1|true|on|yes|✓)$/i}, 60); S[key + 'No'] = (await api.get('Orders', S[key], ['Number'])).Number; };
 const share = async (c, key) => { if (!(await api.get('Orders', S[key], ['Signing Link']))['Signing Link']) { await ems.open('Orders', S[key]); c.saved('Share for Signature', await ems.press('Share for Signature')); } await c.until('Orders', S[key], {'Signing Link': /^https:\/\/\S+$/}, 90); };
 await T.step(8, async c => {
   await quote(c, 'dep', N.deposit, 0, {'Prepayment Percentage': 50}); await c.until('Orders', S.dep, {'Prepayment Amount': 270}, 30); await share(c, 'dep');
-  const w = await signer(S.dep); try { const t = await w.text(); c.has('the page opens on the last day of the offer', t, S.depNo); c.has('total on the page', t, '540.00'); c.ok('Accept & Sign is offered', await w.offers(), t.slice(0, 200));
-    const up = S.noSign && !T.round ? S.noSign : await draw(w.p); if (up) { S.noSign = up; c.saw('NOT TESTED: the signing itself. ' + WHY(up)); }
-    else { c.saw('page after signing: ' + await accept(w.p, N.signer)); await c.until('Orders', S.dep, {'Signed By': N.signer, 'Signed On': x => String(x).slice(0, 10) === T.day(0)}, 90); await sleep(8000); } } finally { await w.close(); }
-  await c.rec('Orders', S.dep, {'Status': 'Quotation'});
-}, {limit: 240});
+  if (!(await api.get('Orders', S.dep, ['Signed By']))['Signed By']) { const w = await signer(S.dep); try { const t = await w.text(); c.has('the page opens on the last day of the offer', t, S.depNo); c.has('total on the page', t, '540.00'); c.ok('Accept & Sign is offered', await w.offers(), t.slice(0, 200)); c.eq('the signature is stored', await w.sign(N.signer), ''); c.saw('the page says: ' + (w.said || '')); } finally { await w.close(); } }
+  await c.until('Orders', S.dep, {'Signed By': N.signer, 'Signed On': x => String(x).slice(0, 10) === T.day(0)}, 90); await sleep(12000); c.ok('signature stored', !!(await api.get('Orders', S.dep, ['Signature'])).Signature); await c.rec('Orders', S.dep, {'Status': 'Quotation'});
+}, {limit: 300});
 await T.step(9, async c => {
   if ((await api.get('Orders', T.need('dep'), ['Status'])).Status !== 'Sales Order') { await ems.open('Orders', S.dep); const p = await ems.press('Confirm'); c.saved('Confirm', p); }
-  await c.until('Orders', S.dep, {'Status': 'Sales Order', 'Total': 540}, 90); if (!S.noSign) c.ok('signature still there', !!(await api.get('Orders', S.dep, ['Signature'])).Signature); else c.saw('NOT TESTED: that the signature stays, because none could be stored');
+  await c.until('Orders', S.dep, {'Status': 'Sales Order', 'Total': 540}, 90); c.ok('signature still there', !!(await api.get('Orders', S.dep, ['Signature'])).Signature);
   await ems.reload(); await c.form({'Status': 'Sales Order'}); const b = (await ems.buttons()).filter(x => x.enabled).map(x => x.name); c.ok('Share for Signature is gone after Confirm', !b.includes('Share for Signature'), b.join(', '));
 }, {limit: 180});
 
 // ═══ part 6
-const LIVE = !T.round && T.run === 1, N = S.names, mask = t => String(t).replace(/\s+/g, ' ').split(T.mail).join('[own address]');
-// the customer's browser: a fresh window that has never seen the app
-const signer = async id => { const link = (await api.get('Orders', id, ['Signing Link']))['Signing Link']; const g = await ems.browser.newContext({viewport: {width: 1200, height: 1500}, locale: 'en-US', timezoneId: 'Asia/Kuala_Lumpur'}); const p = await g.newPage(); p.setDefaultTimeout(15000); p.up = '';
-  p.on('requestfinished', async r => { if (/\/putb64\//.test(r.url())) { const a = await r.response(); let b = ''; try { b = (await a.text()).slice(0, 80).trim(); } catch (e) {} p.up = `${a.status()} ${b}`; } });
-  await p.goto(link, {waitUntil: 'domcontentloaded', timeout: 60000}); await p.locator('.customFormItem').first().waitFor({timeout: 25000}).catch(() => {}); await sleep(5000);
-  return {p, text: async () => mask(await p.locator('body').innerText()), offers: async () => (await p.getByText('Add Signature', {exact: true}).filter({visible: true}).count()) > 0, close: () => g.close().catch(() => {})}; };
-// draw a signature with the mouse and confirm it; '' = stored, else what the upload answered
-const draw = async p => { await p.getByText('Add Signature', {exact: true}).click(); const cv = p.locator('canvas:visible').last(); await cv.waitFor({timeout: 10000}); await sleep(500); const b = await cv.boundingBox(), y = b.y + b.height / 2; await p.mouse.move(b.x + 40, y); await p.mouse.down();
-  for (const [dx, dy] of [[70, -30], [90, 25], [120, -25], [150, 20], [190, -10], [230, 5]]) await p.mouse.move(b.x + dx, y + dy, {steps: 6}); await p.mouse.up(); await sleep(400); await p.getByText(/^\s*Confirm\s*$/).last().click(); for (let i = 0; i < 60 && !p.up; i++) await sleep(250); await sleep(1500); return /^200/.test(p.up) ? '' : (p.up || 'no answer'); };
-const accept = async (p, name) => { const it = p.locator('.customFormItem').filter({hasText: 'Signed By'}).first(); await it.locator('.customFormControlBox, input, textarea').first().click(); await p.keyboard.type(name); await p.keyboard.press('Tab'); await sleep(500); await p.getByText('Accept & Sign', {exact: true}).last().click(); await sleep(6000); return mask(await p.locator('body').innerText()).slice(0, 300); };
-const WHY = up => `The signature drawn on the page cannot be stored with this test connection: POST www.nocoly.com/file/mingdao/upload/putb64/… answered "${up}" (BUILDING.md: the connection replaces the header that the upload needs). `;
-const quote = async (c, key, ref, days, more) => { if (!S[key]) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': N.customer, 'Customer Reference': ref, 'Expiration': T.day(days), 'Online Signature': 'on', ...more}); await ems.addRow('Order Lines', {'Product': N.survey, 'Quantity': 1}); const r = await ems.submit(); c.saved('quotation', r); S[key] = r.rowId; }
-  await c.until('Orders', T.need(key), {'Status': 'Quotation', 'Total': 540, 'Expiration': T.day(days), 'Online Signature': /^(1|true|on|yes|✓)$/i}, 60); S[key + 'No'] = (await api.get('Orders', S[key], ['Number'])).Number; };
+const N = S.names, {signer} = process.mainModule.require(path.join(L.ROOT, 'lib/signer.js'))(ems, api, L, T);
+const quote = async (c, key, ref, days, more) => { if (!S[key]) { await ems.startNew('Orders', 'Quotations & Orders'); await ems.fill({'Customer': N.customer, 'Customer Reference': ref, 'Expiration': T.day(days), 'Online Signature': 'on', ...more}); await ems.addRow('Order Lines', {'Product': N.survey, 'Quantity': 1}); const r = await ems.submit(); c.saved('quotation', r); S[key] = r.rowId; await c.until('Orders', T.need(key), {'Status': 'Quotation', 'Total': 540, 'Expiration': T.day(days), 'Online Signature': /^(1|true|on|yes|✓)$/i}, 60); }
+  S[key + 'No'] = (await api.get('Orders', T.need(key), ['Number'])).Number; };
 const share = async (c, key) => { if (!(await api.get('Orders', S[key], ['Signing Link']))['Signing Link']) { await ems.open('Orders', S[key]); c.saved('Share for Signature', await ems.press('Share for Signature')); } await c.until('Orders', S[key], {'Signing Link': /^https:\/\/\S+$/}, 90); };
-
-// what a customer sees who opens the link: the page, and whether it still takes a signature
-const visit = async (c, id, no, tag) => { const w = await signer(id); try { const t = await w.text(), open = await w.offers(); await w.p.screenshot({path: `${ems.dir}/${T.id}-${tag}.jpg`, type: 'jpeg', quality: 60}); c.saw(`the page says: ${t.replace(/^Restored to .*?Cancel Save /, '').slice(0, 130)}; Accept & Sign ${open ? 'is offered' : 'is not offered'}`);
-  if (!open) { await w.p.getByText('Accept & Sign', {exact: true}).last().click({timeout: 8000}).catch(() => {}); await sleep(2500); const m = await w.text(); c.ok('Accept & Sign answers that the offer is over', /can no longer be accepted/.test(m), m.slice(-260)); }      // since 26 Dec, 19:30: the page of an offer that is over has no place to sign
-  if (open) { const up = S.noSign && !T.round ? S.noSign : await draw(w.p); if (up) { S.noSign = up; c.saw('NOT TESTED: the signing itself. ' + WHY(up).slice(0, 170)); } else { c.saw('page after signing: ' + (await accept(w.p, 'Somebody Else')).slice(0, 120)); await sleep(20000); } } return open; } finally { await w.close(); } };
+// what a customer sees who opens the link: the page, and whether it still takes a signature. The page of an offer that is over has no place to sign (since 26 Dec, 19:30); if it had one, the machine signs, to see what the app makes of it
+const visit = async (c, id, tag) => { const w = await signer(id); try { const t = await w.text(), open = await w.offers(); await w.p.screenshot({path: `${ems.dir}/${T.id}-${tag}.jpg`, type: 'jpeg', quality: 60}); c.saw(`the page says: ${t.replace(/^Restored to .*?Cancel Save /, '').slice(0, 130)}; a place to sign: ${open ? 'yes' : 'no'}`);
+  if (!open) { const m = (await w.press(4000)).join(' ') + ' ' + await w.text(); c.ok('Accept & Sign answers that the offer is over', /can no longer be accepted/.test(m), m.slice(0, 260)); } else { const no = await w.sign('Somebody Else'); c.saw(no || 'the page says after signing: ' + w.said); await sleep(20000); } return open; } finally { await w.close(); } };
 await T.step(10, async c => {
   await quote(c, 'gone', N.withdrawn, 7, {}); await share(c, 'gone');
   if ((await api.get('Orders', S.gone, ['Status'])).Status !== 'Cancelled') { await ems.open('Orders', S.gone); c.saved('Cancel', await ems.press('Cancel')); } await c.until('Orders', S.gone, {'Status': 'Cancelled'}, 90);
-  S.goneOpen = await visit(c, S.gone, S.goneNo, '10-cancelled'); c.ok('the page takes no signature any more', !S.goneOpen, S.goneOpen ? 'Add Signature is still there' : 'no place to sign'); await c.rec('Orders', S.gone, {'Status': 'Cancelled', 'Signed On': ''});
+  const open = await visit(c, S.gone, '10-cancelled'); c.ok('the page takes no signature any more', !open, open ? 'Add Signature is still there' : 'no place to sign'); await c.rec('Orders', S.gone, {'Status': 'Cancelled', 'Signed On': ''});
 }, {limit: 240});
 await T.step(11, async c => {
   await quote(c, 'short', N.shortened, 7, {}); await share(c, 'short');
   if ((await api.get('Orders', S.short, ['Expiration'])).Expiration !== T.day(-1)) c.saved('Expiration set to yesterday', await ems.edit('Orders', S.short, {'Expiration': T.day(-1)})); await c.until('Orders', S.short, {'Expiration': T.day(-1)}, 30);
-  await sleep(6000); await ems.reload(); const b = (await ems.buttons()).filter(x => x.enabled).map(x => x.name); c.ok('Share for Signature is gone', !b.includes('Share for Signature'), b.join(', ')); c.saw('link still on the record: ' + !!(await api.get('Orders', S.short, ['Signing Link']))['Signing Link']);
-  const open = await visit(c, S.short, S.shortNo, '11-expired'); c.ok('the page takes no signature any more', !open, open ? 'Accept & Sign is still offered' : 'not offered'); await c.rec('Orders', S.short, {'Status': 'Quotation'});
+  await sleep(6000); await ems.open('Orders', S.short); const b = (await ems.buttons()).filter(x => x.enabled).map(x => x.name); c.ok('Share for Signature is gone', !b.includes('Share for Signature'), b.join(', ')); c.saw('link still on the record: ' + !!(await api.get('Orders', S.short, ['Signing Link']))['Signing Link']);
+  const open = await visit(c, S.short, '11-expired'); c.ok('the page takes no signature any more', !open, open ? 'Accept & Sign is still offered' : 'not offered'); await c.rec('Orders', S.short, {'Status': 'Quotation'});
 }, {limit: 240});
 
 // ═══ part 7
-const LIVE = !T.round && T.run === 1, N = S.names, mask = t => String(t).replace(/\s+/g, ' ').split(T.mail).join('[own address]');
-// the customer's browser: a fresh window that has never seen the app
-const signer = async id => { const link = (await api.get('Orders', id, ['Signing Link']))['Signing Link']; const g = await ems.browser.newContext({viewport: {width: 1200, height: 1500}, locale: 'en-US', timezoneId: 'Asia/Kuala_Lumpur'}); const p = await g.newPage(); p.setDefaultTimeout(15000); p.up = '';
-  p.on('requestfinished', async r => { if (/\/putb64\//.test(r.url())) { const a = await r.response(); let b = ''; try { b = (await a.text()).slice(0, 80).trim(); } catch (e) {} p.up = `${a.status()} ${b}`; } });
-  await p.goto(link, {waitUntil: 'domcontentloaded', timeout: 60000}); await p.locator('.customFormItem').first().waitFor({timeout: 25000}).catch(() => {}); await sleep(5000);
-  return {p, text: async () => mask(await p.locator('body').innerText()), offers: async () => (await p.getByText('Add Signature', {exact: true}).filter({visible: true}).count()) > 0, close: () => g.close().catch(() => {})}; };
-// draw a signature with the mouse and confirm it; '' = stored, else what the upload answered
-const draw = async p => { await p.getByText('Add Signature', {exact: true}).click(); const cv = p.locator('canvas:visible').last(); await cv.waitFor({timeout: 10000}); await sleep(500); const b = await cv.boundingBox(), y = b.y + b.height / 2; await p.mouse.move(b.x + 40, y); await p.mouse.down();
-  for (const [dx, dy] of [[70, -30], [90, 25], [120, -25], [150, 20], [190, -10], [230, 5]]) await p.mouse.move(b.x + dx, y + dy, {steps: 6}); await p.mouse.up(); await sleep(400); await p.getByText(/^\s*Confirm\s*$/).last().click(); for (let i = 0; i < 60 && !p.up; i++) await sleep(250); await sleep(1500); return /^200/.test(p.up) ? '' : (p.up || 'no answer'); };
-const accept = async (p, name) => { const it = p.locator('.customFormItem').filter({hasText: 'Signed By'}).first(); await it.locator('.customFormControlBox, input, textarea').first().click(); await p.keyboard.type(name); await p.keyboard.press('Tab'); await sleep(500); await p.getByText('Accept & Sign', {exact: true}).last().click(); await sleep(6000); return mask(await p.locator('body').innerText()).slice(0, 300); };
-const WHY = up => `The signature drawn on the page cannot be stored with this test connection: POST www.nocoly.com/file/mingdao/upload/putb64/… answered "${up}" (BUILDING.md: the connection replaces the header that the upload needs). `;
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), N = S.names;
 const ran = (wf, title, since) => process.getBuiltinModule('child_process').execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--title', title, '--steps'], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => l.includes(title));
 await T.step(12, async c => {
+  T.need('signedOn');      // the two mails can be counted only when the offer of step 6 is signed
   if ((await api.get('Orders', T.need('short'), ['Status'])).Status !== 'Cancelled') { await ems.open('Orders', S.short); c.saved('Cancel', await ems.press('Cancel')); } await c.until('Orders', S.short, {'Status': 'Cancelled'}, 90); await sleep(8000);
-  const day = T.day(0) + ' 00:00', sent = [], signed = [], bad = []; for (const n of [S.number, S.depNo, S.goneNo, S.shortNo]) { for (const l of ran('6ab0aac1789584ded3230fe1', n, day)) { if (/Email (quotation|order confirmation)/.test(l)) sent.push(l.slice(0, 16) + ' ' + n + ' ' + l.match(/Email (quotation|order confirmation)/)[0]); if (!/\| done \|/.test(l)) bad.push(l.slice(0, 60)); } for (const l of ran('6ab28144e606b26d2601895f', n, day)) { signed.push(l.slice(0, 16) + ' ' + n); if (!/\| done \|/.test(l)) bad.push(l.slice(0, 60)); } }
-  c.saw('mails: ' + (sent.join(' ; ') || 'none') + ' | runs of Signed: ' + (signed.join(' ; ') || 'none')); c.eq('mails', sent.length, LIVE ? (S.noSign ? 1 : 2) : 0); c.eq('failed or stopped runs', bad.length, 0); if (S.noSign) c.saw('One mail instead of two, because the signature of step 6 could not be stored');
+  const day = String((await api.get('Contacts', T.need('customer'), ['Creation Time']))['Creation Time']).slice(0, 16), sent = [], signed = [], bad = []; for (const n of [S.number, S.depNo, S.goneNo, S.shortNo]) { for (const l of ran('6ab0aac1789584ded3230fe1', n, day)) { if (/Email (quotation|order confirmation)/.test(l)) sent.push(l.slice(0, 16) + ' ' + n + ' ' + l.match(/Email (quotation|order confirmation)/)[0]); if (!/\| done \|/.test(l)) bad.push(l.slice(0, 60)); } for (const l of ran('6ab28144e606b26d2601895f', n, day)) { signed.push(l.slice(0, 16) + ' ' + n); if (!/\| done \|/.test(l)) bad.push(l.slice(0, 60)); } }
+  c.saw('mails: ' + (sent.join(' ; ') || 'none') + ' | runs of Signed: ' + (signed.join(' ; ') || 'none')); c.eq('mails', sent.length, LIVE ? 2 : 0); c.eq('runs of Signed: confirm the order', signed.length, 2); c.eq('failed or stopped runs', bad.length, 0);
 }, {limit: 200});

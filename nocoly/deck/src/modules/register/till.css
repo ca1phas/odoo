@@ -1,11 +1,11 @@
 /* The look of the register. Made by css.mjs out of the classes in index.js: change it there, not here. */
 .pos-till.pos-till { height: 100%; font-size: 16px; line-height: 1.5; text-align: left; --tw-translate-x: 0; --tw-translate-y: 0; --tw-rotate: 0; --tw-skew-x: 0; --tw-skew-y: 0; --tw-scale-x: 1; --tw-scale-y: 1; }
-.pos-till.pos-till *, .pos-till.pos-till ::before, .pos-till.pos-till ::after { box-sizing: border-box; border: 0 solid #e5e7eb; }
+.pos-till.pos-till *, .pos-till.pos-till ::before, .pos-till.pos-till ::after { box-sizing: border-box; border: 0 solid #E0E5EC; }
 .pos-till.pos-till button, .pos-till.pos-till input, .pos-till.pos-till select, .pos-till.pos-till textarea { margin: 0; padding: 0; font: inherit; letter-spacing: inherit; color: inherit; }
 .pos-till.pos-till button { background: transparent none; text-align: center; cursor: pointer; }
 .pos-till.pos-till button:disabled { cursor: default; }
 .pos-till.pos-till textarea { resize: vertical; }
-.pos-till.pos-till input::placeholder, .pos-till.pos-till textarea::placeholder { opacity: 1; color: #9ca3af; }
+.pos-till.pos-till input::placeholder, .pos-till.pos-till textarea::placeholder { opacity: 1; color: #767A80; }
 .pos-till.pos-till .\!visible {
     visibility: visible !important
 }
@@ -86,8 +86,8 @@
 .pos-till.pos-till .hidden {
     display: none
 }
-.pos-till.pos-till .h-11 {
-    height: 44px
+.pos-till.pos-till .h-12 {
+    height: 48px
 }
 .pos-till.pos-till .h-16 {
     height: 64px
@@ -289,83 +289,76 @@
 .pos-till.pos-till .border-dashed {
     border-style: dashed
 }
-.pos-till.pos-till .border-\[\#714B67\] {
+.pos-till.pos-till .border-\[\#1677FF\] {
     --tw-border-opacity: 1;
-    border-color: rgb(113 75 103 / var(--tw-border-opacity, 1))
+    border-color: rgb(22 119 255 / var(--tw-border-opacity, 1))
 }
-.pos-till.pos-till .border-slate-200 {
+.pos-till.pos-till .border-\[\#4E535C\] {
     --tw-border-opacity: 1;
-    border-color: rgb(226 232 240 / var(--tw-border-opacity, 1))
+    border-color: rgb(78 83 92 / var(--tw-border-opacity, 1))
 }
-.pos-till.pos-till .border-slate-300 {
+.pos-till.pos-till .border-\[\#C1C7CF\] {
     --tw-border-opacity: 1;
-    border-color: rgb(203 213 225 / var(--tw-border-opacity, 1))
+    border-color: rgb(193 199 207 / var(--tw-border-opacity, 1))
 }
-.pos-till.pos-till .border-slate-500 {
+.pos-till.pos-till .border-\[\#E0E5EC\] {
     --tw-border-opacity: 1;
-    border-color: rgb(100 116 139 / var(--tw-border-opacity, 1))
+    border-color: rgb(224 229 236 / var(--tw-border-opacity, 1))
 }
-.pos-till.pos-till .border-l-\[\#714B67\] {
+.pos-till.pos-till .border-l-\[\#1677FF\] {
     --tw-border-opacity: 1;
-    border-left-color: rgb(113 75 103 / var(--tw-border-opacity, 1))
+    border-left-color: rgb(22 119 255 / var(--tw-border-opacity, 1))
 }
-.pos-till.pos-till .bg-\[\#714B67\] {
+.pos-till.pos-till .bg-\[\#082C5E\] {
     --tw-bg-opacity: 1;
-    background-color: rgb(113 75 103 / var(--tw-bg-opacity, 1))
+    background-color: rgb(8 44 94 / var(--tw-bg-opacity, 1))
 }
-.pos-till.pos-till .bg-\[\#714B67\]\/10 {
-    background-color: rgb(113 75 103 / 0.1)
-}
-.pos-till.pos-till .bg-amber-100 {
+.pos-till.pos-till .bg-\[\#1677FF\] {
     --tw-bg-opacity: 1;
-    background-color: rgb(254 243 199 / var(--tw-bg-opacity, 1))
+    background-color: rgb(22 119 255 / var(--tw-bg-opacity, 1))
 }
-.pos-till.pos-till .bg-amber-400 {
+.pos-till.pos-till .bg-\[\#28A745\] {
     --tw-bg-opacity: 1;
-    background-color: rgb(251 191 36 / var(--tw-bg-opacity, 1))
+    background-color: rgb(40 167 69 / var(--tw-bg-opacity, 1))
 }
-.pos-till.pos-till .bg-amber-50 {
+.pos-till.pos-till .bg-\[\#C1C7CF\] {
     --tw-bg-opacity: 1;
-    background-color: rgb(255 251 235 / var(--tw-bg-opacity, 1))
+    background-color: rgb(193 199 207 / var(--tw-bg-opacity, 1))
+}
+.pos-till.pos-till .bg-\[\#C22A39\] {
+    --tw-bg-opacity: 1;
+    background-color: rgb(194 42 57 / var(--tw-bg-opacity, 1))
+}
+.pos-till.pos-till .bg-\[\#CADFFD\] {
+    --tw-bg-opacity: 1;
+    background-color: rgb(202 223 253 / var(--tw-bg-opacity, 1))
+}
+.pos-till.pos-till .bg-\[\#E0E5EC\] {
+    --tw-bg-opacity: 1;
+    background-color: rgb(224 229 236 / var(--tw-bg-opacity, 1))
+}
+.pos-till.pos-till .bg-\[\#E29400\] {
+    --tw-bg-opacity: 1;
+    background-color: rgb(226 148 0 / var(--tw-bg-opacity, 1))
+}
+.pos-till.pos-till .bg-\[\#E8F6EB\] {
+    --tw-bg-opacity: 1;
+    background-color: rgb(232 246 235 / var(--tw-bg-opacity, 1))
+}
+.pos-till.pos-till .bg-\[\#EBF0F6\] {
+    --tw-bg-opacity: 1;
+    background-color: rgb(235 240 246 / var(--tw-bg-opacity, 1))
+}
+.pos-till.pos-till .bg-\[\#F5F9FE\] {
+    --tw-bg-opacity: 1;
+    background-color: rgb(245 249 254 / var(--tw-bg-opacity, 1))
+}
+.pos-till.pos-till .bg-\[\#FFF5E0\] {
+    --tw-bg-opacity: 1;
+    background-color: rgb(255 245 224 / var(--tw-bg-opacity, 1))
 }
 .pos-till.pos-till .bg-black\/40 {
     background-color: rgb(0 0 0 / 0.4)
-}
-.pos-till.pos-till .bg-emerald-100 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(209 250 229 / var(--tw-bg-opacity, 1))
-}
-.pos-till.pos-till .bg-emerald-400 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(52 211 153 / var(--tw-bg-opacity, 1))
-}
-.pos-till.pos-till .bg-rose-500 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(244 63 94 / var(--tw-bg-opacity, 1))
-}
-.pos-till.pos-till .bg-slate-100 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1))
-}
-.pos-till.pos-till .bg-slate-200 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(226 232 240 / var(--tw-bg-opacity, 1))
-}
-.pos-till.pos-till .bg-slate-300 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(203 213 225 / var(--tw-bg-opacity, 1))
-}
-.pos-till.pos-till .bg-slate-50 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1))
-}
-.pos-till.pos-till .bg-slate-800 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(30 41 59 / var(--tw-bg-opacity, 1))
-}
-.pos-till.pos-till .bg-slate-900 {
-    --tw-bg-opacity: 1;
-    background-color: rgb(15 23 42 / var(--tw-bg-opacity, 1))
 }
 .pos-till.pos-till .bg-white {
     --tw-bg-opacity: 1;
@@ -458,9 +451,6 @@
 .pos-till.pos-till .text-center {
     text-align: center
 }
-.pos-till.pos-till .font-mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace
-}
 .pos-till.pos-till .text-4xl {
     font-size: 36px;
     line-height: 40px
@@ -468,15 +458,9 @@
 .pos-till.pos-till .text-\[10px\] {
     font-size: 10px
 }
-.pos-till.pos-till .text-\[11px\] {
-    font-size: 11px
-}
-.pos-till.pos-till .text-\[12px\] {
-    font-size: 12px
-}
-.pos-till.pos-till .text-lg {
-    font-size: 18px;
-    line-height: 28px
+.pos-till.pos-till .text-base {
+    font-size: 16px;
+    line-height: 24px
 }
 .pos-till.pos-till .text-sm {
     font-size: 14px;
@@ -499,14 +483,15 @@
 .pos-till.pos-till .font-normal {
     font-weight: 400
 }
-.pos-till.pos-till .font-semibold {
-    font-weight: 600
-}
 .pos-till.pos-till .uppercase {
     text-transform: uppercase
 }
 .pos-till.pos-till .italic {
     font-style: italic
+}
+.pos-till.pos-till .tabular-nums {
+    --tw-numeric-spacing: tabular-nums;
+    font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)
 }
 .pos-till.pos-till .leading-snug {
     line-height: 1.375
@@ -514,65 +499,37 @@
 .pos-till.pos-till .leading-tight {
     line-height: 1.25
 }
-.pos-till.pos-till .text-\[\#714B67\] {
+.pos-till.pos-till .text-\[\#004DBA\] {
     --tw-text-opacity: 1;
-    color: rgb(113 75 103 / var(--tw-text-opacity, 1))
+    color: rgb(0 77 186 / var(--tw-text-opacity, 1))
 }
-.pos-till.pos-till .text-amber-700 {
+.pos-till.pos-till .text-\[\#151A21\] {
     --tw-text-opacity: 1;
-    color: rgb(180 83 9 / var(--tw-text-opacity, 1))
+    color: rgb(21 26 33 / var(--tw-text-opacity, 1))
 }
-.pos-till.pos-till .text-amber-800 {
+.pos-till.pos-till .text-\[\#1A6130\] {
     --tw-text-opacity: 1;
-    color: rgb(146 64 14 / var(--tw-text-opacity, 1))
+    color: rgb(26 97 48 / var(--tw-text-opacity, 1))
+}
+.pos-till.pos-till .text-\[\#4E535C\] {
+    --tw-text-opacity: 1;
+    color: rgb(78 83 92 / var(--tw-text-opacity, 1))
+}
+.pos-till.pos-till .text-\[\#767A80\] {
+    --tw-text-opacity: 1;
+    color: rgb(118 122 128 / var(--tw-text-opacity, 1))
+}
+.pos-till.pos-till .text-\[\#7A5200\] {
+    --tw-text-opacity: 1;
+    color: rgb(122 82 0 / var(--tw-text-opacity, 1))
+}
+.pos-till.pos-till .text-\[\#C22A39\] {
+    --tw-text-opacity: 1;
+    color: rgb(194 42 57 / var(--tw-text-opacity, 1))
 }
 .pos-till.pos-till .text-black {
     --tw-text-opacity: 1;
     color: rgb(0 0 0 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-emerald-600 {
-    --tw-text-opacity: 1;
-    color: rgb(5 150 105 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-emerald-700 {
-    --tw-text-opacity: 1;
-    color: rgb(4 120 87 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-emerald-800 {
-    --tw-text-opacity: 1;
-    color: rgb(6 95 70 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-rose-500 {
-    --tw-text-opacity: 1;
-    color: rgb(244 63 94 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-rose-600 {
-    --tw-text-opacity: 1;
-    color: rgb(225 29 72 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-rose-700 {
-    --tw-text-opacity: 1;
-    color: rgb(190 18 60 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-slate-400 {
-    --tw-text-opacity: 1;
-    color: rgb(148 163 184 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-slate-500 {
-    --tw-text-opacity: 1;
-    color: rgb(100 116 139 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-slate-600 {
-    --tw-text-opacity: 1;
-    color: rgb(71 85 105 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-slate-800 {
-    --tw-text-opacity: 1;
-    color: rgb(30 41 59 / var(--tw-text-opacity, 1))
-}
-.pos-till.pos-till .text-slate-900 {
-    --tw-text-opacity: 1;
-    color: rgb(15 23 42 / var(--tw-text-opacity, 1))
 }
 .pos-till.pos-till .text-white {
     --tw-text-opacity: 1;
@@ -580,11 +537,6 @@
 }
 .pos-till.pos-till .opacity-75 {
     opacity: 0.75
-}
-.pos-till.pos-till .shadow {
-    --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-    --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
-    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
 }
 .pos-till.pos-till .filter {
     filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)
@@ -594,29 +546,24 @@
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms
 }
-.pos-till.pos-till .hover\:border-\[\#714B67\]:hover {
+.pos-till.pos-till .hover\:border-\[\#1677FF\]:hover {
     --tw-border-opacity: 1;
-    border-color: rgb(113 75 103 / var(--tw-border-opacity, 1))
+    border-color: rgb(22 119 255 / var(--tw-border-opacity, 1))
 }
-.pos-till.pos-till .hover\:bg-amber-300:hover {
+.pos-till.pos-till .hover\:bg-\[\#EBF0F6\]:hover {
     --tw-bg-opacity: 1;
-    background-color: rgb(252 211 77 / var(--tw-bg-opacity, 1))
+    background-color: rgb(235 240 246 / var(--tw-bg-opacity, 1))
 }
-.pos-till.pos-till .hover\:bg-slate-100:hover {
+.pos-till.pos-till .hover\:bg-\[\#F5F9FE\]:hover {
     --tw-bg-opacity: 1;
-    background-color: rgb(241 245 249 / var(--tw-bg-opacity, 1))
+    background-color: rgb(245 249 254 / var(--tw-bg-opacity, 1))
 }
-.pos-till.pos-till .hover\:bg-slate-50:hover {
+.pos-till.pos-till .hover\:bg-\[\#FFF5E0\]:hover {
     --tw-bg-opacity: 1;
-    background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1))
+    background-color: rgb(255 245 224 / var(--tw-bg-opacity, 1))
 }
 .pos-till.pos-till .hover\:bg-white\/25:hover {
     background-color: rgb(255 255 255 / 0.25)
-}
-.pos-till.pos-till .hover\:shadow:hover {
-    --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-    --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
-    box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)
 }
 .pos-till.pos-till .active\:scale-95:active {
     --tw-scale-x: .95;
@@ -637,5 +584,4 @@
   .pos-till-prints, .pos-till-prints body { height: auto !important; overflow: visible !important; }
   .pos-till-prints body > :not(.pos-till-paper) { display: none !important; }
   .pos-till-paper.pos-till-paper.pos-till-paper { height: auto; }
-  .pos-till-paper #pos-receipt#pos-receipt { box-shadow: none; }
 }

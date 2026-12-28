@@ -110,10 +110,10 @@ await T.step(7, async c => {
   await c.until(MO, S.mo, {'State': 'Confirmed', 'MO Readiness': 'Ready'}, 120); await reserved(c, S.mo, [[N.body, 3], [N.drawer, 6]]);
 }, {limit: 300});
 await T.step(8, async c => {
-  if (await state(MO, T.need('mo'), 'State') !== 'Done') { c.saved('2 typed in Quantity Producing', await ems.edit(MO, S.mo, {'Quantity Producing': 2}, MO)); await sleep(5000); await ems.open(MO, S.mo); await press(c, 'Produce'); } await c.until(MO, S.mo, {'State': 'Done', 'Quantity Producing': 2}, 150);
+  if (await state(MO, T.need('mo'), 'State') !== 'Done') { c.saved('2 typed in Quantity Producing', await ems.edit(MO, S.mo, {'Quantity Producing': 2}, MO)); await sleep(5000); await ems.open(MO, S.mo); await press(c, 'Produce'); } await c.until(MO, S.mo, {'State': 'Done', 'Quantity Producing': 2}, 300); /* a part and the backorder: 65 s, 179 s when the app was busy (28 Dec, 12:02) */
   if (await state(TR, T.need('delivery')) !== 'Done') await c.lines(TR, S.delivery, 'Operations', [{'Product': N.cabinet, 'Demand': 3, 'Quantity': 2}], {exact: true, secs: 90}); S.back = S.back || await rest(S.mo); await c.until(MO, T.need('back'), {'State': /Confirmed|Done/, 'MO Readiness': 'Ready', 'Quantity To Produce': 1, 'Backorder of': S.moNo, 'Source': new RegExp(S.number)}, 120); await c.until(MO, S.back, {'Sales Order': S.number}, 30); S.backNo = await state(MO, S.back, 'Reference');
   const seen = await listed(2); c.has('the sales order lists the first order', seen, S.moNo); c.has('the sales order lists the backorder', seen, S.backNo); if (seen.includes(S.subNo)) c.saw('it lists the order for the drawers too; Odoo shows only orders of the first level (sale_mrp/models/sale_order.py)'); await ems.list(MO, 'Backorders'); const r = (await ems.listRows(S.backNo)) || []; c.ok('it stands in the view Backorders', r.some(x => Object.values(x).includes(S.backNo)), JSON.stringify(r).slice(0, 200));
-}, {limit: 360});
+}, {limit: 560});
 await T.step(9, async c => {
   if (await state(MO, T.need('back'), 'State') !== 'Done') { await sleep(5000); await ems.open(MO, S.back); await press(c, 'Produce All'); } await c.until(MO, S.back, {'State': 'Done', 'Quantity Producing': 1}, 150);
   if (await state(TR, S.delivery) !== 'Done') { await c.until(TR, S.delivery, {'Status': 'Ready'}, 90); await c.lines(TR, S.delivery, 'Operations', [{'Product': N.cabinet, 'Demand': 3, 'Quantity': 3}], {exact: true, secs: 60}); await ems.open(TR, S.delivery); await press(c, 'Validate'); } await c.until(TR, S.delivery, {'Status': 'Done'}, 120);

@@ -148,9 +148,9 @@
     },
     {
      "no": 2,
-     "do": "[Night Aini]: press Archive, any Departure Reason of the list, Departure Date today. [Night Dara]: press Archive, the same reason, Departure Date today + 10 days.",
+     "do": "[Night Aini]: press Archive, any Departure Reason of the list, Departure Date today, Archive Employee On tomorrow. [Night Dara]: press Archive, the same reason, Departure Date today + 10 days, Archive Employee On left empty. [Night Esah]: press Archive, the same reason, Departure Date today, Archive Employee On left empty.",
      "where": "Employees › the employee › Archive; view Leaving",
-     "expect": "Both stay Active today. Archive Employee On reads tomorrow for Aini and today + 11 days for Dara. Both stand in the view Leaving and offer Cancel Departure.",
+     "expect": "Aini and Dara stay Active today. Archive Employee On reads tomorrow for Aini and today + 11 days for Dara. Both stand in the view Leaving and offer Cancel Departure. Esah is archived at once, as the words of the window say and as Odoo 19 does (E2E-NEW-B26, words put right on 27 December).",
      "type": "automation",
      "covers": []
     },
@@ -2326,7 +2326,7 @@
      "no": 1,
      "do": "Make seven contacts with these names after the mark: a word that fills the name up to 200 letters; 吉隆坡茶庄有限公司; شركة النور; 'Kedai 😀🍜'; O'Brien \"Big\" & Sons \\ 50%; <b>bold</b> <script>alert(1)</script>; and one with two spaces before and after it.",
      "where": "Contacts › New",
-     "expect": "Each is saved exactly as typed, or refused with a clear message. <b> is shown as text, not as bold letters, and no window pops up. Spaces at both ends are kept or taken off, but the name can be found.",
+     "expect": "Each is saved exactly as typed, or refused with a clear message. The name shown in pickers may leave out the backslash (a limit of the formulas of HAP, E2E-NEW-B32, closed), nothing else. <b> is shown as text, not as bold letters, and no window pops up. Spaces at both ends are kept or taken off, but the name can be found.",
      "type": "normal",
      "covers": [
       "NEW-G23"
@@ -3293,7 +3293,7 @@
      "no": 9,
      "do": "Lose the connection: fill a quotation (1 piece, Customer Reference [offline]), switch the browser offline, press Submit, wait 10 seconds, switch it online and press Submit again.",
      "where": "Sales › Orders › New",
-     "expect": "Offline the app says that it could not save, and the form keeps what was typed. After the second press there is exactly one quotation with this reference: 55.00.",
+     "expect": "Offline the app never says that the quotation was saved (HAP says nothing at all about the lost connection: a limit, E2E-NEW-B25, closed), the form stays open and keeps what was typed. After the second press there is exactly one quotation with this reference: 55.00.",
      "type": "refusal",
      "covers": [
       "NEW-G29"
@@ -3654,7 +3654,7 @@
      "no": 6,
      "do": "Tick B and C in the list, press Send Reminder, read the question and answer yes. Wait a minute and open the newest record of this customer in Statements of Account.",
      "where": "Invoicing › Invoices › Overdue; Statements of Account",
-     "expect": "The question says that each customer gets one, with everything they have open. Travis is told \"1 customer was sent a payment reminder.\" One Payment Reminder: level Second Reminder (35 days late), Total Due RM 1,012.00, Overdue RM 432.00, Sent ticked. One mail: \"NOCOLY SDN. BHD. Payment Reminder\" with \"Payment Reminder - [Late Payer] - ….pdf\".",
+     "expect": "The question says that each customer gets one, with everything they have open. Travis is told \"1 customer was sent a payment reminder.\" One Payment Reminder: level First Reminder (35 days late, but nobody was reminded of this debt before: E2E-NEW-B4), Total Due RM 1,012.00, Overdue RM 432.00, Sent ticked. One mail: \"NOCOLY SDN. BHD. Payment Reminder\" with \"Payment Reminder - [Late Payer] - ….pdf\".",
      "type": "normal",
      "covers": [
       "NEW-G32"

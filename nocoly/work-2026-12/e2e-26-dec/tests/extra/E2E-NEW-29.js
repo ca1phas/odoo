@@ -15,7 +15,7 @@ const entry = async (c, label, id, want) => { const w = [...want].sort().join(' 
 await T.step(1, async c => {
   if (!S.code) S.code = '9' + T.code('acc_month', 5, '0123456789');
   await make(c, 'acc', COA, 'Chart of Accounts', {'Account Name': N.bankAcc, 'Code': S.code, 'Type': 'Bank and Cash'}); await c.until(COA, T.need('acc'), {'Type': 'Bank and Cash'}, 30); S.accName = `${S.code} ${N.bankAcc}`;
-  const bank = (await api.find(JR, 'Bank', ['Journal Name', 'Suspense Account'])).find(x => x['Journal Name'] === 'Bank'); S.susp = bank['Suspense Account'];
+  const bank = (await api.find(JR, '', ['Journal Name', 'Suspense Account'], {where: {'Journal Name': 'Bank'}})).find(x => x['Journal Name'] === 'Bank'); S.susp = bank['Suspense Account'];
   for (const [k, name, type, more] of [['sjId', N.sj, 'Sales', {'Default Account': '510000'}], ['pjId', N.pj, 'Purchase', {'Default Account': '610300'}], ['ejId', N.ej, 'Miscellaneous', {}], ['bjId', N.bj, 'Bank', {'Default Account': S.accName, 'Suspense Account': S.susp}]]) {
     if (S[k]) continue; await fresh(JR, 'Journals'); await ems.fill({'Journal Name': name, 'Type': type, 'Sequence Prefix': T.code('pfx_' + k)}); if (Object.keys(more).length) await ems.fill(more); const r = await ems.submit(); c.saved(k, r); S[k] = r.rowId; }
   await c.until(JR, S.bjId, {'Default Account': new RegExp('^' + S.code), 'Suspense Account': /^210400/}, 30);
@@ -186,7 +186,7 @@ await T.step(17, async c => {
   const of = re => num((rows.find(x => re.test(x.Name.trim())) || {}).Balance); let cogs = 0; for (const id of [S.cogs1, S.cogs2]) for (const x of await api.related(INV, id, 'Items', ['Account', 'Debit', 'Credit'])) if (/^260400/.test(x.Account)) cogs += num(x.Debit) - num(x.Credit);
   const assets = of(/^(TOTAL )?ASSETS$/i), liab = of(/^(TOTAL )?LIABILITIES$/i), eq = of(/^(TOTAL )?EQUITY$/i);
   c.eq('assets, with the stock taken out by the cost entries', r2(assets + cogs), 3827); c.eq('liabilities and equity of the own journals less the cost of goods', r2(liab + eq + cogs), 3827); c.eq('share capital', of(/^310100/), 3000); c.eq('tax', of(/^470200/), 160);
-  for (const [k, ws] of [['sjId', N.sj], ['pjId', N.pj], ['ejId', N.ej], ['bjId', N.bj]]) if ((await api.find(JR, ws, ['Journal Name'])).some(x => x['Journal Name'] === ws)) { if (!S['arch' + k]) { await sleep(6000); await ems.open(JR, S[k], 'Journals'); c.saved('Archive ' + ws, await ems.press('Archive')); await sleep(3000); S['arch' + k] = 1; } }
+  for (const [k, ws] of [['sjId', N.sj], ['pjId', N.pj], ['ejId', N.ej], ['bjId', N.bj]]) if ((await api.find(JR, '', ['Journal Name'], {where: {'Journal Name': ws}})).some(x => x['Journal Name'] === ws)) { if (!S['arch' + k]) { await sleep(6000); await ems.open(JR, S[k], 'Journals'); c.saved('Archive ' + ws, await ems.press('Archive')); await sleep(3000); S['arch' + k] = 1; } }
   await ems.list(JR, 'Journals'); const left = []; for (const n of [N.sj, N.pj, N.ej, N.bj]) { const l = await ems.listRows(n); if (Array.isArray(l) && l.some(x => Object.values(x).includes(n))) left.push(n); } c.eq('own journals still in the list Journals', left.join(', '), '');
   for (const [k, d] of [['bill', S.bill], ['invoice 1', S.i1], ['invoice 2', S.i2], ['wages', S.wages]]) c.eq(k + ' stays', (await api.get(INV, d, ['Status'])).Status, 'Posted');
 }, {limit: 500});

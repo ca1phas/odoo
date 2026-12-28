@@ -4,6 +4,7 @@
 import { R, lineSums, taxParts, taxTotals } from '../register/till/sums.js';
 import { filled, ids, keys, num, one, rel } from '../register/till/basics.js';
 import { datetime } from '../../hap/format.js';
+import { INTER_FACE } from '../../styles/fonts.js';
 
 export const W = {
   sessions: '6ad9aacbcf181d9d863397cc', configs: '6ad9aab28b55cec05721f228', methods: '6ad9aa9f021d1ae0606ccf5b', variants: '6aa90c161204328eb1af1b82',
@@ -178,11 +179,11 @@ export function detailsPage(r, head) {
     + table(['Payment method', 'Expected', 'Counted', 'Difference'], [].concat(...s.rows.map((m) => [row(['<td>' + t(m.name) + '</td>', num2(m.expected), num2(m.counted), num2(m.gap)], 'b')].concat(m.moves.map((v) => row(['<td class="in">' + t(v.name) + '</td>', num2(v.amount), '<td></td>', '<td></td>']))))))
     + (s.openNote ? '<p><b>Opening of session note:</b><br>' + t(s.openNote).replace(/\n/g, '<br>') + '</p>' : '') + (s.note ? '<p><b>End of session note:</b><br>' + t(s.note).replace(/\n/g, '<br>') + '</p>' : '') + '</div>';
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + t([head.title, head.session || head.period].filter(Boolean).join(' ')) + '</title><style>'
-    + '@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:12px/1.45 Arial,Helvetica,sans-serif;color:#212529;margin:0;padding:18px;background:#fff}@media print{body{padding:0}}'
-    + 'header{display:flex;justify-content:space-between;gap:24px;border-bottom:2px solid #714B67;padding-bottom:10px}header .who{font-size:11px;white-space:pre-line;max-width:40%}h1{font-size:20px;margin:0}header .what{text-align:right}'
-    + 'h2{font-size:13px;background:#e9ecef;padding:5px 8px;margin:18px 0 4px;break-after:avoid}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:10.5px;color:#6c757d;border-bottom:1px solid #adb5bd;padding:3px 8px}'
-    + 'td{padding:3px 8px;border-bottom:1px solid #eceff1;vertical-align:top}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.in{padding-left:24px}.s{color:#6c757d;font-size:10.5px}'
-    + '.b td{font-weight:bold}.sum td{font-weight:bold;border-top:1px solid #212529;border-bottom:none}.half{width:60%}.keep{break-inside:avoid;margin-bottom:10px}p{margin:6px 8px}.warn{background:#fff3cd;padding:8px;margin:12px 0 0}</style></head><body>'
+    + INTER_FACE + '@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:12px/1.45 Inter,"Noto Sans CJK SC",sans-serif;color:#151A21;margin:0;padding:16px;background:#fff}@media print{body{padding:0}}'
+    + 'header{display:flex;justify-content:space-between;gap:24px;border-bottom:2px solid #082C5E;padding-bottom:8px}header .who{font-size:12px;white-space:pre-line;max-width:40%}h1{font-size:20px;margin:0}header .what{text-align:right}'
+    + 'h2{font-size:14px;background:#EBF0F6;padding:4px 8px;margin:16px 0 4px;break-after:avoid}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:10px;color:#4E535C;border-bottom:1px solid #C1C7CF;padding:4px 8px}'
+    + 'td{padding:4px 8px;border-bottom:1px solid #E0E5EC;vertical-align:top}tr{break-inside:avoid}.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.in{padding-left:24px}.s{color:#4E535C;font-size:10px}'
+    + '.b td{font-weight:bold}.sum td{font-weight:bold;border-top:1px solid #151A21;border-bottom:none}.half{width:60%}.keep{break-inside:avoid;margin-bottom:8px}p{margin:8px}.warn{background:#FFF5E0;padding:8px;margin:12px 0 0}</style></head><body>'
     + '<header><div class="who"><b>' + t(co.name) + '</b>' + ['address', 'registration'].filter((k) => co[k]).map((k) => '\n' + t(co[k])).join('') + (co.sst && co.sst !== 'NA' ? '\nSST ' + t(co.sst) : '') + '</div><div class="what"><h1>' + t(head.title) + '</h1>'
     + [head.session && 'Session ID: ' + head.session, head.period, head.shops && 'Point of Sale: ' + head.shops, head.cashier && 'Cashier: ' + head.cashier, 'As of ' + head.asOf + (head.by ? ', printed by ' + head.by : '')].filter(Boolean).map((x) => '<div>' + t(x) + '</div>').join('') + '</div></header>'
     + (r.count || r.sessions.length ? '' : '<p>Nothing was sold.</p>')
@@ -217,7 +218,7 @@ export function detailsSlip(r, head) {
 export function printPage(html) {
   const doc = window.document, f = doc.createElement('iframe');
   f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-  f.onload = () => { setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 200); };
+  f.onload = () => { f.contentDocument.fonts.ready.then(() => setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 200)); };
   f.srcdoc = html;
   doc.body.appendChild(f);
 }

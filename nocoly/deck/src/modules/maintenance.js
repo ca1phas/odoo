@@ -35,7 +35,7 @@ const of = (label, domain, more) => ({ label, ws: 'Maintenance Requests', by: 'T
 const nobody = [['Owner', 'not set'], ['Assigned Employee', 'not set'], ['Assigned Department', 'not set']]; const team = { title: 'Maintenance Teams', ws: 'Maintenance Teams', active: 'Active', sort: 'Team Name' };
 
 export default {
-  key: 'maintenance', name: 'Maintenance', color: '#B5577A', home: 'dashboard',
+  key: 'maintenance', name: 'Maintenance', home: 'dashboard',
   menus: [
     { label: 'Dashboard', action: 'dashboard' },
     { label: 'Maintenance', items: ['requests', 'calendar'] },

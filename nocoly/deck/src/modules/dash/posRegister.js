@@ -18,7 +18,7 @@ import { linkOf, say } from './posParts.js';
 const LAST = 'pos-view-last-terminal'; // the same key as the page before this one, so that everybody's terminal is still known
 export const lastTerminal = () => { try { return localStorage.getItem(LAST) || ''; } catch (e) { return ''; } };
 const remember = (id) => { try { localStorage.setItem(LAST, id); } catch (e) { /* not kept */ } };
-const CSS = '.pos-over{position:fixed;inset:0;z-index:900;background:var(--view);overflow:auto;font:400 14px/1.5 var(--font);color:var(--text);-webkit-font-smoothing:antialiased}.pos-over[hidden]{display:none}.pos-choose{display:grid;gap:6px}.pos-choose button{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);text-align:left;background:var(--view);color:var(--text);font:inherit;cursor:pointer}.pos-choose button:hover{border-color:var(--action);background:var(--action-soft)}.pos-choose small{margin-left:auto;color:var(--muted)}';
+const CSS = '.pos-over{position:fixed;inset:0;z-index:900;background:var(--view);overflow:auto;font:400 14px/1.5 var(--font);color:var(--text);-webkit-font-smoothing:antialiased}.pos-over[hidden]{display:none}.pos-choose{display:grid;gap:8px}.pos-choose button{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--radius);text-align:left;background:var(--view);color:var(--text);font:inherit;cursor:pointer}.pos-choose button:hover{border-color:var(--action);background:var(--action-soft)}.pos-choose small{margin-left:auto;color:var(--muted)}';
 
 let host = null; // { el, root, props }: one till at a time
 function draw(p) {

@@ -40,7 +40,7 @@ await T.step(4, async c => {
   await ems.open('Invoices', S.bill, 'Bills'); await press(c, 'Send To MyInvois'); const m = String((await c.until('Invoices', S.bill, {'MyInvois Messages': /Error when processing E-Invoice/}, 90))['MyInvois Messages']); c.saw(m.replace(/\s+/g, ' '));
   for (const [what, rx] of Object.entries({phone: /phone/i, identification: /identification/i, state: /state/i, city: /city/i, street: /street/i, TIN: /TIN/})) c.ok('names what is missing: ' + what, rx.test(m), rx.test(m) ? 'yes' : m); c.ok('no word about code or tax', !/classification|set a tax/i.test(m), 'none');
   await c.rec('Invoices', S.bill, {'MyInvois State': '', 'Status': 'Posted'}); c.eq('documents of this bill', (await api.related('Invoices', S.bill, 'MyInvois Documents', [])).length, 0);
-}, {limit: 330});
+}, {limit: 420});
 
 // ═══ part 3
 const N = S.names, today = T.day(0), num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')); const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; }; const stamp = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
@@ -60,7 +60,7 @@ await T.step(5, async c => {
   c.eq('MyInvois State', await answer(c, S.bill), 'Valid'); const d = (await docs())[0]; c.ok('it has a document', !!d); const v = await api.get('MyInvois Documents', d._rowid, ['Name', 'Type', 'e-Invoice Type', 'Total', 'MyInvois ID', 'MyInvois State']); S.doc = d._rowid;
   c.eq('Type', v.Type, 'Vendor Bill'); c.has('e-Invoice Type', String(v['e-Invoice Type']), '11'); c.has('e-Invoice Type', String(v['e-Invoice Type']), 'Self-billed'); c.eq('Total', num(v.Total), 500); c.ok('it has a MyInvois ID', /^[A-Z0-9]{20,}$/.test(v['MyInvois ID'] || ''), v['MyInvois ID']); c.eq('messages', (await api.get('Invoices', S.bill, ['MyInvois Messages']))['MyInvois Messages'] || '', '');
   await ems.open('Invoices', S.bill, 'Bills'); const b = (await ems.buttons()).filter(x => x.enabled).map(x => x.name); c.ok('Request Cancel is offered', b.includes('Request Cancel'), b.join(', ')); c.ok('Reset to Draft is not offered', !b.includes('Reset to Draft'), b.join(', '));
-}, {limit: 300});
+}, {limit: 420});
 await T.step(6, async c => {
   if (!S.cancel6) { await c.until('Invoices', T.need('bill'), {'MyInvois State': 'Valid'}, 5); await ems.open('Invoices', S.bill, 'Bills'); S.cancel6 = stamp(); await press(c, 'Request Cancel', {fill: {'MyInvois Cancel Reason': N.month}}); }
   await c.until('Invoices', S.bill, {'MyInvois State': 'Cancelled', 'Status': 'Cancelled'}, 120); await c.until('MyInvois Documents', T.need('doc'), {'MyInvois State': 'Cancelled'}, 30);
