@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 if len(sys.argv) not in (1, 3, 4): sys.exit(__doc__)
 W, OUT = (Path(p).resolve() for p in sys.argv[1:3]) if len(sys.argv) > 1 else (HERE.parent, HERE)
 NOW = sys.argv[3] if len(sys.argv) > 3 else time.strftime('%Y-%m-%d %H:%M', time.gmtime(time.time() + 8 * 3600))   # every time in the files is UTC+8
-END, STATES, t0, unread = '2026-12-28 10:00', ('satisfied', 'repaired', 'partly', 'bug'), time.time(), []
+END, STATES, t0, unread = '2026-12-29 14:00', ('satisfied', 'repaired', 'partly', 'bug'), time.time(), []
 
 # ---------- reading, and words
 def n(x, one, many=None): return f"{x:,}\u00a0{one if x == 1 else many or one + 's'}"              # number and word stay on one line
@@ -214,7 +214,7 @@ lead = {
     'new': f"{len(ready)} of {n(len(TOPIC), 'topic')} {'is' if len(ready) == 1 else 'are'} tested" + (': ' + ', '.join(f'{ready.count(s)}\u00a0{w}' for s, w in zip(STATES, ('satisfied', 'repaired since', 'partly', 'with a bug')) if s in ready) if ready else '') + '.',
     'screens': f"{len(S):,}{f' of {everything:,}' if everything else ''} screens opened, {n(len(ERROR), 'error') if ERROR else 'no error'}.",
     'not-tested': f"{n(len(UNTESTED), 'thing')}, each with its reason."}
-meta = dict(t='meta', at=when(NOW), until='Monday 28 December, 10:00', ended=NOW >= END, all=len(F), tested=tested, begun=sum(bool(f['done']) and not f['v'] for f in F), **count,
+meta = dict(t='meta', at=when(NOW), until='Tuesday 29 December', ended=NOW >= END, all=len(F), tested=tested, begun=sum(bool(f['done']) and not f['v'] for f in F), **count,
             lead=lead, before=when(before['at']) if before else '', now=when(now['at']) if now else '', unread=sorted(set(unread)))
 if sum(m[s] for m in MODULE for s in (*STATES, 'wait')) != len(F): sys.exit('The bars do not add up to the number of flows: is a flow id used in two modules? Nothing was written')
 data = '[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in [meta, *REQUEST, *MODULE, *FIND, *ROUND, *DIFFER, *FAILED.values(), *HEALTH, *TOPIC, *KIND, *SLOW, *ERROR, *UNTESTED, *F]) + '\n]'
