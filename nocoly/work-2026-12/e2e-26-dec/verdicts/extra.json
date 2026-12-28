@@ -1207,9 +1207,9 @@
   },
   {
    "step": 3,
-   "kind": "gap",
+   "kind": "bug",
    "title": "The delivery of a 100-line order takes half an hour or more, and cannot be worked on meanwhile",
-   "happens": "S01397: confirmed 12:38, still 31 operations Waiting at 14:04, all 102 Ready by 14:14. Check Availability at 13:48 ran for many minutes; Validate at 13:49 answered nothing and the delivery stayed Ready. S01441: confirmed about 13:44, Ready about 14:14. The expected time is three minutes. The form says nothing about work still going on.",
+   "happens": "The delivery of an order with 100 lines had 5 of 100 operations 283 seconds after Confirm, with three repeats in the app (28 December, 09:30).",
    "should": "Ready within minutes, or a clear notice that reservation is still running.",
    "repeat": "As above; watch the Operations of the delivery.",
    "cause": "not proved: lines are processed one by one by sub-processes, while several testers loaded the app",
@@ -1222,7 +1222,7 @@
    "times_seen": 2,
    "flow": "E2E-NEW-22",
    "id": "E2E-NEW-B34",
-   "closed": "The load of the test: 13 testers and repeats worked in the app at that time. On a quiet app one line takes about 1.2 seconds (measured with orders of 25 lines)."
+   "was_closed": "The load of the test: 13 testers and repeats worked in the app at that time. On a quiet app one line takes about 1.2 seconds (measured with orders of 25 lines)."
   }
  ],
  "noticed": [
