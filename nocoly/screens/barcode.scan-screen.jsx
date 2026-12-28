@@ -51,7 +51,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     ptName: '6ac32407896787ba36304975', ptBarcode: '6ac32407896787ba36304979', ptActive: '6ac32407896787ba36304981',
     qProduct: '6ac3276091143e1169ecc22d', qLocation: '6ac3276091143e1169ecc225', qLot: '6ac3276091143e1169ecc227',
     qPackage: '6ac3276091143e1169ecc22b', qQty: '6ac323b70e590eb436fe2e28', qReserved: '6ac323b70e590eb436fe2e29',
-    qFree: '6ac323b70e590eb436fe2e2a', qCounted: '6ac323b70e590eb436fe2e2c', qDue: '6ac323b70e590eb436fe2e2d',
+    qFree: '6b3190033c113f177065285b', qCounted: '6ac323b70e590eb436fe2e2c', qDue: '6ac323b70e590eb436fe2e2d',
     qUser: '6ac323b70e590eb436fe2e2e', qOwner: '6ac3276091143e1169ecc229', qPath: '6afbc9647b4a28f4aa6763f7',
     qMsg: '6ac5b6475e337edf2bf1f50e', pStorable: '6b10c3246833155b66a33fa3',
     uContains: '6aa8d1664720c515252be05c', uRef: '6aa8d1664720c515252be05d',

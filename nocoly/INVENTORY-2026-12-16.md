@@ -1,8 +1,11 @@
-# Inventory: state and changes, 15–27 Dec 2026
+# Inventory: state and changes, 15–28 Dec 2026
 
 **Module Owner, Inventory.** Written for the builders of the other modules: what changed in Inventory since
 `STATE-2026-11-24.md`, what was removed, and what touches your module. Names only, no ids (`PARALLEL-BUILD.md`);
 the Inventory owner keeps the full change list with ids and the test records.
+
+**Compared with Odoo 19, item by item:** [`inventory-vs-odoo19/`](inventory-vs-odoo19/README.md) (28 Dec 2026). It starts from every menu, setting, field, button, print, message and automatic action of Odoo and says for each: same, different,
+missing or in another module, which test shows it, and what is done about it in which part. Where it differs from *Kept different on purpose* and *Not built* below, it counts.
 
 The newest work comes first: *25 Dec 2026* below, then *22 Dec 2026*; everything after it is the state of 15–21 Dec. Where
 an older section says something else, the newer one counts.
@@ -257,7 +260,7 @@ The last part of the test on the screen, 26 Dec 21:30 to 27 Dec 03:48. Everythin
 - ***Apply All*** with a counted line of a product with lots that has no lot: the other lines are applied, this one stays with its count, and a card says why.
 - ***Archive* of a warehouse with everything in it** (27 Dec, 03:24): three steps in, three steps out, resupply from another warehouse, six places below *Stock*. Its 8
   operation types, 12 locations and 3 routes with their rules went off. *Buy*, *Manufacture* and *Replenish on Order (MTO)* stay on for the other warehouses. The
-  rule that takes the goods out of the supplying warehouse stays on, as in Odoo; its route is off, so nothing uses it.
+  rule that takes the goods out of the supplying warehouse stays on; its route is off, so nothing uses it. (Corrected on 28 Dec: Odoo archives this rule together with the route, `addons/stock/models/stock_location.py`, `write`. To be changed.)
 
 ### Test data put back (27 Dec, 02:45 to 03:36)
 
@@ -329,25 +332,10 @@ afterwards: *Generate Serials / Lots*; *Add to Batch*; *Put In Pack* on a batch;
 receipt with several lines on shelves with a limit; a *Replenishment Location* inside another one; goods missing at a replenishment location; a cancelled receipt that two deliveries wait for; an order line with a route of its own.
 Lines made in the same second are placed in the order of their Record ID, so they may take the shelves in another order than they were typed; the limits hold.
 
-**Waits for a decision: the names of the standard places.** In Odoo the warehouse keeps a link to each of its places, so a customer can rename them. Here some workflows look for the place by its name below the warehouse: *Stock*,
-*Input*, *Quality Control*, *Packing Zone*, *Output*, and *Scrap* in Repair. Tried on the screen in a test warehouse (16:21 to 16:32):
+**What happened when a standard place was renamed** (tried on the screen in a test warehouse, 16:21 to 16:32). Some workflows looked for the place by its name below the warehouse. After *Stock* was renamed, the next change of steps
+left the supplying rule without a destination, a new operation type *Repairs* got no source, and the form of a reordering rule did not fill *Location*. After *Input* was renamed, a second *Input* was made. **Solved the same evening:** see *27 Dec, 18:45 to 20:40* below.
 
-| What was done | What happened |
-|---|---|
-| *Stock* renamed | Right. The places below it, operation types, rules, reordering rules and putaway rules are linked to it and show the new name |
-| Then another number of steps, in and out | The rule that brings goods from the supplying warehouse loses its *Destination Location*. With one step, *Receipts* keep *Input* and *Delivery Orders* keep *Output*, although the same change switches both places off |
-| Then *Manufacture to Resupply* off and on | The rule is right. The operation type *Repairs*, which this warehouse did not have yet, is made without a *Source Location* |
-| Then a new reordering rule | *Location* is not filled in; the form asks for it |
-| *Input* renamed as well, then two steps | A second *Input* is made, with the same barcode. *Receipts* and *Storage* use the new one, the rules still take from the renamed one, so received goods would not go on to *Stock* |
-| The old names back, then three steps | Everything is right again; the second *Input* had to be archived by hand |
-
-No warehouse in use has a renamed standard place (read on 27 Dec at 16:50). **Until this is decided, please do not rename these places.** Two ways: (A) each standard place gets a hidden key, as operation types and rules
-have one already (*System Key*), and the workflows look for the key, so a customer can rename as in Odoo; (B) the names are locked. The workflows that look for a name: *Inventory - warehouse steps*, *Inventory - Buy to Resupply
-switches the warehouse's Buy rule*, *Inventory - Archive one location* (ours); *Inventory - Manufacture to Resupply switches the warehouse's Manufacture rule*, *Inventory - Replenish a product* (last changed by hong (Travis)); *Inventory -
-a reordering rule's Warehouse sets its Location*, *Inventory Sub - one resupply route*, *Repair Orders: removed parts go to scrap when the repair ends* (last changed by Casimir). So do the searches that fill *Scrap Location* and *Usual
-Place* on Scrap, *Location* on Reordering Rules and *Usual Place* on Unbuild Orders.
-
-**Two small differences from Odoo, found on the way, not changed**
+**Two small differences from Odoo, found on the way, not changed yet** (they will be made as in Odoo in a later part, see *Written down for the next parts*)
 
 - *Dates of the operations.* When the operations of one transfer have different dates (lead times of the routes), the date of the transfer is written over the earlier ones a few seconds later. Odoo keeps the date of each operation.
 - *Archive* of a warehouse leaves one rule active: the one with which another warehouse supplies it. Its route is archived and no workflow picks the rule up; it only shows in the list *Stock Rules*. Odoo archives it with the route.
@@ -367,9 +355,12 @@ Place* on Scrap, *Location* on Reordering Rules and *Usual Place* on Unbuild Ord
 
 - *Time:* 23 Inventory workflows reckon in Malaysian time (UTC+8).
 - *Currency:* label prices and the texts of landed costs and shipping costs say RM.
-- *Standard records* that workflows name by their id, so they must not be deleted: the places where scrap and count differences go, *Production* as the destination of repairs, the routes *Buy* and *Manufacture*, the activity type
-  *To-Do*. The route *Replenish on Order (MTO)* is found by its name.
-- *The names of the standard places*, see above.
+- *Standard records* that workflows name by their id, so they must not be deleted (they may be renamed): the place *Inventory adjustment*, where count differences go, *Production* as the destination of repairs, the routes *Buy* and
+  *Manufacture*, the activity type *To-Do*.
+- *Names* that workflows look for, so these records must not be renamed: the route *Replenish on Order (MTO)*, the two transit places, and the operation types *Pick* and *Pack* of a warehouse that supplies another one.
+- **Completed on 28 Dec:** a second search, also for names that are built from other fields, found more: a warehouse's own routes ("name of the warehouse: …"), resupply routes (": Supply Product from "), the word "dropship" in the name of a route, the
+  unit to buy in. Until part 3 is done, please do not rename these routes either. All places, with what happens and what is proposed: [`inventory-vs-odoo19/found-by-name.md`](inventory-vs-odoo19/found-by-name.md). What a new company sets up and
+  everything that is fixed: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md).
 
 **Where the *Address* of a warehouse is used:** on the *Return Slip*, and as the contact of transfers between warehouses (through the resupply rules). It changes nothing about quantities, reservation, routes or reordering. When it is
 empty, the return slip prints the company's address, a shipment to that warehouse has no contact, and a receipt from it names the company. A new warehouse gets the company's address by itself; the four without one are old demo records.
@@ -378,10 +369,143 @@ Odoo also prints it on purchase orders (*Shipping address*) and on the delivery 
 **Test data:** the test warehouses, the route, the operation type and the putaway rules are archived again, the open transfers, the order and its RFQ are cancelled, no goods are left. Nothing was deleted. No workflow failed from 16:30 to 16:46.
 From 14:47 to 16:30 two runs did, both of *Inventory Sub - stock report: what is new and what changed*, which hong (Travis) repaired at 15:46.
 
+### 27 Dec, 18:45 to 20:40: a warehouse is linked to its standard places by record
+
+Decided by Li Wei on 27 Dec: no key and no lock on the names, but links by record, as in Odoo. **The standard places of a warehouse can be renamed now.** The request of the afternoon not to rename them is withdrawn.
+
+**Five new fields on Warehouses**, hidden one-way relations to Locations. *View Location* was there before.
+
+| Field | Alias, as in Odoo | The place |
+|---|---|---|
+| *Location Stock* | `lot_stock_id` | *Stock* |
+| *Input Location* | `wh_input_stock_loc_id` | *Input* |
+| *Quality Control Location* | `wh_qc_stock_loc_id` | *Quality Control* |
+| *Packing Location* | `wh_pack_stock_loc_id` | *Packing Zone* |
+| *Output Location* | `wh_output_stock_loc_id` | *Output* |
+
+- *Warehouses that were there:* all 30 were filled, archived places included, and read back. 23 have all five links. Klang has one, because it only has a *Stock*. Six old archived demo warehouses (Melaka, Ipoh, Penang, Johor Bahru, Kuala
+  Lumpur, Seremban) have no standard places, so nothing to link; the places would be made and linked when their steps are changed. No link is missing and none leads to another warehouse.
+- *New warehouses* get all five links by themselves. A place is only made while its link is empty, as Odoo does it (`addons/stock/models/stock_warehouse.py`, `_create_missing_locations`), so a new name never makes a second place.
+
+**Ten workflows take the place from the link** and no longer look for a name. Ours: *internal stock generate/update*, *Inventory - warehouse steps*, *Inventory - Buy to Resupply switches the warehouse's Buy rule*, *Inventory - Archive one
+location*. Last changed by hong (Travis): *Inventory - Manufacture to Resupply switches the warehouse's Manufacture rule*, *Inventory - Replenish a product*, *Inventory Sub - Purchase line to Stock Move*, *Validate Scrap (Native)*. Last changed by
+Casimir: *Inventory - a reordering rule's Warehouse sets its Location*, *Inventory Sub - one resupply route*. Each was read live right before; only the steps that find the place are different, all other work of the colleagues is still in them.
+
+**Two forms:** Reordering Rules › *Location* is the *Location Stock* of the chosen *Warehouse*; Scrap › *Source Location* is the *Location Stock* of the first active warehouse.
+
+**The scrap place** is not a field of the warehouse in Odoo. *Scrap Location* is the first made place of the type Inventory Loss (`addons/stock/models/stock_scrap.py`, `_compute_scrap_location_id`). EMS does the same now, so a new scrap proposes
+*Inventory adjustment* where it proposed *Scrap* before; *Scrap* can still be chosen. *Inventory adjustment* has an account (611100), *Scrap* has none.
+
+**Archiving** the stock place of an active warehouse is refused with Odoo's sentence: "You cannot archive location … because it is used by warehouse …".
+
+**Tested on the screen, 19:22 to 20:12.** No run of the ten workflows failed, and the test data were put back.
+
+| Where | What was done | Result |
+|---|---|---|
+| Test warehouse with all five places renamed | Steps 3 → 2 → 1 → 3, *Buy to Resupply* and *Manufacture to Resupply* off and on; two new reordering rules, *Order*, *Replenish*; a purchase order received over three steps; a receipt typed by hand; a sales order picked, packed and shipped; a supply from another warehouse; *Archive* of the stock place | Right. No second place, no empty *Location*, all quantities right, the last one refused |
+| Test warehouse with its old names | The same changes of steps and resupply; a reordering rule moved to it, ordered and received | As before |
+| New warehouse | Made with one step, then three | Five links, five places, nine operation types, all rules |
+| As *Inventory Administrator* and *Inventory User* | The form of a new reordering rule; three scraps | Filled in by themselves, done |
+
+**How to use a link in a workflow of yours:** *Retrieve Related Record* on the warehouse's link, then a short code step that hands on its Record ID or the word `none`, then *Get Single Data* with that value as Record ID. Without the code step the
+run fails when the link is empty (P33 in `TRAPS-HAP-CLI-0.9.md`).
+
+**Still found by a name or by a fixed record, not changed** (complete list since 28 Dec: [`inventory-vs-odoo19/found-by-name.md`](inventory-vs-odoo19/found-by-name.md))**:** *Inventory Sub - one resupply route* finds the two transit places and the operation types *Pick* and *Pack* by name; *Apply* and *Inventory - count selected balances* hold the record of
+*Inventory adjustment*, the two resupply workflows (Buy, Manufacture) that of their route. Repair and Unbuild Orders look for *Scrap* and *Stock* by name: asked of hong (Travis) in `CLAIMS.md`.
+
+**An older fault, found on the way, not changed.** When only the *name* of a place is changed through the API, places below it can keep the old path. *Inventory - Location full path* writes the paths below, but *Full Location Path* is itself one of
+the fields that start this workflow: each place below starts it again, may still read the old path of its parent, and writes it back. It happened to three places on 27 Dec at 20:10. On the screen the paths were right each time. Import and
+bulk edit were not tried.
+
+**Nine more workflows search by a Record ID that can be empty,** and would fail then. Six are Inventory's: *Add Shipping*, *Inventory - Return for Exchange* and *Inventory - an operation's Deadline sets its transfer's Deadline* (these three last
+changed by hong (Travis)), *Inventory - A product added by hand to a confirmed transfer*, *Inventory Sub - an open operation follows its order line*, *Inventory Sub - print a package label*. Three are Casimir's: *Contacts Sub - Merge a contact into
+another*, *Invoicing Sub - A reversal's match takes its number*, *Manufacturing Sub - Stock follows the components*. None of them has failed for this reason since 15 Dec (run history read on 27 Dec, 20:41). Nothing was changed.
+
+**Activities:** the hidden member field *Auth Owner* had Li Wei as its default. No workflow, view, rule, button, print template, page, chart or code uses it. The default was cleared at 20:35; the field and the 180 old activities that hold Li Wei stay as
+they are. A new activity has it empty (seen at 20:37). The field has the setting *Member*, so the person in it counts as a member of the record; nobody but Li Wei, who is an administrator, was ever in it.
+
+### 28 Dec: part 3A, quantities, dates and documents as in Odoo (running)
+
+Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then done on the screen in EMS with test data (S-816 and later in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)).
+
+**A chain of rules makes all its transfers at once** (live since 03:09)
+
+- *Order* on a reordering rule, and *Confirm* of an order whose line has a route, make one transfer for each step at the same moment. The first is Ready or Waiting, the others are *Waiting Another Operation*. Each has its own date: the lead times of the
+  rules lie between them. *Next Transfers* shows the chain.
+- *Trigger Another Rule* and *Take From Stock, if unavailable, Trigger Another Rule* go on to the next rule, also into another route, a purchase or a manufacturing order. With "if unavailable" only what the stock lacks is ordered.
+- A partial transfer splits the ones behind it: what has arrived becomes Ready, the rest waits for the backorder. *Cancel* follows *Cancel Next Move* of the rules along the whole chain; a transfer that stays takes its goods from the stock.
+- The parts of a kit follow the route of the order line.
+- **Rules that lead in a circle are refused** before anything is made. *Replenishment Result* names the rules. Tried in the app "test" only, on purpose.
+- *Runs:* one for each later transfer when the chain is made. The push that made it before is saved later.
+- *Workflows:* new are *Inventory Sub - one later transfer of a chain of rules*, *Inventory - What the rule of a transfer takes from another rule is ordered*, *Inventory Sub - what waited for one cancelled operation*, *Inventory - What was ordered or
+  assigned does not come, along the chain*. Changed: *Inventory Reordering: Order*, *Inventory Sub - push one done move*, *Inventory Sub - goods for an operation arrived*, *Inventory - a cancelled operation cancels the next ones*, the sub-process
+  for the parts of a kit, *Inventory - A transfer that waits for another operation says so*.
+
+**A reordering rule on *Auto* orders at once** (live since 04:58)
+
+- An operation that waits for goods, or whose demand is changed, asks the rule on *Auto* of its place, or of the nearest place above it. The rule orders when its forecast is below *Min*, up to *Max*.
+- About 15 seconds later one run orders all rules of the warehouse that were asked, one after the other, so one vendor gets one request for quotation. From *Confirm* to the purchase line it took about 35 seconds. When the warehouse was looked at in the
+  same minute already, the next look comes at the start of the next minute, up to a minute later. The daily run at 05:30 stays as it was.
+- **The same shortage is ordered once.** Only one run can order a rule at a time; a second one, or a person who presses *Order* in that moment, is told so. Tried with three orders confirmed together, with *Order* pressed while the automatic run was on its way,
+  and by script with two runs in the same second, three times.
+- *Runs:* for each moment and warehouse one run of the look and one of *Order* for each rule that was asked. One order with two products and two rules used 3 runs more; three orders confirmed together also used 3.
+- As in Odoo, a transfer that a rule made does not ask by itself. EMS does a little more: when the place that such a transfer takes from has a rule that buys or manufactures, that rule is asked too.
+- *Workflows:* *Inventory - Goods an operation waits for are asked of the automatic reordering rule of their place* and its twin *Inventory - A changed demand is asked …* (change both when you change one), *Inventory - Automatic reordering rules that were
+  asked order a moment later*. Switched off: the old *Inventory - A reordering rule that was asked orders a minute later* (ZZ obsolete). Hidden service fields: two on Reordering Rules, two on Warehouses.
+
+**Goods past their removal date are not free** (live since 06:30)
+
+- *Stock › Free To Use* leaves out lots whose *Removal Date* is over, except what is already reserved. *On Hand* stays. *Forecasted* of the product and *Forecast* and *To Order* of its reordering rules leave them out too. It happens at the very minute of the
+  removal date, and within seconds when the date is changed.
+- Such a lot is never reserved by itself. A person can still choose or scan it; *Validate* then asks for *Accept Expired Lots*, as before.
+- The product must have a removal date on its lots; nothing changes for other goods. 18 old lots were past their date and were marked; all belong to test products.
+- *For your workflows:* read *Free To Use* when you promise goods. When a person may also take an expired lot, read the hidden field *Not Reserved (Service)* of the same worksheet: it is On Hand less Reserved, as *Free To Use* was before.
+- *Workflows:* new are *Inventory - A lot reaches its removal date* and *Inventory - The removal date of a lot was changed*. Changed: *Products - On Hand and Forecasted follow the stock moves*, *Inventory Reordering: Refresh Replenishment* and *: Order*,
+  both *Inventory - allocate stock*, *check posting availability*, *a line takes more from its own stock*, *refresh a posted line's stock balance*, and the scan screen (its copy in `screens/` is the live one).
+
+**Our mistakes on the way**
+
+- 03:04 to 03:28: *Inventory - a cancelled operation cancels the next ones* had a wrong filter. Three runs of hong (Travis)'s test failed at 03:27 because of it. Nothing was cancelled wrongly.
+- 04:58 to 05:38: a rule on *Auto* that was asked in the same minute as an earlier run waited for the next run. Only our own test rules were hit, nothing was ordered twice.
+
+### Written down for the next parts
+
+Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A, which is running; B stays as it is for now; C is part 3B. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
+missing or different, with its part: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
+
+**A. To be made as in Odoo**
+
+1. *Dates of the operations:* the date of the transfer must not be written over the earlier ones.
+2. *Archive* of a warehouse also archives the rule with which another warehouse supplies it.
+3. Decided on 27 Dec, 23:15: *Inventory - Location full path* no longer starts on *Full Location Path* (the older fault above). It saves runs as well.
+4. Decided on 27 Dec, 23:15: *Inventory Sub - one resupply route* no longer finds the transit places and the operation types *Pick* and *Pack* by name.
+
+**B. Fixed Malaysian time: left as it is for now (decided 28 Dec)**
+
+- *Now:* 78 workflows (87 code steps) add eight hours to find the local day: Casimir 48, Li Wei 24, hong (Travis) 6. Inventory has 23 of them: *Apply*, *Check Availability*, *Record Count*, *Inventory - count selected balances*, *- a count is
+  applied*, *- a count found more: waiting transfers reserve*, *- a new balance gets its next count date*, *- next count date of a location*, *- a lot's expiry dates follow its product*, *- Relocate one stock line*, *- Replenish a product*,
+  *- reserve after confirmation*, *- Revert one adjustment*, *- reverse tracking details*, *Inventory Reordering: Order*, *: Refresh Replenishment*, *: Snooze*, *Inventory Sub - buy one dropship line*, *- check availability*, *- plan reservation
+  lines*, *- push one done move*, *- stock report: what is new and what changed*, *- what an operation waits for is ordered*. The 24th is *Mark Done* on Activities.
+- *Odoo:* date-times are stored in UTC. "Today" is the day in the user's time zone, which is taken from the browser at the first sign-in (`fields.Date.context_today`). Planning uses the company's time zone, else the user's, else UTC
+  (`addons/resource/models/res_company.py`, `_get_company_tz`).
+- *HAP:* on SaaS date-times are stored in Beijing time (UTC+8) and shown in each user's own time zone; date fields are not converted ([help page](https://help.nocoly.com/worksheet/time-zone/), 31 Aug 2026). An app can have a time zone for its
+  filters such as "Today" ([help page](https://help.nocoly.com/application/app-time-zone/), 19 Apr 2026). The pages do not say that a workflow can read either.
+- *Effect:* right for Malaysia, and for Singapore, Hong Kong and China, which have the same time. In another time zone a day would begin at the wrong hour, for example for due dates, count dates and expiry dates.
+- *Proposal:* leave it while the customers are in UTC+8. For the first customer elsewhere: one *Time Zone* on the company, which the code steps read instead of the fixed eight hours, in all modules together.
+
+**C. RM: to be changed in part 3B, as soon as *Companies* has a *Currency* (decided 28 Dec; asked of Casimir in `CLAIMS.md`)**
+
+- *Now:* 130 workflows (186 steps) write RM or MYR in a text or a code step: Casimir 115, hong (Travis) 11, Li Wei 4. Ours are *Inventory Sub - print labels* (prices on labels), *Add Shipping* and *Inventory - shipping cost of a validated delivery*; the
+  fourth, *Inventory - Sales Order creates Delivery*, only has it in the description of a step. Of 81 money fields 41 are set to MYR, 38 have no currency and 2 are set to Hong Kong dollars, probably by mistake (Sales Teams › *Invoiced This Month*
+  and a test sheet; the list shows no currency sign). 34 other fields carry RM before or after the number. The till and two sales reports have it in their code.
+- *Odoo:* a company has a currency, proposed from its country (`res.company.currency_id`), and every document has its own; amounts are shown with the currency of the document.
+- *Effect:* a customer outside Malaysia reads RM on labels, notices and fields.
+- *Proposal:* yes, change it. Inventory's three first: they take the currency of the order, or else of the company. The others belong to Casimir and hong (Travis).
+
 ### What another builder needs to know
 
 1. **Workflow runs are limited.** On 25 Dec the organisation had used 866,190 of its 1,000,000 runs of
-   December at 07:46, and 908,250 at 16:49; the allowance is 1,500,000 since then (1,183,522 used on 27 Dec at 14:39). Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
+   December at 07:46, and 908,250 at 16:49; the allowance was raised to 1,500,000 then, and is 2,000,000 now (1,280,671 used on 28 Dec at 00:47). Automated tests in the app used 8,000 to 27,000 runs per hour. When the allowance is used up, no workflow
    starts in any app and nothing says so. Please hold automated tests, or ask the App Owner first.
 2. **What a person typed stays.** A quantity typed lower than the demand is no longer raised when another operation of
    the transfer is added or changed; the operation then says *Partially Available*. Sales, Purchase, Manufacturing and
@@ -415,8 +539,8 @@ From 14:47 to 16:30 two runs did, both of *Inventory Sub - stock report: what is
     workflows concerned are under *27 Dec, 11:30 to 14:45*.
 17. **A deleted operation (Stock Moves) leaves the stock report by itself** at the next refresh. Still, cancel operations instead of deleting them: their history and their links are
     lost with them.
-18. **Do not rename *Stock*, *Input*, *Quality Control*, *Packing Zone*, *Output* or *Scrap*** for now. Some workflows find these places by their names, see *27 Dec, 15:40 to 16:50*. Better not build a new search by name either:
-    take the place from the operation type or the rule, which are linked to it.
+18. **The standard places of a warehouse can be renamed, so never look for *Stock*, *Input*, *Quality Control*, *Packing Zone* or *Output* by name.** Take the place from the operation type or the rule, or from the warehouse: it has the
+    hidden relations *Location Stock*, *Input Location*, *Quality Control Location*, *Packing Location* and *Output Location*. The scrap place is the first made place of the type Inventory Loss. How to do it in a workflow: *27 Dec, 18:45 to 20:40*.
 
 ### New since 22 Dec
 
@@ -511,10 +635,11 @@ From the click to the finished result, in seconds.
 
 ### Kept different on purpose
 
+The short list. Item by item, with the reason for each: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
+
 - A refusal is a card on the screen, not a dialog.
-- Routes: one route per sales order line (Odoo 19 allows several). The next transfer of a hand-made chain of pull rules appears when the goods of the one
-  before have arrived; Odoo makes all of them at once. *Take From Stock, if unavailable, Trigger Another Rule* ends such a chain. A kit line with a route of its
-  own is delivered the normal way. *Archive* on a route takes all its rules along; Odoo leaves out those whose destination is archived.
+- Routes: one route per sales order line (Odoo 19 allows several). Each order line with a route of its own gets its own transfer at every step; Odoo puts the lines
+  of one order on one transfer. *Archive* on a route takes all its rules along; Odoo leaves out those whose destination is archived.
 - When only part of what the route *Replenish on Order* ordered for a delivery has arrived, the rest of that delivery is served from the free stock. Goods assigned to it on a receipt
   are different: their rest waits for the backorder, and after *No Backorder* it is served from the stock (in Odoo it keeps waiting for the finished receipt).
 - An RFQ that a rule makes for a delivery is dated from today, not from the day of the delivery (request to Purchase in `CLAIMS.md`).
@@ -533,7 +658,7 @@ From the click to the finished result, in seconds.
 - Put In Pack does not ask for the destination when goods go to different places; it takes the first line's and says so.
 - Labels and slips are Word files; PDF output is charged by the platform.
 - After a changed demand a delivery is reserved again at once. A quantity typed above the demand is posted as typed.
-- An order quantity below what was shipped is allowed, with a notice.
+- An order quantity below what was shipped was allowed, with a notice. When the app was read on 27 Dec at 23:19, a rule on *Order Lines* that refuses it stood there (*The quantity is not lowered below what was delivered*, with Odoo's words). Inventory has not tried it.
 - A batch has one answer for all its partly done transfers, and posts the others when one is refused.
 - A return starts with the whole quantity, and *Return All* leaves it as a draft.
 - *Replenish on Order*: each delivery has its own RFQ line; when nothing can be ordered, the order says so and the goods
@@ -554,6 +679,8 @@ From the click to the finished result, in seconds.
   when *Picked* is taken off, wait five seconds before *Validate* (it says "Nothing to validate" and moves nothing; press again).
 
 ### Not built
+
+The largest parts. All of it, with the part in which it is planned: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
 - Courier connections (rates, shipments, labels and returns from a courier) and SMS on a done delivery.
 - *Product Routes Report* and the picture of a product's routes; Lock/Unlock of a done transfer.

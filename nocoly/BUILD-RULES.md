@@ -56,6 +56,7 @@ The full material is on branch `claude/odoo-native-replica`, folder `nocoly/nati
 3. The build log records each step with its evidence; the module has a knowledge file (facts with sources) and a
    split guide (what removing it takes).
 4. A review page is published and the Module Owner has signed off.
+5. What a customer has to set again for this module stands in `TRANSFER-TO-CUSTOMER.md` (people, keys, fixed ids).
 
 ## How a module is built
 
