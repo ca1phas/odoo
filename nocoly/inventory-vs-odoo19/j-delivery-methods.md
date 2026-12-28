@@ -1,6 +1,6 @@
 # J. Delivery methods and shipping
 
-[Back to the overview](README.md). 73 items: 49 same, 4 different, 19 missing, 1 in another module; 9 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 73 items: 51 same, 4 different, 17 missing, 1 in another module; 9 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -96,7 +96,7 @@
 | <a id="j-063"></a>J-063 | error_message | [choose_delivery_carrier.py:80](../../addons/delivery/wizard/choose_delivery_carrier.py#L80) | Same | Orders › Add Shipping |   | [S-398](tests.md#s-398) [S-409](tests.md#s-409) |
 | <a id="j-064"></a>J-064 | CHECK (margin >= -1) \| Margin cannot be lower than -100% | [delivery_carrier.py:112](../../addons/delivery/models/delivery_carrier.py#L112) | Same | Delivery Methods › Margin on Rate |   | [A-226](tests.md#a-226) |
 | <a id="j-065"></a>J-065 | CHECK(shipping_insurance >= 0 AND shipping_insurance &lt;= 100) \| The shipping insurance must be a percentage between 0 and 100. | [delivery_carrier.py:116](../../addons/delivery/models/delivery_carrier.py#L116) | Missing | Delivery Methods | Insurance, only for couriers |   |
-| <a id="j-066"></a>J-066 | Carrier %s cannot have the same tag in both Must Have Tags and Excluded Tags. | [delivery_carrier.py:125](../../addons/delivery/models/delivery_carrier.py#L125) | Missing | Delivery Methods | The same tag can stand under Must Have Tags and Excluded Tags |   |
+| <a id="j-066"></a>J-066 | Carrier %s cannot have the same tag in both Must Have Tags and Excluded Tags. | [delivery_carrier.py:125](../../addons/delivery/models/delivery_carrier.py#L125) | Same | Delivery Methods › Must Have Tags, Excluded Tags |   | [S-952](tests.md#s-952) [S-953](tests.md#s-953) |
 | <a id="j-071"></a>J-071 | Not available for current order | [delivery_carrier.py:504](../../addons/delivery/models/delivery_carrier.py#L504) | Same | Orders › Add Shipping |   | [S-409](tests.md#s-409) |
 | <a id="j-072"></a>J-072 | unique (name) \| Prefix already exists! | [delivery_zip_prefix.py:27](../../addons/delivery/models/delivery_zip_prefix.py#L27) | Different | Delivery Methods › Zip Prefixes | A text on the method instead of a list of prefixes | [S-412](tests.md#s-412) |
 | <a id="j-073"></a>J-073 | You cannot delete the deliveries product category as it is used on the delivery carriers products. | [product_category.py:14](../../addons/delivery/models/product_category.py#L14) | Same | Product Categories | Nobody deletes a category in the lists | N02 |
@@ -106,7 +106,7 @@
 | <a id="j-077"></a>J-077 | The package cannot be created because the total weight of the products in the picking is 0.0 %s | [delivery_carrier.py:120](../../addons/stock_delivery/models/delivery_carrier.py#L120) | Missing | Orders › Add Shipping | A parcel without a weight; only couriers ask for it |   |
 | <a id="j-078"></a>J-078 | The package cannot be created because the total weight of the products in the picking is 0.0 %s | [delivery_carrier.py:200](../../addons/stock_delivery/models/delivery_carrier.py#L200) | Missing | Transfers | A parcel without a weight; only couriers ask for it |   |
 | <a id="j-079"></a>J-079 | There is no matching delivery rule. | [delivery_carrier.py:272](../../addons/stock_delivery/models/delivery_carrier.py#L272) | Same | Orders › Add Shipping |   | [S-409](tests.md#s-409) |
-| <a id="j-080"></a>J-080 | You cannot pack products into the same package when they have different carriers (i.e. check that all of their transfers have a carrier assigned and are using the same carrier). | [stock_move.py:122](../../addons/stock_delivery/models/stock_move.py#L122) | Missing | Batch Transfers › Put In Pack | Goods of two delivery methods can go into one package |   |
+| <a id="j-080"></a>J-080 | You cannot pack products into the same package when they have different carriers (i.e. check that all of their transfers have a carrier assigned and are using the same carrier). | [stock_move.py:122](../../addons/stock_delivery/models/stock_move.py#L122) | Same | Batch Transfers › Put In Pack |   | [S-956](tests.md#s-956) [S-957](tests.md#s-957) [S-958](tests.md#s-958) |
 | <a id="j-081"></a>J-081 | Your delivery method has no redirect on courier provider's website to track this order. | [stock_picking.py:199](../../addons/stock_delivery/models/stock_picking.py#L199) | Different | Transfers › Tracking URL | A link in the form; without one the field is empty and nothing is said | [S-125](tests.md#s-125) |
 | <a id="j-082"></a>J-082 | Package too heavy!: | [stock_put_in_pack.py:43](../../addons/stock_delivery/wizard/stock_put_in_pack.py#L43) | Same | Transfers › Put In Pack |   | [S-588](tests.md#s-588) [S-619](tests.md#s-619) |
 

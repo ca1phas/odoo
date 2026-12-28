@@ -1,12 +1,12 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 760 items in 104 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 752 items in 103 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
 ### <a id="leadtimes"></a>Days to Purchase, Security Lead Time for Sales
 
-Do, part 3A. 4 items: 1 different, 3 missing. Two settings that move the dates of purchases and deliveries. Two new fields on Companies, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes.
+Do, part 3A. 4 items: 1 different, 3 missing. Two settings that move the dates of purchases and deliveries. Casimir added the two fields on Companies on 28 Dec; the workflows do not read them yet.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -14,6 +14,14 @@ Do, part 3A. 4 items: 1 different, 3 missing. Two settings that move the dates o
 | [A-073](a-menus-and-settings.md#a-073) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `security_lead` | Companies | Deliveries are planned some days before the promised date |
 | [A-083](a-menus-and-settings.md#a-083) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `use_security_lead` | Companies | Deliveries are planned some days before the promised date |
 | [I-143](i-routes-and-replenishment.md#i-143) | Lead days: vendor, manufacturing, rules, days to purchase, horizon | Reordering Rules | Vendor, manufacturing, rules and horizon; the settings Days to Purchase and Security Lead Time are missing |
+
+### <a id="laterdropship"></a>A dropship line that is added after Confirm
+
+Do, part 3A. 1 item: 1 missing. Found by Casimir on 28 Dec: the goods are never ordered.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [L-071](l-sales-and-purchase.md#l-071) | A dropship line added to a confirmed order is bought | Order Lines; Purchase Orders | No purchase order is made for it. A line that is there before Confirm gets one |
 
 ### <a id="limits"></a>200 numbers, 200 label lines, 100 transfers in one batch
 
@@ -186,36 +194,9 @@ Later, when a customer needs it. 1 item: 1 different. A small difference, only a
 
 ## Importance 2: the work takes longer, or information is missing
 
-### <a id="smallchecks"></a>Warnings and refusals that are missing
-
-Do, part 3A. 10 items: 3 different, 7 missing. For example: tracking switched on while there is stock without numbers, rules that lead in a circle, goods of two couriers in one package.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-345](c-transfers.md#c-345) | Warning: change source location: Updating the location of this transfer will result in unreservation of the currently assigned items. An attempt to reserve items at the new location will be … | Transfers › Source Location | No warning: the lines take the new place by themselves |
-| [E-166](e-stock-and-counts.md#e-166) | Warning: | Stock › Count | No warning when a serial number that is counted stands in another place |
-| [E-168](e-stock-and-counts.md#e-168) | You cannot delete a scrap which is done. | Scrap | A done scrap is locked five minutes after it is done; until then the menu still offers Delete |
-| [F-116](f-products-and-forecast.md#f-116) | Warning!: You have product(s) in stock that have no lot/serial number. You can assign lot/serial numbers by doing an inventory adjustment. | Products › Tracking | No warning when tracking is switched on while there is stock without numbers |
-| [G-051](g-lots-and-expiry.md#g-051) | You are not allowed to change the product linked to a serial or lot number if some stock moves have already been created with that number. This would lead to inconsistencies in your stock. | Lots & Serial Numbers › Product | Locked while there is stock of it; Odoo as soon as it was moved once |
-| [H-178](h-places-and-packages.md#h-178) | Warning: Selected storage category does not exist in the 'store to' location or any of its sublocations | Putaway Rules | No warning when no location below has the storage category |
-| [H-181](h-places-and-packages.md#h-181) | You cannot set a location as a scrap location when it is assigned as a destination location for a manufacturing type operation. | Locations › Location Type | A place where manufacturing puts its goods can be made a loss location |
-| [J-066](j-delivery-methods.md#j-066) | Carrier %s cannot have the same tag in both Must Have Tags and Excluded Tags. | Delivery Methods | The same tag can stand under Must Have Tags and Excluded Tags |
-| [J-080](j-delivery-methods.md#j-080) | You cannot pack products into the same package when they have different carriers (i.e. check that all of their transfers have a carrier assigned and are using the same carrier). | Batch Transfers › Put In Pack | Goods of two delivery methods can go into one package |
-| [L-063](l-sales-and-purchase.md#l-063) | Warning!: This product has the "Buy" route checked but is not purchasable. | Products › Routes | No warning when the route Buy stands on a product that cannot be bought |
-
-### <a id="chains"></a>The moves before and after a move
-
-Do, part 3A. 3 items: 3 different. The chain itself is made at once since 28 Dec. Left: a single move does not show the moves before and after it, only its transfer shows the next transfers.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-166](c-transfers.md#c-166) | Destination Moves `stock.move.move_dest_ids` | Transfers › Next Transfers | Shown from transfer to transfer, not on the single move |
-| [C-168](c-transfers.md#c-168) | Origin Moves `stock.move.move_orig_ids` | Transfers › Next Transfers | Kept, hidden on the move |
-| [C-177](c-transfers.md#c-177) | Supply Method `stock.move.procure_method` | Stock Moves | Kept, hidden on the move |
-
 ### <a id="contactplaces"></a>Places of a contact (Customer Location, Vendor Location)
 
-Do, part 3A. 3 items: 3 missing. Goods for or from one contact can go to a place of their own, for example a consignment place. Two new fields on Contacts, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes.
+Do, part 3A. 3 items: 3 missing. Goods for or from one contact can go to a place of their own, for example a consignment place. Casimir added the two fields on Contacts on 28 Dec; the workflows do not read them yet.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -223,30 +204,14 @@ Do, part 3A. 3 items: 3 missing. Goods for or from one contact can go to a place
 | [L-034](l-sales-and-purchase.md#l-034) | Customer Location `res.partner.property_stock_customer` | Contacts | Another place for the goods of one customer (Contacts is Casimir's) |
 | [L-035](l-sales-and-purchase.md#l-035) | Vendor Location `res.partner.property_stock_supplier` | Contacts | Another place for the goods of one vendor (Contacts is Casimir's) |
 
-### <a id="routeorder"></a>The order in which routes and rules are tried
+### <a id="smallchecks"></a>Warnings and refusals that are missing
 
-Do, part 3A. 2 items: 2 missing. The field Sequence exists and is used, it is only hidden.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [I-085](i-routes-and-replenishment.md#i-085) | Sequence `stock.route.sequence` | Routes | Kept, hidden: the order in which routes are tried cannot be changed |
-| [I-106](i-routes-and-replenishment.md#i-106) | Sequence `stock.rule.sequence` | Stock Rules | Kept, hidden: the order in which rules are tried cannot be changed |
-
-### <a id="policytype"></a>Shipping Policy as the usual setting of an operation type
-
-Do, part 3A. 1 item: 1 missing. As soon as possible, or all at once: set once for a type instead of on every order. In EMS it stands on the order and on the company.
+Do, part 3A. 2 items: 2 missing. Done on 28 Dec.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [B-057](b-operation-types.md#b-057) | Move Type `stock.picking.type.move_type` | Operation Types | Shipping Policy as usual setting of an operation type (EMS: from the order or the company) |
-
-### <a id="oneperstep"></a>One transfer at every step for all lines of an order
-
-Do, part 3A. 1 item: 1 different. Found on 28 Dec: with a route on the order lines, three lines make three picks, three packs and three deliveries; Odoo makes one of each.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-362](c-transfers.md#c-362) | Operations of one order with the same places share one transfer | Transfers | Each order line with a route of its own, and each part of a kit, gets a transfer of its own at every step |
+| [F-116](f-products-and-forecast.md#f-116) | Warning!: You have product(s) in stock that have no lot/serial number. You can assign lot/serial numbers by doing an inventory adjustment. | Products › Tracking | No warning when tracking is switched on while there is stock without numbers |
+| [L-063](l-sales-and-purchase.md#l-063) | Warning!: This product has the "Buy" route checked but is not purchasable. | Products › Routes | No warning when the route Buy stands on a product that cannot be bought |
 
 ### <a id="groupby"></a>Group the lists by a field
 
@@ -1161,6 +1126,22 @@ Later, when a customer needs it. 1 item: 1 different. The quantities, lots, plac
 |---|---|---|---|
 | [C-364](c-transfers.md#c-364) | Effective Date of a done transfer can be changed while it is unlocked | Transfers › Effective Date | Stays read-only, also on an unlocked transfer |
 
+### <a id="movedback"></a>Goods that were moved already when an order line is lowered
+
+Later, when a customer needs it. 1 item: 1 different. Found on 28 Dec, only with a route of several steps. Odoo makes a transfer back for every step that is done; EMS tells the people what was moved, and they decide.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-367](c-transfers.md#c-367) | What a lowered order line had moved already goes back by a transfer | Transfers | The people of the order are told what was moved; the way back is made by hand |
+
+### <a id="madeforshelf"></a>Goods that are made for a rule on a shelf
+
+Later, when a customer needs it. 1 item: 1 different. Found on 29 Dec, only when a rule brings goods from a shelf and they are made for it. Without a putaway rule somebody moves them to the shelf first.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-368](c-transfers.md#c-368) | Goods made for a rule on a shelf are taken where they lie | Transfers | When they stop in the stock above the shelf, the delivery waits until they are on the shelf; a putaway rule brings them there |
+
 ### <a id="overview"></a>Overview with a card and counts for each operation type
 
 Leave as it is. 25 items: 23 different, 2 missing. It is on the Operation Deck, built by hong (Travis).
@@ -1323,38 +1304,15 @@ Leave as it is. 22 items: 19 different, 3 missing. A card on the screen and a se
 | [E-145](e-stock-and-counts.md#e-145) | Quantity `stock.warn.insufficient.qty/quant_ids.quantity` | Scrap › Validation Message, Continue Scrap | A message with the quantity that is there, without the list of other places |
 | [J-018](j-delivery-methods.md#j-018) | Invoicing Message `choose.delivery.carrier.invoicing_message` | Orders › Add Shipping | A sentence that says what will be charged |
 
-### <a id="smallways"></a>Small differences in the way it works
-
-Leave as it is. 19 items: 19 different. The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [B-053](b-operation-types.md#b-053) | dock_location_stock_picking_type_rel `stock.picking.type.dock_ids` | Operation Types › Docks | Places of other warehouses are offered too |
-| [C-174](c-transfers.md#c-174) | Picked `stock.move.picked` | Stock Moves › Picked | Stays empty on operations that went out without it; Odoo ticks them at Validate. When it is taken off, wait five seconds before Validate |
-| [C-180](c-transfers.md#c-180) | Unit `stock.move.product_uom` | Stock Moves › Unit | Offers the unit and the packagings of the product, not the units of vendor prices and bills of materials |
-| [C-250](c-transfers.md#c-250) | Product Availability `stock.picking.products_availability` | Transfers › Product Availability | On the form, not in the list; an arrival on the same day counts as on time |
-| [C-275](c-transfers.md#c-275) | A changed demand on a confirmed delivery | Stock Moves › Demand | The goods are reserved again at once; Odoo waits for Check Availability |
-| [C-281](c-transfers.md#c-281) | Goods in transit between two warehouses keep lot and package | Transfers | Yes; but when the receipt was unreserved in between, it takes the oldest free ones |
-| [C-289](c-transfers.md#c-289) | What was ordered for one order waits for it | Transfers | When only a part has arrived, the rest may be taken from free stock |
-| [C-312](c-transfers.md#c-312) | What was not done leaves the transfer for the backorder | Transfers › Create Backorder | An operation with nothing done also stays on the done transfer, as cancelled |
-| [D-078](d-batches-and-waves.md#d-078) | A batch is posted as a whole or not at all | Batch Transfers › Validate | When one transfer is refused, the others are posted and a card names the one |
-| [G-005](g-lots-and-expiry.md#g-005) | Location `stock.lot.action_lot_open_quants` | Lots & Serial Numbers › Location | The list also names customers and vendors, not only our own places |
-| [H-076](h-places-and-packages.md#h-076) | Location `stock.package.location_id` | Packages › Location | Read-only: Relocate moves the goods |
-| [H-171](h-places-and-packages.md#h-171) | The weight of a package follows its lines | Packages › Weight | Worked out at Put In Pack and at Validate; a quantity changed by hand in between counts after Validate |
-| [I-058](i-routes-and-replenishment.md#i-058) | Warehouse `product.replenish.warehouse_id` | Product Variants › Replenish (Warehouse) | Opens empty; left empty, the usual warehouse is taken |
-| [I-103](i-routes-and-replenishment.md#i-103) | Push Applicability `stock.rule.push_domain` | Stock Rules › Push Applicability | A condition is typed; Odoo has a builder in which it is chosen |
-| [I-131](i-routes-and-replenishment.md#i-131) | Archiving a route archives its rules | Routes › Archive | All its rules go along; Odoo leaves out those whose destination is archived |
-| [I-133](i-routes-and-replenishment.md#i-133) | Automatic No Step Added: the goods go on without a transfer of their own | Stock Rules › Automatic Move | A second rule of this kind behind the first, or one that stands on a place above the destination, makes a normal transfer; putaway rules are not followed at the new place |
-| [I-141](i-routes-and-replenishment.md#i-141) | What is missing is ordered for exactly this order (Replenish on Order) | Routes › Replenish on Order (MTO) | Every delivery has its own line on the request for quotation. When nothing can be ordered, the goods come from stock and the order says so. Parts of manufacturing orders do not use it |
-| [I-144](i-routes-and-replenishment.md#i-144) | Missing goods without a rule are suggested | Reordering Rules | Worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10; Odoo does it each time the list is opened |
-| [J-058](j-delivery-methods.md#j-058) | Only the delivery methods that fit are offered | Orders › Add Shipping | All are offered; one that does not fit is refused, with the reason |
-
 ### <a id="devmode"></a>Fields that Odoo shows only in developer mode
 
-Leave as it is. 17 items: 16 different, 1 missing. Not for the user of Odoo either.
+Leave as it is. 20 items: 19 different, 1 missing. Not for the user of Odoo either.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
+| [C-166](c-transfers.md#c-166) | Destination Moves `stock.move.move_dest_ids` | Transfers › Next Transfers | Kept for the workflows. Odoo too shows it only in developer mode |
+| [C-168](c-transfers.md#c-168) | Origin Moves `stock.move.move_orig_ids` | Transfers › Next Transfers | Kept for the workflows. Odoo too shows it only in developer mode |
+| [C-177](c-transfers.md#c-177) | Supply Method `stock.move.procure_method` | Stock Moves | Kept for the workflows. Odoo too shows it only in developer mode |
 | [H-149](h-places-and-packages.md#h-149) | In Type `stock.warehouse.in_type_id` | Operation Types › Warehouse | Developer mode only in Odoo; in EMS the list of operation types |
 | [H-150](h-places-and-packages.md#h-150) | Internal Type `stock.warehouse.int_type_id` | Operation Types › Warehouse | Developer mode only in Odoo; in EMS the list of operation types |
 | [H-151](h-places-and-packages.md#h-151) | Location Stock `stock.warehouse.lot_stock_id` | Locations | Kept, hidden in EMS; Odoo's list shows it |
@@ -1372,6 +1330,33 @@ Leave as it is. 17 items: 16 different, 1 missing. Not for the user of Odoo eith
 | [I-094](i-routes-and-replenishment.md#i-094) | Destination location origin from rule `stock.rule.location_dest_from_rule` | Stock Rules › Destination Location | Developer mode only in Odoo; no such tick, the workflow decides the destination from the rule and the operation type |
 | [I-107](i-routes-and-replenishment.md#i-107) | Warehouse `stock.rule.warehouse_id` | Stock Rules | Developer mode only in Odoo; kept, hidden in EMS |
 | [L-023](l-sales-and-purchase.md#l-023) | Propagate Cancel `purchase.order.propagate_cancel` | Purchase Order Lines | Developer mode only in Odoo |
+
+### <a id="smallways"></a>Small differences in the way it works
+
+Leave as it is. 20 items: 20 different. The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [B-053](b-operation-types.md#b-053) | dock_location_stock_picking_type_rel `stock.picking.type.dock_ids` | Operation Types › Docks | Places of other warehouses are offered too |
+| [C-174](c-transfers.md#c-174) | Picked `stock.move.picked` | Stock Moves › Picked | Stays empty on operations that went out without it; Odoo ticks them at Validate. When it is taken off, wait five seconds before Validate |
+| [C-180](c-transfers.md#c-180) | Unit `stock.move.product_uom` | Stock Moves › Unit | Offers the unit and the packagings of the product, not the units of vendor prices and bills of materials |
+| [C-250](c-transfers.md#c-250) | Product Availability `stock.picking.products_availability` | Transfers › Product Availability | On the form, not in the list; an arrival on the same day counts as on time |
+| [C-275](c-transfers.md#c-275) | A changed demand on a confirmed delivery | Stock Moves › Demand | The goods are reserved again at once; Odoo waits for Check Availability |
+| [C-281](c-transfers.md#c-281) | Goods in transit between two warehouses keep lot and package | Transfers | Yes; but when the receipt was unreserved in between, it takes the oldest free ones |
+| [C-289](c-transfers.md#c-289) | What was ordered for one order waits for it | Transfers | When only a part has arrived, the rest may be taken from free stock |
+| [C-312](c-transfers.md#c-312) | What was not done leaves the transfer for the backorder | Transfers › Create Backorder | An operation with nothing done also stays on the done transfer, as cancelled |
+| [D-078](d-batches-and-waves.md#d-078) | A batch is posted as a whole or not at all | Batch Transfers › Validate | When one transfer is refused, the others are posted and a card names the one |
+| [E-168](e-stock-and-counts.md#e-168) | You cannot delete a scrap which is done. | Scrap | A done scrap is closed about 30 seconds after it is done; until then the menu still offers Delete |
+| [G-005](g-lots-and-expiry.md#g-005) | Location `stock.lot.action_lot_open_quants` | Lots & Serial Numbers › Location | The list also names customers and vendors, not only our own places |
+| [H-076](h-places-and-packages.md#h-076) | Location `stock.package.location_id` | Packages › Location | Read-only: Relocate moves the goods |
+| [H-171](h-places-and-packages.md#h-171) | The weight of a package follows its lines | Packages › Weight | Worked out at Put In Pack and at Validate; a quantity changed by hand in between counts after Validate |
+| [I-058](i-routes-and-replenishment.md#i-058) | Warehouse `product.replenish.warehouse_id` | Product Variants › Replenish (Warehouse) | Opens empty; left empty, the usual warehouse is taken |
+| [I-103](i-routes-and-replenishment.md#i-103) | Push Applicability `stock.rule.push_domain` | Stock Rules › Push Applicability | A condition is typed; Odoo has a builder in which it is chosen |
+| [I-131](i-routes-and-replenishment.md#i-131) | Archiving a route archives its rules | Routes › Archive | All its rules go along; Odoo leaves out those whose destination is archived |
+| [I-133](i-routes-and-replenishment.md#i-133) | Automatic No Step Added: the goods go on without a transfer of their own | Stock Rules › Automatic Move | A second rule of this kind behind the first, or one that stands on a place above the destination, makes a normal transfer; putaway rules are not followed at the new place |
+| [I-141](i-routes-and-replenishment.md#i-141) | What is missing is ordered for exactly this order (Replenish on Order) | Routes › Replenish on Order (MTO) | Every delivery has its own line on the request for quotation. When nothing can be ordered, the goods come from stock and the order says so. Parts of manufacturing orders do not use it |
+| [I-144](i-routes-and-replenishment.md#i-144) | Missing goods without a rule are suggested | Reordering Rules | Worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10; Odoo does it each time the list is opened |
+| [J-058](j-delivery-methods.md#j-058) | Only the delivery methods that fit are offered | Orders › Add Shipping | All are offered; one that does not fit is refused, with the reason |
 
 ### <a id="courier-abroad"></a>Couriers of other countries
 

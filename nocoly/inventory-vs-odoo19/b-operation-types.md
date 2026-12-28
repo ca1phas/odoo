@@ -1,6 +1,6 @@
 # B. Operation types and overview
 
-[Back to the overview](README.md). 77 items: 45 same, 25 different, 7 missing, 0 in another module; 1 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 77 items: 46 same, 25 different, 6 missing, 0 in another module; 1 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -82,7 +82,7 @@
 | <a id="b-054"></a>B-054 | Show Operation in Overview `stock.picking.type.is_favorite` | [stock_picking_type_views.xml:225](../../addons/stock/views/stock_picking_type_views.xml#L225) | Missing | Operation Types | A star for one's own operation types |   |
 | <a id="b-055"></a>B-055 | Kanban Dashboard Graph `stock.picking.type.kanban_dashboard_graph` | [stock_picking_type_views.xml:289](../../addons/stock/views/stock_picking_type_views.xml#L289) | Different | Operation Deck › Overview | On the Operation Deck |   |
 | <a id="b-056"></a>B-056 | Lot Label Format to auto-print `stock.picking.type.lot_label_format` | [stock_picking_type_views.xml:149](../../addons/stock/views/stock_picking_type_views.xml#L149) | Same | Operation Types › Lot/Serial Label Format |   | [S-550](tests.md#s-550) [S-559](tests.md#s-559) [S-603](tests.md#s-603) |
-| <a id="b-057"></a>B-057 | Move Type `stock.picking.type.move_type` | [stock_picking_type_views.xml:107](../../addons/stock/views/stock_picking_type_views.xml#L107) | Missing | Operation Types | Shipping Policy as usual setting of an operation type (EMS: from the order or the company) |   |
+| <a id="b-057"></a>B-057 | Move Type `stock.picking.type.move_type` | [stock_picking_type_views.xml:107](../../addons/stock/views/stock_picking_type_views.xml#L107) | Same | Operation Types › Shipping Policy |   | [S-945](tests.md#s-945) [S-946](tests.md#s-946) [S-947](tests.md#s-947) [S-948](tests.md#s-948) [S-970](tests.md#s-970) |
 | <a id="b-058"></a>B-058 | Operation Type `stock.picking.type.name` | [stock_picking_type_views.xml:46](../../addons/stock/views/stock_picking_type_views.xml#L46) | Same | Operation Types › Operation Type |   | [S-173](tests.md#s-173) [S-186](tests.md#s-186) |
 | <a id="b-059"></a>B-059 | Package Label To Print `stock.picking.type.package_label_to_print` | [stock_picking_type_views.xml:169](../../addons/stock/views/stock_picking_type_views.xml#L169) | Same | Operation Types › Package Label Format |   | [S-549](tests.md#s-549) [S-599](tests.md#s-599) |
 | <a id="b-060"></a>B-060 | Generate Shipping Labels `stock.picking.type.print_label` | [stock_picking_type_views.xml:10](../../addons/stock_delivery/views/stock_picking_type_views.xml#L10) | Same | Operation Types › Generate Shipping Labels |   | [S-552](tests.md#s-552) [S-601](tests.md#s-601) |

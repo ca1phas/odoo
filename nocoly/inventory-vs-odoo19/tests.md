@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-942**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1036**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -956,6 +956,100 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-940"></a>S-940 | 28 Dec | Reordering Rules | Order for a vendor without a price for the product: 11 of the product's own unit, without a price | right |
 | <a id="s-941"></a>S-941 | 28 Dec | Locations | a shelf with places below it renamed on its form: all of them take the new path | right |
 | <a id="s-942"></a>S-942 | 28 Dec | Transfers | an order cancelled after goods were ordered for it: its delivery is cancelled, and the purchase gets the to-do "S02003 was cancelled: is P00876 still needed?" | right |
+| <a id="s-943"></a>S-943 | 28 Dec | Routes | a reordering rule without a route takes the route with the smaller Sequence: first 50 against 60, then 5 against 50 | right |
+| <a id="s-944"></a>S-944 | 28 Dec | Stock Rules | Order takes the rule with the smaller Sequence of one route: from the stock with 1 against 2, from the shelf with 0 against 1 | right |
+| <a id="s-945"></a>S-945 | 28 Dec | Operation Types | Shipping Policy of an internal type, set to When all products are ready: the transfers that Order makes have it | right |
+| <a id="s-946"></a>S-946 | 28 Dec | Transfers | New Transfer: the window takes the Shipping Policy over from the operation type | right |
+| <a id="s-947"></a>S-947 | 28 Dec | Transfers | the next transfer that a push rule makes has the Shipping Policy of its own operation type | right |
+| <a id="s-948"></a>S-948 | 28 Dec | Operation Types | a manufacturing type does not ask for a Shipping Policy | right |
+| <a id="s-949"></a>S-949 | 28 Dec | Lots & Serial Numbers | Product can be changed on a lot that never moved, and is only shown on a lot that has a line, also without stock | right |
+| <a id="s-950"></a>S-950 | 28 Dec | Locations | Inventory Loss refused as the type of the place where a manufacturing type puts its goods | right |
+| <a id="s-951"></a>S-951 | 28 Dec | Locations | the same change saved when no manufacturing type points to the place any more | right |
+| <a id="s-952"></a>S-952 | 28 Dec | Delivery Methods | the same tag in Must Have Tags and Excluded Tags: not saved, the message says why | right |
+| <a id="s-953"></a>S-953 | 28 Dec | Delivery Methods | two different tags are saved, and both fields emptied again | right |
+| <a id="s-954"></a>S-954 | 28 Dec | Putaway Rules | Closest Location with a category that no place there has: a card says so | right |
+| <a id="s-955"></a>S-955 | 28 Dec | Putaway Rules | the same rule when a place there has the category: no card | right |
+| <a id="s-956"></a>S-956 | 28 Dec | Batch Transfers | Put In Pack with transfers of two carriers: refused with the names of the carriers, nothing packed | right |
+| <a id="s-957"></a>S-957 | 28 Dec | Batch Transfers | Put In Pack with one carrier on all of them: packed | right |
+| <a id="s-958"></a>S-958 | 28 Dec | Batch Transfers | Put In Pack without a carrier: packed as before | right |
+| <a id="s-959"></a>S-959 | 28 Dec | Transfers | Source Location of a Ready transfer changed: a card says that what was reserved at the old place is given back and looked for at the new one, and the goods are reserved there | right |
+| <a id="s-960"></a>S-960 | 28 Dec | Transfers | Source Location of a waiting transfer changed to a place that contains the old one: the lines stay, no card | right |
+| <a id="s-961"></a>S-961 | 28 Dec | Transfers | Check Availability after it: Ready | right |
+| <a id="s-962"></a>S-962 | 28 Dec | Transfers | Source Location changed to a place without goods: a card, and the transfer waits | right |
+| <a id="s-963"></a>S-963 | 28 Dec | Transfers | Source Location changed when nothing was reserved: no card | right |
+| <a id="s-964"></a>S-964 | 28 Dec | Stock | a NEW count line with a serial number that is in stock at another place: nothing was said (repaired 21:47) | was wrong, repaired later or written down |
+| <a id="s-965"></a>S-965 | 28 Dec | Stock | the same after the repair: a card names the number and the other place | right |
+| <a id="s-966"></a>S-966 | 28 Dec | Stock | Counted typed on such a line: 0 says nothing, 1 brings the card | right |
+| <a id="s-967"></a>S-967 | 28 Dec | Scrap | New Scrap with Should Replenish, Confirm: Done, the goods are ordered again, and 35 seconds later the scrap is closed: every field only shown, no Delete in the menu | right |
+| <a id="s-968"></a>S-968 | 28 Dec | Routes | the list stands in the order of Sequence, small numbers first | right |
+| <a id="s-969"></a>S-969 | 28 Dec | Stock Rules | the list stands in the order of Sequence, small numbers first | right |
+| <a id="s-970"></a>S-970 | 28 Dec | Operation Types | a Delivery Orders type does not ask for a Shipping Policy | right |
+| <a id="s-971"></a>S-971 | 28 Dec | Transfers | an order with three lines and a route of their own, before the change: one delivery and eight internal transfers, one for each line and step | right, with a remark |
+| <a id="s-972"></a>S-972 | 28 Dec | Transfers | the same three lines after the change: one delivery and one transfer for each step, each with all four operations (one line is a kit) | right |
+| <a id="s-973"></a>S-973 | 28 Dec | Transfers | a second order confirmed ten seconds later has transfers of its own, nothing is mixed | right |
+| <a id="s-974"></a>S-974 | 28 Dec | Transfers | an order with lines of an own route and a plain line: the plain line is on a delivery of its own, the others share one transfer for each step | right |
+| <a id="s-975"></a>S-975 | 28 Dec | Transfers | three lines with the faster version: the same result, everything reserved 89 seconds after Confirm | right |
+| <a id="s-976"></a>S-976 | 28 Dec | Transfers | one line with a route of its own: everything reserved 34 seconds after Confirm | right |
+| <a id="s-977"></a>S-977 | 28 Dec | Transfers | two lines of a confirmed order raised one after the other: the extra quantity comes onto the same open transfers and is reserved | right |
+| <a id="s-978"></a>S-978 | 28 Dec | Transfers | Validate of the first step with four operations: the next step is Ready with all four | right |
+| <a id="s-979"></a>S-979 | 28 Dec | Transfers | a line raised when the first step is done: a new transfer for the first step, the second step joins the open one | right |
+| <a id="s-980"></a>S-980 | 28 Dec | Transfers | Validate of the second step: a push rule without a step sent two of the operations on to a shelf although the delivery waits for them (repaired 23:02) | was wrong, repaired later or written down |
+| <a id="s-981"></a>S-981 | 28 Dec | Transfers | the same after the repair: the goods stay where the delivery waits for them | right |
+| <a id="s-982"></a>S-982 | 28 Dec | Transfers | Create Backorder on this step: four operations done, the fifth on a new transfer that waits for its own first step, and the delivery gets the goods that arrived | right |
+| <a id="s-983"></a>S-983 | 28 Dec | Transfers | a line of a confirmed order lowered from 5 to 4: the delivery follows, but the two steps before it still ask for 5 (repaired 23:59) | was wrong, repaired later or written down |
+| <a id="s-984"></a>S-984 | 28 Dec | Transfers | the whole order cancelled: its four transfers with all operations are cancelled | right |
+| <a id="s-985"></a>S-985 | 28 Dec | Transfers | a line added to a confirmed order: it stands on the same delivery and on the open transfer of each step, reserved | right |
+| <a id="s-986"></a>S-986 | 28 Dec | Stock Move Lines | Quantity of one of three lines of the same product set to 0 in the line's window | right |
+| <a id="s-987"></a>S-987 | 28 Dec | Transfers | Validate and No Backorder after it: five operations done, one cancelled, and on the next transfer only the operation behind the cancelled one is cancelled | right |
+| <a id="s-988"></a>S-988 | 28 Dec | Transfers | the order with the backorder through all steps: the backorder is Ready after its first step, the delivery is Ready with 3, 3, 2 and 1, Done | right |
+| <a id="s-989"></a>S-989 | 29 Dec | Transfers | a line of a confirmed order lowered from 2 to 1: the delivery and both steps before it ask for 1 | right |
+| <a id="s-990"></a>S-990 | 29 Dec | Transfers | the same line set to 0: its operation is cancelled in every step, the other line stays | right |
+| <a id="s-991"></a>S-991 | 29 Dec | Transfers | a line raised to 3 and lowered to 1 again: only the operations added last are cancelled | right |
+| <a id="s-992"></a>S-992 | 29 Dec | Transfers | a line lowered from 4 to 3 when its first step is done: the open steps follow, and the salesperson is told what was moved already | right |
+| <a id="s-993"></a>S-993 | 29 Dec | Transfers | a line that is bought for the order (MTO), 5 on the request for quotation, lowered to 3: the request follows and keeps its price | right |
+| <a id="s-994"></a>S-994 | 29 Dec | Transfers | an order confirmed and a line lowered from 4 to 2 eight seconds later: every step ends at 2 | right |
+| <a id="s-995"></a>S-995 | 29 Dec | Transfers | an order without a route: one of two lines lowered from 3 to 1, the delivery follows | right |
+| <a id="s-996"></a>S-996 | 29 Dec | Transfers | Cancel Transfer on a delivery by hand: the two steps before it stay, as in Odoo, and two messages tell the people | right |
+| <a id="s-997"></a>S-997 | 29 Dec | Transfers | a route whose first step waits for Buy: the delivery, one transfer and the line on the request for quotation are made | right |
+| <a id="s-998"></a>S-998 | 29 Dec | Routes | the window Replenish of a product asks for a Vendor without a route and with the route Buy, not with another route | right |
+| <a id="s-999"></a>S-999 | 29 Dec | Transfers | a line of this order lowered from 4 to 3: the delivery, the transfer and the request for quotation all ask for 3 | right |
+| <a id="s-1000"></a>S-1000 | 29 Dec | Locations | the list of Stock Valuation Account stands in the order of the account codes | right |
+| <a id="s-1001"></a>S-1001 | 29 Dec | Stock Moves | Demand of a delivery's operation lowered by hand from 2 to 1: the two steps before it stay, as in Odoo, and the person is told | right |
+| <a id="s-1002"></a>S-1002 | 29 Dec | Transfers | a line of an order without a route raised from 2 to 4: the open delivery follows and is reserved | right |
+| <a id="s-1003"></a>S-1003 | 29 Dec | Transfers | a line raised from 0 to 2 after its operations had been cancelled: new operations on the same open transfers | right |
+| <a id="s-1004"></a>S-1004 | 29 Dec | Transfers | a line raised from 1 to 2: only the difference is added to each open step | right |
+| <a id="s-1005"></a>S-1005 | 29 Dec | Transfers | a line that is bought for the order raised from 3 to 6: the same line on the request for quotation asks for 6, its price stays | right |
+| <a id="s-1006"></a>S-1006 | 29 Dec | Reordering Rules | Order on a rule with a route of three steps: a new transfer for each step, the first one reserved | right |
+| <a id="s-1007"></a>S-1007 | 29 Dec | Transfers | goods made for a shelf stop in the stock above it: the delivery that waits at the shelf is let go, from Waiting Another Operation to Waiting | right |
+| <a id="s-1008"></a>S-1008 | 29 Dec | Transfers | a receipt does not ask for a Shipping Policy, a delivery shows it | right |
+| <a id="s-1009"></a>S-1009 | 29 Dec | Transfers | the same with a putaway rule to the shelf: the delivery is Ready with all 3 | right |
+| <a id="s-1010"></a>S-1010 | 29 Dec | Transfers | a transfer made by hand that nobody waits for: the push rule without a step sends the goods straight on and the putaway rule to the shelf | right |
+| <a id="s-1011"></a>S-1011 | 29 Dec | Transfers | a receipt with two products in three steps: one transfer for the quality control and one for the storage, each with both products | right |
+| <a id="s-1012"></a>S-1012 | 29 Dec | Transfers | Mark as To Do on a transfer without products: refused, Products missing | right |
+| <a id="s-1013"></a>S-1013 | 29 Dec | Transfers | an order from a warehouse with three steps out, When all products are ready: Pick, Pack and Delivery with both products and with the Shipping Policy of the order, delivered | right |
+| <a id="s-1014"></a>S-1014 | 29 Dec | Transfers | Assign All on a receipt of a warehouse with three steps in: the tab Allocation shows the first step of the order, Demand 2, From This Receipt 2, Assigned | right |
+| <a id="s-1015"></a>S-1015 | 29 Dec | Transfers | this receipt through quality control and storage: the assignment moves along, and the first step of the order is Ready with 2 when the goods reach the stock | right |
+| <a id="s-1016"></a>S-1016 | 29 Dec | Transfers | Cancel Transfer on a receipt whose goods were assigned: the delivery is let go and waits for the stock | right |
+| <a id="s-1017"></a>S-1017 | 29 Dec | Transfers | a delivery with a kit and a plain line: Done, both lines of the order delivered | right |
+| <a id="s-1018"></a>S-1018 | 29 Dec | Transfers | Create Return, Return All and Validate on this delivery: the goods are back, both lines of the order delivered 0 | right |
+| <a id="s-1019"></a>S-1019 | 29 Dec | Stock Moves | Generate Serials / Lots with the number 0: nothing generated, the message asks for a whole number from 1 to 200 | right |
+| <a id="s-1020"></a>S-1020 | 29 Dec | Transfers | Split when no quantity is reserved or filled in: not split, the message says why | right |
+| <a id="s-1021"></a>S-1021 | 29 Dec | Transfers | Split with a quantity above its demand: not split, the message says why | right |
+| <a id="s-1022"></a>S-1022 | 29 Dec | Reordering Rules | the quick filter Trigger in the view Replenishment: Auto 16 rows, Manual 93, together the 109 of the list | right |
+| <a id="s-1023"></a>S-1023 | 29 Dec | Transfers | Expected Delivery of a quotation with lead times of 2 and 5 days: 2 days with As soon as possible, 5 days with When all products are ready | right |
+| <a id="s-1024"></a>S-1024 | 29 Dec | Reordering Rules | a transfer planned 300 days ahead counts in the Forecast (the horizon of the company is 365 days) | right |
+| <a id="s-1025"></a>S-1025 | 29 Dec | Transfers | the Scheduled Date of this transfer moved behind the horizon: the Forecast of the rule stayed as it was until the next event (repaired 02:09) | was wrong, repaired later or written down |
+| <a id="s-1026"></a>S-1026 | 29 Dec | Reordering Rules | Refresh Replenishment: a transfer planned behind the horizon does not count any more | right |
+| <a id="s-1027"></a>S-1027 | 29 Dec | Transfers | the Scheduled Date changed after the repair: the Forecast of the rule follows by itself 24 seconds later | right |
+| <a id="s-1028"></a>S-1028 | 29 Dec | Locations | Location Type of a place with stock is only shown | right |
+| <a id="s-1029"></a>S-1029 | 29 Dec | Stock | Count and Apply at the place for inventory adjustments: both refused, the message says that only internal and transit stock can be counted, On Hand stays, Clear empties the count | right |
+| <a id="s-1030"></a>S-1030 | 29 Dec | Transfers | a line with the lot of another product: Validate refuses and names the line, nothing moves | right |
+| <a id="s-1031"></a>S-1031 | 29 Dec | Transfers | a line added by hand for a product that is not on the transfer makes an operation, a second line of the product joins it | right |
+| <a id="s-1032"></a>S-1032 | 29 Dec | Stock | New Stock Balance for a product and a place that have a line already: the count stands on that line, the new one is gone, a card says so | right |
+| <a id="s-1033"></a>S-1033 | 29 Dec | Transfers | New Quotation of a person without a default warehouse of their own: Warehouse is empty and has to be chosen, the Shipping Policy comes from the company | right, with a remark |
+| <a id="s-1034"></a>S-1034 | 29 Dec | Stock Moves | Unassign on an assigned operation: its transfer goes from Waiting Another Operation back to Waiting, Assign once more: Waiting Another Operation | right |
+| <a id="s-1035"></a>S-1035 | 29 Dec | Transfers | Assign All on a receipt whose goods a delivery waits for: the delivery says Waiting Another Operation and the day on which the goods come | right |
+| <a id="s-1036"></a>S-1036 | 29 Dec | Transfers | Validate of this receipt: the delivery is Ready with 2 | right |
 
 ## Through the API
 

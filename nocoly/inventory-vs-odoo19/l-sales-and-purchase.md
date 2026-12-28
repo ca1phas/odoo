@@ -1,6 +1,6 @@
 # L. What Inventory adds to Sales, Purchase, Contacts and Companies
 
-[Back to the overview](README.md). 69 items: 38 same, 4 different, 5 missing, 22 in another module; 1 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 70 items: 38 same, 4 different, 6 missing, 22 in another module; 1 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -60,14 +60,14 @@
 | <a id="l-037"></a>L-037 | Delivery `sale.order.delivery_count` | [sale_order_views.xml:18](../../addons/sale_stock/views/sale_order_views.xml#L18) | Same | Orders › Deliveries |   | UF:SALES-03.8 |
 | <a id="l-038"></a>L-038 | Delivery Status `sale.order.delivery_status` | [sale_order_views.xml:40](../../addons/sale_stock/views/sale_order_views.xml#L40) | Same | Orders › Delivery Status |   | UF:SALES-04.4 UF:SALES-04.7 |
 | <a id="l-039"></a>L-039 | Dropship `sale.order.dropship_picking_count` | [sale_order_views.xml:18](../../addons/stock_dropshipping/views/sale_order_views.xml#L18) | Same | Orders › Deliveries |   | UF:SALES-16.4 |
-| <a id="l-040"></a>L-040 | Effective Date `sale.order.effective_date` | [sale_order_views.xml:39](../../addons/sale_stock/views/sale_order_views.xml#L39) | Other module | Orders | Not there: the day of the first delivery (Sales is Casimir's) |   |
-| <a id="l-041"></a>L-041 | Expected Date `sale.order.expected_date` | [sale_order_views.xml:37](../../addons/sale_stock/views/sale_order_views.xml#L37) | Same | Orders › Expected Delivery |   | **not tested** |
+| <a id="l-040"></a>L-040 | Effective Date `sale.order.effective_date` | [sale_order_views.xml:39](../../addons/sale_stock/views/sale_order_views.xml#L39) | Other module | Orders › Effective Date | There since 28 Dec, built by Casimir, not tested by Inventory |   |
+| <a id="l-041"></a>L-041 | Expected Date `sale.order.expected_date` | [sale_order_views.xml:37](../../addons/sale_stock/views/sale_order_views.xml#L37) | Same | Orders › Expected Delivery |   | [S-1023](tests.md#s-1023) |
 | <a id="l-042"></a>L-042 | Incoterm `sale.order.incoterm` | [sale_order_views.xml:27](../../addons/sale_stock/views/sale_order_views.xml#L27) | Same | Orders › Incoterm |   | UF:SALES-15.4 |
 | <a id="l-043"></a>L-043 | Incoterm Location `sale.order.incoterm_location` | [sale_order_views.xml:28](../../addons/sale_stock/views/sale_order_views.xml#L28) | Same | Orders › Incoterm Location |   | UF:SALES-15.4 |
-| <a id="l-044"></a>L-044 | `sale.order.json_popover` | [sale_order_views.xml:43](../../addons/sale_stock/views/sale_order_views.xml#L43) | Other module | Orders | Not there: the warning that a delivery comes too late (Sales is Casimir's) |   |
-| <a id="l-045"></a>L-045 | Shipping Policy `sale.order.picking_policy` | [sale_order_views.xml:29](../../addons/sale_stock/views/sale_order_views.xml#L29) | Same | Orders › Shipping Policy |   | UF:SALES-04.11 |
+| <a id="l-044"></a>L-044 | `sale.order.json_popover` | [sale_order_views.xml:43](../../addons/sale_stock/views/sale_order_views.xml#L43) | Other module | Orders › Goods That Come Too Late; Order Lines › Planning Issue | There since 28 Dec, built by Casimir, not tested by Inventory |   |
+| <a id="l-045"></a>L-045 | Shipping Policy `sale.order.picking_policy` | [sale_order_views.xml:29](../../addons/sale_stock/views/sale_order_views.xml#L29) | Same | Orders › Shipping Policy |   | [S-1013](tests.md#s-1013) UF:SALES-04.11 |
 | <a id="l-046"></a>L-046 | Route `sale.order.route_ids` | [sale_order_views.xml:46](../../addons/sale_stock/views/sale_order_views.xml#L46) | Different | Order Lines › Route | One route for each line; several at once wait for Casimir's answer |   |
-| <a id="l-047"></a>L-047 | Shipping Weight `sale.order.shipping_weight` | [sale_order_views.xml:37](../../addons/delivery/views/sale_order_views.xml#L37) | Other module | Orders | Not there: the weight of the order (Sales is Casimir's) |   |
+| <a id="l-047"></a>L-047 | Shipping Weight `sale.order.shipping_weight` | [sale_order_views.xml:37](../../addons/delivery/views/sale_order_views.xml#L37) | Other module | Orders › Shipping Weight | There since 28 Dec, built by Casimir, not tested by Inventory |   |
 | <a id="l-048"></a>L-048 | Warehouse `sale.order.warehouse_id` | [sale_order_views.xml:26](../../addons/sale_stock/views/sale_order_views.xml#L26) | Same | Orders › Warehouse |   | UF:SALES-10.4 |
 | <a id="l-049"></a>L-049 | Routes `sale.order.line.route_ids` | [sale_order_line_views.xml:10](../../addons/sale_stock/views/sale_order_line_views.xml#L10) | Different | Order Lines › Route | One route for each line; several at once wait for Casimir's answer |   |
 | <a id="l-050"></a>L-050 | On-Time Delivery Rate `vendor.delay.report.on_time_rate` | [vendor_delay_report.xml:21](../../addons/purchase_stock/report/vendor_delay_report.xml#L21) | Other module | Contacts › On-time Delivery, On-time Rate | There |   |
@@ -83,11 +83,12 @@
 | <a id="l-055"></a>L-055 | Goods sent straight from the vendor to the customer | [purchase.py:43](../../addons/stock_dropshipping/models/purchase.py#L43) | Same | Routes; Purchase Orders |   | [A-656](tests.md#a-656) [A-657](tests.md#a-657) [A-658](tests.md#a-658) |
 | <a id="l-056"></a>L-056 | A new arrival date on the purchase reaches the receipt | [purchase_order_line.py:161](../../addons/purchase_stock/models/purchase_order_line.py#L161) | Same | Purchase Orders › Expected Arrival |   | [A-75](tests.md#a-75) |
 | <a id="l-057"></a>L-057 | The days a vendor was on time | [res_partner.py:41](../../addons/purchase_stock/models/res_partner.py#L41) | Same | Contacts › On-time Rate |   | **not tested** |
-| <a id="l-058"></a>L-058 | A cancelled order cancels its open deliveries | [sale_order.py:263](../../addons/sale_stock/models/sale_order.py#L263) | Same | Orders › Cancel |   | [S-428](tests.md#s-428) [S-429](tests.md#s-429) [S-443](tests.md#s-443) |
-| <a id="l-059"></a>L-059 | People are told when an order is lowered after shipping began | [sale_order.py:315](../../addons/sale_stock/models/sale_order.py#L315) | Same | Orders; Transfers | The open delivery is lowered with the order; an activity says what to bring back | **not tested** |
-| <a id="l-060"></a>L-060 | A new quantity on a confirmed order reaches its delivery | [sale_order_line.py:431](../../addons/sale_stock/models/sale_order_line.py#L431) | Same | Order Lines › Quantity |   | [S-342](tests.md#s-342) [A-995](tests.md#a-995) [A-731](tests.md#a-731) |
+| <a id="l-058"></a>L-058 | A cancelled order cancels its open deliveries | [sale_order.py:263](../../addons/sale_stock/models/sale_order.py#L263) | Same | Orders › Cancel |   | [S-428](tests.md#s-428) [S-429](tests.md#s-429) [S-443](tests.md#s-443) [S-984](tests.md#s-984) |
+| <a id="l-059"></a>L-059 | People are told when an order is lowered after shipping began | [sale_order.py:315](../../addons/sale_stock/models/sale_order.py#L315) | Same | Orders; Transfers | The open delivery is lowered with the order; an activity says what to bring back | [S-992](tests.md#s-992) |
+| <a id="l-060"></a>L-060 | A new quantity on a confirmed order reaches its delivery | [sale_order_line.py:431](../../addons/sale_stock/models/sale_order_line.py#L431) | Same | Order Lines › Quantity |   | [A-731](tests.md#a-731) [A-995](tests.md#a-995) [S-342](tests.md#s-342) [S-989](tests.md#s-989) [S-995](tests.md#s-995) [S-1002](tests.md#s-1002) |
 | <a id="l-061"></a>L-061 | A sales order makes its deliveries | [sale_order_line.py:390](../../addons/sale_stock/models/sale_order_line.py#L390) | Same | Orders › Confirm |   | [S-400](tests.md#s-400) [S-450](tests.md#s-450) [A-656](tests.md#a-656) |
 | <a id="l-062"></a>L-062 | What was delivered is counted on the order line | [sale_order_line.py:199](../../addons/sale_stock/models/sale_order_line.py#L199) | Same | Order Lines › Quantity Delivered |   | [A-748](tests.md#a-748) |
+| <a id="l-071"></a>L-071 | A dropship line added to a confirmed order is bought | [sale_order_line.py:390](../../addons/sale_stock/models/sale_order_line.py#L390) · [sale.py:42](../../addons/stock_dropshipping/models/sale.py#L42) | Missing | Order Lines; Purchase Orders | No purchase order is made for it. A line that is there before Confirm gets one |   |
 
 ## Refusals and warnings
 

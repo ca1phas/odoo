@@ -1,6 +1,6 @@
 # H. Warehouses, locations, putaway, storage and packages
 
-[Back to the overview](README.md). 202 items: 127 same, 54 different, 19 missing, 2 in another module; 12 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 202 items: 129 same, 54 different, 17 missing, 2 in another module; 12 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -207,13 +207,13 @@
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
 | <a id="h-177"></a>H-177 | Changing the company of this record is forbidden at this point, you should rather archive it and create a new one. | [product_strategy.py:111](../../addons/stock/models/product_strategy.py#L111) | Missing | Putaway Rules | EMS works for one company |   |
-| <a id="h-178"></a>H-178 | Warning: Selected storage category does not exist in the 'store to' location or any of its sublocations | [product_strategy.py:90](../../addons/stock/models/product_strategy.py#L90) | Missing | Putaway Rules | No warning when no location below has the storage category |   |
+| <a id="h-178"></a>H-178 | Warning: Selected storage category does not exist in the 'store to' location or any of its sublocations | [product_strategy.py:90](../../addons/stock/models/product_strategy.py#L90) | Same | Putaway Rules › Having Category | Said in a card after the rule is saved | [S-954](tests.md#s-954) [S-955](tests.md#s-955) |
 | <a id="h-180"></a>H-180 | Another parent/sub replenish location %s exists, if you wish to change it, uncheck it first | [stock_location.py:193](../../addons/stock/models/stock_location.py#L193) | Same | Locations › Replenishment Location |   | [S-581](tests.md#s-581) [S-772](tests.md#s-772) |
-| <a id="h-181"></a>H-181 | You cannot set a location as a scrap location when it is assigned as a destination location for a manufacturing type operation. | [stock_location.py:199](../../addons/stock/models/stock_location.py#L199) | Missing | Locations › Location Type | A place where manufacturing puts its goods can be made a loss location |   |
+| <a id="h-181"></a>H-181 | You cannot set a location as a scrap location when it is assigned as a destination location for a manufacturing type operation. | [stock_location.py:199](../../addons/stock/models/stock_location.py#L199) | Same | Locations › Location Type |   | [S-950](tests.md#s-950) [S-951](tests.md#s-951) |
 | <a id="h-182"></a>H-182 | The %s location is required by the Inventory app and cannot be deleted, but you can archive it. | [stock_location.py:205](../../addons/stock/models/stock_location.py#L205) | Same | Locations | Nobody deletes a location in the lists; it is archived | N02 |
 | <a id="h-183"></a>H-183 | Changing the company of this record is forbidden at this point, you should rather archive it and create a new one. | [stock_location.py:225](../../addons/stock/models/stock_location.py#L225) | Missing | Locations | EMS works for one company |   |
-| <a id="h-184"></a>H-184 | This location's usage cannot be changed to view as it contains products. | [stock_location.py:228](../../addons/stock/models/stock_location.py#L228) | Same | Locations › Location Type |   | **not tested** |
-| <a id="h-185"></a>H-185 | Internal locations having stock can't be converted | [stock_location.py:237](../../addons/stock/models/stock_location.py#L237) | Same | Locations › Location Type |   | **not tested** |
+| <a id="h-184"></a>H-184 | This location's usage cannot be changed to view as it contains products. | [stock_location.py:228](../../addons/stock/models/stock_location.py#L228) | Same | Locations › Location Type |   | [S-1028](tests.md#s-1028) |
+| <a id="h-185"></a>H-185 | Internal locations having stock can't be converted | [stock_location.py:237](../../addons/stock/models/stock_location.py#L237) | Same | Locations › Location Type |   | [S-1028](tests.md#s-1028) |
 | <a id="h-186"></a>H-186 | You cannot archive location %(location)s because it is used by warehouse %(warehouse)s | [stock_location.py:245](../../addons/stock/models/stock_location.py#L245) | Same | Locations › Archive |   | [S-804](tests.md#s-804) |
 | <a id="h-187"></a>H-187 | You can't disable locations %s because they still contain products. | [stock_location.py:254](../../addons/stock/models/stock_location.py#L254) | Same | Locations › Archive |   | [S-574](tests.md#s-574) [S-594](tests.md#s-594) |
 | <a id="h-188"></a>H-188 | Rule %(rule)s belongs to %(rule_company)s while the route belongs to %(route_company)s. | [stock_location.py:604](../../addons/stock/models/stock_location.py#L604) | Missing | Stock Rules | EMS works for one company |   |

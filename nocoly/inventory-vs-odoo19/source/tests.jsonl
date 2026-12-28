@@ -940,3 +940,97 @@
 {"n": 940, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order for a vendor without a price for the product: 11 of the product's own unit, without a price"}
 {"n": 941, "day": "28 Dec", "sheet": "Locations", "result": "ok", "what": "a shelf with places below it renamed on its form: all of them take the new path"}
 {"n": 942, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "an order cancelled after goods were ordered for it: its delivery is cancelled, and the purchase gets the to-do \"S02003 was cancelled: is P00876 still needed?\""}
+{"n": 943, "day": "28 Dec", "sheet": "Routes", "result": "ok", "what": "a reordering rule without a route takes the route with the smaller Sequence: first 50 against 60, then 5 against 50"}
+{"n": 944, "day": "28 Dec", "sheet": "Stock Rules", "result": "ok", "what": "Order takes the rule with the smaller Sequence of one route: from the stock with 1 against 2, from the shelf with 0 against 1"}
+{"n": 945, "day": "28 Dec", "sheet": "Operation Types", "result": "ok", "what": "Shipping Policy of an internal type, set to When all products are ready: the transfers that Order makes have it"}
+{"n": 946, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "New Transfer: the window takes the Shipping Policy over from the operation type"}
+{"n": 947, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the next transfer that a push rule makes has the Shipping Policy of its own operation type"}
+{"n": 948, "day": "28 Dec", "sheet": "Operation Types", "result": "ok", "what": "a manufacturing type does not ask for a Shipping Policy"}
+{"n": 949, "day": "28 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Product can be changed on a lot that never moved, and is only shown on a lot that has a line, also without stock"}
+{"n": 950, "day": "28 Dec", "sheet": "Locations", "result": "ok", "what": "Inventory Loss refused as the type of the place where a manufacturing type puts its goods"}
+{"n": 951, "day": "28 Dec", "sheet": "Locations", "result": "ok", "what": "the same change saved when no manufacturing type points to the place any more"}
+{"n": 952, "day": "28 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "the same tag in Must Have Tags and Excluded Tags: not saved, the message says why"}
+{"n": 953, "day": "28 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "two different tags are saved, and both fields emptied again"}
+{"n": 954, "day": "28 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "Closest Location with a category that no place there has: a card says so"}
+{"n": 955, "day": "28 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "the same rule when a place there has the category: no card"}
+{"n": 956, "day": "28 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Put In Pack with transfers of two carriers: refused with the names of the carriers, nothing packed"}
+{"n": 957, "day": "28 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Put In Pack with one carrier on all of them: packed"}
+{"n": 958, "day": "28 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Put In Pack without a carrier: packed as before"}
+{"n": 959, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Source Location of a Ready transfer changed: a card says that what was reserved at the old place is given back and looked for at the new one, and the goods are reserved there"}
+{"n": 960, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Source Location of a waiting transfer changed to a place that contains the old one: the lines stay, no card"}
+{"n": 961, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Check Availability after it: Ready"}
+{"n": 962, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Source Location changed to a place without goods: a card, and the transfer waits"}
+{"n": 963, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Source Location changed when nothing was reserved: no card"}
+{"n": 964, "day": "28 Dec", "sheet": "Stock", "result": "bug", "what": "a NEW count line with a serial number that is in stock at another place: nothing was said (repaired 21:47)"}
+{"n": 965, "day": "28 Dec", "sheet": "Stock", "result": "ok", "what": "the same after the repair: a card names the number and the other place"}
+{"n": 966, "day": "28 Dec", "sheet": "Stock", "result": "ok", "what": "Counted typed on such a line: 0 says nothing, 1 brings the card"}
+{"n": 967, "day": "28 Dec", "sheet": "Scrap", "result": "ok", "what": "New Scrap with Should Replenish, Confirm: Done, the goods are ordered again, and 35 seconds later the scrap is closed: every field only shown, no Delete in the menu"}
+{"n": 968, "day": "28 Dec", "sheet": "Routes", "result": "ok", "what": "the list stands in the order of Sequence, small numbers first"}
+{"n": 969, "day": "28 Dec", "sheet": "Stock Rules", "result": "ok", "what": "the list stands in the order of Sequence, small numbers first"}
+{"n": 970, "day": "28 Dec", "sheet": "Operation Types", "result": "ok", "what": "a Delivery Orders type does not ask for a Shipping Policy"}
+{"n": 971, "day": "28 Dec", "sheet": "Transfers", "result": "note", "what": "an order with three lines and a route of their own, before the change: one delivery and eight internal transfers, one for each line and step"}
+{"n": 972, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the same three lines after the change: one delivery and one transfer for each step, each with all four operations (one line is a kit)"}
+{"n": 973, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "a second order confirmed ten seconds later has transfers of its own, nothing is mixed"}
+{"n": 974, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "an order with lines of an own route and a plain line: the plain line is on a delivery of its own, the others share one transfer for each step"}
+{"n": 975, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "three lines with the faster version: the same result, everything reserved 89 seconds after Confirm"}
+{"n": 976, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "one line with a route of its own: everything reserved 34 seconds after Confirm"}
+{"n": 977, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "two lines of a confirmed order raised one after the other: the extra quantity comes onto the same open transfers and is reserved"}
+{"n": 978, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate of the first step with four operations: the next step is Ready with all four"}
+{"n": 979, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "a line raised when the first step is done: a new transfer for the first step, the second step joins the open one"}
+{"n": 980, "day": "28 Dec", "sheet": "Transfers", "result": "bug", "what": "Validate of the second step: a push rule without a step sent two of the operations on to a shelf although the delivery waits for them (repaired 23:02)"}
+{"n": 981, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the same after the repair: the goods stay where the delivery waits for them"}
+{"n": 982, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Create Backorder on this step: four operations done, the fifth on a new transfer that waits for its own first step, and the delivery gets the goods that arrived"}
+{"n": 983, "day": "28 Dec", "sheet": "Transfers", "result": "bug", "what": "a line of a confirmed order lowered from 5 to 4: the delivery follows, but the two steps before it still ask for 5 (repaired 23:59)"}
+{"n": 984, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the whole order cancelled: its four transfers with all operations are cancelled"}
+{"n": 985, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "a line added to a confirmed order: it stands on the same delivery and on the open transfer of each step, reserved"}
+{"n": 986, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Quantity of one of three lines of the same product set to 0 in the line's window"}
+{"n": 987, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate and No Backorder after it: five operations done, one cancelled, and on the next transfer only the operation behind the cancelled one is cancelled"}
+{"n": 988, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the order with the backorder through all steps: the backorder is Ready after its first step, the delivery is Ready with 3, 3, 2 and 1, Done"}
+{"n": 989, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line of a confirmed order lowered from 2 to 1: the delivery and both steps before it ask for 1"}
+{"n": 990, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "the same line set to 0: its operation is cancelled in every step, the other line stays"}
+{"n": 991, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line raised to 3 and lowered to 1 again: only the operations added last are cancelled"}
+{"n": 992, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line lowered from 4 to 3 when its first step is done: the open steps follow, and the salesperson is told what was moved already"}
+{"n": 993, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line that is bought for the order (MTO), 5 on the request for quotation, lowered to 3: the request follows and keeps its price"}
+{"n": 994, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "an order confirmed and a line lowered from 4 to 2 eight seconds later: every step ends at 2"}
+{"n": 995, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "an order without a route: one of two lines lowered from 3 to 1, the delivery follows"}
+{"n": 996, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel Transfer on a delivery by hand: the two steps before it stay, as in Odoo, and two messages tell the people"}
+{"n": 997, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a route whose first step waits for Buy: the delivery, one transfer and the line on the request for quotation are made"}
+{"n": 998, "day": "29 Dec", "sheet": "Routes", "result": "ok", "what": "the window Replenish of a product asks for a Vendor without a route and with the route Buy, not with another route"}
+{"n": 999, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line of this order lowered from 4 to 3: the delivery, the transfer and the request for quotation all ask for 3"}
+{"n": 1000, "day": "29 Dec", "sheet": "Locations", "result": "ok", "what": "the list of Stock Valuation Account stands in the order of the account codes"}
+{"n": 1001, "day": "29 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Demand of a delivery's operation lowered by hand from 2 to 1: the two steps before it stay, as in Odoo, and the person is told"}
+{"n": 1002, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line of an order without a route raised from 2 to 4: the open delivery follows and is reserved"}
+{"n": 1003, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line raised from 0 to 2 after its operations had been cancelled: new operations on the same open transfers"}
+{"n": 1004, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line raised from 1 to 2: only the difference is added to each open step"}
+{"n": 1005, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line that is bought for the order raised from 3 to 6: the same line on the request for quotation asks for 6, its price stays"}
+{"n": 1006, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order on a rule with a route of three steps: a new transfer for each step, the first one reserved"}
+{"n": 1007, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "goods made for a shelf stop in the stock above it: the delivery that waits at the shelf is let go, from Waiting Another Operation to Waiting"}
+{"n": 1008, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a receipt does not ask for a Shipping Policy, a delivery shows it"}
+{"n": 1009, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "the same with a putaway rule to the shelf: the delivery is Ready with all 3"}
+{"n": 1010, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a transfer made by hand that nobody waits for: the push rule without a step sends the goods straight on and the putaway rule to the shelf"}
+{"n": 1011, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a receipt with two products in three steps: one transfer for the quality control and one for the storage, each with both products"}
+{"n": 1012, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Mark as To Do on a transfer without products: refused, Products missing"}
+{"n": 1013, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "an order from a warehouse with three steps out, When all products are ready: Pick, Pack and Delivery with both products and with the Shipping Policy of the order, delivered"}
+{"n": 1014, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Assign All on a receipt of a warehouse with three steps in: the tab Allocation shows the first step of the order, Demand 2, From This Receipt 2, Assigned"}
+{"n": 1015, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "this receipt through quality control and storage: the assignment moves along, and the first step of the order is Ready with 2 when the goods reach the stock"}
+{"n": 1016, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel Transfer on a receipt whose goods were assigned: the delivery is let go and waits for the stock"}
+{"n": 1017, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a delivery with a kit and a plain line: Done, both lines of the order delivered"}
+{"n": 1018, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Create Return, Return All and Validate on this delivery: the goods are back, both lines of the order delivered 0"}
+{"n": 1019, "day": "29 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Generate Serials / Lots with the number 0: nothing generated, the message asks for a whole number from 1 to 200"}
+{"n": 1020, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Split when no quantity is reserved or filled in: not split, the message says why"}
+{"n": 1021, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Split with a quantity above its demand: not split, the message says why"}
+{"n": 1022, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "the quick filter Trigger in the view Replenishment: Auto 16 rows, Manual 93, together the 109 of the list"}
+{"n": 1023, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Expected Delivery of a quotation with lead times of 2 and 5 days: 2 days with As soon as possible, 5 days with When all products are ready"}
+{"n": 1024, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "a transfer planned 300 days ahead counts in the Forecast (the horizon of the company is 365 days)"}
+{"n": 1025, "day": "29 Dec", "sheet": "Transfers", "result": "bug", "what": "the Scheduled Date of this transfer moved behind the horizon: the Forecast of the rule stayed as it was until the next event (repaired 02:09)"}
+{"n": 1026, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Refresh Replenishment: a transfer planned behind the horizon does not count any more"}
+{"n": 1027, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "the Scheduled Date changed after the repair: the Forecast of the rule follows by itself 24 seconds later"}
+{"n": 1028, "day": "29 Dec", "sheet": "Locations", "result": "ok", "what": "Location Type of a place with stock is only shown"}
+{"n": 1029, "day": "29 Dec", "sheet": "Stock", "result": "ok", "what": "Count and Apply at the place for inventory adjustments: both refused, the message says that only internal and transit stock can be counted, On Hand stays, Clear empties the count"}
+{"n": 1030, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line with the lot of another product: Validate refuses and names the line, nothing moves"}
+{"n": 1031, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a line added by hand for a product that is not on the transfer makes an operation, a second line of the product joins it"}
+{"n": 1032, "day": "29 Dec", "sheet": "Stock", "result": "ok", "what": "New Stock Balance for a product and a place that have a line already: the count stands on that line, the new one is gone, a card says so"}
+{"n": 1033, "day": "29 Dec", "sheet": "Transfers", "result": "note", "what": "New Quotation of a person without a default warehouse of their own: Warehouse is empty and has to be chosen, the Shipping Policy comes from the company"}
+{"n": 1034, "day": "29 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Unassign on an assigned operation: its transfer goes from Waiting Another Operation back to Waiting, Assign once more: Waiting Another Operation"}
+{"n": 1035, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Assign All on a receipt whose goods a delivery waits for: the delivery says Waiting Another Operation and the day on which the goods come"}
+{"n": 1036, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate of this receipt: the delivery is Ready with 2"}

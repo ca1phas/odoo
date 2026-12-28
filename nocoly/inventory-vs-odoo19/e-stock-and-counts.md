@@ -1,6 +1,6 @@
 # E. Stock, counts, scrap, relocation and history
 
-[Back to the overview](README.md). 160 items: 82 same, 58 different, 20 missing, 0 in another module; 19 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 160 items: 83 same, 58 different, 19 missing, 0 in another module; 19 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -180,11 +180,11 @@
 | <a id="e-158"></a>E-158 | Quants cannot be created for consumables or services. | [stock_quant.py:593](../../addons/stock/models/stock_quant.py#L593) | Same | Stock › Product |   | N39 |
 | <a id="e-159"></a>E-159 | The serial number has already been assigned: Product: %(product)s, Serial Number: %(serial_number)s | [stock_quant.py:611](../../addons/stock/models/stock_quant.py#L611) | Same | Transfers › Validate |   | [S-174](tests.md#s-174) [S-239](tests.md#s-239) |
 | <a id="e-160"></a>E-160 | You cannot take products from or deliver products to a location of type "view" (%s). | [stock_quant.py:617](../../addons/stock/models/stock_quant.py#L617) | Same | Transfers |   | N40 |
-| <a id="e-161"></a>E-161 | The Lot/Serial number (%s) is linked to another product. | [stock_quant.py:623](../../addons/stock/models/stock_quant.py#L623) | Same | Transfers › Validate |   | **not tested** |
-| <a id="e-164"></a>E-164 | You cannot modify inventory loss quantity: Editing quantities in an Inventory Adjustment location is forbidden,those locations are used as counterpart when correcting the quantities. | [stock_quant.py:970](../../addons/stock/models/stock_quant.py#L970) | Same | Stock › Apply | Said when the count is applied | **not tested** |
-| <a id="e-166"></a>E-166 | Warning: | [stock_quant.py:986](../../addons/stock/models/stock_quant.py#L986) | Missing | Stock › Count | No warning when a serial number that is counted stands in another place |   |
+| <a id="e-161"></a>E-161 | The Lot/Serial number (%s) is linked to another product. | [stock_quant.py:623](../../addons/stock/models/stock_quant.py#L623) | Same | Transfers › Validate |   | [S-1030](tests.md#s-1030) |
+| <a id="e-164"></a>E-164 | You cannot modify inventory loss quantity: Editing quantities in an Inventory Adjustment location is forbidden,those locations are used as counterpart when correcting the quantities. | [stock_quant.py:970](../../addons/stock/models/stock_quant.py#L970) | Same | Stock › Count, Apply | Said when the line is counted or the count is applied | [S-1029](tests.md#s-1029) |
+| <a id="e-166"></a>E-166 | Warning: | [stock_quant.py:986](../../addons/stock/models/stock_quant.py#L986) | Same | Stock › Counted | Said in a card after the count is saved | [S-964](tests.md#s-964) [S-965](tests.md#s-965) [S-966](tests.md#s-966) |
 | <a id="e-167"></a>E-167 | Warning: | [stock_scrap.py:118](../../addons/stock/models/stock_scrap.py#L118) | Different | Scrap › Confirm | Said at Confirm, not while typing | UF:WMS-12.5 |
-| <a id="e-168"></a>E-168 | You cannot delete a scrap which is done. | [stock_scrap.py:123](../../addons/stock/models/stock_scrap.py#L123) | Different | Scrap | A done scrap is locked five minutes after it is done; until then the menu still offers Delete | UF:WMS-12.8 |
+| <a id="e-168"></a>E-168 | You cannot delete a scrap which is done. | [stock_scrap.py:123](../../addons/stock/models/stock_scrap.py#L123) | Different | Scrap | A done scrap is closed about 30 seconds after it is done; until then the menu still offers Delete | [S-967](tests.md#s-967) UF:WMS-12.8 |
 | <a id="e-169"></a>E-169 | You can only enter positive quantities. | [stock_scrap.py:214](../../addons/stock/models/stock_scrap.py#L214) | Same | Scrap › Quantity |   | [S-44](tests.md#s-44) [A-224](tests.md#a-224) |
 | <a id="e-170"></a>E-170 | unique (name) \| Tag name already exists! | [stock_scrap.py:246](../../addons/stock/models/stock_scrap.py#L246) | Same | Scrap Reasons › Name |   | UF:WMS-01.10 |
 

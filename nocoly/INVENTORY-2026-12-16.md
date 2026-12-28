@@ -514,12 +514,60 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
 - A warehouse that receives in two or three steps and delivers in two or three steps gets the operation type *Cross Dock*, from *Input* to *Output*, as in Odoo. With other steps it is switched off. Warehouses that exist already get it the next time their steps are
   changed.
 
+**One transfer at every step for all lines of an order** (live since 22:30)
+
+- Lines of an order that go the same way share one transfer at every step, the parts of a kit too. Before, three lines with a route of their own made three transfers for each step. As in Odoo, goods that leave from another place have a delivery of their own.
+- A line that is added or raised later joins the open transfer of each step. When a step is done already, a new transfer is made for it.
+- The order is reserved once, and what it waits for is ordered once, at the end; before, every line did it for itself. From *Confirm* until everything was reserved it took 34 seconds with one line, and 89 seconds with four operations over three steps.
+- *Workflows:* changed are *Inventory - Sales Order creates Delivery*, *Inventory Reordering: Order*, *Inventory Sub - One line of a confirmed sales order reaches its delivery* and *- One kit line …*, *- one later transfer of a chain of rules*,
+  *- what an operation waits for is ordered*.
+
+**A lowered order line lowers every open step** (live since 23:59)
+
+- When a line of a confirmed order is lowered or set to 0, the steps before its delivery ask for less too, not only the delivery. What was added last goes first; an operation of which nothing is left is cancelled. A line on a request for quotation follows and keeps
+  its price; for a purchase order and a manufacturing order the people are told, as before.
+- What was moved already stays where it is, and the people are told how much and where. *Odoo* makes a transfer back for it (item C-367).
+- A delivery that is cancelled by hand, and a *Demand* that is typed on a transfer, do not change the steps before it. That is so in Odoo too; EMS tells the people.
+- *Workflows:* new are *Inventory - Less is needed of what was ordered, in every step of the way* and its sub-processes *less is needed, one operation after the other*, *less is needed of what was ordered for one operation*, *one operation of a rule asks for less*,
+  *the lines follow a changed demand, as a sub-process*. *Inventory - Less is needed of what was ordered* now looks only after changes that a person makes. Changed: *Inventory Sub - an open operation follows its order line* and *- what an operation waits for is ordered*.
+
+**Goods find the transfer that waits for them** (live since 23:02, the last part since 29 Dec, 02:22)
+
+- A push rule is left out when a transfer waits for the goods at this place already. Before, a push rule without a step could send them on to a shelf although a delivery waited for them.
+- When one of several operations of a transfer is cancelled, only what waits for this one is cancelled with it.
+- Goods that are made or bought for a rule on a shelf: EMS looks where the lines arrived, no longer only at the place on the operation (asked by Casimir). On the shelf or below it, the delivery is reserved. When they stop above it and nothing brings them on, the delivery
+  no longer waits for them and looks for stock itself.
+- A transfer whose goods are assigned to a receipt (*Allocation*) says *Waiting Another Operation*; *Unassign* brings back *Waiting*.
+- *Workflows:* *Inventory Sub - push one done move*, *- what waited for one cancelled operation*, *- goods of one operation arrived: who waits for them?*, *- assign one operation to a receipt*.
+
+**A transfer that is planned for another day changes the reordering rules** (live since 29 Dec, 02:09)
+
+- A new *Scheduled Date* on a transfer lets the rules of its products work out *Forecast* and *To Order* again, about half a minute later. Before, they did so at the next event of the product or in the morning at 05:30; a date that is typed on one operation, and not on
+  the transfer, still does.
+- *Workflow:* *Inventory - a transfer's new Scheduled Date goes to its operations*.
+
+**Small items** (live since 21:00)
+
+- *Sequence* is shown on Routes and on Stock Rules: the smaller number is tried first. Both lists stand in this order.
+- *Shipping Policy* on Operation Types of internal transfers: new transfers of the type take it over. All types have *As soon as possible*, as in Odoo. A receipt no longer asks for a Shipping Policy.
+- *Refused:* the same tag in *Must Have Tags* and *Excluded Tags* of a delivery method; *Inventory Loss* as the type of a place where manufacturing puts its goods; another product for a lot that was moved before; *Put In Pack* of a batch for transfers of different
+  delivery methods.
+- *Said in a card, nothing is stopped:* the *Source Location* of a transfer was changed while goods were reserved; a serial number is counted at a second place; a putaway rule with *Closest Location* asks for a storage category that no place there has.
+- A done scrap is closed after about 30 seconds, no longer after five minutes.
+- *Replenish* on a product asks for a *Vendor* by the key of the route, and the list of *Stock Valuation Account* on Locations stands in the order of the codes (both with Casimir).
+
+**The old ways, tested again on 29 Dec after all these changes** (S-1010 to S-1018, S-1031, S-1032)
+
+- Receipts in one and in three steps, deliveries in one and in three steps, kits, returns, backorders, *No Backorder*, goods bought or made for an order, goods assigned from a receipt, cancelled receipts and orders; dropship on 28 Dec. All of them work as before.
+- 14 items of the list that no test had used before were tested too. One of part 3A is left for 3B: the *Shipping Policy* set for the whole company, because the company record was in use.
+
 **Our mistakes on the way**
 
 - 03:04 to 03:28: *Inventory - a cancelled operation cancels the next ones* had a wrong filter. Three runs of hong (Travis)'s test failed at 03:27 because of it. Nothing was cancelled wrongly.
 - 04:58 to 05:38: a rule on *Auto* that was asked in the same minute as an earlier run waited for the next run. Only our own test rules were hit, nothing was ordered twice.
 - 04:58 to 13:10: a manufacturing order that a reordering rule made had no *Made For*, no *Sales Order* and no order in its *Source* (8 orders). Found and repaired by hong (Travis).
 - 15:44 to 16:33: *Inventory Sub - which rule of its own route brings an order line to the customer* read the rules without their sort order. No wrong result is known: the step after it sorts by itself.
+- 22:30 to 23:29: since the lines of an order share a transfer, cancelling one operation could have cancelled or let go the other operations of the same product on the next transfer. Found by reading, repaired; no case is known.
 
 ### Written down for the next parts
 

@@ -26,7 +26,6 @@ All changed on 28 Dec in part 3A, tried in the app "test" first and then on the 
 
 - Inside one run some code steps still compare the names of routes, product categories and vendors with each other, for example the vendor of a price with the vendor of the rule. A new name does no harm, because both sides have it. Only two records with exactly the same
   full name would count as one.
-- One rule on *Product Variants* (*Replenish* window: the vendor is asked for only with *Buy*) still holds the route *Buy* as a fixed record. It needs a hidden look-up on that worksheet, asked of Casimir on 28 Dec.
 - Places that a script makes three or four levels deep within one second can get an incomplete path: make them level by level ([`../TRANSFER-TO-CUSTOMER.md`](../TRANSFER-TO-CUSTOMER.md), section 4). On the screen it cannot happen.
 
 ## In other modules
@@ -39,7 +38,7 @@ Inventory changes nothing there. Requests stand in [`../CLAIMS.md`](../CLAIMS.md
 | *Purchase Orders*, rule *Dropship Address goes with a dropship* | *Deliver To Path* contains "Customers" | hong (Travis) |
 | *Stock availability: one line* (Sales) | The unit by its name | Casimir |
 | *Plan an interview* (Recruitment) | The activity type "Meeting" | hong (Travis) |
-| *Sales - A delivery closed short gives the salesperson a to-do*, *Sales - An upselling opportunity gives the salesperson a to-do* | The activity type *To-Do* as a fixed record | hong (Travis), asked on 28 Dec to use the key `todo` |
+| *Sales - A delivery closed short gives the salesperson a to-do*, *Sales - An upselling opportunity gives the salesperson a to-do* | The activity type *To-Do*; since 28 Dec by its key `todo` | **Done** by Casimir |
 | Leads: buttons, workflows and conditions | The stage by its name | Li Wei (CRM), not part of Inventory |
 | Invoicing | Accounts by code, the journal prefix TAX, payment methods by code, country MY, currency MYR | Casimir. Codes are meant to be fixed; the currency belongs to *RM* in [`new-company.md`](new-company.md#what-is-still-fixed) |
 | Time Off | A department by its name | hong (Travis) |

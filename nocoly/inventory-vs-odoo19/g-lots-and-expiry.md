@@ -1,6 +1,6 @@
 # G. Lots, serial numbers and expiry
 
-[Back to the overview](README.md). 51 items: 18 same, 14 different, 16 missing, 3 in another module.
+[Back to the overview](README.md). 51 items: 19 same, 13 different, 16 missing, 3 in another module.
 
 ## Screens
 
@@ -86,4 +86,4 @@
 | <a id="g-048"></a>G-048 | You are not allowed to create a lot or serial number with this operation type. To change this, go on the operation type and tick the box "Create New Lots/Serial Numbers". | [stock_lot.py:133](../../addons/stock/models/stock_lot.py#L133) | Same | Operation Types › Create New Lots/Serial Numbers |   | [S-170](tests.md#s-170) [S-173](tests.md#s-173) |
 | <a id="g-049"></a>G-049 | You can only move a lot/serial to a new location if it exists in a single location. | [stock_lot.py:179](../../addons/stock/models/stock_lot.py#L179) | Different | Stock › Relocate | A lot has no field Location to change; its stock line is relocated | [S-20](tests.md#s-20) |
 | <a id="g-050"></a>G-050 | You cannot change the company of a lot/serial number currently in a location belonging to another company. | [stock_lot.py:191](../../addons/stock/models/stock_lot.py#L191) | Missing | Lots & Serial Numbers | EMS works for one company |   |
-| <a id="g-051"></a>G-051 | You are not allowed to change the product linked to a serial or lot number if some stock moves have already been created with that number. This would lead to inconsistencies in your stock. | [stock_lot.py:195](../../addons/stock/models/stock_lot.py#L195) | Different | Lots & Serial Numbers › Product | Locked while there is stock of it; Odoo as soon as it was moved once | UF:WMS-09.5 |
+| <a id="g-051"></a>G-051 | You are not allowed to change the product linked to a serial or lot number if some stock moves have already been created with that number. This would lead to inconsistencies in your stock. | [stock_lot.py:195](../../addons/stock/models/stock_lot.py#L195) | Same | Lots & Serial Numbers › Product |   | [S-949](tests.md#s-949) UF:WMS-09.5 |

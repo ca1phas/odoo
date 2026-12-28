@@ -1,12 +1,12 @@
 # topic|title|importance (1 quantities, documents or a daily job; 2 slower work or information that is missing; 3 comfort; 4 no need)|decision (do, wait, decide, later, no)|part|what is different and why this recommendation|note for rows without one
 # --- 1: quantities, documents, or a daily job that cannot be done
-chains|The moves before and after a move|2|do|3A|The chain itself is made at once since 28 Dec. Left: a single move does not show the moves before and after it, only its transfer shows the next transfers|
+chains|The moves before and after a move|2|do|3A|Done on 28 Dec: the chain is made at once. A transfer shows its next transfers; the single move shows them in Odoo only in developer mode|
 kitroute|A kit on an order line with a route of its own|1|do|3A|Belongs to the chain above: the parts are delivered the normal way instead of by that route|
 crossdock|Operation type Cross Dock for each warehouse|2|do|3A|Goods that go straight from the arrivals to the departures. Odoo makes this type for a warehouse that receives and delivers in several steps; in EMS it is added by hand. Goes well with the chain above|
 severalroutes|Several routes on one order line|1|wait|3A|Waits for Casimir's answer (asked in CLAIMS.md)|
 autoorder|Reordering rules on Auto order at once|1|do|3A|Odoo orders the moment a confirmed transfer takes the stock below the minimum; EMS does so only for goods that are manufactured, everything else is ordered the next morning at 05:30|
 expiryfree|Expired lots count as free|1|do|3A|Free To Use and Forecasted still count lots past their removal date. Decided on 27 Dec|
-leadtimes|Days to Purchase, Security Lead Time for Sales|1|do|3A|Two settings that move the dates of purchases and deliveries. Two new fields on Companies, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes|
+leadtimes|Days to Purchase, Security Lead Time for Sales|1|do|3A|Two settings that move the dates of purchases and deliveries. Casimir added the two fields on Companies on 28 Dec; the workflows do not read them yet|
 opdates|Dates of the operations of one transfer|1|do|3A|Done on 28 Dec: every operation keeps its own date|
 whrule|Archive of a warehouse leaves one rule on|1|do|3A|Only a wrong display: nothing uses the rule. Decided on 27 Dec|
 lock|Lock / Unlock of a done transfer|1|do|3A|A wrong quantity of a done transfer cannot be corrected on the transfer itself. Decided on 27 Dec|
@@ -18,12 +18,12 @@ barcodedb|Barcode database: an unknown barcode becomes a product with name and p
 sms|Text message to the customer when a delivery is done|1|do|6|Decided on 27 Dec. In Malaysia an SMS with a link is blocked, so WhatsApp or e-mail is worth a look first|Part of the text message at Validate
 multicompany|Several companies in one app|1|decide||Decided on 28 Dec: one copy of the app for each company. A difference from Odoo on purpose: EMS does not support several companies in one app. Nobody is limited to the records of a company, and the workflows take the first company|EMS works for one company
 # --- 2: slower work, or information that is missing
-contactplaces|Places of a contact (Customer Location, Vendor Location)|2|do|3A|Goods for or from one contact can go to a place of their own, for example a consignment place. Two new fields on Contacts, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes|
+contactplaces|Places of a contact (Customer Location, Vendor Location)|2|do|3A|Goods for or from one contact can go to a place of their own, for example a consignment place. Casimir added the two fields on Contacts on 28 Dec; the workflows do not read them yet|
 delayalert|A chain of transfers: the deadline goes on, and a warning when an earlier transfer is late|2|do|3A|The planner sees too late that goods for a delivery are late. A new date on the order goes to all its open transfers already; one that is typed on an operation stops at its own transfer|
 defaultwh|The usual warehouse, for the company and for each person|2|wait|3B|Decided by Li Wei on 28 Dec: every person has a Default Warehouse, a new order takes the one of its salesperson, without one the field stays empty and has to be filled. Asked of Casimir in CLAIMS.md (Orders belongs to Sales)|
-routeorder|The order in which routes and rules are tried|2|do|3A|The field Sequence exists and is used, it is only hidden|
-smallchecks|Warnings and refusals that are missing|2|do|3A|For example: tracking switched on while there is stock without numbers, rules that lead in a circle, goods of two couriers in one package|
-policytype|Shipping Policy as the usual setting of an operation type|2|do|3A|As soon as possible, or all at once: set once for a type instead of on every order. In EMS it stands on the order and on the company|
+routeorder|The order in which routes and rules are tried|2|do|3A|Done on 28 Dec: the field Sequence is shown|
+smallchecks|Warnings and refusals that are missing|2|do|3A|Done on 28 Dec|
+policytype|Shipping Policy as the usual setting of an operation type|2|do|3A|Done on 28 Dec|
 activities|Activities on transfers, lots and batches; the person responsible for a product|2|do|3B|Planned to-dos exist for orders, invoices and other documents, not for these. The responsible person of the product is told in Odoo when a replenishment fails or a lot is about to expire|Activities cannot be planned here
 replinfo|Window that explains a replenishment: dates, forecast, other vendors, other warehouses|2|do|3B|EMS shows the result, not how it came about|The window Replenishment Information
 rulemessage|What a rule does, in words, and who is told when it fails|2|do|3B|A wrong rule is found faster when the screen says in words what it does|
@@ -107,7 +107,7 @@ rfid|RFID readers|4|no||A limit of the platform: the reader needs its driver in 
 iot|Scales and printers connected to the app|3|study|5|Decided on 28 Dec: first find out whether a cloud service can be connected, then Li Wei decides. Odoo needs a device box beside the computer|Needs a device box
 autoprint|Papers go to the printer by themselves|3|study|5|Decided on 28 Dec: first find out whether a cloud print service can be connected, then Li Wei decides. Today the files are kept on the transfer and printed by hand|
 email|Delivery e-mail|2|do|own task|Built and switched off on purpose; to be switched on later, see the open task in the Inventory report|
-oneperstep|One transfer at every step for all lines of an order|2|do|3A|Found on 28 Dec: with a route on the order lines, three lines make three picks, three packs and three deliveries; Odoo makes one of each|
+oneperstep|One transfer at every step for all lines of an order|2|do|3A|Done on 28 Dec|
 deadlinechain|A new deadline moves the deadlines of the whole chain|3|no||Proposal of 28 Dec, for Li Wei to confirm. The promised day should not move because a vendor is late; since 28 Dec the planning issue says it instead. Nobody can type a deadline in Odoo either|
 ownreserve|Reservation days before the date, operation by operation|3|later||Only with Before scheduled date and with lines of one order that have different lead times: goods of the later line are held some days too early. A change would touch the reservation that every module uses|
 effectivedate|Effective Date of a done transfer|3|later||The quantities, lots, places and packages of a done transfer can be corrected since 28 Dec, its day cannot. The day stands on the transfer, its operations and lines, in the stock report and in the value, so all of them would have to follow|
@@ -115,3 +115,6 @@ addedgoods|Goods that are added to a delivery reach its sales order|2|wait|3A|Th
 parentroutes|Routes of the categories above a product category|2|do|3B|Found on 28 Dec: a route on a category does not reach the products of the categories below it. Until then the route has to be set on each category that needs it|
 vendorday|The day on which a vendor price must be valid|1|later||A small difference, only around the first and the last day of a price|
 linekeepsprice|A purchase line keeps its price when a rule adds to it|2|wait|3A|The price workflow belongs to Purchase (hong (Travis)), asked in CLAIMS.md on 28 Dec|
+laterdropship|A dropship line that is added after Confirm|1|do|3A|Found by Casimir on 28 Dec: the goods are never ordered|
+movedback|Goods that were moved already when an order line is lowered|3|later||Found on 28 Dec, only with a route of several steps. Odoo makes a transfer back for every step that is done; EMS tells the people what was moved, and they decide|
+madeforshelf|Goods that are made for a rule on a shelf|3|later||Found on 29 Dec, only when a rule brings goods from a shelf and they are made for it. Without a putaway rule somebody moves them to the shelf first|
