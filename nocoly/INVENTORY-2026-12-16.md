@@ -480,6 +480,22 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
   Arrive On*, and hidden ones on Transfers and Stock Moves.
 - *When you write the date of a transfer in a workflow of your own:* write *Scheduled Date* on the transfer, its operations follow. When its operations shall have different dates, write them on the operations only.
 
+**A done transfer can be corrected: Unlock and Lock** (live since 11:43)
+
+- *Transfers › Undo or Stop › Unlock* opens a done receipt, delivery, internal transfer or dropship. *Lock*, the first button of an unlocked transfer, closes it again. As in Odoo only an inventory administrator may press them (role *Inventory
+  Administrator* and the administrators of the app); a transfer stays unlocked until somebody locks it.
+- **What can be corrected** under *Detailed Operations*: *Quantity* (0 when goods never moved), *Lot/Serial Number*, *From*, *To*, *Source Package*, *Destination Package*, *Owner*. *Add a Line* adds goods that were forgotten, also a product that was not on
+  the transfer. The product, the unit and the demand stay as they are, as in Odoo.
+- **What follows:** the stock at both places, the operation, On Hand and Forecasted of the product, the received quantity of the purchase order, the delivered quantity of the sales order, the value of the operation, the stock report. When less is left than
+  is reserved, reservations are given back; when goods became free, transfers that wait can take them.
+- **What is refused** is put back, and a card says why: a tracked product without its number, a serial number twice or with a quantity other than 1, a number of another product, a change on a locked transfer. Goods that have left already can be corrected
+  all the same; the stock then goes below zero, as in Odoo.
+- *Not offered* on manufacturing and repair transfers: their orders would not know of the change. *Effective Date* stays read-only, and goods that are added to a delivery do not come onto its sales order (asked of Casimir).
+- *Runs:* five to nine for each correction, and the usual ones of a done operation. Mostly 3 to 12 seconds, when the platform is busy up to a minute or more.
+- *Workflows:* new are *Inventory - A line of a done transfer was corrected*, *Inventory - Unlock a done transfer*, *Inventory - Lock a done transfer* and the sub-processes *one correction after the other*, *one done line is posted again*, *one stock balance is
+  worked out again*, *a done line gets its posted values back*. Changed: *Inventory - A detailed line added by hand gets its operation, unit and places*. The two rules *Inventory: completed operations are read-only* leave these fields to two new rules.
+- *For your workflows:* a workflow or an API call that writes a done line is not a correction: nothing is posted again. Press the buttons, or leave done lines alone.
+
 **Our mistakes on the way**
 
 - 03:04 to 03:28: *Inventory - a cancelled operation cancels the next ones* had a wrong filter. Three runs of hong (Travis)'s test failed at 03:27 because of it. Nothing was cancelled wrongly.

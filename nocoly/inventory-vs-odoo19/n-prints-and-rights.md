@@ -1,6 +1,6 @@
 # N. Prints, automatic actions, messages and rights
 
-[Back to the overview](README.md). 91 items: 30 same, 27 different, 27 missing, 7 in another module; 9 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 91 items: 31 same, 27 different, 26 missing, 7 in another module; 9 technical ones stand at the end and are not counted.
 
 ## Rights and functions that are switched on
 
@@ -83,7 +83,7 @@
 | <a id="n-059"></a>N-059 | Revert Inventory Adjustment `action_revert_inventory_adjustment` | [stock_move_line_views.xml:216](../../addons/stock/views/stock_move_line_views.xml#L216) | Same | Stock Move Lines › Revert Inventory Adjustment |   | [S-58](tests.md#s-58) [S-59](tests.md#s-59) |
 | <a id="n-060"></a>N-060 | Labels `action_print_labels` | [stock_picking_views.xml:477](../../addons/stock/views/stock_picking_views.xml#L477) | Different | Transfers › Print Labels; Batch Transfers › Print Labels | One transfer at a time in the list; many together through a batch | [S-129](tests.md#s-129) [S-253](tests.md#s-253) [S-193](tests.md#s-193) |
 | <a id="n-061"></a>N-061 | Scrap `action_scrap` | [stock_picking_views.xml:502](../../addons/stock/views/stock_picking_views.xml#L502) | Same | Transfers › Scrap |   | [S-13](tests.md#s-13) [S-138](tests.md#s-138) |
-| <a id="n-062"></a>N-062 | Lock/Unlock `action_toggle_is_locked` | [stock_picking_views.xml:490](../../addons/stock/views/stock_picking_views.xml#L490) | Missing | Transfers | Quantities of a done transfer cannot be corrected |   |
+| <a id="n-062"></a>N-062 | Lock/Unlock `action_toggle_is_locked` | [stock_picking_views.xml:490](../../addons/stock/views/stock_picking_views.xml#L490) | Same | Transfers › Undo or Stop › Unlock, Lock |   | [S-881](tests.md#s-881) [S-883](tests.md#s-883) [S-884](tests.md#s-884) [S-886](tests.md#s-886) [S-890](tests.md#s-890) [S-895](tests.md#s-895) [S-896](tests.md#s-896) [S-899](tests.md#s-899) [S-901](tests.md#s-901) [S-906](tests.md#s-906) [S-908](tests.md#s-908) [S-909](tests.md#s-909) |
 | <a id="n-063"></a>N-063 | Unreserve `action_unreserve_picking` | [stock_picking_views.xml:465](../../addons/stock/views/stock_picking_views.xml#L465) | Different | Transfers › Unreserve; Batch Transfers › Unreserve | One transfer at a time in the list; many together through a batch | [S-191](tests.md#s-191) [S-114](tests.md#s-114) [S-143](tests.md#s-143) |
 | <a id="n-064"></a>N-064 | Validate `action_validate_picking` | [stock_picking_views.xml:451](../../addons/stock/views/stock_picking_views.xml#L451) | Different | Transfers › Validate; Batch Transfers › Validate | One transfer at a time in the list; many together through a batch | [S-775](tests.md#s-775) [S-7](tests.md#s-7) [S-12](tests.md#s-12) |
 | <a id="n-069"></a>N-069 | Split `stock_split_picking` | [stock_picking_views.xml:701](../../addons/stock/views/stock_picking_views.xml#L701) | Same | Transfers › Split |   | [S-132](tests.md#s-132) [S-134](tests.md#s-134) |

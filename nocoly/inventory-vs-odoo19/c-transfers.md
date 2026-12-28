@@ -1,6 +1,6 @@
 # C. Transfers, operations, lines and returns
 
-[Back to the overview](README.md). 338 items: 188 same, 105 different, 41 missing, 4 in another module; 25 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 340 items: 188 same, 106 different, 42 missing, 4 in another module; 25 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -334,6 +334,8 @@
 | <a id="c-314"></a>C-314 | Returns: all or part, to be delivered again or not | [stock_picking_return.py:163](../../addons/stock/wizard/stock_picking_return.py#L163) | Same | Transfers › Create Return |   | [S-111](tests.md#s-111) [S-162](tests.md#s-162) [S-219](tests.md#s-219) |
 | <a id="c-362"></a>C-362 | Operations of one order with the same places share one transfer | [stock_move.py:1541](../../addons/stock/models/stock_move.py#L1541) · [stock_move.py:1570](../../addons/stock/models/stock_move.py#L1570) | Different | Transfers | Each order line with a route of its own, and each part of a kit, gets a transfer of its own at every step | [S-860](tests.md#s-860) |
 | <a id="c-363"></a>C-363 | Each operation of one transfer is reserved on its own day | [stock_move.py:740](../../addons/stock/models/stock_move.py#L740) · [stock_move.py:1706](../../addons/stock/models/stock_move.py#L1706) | Different | Operation Types › Reservation Method | The day is kept for each operation, but the whole transfer is reserved on the day of its first operation | [S-880](tests.md#s-880) |
+| <a id="c-364"></a>C-364 | Effective Date of a done transfer can be changed while it is unlocked | [stock_picking_views.xml:255](../../addons/stock/views/stock_picking_views.xml#L255) · [stock_picking.py:1186](../../addons/stock/models/stock_picking.py#L1186) | Different | Transfers › Effective Date | Stays read-only, also on an unlocked transfer |   |
+| <a id="c-365"></a>C-365 | Goods added to a delivery come onto its sales order | [stock.py:37](../../addons/sale_stock/models/stock.py#L37) · [stock.py:236](../../addons/sale_stock/models/stock.py#L236) | Missing | Order Lines | The goods leave the stock, but the order gets no line for them (ordered 0, delivered n), so nobody invoices them |   |
 
 ## Refusals and warnings
 
