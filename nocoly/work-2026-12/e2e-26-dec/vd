@@ -44,12 +44,13 @@ if v.get('verdict')=='partly' and any(f.get('kind')=='bug' for f in F): bad.appe
 if sk and not v.get('not_tested'): bad.append(f'steps {sk} were skipped: say so in "not_tested"')
 if bad: sys.exit('Not stored:\n- '+'\n- '.join(bad))
 pre=f'E2E-{PRE[k]}-'; ids=[]
+import os as _os; DONE=json.load(open(f'{R}/fixes/repaired.json')) if _os.path.exists(f'{R}/fixes/repaired.json') else {}      # a repaired fault stays in the list when its flow is judged again
 for f in F:
     f['flow']=v['id']
     if not f.get('id'):
-        n=max([int(x['id'].split('-B')[-1]) for x in D['findings']]+[0])+1; f['id']=f'{pre}B{n}'
+        n=max([int(x['id'].split('-B')[-1]) for x in D['findings']]+[int(i.split('-B')[-1]) for i in DONE if i.startswith(pre+'B')]+[0])+1; f['id']=f'{pre}B{n}'
     D['findings']=[x for x in D['findings'] if x['id']!=f['id']]+[f]; ids.append(f['id'])
-D['findings']=[x for x in D['findings'] if x['flow']!=v['id'] or x['id'] in ids]
+D['findings']=[x for x in D['findings'] if x['flow']!=v['id'] or x['id'] in ids or x['id'] in DONE]; ids=[x['id'] for x in D['findings'] if x['flow']==v['id']]
 D['flows']=[x for x in D['flows'] if x['id']!=v['id']]+[dict(id=v['id'],verdict=v['verdict'],why=v['why'],records=v.get('records') or [],not_tested=v.get('not_tested') or [],findings=ids)]
 D['flows'].sort(key=lambda f:f['id']); D['findings'].sort(key=lambda f:int(f['id'].split('-B')[-1])); D['noticed']+= [x for x in v.get('noticed') or [] if x not in D['noticed']]
 json.dump(D,open(P,'w'),ensure_ascii=False,indent=1); print('stored',v['id'],v['verdict'],ids or '')
