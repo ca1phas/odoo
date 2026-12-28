@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import Icon from '../../ui/Icon.js';
 import { callWs, currentUser, pushUniqueId } from './hap';
 import { W, F, K } from './till/names';
 import { R, mapTaxes, ratesOf, lineSums, groupsOf, shareLines, discountBack, comboPieces, comboPrices, toStep, payState, askFor, priceOf } from './till/sums';
@@ -755,93 +756,93 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
   // a product's variants stand together, unless one of them was asked for
   const tiles = Object.values(shown.reduce((a, p) => { (a[p.tmplId] = a[p.tmplId] || []).push(p); return a; }, {}));
   const unitOf = (l) => (l.isComboParent && l.qty ? shownFor({ ...l, disc: 0 }) / l.qty : l.price);
-  const shell = 'h-full min-h-[560px] flex flex-col bg-slate-100 rounded-xl overflow-hidden text-slate-800 relative';
+  const shell = 'h-full min-h-[560px] flex flex-col bg-[#EBF0F6] rounded-xl overflow-hidden text-[#151A21] relative';
 
-  if (boot.loading) return <div className="h-full flex items-center justify-center bg-slate-100 text-slate-500 text-sm rounded-xl">Loading products, payment methods and session…</div>;
+  if (boot.loading) return <div className="h-full flex items-center justify-center bg-[#EBF0F6] text-[#4E535C] text-sm rounded-xl">Loading products, payment methods and session…</div>;
   if (boot.error) return (
-    <div className="h-full flex flex-col items-center justify-center bg-slate-100 rounded-xl gap-3 p-6 text-center">
-      <div className="text-rose-600 font-semibold">{boot.error}</div>
+    <div className="h-full flex flex-col items-center justify-center bg-[#EBF0F6] rounded-xl gap-3 p-6 text-center">
+      <div className="text-[#C22A39] font-bold">{boot.error}</div>
       <div className="flex gap-2">
-        {onBack && <button onClick={onBack} className="px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm">← Terminals</button>}
-        <button onClick={load} className="px-4 py-2 rounded-lg bg-slate-800 text-white text-sm">Try again</button>
+        {onBack && <button onClick={onBack} className="px-4 py-2 rounded-lg border border-[#C1C7CF] bg-white text-sm"><Icon name="back" size={16} /> Terminals</button>}
+        <button onClick={load} className="px-4 py-2 rounded-lg bg-[#082C5E] text-white text-sm">Try again</button>
       </div>
     </div>);
 
   const plain = 'px-3 py-2 rounded-lg border text-sm bg-white disabled:opacity-50';
-  const strong = (on) => 'px-3 py-2 rounded-lg font-semibold ' + (on ? 'bg-[#714B67] text-white' : 'bg-slate-200 text-slate-400');
+  const strong = (on) => 'px-3 py-2 rounded-lg font-bold ' + (on ? 'bg-[#1677FF] text-white' : 'bg-[#E0E5EC] text-[#767A80]');
   const header = (<>
-    <header className="h-11 bg-[#714B67] text-white px-3 flex items-center justify-between shrink-0 gap-2">
+    <header className="h-12 bg-[#082C5E] text-white px-3 flex items-center justify-between shrink-0 gap-2">
       <div className="flex items-center gap-2 min-w-0 text-xs">
-        {onBack && <button onClick={onBack} disabled={!!busy} className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded whitespace-nowrap" title="Back to terminals">← Terminals</button>}
+        {onBack && <button onClick={onBack} disabled={!!busy} className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded whitespace-nowrap" title="Back to terminals"><Icon name="back" size={16} /> Terminals</button>}
         <span className="font-bold text-sm whitespace-nowrap">{fval(F.wbName) || sh.name}</span>
         {fval(F.wbName) && fval(F.wbName) !== sh.name && <span className="opacity-75 whitespace-nowrap">{sh.name}</span>}
         {selling
-          ? <span className="flex items-center gap-1 whitespace-nowrap"><span className="w-2 h-2 rounded-full bg-emerald-400"></span>{session.name} · {session.count} · {money(session.total)}</span>
-          : <button onClick={() => go('sessions')} className="bg-amber-400 hover:bg-amber-300 text-slate-900 px-2 py-0.5 rounded font-semibold truncate">{!session ? 'No open session — open one in Sessions →' : session.name + (session.state === K.sesOpening ? ': count the opening cash in Sessions →' : ': being closed →')}</button>}
-        {unpaid && <span className="bg-white/15 px-2 py-0.5 rounded font-semibold whitespace-nowrap">Order {unpaid.name}</span>}
-        {isRefund && <span className="bg-rose-500 px-2 py-0.5 rounded font-semibold whitespace-nowrap">Refund of {refundOf.name}</span>}
+          ? <span className="flex items-center gap-1 whitespace-nowrap"><span className="w-2 h-2 rounded-full bg-[#28A745]"></span>{session.name} · {session.count} · {money(session.total)}</span>
+          : <button onClick={() => go('sessions')} className="bg-[#E29400] hover:bg-[#FFF5E0] text-[#151A21] px-2 py-0.5 rounded font-bold truncate">{!session ? 'No open session — open one in Sessions' : session.name + (session.state === K.sesOpening ? ': count the opening cash in Sessions' : ': being closed')}</button>}
+        {unpaid && <span className="bg-white/15 px-2 py-0.5 rounded font-bold whitespace-nowrap">Order {unpaid.name}</span>}
+        {isRefund && <span className="bg-[#C22A39] px-2 py-0.5 rounded font-bold whitespace-nowrap">Refund of {refundOf.name}</span>}
       </div>
       <div className="flex items-center gap-1.5 text-xs">
         {sh.presets.length > 0 && (
           <select value={presetId} onChange={(e) => choosePreset(e.target.value)} disabled={readOnly || screen === 'receipt' || isRefund} className="bg-white/15 rounded px-1.5 py-1 text-white">
-            <option value="" className="text-slate-900">No preset</option>
-            {sh.presets.map((p) => <option key={p.id} value={p.id} className="text-slate-900">{p.name}{p.fee ? ' (+' + (p.feePct ? p.feeAmt + '%' : 'RM ' + p.feeAmt) + ')' : ''}</option>)}
+            <option value="" className="text-[#151A21]">No preset</option>
+            {sh.presets.map((p) => <option key={p.id} value={p.id} className="text-[#151A21]">{p.name}{p.fee ? ' (+' + (p.feePct ? p.feeAmt + '%' : 'RM ' + p.feeAmt) + ')' : ''}</option>)}
           </select>)}
-        {preset && preset.timed && !isRefund && screen !== 'receipt' && <button onClick={() => openTimes(preset)} disabled={readOnly || !!busy} title="Preset Time" className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded whitespace-nowrap">🕑 {time ? sayTime(time) : '--:--'}</button>}
+        {preset && preset.timed && !isRefund && screen !== 'receipt' && <button onClick={() => openTimes(preset)} disabled={readOnly || !!busy} title="Preset Time" className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded whitespace-nowrap"><Icon name="clock" size={16} /> {time ? sayTime(time) : '--:--'}</button>}
         <button onClick={() => setModal({ type: 'customer', q: '' })} disabled={readOnly || screen === 'receipt' || isRefund} className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded max-w-[160px] truncate">
-          {customer ? '👤 ' + customer.name : '👤 Customer'}</button>
-        <button onClick={openOrders} disabled={readOnly || screen !== 'products'} className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded">↩ Refund</button>
-        <button onClick={() => setModal({ type: 'parked' })} disabled={readOnly || screen !== 'products'} className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded">🗂 {parked.length}</button>
-        <button onClick={load} disabled={!!busy} className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded" title="Reload">⟳</button>
+          <Icon name="user" size={16} /> {customer ? customer.name : 'Customer'}</button>
+        <button onClick={openOrders} disabled={readOnly || screen !== 'products'} className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded"><Icon name="undo" size={16} /> Refund</button>
+        <button onClick={() => setModal({ type: 'parked' })} disabled={readOnly || screen !== 'products'} className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded"><Icon name="folder" size={16} /> {parked.length}</button>
+        <button onClick={load} disabled={!!busy} className="bg-white/15 hover:bg-white/25 px-2 py-1 rounded" title="Reload"><Icon name="refresh" size={16} /></button>
       </div>
     </header>
-    {sh.unread.length > 0 && <div className="px-3 py-1.5 text-xs bg-amber-50 text-amber-800 border-b shrink-0">You may not read {sh.unread.join('; nor ')}. Ask an administrator for the right.</div>}
+    {sh.unread.length > 0 && <div className="px-3 py-1.5 text-xs bg-[#FFF5E0] text-[#7A5200] border-b shrink-0">You may not read {sh.unread.join('; nor ')}. Ask an administrator for the right.</div>}
   </>);
 
   const modalBox = (title, body) => (
     <div className="absolute inset-0 bg-black/40 z-40 flex items-center justify-center p-4" onClick={() => setModal(null)}>
       <div className="bg-white rounded-xl w-full max-w-lg max-h-[90%] flex flex-col overflow-hidden" onClick={(e) => e.stopPropagation()}>
-        <div className="px-4 py-3 border-b font-semibold flex justify-between"><span>{title}</span><button onClick={() => setModal(null)}>✕</button></div>
+        <div className="px-4 py-3 border-b font-bold flex justify-between"><span>{title}</span><button onClick={() => setModal(null)}><Icon name="x" size={16} /></button></div>
         {body}
       </div>
     </div>);
   let modalEl = null;
   if (modal && modal.type === 'customer') modalEl = modalBox('Customer', (<>
-    {modal.why && <div className="px-4 py-2 text-sm text-amber-800 bg-amber-50">{modal.why}</div>}
+    {modal.why && <div className="px-4 py-2 text-sm text-[#7A5200] bg-[#FFF5E0]">{modal.why}</div>}
     <div className="p-3 border-b flex gap-2">
       <input autoFocus value={modal.q} onChange={(e) => setModal({ ...modal, q: e.target.value })} placeholder="Search name, phone, email or tax number" className="flex-1 border rounded-lg px-3 py-2 text-sm" />
       {customer && <button onClick={() => { noCustomer(); setModal(null); }} className="text-sm px-3 rounded-lg border">No customer</button>}
     </div>
     <div className="overflow-y-auto">
       {sh.contacts.filter((c) => !modal.q || (c.name + ' ' + c.phone + ' ' + c.email + ' ' + c.vat).toLowerCase().includes(modal.q.toLowerCase())).slice(0, 200).map((c) => (
-        <div key={c.id} onClick={() => { setModal(null); loadCustomer(c.id, c.name); }} className={'px-4 py-2.5 border-b cursor-pointer hover:bg-slate-50 ' + (customer && customer.id === c.id ? 'bg-[#714B67]/10' : '')}>
+        <div key={c.id} onClick={() => { setModal(null); loadCustomer(c.id, c.name); }} className={'px-4 py-2.5 border-b cursor-pointer hover:bg-[#F5F9FE] ' + (customer && customer.id === c.id ? 'bg-[#CADFFD]' : '')}>
           <div className="text-sm font-medium">{c.name}</div>
-          <div className="text-xs text-slate-500">{[c.phone, c.email, c.vat].filter(Boolean).join(' · ')}</div>
+          <div className="text-xs text-[#4E535C]">{[c.phone, c.email, c.vat].filter(Boolean).join(' · ')}</div>
         </div>))}
     </div></>));
   if (modal && modal.type === 'times') {
     const week = timesOf(modal.preset, new Date()), day = week.find((d) => d.day === modal.day) || week.find((d) => d.times.length) || week[0], taken = modal.taken || {};
     modalEl = modalBox('Time for ' + modal.preset.name, (<>
-      {modal.why && <div className="px-4 py-2 text-sm text-amber-800 bg-amber-50">{modal.why}</div>}
-      {modal.error && <div className="px-4 py-2 text-sm text-rose-600">{modal.error}</div>}
-      {modal.loading ? <div className="p-4 text-sm text-slate-400">Loading…</div> : modal.taken && (<>
+      {modal.why && <div className="px-4 py-2 text-sm text-[#7A5200] bg-[#FFF5E0]">{modal.why}</div>}
+      {modal.error && <div className="px-4 py-2 text-sm text-[#C22A39]">{modal.error}</div>}
+      {modal.loading ? <div className="p-4 text-sm text-[#767A80]">Loading…</div> : modal.taken && (<>
         <div className="p-3 border-b flex flex-wrap gap-2">
-          {week.map((d) => <button key={d.day} onClick={() => setModal({ ...modal, day: d.day })} disabled={!d.times.length} className={'px-2 py-1.5 rounded border text-xs disabled:opacity-40 ' + (d === day ? 'bg-[#714B67] text-white' : 'bg-white')}>{d.name + ' ' + d.day.slice(8) + '/' + d.day.slice(5, 7)}</button>)}</div>
+          {week.map((d) => <button key={d.day} onClick={() => setModal({ ...modal, day: d.day })} disabled={!d.times.length} className={'px-2 py-1.5 rounded border text-xs disabled:opacity-40 ' + (d === day ? 'bg-[#1677FF] text-white' : 'bg-white')}>{d.name + ' ' + d.day.slice(8) + '/' + d.day.slice(5, 7)}</button>)}</div>
         <div className="p-3 overflow-y-auto flex flex-wrap gap-2">
-          {!day.times.length && <div className="text-sm text-slate-500">No time is free on the next seven days. Look at the days and hours of this preset.</div>}
+          {!day.times.length && <div className="text-sm text-[#4E535C]">No time is free on the next seven days. Look at the days and hours of this preset.</div>}
           {day.times.map((at) => { const full = (taken[at] || 0) >= modal.preset.slots; return (
             <button key={at} onClick={() => { setTime(at); setModal(null); }} disabled={full} title={(taken[at] || 0) + ' of ' + modal.preset.slots + ' orders'}
-              className={'px-3 py-2 rounded-lg border text-sm font-mono disabled:opacity-40 disabled:line-through ' + (at === time ? 'bg-[#714B67] text-white' : 'bg-white')}>{clock(at.slice(10))}{full ? ' full' : ''}</button>); })}</div></>)}</>));
+              className={'px-3 py-2 rounded-lg border text-sm tabular-nums disabled:opacity-40 disabled:line-through ' + (at === time ? 'bg-[#1677FF] text-white' : 'bg-white')}>{clock(at.slice(10))}{full ? ' full' : ''}</button>); })}</div></>)}</>));
   }
   if (modal && modal.type === 'lots') modalEl = modalBox((modal.product.tracked === 'Serial' ? 'Serial number' : 'Lot') + ' for ' + modal.product.name, (<>
     <div className="p-3 border-b"><input autoFocus value={modal.q} onChange={(e) => setModal({ ...modal, q: e.target.value })} placeholder="Search or scan" className="w-full border rounded-lg px-3 py-2 text-sm"
       onKeyDown={(e) => { if (e.key === 'Enter') { const hit = modal.list.find((x) => x.name.toLowerCase() === modal.q.trim().toLowerCase()); if (hit) chooseLot(modal, hit); } }} /></div>
     <div className="overflow-y-auto">
-      {modal.loading && <div className="p-4 text-sm text-slate-400">Loading…</div>}
-      {!modal.loading && modal.list.length === 0 && <div className="p-4 text-sm text-slate-500">No {modal.product.tracked === 'Serial' ? 'serial number' : 'lot'} of this product {modal.back ? 'is known that could come back' : 'is on hand' + (sh.stock ? ' in ' + sh.stock : '')}.</div>}
+      {modal.loading && <div className="p-4 text-sm text-[#767A80]">Loading…</div>}
+      {!modal.loading && modal.list.length === 0 && <div className="p-4 text-sm text-[#4E535C]">No {modal.product.tracked === 'Serial' ? 'serial number' : 'lot'} of this product {modal.back ? 'is known that could come back' : 'is on hand' + (sh.stock ? ' in ' + sh.stock : '')}.</div>}
       {modal.list.filter((x) => !modal.q || x.name.toLowerCase().includes(modal.q.toLowerCase())).map((x) => (
-        <div key={x.id} onClick={() => chooseLot(modal, x)} className="px-4 py-2.5 border-b cursor-pointer hover:bg-slate-50 text-sm flex justify-between"><span className="font-mono">{x.name}</span>
-          <span className="text-xs">{x.expiry && <span className={x.expired ? 'text-rose-600 font-semibold mr-2' : 'text-slate-500 mr-2'}>{x.expired ? 'Expired ' : 'Expires '}{sayDate(x.expiry)}</span>}{!(modal.back && x.onHand <= 0) && <span className="text-emerald-700">On hand {x.onHand}</span>}</span></div>))}
+        <div key={x.id} onClick={() => chooseLot(modal, x)} className="px-4 py-2.5 border-b cursor-pointer hover:bg-[#F5F9FE] text-sm flex justify-between"><span className="tabular-nums">{x.name}</span>
+          <span className="text-xs">{x.expiry && <span className={x.expired ? 'text-[#C22A39] font-bold mr-2' : 'text-[#4E535C] mr-2'}>{x.expired ? 'Expired ' : 'Expires '}{sayDate(x.expiry)}</span>}{!(modal.back && x.onHand <= 0) && <span className="text-[#1A6130]">On hand {x.onHand}</span>}</span></div>))}
     </div></>));
   if (modal && modal.type === 'variant') {
     // one row for each attribute; the variants without them are told apart by their words
@@ -858,12 +859,12 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
           const seen = {}; list.forEach((p) => of(p).filter((x) => x.of === row).forEach((x) => { seen[x.name] = x.seq; }));
           return (
             <div key={row}>
-              {row && <div className="text-sm font-semibold mb-2">{row}</div>}
+              {row && <div className="text-sm font-bold mb-2">{row}</div>}
               <div className="flex flex-wrap gap-2">
                 {Object.keys(seen).sort((a, b) => seen[a] - seen[b]).map((name) => { const fits = left({ ...picks, [row]: name }), prices = fits.map((p) => priceFor(p, 1));
                   return (
-                    <button key={name} onClick={() => choose(row, name)} className={'border rounded-lg px-3 py-2 text-sm ' + (picks[row] === name ? 'border-[#714B67] bg-[#714B67]/10' : fits.length ? '' : 'text-slate-400')}>{name}
-                      {rowsOf.length === 1 && <span className="text-xs text-slate-500 ml-2">{money(prices[0])}</span>}</button>); })}
+                    <button key={name} onClick={() => choose(row, name)} className={'border rounded-lg px-3 py-2 text-sm ' + (picks[row] === name ? 'border-[#1677FF] bg-[#CADFFD]' : fits.length ? '' : 'text-[#767A80]')}>{name}
+                      {rowsOf.length === 1 && <span className="text-xs text-[#4E535C] ml-2">{money(prices[0])}</span>}</button>); })}
               </div>
             </div>); })}
       </div>
@@ -877,18 +878,18 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       <div className="overflow-y-auto p-4 flex flex-col gap-4">
         {slots.map((s) => (
           <div key={s.id}>
-            <div className="text-sm font-semibold mb-2">{s.name} <span className="text-xs text-slate-500 font-normal">{s.free ? (s.free > 1 ? Math.min(picked(picks, s), s.free) + '/' + s.free : '1') + ' included' : 'from ' + money(s.base)}{s.max > Math.max(1, s.free) ? ', up to ' + s.max : ''}</span></div>
+            <div className="text-sm font-bold mb-2">{s.name} <span className="text-xs text-[#4E535C] font-normal">{s.free ? (s.free > 1 ? Math.min(picked(picks, s), s.free) + '/' + s.free : '1') + ' included' : 'from ' + money(s.base)}{s.max > Math.max(1, s.free) ? ', up to ' + s.max : ''}</span></div>
             <div className="grid grid-cols-2 gap-2">
               {s.items.map((it) => { const n = count(s, it), full = picked(picks, s) >= s.max;
                 return (
-                  <div key={it.id} className={'border rounded-lg text-sm flex items-stretch ' + (n ? 'border-[#714B67] bg-[#714B67]/10' : '')}>
+                  <div key={it.id} className={'border rounded-lg text-sm flex items-stretch ' + (n ? 'border-[#1677FF] bg-[#CADFFD]' : '')}>
                     <button onClick={() => put(s, it, s.max === 1 ? 1 - (s.free ? 0 : n) : n + 1)} className="flex-1 p-2 text-left">
                       <div className="font-medium">{it.name}</div>
-                      <div className="text-xs text-slate-500">{it.extra ? (it.extra > 0 ? '+ ' : '- ') + money(Math.abs(it.extra)) : s.free ? 'included' : ''}</div>
+                      <div className="text-xs text-[#4E535C]">{it.extra ? (it.extra > 0 ? '+ ' : '- ') + money(Math.abs(it.extra)) : s.free ? 'included' : ''}</div>
                     </button>
                     {n > 0 && s.max > 1 && <div className="flex items-center gap-1 pr-2">
-                      <button aria-label={'One less of ' + it.name} onClick={() => put(s, it, n - 1)} className="w-7 h-7 rounded border bg-white">−</button><b>{n}</b>
-                      <button aria-label={'One more of ' + it.name} disabled={full} onClick={() => put(s, it, n + 1)} className="w-7 h-7 rounded border bg-white disabled:opacity-40">+</button></div>}
+                      <button aria-label={'One less of ' + it.name} onClick={() => put(s, it, n - 1)} className="w-7 h-7 rounded border bg-white"><Icon name="minus" size={16} /></button><b>{n}</b>
+                      <button aria-label={'One more of ' + it.name} disabled={full} onClick={() => put(s, it, n + 1)} className="w-7 h-7 rounded border bg-white disabled:opacity-40"><Icon name="plus" size={16} /></button></div>}
                   </div>); })}
             </div>
           </div>))}
@@ -901,26 +902,26 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       <input autoFocus value={modal.q} onChange={(e) => setModal({ ...modal, q: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') searchOrders(modal.q); }} placeholder="Order reference, e.g. 00009" className="flex-1 border rounded-lg px-3 py-2 text-sm" />
       <button onClick={() => searchOrders(modal.q)} className={plain}>Search</button>
     </div>
-    {modal.error && <div className="px-4 py-2 text-sm text-rose-600">{modal.error}</div>}
+    {modal.error && <div className="px-4 py-2 text-sm text-[#C22A39]">{modal.error}</div>}
     <div className="overflow-y-auto">
-      {modal.loading && <div className="p-4 text-sm text-slate-400">Loading…</div>}
-      {!modal.loading && (modal.list || []).length === 0 && <div className="p-4 text-sm text-slate-500">No orders found.</div>}
+      {modal.loading && <div className="p-4 text-sm text-[#767A80]">Loading…</div>}
+      {!modal.loading && (modal.list || []).length === 0 && <div className="p-4 text-sm text-[#4E535C]">No orders found.</div>}
       {!modal.loading && (modal.list || []).map((o) => { const done = o.state === K.oPaid || o.state === K.oPosted; return (
         <div key={o.id} className="px-4 py-2 border-b flex justify-between items-center text-sm gap-2">
-          <div className="min-w-0"><div className="font-medium">{o.name}{o.isRefund ? ' (refund)' : ''}</div><div className="text-xs text-slate-400 truncate">{[sayMoment(o.date), o.time && '🕑 ' + sayTime(o.time), o.customer, done ? '' : o.state === K.oCancelled ? 'Cancelled' : 'Not paid'].filter(Boolean).join(' · ')}</div></div>
-          <div className="flex items-center gap-2 shrink-0"><span className="font-mono">{money(o.total)}</span>
-            {done && !o.isRefund && o.left > 0 && <button onClick={() => pickRefund(o)} className="px-2 py-1 rounded border text-rose-700">Refund</button>}</div>
+          <div className="min-w-0"><div className="font-medium">{o.name}{o.isRefund ? ' (refund)' : ''}</div><div className="text-xs text-[#767A80] truncate">{[sayMoment(o.date), o.time && 'for ' + sayTime(o.time), o.customer, done ? '' : o.state === K.oCancelled ? 'Cancelled' : 'Not paid'].filter(Boolean).join(' · ')}</div></div>
+          <div className="flex items-center gap-2 shrink-0"><span className="tabular-nums">{money(o.total)}</span>
+            {done && !o.isRefund && o.left > 0 && <button onClick={() => pickRefund(o)} className="px-2 py-1 rounded border text-[#C22A39]">Refund</button>}</div>
         </div>); })}
     </div></>));
   if (modal && modal.type === 'parked') modalEl = modalBox('Parked orders', (
     <div className="overflow-y-auto">
-      {parked.length === 0 && <div className="p-4 text-sm text-slate-500">No parked orders. Use "Park" to put the current order aside.</div>}
+      {parked.length === 0 && <div className="p-4 text-sm text-[#4E535C]">No parked orders. Use "Park" to put the current order aside.</div>}
       {parked.map((t) => (
         <div key={t.id} className="px-4 py-2.5 border-b flex justify-between items-center text-sm">
-          <div><div className="font-medium">{t.customer ? t.customer.name : 'Walk-in'} · {inLines(t.cart || [])}</div><div className="text-xs text-slate-400">{sayMoment(t.at)}{t.time ? ' · 🕑 ' + sayTime(t.time) : ''}</div></div>
-          <div className="flex items-center gap-2"><span className="font-mono">{money(t.total)}</span>
-            <button onClick={() => resumeOrder(t)} className="px-3 py-1 rounded bg-[#714B67] text-white">Resume</button>
-            <button onClick={() => keepParked(parked.filter((x) => x.id !== t.id))} className="px-2 py-1 rounded border">✕</button></div>
+          <div><div className="font-medium">{t.customer ? t.customer.name : 'Walk-in'} · {inLines(t.cart || [])}</div><div className="text-xs text-[#767A80]">{sayMoment(t.at)}{t.time ? ' · for ' + sayTime(t.time) : ''}</div></div>
+          <div className="flex items-center gap-2"><span className="tabular-nums">{money(t.total)}</span>
+            <button onClick={() => resumeOrder(t)} className="px-3 py-1 rounded bg-[#1677FF] text-white">Resume</button>
+            <button onClick={() => keepParked(parked.filter((x) => x.id !== t.id))} className="px-2 py-1 rounded border"><Icon name="x" size={16} /></button></div>
         </div>))}
     </div>));
 
@@ -928,16 +929,16 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
     <div className="grid grid-cols-4 gap-1">
       {keysList.map((k) => (
         <button key={k[0]} onClick={() => onPress(k[0])} disabled={!k[0]}
-          className={'h-9 rounded text-sm font-semibold border ' + (active === k[0] ? 'bg-[#714B67] text-white border-[#714B67]' : 'bg-white hover:bg-slate-100 border-slate-200')}>{k[1]}</button>))}
+          className={'h-9 rounded text-sm font-bold border ' + (active === k[0] ? 'bg-[#1677FF] text-white border-[#1677FF]' : 'bg-white hover:bg-[#EBF0F6] border-[#E0E5EC]')}>{k[1]}</button>))}
     </div>);
-  const toastEl = toast && <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-sm px-4 py-2 rounded-lg z-50">{toast}</div>;
+  const toastEl = toast && <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-[#082C5E] text-white text-sm px-4 py-2 rounded-lg z-50">{toast}</div>;
 
   if (screen === 'receipt' && result) return (
     <div className={shell}>
       {header}
       <div className="flex-1 flex items-start justify-center gap-6 p-4 overflow-y-auto">
         {result.ok ? (
-          <div id="pos-receipt" className="bg-white w-[300px] p-4 font-mono text-[12px] shadow">
+          <div id="pos-receipt" className="bg-white w-[300px] p-4 font-mono text-xs">
             <div className="text-center font-bold text-sm">{result.shop}</div>
             <div className="text-center">{result.refundOf ? 'REFUND ' : 'Order '}{result.name || '(numbering…)'}</div>
             {result.refundOf && <div className="text-center">of {result.refundOf}</div>}
@@ -950,8 +951,8 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
             {result.lines.map((l) => (
               <div key={l.key} className={'mb-1 ' + (l.comboParent ? 'pl-3' : '')}>
                 <div>{l.name}</div>
-                {(l.lots || []).length > 0 && <div className="text-[11px]">  SN/Lot: {l.lots.map((x) => x.name).join(', ')}</div>}
-                {l.note && <div className="text-[11px]">  {l.note}</div>}
+                {(l.lots || []).length > 0 && <div className="text-xs">  SN/Lot: {l.lots.map((x) => x.name).join(', ')}</div>}
+                {l.note && <div className="text-xs">  {l.note}</div>}
                 {l.comboParent ? <div>{l.qty} x</div> : <div className="flex justify-between"><span>{l.qty} x {l.unit.toFixed(2)}{l.disc ? ' -' + l.disc + '%' : ''}</span><span>{l.shown.toFixed(2)}</span></div>}
               </div>))}
             <div className="border-t border-dashed my-2"></div>
@@ -965,17 +966,17 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
             <div className="text-center mt-3">Thank you!</div>
           </div>
         ) : (
-          <div className="bg-white p-6 rounded-xl max-w-md shadow">
-            <div className="text-rose-600 font-semibold mb-2">The {result.isRefund ? 'refund' : 'sale'} was not completed</div>
+          <div className="bg-white p-6 rounded-xl max-w-md">
+            <div className="text-[#C22A39] font-bold mb-2">The {result.isRefund ? 'refund' : 'sale'} was not completed</div>
             <div className="text-sm mb-3">{result.error}</div>
-            {result.undone && <div className="text-sm text-slate-600">{result.undone}</div>}
+            {result.undone && <div className="text-sm text-[#4E535C]">{result.undone}</div>}
           </div>)}
         <div className="flex flex-col gap-3 w-60">
-          {result.ok && <div className={'p-3 rounded-lg text-sm ' + (result.isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800')}>
+          {result.ok && <div className={'p-3 rounded-lg text-sm ' + (result.isPaid ? 'bg-[#E8F6EB] text-[#1A6130]' : 'bg-[#FFF5E0] text-[#7A5200]')}>
             {result.isPaid ? (result.isRefund ? 'Refund paid. A return transfer is created automatically for goods.' : 'Paid. The delivery transfer is created automatically.') : 'Saved, but the order is not marked Paid yet. Check it in POS Orders.'}</div>}
-          {result.ok && <button onClick={() => window.print()} className="py-3 rounded-lg bg-white border font-semibold">🖨 Print receipt</button>}
-          {!result.ok && cart.length > 0 && <button onClick={() => { setResult(null); setScreen(unpaid ? 'payment' : 'products'); }} className="py-3 rounded-lg bg-white border font-semibold">Back to the order</button>}
-          <button onClick={clearOrder} className="py-4 rounded-lg bg-[#714B67] text-white font-bold text-lg">New Order</button>
+          {result.ok && <button onClick={() => window.print()} className="py-3 rounded-lg bg-white border font-bold"><Icon name="print" size={16} /> Print receipt</button>}
+          {!result.ok && cart.length > 0 && <button onClick={() => { setResult(null); setScreen(unpaid ? 'payment' : 'products'); }} className="py-3 rounded-lg bg-white border font-bold">Back to the order</button>}
+          <button onClick={clearOrder} className="py-4 rounded-lg bg-[#1677FF] text-white font-bold text-base">New Order</button>
         </div>
       </div>
       {toastEl}{modalEl}
@@ -986,41 +987,41 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       {header}
       <div className="flex flex-1 overflow-hidden">
         <div className="w-56 bg-white border-r p-3 flex flex-col gap-2">
-          <button onClick={() => { if (!unpaid) { setScreen('products'); return; } clearOrder(); go('orders'); }} disabled={!!busy} className="text-sm text-left text-slate-600 mb-1">{unpaid ? '← Back to Orders' : '← Back to order'}</button>
-          <div className="text-xs uppercase text-slate-400 font-semibold">{payOut ? 'Pay out with' : 'Payment methods'}</div>
-          {sh.methods.length === 0 && <div className="text-sm text-rose-600">No active payment methods on this POS Configuration.</div>}
+          <button onClick={() => { if (!unpaid) { setScreen('products'); return; } clearOrder(); go('orders'); }} disabled={!!busy} className="text-sm text-left text-[#4E535C] mb-1"><Icon name="back" size={16} /> {unpaid ? 'Back to Orders' : 'Back to order'}</button>
+          <div className="text-xs uppercase text-[#767A80] font-bold">{payOut ? 'Pay out with' : 'Payment methods'}</div>
+          {sh.methods.length === 0 && <div className="text-sm text-[#C22A39]">No active payment methods on this POS Configuration.</div>}
           {sh.methods.map((pm) => (
-            <button key={pm.id} onClick={() => addPay(pm)} disabled={!!busy} className="py-2.5 px-3 rounded-lg border bg-slate-50 hover:bg-slate-100 text-left font-semibold">
-              {pm.isCash ? '💵 ' : pm.onAccount ? '📒 ' : '💳 '}{pm.name}</button>))}
+            <button key={pm.id} onClick={() => addPay(pm)} disabled={!!busy} className="py-2.5 px-3 rounded-lg border bg-[#F5F9FE] hover:bg-[#EBF0F6] text-left font-bold">
+              <Icon name={pm.isCash ? 'cash' : pm.onAccount ? 'book' : 'card'} size={16} /> {pm.name}</button>))}
           {customer && sh.methods.some((pm) => pm.onAccount) && (
-            <div className="text-xs text-slate-500 border-t pt-2">{customer.name} owes {money(customer.owes)}{customer.limit !== null ? ', limit ' + money(customer.limit) : ''}
-              {customer.limit !== null && tenders.some((p) => p.onAccount) && customer.owes + tenders.filter((p) => p.onAccount).reduce((a, p) => a + p.amount, 0) > customer.limit && <div className="text-rose-600 font-semibold">This sale goes over the limit.</div>}</div>)}
+            <div className="text-xs text-[#4E535C] border-t pt-2">{customer.name} owes {money(customer.owes)}{customer.limit !== null ? ', limit ' + money(customer.limit) : ''}
+              {customer.limit !== null && tenders.some((p) => p.onAccount) && customer.owes + tenders.filter((p) => p.onAccount).reduce((a, p) => a + p.amount, 0) > customer.limit && <div className="text-[#C22A39] font-bold">This sale goes over the limit.</div>}</div>)}
         </div>
         <div className="flex-1 flex flex-col p-4 gap-3 overflow-y-auto">
           <div className="text-center">
-            <div className="text-sm text-slate-500">{!st.covered ? (payOut ? 'Still to pay out' : 'Remaining') : st.change ? 'Change' : payOut ? 'Ready to pay out' : 'Paid in full'}</div>
-            <div className={'text-4xl font-bold ' + (st.covered ? 'text-emerald-600' : 'text-slate-900')}>{money(Math.abs(st.covered ? st.change : st.left))}</div>
-            <div className="text-sm text-slate-500 mt-1">{payOut ? 'Refund total ' : 'Total due '}{money(Math.abs(totals.total))}{st.rounding ? ' · Rounding ' + (payOut ? -st.rounding : st.rounding).toFixed(2) : ''}</div>
+            <div className="text-sm text-[#4E535C]">{!st.covered ? (payOut ? 'Still to pay out' : 'Remaining') : st.change ? 'Change' : payOut ? 'Ready to pay out' : 'Paid in full'}</div>
+            <div className={'text-4xl font-bold ' + (st.covered ? 'text-[#1A6130]' : 'text-[#151A21]')}>{money(Math.abs(st.covered ? st.change : st.left))}</div>
+            <div className="text-sm text-[#4E535C] mt-1">{payOut ? 'Refund total ' : 'Total due '}{money(Math.abs(totals.total))}{st.rounding ? ' · Rounding ' + (payOut ? -st.rounding : st.rounding).toFixed(2) : ''}</div>
           </div>
           <div className="bg-white rounded-xl border divide-y">
-            {pays.length === 0 && <div className="p-3 text-sm text-slate-400 text-center">Choose a payment method on the left.</div>}
+            {pays.length === 0 && <div className="p-3 text-sm text-[#767A80] text-center">Choose a payment method on the left.</div>}
             {pays.map((p) => (
-              <div key={p.key} onClick={() => { if (p.was) return; setPaySel(p.key); setPayBuf(''); }} className={'flex items-center justify-between px-4 py-2.5 cursor-pointer ' + (paySel === p.key ? 'bg-[#714B67]/10' : '')}>
+              <div key={p.key} onClick={() => { if (p.was) return; setPaySel(p.key); setPayBuf(''); }} className={'flex items-center justify-between px-4 py-2.5 cursor-pointer ' + (paySel === p.key ? 'bg-[#CADFFD]' : '')}>
                 <span className="font-medium">{p.name}</span>
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-lg">{num(p.amount).toFixed(2)}</span>
-                  {p.was ? <span className="text-xs text-slate-500">paid before</span> : <button onClick={(e) => { e.stopPropagation(); setPays((prev) => prev.filter((x) => x.key !== p.key)); }} disabled={!!busy} className="text-rose-500 text-lg">✕</button>}
+                  <span className="tabular-nums text-base">{num(p.amount).toFixed(2)}</span>
+                  {p.was ? <span className="text-xs text-[#4E535C]">paid before</span> : <button onClick={(e) => { e.stopPropagation(); setPays((prev) => prev.filter((x) => x.key !== p.key)); }} disabled={!!busy} className="text-[#C22A39] text-base"><Icon name="x" size={16} /></button>}
                 </div>
               </div>))}
           </div>
-          {(payProblem || (unpaid && signsWhy)) && <div className="text-sm text-rose-600">{payProblem || signsWhy}</div>}
+          {(payProblem || (unpaid && signsWhy)) && <div className="text-sm text-[#C22A39]">{payProblem || signsWhy}</div>}
           <div className="flex gap-4 items-start">
-            <div className="w-72">{pad([['1', '1'], ['2', '2'], ['3', '3'], ['+10', '+10'], ['4', '4'], ['5', '5'], ['6', '6'], ['+20', '+20'], ['7', '7'], ['8', '8'], ['9', '9'], ['+50', '+50'], ['.', '.'], ['0', '0'], ['back', '⌫'], ['+100', '+100']], pressPayPad, '')}</div>
+            <div className="w-72">{pad([['1', '1'], ['2', '2'], ['3', '3'], ['+10', '+10'], ['4', '4'], ['5', '5'], ['6', '6'], ['+20', '+20'], ['7', '7'], ['8', '8'], ['9', '9'], ['+50', '+50'], ['.', '.'], ['0', '0'], ['back', <Icon name="erase" size={16} />], ['+100', '+100']], pressPayPad, '')}</div>
             <div className="flex-1 flex flex-col gap-2">
               <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Customer note (optional)" className="border rounded-lg p-2 text-sm h-16" />
-              <button onClick={validate} disabled={!canValidate} className={'py-4 rounded-xl font-bold text-xl ' + (canValidate ? 'bg-[#714B67] text-white' : 'bg-slate-300 text-slate-500')}>
+              <button onClick={validate} disabled={!canValidate} className={'py-4 rounded-xl font-bold text-xl ' + (canValidate ? 'bg-[#1677FF] text-white' : 'bg-[#C1C7CF] text-[#4E535C]')}>
                 {busy || (payOut ? 'Validate refund' : 'Validate')}</button>
-              {!selling && <div className="text-xs text-amber-700">Open a session for this POS before taking payment.</div>}
+              {!selling && <div className="text-xs text-[#7A5200]">Open a session for this POS before taking payment.</div>}
             </div>
           </div>
         </div>
@@ -1035,53 +1036,53 @@ function Till({ terminal, onBack, visible, readOnly: ro, order: handed, onTaken,
       <div className="flex flex-1 overflow-hidden">
         <div className="w-[40%] flex flex-col bg-white border-r min-h-0">
           <div className="flex-1 overflow-y-auto min-h-0">
-            {cart.length === 0 && <div className="h-full flex items-center justify-center text-slate-400 text-sm p-4 text-center">Tap a product or scan a barcode to start.</div>}
+            {cart.length === 0 && <div className="h-full flex items-center justify-center text-[#767A80] text-sm p-4 text-center">Tap a product or scan a barcode to start.</div>}
             {all.map((l) => { const bad = lotsMissing(l); return (
               <div key={l.key} onClick={() => { if (l.kind) { setToast(l.kind === 'fee' ? 'The service charge follows the order.' : 'You cannot edit a discount line.'); return; } setSel(l.comboParent && !l.tracked && cart.some((x) => x.key === l.comboParent) ? l.comboParent : l.key); setBuf(''); }}
-                className={'px-3 py-1.5 border-b ' + (l.kind ? 'bg-slate-50 ' : 'cursor-pointer ') + (sel === l.key ? 'bg-[#714B67]/10 border-l-4 border-l-[#714B67]' : '')}>
-                <div className="flex justify-between gap-2"><span className={'text-sm ' + (l.comboParent ? 'text-slate-600 pl-3' : 'font-medium')}>{l.name}</span>{!l.comboParent && <span className="font-mono text-sm">{shownFor(l).toFixed(2)}</span>}</div>
-                <div className={'text-xs text-slate-500 ' + (l.comboParent ? 'pl-3' : '')}>{l.comboParent ? l.qty + ' ×' + moreFor(l.piece) : l.qty + ' × ' + unitOf(l).toFixed(2)}{l.disc && !l.comboParent ? ' · ' + l.disc + '% off' : ''}{l.manualPrice ? ' · price set' : ''}{l.rates.included ? ' · tax included' : ''}
-                  {(l.lots || []).length > 0 && <span className="text-slate-600"> · {l.lots.map((x) => x.name).join(', ')}</span>}
-                  {bad && <span className="text-rose-600 font-semibold"> · {l.tracked === 'Serial' ? 'serials needed: ' + Math.abs(l.qty) : 'lot needed'}</span>}</div>
-                {l.note && <div className={'text-xs italic text-slate-600 ' + (l.comboParent ? 'pl-3' : '')}>{l.note}</div>}
+                className={'px-3 py-1.5 border-b ' + (l.kind ? 'bg-[#F5F9FE] ' : 'cursor-pointer ') + (sel === l.key ? 'bg-[#CADFFD] border-l-4 border-l-[#1677FF]' : '')}>
+                <div className="flex justify-between gap-2"><span className={'text-sm ' + (l.comboParent ? 'text-[#4E535C] pl-3' : 'font-medium')}>{l.name}</span>{!l.comboParent && <span className="tabular-nums text-sm">{shownFor(l).toFixed(2)}</span>}</div>
+                <div className={'text-xs text-[#4E535C] ' + (l.comboParent ? 'pl-3' : '')}>{l.comboParent ? l.qty + ' ×' + moreFor(l.piece) : l.qty + ' × ' + unitOf(l).toFixed(2)}{l.disc && !l.comboParent ? ' · ' + l.disc + '% off' : ''}{l.manualPrice ? ' · price set' : ''}{l.rates.included ? ' · tax included' : ''}
+                  {(l.lots || []).length > 0 && <span className="text-[#4E535C]"> · {l.lots.map((x) => x.name).join(', ')}</span>}
+                  {bad && <span className="text-[#C22A39] font-bold"> · {l.tracked === 'Serial' ? 'serials needed: ' + Math.abs(l.qty) : 'lot needed'}</span>}</div>
+                {l.note && <div className={'text-xs italic text-[#4E535C] ' + (l.comboParent ? 'pl-3' : '')}>{l.note}</div>}
               </div>); })}
           </div>
           <div className="px-3 py-1.5 border-t text-sm">
-            {listName && <div className="text-xs text-slate-500">Pricelist: {listName}</div>}
-            <div className="flex justify-between text-slate-500"><span>Taxes</span><span>{money(totals.tax)}</span></div>
-            <div className="flex justify-between font-bold text-lg"><span>{payOut ? 'Refund' : 'Total'}</span><span>{money(payOut ? Math.abs(totals.total) : totals.total)}</span></div>
-            {signsWhy && <div className="text-xs text-rose-700">{signsWhy}</div>}
+            {listName && <div className="text-xs text-[#4E535C]">Pricelist: {listName}</div>}
+            <div className="flex justify-between text-[#4E535C]"><span>Taxes</span><span>{money(totals.tax)}</span></div>
+            <div className="flex justify-between font-bold text-base"><span>{payOut ? 'Refund' : 'Total'}</span><span>{money(payOut ? Math.abs(totals.total) : totals.total)}</span></div>
+            {signsWhy && <div className="text-xs text-[#C22A39]">{signsWhy}</div>}
           </div>
-          <div className="p-2 border-t">{pad([['1', '1'], ['2', '2'], ['3', '3'], ['qty', 'Qty'], ['4', '4'], ['5', '5'], ['6', '6'], ['disc', mayPrice ? '% Disc' : '🔒 Disc'], ['7', '7'], ['8', '8'], ['9', '9'], ['price', mayPrice ? 'Price' : '🔒 Price'], [isRefund ? '' : 'sign', isRefund ? '' : '+/-'], ['0', '0'], ['.', '.'], ['back', '⌫']], pressPad, mode)}</div>
+          <div className="p-2 border-t">{pad([['1', '1'], ['2', '2'], ['3', '3'], ['qty', 'Qty'], ['4', '4'], ['5', '5'], ['6', '6'], ['disc', mayPrice ? '% Disc' : <><Icon name="lock" size={14} /> Disc</>], ['7', '7'], ['8', '8'], ['9', '9'], ['price', mayPrice ? 'Price' : <><Icon name="lock" size={14} /> Price</>], [isRefund ? '' : 'sign', isRefund ? '' : '+/-'], ['0', '0'], ['.', '.'], ['back', <Icon name="erase" size={16} />]], pressPad, mode)}</div>
           <div className="p-2 pt-0 flex gap-1.5">
             <button onClick={clearOrder} disabled={readOnly || (cart.length === 0 && !customer)} className="px-3 py-3 rounded-lg border text-sm">Clear</button>
             <button onClick={parkOrder} disabled={readOnly || cart.length === 0 || isRefund} className="px-3 py-3 rounded-lg border text-sm">Park</button>
             {selLine && selLine.tracked && !selLine.refundedLine && <button onClick={() => { const p = sh.products[selLine.productId]; if (p) openLots(p, selLine.key); }} className="px-3 py-3 rounded-lg border text-sm">Serials</button>}
             {selLine && selLine.picks && <button onClick={() => openCombo(sh.products[selLine.productId], selLine)} disabled={readOnly || !sh.products[selLine.productId]} className="px-3 py-3 rounded-lg border text-sm">Choices</button>}
             <button onClick={goPay} disabled={readOnly || !signsOk}
-              className={'flex-1 py-3 rounded-lg font-bold text-lg ' + (signsOk && !readOnly ? 'bg-[#714B67] text-white' : 'bg-slate-300 text-slate-500')}>{payOut ? 'Refund' : 'Payment'}</button>
+              className={'flex-1 py-3 rounded-lg font-bold text-base ' + (signsOk && !readOnly ? 'bg-[#1677FF] text-white' : 'bg-[#C1C7CF] text-[#4E535C]')}>{payOut ? 'Refund' : 'Payment'}</button>
           </div>
         </div>
         <div className="flex-1 flex flex-col p-2.5 overflow-hidden min-h-0">
           <div className="flex gap-2 mb-2">
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products, reference or barcode" className="flex-1 border rounded-lg px-3 py-1.5 text-sm bg-white" />
-            {search && <button onClick={() => setSearch('')} className="px-3 rounded-lg border bg-white text-sm">✕</button>}
+            {search && <button onClick={() => setSearch('')} className="px-3 rounded-lg border bg-white text-sm"><Icon name="x" size={16} /></button>}
           </div>
           {tabRows.map((r, i) => (
             <div key={i} className="flex gap-1.5 overflow-x-auto pb-2 shrink-0">
               {r.map((t) => { const on = t.id === chosen || (byTabs && chosen && above(chosen).includes(t.id));
                 return <button key={t.id || 'all'} onClick={() => setTab(t.id)} style={!on && t.color ? { borderColor: t.color, background: t.color + '22' } : on && t.color ? { background: t.color, borderColor: t.color } : undefined}
-                  className={'px-3 py-1 rounded-full text-sm whitespace-nowrap border ' + (on ? 'bg-[#714B67] text-white border-[#714B67]' : 'bg-white')}>{t.name}</button>; })}
+                  className={'px-3 py-1 rounded-full text-sm whitespace-nowrap border ' + (on ? 'bg-[#1677FF] text-white border-[#1677FF]' : 'bg-white')}>{t.name}</button>; })}
             </div>))}
           <div className="flex-1 overflow-y-auto grid grid-cols-4 gap-2 content-start min-h-0">
             {tiles.map((l) => { const many = l.length > 1, p = l.slice().sort((a, b) => priceFor(a, 1) - priceFor(b, 1))[0], pr = priceFor(p, 1), name = many ? p.family : p.name; return (
-              <button key={p.tmplId} title={name} onClick={() => (many ? tapFamily(l) : tapProduct(p))} disabled={readOnly} className="bg-white rounded-lg border p-2 text-left hover:border-[#714B67] hover:shadow active:scale-95 transition flex flex-col h-24">
-                <div className="h-8 w-8 rounded bg-[#714B67]/10 text-[#714B67] font-bold flex items-center justify-center text-xs mb-1">{initials(name)}</div>
+              <button key={p.tmplId} title={name} onClick={() => (many ? tapFamily(l) : tapProduct(p))} disabled={readOnly} className="bg-white rounded-lg border p-2 text-left hover:border-[#1677FF] active:scale-95 transition flex flex-col h-28">
+                <div className="h-8 w-8 rounded bg-[#CADFFD] text-[#004DBA] font-bold flex items-center justify-center text-xs mb-1">{initials(name)}</div>
                 <div className="text-xs font-medium leading-tight line-clamp-2 flex-1 break-words">{name}</div>
-                <div className="flex justify-between items-end"><span className="text-xs font-semibold">{many && l.some((x) => priceFor(x, 1) !== pr) && 'from '}{pr !== p.price && <s className="text-slate-400 mr-1">{p.price.toFixed(2)}</s>}{money(pr)}</span>
-                  {(many || p.tracked || p.isCombo) && <span className="text-[10px] text-amber-700">{many ? l.length + ' kinds' : p.isCombo ? 'Combo' : p.tracked}</span>}</div>
+                <div className="flex justify-between items-end"><span className="text-xs font-bold">{many && l.some((x) => priceFor(x, 1) !== pr) && 'from '}{pr !== p.price && <s className="text-[#767A80] mr-1">{p.price.toFixed(2)}</s>}{money(pr)}</span>
+                  {(many || p.tracked || p.isCombo) && <span className="text-xs text-[#7A5200]">{many ? l.length + ' kinds' : p.isCombo ? 'Combo' : p.tracked}</span>}</div>
               </button>); })}
-            {shown.length === 0 && <div className="col-span-4 text-center text-sm text-slate-400 py-10">{sh.catalog.length ? 'No products match.' : 'No product is sold here. Tick "Available in POS" on the products to sell.'}</div>}
+            {shown.length === 0 && <div className="col-span-4 text-center text-sm text-[#767A80] py-10">{sh.catalog.length ? 'No products match.' : 'No product is sold here. Tick "Available in POS" on the products to sell.'}</div>}
           </div>
         </div>
       </div>

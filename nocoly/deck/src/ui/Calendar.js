@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import Icon from './Icon.js';
 import Cell from './Cell.js';
+import { MARKS } from './Report.js';
 import { Drop, Item, cx, useWidth, Problem, Spin } from './kit.js';
 import { column, fieldsOf } from '../engine/actions.js';
 import { useKept } from '../engine/search.js';
@@ -9,13 +10,12 @@ import { placeOf, searchAll, useLoad } from '../hap/rows.js';
 import { field, mayWrite } from '../hap/schema.js';
 import { WEEKDAYS, addDays, addMonths, bucket, clock, date, datetime, has, isOn, kind, people, choices, links, text, today, weekNo, weekday } from '../hap/format.js';
 
-export const COLORS = ['#4ea7f2', '#ea6175', '#43c5b1', '#f4a261', '#8481dd', '#e0a800', '#3f8f5f', '#c56bb0', '#5b7db1', '#a0764a'];
-const colorOf = (c, key) => { const n = c && key ? placeOf(c, key) : -1; return COLORS[(n >= 0 ? n : [...String(key || '')].reduce((a, x) => (a * 31 + x.charCodeAt(0)) >>> 0, 7)) % COLORS.length]; }; // by its place in the list; people and what has no order by their id
+const colorOf = (c, key) => { const n = c && key ? placeOf(c, key) : -1; return MARKS[(n >= 0 ? n : [...String(key || '')].reduce((a, x) => (a * 31 + x.charCodeAt(0)) >>> 0, 7)) % MARKS.length]; }; // by its place in the list; people and what has no order by their id
 const mins = (v) => { const m = String(v || '').match(/ (\d{2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
 const pad = (n) => String(n).padStart(2, '0');
 const brief = (m) => clock(` ${pad(Math.floor(m / 60))}:${pad(m % 60)}`).replace(':00', '').replace(' ', '').toLowerCase();
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const HOUR = 44;
+const HOUR = 48;
 export function monthGrid(iso) { const first = bucket(iso, 'month').from; const start = addDays(first, -weekday(first)); return Array.from({ length: 42 }, (_, i) => addDays(start, i)); }
 // Events that overlap stand side by side.
 function lanes(list) {
@@ -69,7 +69,7 @@ export default function Calendar({ schema, action, domain, q, mem, onOpen, onNew
   return (
     <div className="dk-cal">
       <div className="dk-cal-bar"><button type="button" className="dk-btn second" onClick={() => setAt(today())}>Today</button><span className="dk-pair"><button type="button" className="dk-btn second icon" title="Previous" onClick={() => go(-1)}><Icon name="left" size={14} /></button><button type="button" className="dk-btn second icon" title="Next" onClick={() => go(1)}><Icon name="right" size={14} /></button></span><h3>{label}</h3>{data.loading && <Spin size={15} />}<span className="grow" />
-        <Drop className="dk-btn second" align="end" button={<>{cap(scale)} <Icon name="caret" size={11} /></>}>{['day', 'week', 'month'].map((s) => <Item key={s} on={s === scale} onClick={() => setScale(s)}>{cap(s)}</Item>)}</Drop></div>
+        <Drop className="dk-btn second" align="end" button={<>{cap(scale)} <Icon name="caret" size={16} /></>}>{['day', 'week', 'month'].map((s) => <Item key={s} on={s === scale} onClick={() => setScale(s)}>{cap(s)}</Item>)}</Drop></div>
       <div className="dk-cal-main">{scale === 'month' ? month() : week()}
         {w >= 1000 && <aside className="dk-cal-side">
           <div className="dk-mini"><header>{bucket(at, 'month').label}</header><div>{WEEKDAYS.map((d) => <em key={d}>{d[0]}</em>)}{monthGrid(at).map((d) => <button type="button" key={d} className={cx(d.slice(0, 7) !== at.slice(0, 7) && 'out', d === today() && 'now', d === at && 'on')} onClick={() => setAt(d)}>{Number(d.slice(8))}</button>)}</div></div>

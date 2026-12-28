@@ -2,7 +2,7 @@
 // bank, a chart by due week or of the last month. Each number is counted with the filter of the list it opens.
 import React, { useMemo } from 'react';
 import Icon from '../../ui/Icon.js';
-import { Chart } from '../../ui/Report.js';
+import { Chart, COLOR_LATE, COLOR_LATER, COLOR_NOW } from '../../ui/Report.js';
 import { Bone, Divider, Drop, Item, cx, useDeck } from '../../ui/kit.js';
 import { DashFrame, Waiting, readAll } from './parts.js';
 import { toValues } from '../../engine/actions.js';
@@ -51,7 +51,7 @@ export default function Dashboard({ action }) {
         <div className="dk-bmain"><button type="button" className="dk-btn primary" onClick={() => add(j, 'Invoices', { Type: k.types[0] })}>New {k.one}</button>
           <div className="dk-bcounts">{!g.open && <small className="muted">Access denied</small>}{a.length > 0 && <Line n={a.length} label="To Validate" sum={drafts(a)} onClick={() => go(j, k.to, 'To Validate', [...T, ...DRAFT])} />}{b.length > 0 && <Line n={b.length} label={k.unpaid} sum={due(b)} onClick={() => go(j, k.to, k.unpaid, [...T, ...OPEN])} />}{c.length > 0 && <Line n={c.length} label="Late" tone="danger" sum={due(c)} onClick={() => go(j, k.to, 'Late', [...T, ...LATE])} />}
             {backDraft.length > 0 && <Line n={backDraft.length} label={backDraft.length === 1 ? k.drafts.slice(0, -1) : k.drafts} sum={-drafts(backDraft)} onClick={() => go(j, k.backTo, k.drafts, [...B, ...DRAFT])} />}{back.length > 0 && <Line n={back.length} label={back.length === 1 ? k.backs.slice(0, -1) : k.backs} sum={-due(back)} onClick={() => go(j, k.backTo, `Open ${k.backs}`, [...B, ...OPEN])} />}{check}</div></div>
-        <div className="dk-bchart"><Chart bare stacked height={84} type="bar" xs={W.map(([l]) => l)} m={MONEY} series={[{ label: 'Due', color: '#ea6175', values: bars.map((v, i) => (W[i][2] ? v : 0)) }, { label: 'To come', color: '#4ea7f2', values: bars.map((v, i) => (W[i][2] ? 0 : v)) }]} onPick={(i) => go(j, k.to, `Due: ${W[i][0]}`, [...T, ...OPEN, ...W[i][1]])} /></div></>);
+        <div className="dk-bchart"><Chart bare stacked height={84} type="bar" xs={W.map(([l]) => l)} m={MONEY} series={[{ label: 'Due', color: COLOR_LATE, values: bars.map((v, i) => (W[i][2] ? v : 0)) }, { label: 'To come', color: COLOR_LATER, values: bars.map((v, i) => (W[i][2] ? 0 : v)) }]} onPick={(i) => go(j, k.to, `Due: ${W[i][0]}`, [...T, ...OPEN, ...W[i][1]])} /></div></>);
     }
     if (j.kind === 'Miscellaneous') { const E = type('Journal Entry'); const a = of(g.draft, j, E); return <div className="dk-bmain"><button type="button" className="dk-btn primary" onClick={() => add(j, 'Invoices', { Type: 'Journal Entry' })}>New Entry</button><div className="dk-bcounts">{a.length > 0 && <Line n={a.length} label="To Validate" onClick={() => go(j, 'invoicing.entries', 'To Validate', [...E, ...DRAFT])} />}{check}<Line label="Journal Entries" onClick={() => go(j, 'invoicing.entries')} /></div></div>; }
     const n = of(g.bank, j).length; const acc = links(get(j.r, 'Default Account'))[0]; const ar = acc && g.accounts && g.accounts.rows.find((r) => r.rowid === acc.id); const now = ar ? val(g.accounts.s, ar, 'Balance') : null;
@@ -61,7 +61,7 @@ export default function Dashboard({ action }) {
     return (<>
       <div className="dk-bmain"><button type="button" className={cx('dk-btn', n ? 'primary' : 'second')} title={n ? `${n} item${n > 1 ? 's' : ''} to reconcile` : undefined} onClick={() => go(j, 'invoicing.bankTransactions', n ? 'To Reconcile' : 'Transactions', n ? TO_MATCH : [])}>{n ? `Reconcile (${n})` : 'Transactions'}</button>
         <div className="dk-bcounts">{now !== null && <Line label="Running Balance" sum={now} onClick={ledger} />}{last && <Line label="Last Statement" sum={val(g.statements.s, last, 'Ending Balance')} onClick={() => go(j, 'invoicing.bankStatements', 'Bank Statements')} />}{pay.map((x) => x.l.length > 0 && <Line key={x.d} n={x.l.length} label={x.d === 'Send' ? 'Paid Out' : 'Paid In'} sum={x.d === 'Send' ? -x.sum : x.sum} onClick={() => go(j, 'invoicing.payments', x.d === 'Send' ? 'Payments Out not at the bank yet' : 'Payments In not at the bank yet', [...ON_WAY, ...x.f])} />)}{bad.length > 0 && <Line n={bad.length} label={`Invalid Statement${bad.length > 1 ? 's' : ''}`} tone="danger" onClick={() => go(j, 'invoicing.bankStatements', 'Invalid Statements', [['Problem', 'set']])} />}{check}</div></div>
-      <div className="dk-bchart">{line && <Chart bare height={84} type="line" xs={days.map(dayOf)} m={MONEY} series={[{ label: 'Balance', color: '#8481dd', values: line }]} onPick={ledger} />}</div></>);
+      <div className="dk-bchart">{line && <Chart bare height={84} type="line" xs={days.map(dayOf)} m={MONEY} series={[{ label: 'Balance', color: COLOR_NOW, values: line }]} onPick={ledger} />}</div></>);
   };
   const card = (r) => {
     const j = { r, id: r.rowid, kind: kindOf(r), name: text(field(schema, 'Journal Name'), get(r, 'Journal Name')) || 'Unnamed' }; const k = DOCS[j.kind]; const misc = j.kind === 'Miscellaneous';

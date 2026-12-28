@@ -53,7 +53,7 @@ const line = {
 };
 
 export default {
-  key: 'sales', name: 'Sales', color: '#E46F43', home: 'quotations',
+  key: 'sales', name: 'Sales', home: 'quotations',
   menus: [
     { label: 'Orders', items: ['quotations', 'orders', 'teams', 'customers'] },
     { label: 'To Invoice', items: ['toInvoice', 'toUpsell'] },

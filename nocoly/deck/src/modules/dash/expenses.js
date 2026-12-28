@@ -7,8 +7,8 @@ import { field, getSchema } from '../../hap/schema.js';
 import { money } from '../../hap/format.js';
 
 const LIST = 'expenses.mineList'; const STEPS = ['To Submit', 'Waiting Approval', 'Waiting Reimbursement'];
-const CSS = `.dk-strip:has(>.dk-flow){padding:0}.dk-flow{display:flex;min-width:560px}.dk-flow button{flex:1;position:relative;border:0;background:none;padding:14px 26px;text-align:center;cursor:pointer;font-size:14px;color:var(--text)}.dk-flow button b{display:block;font-size:22px;font-weight:500;color:var(--brand);line-height:1.35}
-.dk-flow button+button::before{content:"";position:absolute;left:-13px;top:50%;width:26px;height:26px;margin-top:-13px;border-top:1px solid var(--g400);border-right:1px solid var(--g400);transform:rotate(45deg)}.dk-flow button:hover span{text-decoration:underline}.dk-flow .dk-bone{margin:0 auto}@media (max-width:767px){.dk-flow{min-width:0}.dk-flow button{padding:10px 14px;font-size:12px}.dk-flow button b{font-size:16px}}`;
+const CSS = `.dk-strip:has(>.dk-flow){padding:0}.dk-flow{display:flex;min-width:560px}.dk-flow button{flex:1;position:relative;border:0;background:none;padding:16px 24px;text-align:center;cursor:pointer;font-size:14px;color:var(--text)}.dk-flow button b{display:block;font-size:20px;font-weight:500;color:var(--brand);line-height:1.35}
+.dk-flow button+button::before{content:"";position:absolute;left:-13px;top:50%;width:26px;height:26px;margin-top:-12px;border-top:1px solid var(--g400);border-right:1px solid var(--g400);transform:rotate(45deg)}.dk-flow button:hover span{text-decoration:underline}.dk-flow .dk-bone{margin:0 auto}@media (max-width:767px){.dk-flow{min-width:0}.dk-flow button{padding:8px 16px;font-size:12px}.dk-flow button b{font-size:16px}}`;
 export default function MyExpenses() {
   const got = useLoad(async () => { const s = await getSchema('Expenses'); const c = field(s, 'Total'); return Promise.all(STEPS.map(async (l) => { const { rows } = await searchAll({ ...filtered(LIST, ['My Expenses', l]), fields: ['Total'] }); return { n: rows.length, sum: sumOf(c, rows) }; })); }, ['expense-strip']);
   return (

@@ -15,7 +15,8 @@ It sells as the shop's real till does: the script in the field *Terminal Cashier
 - It fills the height of its parent (at least 560 px). Keep it mounted and hidden (`display: none`) when another page opens: the order stays.
 - It only sells. Sessions are opened, counted and closed elsewhere. `order` must be of this terminal's shop and, to be paid, of its open session.
 - It needs react 18 only. The server is called through `window.api.call`; the cashier comes from the page around (`md.global.Account`).
-- Styles: `till.css`, every rule under `.pos-till`, sizes in px, the font is the page's own. After changing a class run `node css.mjs`.
+- Its look is the brand's (`../../../README.md`), no longer the real till's: when you copy a change from there, keep the classes and icons of this one.
+- Styles: `till.css`, every rule under `.pos-till`, sizes in px, the font is the page's own. After changing a class run `node css.mjs` (needs `npm i --no-save tailwindcss@3.4.17`).
 - Printing while the receipt is on the screen prints the receipt only, on any page.
 - When the real till changes: change it there first, then copy the function to the same place here (index.js down to "UI", and till/).
 

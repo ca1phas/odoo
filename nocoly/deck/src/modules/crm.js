@@ -47,7 +47,7 @@ const lead = {
 const quotation = [['Status', 'in', ['Quotation', 'Quotation Sent']], ['Is Template', '=', false]];
 
 export default {
-  key: 'crm', name: 'CRM', color: '#1E9E95', home: 'pipeline',
+  key: 'crm', name: 'CRM', home: 'pipeline',
   menus: [
     { label: 'Sales', items: ['pipeline', 'myActivities', 'myQuotations', 'teams', 'customers'] },
     { label: 'Reporting', items: ['forecast', 'pipelineAnalysis', 'activityAnalysis'] },

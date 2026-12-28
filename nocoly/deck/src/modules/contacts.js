@@ -24,7 +24,7 @@ const form = {
 const window = (title, ws, sort, columns, o) => ({ title, ws, sort, open: 'window', list: { columns }, ...o });
 
 export default {
-  key: 'contacts', name: 'Contacts', color: '#2C8C99', home: 'contacts',
+  key: 'contacts', name: 'Contacts', home: 'contacts',
   menus: [
     { label: 'Contacts', action: 'contacts' },
     { label: 'Configuration', items: ['contactTags', 'industries', { label: 'Localization', items: ['countries', 'states', 'countryGroups', 'msicCodes'] }, { label: 'Bank Accounts', items: ['bankAccounts'] }, { label: 'Import', items: ['common.importCheck'] }] },

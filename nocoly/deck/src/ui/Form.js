@@ -35,7 +35,7 @@ function StatusBar({ schema, conf, row, onMoved, phone }) {
   };
   if (phone && main.length) {
     const cur = steps.find((s) => s.key === now);
-    return <div className="dk-steps phone"><Drop align="end" className="dk-step on" button={<>{cur ? cur.label : 'Status'} <Icon name="caret" size={11} /></>}>{steps.map((s) => <Item key={s.key} on={s.key === now} disabled={!live} onClick={() => go(s)}>{s.label}</Item>)}</Drop></div>;
+    return <div className="dk-steps phone"><Drop align="end" className="dk-step on" button={<>{cur ? cur.label : 'Status'} <Icon name="caret" size={16} /></>}>{steps.map((s) => <Item key={s.key} on={s.key === now} disabled={!live} onClick={() => go(s)}>{s.label}</Item>)}</Drop></div>;
   }
   return (
     <div className="dk-steps" ref={box}>
@@ -227,7 +227,7 @@ export default function FormScreen({ entry }) {
               <div className="dk-statusbar">
                 <div className={cx('dk-acts', btn.first && 'wait')}>{busy ? <span className="dk-working"><Spin size={14} /> {busy}…</span> : <>
                   {visible.map((b, i) => <button type="button" key={b.id} className={cx('dk-btn', i === 0 && (b.own || first.includes(b.id) || !first.length) ? 'primary' : 'second')} title={b.desc} onClick={() => press(b)}>{b.name}</button>)}
-                  {extra.length > 0 && <Drop className="dk-btn second" button={<>{phone && !visible.length ? 'Actions' : 'More'} <Icon name="caret" size={11} /></>}>{extra.map((b) => <Item key={b.id} title={b.desc} onClick={() => press(b)}>{b.name}</Item>)}</Drop>}</>}</div>
+                  {extra.length > 0 && <Drop className="dk-btn second" button={<>{phone && !visible.length ? 'Actions' : 'More'} <Icon name="caret" size={16} /></>}>{extra.map((b) => <Item key={b.id} title={b.desc} onClick={() => press(b)}>{b.name}</Item>)}</Drop>}</>}</div>
                 <StatusBar schema={schema} conf={form.status} row={row} phone={phone} onMoved={async () => { changed(entry.ws); await sleep(3500); changed(entry.ws); }} />
               </div>
               {phone && statRow}

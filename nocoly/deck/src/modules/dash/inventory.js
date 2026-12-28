@@ -2,7 +2,7 @@
 // Every number is counted with the filter of the list it opens (FILTERS of inventory.js), so both always agree.
 import React, { useMemo, useState } from 'react';
 import Icon from '../../ui/Icon.js';
-import { Chart } from '../../ui/Report.js';
+import { Chart, COLOR_LATE, COLOR_LATER, COLOR_NOW } from '../../ui/Report.js';
 import { Bone, Divider, Drop, Item, cx, useDeck } from '../../ui/kit.js';
 import { DashFrame, Waiting, readAll } from './parts.js';
 import { getAction, actionFor } from '../../engine/actions.js';
@@ -55,13 +55,13 @@ export default function Overview({ action, module }) {
         <div className="dk-bmain"><button type="button" className="dk-btn primary" onClick={() => (c.main ? go(c, c.k.main[0], c.k.main[1]) : go(c))}>{!work.data ? c.k.verb : c.main ? `${c.main} ${c.k.verb}` : 'Open'}</button>
           <div className="dk-bcounts">{!work.data ? <Bone w="70%" /> : !c.known ? <small className="muted">Access denied</small> : shown.map((x) => <button type="button" key={x.label} className={cx(x.tone)} onClick={() => go(c, x.label, x.d)}><span>{x.label}</span><b>{x.n}</b></button>)}
             {c.batch && c.batch.batches > 0 && <button type="button" onClick={() => go(c, 'Batches', [...GOING, ['Is a Wave', '=', false]], 'inventory.batches')}><span>Batches</span><b>{c.batch.batches}</b></button>}{c.batch && c.batch.waves > 0 && <button type="button" onClick={() => go(c, 'Waves', [...GOING, ['Is a Wave', '=', true]], 'inventory.waves')}><span>Waves</span><b>{c.batch.waves}</b></button>}</div></div>
-        <div className="dk-bchart">{work.data ? <Chart bare stacked height={72} type="bar" xs={DAYS('x').map(([l]) => l)} m={{ key: '#' }} series={[{ label: 'Late', color: '#ea6175', values: past }, { label: 'Today', color: '#43c5b1', values: now }, { label: 'Planned', color: '#4ea7f2', values: next }]} onPick={(i) => go(c, DAYS('x')[i][0], [...c.k.open, ...DAYS(c.k.date)[i][1]])} /> : <Bone h={56} />}</div>
+        <div className="dk-bchart">{work.data ? <Chart bare stacked height={72} type="bar" xs={DAYS('x').map(([l]) => l)} m={{ key: '#' }} series={[{ label: 'Late', color: COLOR_LATE, values: past }, { label: 'Today', color: COLOR_NOW, values: now }, { label: 'Planned', color: COLOR_LATER, values: next }]} onPick={(i) => go(c, DAYS('x')[i][0], [...c.k.open, ...DAYS(c.k.date)[i][1]])} /> : <Bone h={56} />}</div>
       </article>);
   };
   return (
     <DashFrame {...{ action, schema, st, setSt }} onRefresh={() => { types.reload(); work.reload(); }} menu={<Item icon="plus" onClick={() => { store.set(`inv:shut:${me.id}`, []); setShut([]); }}>Unfold all</Item>} error={sch.error || types.error} none={cards && !cards.length ? 'No operation type matches this search' : ''}>
       {!groups ? <Waiting /> : groups.map((g) => { const off = groupC && shut.includes(g.key); const ready = g.cards.reduce((a, c) => a + c.main, 0); const late = g.cards.reduce((a, c) => a + (c.counts.find((x) => x.label === 'Late') || { n: 0 }).n, 0); return (
-            <section key={g.key || 'all'}>{groupC && <h4 onClick={() => flip(g.key)}><Icon name={off ? 'caretRight' : 'caret'} size={13} />{g.key ? g.label : byHouse ? 'Without Warehouse' : 'None'}{work.data && <><em>{ready} to do</em>{late > 0 && <em className="late">{late} late</em>}</>}</h4>}
+            <section key={g.key || 'all'}>{groupC && <h4 onClick={() => flip(g.key)}><Icon name={off ? 'caretRight' : 'caret'} size={16} />{g.key ? g.label : byHouse ? 'Without Warehouse' : 'None'}{work.data && <><em>{ready} to do</em>{late > 0 && <em className="late">{late} late</em>}</>}</h4>}
               {!off && <div className="dk-board">{g.cards.map((c) => card(c))}</div>}</section>); })}
     </DashFrame>);
 }

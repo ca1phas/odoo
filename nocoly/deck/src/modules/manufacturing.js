@@ -76,7 +76,7 @@ const time = { // minutes worked, slowed down or blocked
 };
 
 export default {
-  key: 'manufacturing', name: 'Manufacturing', color: '#3F7F5F', home: 'overview',
+  key: 'manufacturing', name: 'Manufacturing', home: 'overview',
   menus: [
     { label: 'Overview', action: 'overview' },
     { label: 'Operations', items: ['orders', 'workOrders', 'unbuild', 'inventory.scrap'] },

@@ -26,7 +26,7 @@ const order = {
 };
 
 export default {
-  key: 'repairs', name: 'Repairs', color: '#8A6D3B', home: 'orders',
+  key: 'repairs', name: 'Repairs', home: 'orders',
   menus: [{ label: 'Orders', action: 'orders' }, { label: 'Reporting', items: ['analysis'] }, { label: 'Configuration', items: ['products', 'variants', 'tags'] }],
   actions: {
     orders: { ...order, title: 'Repair Orders', menu: 'Orders', views: ['list', 'kanban', 'graph', 'pivot'] },
