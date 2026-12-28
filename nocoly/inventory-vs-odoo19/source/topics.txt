@@ -7,7 +7,7 @@ severalroutes|Several routes on one order line|1|wait|3A|Waits for Casimir's ans
 autoorder|Reordering rules on Auto order at once|1|do|3A|Odoo orders the moment a confirmed transfer takes the stock below the minimum; EMS does so only for goods that are manufactured, everything else is ordered the next morning at 05:30|
 expiryfree|Expired lots count as free|1|do|3A|Free To Use and Forecasted still count lots past their removal date. Decided on 27 Dec|
 leadtimes|Days to Purchase, Security Lead Time for Sales|1|do|3A|Two settings that move the dates of purchases and deliveries. Two new fields on Companies, a worksheet of Casimir, asked on 28 Dec: they are added when he says yes|
-opdates|Dates of the operations of one transfer|1|do|3A|The date of the transfer is written over the earlier ones. Decided on 27 Dec|
+opdates|Dates of the operations of one transfer|1|do|3A|Done on 28 Dec: every operation keeps its own date|
 whrule|Archive of a warehouse leaves one rule on|1|do|3A|Only a wrong display: nothing uses the rule. Decided on 27 Dec|
 lock|Lock / Unlock of a done transfer|1|do|3A|A wrong quantity of a done transfer cannot be corrected on the transfer itself. Decided on 27 Dec|
 limits|200 numbers, 200 label lines, 100 transfers in one batch|1|do|4|Odoo has no such limits. Decided on 27 Dec: 1,000 numbers, 1,000 label lines, 300 transfers|
@@ -108,3 +108,5 @@ iot|Scales and printers connected to the app|3|study|5|Decided on 28 Dec: first 
 autoprint|Papers go to the printer by themselves|3|study|5|Decided on 28 Dec: first find out whether a cloud print service can be connected, then Li Wei decides. Today the files are kept on the transfer and printed by hand|
 email|Delivery e-mail|2|do|own task|Built and switched off on purpose; to be switched on later, see the open task in the Inventory report|
 oneperstep|One transfer at every step for all lines of an order|2|do|3A|Found on 28 Dec: with a route on the order lines, three lines make three picks, three packs and three deliveries; Odoo makes one of each|
+deadlinechain|A new deadline moves the deadlines of the whole chain|3|no||Proposal of 28 Dec, for Li Wei to confirm. The promised day should not move because a vendor is late; since 28 Dec the planning issue says it instead. Nobody can type a deadline in Odoo either|
+ownreserve|Reservation days before the date, operation by operation|3|later||Only with Before scheduled date and with lines of one order that have different lead times: goods of the later line are held some days too early. A change would touch the reservation that every module uses|
