@@ -1,0 +1,1 @@
+await new Promise(function (r) { setTimeout(r, input.n && String(input.n) !== '[]' ? 1500 : 0); }); output = { ok: '1' };

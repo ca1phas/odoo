@@ -1,0 +1,1 @@
+output = { id: String(input.i || '') };

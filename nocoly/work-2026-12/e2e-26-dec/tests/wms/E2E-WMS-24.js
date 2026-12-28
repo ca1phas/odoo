@@ -369,13 +369,14 @@ const fresher = async (page_, good) => { for (let i = 0; i < 3; i++) { if (await
 const total = async (ws, view) => { await ems.list(ws, view); await sleep(3500); for (const t0 = Date.now(); ; await sleep(1500)) { const t = await flat(), m = t.match(/Total\s*([\d,]+)\s*row/i) || t.match(/All\s*\(?([\d,]+)\)?\s*(row|record)/i); if (m) return num(m[1]); if (/No records|No data/i.test(t)) return 0; if (Date.now() - t0 > 40000) return null; } };      // a slow page draws its number late
 const tabTo = async name => { const b = page1.locator('.tabsHeader .tab').filter({hasText: new RegExp(`^\\s*${name}\\s*$`)}).first(); await b.waitFor({timeout: 60000}); for (const t0 = Date.now(); Date.now() - t0 < 30000; await sleep(1000)) { if (/\bactive\b/.test(await b.getAttribute('class') || '')) break; await b.click(); } await sleep(6000); };      // the tabs of the page: the menu at the left has entries of the same name
 // a card and its list: others work in the app, so the list is counted right before and right after the card is read. The card lies between the two, and is the same number when they are the same
-const cards = async (c, tab, list) => {
+const cards = async (c, page_, tab, list) => {
+  const count = ([n, ws, v]) => typeof v === 'function' ? v() : total(ws, v);
   const seen_ = {}; let left = list;
   for (let i = 0; i < 4 && left.length; i++) {
-    const a = {}, b = {}, g = {}; for (const [n, ws, v] of left) a[n] = await total(ws, v); await openPage('ops'); await tabTo(tab); const t = await flat(); for (const [n] of left) g[n] = card(t, n); for (const [n, ws, v] of left) b[n] = await total(ws, v);
+    const a = {}, b = {}, g = {}; for (const x of left) a[x[0]] = await count(x); await openPage(page_); await tabTo(tab); const t = await flat(); for (const [n] of left) g[n] = card(t, n); for (const x of left) b[x[0]] = await count(x);
     for (const [n] of left) seen_[n] = {before: a[n], card: g[n], after: b[n]}; left = left.filter(([n]) => [a[n], g[n], b[n]].some(x => x === null) || g[n] < Math.min(a[n], b[n]) || g[n] > Math.max(a[n], b[n]));
   }
-  for (const [n, , v] of list) c.ok(`card ${n} = its list ${v}`, !left.some(x => x[0] === n), JSON.stringify(seen_[n]));
+  for (const [n, , v] of list) c.ok(`card ${n} = its list ${typeof v === 'function' ? '' : v}`, !left.some(x => x[0] === n), JSON.stringify(seen_[n]));
 };
 const card = (t, name) => { const m = t.match(new RegExp(name + '\\s*([\\d,]+)')); return m ? num(m[1]) : null; };
 const mine = async () => Promise.all(['d1', 'd2', 'd3', 'd4'].map(k => ref(S[k])));
@@ -588,13 +589,14 @@ const fresher = async (page_, good) => { for (let i = 0; i < 3; i++) { if (await
 const total = async (ws, view) => { await ems.list(ws, view); await sleep(3500); for (const t0 = Date.now(); ; await sleep(1500)) { const t = await flat(), m = t.match(/Total\s*([\d,]+)\s*row/i) || t.match(/All\s*\(?([\d,]+)\)?\s*(row|record)/i); if (m) return num(m[1]); if (/No records|No data/i.test(t)) return 0; if (Date.now() - t0 > 40000) return null; } };      // a slow page draws its number late
 const tabTo = async name => { const b = page1.locator('.tabsHeader .tab').filter({hasText: new RegExp(`^\\s*${name}\\s*$`)}).first(); await b.waitFor({timeout: 60000}); for (const t0 = Date.now(); Date.now() - t0 < 30000; await sleep(1000)) { if (/\bactive\b/.test(await b.getAttribute('class') || '')) break; await b.click(); } await sleep(6000); };      // the tabs of the page: the menu at the left has entries of the same name
 // a card and its list: others work in the app, so the list is counted right before and right after the card is read. The card lies between the two, and is the same number when they are the same
-const cards = async (c, tab, list) => {
+const cards = async (c, page_, tab, list) => {
+  const count = ([n, ws, v]) => typeof v === 'function' ? v() : total(ws, v);
   const seen_ = {}; let left = list;
   for (let i = 0; i < 4 && left.length; i++) {
-    const a = {}, b = {}, g = {}; for (const [n, ws, v] of left) a[n] = await total(ws, v); await openPage('ops'); await tabTo(tab); const t = await flat(); for (const [n] of left) g[n] = card(t, n); for (const [n, ws, v] of left) b[n] = await total(ws, v);
+    const a = {}, b = {}, g = {}; for (const x of left) a[x[0]] = await count(x); await openPage(page_); await tabTo(tab); const t = await flat(); for (const [n] of left) g[n] = card(t, n); for (const x of left) b[x[0]] = await count(x);
     for (const [n] of left) seen_[n] = {before: a[n], card: g[n], after: b[n]}; left = left.filter(([n]) => [a[n], g[n], b[n]].some(x => x === null) || g[n] < Math.min(a[n], b[n]) || g[n] > Math.max(a[n], b[n]));
   }
-  for (const [n, , v] of list) c.ok(`card ${n} = its list ${v}`, !left.some(x => x[0] === n), JSON.stringify(seen_[n]));
+  for (const [n, , v] of list) c.ok(`card ${n} = its list ${typeof v === 'function' ? '' : v}`, !left.some(x => x[0] === n), JSON.stringify(seen_[n]));
 };
 const card = (t, name) => { const m = t.match(new RegExp(name + '\\s*([\\d,]+)')); return m ? num(m[1]) : null; };
 const mine = async () => Promise.all(['d1', 'd2', 'd3', 'd4'].map(k => ref(S[k])));
@@ -604,15 +606,41 @@ await T.step(7, async c => {
   for (const [k, p, todo, d] of [['d1', N.item, 0, 1], ['d2', N.item, 1, 1], ['d3', N.sold, 1, 1], ['d4', N.item, 1, -2]]) { if (!S[k]) S[k] = await transfer(c, N.rp, B.customer, [[p, 1]], {'Scheduled Date': `${T.day(d)} 10:00`}); if (todo) await toDo(c, S[k], /Ready|Waiting/); }
   await c.until(TR, S.d3, {'Status': 'Waiting'}, 300); await c.until(TR, S.d4, {'Status': 'Ready'}, 300);
   await openPage('ops'); await ems.shot('o0'); await tabTo('Operations'); await pick('Operation Type', N.rp); const t = await flat(), refs = await mine(); await ems.shot('o1'); const shown = [...new Set(t.match(new RegExp(`${B.MA}/RP/\\d+`, 'g')) || [])]; c.eq('the list shows exactly the four', shown.sort().join(' '), refs.sort().join(' '));
-  await cards(c, 'Operations', ['Waiting', 'Ready', 'Late', 'Draft'].map(n => [n, TR, `${n} Transfers`])); await openPage('ops'); await tabTo('Operations'); await ems.shot('o2');
+  await cards(c, 'ops', 'Operations', ['Waiting', 'Ready', 'Late', 'Draft'].map(n => [n, TR, `${n} Transfers`])); await openPage('ops'); await tabTo('Operations'); await ems.shot('o2');
   await openPage('ops'); await tabTo('Operations'); await page1.getByText('New Transfer', {exact: true}).filter({visible: true}).first().click(); await sleep(6000); const f = await flat(); c.ok('New Transfer opens an empty form', /Operation Type/.test(f) && /Submit/.test(f), f.slice(-200)); await ems.shot('o3');
 }, {limit: 1200});
 await T.step(8, async c => {
   await openPage('ops'); await tabTo('Efficiency'); await ems.shot('e1'); const a = await flat(); c.saw(a.slice(a.indexOf('Efficiency'), a.indexOf('Efficiency') + 500)); await tabTo('Stock Metrics'); await ems.shot('e2'); const t = await flat(); c.saw(t.slice(t.indexOf('Stock Metrics'), t.indexOf('Stock Metrics') + 500));
-  await cards(c, 'Stock Metrics', [['Counts Due', SQ, 'Counts Due'], ['Reserved Stock Lines', SQ, 'Reserved Stock']]); await cards(c, 'Efficiency', [['Open Backorders', TR, 'Backorders']]);
+  await cards(c, 'ops', 'Stock Metrics', [['Counts Due', SQ, 'Counts Due'], ['Reserved Stock Lines', SQ, 'Reserved Stock'], ['Stock Balance Lines', SQ, 'On Hand'], ['To Replenish', 'Reordering Rules', 'To Replenish']]); await cards(c, 'ops', 'Efficiency', [['Open Backorders', TR, 'Backorders']]);
 }, {limit: 1200});
+// the rows of the list that stands on the page now
+const shownRows = async () => page1.evaluate(() => { const el = [...document.querySelectorAll('.sheetViewTable')].find(e => e.offsetHeight > 0); if (!el) return []; const t = e => (e.innerText || '').replace(/\s+/g, ' ').trim(), cols = {}, out = {};
+  el.querySelectorAll('.columnHead').forEach(h => { const id = (h.className.match(/control-head-([0-9a-z]+)/) || [])[1]; if (id) cols[id] = (h.querySelector('.text') || h).getAttribute('title') || t(h); });
+  el.querySelectorAll('[class*="control-val-"]').forEach(x => { const id = (x.className.match(/control-val-([0-9a-z]+)/) || [])[1], r = (x.className.match(/\brow-(\d+)\b/) || [])[1]; if (id && cols[id] && r !== undefined) (out[r] = out[r] || {})[cols[id]] = t(x); }); return Object.values(out).filter(o => Object.values(o).some(Boolean)); });
 await T.step(9, async c => {
-  await done(c, T.need('dl')); await c.until('Products', S.item, {'On Hand': 43}, 90); await openPage('rep'); await ems.shot('r1'); await tabTo('Moves').catch(() => {}); await ems.shot('r2'); await tabTo('Returns').catch(() => {}); await ems.shot('r3');
+  const N = S.names; await done(c, T.need('dl')); await c.until('Products', S.item, {'On Hand': 43}, 90);
+  await openPage('rep'); await tabTo('Stock'); await pick('Product', N.item); const own = await poll(shownRows, v => v && v.length && v.every(x => String(x.Product).includes(N.item.slice(0, 14))) && v.reduce((s, x) => s + num(x['On Hand']), 0) === 43, 60) || []; await ems.shot('r1');
+  c.eq('On Hand by location of the item, in all', own.reduce((s, x) => s + num(x['On Hand']), 0), 43); c.eq('its places', own.filter(x => num(x['On Hand'])).map(x => x.Location).sort().join(', '), [shelf('shelfA'), st(), `${B.BR}/Stock`].sort().join(', '));
+  await cards(c, 'rep', 'Stock', [['Stock Lines', SQ, 'On Hand'], ['Lots / Serial Numbers', LOT, LOT], ['Packages', 'Packages', 'Packages']]);
+  await cards(c, 'rep', 'Moves', [['Completed Lines', LINE, 'Completed Moves'], ['Adjustment Lines', LINE, 'Inventory Adjustment History']]);
+  const back = L.wsMeta(TR), view = back.views.find(v => v.name === 'Returns').viewId, stat = L.fieldOf(back, 'Status'), doneKey = stat.options.find(o => o.value === 'Done').key;      // Completed Returns: the view Returns, only what is Done
+  const doneReturns = async () => num(await api.call('Worksheet/GetFilterRowsTotalNum', {worksheetId: back.id, viewId: view, appId: '6cb4d051-a33c-4bf9-b56f-5f47f0e85dc9', searchType: 1, status: 1, pageSize: 50, pageIndex: 1, keyWords: '', filterControls: [{controlId: stat.controlId, dataType: stat.type, spliceType: 1, filterType: 2, values: [doneKey], dynamicSource: []}]}));
+  await cards(c, 'rep', 'Returns', [['Return Transfers', TR, 'Returns'], ['Completed Returns', TR, doneReturns]]);
+  const inList = async (view, good) => { await ems.list(LINE, view); return ((await search(N.item)) || []).filter(x => x.Product === N.item && good(x)); };
+  c.eq('adjustment lines of the item', (await poll(() => inList('Inventory Adjustment History', () => true), v => v && v.length === 3, 60) || []).map(x => num(x.Quantity)).sort((a, b) => b - a).join(', '), '30, 10, 8'); c.eq('delivered lines of the item', (await poll(() => inList('Completed Moves', x => /Customers/.test(x.To)), v => v && v.length === 1, 60) || []).map(x => num(x.Quantity)).join(', '), '5');
+}, {limit: 1200});
+await T.step(10, async c => {
+  // every box of the four pages, tab by tab: drawn, with a name, without an error and without a technical key
+  const BAD = /Cannot generate|failed to load|loading failed|no permission|without permission|undefined|\bNaN\b|\[object|something went wrong/i, KEY = /\b[0-9a-f]{24}\b|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/;
+  for (const [k, tabs] of [['ops', ['Operations', 'Efficiency', 'Stock Metrics']], ['rep', ['Stock', 'Moves', 'Returns']], ['atdate', ['']], ['forecast', ['']]]) { await openPage(k); for (const tab of tabs) {
+    if (tab) await tabTo(tab); const w = page1.locator('.widgetContent'), bad = []; let n = 0;
+    for (let i = 0; i < await w.count(); i++) {
+      const x = w.nth(i); if (!(await x.isVisible().catch(() => false))) continue; n++; await x.scrollIntoViewIfNeeded().catch(() => {}); let s = '';
+      for (const t0 = Date.now(); Date.now() - t0 < 60000; await sleep(1000)) { s = (await x.innerText().catch(() => '')).replace(/\s+/g, ' ').trim(); if (s && !/Loading data/i.test(s)) break; }
+      if (!s) bad.push(`box ${n} is empty`); else if (/Loading data/i.test(s)) bad.push(`still loading: ${s.slice(0, 40)}`); else if (BAD.test(s)) bad.push(`"${s.match(BAD)[0]}" in ${s.slice(0, 50)}`); else if (KEY.test(s)) bad.push(`technical key ${s.match(KEY)[0]} in ${s.slice(0, 40)}`); else if (/analysis/.test(await x.getAttribute('class') || '') && !/^[A-Z]/.test(s)) bad.push(`no name: ${s.slice(0, 40)}`);
+    }
+    await ems.shot(`p-${k}-${tab || 'all'}`); c.ok(`${k} ${tab}: every box is drawn and named, no error, no technical key`, n > 2 && !bad.length, bad.join(' · ') || `${n} boxes`);
+  } }
 }, {limit: 1200});
 await T.step(11, async c => {
   for (const k of ['rc', 'dr', 'd1', 'd2', 'd3', 'd4']) if (S[k]) await cancel(c, S[k]); if ((await api.get('Operation Types', T.need('rp'), ['Active'])).Active !== 'off') { await ems.open('Operation Types', S.rp); await press(c, 'Archive'); } await c.until('Operation Types', S.rp, {'Active': 'off'}, 90); await allIs(c, 'item', [43, 0, 43]);

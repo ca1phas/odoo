@@ -9,7 +9,7 @@ const lines = async order => api.related('Orders', order, 'Order Lines', ['Produ
 // the money comes: the window must offer the whole amount, Manual Payment of the journal Bank, today
 const pay = async (c, id, amount) => {
   await poll(async () => (await api.get('Invoices', id, ['Amount Due']))['Amount Due'], x => num(x) === amount, 60); await ems.open('Invoices', id); await ems.press('Pay', {confirm: false});
-  await poll(() => ems.value('Payment Amount'), x => num(x) === amount, 30);
+  for (let i = 0; i < 3 && num(await poll(() => ems.value('Payment Amount'), x => num(x) === amount, 15)) !== amount; i++) { c.saw('the Pay window did not fill in Payment Amount: closed and opened again'); await page.keyboard.press('Escape'); await sleep(3000); await ems.open('Invoices', id); await ems.press('Pay', {confirm: false}); }
   await c.form({'Payment Method': 'Manual Payment (Bank)', 'Payment Amount': amount, 'Payment Date': T.day(0)}); c.saved('Pay', await ems.submit()); await c.until('Invoices', id, {'Payment Status': 'Paid', 'Amount Due': 0}, 90);
 };
 // what a document books, debit less credit, by account: {'220100': 355.92, '440400': -324, …}
@@ -66,7 +66,7 @@ const lines = async order => api.related('Orders', order, 'Order Lines', ['Produ
 // the money comes: the window must offer the whole amount, Manual Payment of the journal Bank, today
 const pay = async (c, id, amount) => {
   await poll(async () => (await api.get('Invoices', id, ['Amount Due']))['Amount Due'], x => num(x) === amount, 60); await ems.open('Invoices', id); await ems.press('Pay', {confirm: false});
-  await poll(() => ems.value('Payment Amount'), x => num(x) === amount, 30);
+  for (let i = 0; i < 3 && num(await poll(() => ems.value('Payment Amount'), x => num(x) === amount, 15)) !== amount; i++) { c.saw('the Pay window did not fill in Payment Amount: closed and opened again'); await page.keyboard.press('Escape'); await sleep(3000); await ems.open('Invoices', id); await ems.press('Pay', {confirm: false}); }
   await c.form({'Payment Method': 'Manual Payment (Bank)', 'Payment Amount': amount, 'Payment Date': T.day(0)}); c.saved('Pay', await ems.submit()); await c.until('Invoices', id, {'Payment Status': 'Paid', 'Amount Due': 0}, 90);
 };
 // what a document books, debit less credit, by account: {'220100': 355.92, '440400': -324, …}
@@ -112,7 +112,7 @@ const lines = async order => api.related('Orders', order, 'Order Lines', ['Produ
 // the money comes: the window must offer the whole amount, Manual Payment of the journal Bank, today
 const pay = async (c, id, amount) => {
   await poll(async () => (await api.get('Invoices', id, ['Amount Due']))['Amount Due'], x => num(x) === amount, 60); await ems.open('Invoices', id); await ems.press('Pay', {confirm: false});
-  await poll(() => ems.value('Payment Amount'), x => num(x) === amount, 30);
+  for (let i = 0; i < 3 && num(await poll(() => ems.value('Payment Amount'), x => num(x) === amount, 15)) !== amount; i++) { c.saw('the Pay window did not fill in Payment Amount: closed and opened again'); await page.keyboard.press('Escape'); await sleep(3000); await ems.open('Invoices', id); await ems.press('Pay', {confirm: false}); }
   await c.form({'Payment Method': 'Manual Payment (Bank)', 'Payment Amount': amount, 'Payment Date': T.day(0)}); c.saved('Pay', await ems.submit()); await c.until('Invoices', id, {'Payment Status': 'Paid', 'Amount Due': 0}, 90);
 };
 // what a document books, debit less credit, by account: {'220100': 355.92, '440400': -324, …}

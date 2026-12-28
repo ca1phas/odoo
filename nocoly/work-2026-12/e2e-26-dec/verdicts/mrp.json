@@ -4,15 +4,13 @@
   {
    "id": "E2E-MRP-01",
    "verdict": "bug",
-   "why": "The workshop, the goods and the bill can be set up, every wrong value is refused with the right words, and the cost of one table is right (RM 158.94). But a work center saved with Active unticked comes back into use by itself a few seconds later, and so does a bill of materials.",
+   "why": "In round 4.1 the Overview of the new table bill left out the by-product, so one table cost 176.60 and not 158.94; the bill of round 3 still shows it.",
    "records": [
-    "Bills of Materials: TEST 26DEC MRP BOM-TABLE, BOM-PAD (archived)",
-    "Work Centers: TEST 26DEC MRP Cutting, Assembly, Old Press, Old Press B (both archived)",
-    "Products: TEST 26DEC MRP Dining Table and its six parts"
+    "Bills of Materials: TEST 26DEC MRP x4.1 and x4.1d BOM-TABLE"
    ],
    "not_tested": [],
    "findings": [
-    "E2E-MRP-B1"
+    "E2E-MRP-B6"
    ]
   },
   {
@@ -54,15 +52,14 @@
   {
    "id": "E2E-MRP-05",
    "verdict": "bug",
-   "why": "One sales order starts the cabinets and by itself the drawers; everything is made, delivered and costed right (RM 300.00 and RM 150.00, RM 450.00 out of stock). But the order made for the rest does not name the sales order in the field Sales Order, so the sales order does not list it.",
+   "why": "In repeat round 4.1 (both tries) the drawer order made by the automatic reordering rule did not name the order it was made for, so Sub-Assemblies of the cabinet order stayed empty.",
    "records": [
-    "Orders: S01045",
-    "Manufacturing Orders: WH/MO/00316, 00317, 00318",
-    "second look: Orders S01046, Manufacturing Orders WH/MO/00319, 00320 (made and delivered)"
+    "Manufacturing Orders: WH/MO/00567, 00568, 00574",
+    "Reordering Rules: REO/00623"
    ],
    "not_tested": [],
    "findings": [
-    "E2E-MRP-B2"
+    "E2E-MRP-B5"
    ]
   },
   {
@@ -248,49 +245,6 @@
  ],
  "findings": [
   {
-   "id": "E2E-MRP-B1",
-   "step": 3,
-   "kind": "bug",
-   "title": "A work center or a bill saved with Active unticked is active again after five seconds",
-   "happens": "The form of a new work center is saved with the box Active empty. The record is stored as not active. About five seconds later Active is ticked again, without a word. The work center stands in the view Work Centers, not in Archived, and new operations offer it. A new bill of materials saved with Active empty does the same.",
-   "should": "What the user chose on the form stays: the record is archived and is not offered.",
-   "repeat": "Manufacturing > Configuration > Work Centers > New: type a name, untick Active, save. Wait ten seconds and reload: Active is ticked. The log of the record shows Active 0 to 1, made by the automation. The same with Bills of Materials > New. Unticking the box again on the saved record holds.",
-   "cause": "Proved. The workflow 'Manufacturing - A work center made without the form gets what the form fills in' starts on every new record where Active is not ticked, and its first step 'It is in use' ticks Active. It cannot tell a box that the user emptied on the form from a record that came by file or API without a value. The bills have the same workflow (6b2be9d0f628c04aa3c2d74a). Read in the settings, not tried: 19 more workflows of the same kind start on 'A record is made, Active not ticked' (products, units, taxes, locations, pricelists and others).",
-   "where": "Work Centers 6b200b62050e3b2a11d0d33c / workflow 6b2be908becccd95cfaf171c; Bills of Materials 6b200b77050e3b2a11d0d347 / workflow 6b2be9d0f628c04aa3c2d74a",
-   "owner": "Casimir",
-   "effect": "A machine or a recipe that is not to be used stands in the list as usable, and nobody is told.",
-   "evidence": [
-    "Old Press: record log 15:30:38, Active 0 to 1 by workflow run 6b2f6d1effa867db91a545c7",
-    "Old Press B: off when saved, on 14 seconds later",
-    "BOM-PAD: off when saved, on 15 seconds later",
-    "shots/mrp/E2E-MRP-01-r1-3.jpg"
-   ],
-   "times_seen": 3,
-   "old": "",
-   "flow": "E2E-MRP-01"
-  },
-  {
-   "step": 8,
-   "kind": "bug",
-   "title": "The order for the rest does not name its sales order, and the sales order does not list it",
-   "happens": "A manufacturing order for a sales order is finished in part with Produce. The new order for the rest has the number of the sales order in Source, but its field Sales Order is empty and not shown. The sales order lists the first order and the order for the drawers under Other Info > Manufacturing Orders, not the order for the rest.",
-   "should": "The order for the rest belongs to the same sales order and is listed there, as in Odoo (sale_mrp/models/sale_order.py: all orders of the first level with the same reference, a backorder keeps the reference).",
-   "repeat": "Product with a bill and the route Replenish on Order (MTO). Orders > New: sell 2 of it, Confirm. When the manufacturing order reads Ready, type 1 in Quantity Producing, save, press Produce. Open the new order in the view Backorders: Source is there, Sales Order is not. Open the sales order, Other Info: only the first order is listed.",
-   "cause": "Proved in the settings: workflow 'Manufacturing Orders: Produce makes the quantity producing; the rest becomes a backorder' (6b2939bee4b29d3f7dd88f2f), step 'The backorder', copies Source, Deadline, Responsible, the bill and Backorder of, and leaves Sales Order (6b2b5d634c38d63d3e808687) without a value. Made For and Reordering Rule are left empty in the same step.",
-   "where": "Manufacturing Orders 6b200bba6833155b66a63a2e / workflow 6b2939bee4b29d3f7dd88f2f, step The backorder",
-   "owner": "Travis",
-   "effect": "The salesperson sees only the part that is done and does not see that the rest is still being made.",
-   "evidence": [
-    "WH/MO/00318, backorder of WH/MO/00316, S01045",
-    "WH/MO/00320, backorder of WH/MO/00319, S01046",
-    "shots/mrp/E2E-MRP-05-r1-8.jpg"
-   ],
-   "times_seen": 2,
-   "old": "MRP-B11",
-   "id": "E2E-MRP-B2",
-   "flow": "E2E-MRP-05"
-  },
-  {
    "step": 5,
    "kind": "bug",
    "title": "After a cancelled sales order the message counts the pieces ordered at first, not the pieces still on order",
@@ -332,6 +286,45 @@
    "old": "",
    "flow": "E2E-MRP-07",
    "id": "E2E-MRP-B4"
+  },
+  {
+   "step": 6,
+   "kind": "bug",
+   "title": "Automatic sub-order sometimes has no Made For",
+   "happens": "The drawer order is made (Source REO/00623) but Made For is empty and Sub-Assemblies of the cabinet order has no line.",
+   "should": "Made For names the cabinet order (Odoo links them).",
+   "repeat": "Confirm a cabinet order whose drawers have an automatic Manufacture rule, open the new drawer order.",
+   "cause": "not proved: the reorder workflow 6ac5be1dacc2cad9b036c5d4 sets Made For only from the order handed to it with a fresh request; the rule's log shows it is also asked by the newer workflow 6b318547ffa867db91ee3a0e, which writes only the time asked",
+   "where": "Reordering Rules / Inventory Reordering: Order",
+   "owner": "Teh Li Wei",
+   "effect": "The operator cannot see which order the sub-assembly belongs to.",
+   "evidence": [
+    "WH/MO/00568, 28/12 11:37",
+    "WH/MO/00574, 28/12 11:5x",
+    "same empty field in MRP-06 step 1, round 3"
+   ],
+   "times_seen": 2,
+   "flow": "E2E-MRP-05",
+   "id": "E2E-MRP-B5"
+  },
+  {
+   "step": 10,
+   "kind": "bug",
+   "title": "Overview of a bill sometimes leaves out the by-product",
+   "happens": "No By-product line; Cost by the Bill 176.60. Compute Cost from Bill then gives 176.60 too.",
+   "should": "By-product line 17.66 and cost 158.94.",
+   "repeat": "Make the bill of E2E-MRP-01 with a by-product at 10 %, press Overview.",
+   "cause": "not proved: the by-product record has the same values as in round 3 (share 10, Bill key = the bill); workflows of the overview unchanged since 23/12",
+   "where": "Bills of Materials / Manufacturing - Overview of a bill of materials 6b2b76dde4b29d3f7d478337",
+   "owner": "Casimir",
+   "effect": "The product gets too high a cost.",
+   "evidence": [
+    "x4.1 bill 10:22 and 10:27",
+    "x4.1d bill 11:04"
+   ],
+   "times_seen": 3,
+   "flow": "E2E-MRP-01",
+   "id": "E2E-MRP-B6"
   }
  ],
  "noticed": [

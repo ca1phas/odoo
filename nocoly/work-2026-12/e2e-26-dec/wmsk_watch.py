@@ -14,10 +14,10 @@ while True:
                 r=json.loads(l)
                 if not r['tag'].startswith('wmsk'): continue
                 bad=[c for c in r['checks'] if not c['pass']]; out.append(f"{rnd} {r['flow'][8:]}.{r['no']} {r['result']} {r['secs']}s"+(f" | {r['note'][:200]}" if r['result']!='pass' and r['note'] else '')+''.join(f"\n     x {c['label'][:80]} | got {c['got'][:150]} | want {c['want'][:110]}" for c in bad[:6]))
-                if r['result'] not in('pass','looked'): stop=True
+                pass
     json.dump(st,open(M,'w'))
     if stop or time.time()-t0>T: break
-    time.sleep(4)
+    time.sleep(10)
 # steps that passed go on one line
 line=[x for x in out if ' pass ' in x and '\n' not in x]; rest=[x for x in out if x not in line]
 if line: print('ok:',' '.join(x.split(' ')[1]+'('+x.split(' ')[3]+')' for x in line))

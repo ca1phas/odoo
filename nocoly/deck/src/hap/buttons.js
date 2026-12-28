@@ -39,13 +39,18 @@ export async function create(b, schema, rowId, title, done) {
   openNewWindow(target, { [c.back]: JSON.stringify([{ sid: rowId, name: title }]) }, done);
 }
 export const inWindow = (b, schema, rowId, done) => (mails(b) && b.click !== 3 && !b.ask ? openRecordWindow(schema, rowId, done) : pressInWindow(schema, rowId, b.name, done));
-// The workflows behind a button start some seconds later: look until the record has changed, then once more.
-export async function settle(schema, rowId, before, { secs = 40, onChange = () => {} } = {}) {
-  const t0 = Date.now(); let moved = false; let last = before;
-  while (Date.now() - t0 < secs * 1000) {
-    await sleep(moved ? 2500 : 1300);
+// The workflows behind a button start some seconds later, and often the first of them writes only a hidden note (Requested action, Requested by,
+// Selection) before the next one does the work. So a new time on the record is no answer yet: look until something the page may show has changed
+// (`shown` says what that is), then once more. It ends 20 seconds after the last news, and after 40 when nothing came at all. `onCalm`: only hidden
+// notes for some seconds, so the buttons may come back while the looking goes on.
+export async function settle(schema, rowId, old, { secs = 40, quiet = 20, calm = 8, shown = (r) => r.utime, onChange = () => {}, onCalm = () => {} } = {}) {
+  const t0 = Date.now(); const was = shown(old); let last = old.utime; let news = t0; let moved = false; let real = false; let told = false;
+  while (Date.now() - t0 < (moved ? 60 : secs) * 1000) {
+    await sleep(real ? 2500 : 1300);
     let now = null; try { now = await record(schema.id, rowId); } catch (e) { return e.code === 4 ? 'gone' : moved; } // 4: the button has deleted it
-    if (now.utime !== last) { moved = true; last = now.utime; onChange(now); } else if (moved) break;
+    if (now.utime !== last) { moved = true; last = now.utime; news = Date.now(); real = real || shown(now) !== was; onChange(now); continue; }
+    if (real || (moved && Date.now() - news > quiet * 1000)) break;
+    if (moved && !told && Date.now() - news > calm * 1000) { told = true; onCalm(); }
   }
   changed(schema.id); return moved;
 }

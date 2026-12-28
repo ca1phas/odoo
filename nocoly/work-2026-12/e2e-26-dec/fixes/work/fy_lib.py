@@ -54,3 +54,15 @@ def btn(ws,name):
     return _B[ws][name]
 def press(ws,name,row): return wfm.start_process(s,ws,btn(ws,name),sources=[row])
 def hms(): return now().strftime('%H:%M:%S')
+WANT={'Cancel':('Draft',),'Confirm':('Draft',),'Reset to Draft':('Paid','Canceled','Rejected'),'Mark as Sent':('Paid',),'Reject':('Paid',)}
+def pw(name,p,secs=60):
+    """press a button of a payment as a person does: when the status is the one that shows it; again when HAP still says no"""
+    t=time.time(); err=None
+    while time.time()-t<secs:
+        if val(PAY,'Status',one(PAY,p)) in WANT[name]:
+            try: return press(PAY,name,p)
+            except Exception as e:
+                err=e
+                if '不满足条件' not in str(e): raise
+        time.sleep(.7)
+    raise err or Stop(f'{name}: the status never was {WANT[name]}')

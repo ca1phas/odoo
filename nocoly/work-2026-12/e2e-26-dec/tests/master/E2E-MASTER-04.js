@@ -62,7 +62,8 @@ await T.step(8, async c => {
     await ems.addRow('Order Lines', {'Product': N.candle, 'Quantity': 1, 'Unit': N.box}); await ems.addRow('Order Lines', {'Product': N.candle, 'Quantity': 5}); const r = await ems.submit(); c.saved('quotation', r); S.so = r.rowId; }
   await c.until('Orders', T.need('so'), {'Total': 68, 'Sales Warning': /./}, 90);
   await c.lines('Orders', S.so, 'Order Lines', [{'Quantity': 1, 'Unit Price': 48}, {'Quantity': 5, 'Unit Price': 4}], {secs: 30});
-  const o = await api.get('Orders', S.so, ['Sales Warning', 'Products with a Sales Warning']); await ems.open('Orders', S.so); const t = await page.locator('body').innerText(); c.ok('quotation shows the warning keep away from heat', /keep away from heat/.test(t), JSON.stringify(o).slice(0, 250)); await ems.shot('warning');
+  const o = await api.get('Orders', S.so, ['Sales Warning', 'Products with a Sales Warning']); await ems.open('Orders', S.so); let t = ''; for (let i = 0; i < 20 && !/keep away from heat/.test(t); i++) { await sleep(1500); t = await page.locator('body').innerText(); }   // the table of product warnings is loaded after the form
+  c.ok('quotation shows the warning keep away from heat', /keep away from heat/.test(t), JSON.stringify(o).slice(0, 250)); await ems.shot('warning');
   if ((await api.get('Orders', S.so, ['Status'])).Status === 'Quotation') await press(c, 'Confirm');
   await c.until('Orders', S.so, {'Status': 'Sales Order'}, 75); await c.until('Products', S.candle, {'Forecasted': 127, 'On Hand': 144}, 90);
   S.delivery = S.delivery || await born('Orders', S.so, 'Deliveries'); await c.until('Transfers', T.need('delivery'), {'Status': /Ready|Done/}, 90);

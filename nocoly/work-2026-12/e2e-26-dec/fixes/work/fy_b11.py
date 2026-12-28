@@ -15,14 +15,23 @@ def paid(k,i,label):
         if s_['pay']=='Paid' and s_['entry']=='Posted' and s_['inv']=='Paid': break
         time.sleep(2)
     time.sleep(12); return p,state(p,i)
+WANT={'Cancel':('Draft',),'Confirm':('Draft',),'Reset to Draft':('Paid','Canceled','Rejected'),'Mark as Sent':('Paid',),'Reject':('Paid',)}
+def pw(name,p):
+    # as a person: the button is there only when the status is right
+    t=time.time()
+    while time.time()-t<40 and val(PAY,'Status',one(PAY,p)) not in WANT[name]: time.sleep(.5)
+    press(PAY,name,p)
 def run(q):
+    try: return run_(q)
+    except Exception as e: return q[0],q[1],'?',q[2],False,'SCRIPT '+repr(e)[:200]
+def run_(q):
     k,case,i,label,T=q; out=[]; p,b=paid(k,i,label); say(f'{k} {case}',hms(),'paid:',p,b['number'],b['entry'],b['inv'],b['due'])
     if b['inv']!='Paid': return k,case,p,i,False,'could not be paid: '+str(b)
     if case[0] in 'rf':
         g=float(case[1:])
         if case[0]=='f':
-            for n in ('Mark as Sent','Reject'): press(PAY,n,p); time.sleep(6)
-        press(PAY,'Reset to Draft',p); time.sleep(g); press(PAY,'Cancel',p); t0=time.time(); tc=hms(); gone=openp=None
+            for n in ('Mark as Sent','Reject'): pw(n,p); time.sleep(6)
+        pw('Reset to Draft',p); time.sleep(g); pw('Cancel',p); t0=time.time(); tc=hms(); gone=openp=None
         while time.time()-t0<T:
             v=state(p,i); d=time.time()-t0
             if gone is None and v['entry'] in('none','Cancelled'): gone=d
@@ -31,7 +40,7 @@ def run(q):
             time.sleep(1.2)
         return k,case,p,i,(openp is not None and openp<30 and gone<30),f"Cancel {tc}: entry gone after {gone and round(gone)} s, invoice open after {openp and round(openp)} s; now {state(p,i)}"
     a,b_,c=[float(z) for z in case[1:].split('-')]
-    press(PAY,'Reset to Draft',p); time.sleep(a); press(PAY,'Cancel',p); time.sleep(b_); press(PAY,'Reset to Draft',p); time.sleep(c); press(PAY,'Confirm',p); t0=time.time(); tc=hms(); ok=None
+    pw('Reset to Draft',p); time.sleep(a); pw('Cancel',p); time.sleep(b_); pw('Reset to Draft',p); time.sleep(c); pw('Confirm',p); t0=time.time(); tc=hms(); ok=None
     while time.time()-t0<T:
         v=state(p,i)
         if v['pay']=='Paid' and v['entry']=='Posted' and v['inv']=='Paid': ok=time.time()-t0; break
