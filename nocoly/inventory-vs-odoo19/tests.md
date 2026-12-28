@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1058**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1067**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1072,6 +1072,15 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1056"></a>S-1056 | 29 Dec | Transfers | a contact with a Customer Location of its own chosen on a delivery that is Ready: the transfer, its operation and its line go there, Validate: Done, the order line counts as delivered | right |
 | <a id="s-1057"></a>S-1057 | 29 Dec | Routes | Purchase taken off a product with the route Buy: a notice says that it cannot be purchased | right |
 | <a id="s-1058"></a>S-1058 | 29 Dec | Lots & Serial Numbers | Tracking switched to By Lots on a product with 94 in stock and no lot: a notice asks for a count | right |
+| <a id="s-1059"></a>S-1059 | 29 Dec | Transfers | an internal transfer to the hall with two lines, one of them with a deeper Final Location (Shop 2 / corner): Mark as To Do and Validate make two next transfers, one from the hall to Shop 2 and one from the hall to its corner, both Ready | right |
+| <a id="s-1060"></a>S-1060 | 29 Dec | Transfers | delivery in three steps, retested after the change of the push flow: Validate of the pick makes the pack transfer from Packing Zone to Output, Ready, with the usual final place of customers | right |
+| <a id="s-1061"></a>S-1061 | 29 Dec | Transfers | delivery in three steps for a customer with a place of its own: Validate of the pack transfer makes the last transfer to that place, on the head and on the operation, Ready | right |
+| <a id="s-1062"></a>S-1062 | 29 Dec | Transfers | Create Return on a delivery that went to a customer's own place: the return comes from that place and goes back to the stock, with the quantity delivered | right |
+| <a id="s-1063"></a>S-1063 | 29 Dec | Transfers | Return for Exchange on that return: question, then the return is Ready and a new delivery with the same goods goes to the same own place of the customer, it waits because the shelf is empty | right |
+| <a id="s-1064"></a>S-1064 | 29 Dec | Transfers | Receipt in three steps for a normal vendor (TWB/IN/07866, two pieces): Mark as To Do, Validate, then the quality control 07867 was made by itself to TWB/Quality Control and after its Validate the storage transfer 07868 to TWB/Stock, every step names the place of its rule and all its goods are reserved | right |
+| <a id="s-1065"></a>S-1065 | 29 Dec | Transfers | Delivery in three steps for a customer without an own place (order S02077, one piece): Pick 07869 to the Packing Zone, Pack 07870 to Output, delivery 07871 to Partners/Customers, each next transfer was made by itself after Validate, Ready, and the last one says Done | right |
+| <a id="s-1066"></a>S-1066 | 29 Dec | Transfers | Create Return and Return for Exchange on a delivery of a warehouse with three steps: the return 07872 goes from Partners/Customers to Input, and the goods in exchange start again with a Pick 07873 from Stock to the Packing Zone, Ready, whose goods end at Partners/Customers | right |
+| <a id="s-1067"></a>S-1067 | 29 Dec | Warehouses | Outgoing Shipments of my test warehouse from one step to three steps: route renamed to Deliver in 3 steps, the rules Pick, Packing Zone to Output and Output to Customers on, the one-step rule off, the MTO rule starts with a Pick, the rules end at Partners/Customers although a second place of the type Customer exists | right |
 
 ## Through the API
 
