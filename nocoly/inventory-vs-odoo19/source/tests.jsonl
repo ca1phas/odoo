@@ -858,3 +858,23 @@
 {"n": 858, "day": "28 Dec", "sheet": "Barcode", "result": "ok", "what": "scan screen: a lot past its removal date is scanned instead of the reserved one, 2 of 2, Validate says why it is not posted"}
 {"n": 859, "day": "28 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Removal Date emptied: the lot counts again"}
 {"n": 860, "day": "28 Dec", "sheet": "Transfers", "result": "bug", "what": "the two parts of a kit with a route on the line get a transfer of their own at every step, one transfer for both would do"}
+{"n": 861, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "two orders with lead times of 5 and 0 days confirmed: every operation has the day of its own line, the transfer the earliest, with When all products are ready the latest"}
+{"n": 862, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Scheduled Date typed on the transfer: all its open operations take it, their deadlines stay"}
+{"n": 863, "day": "28 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Scheduled Date typed on one operation: only this one changes, the transfer takes the earliest of its operations"}
+{"n": 864, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the first transfer of a chain is planned after the next one: the next one shows Planning Issue: Goods Arrive On with that day, the one after it nothing"}
+{"n": 865, "day": "28 Dec", "sheet": "Transfers", "result": "bug", "what": "that date was shown as year-month-day, repaired 07:48 and seen again 08:00 as 30/12/2026 03:30:00 PM"}
+{"n": 866, "day": "28 Dec", "sheet": "Transfers", "result": "bug", "what": "New Transfer: product added first, then another Scheduled Date typed: the operation kept the old date, repaired 07:59, seen right at 08:01"}
+{"n": 867, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the first transfer of the chain is planned earlier again: the planning issue is gone"}
+{"n": 868, "day": "28 Dec", "sheet": "Stock Moves", "result": "ok", "what": "When all products are ready: a later date typed on one operation, the transfer takes the latest, the other operation stays"}
+{"n": 869, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Delivery Date typed on a confirmed order: the Deadline of its delivery and of its operations follows, the planned dates stay"}
+{"n": 870, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "a line added to a confirmed order gets its own date, the operations that are there keep theirs"}
+{"n": 871, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Expected Arrival typed on a request for quotation, then Confirm Order: the receipt and all its operations take the typed day"}
+{"n": 872, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "another Expected Arrival typed on the confirmed purchase: receipt, operations and order lines follow"}
+{"n": 873, "day": "28 Dec", "sheet": "Reordering Rules", "result": "bug", "what": "two automatic rules order goods with 2 and 6 days of delivery on one request: before the repair of 08:15 both lines had one day, now each has its own, the order the earliest"}
+{"n": 874, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Confirm Order on it: every operation of the receipt has the day of its own line, the receipt the earliest"}
+{"n": 875, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "receipt done in part, Create Backorder: the rest keeps its own dates, the new receipt has the earliest"}
+{"n": 876, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the goods bought for a transfer are received: the transfer that waited for them is Ready"}
+{"n": 877, "day": "28 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "Scheduled Date typed on a new batch of two deliveries: both deliveries and their five operations take it, the deadlines stay"}
+{"n": 878, "day": "28 Dec", "sheet": "Operation Types", "result": "bug", "what": "Before scheduled date, order lines with 8 and 1 day: the later operation had the reservation day of the earlier one, repaired 10:12, seen right at 10:23 with 9 and 4 days"}
+{"n": 879, "day": "28 Dec", "sheet": "Operation Types", "result": "ok", "what": "Days Before Scheduled Date changed from 3 to 2: every open operation of the type gets the day before its own date"}
+{"n": 880, "day": "28 Dec", "sheet": "Operation Types", "result": "note", "what": "a delivery is reserved as a whole on the day of its first operation, also when a later operation has a later day"}

@@ -463,6 +463,23 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
 - *Workflows:* new are *Inventory - A lot reaches its removal date* and *Inventory - The removal date of a lot was changed*. Changed: *Products - On Hand and Forecasted follow the stock moves*, *Inventory Reordering: Refresh Replenishment* and *: Order*,
   both *Inventory - allocate stock*, *check posting availability*, *a line takes more from its own stock*, *refresh a posted line's stock balance*, and the scan screen (its copy in `screens/` is the live one).
 
+**Each operation of a transfer keeps its own date** (live since 07:41)
+
+- An order, a purchase and a rule give every operation its own *Scheduled Date* and *Deadline*. The transfer shows the earliest of its open operations, or the latest when its *Shipping Policy* is *When all products are ready*.
+- A date that a person types on the transfer, or on its batch, goes to all its open operations. A date typed on one operation changes only that one, and the transfer follows. A new *Delivery Date* of a sales order moves the deadlines only; a new
+  *Expected Arrival* typed on a purchase order moves its open receipts.
+- **Planning issue:** when an earlier transfer brings the goods later than the next one is planned, the next one shows *Planning Issue: Goods Arrive On* with that day. The line goes away by itself when the dates fit again.
+- *Purchases:* each operation of a receipt has the *Expected Arrival* of its own line. A day that was only worked out from the lines is no longer written on the whole receipt; a typed day still is. A request for quotation that a reordering rule or a dropship
+  makes has its *Order Deadline* at noon of the day, and its lines keep their own days of delivery. Requests made before 08:15 keep one day for all lines.
+- *Before scheduled date* (reservation method of an operation type): the day is worked out for each operation. The transfer is still reserved as a whole, on the day of its first operation.
+- *Not done, a proposal for Li Wei:* in Odoo a new deadline also moves the deadlines of the transfers before and after it, for example the day promised to a customer when the vendor is late. EMS keeps the promised day and shows the planning issue instead.
+- *Runs:* a new transfer needs one run less than before; a date typed on a transfer costs one run for the transfer and one for each operation.
+- *Workflows:* new are *Inventory - an operation's dates set its transfer's dates*, *Inventory - goods that come too late for an operation are a planning issue* and *Inventory Sub - one operation takes its own reservation day*. Changed: *Inventory - a
+  transfer's new Scheduled Date goes to its operations*, *Inventory - Initialize Transfer Draft*, *Inventory Sub - Purchase line to Stock Move*, *Inventory - a new Expected Arrival on a purchase order goes to its open receipts*, *Inventory Reordering:
+  Order*, *Inventory Sub - buy one dropship line*, *Inventory Sub - when one transfer reserves its goods*. Switched off: *Inventory - an operation's Deadline sets its transfer's Deadline* (ZZ obsolete). New fields on Transfers: *Planning Issue: Goods
+  Arrive On*, and hidden ones on Transfers and Stock Moves.
+- *When you write the date of a transfer in a workflow of your own:* write *Scheduled Date* on the transfer, its operations follow. When its operations shall have different dates, write them on the operations only.
+
 **Our mistakes on the way**
 
 - 03:04 to 03:28: *Inventory - a cancelled operation cancels the next ones* had a wrong filter. Three runs of hong (Travis)'s test failed at 03:27 because of it. Nothing was cancelled wrongly.
@@ -475,7 +492,7 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 
 **A. To be made as in Odoo**
 
-1. *Dates of the operations:* the date of the transfer must not be written over the earlier ones.
+1. *Dates of the operations:* done on 28 Dec, see above.
 2. *Archive* of a warehouse also archives the rule with which another warehouse supplies it.
 3. Decided on 27 Dec, 23:15: *Inventory - Location full path* no longer starts on *Full Location Path* (the older fault above). It saves runs as well.
 4. Decided on 27 Dec, 23:15: *Inventory Sub - one resupply route* no longer finds the transit places and the operation types *Pick* and *Pack* by name.

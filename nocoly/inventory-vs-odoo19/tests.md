@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-860**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-880**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -874,6 +874,26 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-858"></a>S-858 | 28 Dec | Barcode | scan screen: a lot past its removal date is scanned instead of the reserved one, 2 of 2, Validate says why it is not posted | right |
 | <a id="s-859"></a>S-859 | 28 Dec | Lots & Serial Numbers | Removal Date emptied: the lot counts again | right |
 | <a id="s-860"></a>S-860 | 28 Dec | Transfers | the two parts of a kit with a route on the line get a transfer of their own at every step, one transfer for both would do | was wrong, repaired later or written down |
+| <a id="s-861"></a>S-861 | 28 Dec | Transfers | two orders with lead times of 5 and 0 days confirmed: every operation has the day of its own line, the transfer the earliest, with When all products are ready the latest | right |
+| <a id="s-862"></a>S-862 | 28 Dec | Transfers | Scheduled Date typed on the transfer: all its open operations take it, their deadlines stay | right |
+| <a id="s-863"></a>S-863 | 28 Dec | Stock Moves | Scheduled Date typed on one operation: only this one changes, the transfer takes the earliest of its operations | right |
+| <a id="s-864"></a>S-864 | 28 Dec | Transfers | the first transfer of a chain is planned after the next one: the next one shows Planning Issue: Goods Arrive On with that day, the one after it nothing | right |
+| <a id="s-865"></a>S-865 | 28 Dec | Transfers | that date was shown as year-month-day, repaired 07:48 and seen again 08:00 as 30/12/2026 03:30:00 PM | was wrong, repaired later or written down |
+| <a id="s-866"></a>S-866 | 28 Dec | Transfers | New Transfer: product added first, then another Scheduled Date typed: the operation kept the old date, repaired 07:59, seen right at 08:01 | was wrong, repaired later or written down |
+| <a id="s-867"></a>S-867 | 28 Dec | Transfers | the first transfer of the chain is planned earlier again: the planning issue is gone | right |
+| <a id="s-868"></a>S-868 | 28 Dec | Stock Moves | When all products are ready: a later date typed on one operation, the transfer takes the latest, the other operation stays | right |
+| <a id="s-869"></a>S-869 | 28 Dec | Transfers | Delivery Date typed on a confirmed order: the Deadline of its delivery and of its operations follows, the planned dates stay | right |
+| <a id="s-870"></a>S-870 | 28 Dec | Transfers | a line added to a confirmed order gets its own date, the operations that are there keep theirs | right |
+| <a id="s-871"></a>S-871 | 28 Dec | Transfers | Expected Arrival typed on a request for quotation, then Confirm Order: the receipt and all its operations take the typed day | right |
+| <a id="s-872"></a>S-872 | 28 Dec | Transfers | another Expected Arrival typed on the confirmed purchase: receipt, operations and order lines follow | right |
+| <a id="s-873"></a>S-873 | 28 Dec | Reordering Rules | two automatic rules order goods with 2 and 6 days of delivery on one request: before the repair of 08:15 both lines had one day, now each has its own, the order the earliest | was wrong, repaired later or written down |
+| <a id="s-874"></a>S-874 | 28 Dec | Transfers | Confirm Order on it: every operation of the receipt has the day of its own line, the receipt the earliest | right |
+| <a id="s-875"></a>S-875 | 28 Dec | Transfers | receipt done in part, Create Backorder: the rest keeps its own dates, the new receipt has the earliest | right |
+| <a id="s-876"></a>S-876 | 28 Dec | Transfers | the goods bought for a transfer are received: the transfer that waited for them is Ready | right |
+| <a id="s-877"></a>S-877 | 28 Dec | Batch Transfers | Scheduled Date typed on a new batch of two deliveries: both deliveries and their five operations take it, the deadlines stay | right |
+| <a id="s-878"></a>S-878 | 28 Dec | Operation Types | Before scheduled date, order lines with 8 and 1 day: the later operation had the reservation day of the earlier one, repaired 10:12, seen right at 10:23 with 9 and 4 days | was wrong, repaired later or written down |
+| <a id="s-879"></a>S-879 | 28 Dec | Operation Types | Days Before Scheduled Date changed from 3 to 2: every open operation of the type gets the day before its own date | right |
+| <a id="s-880"></a>S-880 | 28 Dec | Operation Types | a delivery is reserved as a whole on the day of its first operation, also when a later operation has a later day | right, with a remark |
 
 ## Through the API
 

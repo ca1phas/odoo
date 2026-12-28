@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 761 items in 102 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 760 items in 102 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -14,14 +14,6 @@ Do, part 3A. 4 items: 1 different, 3 missing. Two settings that move the dates o
 | [A-073](a-menus-and-settings.md#a-073) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `security_lead` | Companies | Deliveries are planned some days before the promised date |
 | [A-083](a-menus-and-settings.md#a-083) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `use_security_lead` | Companies | Deliveries are planned some days before the promised date |
 | [I-143](i-routes-and-replenishment.md#i-143) | Lead days: vendor, manufacturing, rules, days to purchase, horizon | Reordering Rules | Vendor, manufacturing, rules and horizon; the settings Days to Purchase and Security Lead Time are missing |
-
-### <a id="opdates"></a>Dates of the operations of one transfer
-
-Do, part 3A. 1 item: 1 different. The date of the transfer is written over the earlier ones. Decided on 27 Dec.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-304](c-transfers.md#c-304) | Each operation of a transfer keeps its own date | Stock Moves › Scheduled Date | When the lead times differ, the date of the transfer is written over the earlier ones a few seconds later |
 
 ### <a id="whrule"></a>Archive of a warehouse leaves one rule on
 
@@ -257,15 +249,6 @@ Do, part 3A. 2 items: 1 different, 1 missing. Goods that go straight from the ar
 |---|---|---|---|
 | [H-167](h-places-and-packages.md#h-167) | Cross Dock Type `stock.warehouse.xdock_type_id` | Operation Types | No operation type Cross Dock (Input straight to Output) is made for a warehouse that receives and delivers in several steps; one can be added by hand |
 | [H-172](h-places-and-packages.md#h-172) | A warehouse makes its places, operation types, routes and rules | Warehouses | All of them except the operation type Cross Dock; those for manufacturing and repairs are made too |
-
-### <a id="delayalert"></a>A chain of transfers: the deadline goes on, and a warning when an earlier transfer is late
-
-Do, part 3A. 2 items: 1 different, 1 missing. The planner sees too late that goods for a delivery are late. A new date on the order goes to all its open transfers already; one that is typed on an operation stops at its own transfer.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-232](c-transfers.md#c-232) | JSON data for the popover widget `stock.picking.json_popover` | Transfers | The warning on a transfer when an earlier transfer of its chain comes too late |
-| [C-277](c-transfers.md#c-277) | A new deadline goes on to the other transfers of the chain | Transfers › Deadline | A new date on the order goes to all its open transfers; a deadline typed on one operation goes to its own transfer only, not to the others of the chain |
 
 ### <a id="routeorder"></a>The order in which routes and rules are tried
 
@@ -1156,6 +1139,14 @@ Later, when a customer needs it. 1 item: 1 missing. Only for a customer who read
 |---|---|---|---|
 | [A-055](a-menus-and-settings.md#a-055) | `full_traceability.barcode_separator` |   | The QR code with all serial numbers of a package is not made |
 
+### <a id="ownreserve"></a>Reservation days before the date, operation by operation
+
+Later, when a customer needs it. 1 item: 1 different. Only with Before scheduled date and with lines of one order that have different lead times: goods of the later line are held some days too early. A change would touch the reservation that every module uses.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-363](c-transfers.md#c-363) | Each operation of one transfer is reserved on its own day | Operation Types › Reservation Method | The day is kept for each operation, but the whole transfer is reserved on the day of its first operation |
+
 ### <a id="overview"></a>Overview with a card and counts for each operation type
 
 Leave as it is. 25 items: 23 different, 2 missing. It is on the Operation Deck, built by hong (Travis).
@@ -1238,6 +1229,14 @@ Leave as it is. 1 item: 1 different. The lines are chosen with Picked.
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [C-048](c-transfers.md#c-048) | Put in Pack `stock.move.line.action_put_in_pack` | Transfers › Put In Pack | The lines are chosen with Picked, not by ticking them in the list |
+
+### <a id="deadlinechain"></a>A new deadline moves the deadlines of the whole chain
+
+Leave as it is. 1 item: 1 different. Proposal of 28 Dec, for Li Wei to confirm. The promised day should not move because a vendor is late; since 28 Dec the planning issue says it instead. Nobody can type a deadline in Odoo either.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-277](c-transfers.md#c-277) | A new deadline goes on to the other transfers of the chain | Transfers › Deadline | A new date on the order goes to all its open transfers. Odoo also moves the deadlines of the transfers before and after them by the same days, also the day that was promised to another customer when the vendor is late; EMS keeps the promised day and shows the planning issue |
 
 ## No need: leave as it is
 
