@@ -1,10 +1,9 @@
 # Same as in Odoo, but not tested
 
-[Back to the overview](README.md). 51 items. They stand in the app and look like Odoo's, but no test shows that they work: nobody ran into the refusal, used the filter, printed the sheet or opened the list in a test. They are part of the acceptance test (part 8).
+[Back to the overview](README.md). 50 items. They stand in the app and look like Odoo's, but no test shows that they work: nobody ran into the refusal, used the filter, printed the sheet or opened the list in a test. They are part of the acceptance test (part 8).
 
 | No. | Odoo 19 | In EMS | Remark |
 |---|---|---|---|
-| [A-052](a-menus-and-settings.md#a-052) | `default_picking_policy` | Companies › Quotations › Shipping Policy |   |
 | [A-077](a-menus-and-settings.md#a-077) | `stock_move_email.stock_move_email_validation` | Companies › Email Confirmation | Switched off on purpose until Li Wei decides; the e-mail with the switch on is not tested |
 | [C-080](c-transfers.md#c-080) | Done `stock.move.done` | Stock Moves › Moves Analysis — List (quick filter Status) |   |
 | [C-081](c-transfers.md#c-081) | To Do `stock.move.future` | Stock Moves › Moves Analysis — List (quick filter Status) |   |

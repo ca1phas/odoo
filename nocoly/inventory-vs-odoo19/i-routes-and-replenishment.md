@@ -1,6 +1,6 @@
 # I. Routes, rules, replenishment and dropship
 
-[Back to the overview](README.md). 154 items: 86 same, 26 different, 41 missing, 1 in another module; 6 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 154 items: 87 same, 25 different, 41 missing, 1 in another module; 6 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -163,7 +163,7 @@
 | <a id="i-136"></a>I-136 | Pull rules: a chain of transfers for an order | [stock_rule.py:290](../../addons/stock/models/stock_rule.py#L290) | Same | Reordering Rules › Order; Orders › Confirm |   | [S-400](tests.md#s-400) [S-435](tests.md#s-435) [S-816](tests.md#s-816) [S-817](tests.md#s-817) [S-818](tests.md#s-818) [S-820](tests.md#s-820) [S-821](tests.md#s-821) [S-822](tests.md#s-822) [S-823](tests.md#s-823) [S-824](tests.md#s-824) [S-825](tests.md#s-825) [S-830](tests.md#s-830) |
 | <a id="i-137"></a>I-137 | Push rules: the next transfer comes by itself | [stock_rule.py:222](../../addons/stock/models/stock_rule.py#L222) | Same | Stock Rules |   | [S-184](tests.md#s-184) [S-444](tests.md#s-444) [S-458](tests.md#s-458) [S-468](tests.md#s-468) [S-1010](tests.md#s-1010) [S-1011](tests.md#s-1011) |
 | <a id="i-138"></a>I-138 | The parts of a kit follow the route of the order line | [stock_rule.py:41](../../addons/mrp/models/stock_rule.py#L41) | Same | Order Lines › Route |   | [S-826](tests.md#s-826) |
-| <a id="i-139"></a>I-139 | The route with the lowest sequence wins, also against Dropship | [stock_rule.py:541](../../addons/stock/models/stock_rule.py#L541) | Different | Order Lines › Dropship | A line with Dropship ticked follows no other route |   |
+| <a id="i-139"></a>I-139 | The route with the lowest sequence wins, also against Dropship | [stock_rule.py:541](../../addons/stock/models/stock_rule.py#L541) | Same | Order Lines › Routes; Routes › Sequence |   | [S-1091](tests.md#s-1091) [S-1092](tests.md#s-1092) [S-1093](tests.md#s-1093) |
 | <a id="i-140"></a>I-140 | The vendor is chosen by quantity, date and price | [stock_rule.py:174](../../addons/purchase_stock/models/stock_rule.py#L174) | Same | Reordering Rules; Vendor Pricelists |   | [S-204](tests.md#s-204) [A-52](tests.md#a-52) [A-53](tests.md#a-53) [A-54](tests.md#a-54) |
 | <a id="i-141"></a>I-141 | What is missing is ordered for exactly this order (Replenish on Order) | [stock_rule.py:59](../../addons/purchase_stock/models/stock_rule.py#L59) | Different | Routes › Replenish on Order (MTO) | Every delivery has its own line on the request for quotation. When nothing can be ordered, the goods come from stock and the order says so. Parts of manufacturing orders do not use it | [A-805](tests.md#a-805) |
 | <a id="i-142"></a>I-142 | How much to order: minimum, maximum, multiple | [stock_orderpoint.py:398](../../addons/stock/models/stock_orderpoint.py#L398) | Same | Reordering Rules › To Order |   | [S-204](tests.md#s-204) [S-214](tests.md#s-214) [S-221](tests.md#s-221) |

@@ -1,25 +1,8 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 748 items in 103 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 740 items in 99 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
-
-### <a id="leadtimes"></a>Days to Purchase, Security Lead Time for Sales
-
-Do, part 3A. 2 items: 2 missing. Two settings that move the dates of purchases and deliveries. Days to Purchase: done on 29 Dec. Security Lead Time for Sales follows; it needs the workflows of Orders.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [A-073](a-menus-and-settings.md#a-073) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `security_lead` | Companies | Deliveries are planned some days before the promised date |
-| [A-083](a-menus-and-settings.md#a-083) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `use_security_lead` | Companies | Deliveries are planned some days before the promised date |
-
-### <a id="laterdropship"></a>A dropship line that is added after Confirm
-
-Do, part 3A. 1 item: 1 missing. Found by Casimir on 28 Dec: the goods are never ordered.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [L-071](l-sales-and-purchase.md#l-071) | A dropship line added to a confirmed order is bought | Order Lines; Purchase Orders | No purchase order is made for it. A line that is there before Confirm gets one |
 
 ### <a id="limits"></a>200 numbers, 200 label lines, 100 transfers in one batch
 
@@ -109,16 +92,6 @@ Do, part 7. 16 items: 16 missing. Decided on 27 Dec. A paid module of Odoo, all 
 | [P-065](p-paid-parts.md#p-065) | Quality control points: for products, categories and operation types, with a team and a person responsible |   | Part of the paid module Quality |
 | [P-066](p-paid-parts.md#p-066) | Quality teams |   | Part of the paid module Quality |
 
-### <a id="severalroutes"></a>Several routes on one order line
-
-Do, part 3A, after the answer. 3 items: 3 different. Waits for Casimir's answer (asked in CLAIMS.md).
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [I-139](i-routes-and-replenishment.md#i-139) | The route with the lowest sequence wins, also against Dropship | Order Lines › Dropship | A line with Dropship ticked follows no other route |
-| [L-046](l-sales-and-purchase.md#l-046) | Route `sale.order.route_ids` | Order Lines › Route | One route for each line; several at once wait for Casimir's answer |
-| [L-049](l-sales-and-purchase.md#l-049) | Routes `sale.order.line.route_ids` | Order Lines › Route | One route for each line; several at once wait for Casimir's answer |
-
 ### <a id="multicompany"></a>Several companies in one app
 
 Decided: stays different from Odoo. 56 items: 18 different, 38 missing. Decided on 28 Dec: one copy of the app for each company. A difference from Odoo on purpose: EMS does not support several companies in one app. Nobody is limited to the records of a company, and the workflows take the first company.
@@ -191,15 +164,6 @@ Later, when a customer needs it. 1 item: 1 different. A small difference, only a
 | [I-157](i-routes-and-replenishment.md#i-157) | The vendor is chosen by the prices that are valid on the day the goods arrive | Reordering Rules; Vendor Pricelists | EMS takes the prices that are valid on the day of ordering. It makes a difference only when a price starts or ends within the lead time. The price on the line follows the Order Deadline, as in Odoo |
 
 ## Importance 2: the work takes longer, or information is missing
-
-### <a id="contactplaces"></a>Places of a contact (Customer Location, Vendor Location)
-
-Do, part 3A. 2 items: 2 different. Goods for or from one contact can go to a place of their own, for example a consignment place. Transfers made by hand, receipts and dropships: done on 29 Dec. The deliveries of sales orders follow.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-297](c-transfers.md#c-297) | A new transfer takes the customer or vendor location of its contact | Transfers › Contact, Source Location, Destination Location | Transfers made by hand, receipts and dropships use it; the delivery of a sales order does not yet |
-| [L-034](l-sales-and-purchase.md#l-034) | Customer Location `res.partner.property_stock_customer` | Contacts › Customer Location | Transfers made by hand and dropships use it; the delivery of a sales order does not yet |
 
 ### <a id="groupby"></a>Group the lists by a field
 

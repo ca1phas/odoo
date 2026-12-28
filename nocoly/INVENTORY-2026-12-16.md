@@ -503,7 +503,7 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
 - Every warehouse has two more hidden links, *Internal Transit Location* and *Inventory Location*, filled for all warehouses and by themselves for new ones. Resupply between warehouses, *Apply* and *Apply All* take the place from there.
 - *Resupply From*, *Archive* and *Unarchive* of a warehouse, *Buy to Resupply* and *Manufacture to Resupply* find their routes, rules and operation types by key. *Archive* also switches off the rule with which another warehouse supplies the archived one, and
   *Unarchive* switches it on again.
-- *Several routes:* our workflows can read several routes on one order line. The field takes one until Sales has changed it. When a route gets another name, the hidden route texts of the categories and package types that use it are written again.
+- When a route gets another name, the hidden route texts of the categories and package types that use it are written again.
 - *Paths of places:* a new name reaches all places below, also when several places are renamed at once through the API. Before, a place below could keep the old path. A place that is made below a place of a moment ago takes the name of its parent while the path is not there yet; three or four levels made by a script within one second can stay incomplete (see `TRANSFER-TO-CUSTOMER.md`).
 - *Unit of a purchase:* the reordering rule takes the unit of the vendor's price by record.
 - *Also repaired:* a push rule now works after an operation type without a warehouse, and a count that is typed and taken away again no longer ends in a failed run.
@@ -557,12 +557,38 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
 
 **Places of a contact** (live since 29 Dec, 04:00 and 04:14)
 
-- *Vendor Location* and *Customer Location* on a contact (built by Casimir, empty = the usual place). A receipt of a vendor with a place of its own comes from there; a dropship goes from the vendor's place to the customer's place. The deliveries of sales orders follow.
+- *Vendor Location* and *Customer Location* on a contact (built by Casimir, empty = the usual place). A receipt of a vendor with a place of its own comes from there; a dropship goes from the vendor's place to the customer's place.
 - On a transfer that is made or changed by hand, *Source Location* or *Destination Location* follow the contact and the operation type. Only a vendor's place, a customer's place or an empty field is replaced; an internal transfer, a receipt from a transit place and a
   return keep their places. (Odoo puts the vendor's place on a receipt from a transit place too.)
 - *For builders:* six hidden look-ups on Transfers (*… (Service)*, nothing is stored) and events on *Contact* and *Operation Type*. On a saved record, an event knows a field of a related record only when a look-up of the same form uses it; else it writes an empty value.
 - There can be several places of the types *Customer* and *Vendor* now. A step that looks for the usual one takes the oldest active one; please sort by *Created* in new steps.
 - *Workflows:* *Inventory - Purchase Order creates Receipt*, *Inventory - warehouse steps*.
+
+- *The next transfer* of a push rule and the goods in exchange for a return name the place where the goods end, also when it is a customer's own place (04:56 and 05:02). Goods for different end places get transfers of their own.
+- *Deliveries of sales orders* (06:05): the delivery goes to the *Customer Location* of the *Delivery Address*, with one or several steps, with a route of its own and with kits. Only a place of the type *Customer* counts here. A new *Delivery Address* on a confirmed order takes the
+  open delivery, its operations and its detailed lines along (06:16).
+- *Workflows:* *Inventory Sub - push one done move*, *Inventory - Return for Exchange*, *Inventory - Sales Order creates Delivery*, *Inventory Sub - One line of a confirmed sales order reaches its delivery*, *- One kit line …*, *- which rule of its own route brings an order line to the
+  customer*, *- Sales line to Stock Move*, *- one component of a kit line joins its delivery*, *- The moves of one delivery take its address*.
+
+**Days before the promised date** (live since 29 Dec, 06:05)
+
+- *Security Lead Time for Sales* on the company (built by Casimir, empty = none): a delivery is planned that many days before the promised day. *Scheduled Date* is the earlier day, *Deadline* stays the promised day. What the delivery waits for is ordered for the earlier day.
+- The company's *Shipping Policy* and these days were set for three minutes for the test (06:20 to 06:23) and put back.
+
+**A dropship line after *Confirm*** (live since 29 Dec, 06:34, corrected 06:40; asked by Casimir, Q5)
+
+- A line that is added to a confirmed order, or raised, is bought by itself, on the open request for quotation of the vendor when there is one. A lowered line lowers its request.
+- What the buyer decided stays: a request that was cancelled by hand or a quantity that was raised by hand is not touched while the order line itself does not change.
+- A purchase that the vendor has already is never changed. The order's *Delivery Message* and a notice to the salesperson and the buyer say how much is too much. (Odoo changes nothing there either, and says nothing.)
+- *Workflows:* new is *Inventory Sub - What is bought for a dropship line follows the order*. Changed: *Inventory - A changed line on a confirmed sales order asks for a delivery check*, *Inventory - The deliveries of a confirmed sales order follow its lines*,
+  *Inventory - Sales Order creates Delivery*, *Inventory Sub - buy one dropship line*.
+
+**Several routes on one order line** (field changed by Casimir on 29 Dec; our side live since 07:18, the steps before the delivery since 07:34)
+
+- *Routes* on an order line takes several. As in Odoo, a route that the product has itself comes first, then the route with the lowest *Sequence* that has a rule to the customer. This holds against *Dropship* and *Replenish on Order (MTO)* too. When none of the routes leads to a
+  customer, the routes of the product count.
+- The steps before the delivery are looked up in all routes of the line. The later ones follow the route that was found for the step after them; Odoo looks in all of them again. It makes a difference only when one way is spread over two routes.
+- *Workflows:* *Sales - a line bought for dropship*, *Inventory Sub - which rule of its own route brings an order line to the customer*, *Inventory Sub - what an operation waits for is ordered*.
 
 **Two notices on products** (built by Casimir on 28 Dec, tested on 29 Dec): *Tracking* is switched on while there is stock without a lot; *Purchase* is taken off a product with the route *Buy*. The person gets a notice after the change is saved; in Odoo it is a window in the form.
 
@@ -576,10 +602,10 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
 - A done scrap is closed after about 30 seconds, no longer after five minutes.
 - *Replenish* on a product asks for a *Vendor* by the key of the route, and the list of *Stock Valuation Account* on Locations stands in the order of the codes (both with Casimir).
 
-**The old ways, tested again on 29 Dec after all these changes** (S-1010 to S-1018, S-1031, S-1032)
+**The old ways, tested again on 29 Dec after all these changes** (S-1010 to S-1018, S-1031, S-1032, S-1064 to S-1072, S-1087 to S-1089, S-1093)
 
 - Receipts in one and in three steps, deliveries in one and in three steps, kits, returns, backorders, *No Backorder*, goods bought or made for an order, goods assigned from a receipt, cancelled receipts and orders; dropship on 28 Dec. All of them work as before.
-- 14 items of the list that no test had used before were tested too. One of part 3A is left for 3B: the *Shipping Policy* set for the whole company, because the company record was in use.
+- 14 items of the list that no test had used before were tested too. The *Shipping Policy* set for the whole company followed at 06:20 (S-1075, S-1078).
 
 **Our mistakes on the way**
 
@@ -589,6 +615,8 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
 - 15:44 to 16:33: *Inventory Sub - which rule of its own route brings an order line to the customer* read the rules without their sort order. No wrong result is known: the step after it sorts by itself.
 - 22:30 to 23:29: since the lines of an order share a transfer, cancelling one operation could have cancelled or let go the other operations of the same product on the next transfer. Found by reading, repaired; no case is known.
 - 29 Dec, 04:05 to 04:14: on a saved receipt or delivery, another contact without a place of its own emptied *Source Location* or *Destination Location*, and the form could not be saved until a place was chosen. Nothing wrong could be saved.
+- 29 Dec, 03:59 to 04:35: our test place was a second place of the type *Customer* while some steps still searched "the" customer place without an order. No wrong record was found. These steps have an order now.
+- 29 Dec, 06:34 to 06:40: a lowered dropship line did not lower its request for quotation. The function was six minutes old; only our own test order was touched.
 
 ### Written down for the next parts
 
