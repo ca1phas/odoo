@@ -112,3 +112,6 @@ deadlinechain|A new deadline moves the deadlines of the whole chain|3|no||Propos
 ownreserve|Reservation days before the date, operation by operation|3|later||Only with Before scheduled date and with lines of one order that have different lead times: goods of the later line are held some days too early. A change would touch the reservation that every module uses|
 effectivedate|Effective Date of a done transfer|3|later||The quantities, lots, places and packages of a done transfer can be corrected since 28 Dec, its day cannot. The day stands on the transfer, its operations and lines, in the stock report and in the value, so all of them would have to follow|
 addedgoods|Goods that are added to a delivery reach its sales order|2|wait|3A|The order line belongs to Sales (Casimir), asked in CLAIMS.md on 28 Dec|
+parentroutes|Routes of the categories above a product category|2|do|3B|Found on 28 Dec: a route on a category does not reach the products of the categories below it. Until then the route has to be set on each category that needs it|
+vendorday|The day on which a vendor price must be valid|1|later||A small difference, only around the first and the last day of a price|
+linekeepsprice|A purchase line keeps its price when a rule adds to it|2|wait|3A|The price workflow belongs to Purchase (hong (Travis)), asked in CLAIMS.md on 28 Dec|

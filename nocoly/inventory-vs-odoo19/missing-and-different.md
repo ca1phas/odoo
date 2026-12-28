@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 761 items in 103 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 760 items in 104 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -14,14 +14,6 @@ Do, part 3A. 4 items: 1 different, 3 missing. Two settings that move the dates o
 | [A-073](a-menus-and-settings.md#a-073) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `security_lead` | Companies | Deliveries are planned some days before the promised date |
 | [A-083](a-menus-and-settings.md#a-083) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `use_security_lead` | Companies | Deliveries are planned some days before the promised date |
 | [I-143](i-routes-and-replenishment.md#i-143) | Lead days: vendor, manufacturing, rules, days to purchase, horizon | Reordering Rules | Vendor, manufacturing, rules and horizon; the settings Days to Purchase and Security Lead Time are missing |
-
-### <a id="whrule"></a>Archive of a warehouse leaves one rule on
-
-Do, part 3A. 1 item: 1 different. Only a wrong display: nothing uses the rule. Decided on 27 Dec.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [H-174](h-places-and-packages.md#h-174) | Archiving a warehouse archives its resupply route with all its rules | Warehouses › Archive | The rule with which another warehouse supplies it still shows as active; nothing uses it |
 
 ### <a id="limits"></a>200 numbers, 200 label lines, 100 transfers in one batch
 
@@ -184,6 +176,14 @@ Decided: stays different from Odoo. 56 items: 18 different, 38 missing. Decided 
 | [N-035](n-prints-and-rights.md#n-035) | stock_storage_category multi-company `stock_storage_category_rule` | Roles | Nobody is limited to the records of one company |
 | [N-036](n-prints-and-rights.md#n-036) | Warehouse multi-company `stock_warehouse_comp_rule` | Roles | Nobody is limited to the records of one company |
 
+### <a id="vendorday"></a>The day on which a vendor price must be valid
+
+Later, when a customer needs it. 1 item: 1 different. A small difference, only around the first and the last day of a price.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [I-157](i-routes-and-replenishment.md#i-157) | The vendor is chosen by the prices that are valid on the day the goods arrive | Reordering Rules; Vendor Pricelists | EMS takes the prices that are valid on the day of ordering. It makes a difference only when a price starts or ends within the lead time. The price on the line follows the Order Deadline, as in Odoo |
+
 ## Importance 2: the work takes longer, or information is missing
 
 ### <a id="smallchecks"></a>Warnings and refusals that are missing
@@ -222,15 +222,6 @@ Do, part 3A. 3 items: 3 missing. Goods for or from one contact can go to a place
 | [C-297](c-transfers.md#c-297) | A new transfer takes the customer or vendor location of its contact | Transfers | Always the places of the operation type |
 | [L-034](l-sales-and-purchase.md#l-034) | Customer Location `res.partner.property_stock_customer` | Contacts | Another place for the goods of one customer (Contacts is Casimir's) |
 | [L-035](l-sales-and-purchase.md#l-035) | Vendor Location `res.partner.property_stock_supplier` | Contacts | Another place for the goods of one vendor (Contacts is Casimir's) |
-
-### <a id="crossdock"></a>Operation type Cross Dock for each warehouse
-
-Do, part 3A. 2 items: 1 different, 1 missing. Goods that go straight from the arrivals to the departures. Odoo makes this type for a warehouse that receives and delivers in several steps; in EMS it is added by hand. Goes well with the chain above.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [H-167](h-places-and-packages.md#h-167) | Cross Dock Type `stock.warehouse.xdock_type_id` | Operation Types | No operation type Cross Dock (Input straight to Output) is made for a warehouse that receives and delivers in several steps; one can be added by hand |
-| [H-172](h-places-and-packages.md#h-172) | A warehouse makes its places, operation types, routes and rules | Warehouses | All of them except the operation type Cross Dock; those for manufacturing and repairs are made too |
 
 ### <a id="routeorder"></a>The order in which routes and rules are tried
 
@@ -694,6 +685,14 @@ Do, part 3B. 1 item: 1 missing. To see who moved the goods without opening each 
 |---|---|---|---|
 | [C-195](c-transfers.md#c-195) | Done By `stock.move.line.create_uid` | Stock Move Lines | Odoo's Moves History says who did it (Done By) |
 
+### <a id="parentroutes"></a>Routes of the categories above a product category
+
+Do, part 3B. 1 item: 1 different. Found on 28 Dec: a route on a category does not reach the products of the categories below it. Until then the route has to be set on each category that needs it.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [F-032](f-products-and-forecast.md#f-032) | Parent Routes `product.category.parent_route_ids` | Product Categories › Routes | Only the routes of the category itself count (read again on 28 Dec); Odoo also takes those of the categories above it and shows them |
+
 ### <a id="lotseq"></a>A numbering of its own for the lots of a product
 
 Do, part 4. 2 items: 2 missing. Goes well with 1,000 numbers in one go.
@@ -811,6 +810,14 @@ Do, part 3A, after the answer. 1 item: 1 missing. The order line belongs to Sale
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [C-365](c-transfers.md#c-365) | Goods added to a delivery come onto its sales order | Order Lines | The goods leave the stock, but the order gets no line for them (ordered 0, delivered n), so nobody invoices them |
+
+### <a id="linekeepsprice"></a>A purchase line keeps its price when a rule adds to it
+
+Do, part 3A, after the answer. 1 item: 1 different. The price workflow belongs to Purchase (hong (Travis)), asked in CLAIMS.md on 28 Dec.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [I-158](i-routes-and-replenishment.md#i-158) | A purchase line keeps its price when a rule adds to it and no price of the vendor is valid | Purchase Orders › Products | The reordering rule keeps the price; seconds later the price workflow of Purchase puts in the product's cost, which can be 0 |
 
 ### <a id="defaultwh"></a>The usual warehouse, for the company and for each person
 
@@ -981,22 +988,6 @@ Later, when a customer needs it. 9 items: 9 different. EMS takes the first place
 | [H-090](h-places-and-packages.md#h-090) | Product `stock.package.destination/move_line_ids.product_id` | Stock Move Lines › To | The place of each line is set in the list before packing |
 | [H-091](h-places-and-packages.md#h-091) | Quantity `stock.package.destination/move_line_ids.quantity` | Stock Move Lines › To | The place of each line is set in the list before packing |
 
-### <a id="smallfields"></a>Small fields
-
-Later, when a customer needs it. 9 items: 5 different, 4 missing. For example the unit of a capacity, the routes of the parent category.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-207](c-transfers.md#c-207) | Picking Partner `stock.move.line.picking_partner_id` | Stock Move Lines › Transfer | No column with the contact in the list |
-| [C-230](c-transfers.md#c-230) | Destination `stock.picking.destination_country_code` | Transfers | A column of the list |
-| [C-260](c-transfers.md#c-260) | Zip `stock.picking.zip` | Transfers | A column of the list |
-| [F-032](f-products-and-forecast.md#f-032) | Parent Routes `product.category.parent_route_ids` | Product Categories › Routes | The routes of the parent categories are used, but not shown on the category |
-| [F-088](f-products-and-forecast.md#f-088) | Category Routes `product.template.route_from_categ_ids` | Product Categories › Routes | The routes of the category are used, but not shown on the product |
-| [G-049](g-lots-and-expiry.md#g-049) | You can only move a lot/serial to a new location if it exists in a single location. | Stock › Relocate | A lot has no field Location to change; its stock line is relocated |
-| [H-110](h-places-and-packages.md#h-110) | Sequence `stock.package.type.sequence` | Package Types | The first type of the list is Odoo's default |
-| [H-142](h-places-and-packages.md#h-142) | Product Uom `stock.storage.category.capacity.product_uom_id` | Storage Capacity Lines | The unit of the product is not shown |
-| [I-054](i-routes-and-replenishment.md#i-054) | Unity of measure `product.replenish.product_uom_id` | Product Variants › Replenish | In the unit of the product, no other unit can be chosen |
-
 ### <a id="wavelist"></a>Waves from ticked lines
 
 Later, when a customer needs it. 8 items: 6 different, 2 missing. In EMS the batch is made first, then its lines are chosen.
@@ -1011,6 +1002,21 @@ Later, when a customer needs it. 8 items: 6 different, 2 missing. In EMS the bat
 | [D-049](d-batches-and-waves.md#d-049) | Mode `stock.add.to.wave.mode` | Batch Transfers › Select Wave Operations, Add to Wave | The batch is made first, with its person |
 | [D-050](d-batches-and-waves.md#d-050) | Responsible `stock.add.to.wave.user_id` | Batch Transfers › Select Wave Operations, Add to Wave | The batch is made first, with its person |
 | [D-051](d-batches-and-waves.md#d-051) | Wave Transfer `stock.add.to.wave.wave_id` | Batch Transfers › Select Wave Operations, Add to Wave | The batch is made first, with its person |
+
+### <a id="smallfields"></a>Small fields
+
+Later, when a customer needs it. 8 items: 4 different, 4 missing. For example the unit of a capacity, the routes of the parent category.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-207](c-transfers.md#c-207) | Picking Partner `stock.move.line.picking_partner_id` | Stock Move Lines › Transfer | No column with the contact in the list |
+| [C-230](c-transfers.md#c-230) | Destination `stock.picking.destination_country_code` | Transfers | A column of the list |
+| [C-260](c-transfers.md#c-260) | Zip `stock.picking.zip` | Transfers | A column of the list |
+| [F-088](f-products-and-forecast.md#f-088) | Category Routes `product.template.route_from_categ_ids` | Product Categories › Routes | The routes of the category are used, but not shown on the product |
+| [G-049](g-lots-and-expiry.md#g-049) | You can only move a lot/serial to a new location if it exists in a single location. | Stock › Relocate | A lot has no field Location to change; its stock line is relocated |
+| [H-110](h-places-and-packages.md#h-110) | Sequence `stock.package.type.sequence` | Package Types | The first type of the list is Odoo's default |
+| [H-142](h-places-and-packages.md#h-142) | Product Uom `stock.storage.category.capacity.product_uom_id` | Storage Capacity Lines | The unit of the product is not shown |
+| [I-054](i-routes-and-replenishment.md#i-054) | Unity of measure `product.replenish.product_uom_id` | Product Variants › Replenish | In the unit of the product, no other unit can be chosen |
 
 ### <a id="smallprints"></a>Small prints
 

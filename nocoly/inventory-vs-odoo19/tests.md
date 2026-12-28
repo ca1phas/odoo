@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-909**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-942**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -923,6 +923,39 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-907"></a>S-907 | 28 Dec | Stock Move Lines | the package is taken off a done receipt again: the goods stand there without it | right |
 | <a id="s-908"></a>S-908 | 28 Dec | Transfers | Lock is the first button of an unlocked transfer, Unlock is in the menu Undo or Stop | right |
 | <a id="s-909"></a>S-909 | 28 Dec | Stock Move Lines | a receipt corrected to 0 after 5 of its goods were delivered: the stock shows -5, as Odoo does | right |
+| <a id="s-910"></a>S-910 | 28 Dec | Warehouses | Unarchive of a warehouse with 3 steps whose operation types had been renamed: places, nine types (the renamed ones too), its routes and rules are back, a route that it shares with another warehouse is not touched | right |
+| <a id="s-911"></a>S-911 | 28 Dec | Warehouses | Resupply From: the route gets six rules that use the renamed types of the supplying warehouse and the transit place its warehouse is linked to | right |
+| <a id="s-912"></a>S-912 | 28 Dec | Warehouses | the supplier taken off, Buy and Manufacture to Resupply unticked in one save: the resupply route with its rules, the Buy rule and the Manufacture rule are archived | right |
+| <a id="s-913"></a>S-913 | 28 Dec | Warehouses | both ticked again: the two rules are active again, no second one is made | right |
+| <a id="s-914"></a>S-914 | 28 Dec | Warehouses | New Warehouse: its links to Stock, Input, Quality Control, Packing Zone, Output, the transit place and the place for inventory adjustments are filled, routes with keys, Buy, Manufacture and MTO rule, nine operation types | right |
+| <a id="s-915"></a>S-915 | 28 Dec | Warehouses | Archive asks first, then archives the routes of only this warehouse with all their rules, also the rule with which another warehouse supplies it, a route for two warehouses, Buy and Manufacture stay | right |
+| <a id="s-916"></a>S-916 | 28 Dec | Warehouses | Unarchive brings all of them back, the rule of the supplying warehouse too, the route from a supplier that is archived itself stays archived | right |
+| <a id="s-917"></a>S-917 | 28 Dec | Warehouses | from one step to two steps in and out: the operation type Cross Dock (Input to Output, prefix and barcode with XD) is made and active | right |
+| <a id="s-918"></a>S-918 | 28 Dec | Transfers | New Transfer with the type Cross Dock: Input and Output are filled, the reference is TWX/XD/07608 | right |
+| <a id="s-919"></a>S-919 | 28 Dec | Warehouses | back to one delivery step: Cross Dock and Pick are archived, Storage stays | right |
+| <a id="s-920"></a>S-920 | 28 Dec | Stock | Counted 3 and Apply: the goods come from the place for inventory adjustments that the warehouse is linked to | right |
+| <a id="s-921"></a>S-921 | 28 Dec | Stock | Counted 0 and Apply All: the goods go back to it | right |
+| <a id="s-922"></a>S-922 | 28 Dec | Routes | a product category with the route Replenish on Order (MTO): the delivery of an order waits and a purchase is made for it | right |
+| <a id="s-923"></a>S-923 | 28 Dec | Routes | the category's route changed to Dropship: a new order line of that product is a dropship line by itself | right |
+| <a id="s-924"></a>S-924 | 28 Dec | Routes | the order line names another route: it is no dropship line any more, the line's own route wins | right |
+| <a id="s-925"></a>S-925 | 28 Dec | Routes | the order line names Dropship: it is a dropship line | right |
+| <a id="s-926"></a>S-926 | 28 Dec | Transfers | an order with a plain and a dropship line confirmed: a delivery from the stock, and a request for quotation with Deliver To Dropship and the customer's address | right |
+| <a id="s-927"></a>S-927 | 28 Dec | Transfers | the dropship purchase confirmed: a transfer Vendors to Customers, Ready | right |
+| <a id="s-928"></a>S-928 | 28 Dec | Transfers | the dropship transfer validated: Done, the order line counts as delivered, nothing is left to deliver | right |
+| <a id="s-929"></a>S-929 | 28 Dec | Routes | a second route on a category: both names stand in its text for the workflows | right |
+| <a id="s-930"></a>S-930 | 28 Dec | Package Types | a barcode that another package type has: refused, "Duplicates are not allowed" | right |
+| <a id="s-931"></a>S-931 | 28 Dec | Package Types | a negative width: refused, "Length, width, height and weights must be positive." | right |
+| <a id="s-932"></a>S-932 | 28 Dec | Package Types | a negative maximum weight: refused with the same message, with 20 it is saved | right |
+| <a id="s-933"></a>S-933 | 28 Dec | Routes | a route gets another name: the categories and package types that use it have the new name within 2 seconds, and it is still followed | right |
+| <a id="s-934"></a>S-934 | 28 Dec | Putaway Rules | goods that a push rule sends straight on (Automatic No Step Added) land on the shelf of the putaway rule, found by its record | right |
+| <a id="s-935"></a>S-935 | 28 Dec | Transfers | a transfer with an operation type that has no warehouse: Validate works and the push rule makes the next transfer, with the goods reserved | right |
+| <a id="s-936"></a>S-936 | 28 Dec | Stock | a count typed and taken away again before it was recorded: nothing fails, the count is empty, the stock unchanged | right |
+| <a id="s-937"></a>S-937 | 28 Dec | Reordering Rules | Order, the vendor sells in boxes of 10: 30 units become 3 boxes at the price of a box | right |
+| <a id="s-938"></a>S-938 | 28 Dec | Reordering Rules | Order again: the line of the open request for quotation goes from 3 to 5 boxes | right |
+| <a id="s-939"></a>S-939 | 28 Dec | Reordering Rules | Order after the vendor's price has run out: our run adds to the line and keeps its unit and its price (7 boxes at 50.00), but five seconds later the purchase line's own price workflow puts in the product's cost, 0.00. Odoo keeps the price. Asked of Purchase | was wrong, repaired later or written down |
+| <a id="s-940"></a>S-940 | 28 Dec | Reordering Rules | Order for a vendor without a price for the product: 11 of the product's own unit, without a price | right |
+| <a id="s-941"></a>S-941 | 28 Dec | Locations | a shelf with places below it renamed on its form: all of them take the new path | right |
+| <a id="s-942"></a>S-942 | 28 Dec | Transfers | an order cancelled after goods were ordered for it: its delivery is cancelled, and the purchase gets the to-do "S02003 was cancelled: is P00876 still needed?" | right |
 
 ## Through the API
 

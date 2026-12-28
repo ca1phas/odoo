@@ -52,3 +52,4 @@
 {"n": 1069, "ok": true, "what": "Delivery slip with a real signature"}
 {"n": 2001, "ok": true, "what": "App \"test\": the code that runs before Order makes anything gets rules that lead in a circle, of two and of three rules: refused, the rules are named; a good chain goes through. Not tried in EMS on purpose"}
 {"n": 2002, "ok": true, "what": "Two runs of Order on the same reordering rule in the same second, three times: ordered exactly once each time (by script, nobody can press that fast)"}
+{"n": 2003, "ok": true, "what": "Five places renamed at once through the API: all paths of the places below were right. By hand the places are renamed one after the other (S-941)"}

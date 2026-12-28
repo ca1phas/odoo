@@ -1,6 +1,6 @@
 # I. Routes, rules, replenishment and dropship
 
-[Back to the overview](README.md). 150 items: 82 same, 25 different, 42 missing, 1 in another module; 6 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 152 items: 82 same, 27 different, 42 missing, 1 in another module; 6 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -170,6 +170,8 @@
 | <a id="i-143"></a>I-143 | Lead days: vendor, manufacturing, rules, days to purchase, horizon | [stock_orderpoint.py:185](../../addons/stock/models/stock_orderpoint.py#L185) | Different | Reordering Rules | Vendor, manufacturing, rules and horizon; the settings Days to Purchase and Security Lead Time are missing | [A-65](tests.md#a-65) [S-435](tests.md#s-435) |
 | <a id="i-144"></a>I-144 | Missing goods without a rule are suggested | [stock_orderpoint.py:497](../../addons/stock/models/stock_orderpoint.py#L497) | Different | Reordering Rules | Worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10; Odoo does it each time the list is opened | [S-577](tests.md#s-577) [S-579](tests.md#s-579) [S-653](tests.md#s-653) [S-776](tests.md#s-776) |
 | <a id="i-145"></a>I-145 | Rules on Auto order once a day | [stock_orderpoint.py:696](../../addons/stock/models/stock_orderpoint.py#L696) | Same | Reordering Rules › Trigger | Every morning at 05:30. On 27 December the run made the request for quotation P00633 by itself | seen in the run history |
+| <a id="i-157"></a>I-157 | The vendor is chosen by the prices that are valid on the day the goods arrive | [stock_rule.py:178](../../addons/purchase_stock/models/stock_rule.py#L178) | Different | Reordering Rules; Vendor Pricelists | EMS takes the prices that are valid on the day of ordering. It makes a difference only when a price starts or ends within the lead time. The price on the line follows the Order Deadline, as in Odoo |   |
+| <a id="i-158"></a>I-158 | A purchase line keeps its price when a rule adds to it and no price of the vendor is valid | [stock_rule.py:308](../../addons/purchase_stock/models/stock_rule.py#L308) | Different | Purchase Orders › Products | The reordering rule keeps the price; seconds later the price workflow of Purchase puts in the product's cost, which can be 0 | [S-939](tests.md#s-939) |
 
 ## Refusals and warnings
 

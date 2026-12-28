@@ -410,10 +410,10 @@ Casimir: *Inventory - a reordering rule's Warehouse sets its Location*, *Invento
 **How to use a link in a workflow of yours:** *Retrieve Related Record* on the warehouse's link, then a short code step that hands on its Record ID or the word `none`, then *Get Single Data* with that value as Record ID. Without the code step the
 run fails when the link is empty (P33 in `TRAPS-HAP-CLI-0.9.md`).
 
-**Still found by a name or by a fixed record, not changed** (complete list since 28 Dec: [`inventory-vs-odoo19/found-by-name.md`](inventory-vs-odoo19/found-by-name.md))**:** *Inventory Sub - one resupply route* finds the two transit places and the operation types *Pick* and *Pack* by name; *Apply* and *Inventory - count selected balances* hold the record of
+**Still found by a name or by a fixed record on 27 Dec; Inventory's own were changed on 28 Dec, see part 3A below** (complete list since 28 Dec: [`inventory-vs-odoo19/found-by-name.md`](inventory-vs-odoo19/found-by-name.md))**:** *Inventory Sub - one resupply route* finds the two transit places and the operation types *Pick* and *Pack* by name; *Apply* and *Inventory - count selected balances* hold the record of
 *Inventory adjustment*, the two resupply workflows (Buy, Manufacture) that of their route. Repair and Unbuild Orders look for *Scrap* and *Stock* by name: asked of hong (Travis) in `CLAIMS.md`.
 
-**An older fault, found on the way, not changed.** When only the *name* of a place is changed through the API, places below it can keep the old path. *Inventory - Location full path* writes the paths below, but *Full Location Path* is itself one of
+**An older fault, found on the way; repaired on 28 Dec, see part 3A below.** When only the *name* of a place is changed through the API, places below it can keep the old path. *Inventory - Location full path* writes the paths below, but *Full Location Path* is itself one of
 the fields that start this workflow: each place below starts it again, may still read the old path of its parent, and writes it back. It happened to three places on 27 Dec at 20:10. On the screen the paths were right each time. Import and
 bulk edit were not tried.
 
@@ -496,10 +496,30 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
   worked out again*, *a done line gets its posted values back*. Changed: *Inventory - A detailed line added by hand gets its operation, unit and places*. The two rules *Inventory: completed operations are read-only* leave these fields to two new rules.
 - *For your workflows:* a workflow or an API call that writes a done line is not a correction: nothing is posted again. Press the buttons, or leave done lines alone.
 
+**Records are found by record or key, not by name** (live since 14:46; complete list: [`inventory-vs-odoo19/found-by-name.md`](inventory-vs-odoo19/found-by-name.md))
+
+- The routes *Buy*, *Manufacture* and *Dropship* have a hidden *System Route Key* (`buy`, `manufacture`, `dropship`), as *Replenish on Order (MTO)* had (`mto`). The activity type *To-Do* has a hidden *System Key* (`todo`). These records can be renamed or
+  translated now.
+- Every warehouse has two more hidden links, *Internal Transit Location* and *Inventory Location*, filled for all warehouses and by themselves for new ones. Resupply between warehouses, *Apply* and *Apply All* take the place from there.
+- *Resupply From*, *Archive* and *Unarchive* of a warehouse, *Buy to Resupply* and *Manufacture to Resupply* find their routes, rules and operation types by key. *Archive* also switches off the rule with which another warehouse supplies the archived one, and
+  *Unarchive* switches it on again.
+- *Several routes:* our workflows can read several routes on one order line. The field takes one until Sales has changed it. When a route gets another name, the hidden route texts of the categories and package types that use it are written again.
+- *Paths of places:* a new name reaches all places below, also when several places are renamed at once through the API. Before, a place below could keep the old path. A place that is made below a place of a moment ago takes the name of its parent while the path is not there yet; three or four levels made by a script within one second can stay incomplete (see `TRANSFER-TO-CUSTOMER.md`).
+- *Unit of a purchase:* the reordering rule takes the unit of the vendor's price by record.
+- *Also repaired:* a push rule now works after an operation type without a warehouse, and a count that is typed and taken away again no longer ends in a failed run.
+- *Workflows:* new are *Inventory - A route has another name: the categories and package types that use it* and its two sub-processes. No id of a route, rule, place or activity type stands in an Inventory workflow any more.
+
+**Operation type *Cross Dock*** (live since 15:13)
+
+- A warehouse that receives in two or three steps and delivers in two or three steps gets the operation type *Cross Dock*, from *Input* to *Output*, as in Odoo. With other steps it is switched off. Warehouses that exist already get it the next time their steps are
+  changed.
+
 **Our mistakes on the way**
 
 - 03:04 to 03:28: *Inventory - a cancelled operation cancels the next ones* had a wrong filter. Three runs of hong (Travis)'s test failed at 03:27 because of it. Nothing was cancelled wrongly.
 - 04:58 to 05:38: a rule on *Auto* that was asked in the same minute as an earlier run waited for the next run. Only our own test rules were hit, nothing was ordered twice.
+- 04:58 to 13:10: a manufacturing order that a reordering rule made had no *Made For*, no *Sales Order* and no order in its *Source* (8 orders). Found and repaired by hong (Travis).
+- 15:44 to 16:33: *Inventory Sub - which rule of its own route brings an order line to the customer* read the rules without their sort order. No wrong result is known: the step after it sorts by itself.
 
 ### Written down for the next parts
 
@@ -509,9 +529,9 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 **A. To be made as in Odoo**
 
 1. *Dates of the operations:* done on 28 Dec, see above.
-2. *Archive* of a warehouse also archives the rule with which another warehouse supplies it.
-3. Decided on 27 Dec, 23:15: *Inventory - Location full path* no longer starts on *Full Location Path* (the older fault above). It saves runs as well.
-4. Decided on 27 Dec, 23:15: *Inventory Sub - one resupply route* no longer finds the transit places and the operation types *Pick* and *Pack* by name.
+2. *Archive* of a warehouse also archives the rule with which another warehouse supplies it: done on 28 Dec.
+3. Decided on 27 Dec, 23:15: *Inventory - Location full path* no longer starts on *Full Location Path* (the older fault above). It saves runs as well. Done on 28 Dec.
+4. Decided on 27 Dec, 23:15: *Inventory Sub - one resupply route* no longer finds the transit places and the operation types *Pick* and *Pack* by name: done on 28 Dec.
 
 **B. Fixed Malaysian time: left as it is for now (decided 28 Dec)**
 

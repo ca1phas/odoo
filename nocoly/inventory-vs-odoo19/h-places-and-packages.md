@@ -1,6 +1,6 @@
 # H. Warehouses, locations, putaway, storage and packages
 
-[Back to the overview](README.md). 202 items: 124 same, 56 different, 20 missing, 2 in another module; 12 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 202 items: 127 same, 54 different, 19 missing, 2 in another module; 12 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -186,7 +186,7 @@
 | <a id="h-164"></a>H-164 | Output Location `stock.warehouse.wh_output_stock_loc_id` | [stock_warehouse_views.xml:55](../../addons/stock/views/stock_warehouse_views.xml#L55) | Different | Locations | Developer mode only in Odoo; kept, hidden in EMS |   |
 | <a id="h-165"></a>H-165 | Packing Location `stock.warehouse.wh_pack_stock_loc_id` | [stock_warehouse_views.xml:54](../../addons/stock/views/stock_warehouse_views.xml#L54) | Different | Locations | Developer mode only in Odoo; kept, hidden in EMS |   |
 | <a id="h-166"></a>H-166 | Quality Control Location `stock.warehouse.wh_qc_stock_loc_id` | [stock_warehouse_views.xml:53](../../addons/stock/views/stock_warehouse_views.xml#L53) | Different | Locations | Developer mode only in Odoo; kept, hidden in EMS |   |
-| <a id="h-167"></a>H-167 | Cross Dock Type `stock.warehouse.xdock_type_id` | [stock_warehouse_views.xml:65](../../addons/stock/views/stock_warehouse_views.xml#L65) | Missing | Operation Types | No operation type Cross Dock (Input straight to Output) is made for a warehouse that receives and delivers in several steps; one can be added by hand |   |
+| <a id="h-167"></a>H-167 | Cross Dock Type `stock.warehouse.xdock_type_id` | [stock_warehouse_views.xml:65](../../addons/stock/views/stock_warehouse_views.xml#L65) | Same | Operation Types |   | [S-917](tests.md#s-917) [S-918](tests.md#s-918) [S-919](tests.md#s-919) |
 
 ## What happens by itself
 
@@ -196,9 +196,9 @@
 | <a id="h-169"></a>H-169 | Room on a shelf: capacity, weight, same product | [stock_location.py:418](../../addons/stock/models/stock_location.py#L418) | Same | Storage Categories, Storage Capacity Lines |   | [S-508](tests.md#s-508) [S-509](tests.md#s-509) |
 | <a id="h-170"></a>H-170 | The next count date: by place, else once a year | [stock_location.py:378](../../addons/stock/models/stock_location.py#L378) | Same | Locations › Inventory Frequency; Companies › Annual Inventory Month |   | [S-242](tests.md#s-242) [S-79](tests.md#s-79) [A-135](tests.md#a-135) |
 | <a id="h-171"></a>H-171 | The weight of a package follows its lines | [stock_package.py:10](../../addons/stock_delivery/models/stock_package.py#L10) | Different | Packages › Weight | Worked out at Put In Pack and at Validate; a quantity changed by hand in between counts after Validate |   |
-| <a id="h-172"></a>H-172 | A warehouse makes its places, operation types, routes and rules | [stock_warehouse.py:351](../../addons/stock/models/stock_warehouse.py#L351) | Different | Warehouses | All of them except the operation type Cross Dock; those for manufacturing and repairs are made too | [S-810](tests.md#s-810) [S-186](tests.md#s-186) [S-737](tests.md#s-737) |
+| <a id="h-172"></a>H-172 | A warehouse makes its places, operation types, routes and rules | [stock_warehouse.py:351](../../addons/stock/models/stock_warehouse.py#L351) | Same | Warehouses |   | [S-186](tests.md#s-186) [S-737](tests.md#s-737) [S-810](tests.md#s-810) [S-914](tests.md#s-914) [S-917](tests.md#s-917) |
 | <a id="h-173"></a>H-173 | Another name or short name goes to types, routes and rules | [stock_warehouse.py:918](../../addons/stock/models/stock_warehouse.py#L918) | Same | Warehouses |   | [S-215](tests.md#s-215) [S-792](tests.md#s-792) |
-| <a id="h-174"></a>H-174 | Archiving a warehouse archives its resupply route with all its rules | [stock_warehouse.py:186](../../addons/stock/models/stock_warehouse.py#L186) | Different | Warehouses › Archive | The rule with which another warehouse supplies it still shows as active; nothing uses it | [S-737](tests.md#s-737) |
+| <a id="h-174"></a>H-174 | Archiving a warehouse archives its resupply route with all its rules | [stock_warehouse.py:186](../../addons/stock/models/stock_warehouse.py#L186) | Same | Warehouses › Archive |   | [S-737](tests.md#s-737) [S-915](tests.md#s-915) [S-916](tests.md#s-916) |
 | <a id="h-175"></a>H-175 | More or fewer steps change the places, types and rules | [stock_warehouse.py:863](../../addons/stock/models/stock_warehouse.py#L863) | Same | Warehouses › Incoming Shipments, Outgoing Shipments |   | [S-793](tests.md#s-793) [S-794](tests.md#s-794) |
 | <a id="h-176"></a>H-176 | Supply from another warehouse through transit | [stock_warehouse.py:702](../../addons/stock/models/stock_warehouse.py#L702) | Same | Warehouses › Resupply From |   | [S-223](tests.md#s-223) [S-547](tests.md#s-547) [A-313](tests.md#a-313) |
 
@@ -224,11 +224,11 @@
 | <a id="h-193"></a>H-193 | A package can't have one of its contained packages as destination container. | [stock_package.py:311](../../addons/stock/models/stock_package.py#L311) | Same | Packages › Container |   | [S-295](tests.md#s-295) [S-303](tests.md#s-303) |
 | <a id="h-194"></a>H-194 | Packages %(duplicate_names)s are moved to different locations while being in the same container %(container_name)s. | [stock_package.py:509](../../addons/stock/models/stock_package.py#L509) | Same | Transfers › Validate |   | [S-704](tests.md#s-704) |
 | <a id="h-195"></a>H-195 | Can't move a container having packages in another location (%(old_location)s) to a different location (%(new_location)s). | [stock_package.py:514](../../addons/stock/models/stock_package.py#L514) | Same | Transfers › Validate |   | [S-697](tests.md#s-697) |
-| <a id="h-196"></a>H-196 | unique(barcode) \| A barcode can only be assigned to one package type! | [stock_package_type.py:41](../../addons/stock/models/stock_package_type.py#L41) | Same | Package Types › Barcode |   | **not tested** |
+| <a id="h-196"></a>H-196 | unique(barcode) \| A barcode can only be assigned to one package type! | [stock_package_type.py:41](../../addons/stock/models/stock_package_type.py#L41) | Same | Package Types › Barcode |   | [S-930](tests.md#s-930) |
 | <a id="h-197"></a>H-197 | CHECK(height>=0.0) \| Height must be positive | [stock_package_type.py:45](../../addons/stock/models/stock_package_type.py#L45) | Same | Package Types |   | [A-217](tests.md#a-217) |
-| <a id="h-198"></a>H-198 | CHECK(width>=0.0) \| Width must be positive | [stock_package_type.py:49](../../addons/stock/models/stock_package_type.py#L49) | Same | Package Types | The rule stands in the app: sizes and weights must be positive; tried for one size only | **not tested** |
+| <a id="h-198"></a>H-198 | CHECK(width>=0.0) \| Width must be positive | [stock_package_type.py:49](../../addons/stock/models/stock_package_type.py#L49) | Same | Package Types |   | [S-931](tests.md#s-931) |
 | <a id="h-199"></a>H-199 | CHECK(packaging_length>=0.0) \| Length must be positive | [stock_package_type.py:53](../../addons/stock/models/stock_package_type.py#L53) | Same | Package Types |   | UF:WMS-01.10 |
-| <a id="h-200"></a>H-200 | CHECK(max_weight>=0.0) \| Max Weight must be positive | [stock_package_type.py:57](../../addons/stock/models/stock_package_type.py#L57) | Same | Package Types | The rule stands in the app: sizes and weights must be positive; tried for one size only | **not tested** |
+| <a id="h-200"></a>H-200 | CHECK(max_weight>=0.0) \| Max Weight must be positive | [stock_package_type.py:57](../../addons/stock/models/stock_package_type.py#L57) | Same | Package Types |   | [S-932](tests.md#s-932) |
 | <a id="h-201"></a>H-201 | CHECK(max_weight >= 0) \| Max weight should be a positive number. | [stock_storage_category.py:25](../../addons/stock/models/stock_storage_category.py#L25) | Same | Storage Categories › Maximum Weight |   | [A-219](tests.md#a-219) |
 | <a id="h-202"></a>H-202 | CHECK(quantity > 0) \| Quantity should be a positive number. | [stock_storage_category.py:64](../../addons/stock/models/stock_storage_category.py#L64) | Same | Storage Capacity Lines › Quantity | Quantity 0 was refused; the step is marked as failed for another part, repaired since | UF:WMS-01.8 |
 | <a id="h-203"></a>H-203 | UNIQUE(product_id, storage_category_id) \| Multiple capacity rules for one product. | [stock_storage_category.py:68](../../addons/stock/models/stock_storage_category.py#L68) | Same | Storage Capacity Lines |   | [S-232](tests.md#s-232) |

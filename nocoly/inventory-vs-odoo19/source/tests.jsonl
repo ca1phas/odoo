@@ -907,3 +907,36 @@
 {"n": 907, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "the package is taken off a done receipt again: the goods stand there without it"}
 {"n": 908, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "Lock is the first button of an unlocked transfer, Unlock is in the menu Undo or Stop"}
 {"n": 909, "day": "28 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "a receipt corrected to 0 after 5 of its goods were delivered: the stock shows -5, as Odoo does"}
+{"n": 910, "day": "28 Dec", "sheet": "Warehouses", "result": "ok", "what": "Unarchive of a warehouse with 3 steps whose operation types had been renamed: places, nine types (the renamed ones too), its routes and rules are back, a route that it shares with another warehouse is not touched"}
+{"n": 911, "day": "28 Dec", "sheet": "Warehouses", "result": "ok", "what": "Resupply From: the route gets six rules that use the renamed types of the supplying warehouse and the transit place its warehouse is linked to"}
+{"n": 912, "day": "28 Dec", "sheet": "Warehouses", "result": "ok", "what": "the supplier taken off, Buy and Manufacture to Resupply unticked in one save: the resupply route with its rules, the Buy rule and the Manufacture rule are archived"}
+{"n": 913, "day": "28 Dec", "sheet": "Warehouses", "result": "ok", "what": "both ticked again: the two rules are active again, no second one is made"}
+{"n": 914, "day": "28 Dec", "sheet": "Warehouses", "result": "ok", "what": "New Warehouse: its links to Stock, Input, Quality Control, Packing Zone, Output, the transit place and the place for inventory adjustments are filled, routes with keys, Buy, Manufacture and MTO rule, nine operation types"}
+{"n": 915, "day": "28 Dec", "sheet": "Warehouses", "result": "ok", "what": "Archive asks first, then archives the routes of only this warehouse with all their rules, also the rule with which another warehouse supplies it, a route for two warehouses, Buy and Manufacture stay"}
+{"n": 916, "day": "28 Dec", "sheet": "Warehouses", "result": "ok", "what": "Unarchive brings all of them back, the rule of the supplying warehouse too, the route from a supplier that is archived itself stays archived"}
+{"n": 917, "day": "28 Dec", "sheet": "Warehouses", "result": "ok", "what": "from one step to two steps in and out: the operation type Cross Dock (Input to Output, prefix and barcode with XD) is made and active"}
+{"n": 918, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "New Transfer with the type Cross Dock: Input and Output are filled, the reference is TWX/XD/07608"}
+{"n": 919, "day": "28 Dec", "sheet": "Warehouses", "result": "ok", "what": "back to one delivery step: Cross Dock and Pick are archived, Storage stays"}
+{"n": 920, "day": "28 Dec", "sheet": "Stock", "result": "ok", "what": "Counted 3 and Apply: the goods come from the place for inventory adjustments that the warehouse is linked to"}
+{"n": 921, "day": "28 Dec", "sheet": "Stock", "result": "ok", "what": "Counted 0 and Apply All: the goods go back to it"}
+{"n": 922, "day": "28 Dec", "sheet": "Routes", "result": "ok", "what": "a product category with the route Replenish on Order (MTO): the delivery of an order waits and a purchase is made for it"}
+{"n": 923, "day": "28 Dec", "sheet": "Routes", "result": "ok", "what": "the category's route changed to Dropship: a new order line of that product is a dropship line by itself"}
+{"n": 924, "day": "28 Dec", "sheet": "Routes", "result": "ok", "what": "the order line names another route: it is no dropship line any more, the line's own route wins"}
+{"n": 925, "day": "28 Dec", "sheet": "Routes", "result": "ok", "what": "the order line names Dropship: it is a dropship line"}
+{"n": 926, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "an order with a plain and a dropship line confirmed: a delivery from the stock, and a request for quotation with Deliver To Dropship and the customer's address"}
+{"n": 927, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the dropship purchase confirmed: a transfer Vendors to Customers, Ready"}
+{"n": 928, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "the dropship transfer validated: Done, the order line counts as delivered, nothing is left to deliver"}
+{"n": 929, "day": "28 Dec", "sheet": "Routes", "result": "ok", "what": "a second route on a category: both names stand in its text for the workflows"}
+{"n": 930, "day": "28 Dec", "sheet": "Package Types", "result": "ok", "what": "a barcode that another package type has: refused, \"Duplicates are not allowed\""}
+{"n": 931, "day": "28 Dec", "sheet": "Package Types", "result": "ok", "what": "a negative width: refused, \"Length, width, height and weights must be positive.\""}
+{"n": 932, "day": "28 Dec", "sheet": "Package Types", "result": "ok", "what": "a negative maximum weight: refused with the same message, with 20 it is saved"}
+{"n": 933, "day": "28 Dec", "sheet": "Routes", "result": "ok", "what": "a route gets another name: the categories and package types that use it have the new name within 2 seconds, and it is still followed"}
+{"n": 934, "day": "28 Dec", "sheet": "Putaway Rules", "result": "ok", "what": "goods that a push rule sends straight on (Automatic No Step Added) land on the shelf of the putaway rule, found by its record"}
+{"n": 935, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "a transfer with an operation type that has no warehouse: Validate works and the push rule makes the next transfer, with the goods reserved"}
+{"n": 936, "day": "28 Dec", "sheet": "Stock", "result": "ok", "what": "a count typed and taken away again before it was recorded: nothing fails, the count is empty, the stock unchanged"}
+{"n": 937, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order, the vendor sells in boxes of 10: 30 units become 3 boxes at the price of a box"}
+{"n": 938, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order again: the line of the open request for quotation goes from 3 to 5 boxes"}
+{"n": 939, "day": "28 Dec", "sheet": "Reordering Rules", "result": "bug", "what": "Order after the vendor's price has run out: our run adds to the line and keeps its unit and its price (7 boxes at 50.00), but five seconds later the purchase line's own price workflow puts in the product's cost, 0.00. Odoo keeps the price. Asked of Purchase"}
+{"n": 940, "day": "28 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order for a vendor without a price for the product: 11 of the product's own unit, without a price"}
+{"n": 941, "day": "28 Dec", "sheet": "Locations", "result": "ok", "what": "a shelf with places below it renamed on its form: all of them take the new path"}
+{"n": 942, "day": "28 Dec", "sheet": "Transfers", "result": "ok", "what": "an order cancelled after goods were ordered for it: its delivery is cancelled, and the purchase gets the to-do \"S02003 was cancelled: is P00876 still needed?\""}

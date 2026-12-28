@@ -1,6 +1,6 @@
 # Same as in Odoo, but not tested
 
-[Back to the overview](README.md). 68 items. They stand in the app and look like Odoo's, but no test shows that they work: nobody ran into the refusal, used the filter, printed the sheet or opened the list in a test. They are part of the acceptance test (part 8).
+[Back to the overview](README.md). 65 items. They stand in the app and look like Odoo's, but no test shows that they work: nobody ran into the refusal, used the filter, printed the sheet or opened the list in a test. They are part of the acceptance test (part 8).
 
 | No. | Odoo 19 | In EMS | Remark |
 |---|---|---|---|
@@ -50,9 +50,6 @@
 | [H-038](h-places-and-packages.md#h-038) | Virtual `stock.location.view` | Locations › Locations (quick filter Location Type) |   |
 | [H-184](h-places-and-packages.md#h-184) | This location's usage cannot be changed to view as it contains products. | Locations › Location Type |   |
 | [H-185](h-places-and-packages.md#h-185) | Internal locations having stock can't be converted | Locations › Location Type |   |
-| [H-196](h-places-and-packages.md#h-196) | unique(barcode) \| A barcode can only be assigned to one package type! | Package Types › Barcode |   |
-| [H-198](h-places-and-packages.md#h-198) | CHECK(width>=0.0) \| Width must be positive | Package Types | The rule stands in the app: sizes and weights must be positive; tried for one size only |
-| [H-200](h-places-and-packages.md#h-200) | CHECK(max_weight>=0.0) \| Max Weight must be positive | Package Types | The rule stands in the app: sizes and weights must be positive; tried for one size only |
 | [I-035](i-routes-and-replenishment.md#i-035) | Automatic `stock.warehouse.orderpoint.filter_creation_automatic_trigger` | Reordering Rules › Replenishment (quick filter Trigger) |   |
 | [I-036](i-routes-and-replenishment.md#i-036) | Manual `stock.warehouse.orderpoint.filter_creation_manual_trigger` | Reordering Rules › Replenishment (quick filter Trigger) |   |
 | [K-022](k-valuation.md#k-022) | Variation Account `account.account.account_stock_variation_id` | Chart of Accounts › Variation Account |   |
