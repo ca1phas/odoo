@@ -1,4 +1,6 @@
 # Operation Deck: the engine (25 December 2026)
+
+Icons named here (`icon:`) are the names in `src/ui/symbols.js`. A module has no colour of its own.
 One view plug-in, `nocoly/deck` (React 18, own CSS). A module is one configuration file; the engine draws the rest.
 Module of a view: its setting `module`, else the view's name ("Time Off"), else the launcher. Works as a view on any worksheet.
 Ready: 16 modules, 294 actions with the shared ones: crm, sales, pos, purchase, inventory, manufacturing, repairs, maintenance, fleet, invoicing, expenses, employees, timeoff, recruitment, project, contacts.

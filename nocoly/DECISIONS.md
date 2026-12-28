@@ -657,3 +657,11 @@ Built through the Nocoly MCP and hap-cli on the owner's brief and pre-approval o
 | 26 Dec 2026 | ~~**Seven hidden leftovers stay until Travis says delete**~~ | ~~A deleted button does not come back~~ (wrong: it does, from the trash). Settled the same night, next line | Claude |
 | 26 Dec 2026 | **Five hidden leftover buttons deleted; two kept and renamed *… – do not delete*** | Travis: "can delete but make sure there is no any issue after delete". The workflows of the two are run by ten others, the daily replenishment and the bank validation among them; HAP deletes a workflow together with its button | Travis |
 
+## The look of the Operation Deck (28 Dec 2026)
+
+| Date | Decision | Why | By |
+|---|---|---|---|
+| 28 Dec 2026 | **The Operation Deck wears the NOCOLY brand instead of Odoo's purple and teal**; how it works does not change (`deck/README.md`) | The user: "review the current custom view, make this view adapt to" the NOCOLY brand design | User |
+| 28 Dec 2026 | **The new look is live on all sixteen pages** | The user: "push it live on all sixteen pages", then "direct push and switch" | User |
+| 28 Dec 2026 | **No logo is added** | The guide allows only what is needed to understand the page, and the pages also go to customers | Claude |
+| 28 Dec 2026 | **Red, amber and green stay for late, waiting and done** | They were there and carry a real state; the guide asks for the user's agreement. The user: "Keep the state colours" | User |

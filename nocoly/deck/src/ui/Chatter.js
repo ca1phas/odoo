@@ -53,7 +53,7 @@ export default function Chatter({ schema, row, title, onEdit }) {
   return (
     <aside className="dk-chatter">
       <div className="dk-chat-top"><button type="button" className="dk-btn second" onClick={onEdit} title="Opens the app's own window, where notes are written">Log note</button>{ACT_LINK[schema.key] && <button type="button" className="dk-btn second" onClick={() => schedule(schema.key, id, title)}>Activity</button>}<span className="grow" />{(talk.data || []).length > 0 && <span className="muted"><Icon name="message" size={14} /> {talk.data.length}</span>}</div>
-      {(acts.data || []).length > 0 && <section><button type="button" className="dk-chat-sep" onClick={() => setOpen(!open)}><span><Icon name={open ? 'caret' : 'caretRight'} size={11} /> Planned Activities{!open && <em>{acts.data.length}</em>}</span></button>{open && acts.data.map((a) => <ActivityRow key={a.id} a={a} />)}</section>}
+      {(acts.data || []).length > 0 && <section><button type="button" className="dk-chat-sep" onClick={() => setOpen(!open)}><span><Icon name={open ? 'caret' : 'caretRight'} size={16} /> Planned Activities{!open && <em>{acts.data.length}</em>}</span></button>{open && acts.data.map((a) => <ActivityRow key={a.id} a={a} />)}</section>}
       {log.first ? <div className="dk-chat-b">{[1, 2, 3].map((i) => <div key={i}><Bone w="34px" h={34} /><span><Bone w="40%" /><Bone w="70%" /></span></div>)}</div> : shown.map((m, i) => {
         const d = String(m.at).slice(0, 10); const sep = i === 0 || d !== String(shown[i - 1].at).slice(0, 10);
         return (

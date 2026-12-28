@@ -1,5 +1,6 @@
 // The counters above Requests for Quotation: all of them and mine, urgent ones with a star, days from request to order.
 import React from 'react';
+import Icon from '../../ui/Icon.js';
 import { cx, useDeck } from '../../ui/kit.js';
 import { Stripped, countOf, filtered } from './strip.js';
 import { searchAll, useLoad } from '../../hap/rows.js';
@@ -27,7 +28,7 @@ export default function Rfqs() {
   const card = (i, low, show) => {
     const [label, ref, filter, tone] = CARDS[i]; const n = got.data && (low ? got.data.mine : got.data.all)[i]; const star = got.data && (low ? got.data.myStars : got.data.allStars)[i];
     const go = () => (ref === RFQ ? show(low ? [filter, mineOf(ref)] : [filter]) : openAction(ref, { title: low ? `My ${filter}` : filter, domain: filtered(ref, low ? [filter, mineOf(ref)] : [filter]).domain }));
-    const body = <>{n === null || n === undefined ? '–' : number(n, 0)}{star > 0 && <i>★ {star}</i>}</>;
+    const body = <>{n === null || n === undefined ? '–' : number(n, 0)}{star > 0 && <i><Icon name="starOn" size={14} /> {star}</i>}</>;
     return <button key={label} type="button" className={cx('dk-kpi', low ? 'low' : 'top', n > 0 && tone)} title={`${low ? 'My' : 'All'} ${label}`} onClick={go}>{low ? <span>{body}</span> : <><b>{body}</b><span>{label}</span></>}</button>;
   };
   return (

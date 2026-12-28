@@ -1,7 +1,7 @@
 // One value, the way Odoo shows its kind.
 import React from 'react';
 import Icon from './Icon.js';
-import { Avatar, Badge, Tag, Stars, cx, softColor } from './kit.js';
+import { Avatar, Badge, Tag, Stars, cx } from './kit.js';
 import { kind, text, choices, links, linkCount, people, files, isOn, num, has, remaining, date, unwrap, strip, short, money, starsOf } from '../hap/format.js';
 import { field, mayWrite } from '../hap/schema.js';
 import { matches } from '../hap/filter.js';
@@ -25,7 +25,7 @@ export default function Cell({ col, row, schema, action, list, onStar }) {
     if (col.badge) return <Badge tone={col.badge[o.value] || 'muted'}>{o.value}</Badge>;
     return w === 'badge' || (w !== 'text' && /(status|state)$/i.test(c.name)) ? <Badge color={o.color}>{o.value}</Badge> : <span>{o.value}</span>;
   }
-  if (k === 'opts') return <span className="dk-tags">{choices(c, v).map((o) => <Tag key={o.key} color={/^#/.test(o.color) ? undefined : undefined}>{o.value}</Tag>)}</span>;
+  if (k === 'opts') return <span className="dk-tags">{choices(c, v).map((o) => <Tag key={o.key}>{o.value}</Tag>)}</span>;
   if (k === 'user') return <span className="dk-people">{people(v).slice(0, 4).map((p, i, a) => <span key={p.id || i} className="dk-person"><Avatar person={p} size={list ? 22 : 24} />{a.length === 1 && <span>{p.name}</span>}</span>)}</span>;
   if (k === 'date' || k === 'datetime') {
     if (w === 'remaining' && !(col.plain && matches(schema, row, col.plain, me.id))) { const r = remaining(v); return r && <span className={cx('dk-when', r.tone)} title={r.text}>{text(c, v)}</span>; }
@@ -38,6 +38,6 @@ export default function Cell({ col, row, schema, action, list, onStar }) {
   if (col.money) return <span className="dk-money">{w === 'short' ? short(v) : money(v, symbolOf(schema, action, row, c))}</span>;
   if (k === 'num') return <span>{text(c, v, { money: false })}</span>;
   if (k === 'rich') return <span>{strip(v).slice(0, 200)}</span>;
-  if (w === 'tag') return <Tag color={softColor(text(c, v))}>{text(c, v)}</Tag>;
+  if (w === 'tag') return <Tag>{text(c, v)}</Tag>;
   return <span>{text(c, v)}</span>;
 }

@@ -96,18 +96,18 @@ export function SearchBar({ action, schema, st, set, autoFocus }) {
         <input ref={input} value={q} placeholder="Search..." onChange={(e) => { setQ(e.target.value); setAt(0); }} onKeyDown={key} data-search="" aria-label="Search" />
         {picks.length > 0 && <div className="dk-menu dk-suggest">{picks.map((p, i) => <button type="button" key={i} className={cx('dk-item', i === at && 'hover')} onMouseEnter={() => setAt(i)} onMouseDown={(e) => { e.preventDefault(); pick(p); }}><span className="dk-item-t">Search <b>{p.label || 'everything'}</b> for: <i>{q.trim()}</i></span></button>)}</div>}
       </div>
-      <Drop className="dk-search-more" title="Filters, groups, favorites" align="end" menuClass="dk-searchmenu" button={<Icon name="caret" size={13} />}>
+      <Drop className="dk-search-more" title="Filters, groups, favorites" align="end" menuClass="dk-searchmenu" button={<Icon name="caret" size={16} />}>
         <div className="dk-sm-col"><h6><Icon name="filter" size={13} className="c-filter" />Filters</h6>
           {filters.map((f, i) => (
             <React.Fragment key={f.id}>{i > 0 && f.group !== filters[i - 1].group && <Divider />}
-              {f.date ? (<><button type="button" className="dk-item more" onClick={() => setFold(fold === f.id ? '' : f.id)}><span className="dk-tick" /><span className="dk-item-t">{f.label}</span><Icon name={fold === f.id ? 'caret' : 'caretRight'} size={12} /></button>
+              {f.date ? (<><button type="button" className="dk-item more" onClick={() => setFold(fold === f.id ? '' : f.id)}><span className="dk-tick" /><span className="dk-item-t">{f.label}</span><Icon name={fold === f.id ? 'caret' : 'caretRight'} size={16} /></button>
                 {(fold === f.id || st.on.some((x) => x.startsWith(f.id + ' / '))) && <div className="dk-sub">{periods().map((g, n) => <React.Fragment key={n}>{n > 0 && <Divider />}{g.map((p) => <Item key={p.id} keep on={st.on.includes(`${f.id} / ${p.id}`)} onClick={() => toggle(`${f.id} / ${p.id}`)}>{p.label}</Item>)}</React.Fragment>)}</div>}</>)
                 : <Item keep on={st.on.includes(f.id)} onClick={() => toggle(f.id)}>{f.label}</Item>}
             </React.Fragment>))}
           {filters.length > 0 && <Divider />}<Item onClick={() => setDlg(true)} on={false}>Custom Filter...</Item></div>
         <div className="dk-sm-col"><h6><Icon name="layers" size={14} className="c-group" />Group By</h6>
           {groupRefs.map(({ r, p, c }) => { const label = (p.label || p.name).trim(); const isDay = ['date', 'datetime'].includes(kind(c)); const nm = (iv) => `${p.name}:${iv}${p.label ? '|' + p.label : ''}`; return isDay
-            ? (<React.Fragment key={r}><button type="button" className="dk-item more" onClick={() => setFold(fold === 'g' + r ? '' : 'g' + r)}><span className="dk-tick" /><span className="dk-item-t">{label}</span><Icon name={fold === 'g' + r ? 'caret' : 'caretRight'} size={12} /></button>
+            ? (<React.Fragment key={r}><button type="button" className="dk-item more" onClick={() => setFold(fold === 'g' + r ? '' : 'g' + r)}><span className="dk-tick" /><span className="dk-item-t">{label}</span><Icon name={fold === 'g' + r ? 'caret' : 'caretRight'} size={16} /></button>
               {(fold === 'g' + r || st.groups.some((g) => parseRef(g).name === p.name)) && <div className="dk-sub">{INTERVALS.map((iv) => <Item key={iv} keep on={st.groups.some((g) => parseRef(g).name === p.name && (parseRef(g).interval || 'month') === iv)} onClick={() => group(st.groups.find((g) => parseRef(g).name === p.name && parseRef(g).interval === iv) || nm(iv))}>{iv[0].toUpperCase() + iv.slice(1)}</Item>)}</div>}</React.Fragment>)
             : <Item key={r} keep on={st.groups.includes(r)} onClick={() => group(r)}>{label}</Item>; })}
           {groupRefs.length > 0 && <Divider />}

@@ -11,8 +11,8 @@ import { changed, sleep } from '../../hap/api.js';
 import { LIVE, UNPAID } from '../pos.js';
 import { CSS as TABLE, Money, at, linkOf, say } from './posParts.js';
 
-const CSS = `${TABLE}.dk-dialog-body>style+.pos-field{margin-top:0}.pos-sum{width:150px;text-align:right}.pos-count{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:6px 18px;margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:var(--radius)}.pos-count label{display:flex;align-items:center;justify-content:space-between;gap:8px}.pos-count input{width:76px;text-align:right}.pos-field{display:grid;gap:4px;margin-top:12px}.pos-field>b{font-weight:500}
-.pos-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pos-eq{color:var(--action)}.pos-foot{margin-right:auto;color:var(--muted);display:inline-flex;align-items:center;gap:8px}.dk-dialog .pos-t{margin-bottom:6px}.pos-t td .dk-in{min-height:28px;padding:2px 8px}`;
+const CSS = `${TABLE}.dk-dialog-body>style+.pos-field{margin-top:0}.pos-sum{width:150px;text-align:right}.pos-count{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px 16px;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:var(--radius)}.pos-count label{display:flex;align-items:center;justify-content:space-between;gap:8px}.pos-count input{width:76px;text-align:right}.pos-field{display:grid;gap:4px;margin-top:12px}.pos-field>b{font-weight:500}
+.pos-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.pos-eq{color:var(--action)}.pos-foot{margin-right:auto;color:var(--muted);display:inline-flex;align-items:center;gap:8px}.dk-dialog .pos-t{margin-bottom:8px}.pos-t td .dk-in{min-height:28px;padding:2px 8px}`;
 const R = (x) => Math.round((x + (x < 0 ? -1 : 1) * 1e-9) * 100) / 100 + 0; const digits = (v) => v.replace(/[^0-9]/g, ''); const amount = (v) => v.replace(/[^0-9.]/g, ''); /* 1,234.50 is 1234.50 */ const signed = (v) => v.replace(/[^0-9.-]/g, '').replace(/(?!^)-/g, ''); // a card can end below zero, after refunds
 const stateOf = (s, r) => say(s, r, 'Status');
 // asked anew each time: searchAll keeps its answers for half a minute, too long for a drawer

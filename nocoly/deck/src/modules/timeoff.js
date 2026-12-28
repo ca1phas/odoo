@@ -60,7 +60,7 @@ const allocation = {
 const analysis = { ...leave, create: false, views: ['graph', 'pivot', 'list', 'calendar'], search: { ...leave.search, default: ['Approved'] } };
 
 export default {
-  key: 'timeoff', name: 'Time Off', color: '#E3A233', home: 'dashboard',
+  key: 'timeoff', name: 'Time Off', home: 'dashboard',
   menus: [
     { label: 'My Time', items: ['dashboard', 'myTimeOff', 'myAllocations'] },
     { label: 'Overview', action: 'overview' },

@@ -2,7 +2,7 @@
 // load of the weeks around this one. Every number is counted with the filter of the list it opens, so both always agree.
 import React, { useMemo } from 'react';
 import Icon from '../../ui/Icon.js';
-import { Chart } from '../../ui/Report.js';
+import { Chart, COLOR_LATE, COLOR_LATER, COLOR_NOW } from '../../ui/Report.js';
 import { Badge, Bone, Divider, Drop, Item, cx, useDeck } from '../../ui/kit.js';
 import { DashFrame, Waiting, readAll } from './parts.js';
 import { domainOf, initial, useKept } from '../../engine/search.js';
@@ -15,8 +15,8 @@ import { JOBS, ORDERS } from '../manufacturing.js';
 
 const TILES = [['Draft', 'Draft'], ['Confirmed', 'Confirmed', 'info'], ['Waiting for Components', 'MO Pending', 'warning'], ['Late', 'Late', 'danger'], ['In Progress', 'In Progress', 'info'], ['To Close', 'To Close', 'success']];
 const TONE = { 'In Progress': 'success', Blocked: 'danger' };
-const CSS = `.dk-dash h4.still{cursor:default}.dk-motiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,150px),1fr));gap:8px;padding:8px 16px 4px}.dk-motiles button{border:0;border-radius:4px;padding:8px 10px;text-align:center;font-size:14px;line-height:1.35;background:var(--g200);color:var(--g700);cursor:pointer}.dk-motiles b{display:block;font-size:20px;font-weight:500}.dk-motiles button:hover span{text-decoration:underline}.dk-motiles button:focus-visible{outline:2px solid var(--action)}
-.dk-motiles .info{background:#d1ecf1;color:#0b5563}.dk-motiles .warning{background:#ffeec2;color:#7a5200}.dk-motiles .danger{background:#f8d7da;color:#842029}.dk-motiles .success{background:#d4edda;color:#1a6130}.dk-dash .dk-bcard .dk-dot{flex:none;width:14px;height:14px;padding:0;border:0;border-radius:50%;background:var(--g400);cursor:pointer}.dk-dash .dk-bcard .dk-dot.success{background:var(--success)}.dk-dash .dk-bcard .dk-dot.danger{background:var(--danger)}.dk-bcounts b.good{color:#1a6130}.dk-bcounts b.bad{color:var(--danger)}`;
+const CSS = `.dk-dash h4.still{cursor:default}.dk-motiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(46%,150px),1fr));gap:8px;padding:8px 16px 4px}.dk-motiles button{border:0;border-radius:4px;padding:8px 8px;text-align:center;font-size:14px;line-height:1.35;background:var(--g200);color:var(--g700);cursor:pointer}.dk-motiles b{display:block;font-size:20px;font-weight:500}.dk-motiles button:hover span{text-decoration:underline}.dk-motiles button:focus-visible{outline:2px solid var(--action)}
+.dk-motiles .info{background:var(--brand-100);color:var(--action-dark)}.dk-motiles .warning{background:var(--warning-soft);color:var(--warning-text)}.dk-motiles .danger{background:var(--danger-soft);color:var(--danger-text)}.dk-motiles .success{background:var(--success-soft);color:var(--success-text)}.dk-dash .dk-bcard .dk-dot{flex:none;width:14px;height:14px;padding:0;border:0;border-radius:50%;background:var(--g400);cursor:pointer}.dk-dash .dk-bcard .dk-dot.success{background:var(--success)}.dk-dash .dk-bcard .dk-dot.danger{background:var(--danger)}.dk-bcounts b.good{color:var(--success-text)}.dk-bcounts b.bad{color:var(--danger)}`;
 // The weeks around this one, by the planned start of the manufacturing order.
 function weeks() { const at = (n) => bucket(addDays(today(), 7 * n), 'week'); const [now, one, two] = [at(0), at(1), at(2)]; return [['Before', (d) => d < now.from], ['This Week', (d) => d >= now.from && d <= now.to], ['Next Week', (d) => d >= one.from && d <= one.to], ['+2 Weeks', (d) => d >= two.from && d <= two.to], ['Later', (d) => d > two.to]]; }
 
@@ -48,7 +48,7 @@ export default function Overview({ action }) {
         <div className="dk-bmain"><button type="button" className="dk-btn primary" onClick={() => go(c)}>{c.rows.length ? `${c.rows.length} Work Order${c.rows.length > 1 ? 's' : ''}` : 'Work Orders'}</button>
           <div className="dk-bcounts">{!work.data ? <Bone w="70%" /> : !jobs ? <small className="muted">Access denied</small> : <>{lines.map(([label, n, d, tone]) => <button type="button" key={label} className={cx(tone)} onClick={() => go(c, label, d)}><span>{label}</span><b>{n}</b></button>)}{c.hours > 0 && <button type="button" onClick={() => go(c, 'Load')}><span>Load</span><b>{number(c.hours, 1)} h</b></button>}</>}
             {c.oee !== null && <button type="button" title={`Target: ${number(c.target, 0)}%`} onClick={() => hours(c)}><span>OEE</span><b className={c.target && c.oee < c.target ? 'bad' : 'good'}>{number(c.oee, 0)}%</b></button>}</div></div>
-        <div className="dk-bchart">{work.data ? <Chart bare stacked height={72} type="bar" xs={c.plan.map((p) => p.label)} m={{ key: 'h', c: { dot: 1 } }} series={[{ label: 'Late, hours', color: '#ea6175', values: row(0) }, { label: 'This week, hours', color: '#43c5b1', values: row(1) }, { label: 'Planned, hours', color: '#4ea7f2', values: row(2) }]} onPick={(i) => go(c, c.plan[i].label, ofOrders(c, c.plan[i].l, JOBS.Open))} /> : <Bone h={56} />}</div>
+        <div className="dk-bchart">{work.data ? <Chart bare stacked height={72} type="bar" xs={c.plan.map((p) => p.label)} m={{ key: 'h', c: { dot: 1 } }} series={[{ label: 'Late, hours', color: COLOR_LATE, values: row(0) }, { label: 'This week, hours', color: COLOR_NOW, values: row(1) }, { label: 'Planned, hours', color: COLOR_LATER, values: row(2) }]} onPick={(i) => go(c, c.plan[i].label, ofOrders(c, c.plan[i].l, JOBS.Open))} /> : <Bone h={56} />}</div>
       </article>);
   };
   return (

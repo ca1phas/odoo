@@ -87,7 +87,7 @@ const moves = {
 const archive = { more: ['Archive', 'Unarchive'] };
 
 export default {
-  key: 'inventory', name: 'Inventory', color: '#875A7B', home: 'overview',
+  key: 'inventory', name: 'Inventory', home: 'overview',
   menus: [
     { label: 'Overview', action: 'overview' },
     { label: 'Operations', items: [{ label: 'Transfers', items: ['receipts', 'deliveries', 'internal', 'manufacturings', 'dropships'] }, { label: 'Jobs', items: ['batches', 'waves'] }, { label: 'Adjustments', items: ['physical', 'scrap', 'landedCosts'] }, { label: 'Procurement', items: ['replenishment', 'references'] }] },

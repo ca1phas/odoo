@@ -34,7 +34,7 @@ const expense = {
 const queue = (title, menu, domain, extra) => ({ ...expense, title, menu, domain, create: false, search: { ...expense.search, filters: filters.filter((f) => !['To Submit', 'Waiting Approval', 'To Post', 'Waiting Reimbursement', 'Paid', 'Refused'].includes(f.label)).filter((f, i, l) => f !== '-' || l[i - 1] !== '-') }, ...extra });
 
 export default {
-  key: 'expenses', name: 'Expenses', color: '#2C8397', home: 'myExpenses',
+  key: 'expenses', name: 'Expenses', home: 'myExpenses',
   menus: [
     { label: 'My Expenses', items: ['myExpenses', 'toProcess'] },
     { label: 'Expenses', items: ['toApprove', 'toPost', 'toPay', 'expenses'] },
