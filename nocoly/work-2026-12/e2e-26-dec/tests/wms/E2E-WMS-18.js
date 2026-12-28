@@ -181,7 +181,8 @@ await T.step(3, async c => {
 }, {limit: 1200});
 await T.step(4, async c => {
   const N = S.names; T.need('p1'); if ((await status(S.p1)) !== 'Done') { await ems.open(TR, S.p1); c.saved('Priority', await ems.edit(TR, S.p1, {'Priority': 'Urgent'})); await c.until(TR, S.p1, {'Priority': 'Urgent'}, 90); await done(c, S.p1); }
-  if ((await status(S.m1)) !== 'Done') { await c.until(TR, S.m1, {'Status': 'Ready'}, 300); await linesAre(c, S.m1, N.lamp, {[loc('packing')]: 6}); c.saw(`priority of the next transfer: ${(await api.get(TR, S.m1, ['Priority'])).Priority}`); c.eq('transfers of O1', (await xf(S.O1no)).length, 3); await done(c, S.m1); }
+  if ((await status(S.m1)) !== 'Done') { await c.until(TR, S.m1, {'Status': 'Ready'}, 300); await linesAre(c, S.m1, N.lamp, {[loc('packing')]: 6}); await c.rec(TR, S.m1, {'Priority': 'Normal'});      // Urgent was typed on the first transfer only; the next one stood there already (Odoo: the priority belongs to one transfer)
+    c.eq('transfers of O1', (await xf(S.O1no)).length, 3); await done(c, S.m1); }
   await c.until(TR, S.d1, {'Status': 'Ready'}, 300); await reservedIs(c, S.d1, N.lamp, 6); await linesAre(c, S.d1, N.lamp, {[loc('counter')]: 6});
 }, {limit: 1200});
 
@@ -341,7 +342,9 @@ await T.step(5, async c => {
   const N = S.names; T.need('m1'); if (!S.to8) { await reline(c, 'O1', 8); S.to8 = 1; }
   const l = await xfWait(S.O1no, l => l && open_(l).some(x => x['Source Location'] === loc('reserve'))); c.saw(`after 8: ${lean(open_(l))}`); c.ok('2 more are fetched from Reserve', open_(l).some(x => x['Source Location'] === loc('reserve')), lean(open_(l)));
   await demandIs(c, S.d1, N.lamp, 8);
-  for (let i = 0; i < 4; i++) { const o = open_(await xf(S.O1no)).filter(x => x.id !== S.d1); if (!o.length) { const more = await poll(async () => open_(await xf(S.O1no)).filter(x => x.id !== S.d1), v => v && v.length, 20); if (!more || !more.length) break; continue; } const r = o.find(x => x.Status === 'Ready') || o[0]; c.eq(`demand of ${r.Reference}`, await demand(r.id, N.lamp), 2); await c.until(TR, r.id, {'Status': 'Ready'}, 300); await sleep(3000); await done(c, r.id); }
+  // both transfers of the second chain stand there at once; the one that is Ready is next, the other one waits for it
+  const rest = async () => open_(await xf(S.O1no)).filter(x => x.id !== S.d1);
+  for (let i = 0; i < 4; i++) { const o = (await rest()).length ? await rest() : await poll(rest, v => v && v.length, 20); if (!o || !o.length) break; const r = await poll(async () => (await rest()).find(x => x.Status === 'Ready'), undefined, 300); c.ok('one of the open transfers is Ready', !!r, lean(o)); if (!r) break; c.eq(`demand of ${r.Reference}`, await demand(r.id, N.lamp), 2); await sleep(3000); await done(c, r.id); }
   await c.until(TR, S.d1, {'Status': 'Ready'}, 300); await reservedIs(c, S.d1, N.lamp, 8); await done(c, S.d1);
   await c.lines(OR, S.O1, 'Order Lines', [{'Product': N.lamp, 'Quantity Delivered': 8}], {secs: 90, exact: false}); await c.until(OR, S.O1, {'Delivery Status': 'Fully Delivered'}, 90); await stockIs(c, N.lamp, {[loc('reserve')]: [22, 0, 22], [shelf('shelfB')]: [10, 0, 10]});
 }, {limit: 1200});

@@ -2296,7 +2296,7 @@
      "no": 4,
      "do": "Set Priority Urgent on the first transfer and Validate it. Validate the transfer that follows.",
      "where": "Transfers",
-     "expect": "After the first one the transfer from [Packing table] to [Counter] is Ready by itself with its 6; no further transfer is made. After it the delivery is Ready with 6 reserved on [Counter].",
+     "expect": "After the first one the transfer from [Packing table] to [Counter] is Ready by itself with its 6; no further transfer is made. Its Priority stays Normal, because Urgent was typed on the first transfer only (as in Odoo). After it the delivery is Ready with 6 reserved on [Counter].",
      "type": "automation",
      "covers": []
     },

@@ -17,9 +17,10 @@ def mask(t):
     return re.sub(r'https://[\w./-]*/(public|form|r|share)/[\w/-]{12,}','<link>',t)
 def copy(sub,ends,skip=()):
     for r,ds,fs in os.walk(f'{U}/{sub}'):
-        ds[:]=[d for d in ds if d not in('dev','state','shots') and not d.startswith('try')]
+        ds[:]=[d for d in ds if d not in('dev','state','shots','node_modules','dist') and not d.startswith('try') and not (sub=='fixes/work' and (d in('nocoly','deck_before') or d.startswith('brand')))]
         for f in fs:
             if not f.endswith(ends) or f in skip or f.startswith('E2E-DEV') or 'E2E-MASTER-99' in f: continue
+            if sub=='fixes/work' and os.path.getsize(os.path.join(r,f))>300000: continue
             p=os.path.join(r,f); q=os.path.join(D,os.path.relpath(p,U)); os.makedirs(os.path.dirname(q),exist_ok=True); t=mask(open(p,encoding='utf-8',errors='replace').read()); open(q,'w',encoding='utf-8').write(firm(t) if sub in('results','rounds','verdicts','steady') else t)
 A=os.path.join(D,'../../artifacts/ems-e2e-test'); os.makedirs(A,exist_ok=True); os.makedirs(f'{D}/page',exist_ok=True)
 for f in ('report.py','index.html','SPEC.md'):
