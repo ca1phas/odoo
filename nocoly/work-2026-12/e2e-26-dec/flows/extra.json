@@ -3654,7 +3654,7 @@
      "no": 6,
      "do": "Tick B and C in the list, press Send Reminder, read the question and answer yes. Wait a minute and open the newest record of this customer in Statements of Account.",
      "where": "Invoicing › Invoices › Overdue; Statements of Account",
-     "expect": "The question says that each customer gets one, with everything they have open. Travis is told \"1 customer was sent a payment reminder.\" One Payment Reminder: level Second Reminder (35 days late), Total Due RM 1,012.00, Overdue RM 432.00, Sent ticked. One mail: \"NOCOLY SDN. BHD. Payment Reminder\" with \"Payment Reminder - [Late Payer] - ….pdf\".",
+     "expect": "The question says that each customer gets one, with everything they have open. Travis is told \"1 customer was sent a payment reminder.\" One Payment Reminder: level First Reminder (35 days late, but nobody was reminded of this debt before: E2E-NEW-B4), Total Due RM 1,012.00, Overdue RM 432.00, Sent ticked. One mail: \"NOCOLY SDN. BHD. Payment Reminder\" with \"Payment Reminder - [Late Payer] - ….pdf\".",
      "type": "normal",
      "covers": [
       "NEW-G32"

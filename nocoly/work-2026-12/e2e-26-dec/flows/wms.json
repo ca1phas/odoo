@@ -3047,7 +3047,7 @@
      "no": 2,
      "do": "Read the text on the page Inventory at Date and on the page Forecast, and the small table Stock figures at the top of both.",
      "where": "Inventory at Date; Forecast",
-     "expect": "Both say that they are updated every hour, and the table says when their figures were last made: one time only. That time is not older than an hour, and after the Refresh of step 1 it is new.",
+     "expect": "Both say that they are updated every hour, and the table says when their figures were last made: one time only, not cut off. That time is not older than an hour, and after the Refresh of step 1 it is new.",
      "type": "normal",
      "covers": [
       "WMSC-G3"

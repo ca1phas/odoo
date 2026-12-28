@@ -1,0 +1,19 @@
+# E2E-NEW-B34, the long order: where it stands (28 December 2026, 14:55, lane salesx, paused by the owner)
+Seconds after Confirm, from the history of the records:
+| Lines | Before: all operations made / reserved | Now: all operations made / reserved |
+|---|---|---|
+| 2 | 9 / 17 to 23 | 9 / 22 (S01905) |
+| 25 | 66 to 80 / 184 to 218 (S01467, S01469) | 30 / 218 (S01904, while a 100-line delivery was being reserved) |
+| 100 | 1,093 / 1,563 (S01844) and 1,030 / 2,471 (S01843) | 164 / 694 (S01922) and 146 / 701 (S01932), nothing else of mine running |
+
+**The goal of 5 minutes is not reached:** 100 lines take about 11.5 minutes, 9 of them for reserving. The finding is therefore not in `fixes/repaired.json`; enter it or keep it open, as you decide.
+**Cause:** HAP works on about ten runs at a time. Every new line worked out the stock figures of all lines of its product (5,158 runs for S01844) and read all lines for the printed taxes; the delivery waited behind them before each line.
+**Live, published and read back at 14:53** (ids and versions to go back to: `fixes/REPAIRS.md`, "Lane salesx, 28 December 2026"): *Stock availability: a quotation line changed*, *Sales - Stock availability: a product's stock changed*, *Printed tax lines follow the order lines*, *Printed tax lines follow the invoice lines* (long documents: once after the last change; short ones as before), *Stock availability: a quotation's delivery date or status changed* (figures of a confirmed order go in one step); three new sub-processes, four hidden fields.
+**Taken back:** two filters and one pricing step that would have saved the second pricing of new lines. Each new line is still priced twice; my estimate is at most 20 of the 164 seconds, and only when Confirm comes in the first minute after saving.
+**My mistake, 11:10 to 11:15:** those filters (an "or" written as two groups in one entry) reached the 1,000 oldest order lines; 63 prices and 9 discounts changed. All put back from their history by 11:28 and compared: lines, printed taxes and totals of the 530 orders are as before. Repeats of others between 10:58 and 11:24 waited in a full queue: repeat steps that ran out of time then.
+**Proved (round 4.0):** E2E-NEW-22 all 8 steps, alone, 13:06 to 13:28; its step 3 now waits up to 840 s instead of 150 (old script: `fixes/work/b34/E2E-NEW-22.before.js`). E2E-SALES-02, 04, 05, 08 all steps; 11 all steps at the second try (the first showed no form in the browser at all).
+**Not proved yet:** E2E-SALES-12 (8 of 10 steps right at 14:51), 17, 18, E2E-PRJ-04, E2E-WMS-03. Failed runs: none of the changed workflows until 12:12; not looked at since, so not for the invoice change of 13:04.
+**Left to reach 5 minutes, only in Li Wei's workflows (claimed until 29 December, 18:00):** *Inventory - reserve after confirmation* `6ac628f6f43c1c6efbfc45cd`, step *Prepare Reservation Details - in which order?* (the same step stands in *Inventory Sub - check availability*): from the third operation of a product on they go one by one, 4.5 to 5.5 s each.
+**Proposal:** a product whose whole demand fits into the free quantity of one stock balance (no lot, package or owner) goes completely into round 1, all at the same time; of the others one chain for each product, the chains at the same time. Calculated, not tried: reserving in about 1 minute, the whole in about 4.
+**Payment method, *Open Sessions* 4 instead of 3:** no fault in the app. Four tills held a session from 06:23 to 10:19; a list shows only five linked records and the method has six tills. `totals.py` now reads both sides.
+**Next command:** `cd /tmp/claude-0/s/540252497051/scratchpad/uft && ./again.py salesx E2E-SALES-12 E2E-SALES-17 E2E-SALES-18 --round 4.0 </dev/null`; when it has ended the same with `projectx E2E-PRJ-04`, then `wmsx E2E-WMS-03`.

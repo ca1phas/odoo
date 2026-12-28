@@ -74,7 +74,8 @@
    ],
    "not_tested": [],
    "findings": [
-    "E2E-MRP-B3"
+    "E2E-MRP-B3",
+    "E2E-MRP-B8"
    ]
   },
   {
@@ -397,6 +398,20 @@
    "old": "",
    "flow": "E2E-MRP-16",
    "id": "E2E-MRP-B7"
+  },
+  {
+   "id": "E2E-MRP-B8",
+   "flow": "E2E-MRP-06",
+   "step": 1,
+   "kind": "bug",
+   "title": "The transfer that brings the components is sometimes cancelled in the second it is made, and the order loses it",
+   "happens": "WH/MO/00625 (S01993), 28 December, 14:38: after Confirm the components transfer was made and cancelled in the same second; Components Transfer of the order is empty.",
+   "should": "The order keeps the transfer that brings its components.",
+   "cause": "proved: Manufacturing Sub - Stock follows the components 6b2b29d2fde3866cd8c40c69: each component line of a confirmed order starts a run; run 6b3203e8cc1a9786e8208d52 made the transfer, run 6b3203e912f6a86bc66302ef took the lines over in the same second, the first found no move, went into \"Nothing is taken out any more\" and cancelled the transfer. Planned repair in steady/handover-mrp.md",
+   "where": "Manufacturing Sub - Stock follows the components 6b2b29d2fde3866cd8c40c69",
+   "owner": "Casimir",
+   "effect": "The parts of the order are not reserved and not taken out until somebody makes a transfer by hand.",
+   "times_seen": 1
   }
  ],
  "noticed": [

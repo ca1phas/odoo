@@ -1,6 +1,6 @@
 // ═══ part 1
 // a replay (LIVE = false) leaves out steps 3, 5 and 6: nothing is mailed
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), today = T.day(0);
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), today = T.day(0);
 S.names = S.names || {vendor: T.name('Reminder Timber'), board: T.name('oak board'), phone: T.name('Timber By Phone')}; const N = S.names;
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l));
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' '), dmy = d => String(d).slice(0, 10).split('-').reverse().join('/');
@@ -47,7 +47,7 @@ await T.step(4, async c => {
 }, {limit: 200});
 
 // ═══ part 3
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), today = T.day(0), N = S.names;
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), cp = process.getBuiltinModule('child_process'), today = T.day(0), N = S.names;
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l));
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' '), dmy = d => String(d).slice(0, 10).split('-').reverse().join('/');
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(2000)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -75,7 +75,7 @@ await T.step(6, async c => {
 }, {limit: 150}); }
 
 // ═══ part 4
-const cp = process.getBuiltinModule('child_process'), today = T.day(0), N = S.names, LIVE = !T.round && T.run === 1;
+const cp = process.getBuiltinModule('child_process'), today = T.day(0), N = S.names, LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L);
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l));
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' '), names = async () => (await ems.buttons()).filter(b => b.enabled).map(b => b.name);
 const poll = async (read, good = v => v && (!Array.isArray(v) || v.length), secs = 90) => { let v; for (const t0 = Date.now(); ; await sleep(2000)) { v = await read().catch(() => null); if (good(v) || Date.now() - t0 > secs * 1000) return v; } };
@@ -103,7 +103,7 @@ await T.step(9, async c => {
 }, {limit: 200});
 
 // ═══ part 5
-const LIVE = !T.round && T.run === 1, cp = process.getBuiltinModule('child_process');
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), cp = process.getBuiltinModule('child_process');
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', '--title', title], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l));
 await T.step(10, async c => {
   const since = String((await api.get('Contacts', T.need('vendor'), ['Creation Time']))['Creation Time']).slice(0, 16), runs = []; for (const wf of ['6b2a8ad7ffa867db9166ae7f', '6b2a8b0fe4b29d3f7d891d94', '6b2bae4ff628c04aa386a5fe']) for (const t of [S.poNo, S.po2No]) runs.push(...said(wf, since, t));

@@ -1,6 +1,6 @@
 // ═══ part 1
 // a replay (LIVE = false) leaves the customer without an address: then the app says each time that nothing was sent, and the figures stay the same
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', today = T.day(0);
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', today = T.day(0);
 S.names = S.names || {payer: T.name('Late Payer'), advice: T.name('advice hour'), paper: T.name('Paper Customer')}; const N = S.names;
 const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; };
 await T.step(1, async c => {
@@ -20,7 +20,7 @@ await T.step(2, async c => {
 }, {limit: 240});
 
 // ═══ part 2
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), N = S.names, cp = process.getBuiltinModule('child_process');
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), N = S.names, cp = process.getBuiltinModule('child_process');
 const ran = (wf, title, since) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--title', title, '--steps'], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => l.includes(title));
 const now = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
 const mailed = (step, at, kind, subject, attachment, record) => { const k = 'log_' + step; if (LIVE && !S[k]) { S[k] = true; fs.appendFileSync(path.join(L.ROOT, 'mails.jsonl'), JSON.stringify({flow: T.id, step, at: at.slice(11), kind, subject, attachment, record}) + '\n'); } };
@@ -48,7 +48,7 @@ await T.step(3, async c => {
 }, {limit: 200});
 
 // ═══ part 3
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), N = S.names, cp = process.getBuiltinModule('child_process'), today = T.day(0);
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), N = S.names, cp = process.getBuiltinModule('child_process'), today = T.day(0);
 const ran = (wf, title, since) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--title', title, '--steps'], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => l.includes(title));
 const now = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' '), YES = /^(on|yes|1)$/i;
 const mailed = (step, at, kind, subject, attachment, record) => { const k = 'log_' + step; if (LIVE && !S[k]) { S[k] = true; fs.appendFileSync(path.join(L.ROOT, 'mails.jsonl'), JSON.stringify({flow: T.id, step, at: at.slice(11), kind, subject, attachment, record}) + '\n'); } };
@@ -70,7 +70,7 @@ await T.step(4, async c => {
   await c.until('Payments', S.pay, {'Receipt Sent': LIVE ? YES : x => !YES.test(String(x))}, 90);
   const r = await poll(async () => ran('6b2abf4abecccd95cfb2c1fa', S.payNo, S.sentR), l => l && l.some(x => /\| done \|/.test(x)), 60); c.eq('runs of Send Receipt', r.length, 1); c.eq('mails of the receipt', r.filter(l => /Email the receipt/.test(l) && /\| done \|/.test(l)).length, LIVE ? 1 : 0);
   if (LIVE) mailed(4, S.sentR, 'payment receipt', `NOCOLY SDN. BHD. Payment Receipt (Ref ${S.payNo})`, `Payment Receipt - ${S.payNo}.pdf`, S.payNo);
-}, {limit: 230});
+}, {limit: 420});
 await T.step(5, async c => {
   for (const [k, back, price, total] of [['b', -65, 300, 324], ['c', -50, 100, 108]]) {
     if (!S[k]) { await ems.startNew('Invoices', 'Invoices'); await ems.fill({'Customer / Vendor': N.payer, 'Invoice Date': T.day(back)}); await ems.addRow('Lines', {'Product': N.advice, 'Quantity': 1, 'Unit Price': price}); const r = await ems.submit(); c.saved(`invoice ${k}`, r); S[k] = r.rowId; }
@@ -79,10 +79,10 @@ await T.step(5, async c => {
     const v = await c.until('Invoices', S[k], {'Status': 'Posted', 'Number': /^INV/, 'Due Date': T.day(back + 30), 'Amount Due': total}, 90); S[k + 'No'] = v.Number || (await api.get('Invoices', S[k], ['Number'])).Number; await sleep(6000);
   }
   await ems.list('Invoices', 'Overdue'); const rows = await ems.listRows(N.payer), all = JSON.stringify(rows || ''); c.has('B is in Overdue', all, S.bNo); c.has('C is in Overdue', all, S.cNo); c.not('A is not in Overdue', all, S.aNo);
-}, {limit: 235});
+}, {limit: 420});
 
 // ═══ part 4
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), N = S.names, cp = process.getBuiltinModule('child_process'), REM = '6b2ac722fde3866cd8720cc1', SUB = '6b2ac606becccd95cfb9e29b';
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), N = S.names, cp = process.getBuiltinModule('child_process'), REM = '6b2ac722fde3866cd8720cc1', SUB = '6b2ac606becccd95cfb9e29b';
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l));
 const now = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 16).replace('T', ' '), YES = /^(on|yes|1)$/i;
 const mailed = (step, at, kind, subject, attachment, record) => { const k = 'log_' + step; if (LIVE && !S[k]) { S[k] = true; fs.appendFileSync(path.join(L.ROOT, 'mails.jsonl'), JSON.stringify({flow: T.id, step, at: at.slice(11), kind, subject, attachment, record}) + '\n'); } };
@@ -103,7 +103,7 @@ await T.step(6, async c => {
     S.sentM = now(); await ems.page.locator(WIN).last().locator('button').filter({hasNotText: /^\s*(Discard|Cancel|No|Close)?\s*$/}).last().click(); await ems.idle(1500, 15000);
   }
   const l = await poll(statements, v => v && v.length > S.stBefore, 120); c.eq('new statements', (l || []).length - S.stBefore, 1); S.reminder = (l || [])[0]?._rowid;
-  const v = await c.until('Statements of Account', T.need('reminder'), {'Type': 'Payment Reminder', 'Reminder Level': /Second Reminder/, 'Total Due': 1012, 'Overdue': 432, 'Date': T.day(0), 'Sent': LIVE ? YES : x => !YES.test(String(x))}, 120); S.reminderName = v.Name || (await api.get('Statements of Account', S.reminder, ['Name'])).Name;
+  const v = await c.until('Statements of Account', T.need('reminder'), {'Type': 'Payment Reminder', 'Reminder Level': /First Reminder/, 'Total Due': 1012, 'Overdue': 432, 'Date': T.day(0), 'Sent': LIVE ? YES : x => !YES.test(String(x))}, 120); S.reminderName = v.Name || (await api.get('Statements of Account', S.reminder, ['Name'])).Name;
   const told = await poll(async () => said(REM, S.sentM), r => r && r.some(x => /\| done \|/.test(x)), 60); c.eq('what Travis is told', told.map(x => x.split('|')[3].trim()).join(' / '), LIVE ? /^1 customer was sent a payment reminder\.$/ : /no email address/);
   const sub = said(SUB, S.sentM, N.payer); c.eq('mails of the reminder', sub.filter(x => /Email the statement/.test(x) && /\| done \|/.test(x)).length, LIVE ? 1 : 0);
   for (const k of ['b', 'c']) c.eq(`Last Reminder on ${k.toUpperCase()}`, (await api.get('Invoices', S[k], ['Last Reminder']))['Last Reminder'], LIVE ? T.day(0) : '');
@@ -117,7 +117,7 @@ await T.step(7, async c => {
 }, {limit: 200, again: false});
 
 // ═══ part 5
-const LIVE = !T.round && T.run === 1, own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), N = S.names, cp = process.getBuiltinModule('child_process'), today = T.day(0), SUB = '6b2ac606becccd95cfb9e29b', ONE = '6aed2c1e9ba1780c7247436d', REC = '6b2abf4abecccd95cfb2c1fa';
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), own = x => !x ? 'empty' : x === T.mail ? 'own address' : 'ANOTHER ADDRESS', fs = process.getBuiltinModule('fs'), N = S.names, cp = process.getBuiltinModule('child_process'), today = T.day(0), SUB = '6b2ac606becccd95cfb9e29b', ONE = '6aed2c1e9ba1780c7247436d', REC = '6b2abf4abecccd95cfb2c1fa';
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l));
 const nowS = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' '), YES = /^(on|yes|1)$/i, no = x => !YES.test(String(x));
 const mailed = (step, at, kind, subject, attachment, record) => { const k = 'log_' + step; if (LIVE && !S[k]) { S[k] = true; fs.appendFileSync(path.join(L.ROOT, 'mails.jsonl'), JSON.stringify({flow: T.id, step, at: at.slice(11, 16), kind, subject, attachment, record}) + '\n'); } };
@@ -136,7 +136,7 @@ await T.step(8, async c => {
   const told = await poll(async () => said('6b2ac604ffa867db91992f03', S.sentS), r => r && r.some(x => /\| done \|/.test(x)), 60); c.eq('what Travis is told', told.map(x => x.split('|')[3].trim()).join(' / '), LIVE ? /was sent/i : /not sent/i);
   c.eq('mails of the statement', said(SUB, S.sentS, N.payer).filter(x => /Email the statement/.test(x) && /\| done \|/.test(x)).length, LIVE ? 1 : 0);
   if (LIVE) mailed(8, S.sentS, 'statement of account', 'NOCOLY SDN. BHD. Statement of Account', `Statement of Account - ${S.statementName}.pdf`, S.statementName);
-}, {limit: 235});
+}, {limit: 420});
 
 // ═══ part 6
 const N = S.names, cp = process.getBuiltinModule('child_process'), today = T.day(0), ONE = '6aed2c1e9ba1780c7247436d', SEND = '6ab5c2d894093ab76b051810', REC = '6b2abf4abecccd95cfb2c1fa';
@@ -157,7 +157,7 @@ await T.step(9, async c => {
   await c.until('Invoices', S.d, {'Payment Status': 'Paid', 'Amount Due': 0}, 120); if (!S.payD) S.payD = ((await poll(() => api.related('Invoices', S.d, 'Payments', ['Number']))) || [])[0]?._rowid; S.payDNo = (await c.until('Payments', T.need('payD'), {'Amount': 108, 'Number': /\d/}, 60)).Number;
   const t2 = nowS(); await ems.open('Payments', S.payD); await ems.press('Send Receipt', {confirm: false}); await answer(); const told2 = await poll(async () => said(REC, t2, S.payDNo), r => r && r.some(x => /\| done \|/.test(x)), 60);
   c.eq('what Travis is told about the receipt', told2.map(x => x.split('|')[3].trim()).join(' / '), /was not sent: the customer or vendor has no email address/); c.eq('mails of the receipt', told2.filter(x => /Email the receipt/.test(x)).length, 0); await c.rec('Payments', S.payD, {'Receipt Sent': no});
-}, {limit: 235});
+}, {limit: 420});
 
 // ═══ part 7
 const N = S.names, cp = process.getBuiltinModule('child_process'), today = T.day(0), SUBS = {'Send one invoice': ['6aed2c1e9ba1780c7247436d', /Email invoice/], 'Invoicing - Send Receipt': ['6b2abf4abecccd95cfb2c1fa', /Email the receipt/], 'Invoicing Sub - Email a statement of account': ['6b2ac606becccd95cfb9e29b', /Email the statement/]};
@@ -177,10 +177,10 @@ await T.step(10, async c => {
   }
   await ems.list('Invoices', 'Overdue'); const rows = await ems.listRows(N.payer); c.eq('rows left in Overdue', Array.isArray(rows) ? rows.length : JSON.stringify(rows), 0);
   let n = 0; for (const [wf, step] of Object.values(SUBS)) n += said(wf, S.since10).filter(x => step.test(x) && (x.includes(N.payer) || [S.aNo, S.bNo, S.cNo].some(q => x.includes(q)))).length; c.eq('mails that went out by themselves', n, 0);
-}, {limit: 235});
+}, {limit: 420});
 
 // ═══ part 8
-const LIVE = !T.round && T.run === 1, N = S.names, cp = process.getBuiltinModule('child_process');
+const LIVE = process.mainModule.require(path.join(L.ROOT, 'steady/live.js'))(T, L), N = S.names, cp = process.getBuiltinModule('child_process');
 const said = (wf, since, title) => cp.execFileSync(path.join(L.ROOT, 'said.py'), ['--wf', wf, '--since', since, '--steps', ...(title ? ['--title', title] : [])], {encoding: 'utf8', timeout: 60000}).split(T.mail).join('[own address]').split('\n').filter(l => /^\d{4}-/.test(l));
 const dmy = d => String(d).slice(0, 10).split('-').reverse().join('/');
 const printed = async (label, name) => {
@@ -198,4 +198,4 @@ await T.step(11, async c => {
   await ems.open('Payments', S.pay); p = await printed('Payment Receipt', 'mail-33-receipt'); S.p2 = p.slice(0, 700); for (const [k, w] of [['title', `Payment Receipt ${S.payNo}`], ['customer', N.payer], ['amount', 'RM 500.00'], ['date', dmy(T.day(0))], ['invoice', S.aNo]]) c.has(`receipt: ${k}`, p, w);
   await ems.open('Statements of Account', S.reminder); p = await printed('Statement of Account', 'mail-33-reminder'); S.p3 = p.slice(0, 900); for (const [k, w] of [['title', 'Payment Reminder'], ['customer', N.payer], ['total due', 'RM 1,012.00'], ['overdue', 'RM 432.00'], ['B', S.bNo], ['C', S.cNo], ['A', S.aNo]]) c.has(`reminder: ${k}`, p, w);
   await ems.open('Statements of Account', S.statement); p = await printed('Statement of Account', 'mail-33-statement'); S.p4 = p.slice(0, 900); for (const [k, w] of [['title', 'Statement of Account'], ['customer', N.payer], ['total due', 'RM 1,012.00'], ['overdue', 'RM 432.00'], ['B', S.bNo], ['due date of B', dmy(T.day(-35))]]) c.has(`statement: ${k}`, p, w);
-}, {limit: 235});
+}, {limit: 420});

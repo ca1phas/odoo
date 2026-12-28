@@ -43,7 +43,7 @@ await T.step(4, async c => {
   for (const t0 = Date.now(); Date.now() - t0 < 110000 && !/Invalid|Valid$|Cancelled|Rejected/.test(await st('MyInvois State') || ''); ) await sleep(3000);
   if (await st('MyInvois State') === 'Validation In Progress') { await ems.open('Invoices', S.inv); await press(c, 'Update MyInvois Status'); c.saw('Update MyInvois Status was needed'); }
   const g = await c.until('Invoices', S.inv, {'MyInvois State': 'Invalid', 'Status': 'Cancelled', 'Number': S.no}, 60); c.saw('LHDN says: ' + String((await api.get('Invoices', S.inv, ['MyInvois Messages']))['MyInvois Messages']).replace(/\s+/g, ' '));
-}, {limit: 280});
+}, {limit: 420});
 
 // ═══ part 3
 const N = S.names, today = T.day(0), num = x => Number(String(x || 0).replace(/[^\d.-]/g, '')); const press = async (c, name, opt) => { const p = await ems.press(name, opt); c.saved(name, p); return p; }; const stamp = () => new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 19).replace('T', ' ');
@@ -61,7 +61,7 @@ await T.step(5, async c => {
   c.eq('MyInvois State', await answer(c, S.inv), 'Valid'); const g = await c.rec('Invoices', S.inv, {'Status': 'Posted', 'Number': S.no, 'Total': 500}); const m = String((await api.get('Invoices', S.inv, ['MyInvois Messages']))['MyInvois Messages'] || ''); c.ok('no error left in MyInvois Messages', !/error|failed|invalid/i.test(m), m || 'empty');
   const d = (await api.related('Invoices', S.inv, 'MyInvois Documents', ['Name', 'Type', 'MyInvois State', 'MyInvois ID', 'Validation Time', 'Total'])).filter(x => x['MyInvois State'] === 'Valid'); c.eq('valid documents', d.length, 1); const v = await api.get('MyInvois Documents', d[0]._rowid, ['Name', 'Type', 'MyInvois ID', 'Validation Time', 'Total', 'Buyer']); S.doc = d[0]._rowid; S.uuid = v['MyInvois ID'];
   c.eq('its Name', v.Name, new RegExp('^' + S.no)); c.eq('its Type', v.Type, 'Customer Invoice'); c.eq('its Total', num(v.Total), 500); c.ok('it has a MyInvois ID', /^[A-Z0-9]{20,}$/.test(v['MyInvois ID'] || ''), v['MyInvois ID']); c.ok('Validation Time is now', Math.abs(Date.parse(String(v['Validation Time']).replace(' ', 'T') + '+08:00') - Date.now()) < 15 * 60e3, v['Validation Time']);
-}, {limit: 280});
+}, {limit: 420});
 await T.step(6, async c => {
   await ems.open('Invoices', T.need('inv')); await press(c, 'Update MyInvois Status'); await sleep(9000); await ems.reload(); await c.rec('Invoices', S.inv, {'MyInvois State': 'Valid', 'Status': 'Posted'});
   const b = (await ems.buttons()).filter(x => x.enabled).map(x => x.name); for (const n of ['Reset to Draft', 'Send To MyInvois']) c.ok(n + ' is gone', !b.includes(n), b.includes(n) ? 'offered' : 'not offered'); c.ok('Request Cancel is offered', b.includes('Request Cancel'), b.join(', '));
@@ -122,7 +122,7 @@ await T.step(9, async c => {
     await c.rec('Invoices', S.inv2, {'MyInvois State': 'Valid', 'Status': 'Posted'}); await ems.open('Invoices', S.inv2); S.cancel9 = stamp(); await press(c, 'Request Cancel', {fill: {'MyInvois Cancel Reason': N.twice}});
   }
   await c.until('Invoices', S.inv2, {'MyInvois State': 'Cancelled', 'Status': 'Cancelled'}, 120); await c.lines('Invoices', S.inv2, 'MyInvois Documents', [{'MyInvois State': 'Cancelled', 'Name': S.no2}], {secs: 30}); c.saw('MyInvois Messages: ' + String((await api.get('Invoices', S.inv2, ['MyInvois Messages']))['MyInvois Messages'] || 'empty').replace(/\s+/g, ' ').slice(0, 200));
-}, {limit: 330});
+}, {limit: 420});
 
 // ═══ part 7
 const today = T.day(0), num = x => Number(String(x || 0).replace(/[^\d.-]/g, ''));

@@ -31,6 +31,11 @@ def switching():
     try: fcntl.flock(h,fcntl.LOCK_SH|fcntl.LOCK_NB); return False
     except OSError: return True
     finally: h.close()
+def stop():
+    """the reason to stop, as the other tools ask for it (usage of the plan, HAP runs); '' = go on"""
+    sys.path.insert(0,R)
+    try: import meter; return meter.guard()
+    except Exception as e: say('the meter could not be read:',repr(e)[:120]); return ''
 def place():
     t0=time.time(); told=False
     while time.time()-t0<600 or switching():
@@ -44,6 +49,8 @@ def place():
     say('no free place in 10 minutes: goes on without one'); return None
 def play(tag,flow,rnd='5',which='all',same=False,tries=3,upto=0,longest=3600,P=None):
     """one flow; answers True when every step of these parts passed"""
+    why=stop()
+    if why: say('STOP',why,'|',flow,'was not started'); return False
     k=module(tag); os.makedirs(f'{R}/rounds/{rnd}/state',exist_ok=True); code=parts(k,flow,which); want=[n for n in steps('\n'.join(code)) if not upto or n<=upto]; P=P or fresh(tag)
     if same and not results(k,rnd,flow)[0]: say(flow,f'has no run in round {rnd} to go on with'); return False
     for turn in range(tries):

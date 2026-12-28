@@ -217,7 +217,8 @@ lead = {
     'new': f"{len(ready)} of {n(len(TOPIC), 'topic')} {'is' if len(ready) == 1 else 'are'} tested" + (': ' + ', '.join(f'{ready.count(s)}\u00a0{w}' for s, w in zip(STATES, ('satisfied', 'repaired since', 'partly', 'with a bug')) if s in ready) if ready else '') + '.',
     'screens': f"{len(S):,}{f' of {everything:,}' if everything else ''} screens opened, {n(len(ERROR), 'error') if ERROR else 'no error'}.",
     'not-tested': f"{n(len(UNTESTED), 'thing')}, each with its reason."}
-meta = dict(t='meta', at=when(NOW), until='Tuesday 29 December', ended=NOW >= END, all=len(F), tested=tested, begun=sum(bool(f['done']) and not f['v'] for f in F), **count,
+_pz = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'PAUSED')
+meta = dict(t='meta', at=when(NOW), until=PZT if (PZT := (open(_pz).read().strip() if os.path.exists(_pz) else '')) else 'Tuesday 29 December', paused=os.path.exists(_pz), ended=NOW >= END, all=len(F), tested=tested, begun=sum(bool(f['done']) and not f['v'] for f in F), **count,
             lead=lead, before=when(before['at']) if before else '', now=when(now['at']) if now else '', unread=sorted(set(unread)))
 if sum(m[s] for m in MODULE for s in (*STATES, 'wait')) != len(F): sys.exit('The bars do not add up to the number of flows: is a flow id used in two modules? Nothing was written')
 data = '[\n' + ',\n'.join(json.dumps(r, ensure_ascii=False, separators=(',', ':')) for r in [meta, *REQUEST, *MODULE, *FIND, *ROUND, *DIFFER, *FAILED.values(), *HEALTH, *TOPIC, *KIND, *SLOW, *ERROR, *UNTESTED, *F]) + '\n]'

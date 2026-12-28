@@ -14,6 +14,7 @@ sure(){ for i in 1 2 3; do O=$(js $1); L=$(echo "$O" | grep -E "^(KEPT|RIGHT|WRO
 put_back(){
   say "puts the settings back"; if sure restore; then rm -f steady/SWITCHES-NOT-BACK.txt; echo back > steady/switches.state; echo "$L" | grep -q '"other":\[\]' || say "!!! ANOTHER FIELD OF THE COMPANY DIFFERS FROM BEFORE (not changed by this script): $(echo "$L" | sed 's/.*"other"://')"; ./t $TAG --quit >/dev/null 2>&1; return 0; fi
   { echo "A SETTING OF THE COMPANY IS NOT BACK. By hand: EMS > Settings > Companies > NOCOLY SDN. BHD., as before the test:"; cat steady/switches.before.json; echo; echo "or: steady/switches.sh restore"; } | tee steady/SWITCHES-NOT-BACK.txt | tee -a $LOGF; ./t $TAG --quit >/dev/null 2>&1; return 1; }
+free(){ eval "exec 8>&- $(seq -f '%g>&-' -s ' ' 20 39)"; exec "$@"; }          # a child without the locks of this script: they end with this script, not with the child
 case $WORD in
  dry) sure keep && sure check; R=$?; ./t $TAG --quit >/dev/null 2>&1; [ $R = 0 ] && echo "dry run right: read, stored, compared, nothing changed" || echo "DRY RUN WRONG"; exit $R;;
  restore) [ -f steady/switches.before.json ] || { echo "nothing was stored"; exit 1; }; put_back; exit $?;;
@@ -25,10 +26,10 @@ say "waits until every other repeat has ended"; T0=$(date +%s); [ -z "$TRIAL" ] 
 O=$(pgrep -fa "lib/daemon.js" | grep -v " $TAG " | awk '{print $4}' | tr '\n' ' '); [ -n "$O" ] && say "other browsers are open (nobody may sell or buy with them now): $O"
 sure keep || { say "NOT STARTED: the settings could not be read"; exit 1; }
 echo "$L" | grep -q '"Purchase Approval Minimum Amount":"","Sales Credit Limit":"off","Lock Confirmed Purchases":"off","Lock Confirmed Sales":"off"' || { say "NOT STARTED: a switch is on already, somebody uses it"; ./t $TAG --quit >/dev/null 2>&1; exit 1; }
-echo "running $$" > steady/switches.state; setsid nohup "$0" guard $$ >/dev/null 2>&1 8>&- 20>&- 21>&- 22>&- 23>&- 24>&- 25>&- 26>&- 27>&- 28>&- 29>&- 30>&- 31>&- 32>&- 33>&- 34>&- 35>&- 36>&- 37>&- 38>&- 39>&- &
+echo "running $$" > steady/switches.state; ( free setsid nohup "$0" guard $$ ) >/dev/null 2>&1 &
 PLAY=; ended(){ trap - EXIT INT TERM HUP; pkill -f "steady/play.py $TAG "; ./t $TAG --quit >/dev/null 2>&1; put_back; R=$?; say "the switches have ended: $GOOD flows right; settings $([ $R = 0 ] && echo back || echo 'NOT BACK')"; [ $R = 0 ] && [ "$GOOD" = "$ALL" ]; exit $?; }
 GOOD=0; ALL=$(echo ${FLOWS:-1 2 3 4} | wc -w); trap ended EXIT; trap 'say "ended from outside"; exit 1' INT TERM HUP
 for F in ${FLOWS:-E2E-NEW-25 E2E-NEW-26 E2E-NEW-28 E2E-NEW-27}; do
-  if [ -n "$TRIAL" ]; then sleep 45 & PLAY=$!; else python3 -u steady/play.py $TAG $F --round $RND --no-place --tries 2 > steady/switches.$F.log 2>&1 & PLAY=$!; fi; wait $PLAY; R=$?; PLAY=; [ -z "$TRIAL" ] && tee -a $LOGF < steady/switches.$F.log; [ $R = 0 ] && GOOD=$((GOOD+1))
+  if [ -n "$TRIAL" ]; then ( free sleep 45 ) & PLAY=$!; else ( free python3 -u steady/play.py $TAG $F --round $RND --no-place --tries 2 ) > steady/switches.$F.log 2>&1 & PLAY=$!; fi; wait $PLAY; R=$?; PLAY=; [ -z "$TRIAL" ] && tee -a $LOGF < steady/switches.$F.log; [ $R = 0 ] && GOOD=$((GOOD+1))
   sure check || { say "$F left a setting changed"; sure restore || break; }
 done
