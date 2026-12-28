@@ -6,7 +6,7 @@ crossdock|Operation type Cross Dock for each warehouse|2|do|3A|Goods that go str
 severalroutes|Several routes on one order line|1|wait|3A|Waits for Casimir's answer (asked in CLAIMS.md)|
 autoorder|Reordering rules on Auto order at once|1|do|3A|Odoo orders the moment a confirmed transfer takes the stock below the minimum; EMS does so only for goods that are manufactured, everything else is ordered the next morning at 05:30|
 expiryfree|Expired lots count as free|1|do|3A|Free To Use and Forecasted still count lots past their removal date. Decided on 27 Dec|
-leadtimes|Days to Purchase, Security Lead Time for Sales|1|do|3A|Two settings that move the dates of purchases and deliveries. Casimir added the two fields on Companies on 28 Dec; the workflows do not read them yet|
+leadtimes|Days to Purchase, Security Lead Time for Sales|1|do|3A|Two settings that move the dates of purchases and deliveries. Days to Purchase: done on 29 Dec. Security Lead Time for Sales follows; it needs the workflows of Orders|
 opdates|Dates of the operations of one transfer|1|do|3A|Done on 28 Dec: every operation keeps its own date|
 whrule|Archive of a warehouse leaves one rule on|1|do|3A|Only a wrong display: nothing uses the rule. Decided on 27 Dec|
 lock|Lock / Unlock of a done transfer|1|do|3A|A wrong quantity of a done transfer cannot be corrected on the transfer itself. Decided on 27 Dec|
@@ -18,7 +18,7 @@ barcodedb|Barcode database: an unknown barcode becomes a product with name and p
 sms|Text message to the customer when a delivery is done|1|do|6|Decided on 27 Dec. In Malaysia an SMS with a link is blocked, so WhatsApp or e-mail is worth a look first|Part of the text message at Validate
 multicompany|Several companies in one app|1|decide||Decided on 28 Dec: one copy of the app for each company. A difference from Odoo on purpose: EMS does not support several companies in one app. Nobody is limited to the records of a company, and the workflows take the first company|EMS works for one company
 # --- 2: slower work, or information that is missing
-contactplaces|Places of a contact (Customer Location, Vendor Location)|2|do|3A|Goods for or from one contact can go to a place of their own, for example a consignment place. Casimir added the two fields on Contacts on 28 Dec; the workflows do not read them yet|
+contactplaces|Places of a contact (Customer Location, Vendor Location)|2|do|3A|Goods for or from one contact can go to a place of their own, for example a consignment place. Transfers made by hand, receipts and dropships: done on 29 Dec. The deliveries of sales orders follow|
 delayalert|A chain of transfers: the deadline goes on, and a warning when an earlier transfer is late|2|do|3A|The planner sees too late that goods for a delivery are late. A new date on the order goes to all its open transfers already; one that is typed on an operation stops at its own transfer|
 defaultwh|The usual warehouse, for the company and for each person|2|wait|3B|Decided by Li Wei on 28 Dec: every person has a Default Warehouse, a new order takes the one of its salesperson, without one the field stays empty and has to be filled. Asked of Casimir in CLAIMS.md (Orders belongs to Sales)|
 routeorder|The order in which routes and rules are tried|2|do|3A|Done on 28 Dec: the field Sequence is shown|
@@ -118,3 +118,4 @@ linekeepsprice|A purchase line keeps its price when a rule adds to it|2|wait|3A|
 laterdropship|A dropship line that is added after Confirm|1|do|3A|Found by Casimir on 28 Dec: the goods are never ordered|
 movedback|Goods that were moved already when an order line is lowered|3|later||Found on 28 Dec, only with a route of several steps. Odoo makes a transfer back for every step that is done; EMS tells the people what was moved, and they decide|
 madeforshelf|Goods that are made for a rule on a shelf|3|later||Found on 29 Dec, only when a rule brings goods from a shelf and they are made for it. Without a putaway rule somebody moves them to the shelf first|
+makedays|The days that making a product takes|3|later||The lead time of a product that is made. Bills of Materials belong to Manufacturing; when they get the two fields, the reordering rules can add them|

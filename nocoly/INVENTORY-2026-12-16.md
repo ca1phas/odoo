@@ -546,6 +546,26 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
   the transfer, still does.
 - *Workflow:* *Inventory - a transfer's new Scheduled Date goes to its operations*.
 
+**Lead times, and a date that belongs to its own line** (live since 29 Dec, 03:04 and 03:28)
+
+- *Days to Purchase* on the company (built by Casimir, empty = none): the days that a buyer needs to confirm an order. A reordering rule that buys asks that many days earlier, and its new request for quotation has this day as its *Order Deadline*.
+- The lead times of all rules on the way count now, not only those of the vendor: in the *Deadline* of a reordering rule and in the day until which its *Forecast* looks. Before, they were used only for the dates of the transfers.
+- When a rule adds goods to an open request for quotation that have to be ordered earlier, its *Order Deadline* comes forward. The lines that were there keep their day.
+- *Replenish* on a product with a *Scheduled Date*: the date belongs to the line that it makes. Before, a line that was added to the same request later took this date too, because the date counted as typed on the order.
+- *Not as in Odoo:* without a vendor price Odoo adds 365 days, EMS adds none. A product that is made counts no days of its own, because *Bills of Materials* have no *Manufacturing Lead Time* (item I-160).
+- *Workflows:* *Inventory Reordering: Refresh Replenishment*, *Inventory Reordering: Order*, *Inventory - Replenish a product*, new *Inventory Sub - the date asked for goes to its own purchase line*.
+
+**Places of a contact** (live since 29 Dec, 04:00 and 04:14)
+
+- *Vendor Location* and *Customer Location* on a contact (built by Casimir, empty = the usual place). A receipt of a vendor with a place of its own comes from there; a dropship goes from the vendor's place to the customer's place. The deliveries of sales orders follow.
+- On a transfer that is made or changed by hand, *Source Location* or *Destination Location* follow the contact and the operation type. Only a vendor's place, a customer's place or an empty field is replaced; an internal transfer, a receipt from a transit place and a
+  return keep their places. (Odoo puts the vendor's place on a receipt from a transit place too.)
+- *For builders:* six hidden look-ups on Transfers (*… (Service)*, nothing is stored) and events on *Contact* and *Operation Type*. On a saved record, an event knows a field of a related record only when a look-up of the same form uses it; else it writes an empty value.
+- There can be several places of the types *Customer* and *Vendor* now. A step that looks for the usual one takes the oldest active one; please sort by *Created* in new steps.
+- *Workflows:* *Inventory - Purchase Order creates Receipt*, *Inventory - warehouse steps*.
+
+**Two notices on products** (built by Casimir on 28 Dec, tested on 29 Dec): *Tracking* is switched on while there is stock without a lot; *Purchase* is taken off a product with the route *Buy*. The person gets a notice after the change is saved; in Odoo it is a window in the form.
+
 **Small items** (live since 21:00)
 
 - *Sequence* is shown on Routes and on Stock Rules: the smaller number is tried first. Both lists stand in this order.
@@ -568,6 +588,7 @@ Claimed in `CLAIMS.md`. Each point was tried in the app "test" first and then do
 - 04:58 to 13:10: a manufacturing order that a reordering rule made had no *Made For*, no *Sales Order* and no order in its *Source* (8 orders). Found and repaired by hong (Travis).
 - 15:44 to 16:33: *Inventory Sub - which rule of its own route brings an order line to the customer* read the rules without their sort order. No wrong result is known: the step after it sorts by itself.
 - 22:30 to 23:29: since the lines of an order share a transfer, cancelling one operation could have cancelled or let go the other operations of the same product on the next transfer. Found by reading, repaired; no case is known.
+- 29 Dec, 04:05 to 04:14: on a saved receipt or delivery, another contact without a place of its own emptied *Source Location* or *Destination Location*, and the form could not be saved until a place was chosen. Nothing wrong could be saved.
 
 ### Written down for the next parts
 

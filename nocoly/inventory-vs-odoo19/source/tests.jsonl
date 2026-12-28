@@ -1034,3 +1034,25 @@
 {"n": 1034, "day": "29 Dec", "sheet": "Stock Moves", "result": "ok", "what": "Unassign on an assigned operation: its transfer goes from Waiting Another Operation back to Waiting, Assign once more: Waiting Another Operation"}
 {"n": 1035, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Assign All on a receipt whose goods a delivery waits for: the delivery says Waiting Another Operation and the day on which the goods come"}
 {"n": 1036, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate of this receipt: the delivery is Ready with 2"}
+{"n": 1037, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "the company needs 2 Days to Purchase: the Deadline of a rule that buys comes 2 days earlier, from 27/12 to 25/12/2026"}
+{"n": 1038, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "a rule whose route has three rules of 1, 2 and 1 days: these days count now, the Deadline comes earlier, from 28/12 to 24/12/2026"}
+{"n": 1039, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order with 2 Days to Purchase and a vendor of 2 days: the new RFQ has its Order Deadline in 2 days and its Expected Arrival 2 days later"}
+{"n": 1040, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "an order whose goods are bought is confirmed while this RFQ is open: the RFQ's Order Deadline comes forward to today, the line that was there keeps its day"}
+{"n": 1041, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Replenish on a product with the date 20/02/2027: a new RFQ with this Expected Arrival and with the Order Deadline 2 days before it"}
+{"n": 1042, "day": "29 Dec", "sheet": "Reordering Rules", "result": "bug", "what": "a line that was added to this RFQ later took the date of the first line, 20/02/2027, as if it was typed on the order (repaired 03:28)"}
+{"n": 1043, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "after the repair: Replenish with a date and then Order on a rule of the same vendor: each line keeps its own day, the RFQ shows the earliest"}
+{"n": 1044, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Replenish without a date on an open RFQ: its line takes the day of the order"}
+{"n": 1045, "day": "29 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Replenish with a date on an open RFQ: only its own line has this day, the dates of the RFQ stay"}
+{"n": 1046, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Confirm Order for a vendor without a place of its own: the receipt comes from Vendors, each of its four operations keeps the day of its line"}
+{"n": 1047, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Confirm Order for a vendor with a Vendor Location of its own: the receipt and its operation come from there"}
+{"n": 1048, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "New Transfer: the Source Location of a receipt and the Destination Location of a delivery follow the contact, with and without a place of its own, also when the operation type is chosen after the contact"}
+{"n": 1049, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "New Transfer, an internal transfer: a contact does not change its places"}
+{"n": 1050, "day": "29 Dec", "sheet": "Transfers", "result": "bug", "what": "a contact without a place of its own chosen on a saved receipt emptied its Source Location (our own fault, live since 04:05, repaired 04:14)"}
+{"n": 1051, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "the same after the repair: Vendors stands there again, the operation follows, a line from a place inside it stays as it is"}
+{"n": 1052, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "back to the vendor with a place of its own: the transfer, its operation and its line have this place, Validate: Done"}
+{"n": 1053, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Confirm Order of a dropship: the transfer goes from the vendor's own place to the customer's own place, and so does its operation"}
+{"n": 1054, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "Create Return on this receipt: the goods go back to the vendor's own place"}
+{"n": 1055, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "another contact on this return: its places stay as they are"}
+{"n": 1056, "day": "29 Dec", "sheet": "Transfers", "result": "ok", "what": "a contact with a Customer Location of its own chosen on a delivery that is Ready: the transfer, its operation and its line go there, Validate: Done, the order line counts as delivered"}
+{"n": 1057, "day": "29 Dec", "sheet": "Routes", "result": "ok", "what": "Purchase taken off a product with the route Buy: a notice says that it cannot be purchased"}
+{"n": 1058, "day": "29 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "Tracking switched to By Lots on a product with 94 in stock and no lot: a notice asks for a count"}

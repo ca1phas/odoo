@@ -7,18 +7,18 @@ screen, button, filter, field, print, refusal, warning and automatic action of O
 
 | Result | Items | Meaning |
 |---|---|---|
-| **Same** | 861 | EMS does the same. The list names the test that shows it; 51 have no test yet |
-| **Different** | 436 | The function is there and works in another way, or stands in another place |
-| **Missing** | 316 | Not in EMS |
+| **Same** | 866 | EMS does the same. The list names the test that shows it; 51 have no test yet |
+| **Different** | 437 | The function is there and works in another way, or stands in another place |
+| **Missing** | 311 | Not in EMS |
 | **Other module** | 101 | It belongs to Products, Sales, Purchase, Invoicing, Contacts, Manufacturing or Maintenance. 58 are there, 43 are not there or were not compared: [list](other-modules.md) |
 | Not sure | 0 | Every open question was settled in the source, in the app or in the tests |
-| **All** | **1,714** | 99 more are technical (a *Discard* button, the label of a unit) and are not counted |
+| **All** | **1,715** | 99 more are technical (a *Discard* button, the label of a unit) and are not counted |
 
-What to do with the 436 + 316 items that are different or missing (a proposal, except where the list says "decided"):
+What to do with the 437 + 311 items that are different or missing (a proposal, except where the list says "decided"):
 
 | | Items |
 |---|---|
-| Part 3A: quantities, dates and documents as in Odoo | 10, and 5 that wait for Casimir's answer |
+| Part 3A: quantities, dates and documents as in Odoo | 5, and 5 that wait for Casimir's answer |
 | Part 3B: screens, reports and prints | 256 |
 | Part 4: higher limits | 6 |
 | Part 5: couriers and tours | 38 |
@@ -27,14 +27,14 @@ What to do with the 436 + 316 items that are different or missing (a proposal, e
 | Part 7: Quality | 16 |
 | Delivery e-mail, a task of its own, switched off on purpose | 1 |
 | Decided: one app for each company, so several companies in one app are not supported | 56 |
-| Later, when a customer needs it | 139 |
+| Later, when a customer needs it | 140 |
 | Leave as it is | 192 |
 
 ## The files
 
 | File | What is in it |
 |---|---|
-| [`missing-and-different.md`](missing-and-different.md) | The 436 + 316 items by topic and importance. **Work from this one** |
+| [`missing-and-different.md`](missing-and-different.md) | The 437 + 311 items by topic and importance. **Work from this one** |
 | [`new-company.md`](new-company.md) | What a new company sets up from zero, and what is still fixed in EMS: what Odoo does, and whether to change it |
 | [`found-by-name.md`](found-by-name.md) | Where a workflow, a rule or a screen finds a record by its name |
 | [`not-tested.md`](not-tested.md) | The 51 items that are called "same" without a test, for the acceptance test |
@@ -46,27 +46,27 @@ What to do with the 436 + 316 items that are different or missing (a proposal, e
 
 | Area | Same | Different | Missing | Other module | Technical | All |
 |---|---|---|---|---|---|---|
-| [A. Menus and settings](a-menus-and-settings.md) | 29 | 27 | 22 | 8 | 0 | 86 |
+| [A. Menus and settings](a-menus-and-settings.md) | 30 | 27 | 21 | 8 | 0 | 86 |
 | [B. Operation types and overview](b-operation-types.md) | 46 | 25 | 6 | 0 | 1 | 78 |
-| [C. Transfers, operations, lines and returns](c-transfers.md) | 193 | 106 | 42 | 4 | 25 | 370 |
+| [C. Transfers, operations, lines and returns](c-transfers.md) | 193 | 107 | 41 | 4 | 25 | 370 |
 | [D. Batches, waves and dispatch](d-batches-and-waves.md) | 54 | 24 | 14 | 0 | 7 | 99 |
 | [E. Stock, counts, scrap, relocation and history](e-stock-and-counts.md) | 83 | 58 | 19 | 0 | 19 | 179 |
-| [F. Products, Replenish and forecast](f-products-and-forecast.md) | 46 | 41 | 20 | 8 | 5 | 120 |
+| [F. Products, Replenish and forecast](f-products-and-forecast.md) | 47 | 41 | 19 | 8 | 5 | 120 |
 | [G. Lots, serial numbers and expiry](g-lots-and-expiry.md) | 19 | 13 | 16 | 3 | 0 | 51 |
 | [H. Warehouses, locations, putaway, storage and packages](h-places-and-packages.md) | 129 | 54 | 17 | 2 | 12 | 214 |
-| [I. Routes, rules, replenishment and dropship](i-routes-and-replenishment.md) | 85 | 27 | 40 | 1 | 6 | 159 |
+| [I. Routes, rules, replenishment and dropship](i-routes-and-replenishment.md) | 86 | 26 | 41 | 1 | 6 | 160 |
 | [J. Delivery methods and shipping](j-delivery-methods.md) | 51 | 4 | 17 | 1 | 9 | 82 |
 | [K. Valuation and landed costs](k-valuation.md) | 34 | 5 | 0 | 43 | 5 | 87 |
-| [L. What Inventory adds to Sales, Purchase, Contacts and Companies](l-sales-and-purchase.md) | 38 | 4 | 6 | 22 | 1 | 71 |
+| [L. What Inventory adds to Sales, Purchase, Contacts and Companies](l-sales-and-purchase.md) | 40 | 5 | 3 | 22 | 1 | 71 |
 | [M. Barcode patterns and GS1](m-barcode-patterns.md) | 0 | 0 | 31 | 0 | 0 | 31 |
 | [N. Prints, automatic actions, messages and rights](n-prints-and-rights.md) | 31 | 27 | 26 | 7 | 9 | 100 |
 | [P. Paid parts of Odoo: Barcode, Quality, couriers and others](p-paid-parts.md) | 23 | 21 | 40 | 2 | 0 | 86 |
-| **All** | **861** | **436** | **316** | **101** | **99** | **1,813** |
+| **All** | **866** | **437** | **311** | **101** | **99** | **1,814** |
 
 | Kind | Same | Different | Missing | Other module | Technical | All |
 |---|---|---|---|---|---|---|
 | Menus | 24 | 7 | 1 | 5 | 0 | 37 |
-| Settings | 5 | 18 | 21 | 3 | 0 | 47 |
+| Settings | 6 | 18 | 20 | 3 | 0 | 47 |
 | Rights and functions that are switched on | 2 | 11 | 1 | 1 | 0 | 15 |
 | Record rules | 1 | 0 | 22 | 1 | 0 | 24 |
 | Screens | 73 | 24 | 13 | 3 | 1 | 114 |
@@ -75,23 +75,23 @@ What to do with the 436 + 316 items that are different or missing (a proposal, e
 | Actions | 10 | 4 | 1 | 1 | 8 | 24 |
 | Filters | 44 | 44 | 17 | 9 | 0 | 114 |
 | Groups | 3 | 46 | 21 | 0 | 0 | 70 |
-| Fields | 403 | 153 | 114 | 45 | 21 | 736 |
-| What happens by itself | 71 | 27 | 7 | 4 | 0 | 109 |
-| Refusals and warnings | 104 | 21 | 32 | 15 | 39 | 211 |
+| Fields | 404 | 154 | 112 | 45 | 21 | 736 |
+| What happens by itself | 72 | 27 | 7 | 4 | 0 | 110 |
+| Refusals and warnings | 106 | 21 | 30 | 15 | 39 | 211 |
 | Prints | 12 | 8 | 2 | 0 | 0 | 22 |
 | E-mails | 0 | 1 | 0 | 0 | 0 | 1 |
 | Timed actions | 0 | 1 | 0 | 1 | 0 | 2 |
 | Free dashboard | 0 | 3 | 6 | 0 | 0 | 9 |
 | Paid parts | 23 | 21 | 40 | 2 | 0 | 86 |
-| **All** | **861** | **436** | **316** | **101** | **99** | **1,813** |
+| **All** | **866** | **437** | **311** | **101** | **99** | **1,814** |
 
 ## Missing or different, by importance
 
-### Importance 1: quantities, dates or documents, or a daily job that cannot be done (118 items)
+### Importance 1: quantities, dates or documents, or a daily job that cannot be done (116 items)
 
 | Topic | Items | Recommendation | What and why |
 |---|---|---|---|
-| [Days to Purchase, Security Lead Time for Sales](missing-and-different.md#leadtimes) | 4 | Do, part 3A | Two settings that move the dates of purchases and deliveries. Casimir added the two fields on Companies on 28 Dec; the workflows do not read them yet |
+| [Days to Purchase, Security Lead Time for Sales](missing-and-different.md#leadtimes) | 2 | Do, part 3A | Two settings that move the dates of purchases and deliveries. Days to Purchase: done on 29 Dec. Security Lead Time for Sales follows; it needs the workflows of Orders |
 | [A dropship line that is added after Confirm](missing-and-different.md#laterdropship) | 1 | Do, part 3A | Found by Casimir on 28 Dec: the goods are never ordered |
 | [200 numbers, 200 label lines, 100 transfers in one batch](missing-and-different.md#limits) | 3 | Do, part 4 | Odoo has no such limits. Decided on 27 Dec: 1,000 numbers, 1,000 label lines, 300 transfers |
 | [Connection to couriers: price, shipment, label, tracking, return, cancel](missing-and-different.md#courier) | 23 | Do, part 5 | Decided on 27 Dec, Delyva first |
@@ -104,12 +104,11 @@ What to do with the 436 + 316 items that are different or missing (a proposal, e
 
 Not counted above, but part of the same work: records that a workflow finds by name or by a fixed id, see [`found-by-name.md`](found-by-name.md) and [`new-company.md`](new-company.md#what-is-still-fixed).
 
-### Importance 2: the work takes longer, or information is missing (299 items)
+### Importance 2: the work takes longer, or information is missing (296 items)
 
 | Topic | Items | Recommendation | What and why |
 |---|---|---|---|
-| [Places of a contact (Customer Location, Vendor Location)](missing-and-different.md#contactplaces) | 3 | Do, part 3A | Goods for or from one contact can go to a place of their own, for example a consignment place. Casimir added the two fields on Contacts on 28 Dec; the workflows do not read them yet |
-| [Warnings and refusals that are missing](missing-and-different.md#smallchecks) | 2 | Do, part 3A | Done on 28 Dec |
+| [Places of a contact (Customer Location, Vendor Location)](missing-and-different.md#contactplaces) | 2 | Do, part 3A | Goods for or from one contact can go to a place of their own, for example a consignment place. Transfers made by hand, receipts and dropships: done on 29 Dec. The deliveries of sales orders follow |
 | [Group the lists by a field](missing-and-different.md#groupby) | 69 | Do, part 3B | HAP can group a view by one field. Proposal: for the lists used most (Transfers, Stock, Moves History, Reordering Rules, Lots). The rest is on the Operation Deck |
 | [Ready-made filters](missing-and-different.md#filters) | 45 | Do, part 3B | Most of these can be reached with the general filter or on the Operation Deck. Proposal: add them where a group is added |
 | [Window that explains a replenishment: dates, forecast, other vendors, other warehouses](missing-and-different.md#replinfo) | 28 | Do, part 3B | EMS shows the result, not how it came about |
@@ -152,7 +151,7 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | [A purchase line keeps its price when a rule adds to it](missing-and-different.md#linekeepsprice) | 1 | Do, part 3A, after the answer | The price workflow belongs to Purchase (hong (Travis)), asked in CLAIMS.md on 28 Dec |
 | [The usual warehouse, for the company and for each person](missing-and-different.md#defaultwh) | 3 | Do, part 3B, after the answer | Decided by Li Wei on 28 Dec: every person has a Default Warehouse, a new order takes the one of its salesperson, without one the field stays empty and has to be filled. Asked of Casimir in CLAIMS.md (Orders belongs to Sales) |
 
-### Importance 3: comfort (185 items)
+### Importance 3: comfort (186 items)
 
 | Topic | Items | Recommendation | What and why |
 |---|---|---|---|
@@ -185,6 +184,7 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | [Effective Date of a done transfer](missing-and-different.md#effectivedate) | 1 | Later, when a customer needs it | The quantities, lots, places and packages of a done transfer can be corrected since 28 Dec, its day cannot. The day stands on the transfer, its operations and lines, in the stock report and in the value, so all of them would have to follow |
 | [Goods that were moved already when an order line is lowered](missing-and-different.md#movedback) | 1 | Later, when a customer needs it | Found on 28 Dec, only with a route of several steps. Odoo makes a transfer back for every step that is done; EMS tells the people what was moved, and they decide |
 | [Goods that are made for a rule on a shelf](missing-and-different.md#madeforshelf) | 1 | Later, when a customer needs it | Found on 29 Dec, only when a rule brings goods from a shelf and they are made for it. Without a putaway rule somebody moves them to the shelf first |
+| [The days that making a product takes](missing-and-different.md#makedays) | 1 | Later, when a customer needs it | The lead time of a product that is made. Bills of Materials belong to Manufacturing; when they get the two fields, the reordering rules can add them |
 | [Overview with a card and counts for each operation type](missing-and-different.md#overview) | 25 | Leave as it is | It is on the Operation Deck, built by hong (Travis) |
 | [Free pivot tables and graphs](missing-and-different.md#pivots) | 5 | Leave as it is | Ready-made tables and charts; free ones on the Operation Deck |
 | [The window in which the lines of a return are chosen](missing-and-different.md#returnlines) | 5 | Leave as it is | The return opens as a draft and is changed there; the same result with one window less |
@@ -224,7 +224,7 @@ Li Wei decided on all six points on 28 December 2026.
 3. **Everything that was found only now goes into part 3A.** The four fields on *Companies* and *Contacts* waited for Casimir's yes (request in [`../CLAIMS.md`](../CLAIMS.md)); Casimir added them on 28 Dec.
 4. **Part 3 has two halves:** 3A changes quantities, dates and documents; 3B adds screens, reports and prints.
 5. **RM is changed in part 3B,** after *Companies* has a currency (Casimir). **Malaysian time stays** for now. Both are explained in [`new-company.md`](new-company.md#what-is-still-fixed).
-6. **"Leave as it is" (192) and "later" (139) stay as proposed,** except: charts for the age of the stock, negative stock, the average delay and the fill rate go into part 3B; many serial numbers at once on one line go into part 4; for
+6. **"Leave as it is" (192) and "later" (140) stay as proposed,** except: charts for the age of the stock, negative stock, the average delay and the fill rate go into part 3B; many serial numbers at once on one line go into part 4; for
    printing by itself and for a scale, part 5 first finds out whether there is a cloud service that can be connected, and nothing is built before Li Wei has seen the result; RFID is a [limit of the platform](#limits-of-the-platform).
 
 ## Limits of the platform
@@ -234,9 +234,9 @@ Li Wei decided on all six points on 28 December 2026.
 
 ## How sure "same" is
 
-| Evidence of the 861 items that are called "same" | Items |
+| Evidence of the 866 items that are called "same" | Items |
 |---|---|
-| Seen on the screen by the Inventory session, 25 to 27 Dec (S-…) | 691 |
+| Seen on the screen by the Inventory session, 25 to 27 Dec (S-…) | 696 |
 | Seen in the browser test of hong (Travis), 24 and 25 Dec (UF:…) | 81 |
 | Tried through the API only, not on the screen (A-…) | 21 |
 | A rule or a setting that hong (Travis) tried in the browser on 24 Dec (N…) | 15 |

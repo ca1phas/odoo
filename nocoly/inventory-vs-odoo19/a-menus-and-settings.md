@@ -1,6 +1,6 @@
 # A. Menus and settings
 
-[Back to the overview](README.md). 86 items: 29 same, 27 different, 22 missing, 8 in another module.
+[Back to the overview](README.md). 86 items: 30 same, 27 different, 21 missing, 8 in another module.
 
 ## Menus
 
@@ -61,7 +61,7 @@
 | <a id="a-048"></a>A-048 | `compute_shipping_costs_starshipit.module_delivery_starshipit` | [res_config_settings_views.xml:127](../../addons/stock/views/res_config_settings_views.xml#L127) | Missing |   | Service for Australia and New Zealand |   |
 | <a id="a-049"></a>A-049 | `compute_shipping_costs_ups` | [res_config_settings_views.xml:82](../../addons/stock/views/res_config_settings_views.xml#L82) | Missing |   | Connector asked for |   |
 | <a id="a-050"></a>A-050 | `compute_shipping_costs_usps` | [res_config_settings_views.xml:106](../../addons/stock/views/res_config_settings_views.xml#L106) | Missing |   | Only for the USA |   |
-| <a id="a-051"></a>A-051 | `days_to_purchase` | [res_config_settings_views.xml:34](../../addons/purchase_stock/views/res_config_settings_views.xml#L34) | Missing | Companies | Days that a buyer needs to confirm an order; Odoo adds them to the lead time of a purchase |   |
+| <a id="a-051"></a>A-051 | `days_to_purchase` | [res_config_settings_views.xml:34](../../addons/purchase_stock/views/res_config_settings_views.xml#L34) | Same | Companies › Days to Purchase |   | [S-1037](tests.md#s-1037) [S-1039](tests.md#s-1039) [S-1040](tests.md#s-1040) |
 | <a id="a-052"></a>A-052 | `default_picking_policy` | [res_config_settings_views.xml:10](../../addons/sale_stock/views/res_config_settings_views.xml#L10) | Same | Companies › Quotations › Shipping Policy |   | **not tested** |
 | <a id="a-053"></a>A-053 | Shipping connectors allow to compute accurate shipping costs, print shipping labels and request carrier picking at your warehouse to ship to the … `delivery.module_delivery` | [res_config_settings_views.xml:58](../../addons/stock/views/res_config_settings_views.xml#L58) | Different | Delivery Methods | Always there, no switch |   |
 | <a id="a-054"></a>A-054 | Track following dates on lots & serial numbers: best before, removal, end of life, alert. Such dates are set automatically at lot/serial number … `expiration_dates_serial_numbers.module_product_expiry` | [res_config_settings_views.xml:174](../../addons/stock/views/res_config_settings_views.xml#L174) | Different | Lots & Serial Numbers; Products (days) | Always there, no switch | [S-169](tests.md#s-169) |

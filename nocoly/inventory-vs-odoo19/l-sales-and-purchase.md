@@ -1,6 +1,6 @@
 # L. What Inventory adds to Sales, Purchase, Contacts and Companies
 
-[Back to the overview](README.md). 70 items: 38 same, 4 different, 6 missing, 22 in another module; 1 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 70 items: 40 same, 5 different, 3 missing, 22 in another module; 1 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -54,8 +54,8 @@
 | <a id="l-031"></a>L-031 | On-time Rate `res.partner.on_time_rate` | [res_partner_views.xml:18](../../addons/purchase_stock/views/res_partner_views.xml#L18) | Same | Contacts › On-time Rate |   | **not tested** |
 | <a id="l-032"></a>L-032 | Message for Stock Picking `res.partner.picking_warn_msg` | [res_partner_views.xml:32](../../addons/stock/views/res_partner_views.xml#L32) | Same | Contacts › Message for Stock Picking |   | [S-641](tests.md#s-641) |
 | <a id="l-033"></a>L-033 | Delivery Method `res.partner.property_delivery_carrier_id` | [res_partner_views.xml:10](../../addons/delivery/views/res_partner_views.xml#L10) | Same | Contacts › Delivery Method |   | UF:SALES-09.3 |
-| <a id="l-034"></a>L-034 | Customer Location `res.partner.property_stock_customer` | [res_partner_views.xml:15](../../addons/stock/views/res_partner_views.xml#L15) | Missing | Contacts | Another place for the goods of one customer (Contacts is Casimir's) |   |
-| <a id="l-035"></a>L-035 | Vendor Location `res.partner.property_stock_supplier` | [res_partner_views.xml:16](../../addons/stock/views/res_partner_views.xml#L16) | Missing | Contacts | Another place for the goods of one vendor (Contacts is Casimir's) |   |
+| <a id="l-034"></a>L-034 | Customer Location `res.partner.property_stock_customer` | [res_partner_views.xml:15](../../addons/stock/views/res_partner_views.xml#L15) | Different | Contacts › Customer Location | Transfers made by hand and dropships use it; the delivery of a sales order does not yet | [S-1048](tests.md#s-1048) [S-1053](tests.md#s-1053) [S-1056](tests.md#s-1056) |
+| <a id="l-035"></a>L-035 | Vendor Location `res.partner.property_stock_supplier` | [res_partner_views.xml:16](../../addons/stock/views/res_partner_views.xml#L16) | Same | Contacts › Vendor Location |   | [S-1046](tests.md#s-1046) [S-1047](tests.md#s-1047) [S-1048](tests.md#s-1048) [S-1051](tests.md#s-1051) [S-1052](tests.md#s-1052) [S-1053](tests.md#s-1053) [S-1054](tests.md#s-1054) [S-1055](tests.md#s-1055) |
 | <a id="l-036"></a>L-036 | Commitment Date `sale.order.commitment_date` | [sale_order_views.xml:36](../../addons/sale_stock/views/sale_order_views.xml#L36) | Same | Orders › Delivery Date |   | [S-234](tests.md#s-234) |
 | <a id="l-037"></a>L-037 | Delivery `sale.order.delivery_count` | [sale_order_views.xml:18](../../addons/sale_stock/views/sale_order_views.xml#L18) | Same | Orders › Deliveries |   | UF:SALES-03.8 |
 | <a id="l-038"></a>L-038 | Delivery Status `sale.order.delivery_status` | [sale_order_views.xml:40](../../addons/sale_stock/views/sale_order_views.xml#L40) | Same | Orders › Delivery Status |   | UF:SALES-04.4 UF:SALES-04.7 |
@@ -94,7 +94,7 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="l-063"></a>L-063 | Warning!: This product has the "Buy" route checked but is not purchasable. | [product.py:26](../../addons/purchase_stock/models/product.py#L26) | Missing | Products › Routes | No warning when the route Buy stands on a product that cannot be bought |   |
+| <a id="l-063"></a>L-063 | Warning!: This product has the "Buy" route checked but is not purchasable. | [product.py:26](../../addons/purchase_stock/models/product.py#L26) | Same | Products › Purchase, Routes | Said in a notice after the change is saved (built by Casimir) | [S-1057](tests.md#s-1057) |
 | <a id="l-065"></a>L-065 | The warehouse of operation type (%(operation_type)s) is inconsistent with location (%(location)s) of reordering rule (%(reordering_rule)s) for product %(product)s. Change the operation type … | [purchase_order_line.py:279](../../addons/purchase_stock/models/purchase_order_line.py#L279) | Other module | Purchase Orders › Confirm Order | Not there: nothing checks that Deliver To belongs to the warehouse of the reordering rule behind the line (Purchase is hong's (Travis)) |   |
 | <a id="l-066"></a>L-066 | The following replenishment order has been generated: %s | [stock.py:286](../../addons/purchase_stock/models/stock.py#L286) | Same | Reordering Rules › Last Purchase Order |   | UF:WMS-13.6 UF:WMS-13.9 |
 | <a id="l-067"></a>L-067 | You must set a warehouse on your sale order to proceed. | [sale_order.py:159](../../addons/sale_stock/models/sale_order.py#L159) | Different | Orders › Warehouse | An order without one takes the usual warehouse |   |

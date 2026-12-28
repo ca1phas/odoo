@@ -1,6 +1,6 @@
 # F. Products, Replenish and forecast
 
-[Back to the overview](README.md). 115 items: 46 same, 41 different, 20 missing, 8 in another module; 5 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 115 items: 47 same, 41 different, 19 missing, 8 in another module; 5 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -147,7 +147,7 @@
 | <a id="f-113"></a>F-113 | UserError(error_msg) | [product.py:1414](../../addons/stock/models/product.py#L1414) | Same | Units & Packagings | The size of a unit stays once it is saved | N36 |
 | <a id="f-114"></a>F-114 | UserError(error_msg) | [product.py:1419](../../addons/stock/models/product.py#L1419) | Same | Units & Packagings | The size of a unit stays once it is saved | N36 |
 | <a id="f-115"></a>F-115 | UserError(error_msg) | [product.py:1424](../../addons/stock/models/product.py#L1424) | Same | Units & Packagings | The size of a unit stays once it is saved | N36 |
-| <a id="f-116"></a>F-116 | Warning!: You have product(s) in stock that have no lot/serial number. You can assign lot/serial numbers by doing an inventory adjustment. | [product.py:582](../../addons/stock/models/product.py#L582) | Missing | Products › Tracking | No warning when tracking is switched on while there is stock without numbers |   |
+| <a id="f-116"></a>F-116 | Warning!: You have product(s) in stock that have no lot/serial number. You can assign lot/serial numbers by doing an inventory adjustment. | [product.py:582](../../addons/stock/models/product.py#L582) | Same | Products › Tracking | Said in a notice after the change is saved (built by Casimir) | [S-1058](tests.md#s-1058) |
 | <a id="f-117"></a>F-117 | Invalid rule's configuration, the following rule causes an endless loop: %s | [product.py:747](../../addons/stock/models/product.py#L747) | Same | Reordering Rules › Order: the text stands in Replenishment Result |   | [A-2001](tests.md#a-2001) |
 | <a id="f-118"></a>F-118 | As other units of measure (ex : %(problem_uom)s) than %(uom)s have already been used for this product, the change of unit of measure can not be done.If you want to change it, please archive … | [product.py:812](../../addons/stock/models/product.py#L812) | Different | Products › Unit | The unit is locked while there is stock or a sale; Odoo refuses only when another unit was used | N35 |
 | <a id="f-119"></a>F-119 | As other units of measure (ex : %(problem_uom)s) than %(uom)s have already been used for this product, the change of unit of measure can not be done.If you want to change it, please archive … | [product.py:824](../../addons/stock/models/product.py#L824) | Different | Products › Unit | The unit is locked while there is stock or a sale; Odoo refuses only when another unit was used | N35 |

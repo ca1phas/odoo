@@ -1,19 +1,17 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 752 items in 103 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 748 items in 103 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
 ### <a id="leadtimes"></a>Days to Purchase, Security Lead Time for Sales
 
-Do, part 3A. 4 items: 1 different, 3 missing. Two settings that move the dates of purchases and deliveries. Casimir added the two fields on Companies on 28 Dec; the workflows do not read them yet.
+Do, part 3A. 2 items: 2 missing. Two settings that move the dates of purchases and deliveries. Days to Purchase: done on 29 Dec. Security Lead Time for Sales follows; it needs the workflows of Orders.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [A-051](a-menus-and-settings.md#a-051) | `days_to_purchase` | Companies | Days that a buyer needs to confirm an order; Odoo adds them to the lead time of a purchase |
 | [A-073](a-menus-and-settings.md#a-073) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `security_lead` | Companies | Deliveries are planned some days before the promised date |
 | [A-083](a-menus-and-settings.md#a-083) | Margin of error for dates promised to customers. Products will be scheduled for procurement and delivery that many days earlier than the actual … `use_security_lead` | Companies | Deliveries are planned some days before the promised date |
-| [I-143](i-routes-and-replenishment.md#i-143) | Lead days: vendor, manufacturing, rules, days to purchase, horizon | Reordering Rules | Vendor, manufacturing, rules and horizon; the settings Days to Purchase and Security Lead Time are missing |
 
 ### <a id="laterdropship"></a>A dropship line that is added after Confirm
 
@@ -196,22 +194,12 @@ Later, when a customer needs it. 1 item: 1 different. A small difference, only a
 
 ### <a id="contactplaces"></a>Places of a contact (Customer Location, Vendor Location)
 
-Do, part 3A. 3 items: 3 missing. Goods for or from one contact can go to a place of their own, for example a consignment place. Casimir added the two fields on Contacts on 28 Dec; the workflows do not read them yet.
+Do, part 3A. 2 items: 2 different. Goods for or from one contact can go to a place of their own, for example a consignment place. Transfers made by hand, receipts and dropships: done on 29 Dec. The deliveries of sales orders follow.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [C-297](c-transfers.md#c-297) | A new transfer takes the customer or vendor location of its contact | Transfers | Always the places of the operation type |
-| [L-034](l-sales-and-purchase.md#l-034) | Customer Location `res.partner.property_stock_customer` | Contacts | Another place for the goods of one customer (Contacts is Casimir's) |
-| [L-035](l-sales-and-purchase.md#l-035) | Vendor Location `res.partner.property_stock_supplier` | Contacts | Another place for the goods of one vendor (Contacts is Casimir's) |
-
-### <a id="smallchecks"></a>Warnings and refusals that are missing
-
-Do, part 3A. 2 items: 2 missing. Done on 28 Dec.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-116](f-products-and-forecast.md#f-116) | Warning!: You have product(s) in stock that have no lot/serial number. You can assign lot/serial numbers by doing an inventory adjustment. | Products › Tracking | No warning when tracking is switched on while there is stock without numbers |
-| [L-063](l-sales-and-purchase.md#l-063) | Warning!: This product has the "Buy" route checked but is not purchasable. | Products › Routes | No warning when the route Buy stands on a product that cannot be bought |
+| [C-297](c-transfers.md#c-297) | A new transfer takes the customer or vendor location of its contact | Transfers › Contact, Source Location, Destination Location | Transfers made by hand, receipts and dropships use it; the delivery of a sales order does not yet |
+| [L-034](l-sales-and-purchase.md#l-034) | Customer Location `res.partner.property_stock_customer` | Contacts › Customer Location | Transfers made by hand and dropships use it; the delivery of a sales order does not yet |
 
 ### <a id="groupby"></a>Group the lists by a field
 
@@ -1141,6 +1129,14 @@ Later, when a customer needs it. 1 item: 1 different. Found on 29 Dec, only when
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [C-368](c-transfers.md#c-368) | Goods made for a rule on a shelf are taken where they lie | Transfers | When they stop in the stock above the shelf, the delivery waits until they are on the shelf; a putaway rule brings them there |
+
+### <a id="makedays"></a>The days that making a product takes
+
+Later, when a customer needs it. 1 item: 1 missing. The lead time of a product that is made. Bills of Materials belong to Manufacturing; when they get the two fields, the reordering rules can add them.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [I-160](i-routes-and-replenishment.md#i-160) | The days to make a product count in the lead time (Manufacturing Lead Time, Days to Supply Components) | Bills of Materials | Bills of Materials in EMS have neither of the two fields; a product that is made counts no days of its own |
 
 ### <a id="overview"></a>Overview with a card and counts for each operation type
 

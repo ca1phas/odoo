@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1036**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1058**: seen on the screen of EMS by the Inventory session, 25 to 27 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1050,6 +1050,28 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1034"></a>S-1034 | 29 Dec | Stock Moves | Unassign on an assigned operation: its transfer goes from Waiting Another Operation back to Waiting, Assign once more: Waiting Another Operation | right |
 | <a id="s-1035"></a>S-1035 | 29 Dec | Transfers | Assign All on a receipt whose goods a delivery waits for: the delivery says Waiting Another Operation and the day on which the goods come | right |
 | <a id="s-1036"></a>S-1036 | 29 Dec | Transfers | Validate of this receipt: the delivery is Ready with 2 | right |
+| <a id="s-1037"></a>S-1037 | 29 Dec | Reordering Rules | the company needs 2 Days to Purchase: the Deadline of a rule that buys comes 2 days earlier, from 27/12 to 25/12/2026 | right |
+| <a id="s-1038"></a>S-1038 | 29 Dec | Reordering Rules | a rule whose route has three rules of 1, 2 and 1 days: these days count now, the Deadline comes earlier, from 28/12 to 24/12/2026 | right |
+| <a id="s-1039"></a>S-1039 | 29 Dec | Reordering Rules | Order with 2 Days to Purchase and a vendor of 2 days: the new RFQ has its Order Deadline in 2 days and its Expected Arrival 2 days later | right |
+| <a id="s-1040"></a>S-1040 | 29 Dec | Transfers | an order whose goods are bought is confirmed while this RFQ is open: the RFQ's Order Deadline comes forward to today, the line that was there keeps its day | right |
+| <a id="s-1041"></a>S-1041 | 29 Dec | Reordering Rules | Replenish on a product with the date 20/02/2027: a new RFQ with this Expected Arrival and with the Order Deadline 2 days before it | right |
+| <a id="s-1042"></a>S-1042 | 29 Dec | Reordering Rules | a line that was added to this RFQ later took the date of the first line, 20/02/2027, as if it was typed on the order (repaired 03:28) | was wrong, repaired later or written down |
+| <a id="s-1043"></a>S-1043 | 29 Dec | Reordering Rules | after the repair: Replenish with a date and then Order on a rule of the same vendor: each line keeps its own day, the RFQ shows the earliest | right |
+| <a id="s-1044"></a>S-1044 | 29 Dec | Reordering Rules | Replenish without a date on an open RFQ: its line takes the day of the order | right |
+| <a id="s-1045"></a>S-1045 | 29 Dec | Reordering Rules | Replenish with a date on an open RFQ: only its own line has this day, the dates of the RFQ stay | right |
+| <a id="s-1046"></a>S-1046 | 29 Dec | Transfers | Confirm Order for a vendor without a place of its own: the receipt comes from Vendors, each of its four operations keeps the day of its line | right |
+| <a id="s-1047"></a>S-1047 | 29 Dec | Transfers | Confirm Order for a vendor with a Vendor Location of its own: the receipt and its operation come from there | right |
+| <a id="s-1048"></a>S-1048 | 29 Dec | Transfers | New Transfer: the Source Location of a receipt and the Destination Location of a delivery follow the contact, with and without a place of its own, also when the operation type is chosen after the contact | right |
+| <a id="s-1049"></a>S-1049 | 29 Dec | Transfers | New Transfer, an internal transfer: a contact does not change its places | right |
+| <a id="s-1050"></a>S-1050 | 29 Dec | Transfers | a contact without a place of its own chosen on a saved receipt emptied its Source Location (our own fault, live since 04:05, repaired 04:14) | was wrong, repaired later or written down |
+| <a id="s-1051"></a>S-1051 | 29 Dec | Transfers | the same after the repair: Vendors stands there again, the operation follows, a line from a place inside it stays as it is | right |
+| <a id="s-1052"></a>S-1052 | 29 Dec | Transfers | back to the vendor with a place of its own: the transfer, its operation and its line have this place, Validate: Done | right |
+| <a id="s-1053"></a>S-1053 | 29 Dec | Transfers | Confirm Order of a dropship: the transfer goes from the vendor's own place to the customer's own place, and so does its operation | right |
+| <a id="s-1054"></a>S-1054 | 29 Dec | Transfers | Create Return on this receipt: the goods go back to the vendor's own place | right |
+| <a id="s-1055"></a>S-1055 | 29 Dec | Transfers | another contact on this return: its places stay as they are | right |
+| <a id="s-1056"></a>S-1056 | 29 Dec | Transfers | a contact with a Customer Location of its own chosen on a delivery that is Ready: the transfer, its operation and its line go there, Validate: Done, the order line counts as delivered | right |
+| <a id="s-1057"></a>S-1057 | 29 Dec | Routes | Purchase taken off a product with the route Buy: a notice says that it cannot be purchased | right |
+| <a id="s-1058"></a>S-1058 | 29 Dec | Lots & Serial Numbers | Tracking switched to By Lots on a product with 94 in stock and no lot: a notice asks for a count | right |
 
 ## Through the API
 
