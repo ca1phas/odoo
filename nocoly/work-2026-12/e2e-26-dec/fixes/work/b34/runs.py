@@ -20,8 +20,8 @@ def page(w,p):
 def one(w):
     o=[]; seen=set()
     for p in range(1,a.pages+1):
-        r=[x for x in page(w,p) if x['id'] not in seen]; o+=r; seen|={x['id'] for x in r}
-        if len(r)<50: break
+        q=page(w,p); r=[x for x in q if x['id'] not in seen]; o+=r; seen|={x['id'] for x in r}
+        if len(q)<50: break
     return w,o
 with cf.ThreadPoolExecutor(12) as ex: res=list(ex.map(one,sel))
 if a.raw: print(json.dumps(next(o[0] for w,o in res if o),ensure_ascii=False)[:3000]); sys.exit()

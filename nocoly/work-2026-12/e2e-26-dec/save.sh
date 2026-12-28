@@ -20,7 +20,7 @@ def copy(sub,ends,skip=()):
         ds[:]=[d for d in ds if d not in('dev','state','shots') and not d.startswith('try')]
         for f in fs:
             if not f.endswith(ends) or f in skip or f.startswith('E2E-DEV') or 'E2E-MASTER-99' in f: continue
-            p=os.path.join(r,f); q=os.path.join(D,os.path.relpath(p,U)); os.makedirs(os.path.dirname(q),exist_ok=True); t=mask(open(p,encoding='utf-8',errors='replace').read()); open(q,'w',encoding='utf-8').write(firm(t) if sub in('results','rounds','verdicts') else t)
+            p=os.path.join(r,f); q=os.path.join(D,os.path.relpath(p,U)); os.makedirs(os.path.dirname(q),exist_ok=True); t=mask(open(p,encoding='utf-8',errors='replace').read()); open(q,'w',encoding='utf-8').write(firm(t) if sub in('results','rounds','verdicts','steady') else t)
 A=os.path.join(D,'../../artifacts/ems-e2e-test'); os.makedirs(A,exist_ok=True); os.makedirs(f'{D}/page',exist_ok=True)
 for f in ('report.py','index.html','SPEC.md'):
     if os.path.exists(f'{U}/page/{f}'): shutil.copyfile(f'{U}/page/{f}',f'{D}/page/{f}')
@@ -40,6 +40,7 @@ for sub in ('print','print/old','print/new'):
             if f.endswith(('.py','.md','.json','.docx')): shutil.copyfile(f'{U}/{sub}/{f}',f'{D}/{sub}/{f}')
 if os.path.exists(f'{U}/COOKBOOK.md'): shutil.copyfile(f'{U}/COOKBOOK.md',f'{D}/COOKBOOK.md')
 copy('flows',('.json',),('dev.json',)); copy('tests',('.js',)); copy('results',('.jsonl',),('dev.jsonl',)); copy('verdicts',('.json',)); copy('rounds',('.jsonl','.json'),('dev.jsonl',)); copy('sweep',('.jsonl',)); copy('fixes/work',('.py','.js','.sh')); copy('fixes/salesr',('.py','.js','.sh'))      # every script of the repairs, private data masked
+copy('steady',('.md','.py','.sh','.jsonl'))
 P
 # private data must not leave: e-mail addresses, phone numbers, keys, share links
 for X in $D $G/nocoly/artifacts/ems-e2e-test; do
