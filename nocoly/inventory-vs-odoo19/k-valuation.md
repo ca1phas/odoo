@@ -1,6 +1,6 @@
 # K. Valuation and landed costs
 
-[Back to the overview](README.md). 82 items: 34 same, 5 different, 0 missing, 43 in another module; 5 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 82 items: 36 same, 3 different, 0 missing, 43 in another module; 5 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -30,7 +30,7 @@
 | <a id="k-012"></a>K-012 | Late Activities `stock.landed.cost.activities_overdue` | [stock_landed_cost_views.xml:184](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L184) | Other module | Landed Costs | Not there |   |
 | <a id="k-013"></a>K-013 | Today Activities `stock.landed.cost.activities_today` | [stock_landed_cost_views.xml:186](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L186) | Other module | Landed Costs | Not there |   |
 | <a id="k-014"></a>K-014 | Future Activities `stock.landed.cost.activities_upcoming_all` | [stock_landed_cost_views.xml:188](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L188) | Other module | Landed Costs | Not there |   |
-| <a id="k-015"></a>K-015 | Date `stock.landed.cost.date` | [stock_landed_cost_views.xml:177](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L177) | Different | Operation Deck › Landed Costs; Landed Costs (Filter: Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
+| <a id="k-015"></a>K-015 | Date `stock.landed.cost.date` | [stock_landed_cost_views.xml:177](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L177) | Same | Landed Costs (quick filter Date) |   | [S-1227](tests.md#s-1227) |
 | <a id="k-016"></a>K-016 | Done `stock.landed.cost.done` | [stock_landed_cost_views.xml:175](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L175) | Same | Landed Costs › Posted |   | [S-356](tests.md#s-356) |
 | <a id="k-017"></a>K-017 | Draft `stock.landed.cost.draft` | [stock_landed_cost_views.xml:174](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L174) | Same | Landed Costs › Draft |   | [S-356](tests.md#s-356) |
 | <a id="k-018"></a>K-018 | My Activities `stock.landed.cost.filter_activities_my` | [stock_landed_cost_views.xml:180](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L180) | Other module | Landed Costs | Not there |   |
@@ -39,8 +39,8 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="k-019"></a>K-019 | Date `stock.landed.cost.group_by_month` | [stock_landed_cost_views.xml:191](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L191) | Different | Operation Deck › Landed Costs | Not offered in the list itself; the Operation Deck has groups for many lists |   |
-| <a id="k-020"></a>K-020 | Status `stock.landed.cost.status` | [stock_landed_cost_views.xml:190](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L190) | Different | Operation Deck › Landed Costs | Not offered in the list itself; the Operation Deck has groups for many lists |   |
+| <a id="k-019"></a>K-019 | Date `stock.landed.cost.group_by_month` | [stock_landed_cost_views.xml:191](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L191) | Different | Operation Deck › Landed Costs | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |   |
+| <a id="k-020"></a>K-020 | Status `stock.landed.cost.status` | [stock_landed_cost_views.xml:190](../../addons/stock_landed_costs/views/stock_landed_cost_views.xml#L190) | Same | Landed Costs › By Status |   | [S-1236](tests.md#s-1236) |
 
 ## Fields
 

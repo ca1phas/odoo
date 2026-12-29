@@ -1219,3 +1219,34 @@
 {"n": 1219, "day": "30 Dec", "sheet": "Packages", "result": "ok", "what": "page of an empty package: Weight 0 kg, no contents"}
 {"n": 1220, "day": "30 Dec", "sheet": "Package History", "result": "ok", "what": "page of an Unpack: date, places, product, quantity and the tab Transfers"}
 {"n": 1221, "day": "30 Dec", "sheet": "Label Prints", "result": "ok", "what": "page of a print shows when it was made"}
+{"n": 1222, "day": "30 Dec", "sheet": "Transfers", "result": "ok", "what": "All Transfers with the saved filter To Do: 278 transfers, the same as counted from the records, the panel Saved lists the 14 public filters, the everyday ones first"}
+{"n": 1223, "day": "30 Dec", "sheet": "Transfers", "result": "ok", "what": "the saved filter Scheduled: Later (after the day after tomorrow): 223 transfers, as counted"}
+{"n": 1224, "day": "30 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Moves History: the quick filter Date opens with ready periods (today, this week, last month, next 7 days and so on) and Designated Time for a free range, Last 14 days shows 10,043 of 10,391 lines"}
+{"n": 1225, "day": "30 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "Moves History: the quick filter Product Category with Office shows 4 lines"}
+{"n": 1226, "day": "30 Dec", "sheet": "Stock", "result": "ok", "what": "Physical Inventory: TWY/ in the quick filter Location Path shows the 4 lines of that warehouse, so one warehouse can be counted by itself"}
+{"n": 1227, "day": "30 Dec", "sheet": "Landed Costs", "result": "ok", "what": "quick filter Date: Last Month finds nothing (there was none), Last Week 37 landed costs"}
+{"n": 1228, "day": "30 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "quick filter Creation Time with Yesterday: 27 lots, as counted"}
+{"n": 1229, "day": "30 Dec", "sheet": "Stock", "result": "ok", "what": "the search box of the list finds a product by the name of its product template: 47 lines"}
+{"n": 1230, "day": "30 Dec", "sheet": "Stock Move Lines", "result": "ok", "what": "By Status: 15,061 lines in the groups To Do 1,189, Done 10,391, Cancelled 3,480 and one without a status, all closed, open in half a second, the group To Do shows the newest first"}
+{"n": 1231, "day": "30 Dec", "sheet": "Transfers", "result": "ok", "what": "By Type of Operation: Receipt 2,211, Delivery 2,806, Internal Transfer 715, Dropship 24, Manufacturing 1,248, Repair 180, without a type 5"}
+{"n": 1232, "day": "30 Dec", "sheet": "Operation Types", "result": "ok", "what": "By Type of Operation: 99 operation types, Receipt 27, Delivery 27, Internal Transfer 22, Dropship 1, Manufacturing 14, Repair 8, as counted"}
+{"n": 1233, "day": "30 Dec", "sheet": "Locations", "result": "ok", "what": "By Location Type: 156 places, Internal 135, Virtual 14, Inventory Loss 2, Transit 2, Customer, Vendor and Production one each, the quick filters stand above it"}
+{"n": 1234, "day": "30 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "By Vehicle Category: 227 batches, 12 in four vehicle categories and 215 without a vehicle"}
+{"n": 1235, "day": "30 Dec", "sheet": "Stock Moves", "result": "ok", "what": "By Type of Operation: 12,557 operations in six types, 2,026 without a type (counts, scrap and manufacturing have none)"}
+{"n": 1236, "day": "30 Dec", "sheet": "Landed Costs", "result": "ok", "what": "By Status: Draft 1, Posted 32, Cancelled 11"}
+{"n": 1237, "day": "30 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "By Provider: Fixed Price 31, Based on Rules 8"}
+{"n": 1238, "day": "30 Dec", "sheet": "Transfers", "result": "ok", "what": "By Status together with the saved filter Scheduled: Today: 114 transfers, Waiting 1, Ready 15, Done 46, Cancelled 52, as counted from the records"}
+{"n": 1239, "day": "30 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "quick filter Available Vendor with a part of a vendor's name: 2 of 70 rules, the two whose product this vendor sells"}
+{"n": 1240, "day": "30 Dec", "sheet": "Stock Moves", "result": "ok", "what": "By Status: 12,856 operations in the groups Draft, Waiting, Partially Available, Ready, Done and Cancelled, all closed, with the number beside each"}
+{"n": 1241, "day": "30 Dec", "sheet": "Transfers", "result": "ok", "what": "quick filter Destination Country with Singapore: 70 transfers, as counted"}
+{"n": 1242, "day": "30 Dec", "sheet": "Stock Rules", "result": "ok", "what": "quick filter Warehouse: the 4 rules of one warehouse out of 103"}
+{"n": 1243, "day": "30 Dec", "sheet": "Batch Transfers", "result": "ok", "what": "quick filter Scheduled Date with Last Week: 135 of 227 batches"}
+{"n": 1244, "day": "30 Dec", "sheet": "Scrap", "result": "ok", "what": "quick filter Creation Time with This Week: 22 of 169 scrap orders"}
+{"n": 1245, "day": "30 Dec", "sheet": "Transfers", "result": "ok", "what": "All Transfers has the column Next Activity Deadline at the end of the list"}
+{"n": 1246, "day": "30 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "page of a lot with a planned activity: Next Activity Deadline 29/12/2026, the tab Activities counts 5"}
+{"n": 1247, "day": "30 Dec", "sheet": "Transfers", "result": "ok", "what": "list Activities: the column Document names the lot, the lead or the purchase order that an activity belongs to"}
+{"n": 1248, "day": "30 Dec", "sheet": "Transfers", "result": "ok", "what": "New Activity: About offers Transfer, Lot/Serial Number, Batch Transfer and Reordering Rule too, with Transfer the field for the transfer comes up (nothing saved)"}
+{"n": 1249, "day": "30 Dec", "sheet": "Package History", "result": "ok", "what": "quick filter Package Type with Standard Carton: 25 of 375 entries, as counted"}
+{"n": 1250, "day": "30 Dec", "sheet": "Transfers", "result": "ok", "what": "the delivery of a sales order with 100 lines, 4 minutes after Confirm: Ready, Product Availability Available, 100 operations, each with the sign Available"}
+{"n": 1251, "day": "30 Dec", "sheet": "Packages", "result": "ok", "what": "page of a package: Size 40 x 30 x 30 mm comes from its package type, Weight 4.9 kg, one line of contents"}
+{"n": 1252, "day": "30 Dec", "sheet": "Lots & Serial Numbers", "result": "ok", "what": "page of a lot: Created On 29/12/2026 05:07:27 PM under its purchase orders and sales orders"}

@@ -621,8 +621,8 @@ back on 29 Dec: open documents cancelled, the stock of the test products at 0, t
 
 ### 29 and 30 Dec: part 3B, the daily screens, prints and reports as in Odoo
 
-Three sessions of Li Wei worked on it side by side. Each point was tried in the app "test" first, also the case in which it must not work, and then in EMS with test data (S-1094 to S-1221 and A-2004 to A-2022 in
-[`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). Groups of the lists and ready-made filters are the last piece of part 3B and follow.
+Three sessions of Li Wei worked on it side by side. Each point was tried in the app "test" first, also the case in which it must not work, and then in EMS with test data (S-1094 to S-1252 and A-2004 to A-2036 in
+[`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)).
 
 **Transfers**
 
@@ -684,9 +684,38 @@ Three sessions of Li Wei worked on it side by side. Each point was tried in the 
 
 - Transfers, lots and batches can have activities: button *Schedule Activity*, tab *Activities*. The document knows its next deadline, the people, the kinds and whether there is a warning (tick *Warning* on the activity). Saved filters *My*, *Late*, *Today* and
   *Future Activities* on the three lists, *Warnings* on Transfers; board *About Transfers* on Activities.
-- The next deadline and the warning sign are not columns of the lists yet, and the column *Document* on Activities does not name a transfer, a lot, a batch or a reordering rule yet. That changes things that stood there before; it is ready and waits for Li Wei.
+- Since 30 Dec *Next Activity Deadline* and *Activity Warning* are columns of the lists and on the cards. *New Activity* offers *Transfer*, *Lot/Serial Number*, *Batch Transfer* and *Reordering Rule* under *About* too, the column *Document* names them, and *Mark Done* hands
+  the document on to the next activity.
 - A workflow that adds an activity to such a document has to write the document, set *Active*, and be allowed to start *Inventory Info - Who has a planned activity on a document* (*Settings › Trigger Other Workflows*). Else the deadline is right, but people and
   kinds stay empty.
+
+**Lists: ready-made filters and groups** (30 Dec)
+
+- *Ready-made filters* (Filter › Saved › Public), new: **Transfers** *To Do*, *Starred*, *Scheduled: Before Yesterday, Yesterday, Today, Tomorrow, The Day After Tomorrow, Later*; **Batch Transfers** *To Do*, *Own Fleet*, *Third Party Carrier*, *Scheduled:
+  Today, Tomorrow, Next 7 Days*; **Stock Move Lines** *Incoming*, *Outgoing*, *Internal*, *Manufacturing*, *Last 30 Days*, *Last 3 Months*, *Last 12 Months*; **Stock Moves** *Inventory Adjustments*; **Stock** *To Apply*, *Negative Stock*, *Expired Lots*,
+  *Alert Lots*, *Transit Locations*; **Lots** *On Hand*; **Packages** and **Package History** *In Internal Locations*, *Main Packages*; **Putaway Rules** *Rules on Products*, *Rules on Categories*. *Transit Locations* finds something only in *Physical Inventory*
+  and *Counts Due*: the other lists of stock show internal places only. *To Apply* leaves out a count that was refused before, like the button *Apply*.
+- *Quick filters* (on top of the list, some behind *Expand*), new: dates with ready periods and *Designated Time* for a range of one's own on Transfers, Batch Transfers, Moves Analysis, Moves History, Stock, Scrap, Lots and Landed Costs; *Product Category* on Moves
+  History, Stock and Reordering Rules; *Storage Category* on Stock; *Location Path* on Stock and *Full Location Path* on Locations (type the short name of a warehouse, for example `KUA/`, and only its places are left; so one warehouse can be counted by
+  itself); *Warehouse* and *Destination Location* on Stock Rules; *Package Type* and the two places on Package History; *Batch Transfer* and *Destination Country* on Transfers. Where a text is matched from its beginning, HAP's grey hint says *Search
+  termination*; that is only a wrong translation.
+- *Available Vendor* on Reordering Rules finds all rules whose product a vendor sells. The names come from the vendor prices and are written with each refresh of a rule, at the latest in the run at 05:30, so a new vendor price shows after that.
+- *Groups:* HAP shows 50 groups of a list at most and leaves the others out without saying so (tried with 60: ten were missing). Li Wei decided on 29 Dec that a list gets groups only when there can never be more than 50. Ten lists have them, each a copy of the
+  usual list with its columns, buttons and quick filters: *By Status* on Transfers, Stock Moves, Stock Move Lines and Landed Costs, *By Type of Operation* on Transfers, Stock Moves and Operation Types, *By Location Type* on Locations, *By Provider* on Delivery
+  Methods, *By Vehicle Category* on Batch Transfers. The groups open closed, with the number of records beside each. For products, places, lots, days and so on there are the quick filters, and the *Operation Deck* has groups for many lists.
+- The ten lists are open for the roles that see the list they were copied from, with the same rights. Only the two Point of Sale roles do not get *Stock Move Lines › By Status*, because they see done lines only.
+
+**A long order is reserved faster** (30 Dec; finding E2E-NEW-B34 of hong (Travis)'s test)
+
+- *Seconds from Confirm until 100 lines are reserved:* 694 and 701 on 28 Dec, **220 now**, for the same kind of order (two products, 50 lines each, each product in one place).
+- *Before,* from the third operation of a product on, the operations of a transfer were planned one after the other, 4 to 5 seconds each, because each has to see what the ones before it take. *Now* a product that stands three times or more on a transfer is planned
+  by itself, all such products at the same time (*Inventory Sub - plan the operations of one product*, and its twin for *Check Availability*). Its operations are planned together when no choice depends on another one: every place that has free goods of it has
+  enough for all of them, or there is none at all, or the goods come from outside.
+- One after the other, as before, but only within that product: when its stock lies in several places or lots and one of them has less than all operations ask, with free goods in a package, another unit, another source place, an owner, a return, or goods from a
+  receipt. An order with 50 lines of one product in one place and 50 of another in two places took 374 seconds. More than 200 operations on one transfer still go one after the other.
+- Products that stand once or twice on a transfer are planned as before, all at the same time. The places, lots and quantities were the same in every comparison of old and new.
+- *Not changed, still one line after the other:* the button *Check Availability* on a transfer (its workflow has a copy of the old steps of its own), and the goods of a receipt that other transfers wait for: every line that arrives looks for its waiting transfers by itself
+  (three lines took 74 seconds). Both can be made faster in the same way.
 
 **Prints**
 
@@ -702,7 +731,7 @@ Three sessions of Li Wei worked on it side by side. Each point was tried in the 
 - *Forecast*: the first tab *By Product* shows a graph over six months, the pairs of supply and demand with *Reserve* and *Unreserve*, and at the start the products that run short. It also opens from the stock report and by *Forecast Report* on a reordering
   rule. The page as it was is the second tab.
 - *Product Routes* (button *Routes Report* on Products): the way of the goods through the chosen warehouses, with rules, putaway rules and reordering rules.
-- *Stock Report* is still closed for every custom role, so the reports and their buttons are for administrators until Li Wei opens it.
+- *Stock Report* is open, read only, for *Inventory User* and *Inventory Administrator* since 30 Dec. The other custom roles do not see it.
 
 **Workflows.** New: *Inventory - A lot knows its customers and orders*, *- An expiration date typed on a line goes to its lot*, *- An automatic rule that could not order gives a to-do*, *- A confirmed sales order gets its warehouse afterwards*, *- A waiting
 operation says when its goods come*, *- Every morning: when do the goods of waiting operations come*, *- run the scheduler now*, *Inventory Sub - when does a waiting operation get its goods*, *- the routes of a product category below a changed one*, the workflow of the
@@ -803,6 +832,10 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 19. **Never hand a relation field to a code step, or into a text, when the related worksheet has a function as its title** (Stock Moves, Contacts, Product Variants, Order Lines and others; platform issue P84). The step works as long as the field is
     empty and fails as soon as it is filled, so a test with an empty field shows nothing. Take a look-up of the name, or a step that finds the related record. From a step that finds several records the relation arrives as a title and is fine.
 20. **A new button is open to every role that can open the record, a new view and a new worksheet to none.** After a new button run `build/buttons.py roles "<Worksheet>"` and close it where what it opens may not be read.
+21. **A new stored look-up is empty on the records that exist.** *Calibrate Data* fills it (list › select all › *More* › *Calibrate Data*; [help page](https://help.nocoly.com/worksheet/batch-refresh/)): no workflow starts, and 15,000 records took about two minutes. It
+    is allowed once in two hours for each worksheet, so choose all fields in one go.
+22. **Group a list only by a field that can never have more than 50 values.** HAP shows 50 groups and says nothing about the rest.
+23. **When a workflow calls a sub-process for each record "one after the other", ask what has to wait for what.** Several such chains can run at the same time, and the caller waits for all of them. That is what made the long order faster.
 
 ### New since 22 Dec
 
@@ -871,6 +904,7 @@ From the click to the finished result, in seconds.
 | A changed order quantity reaches the delivery | 23–40 |
 | Waiting deliveries take goods that arrived | 12–18 |
 | Order a reordering rule | 2–4 |
+| A sales order of 100 lines, from *Confirm* to reserved (30 Dec) | 220 |
 | Scan a product / open a transfer by scan | 0.1–0.8 / 0.7–1.6 |
 | Apply 1 count / 17 counts | 3 / 32 |
 | Receipt / delivery of 120 serial numbers, Validate | 36 / 46 |

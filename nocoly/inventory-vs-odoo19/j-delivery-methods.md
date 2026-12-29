@@ -1,6 +1,6 @@
 # J. Delivery methods and shipping
 
-[Back to the overview](README.md). 73 items: 51 same, 4 different, 17 missing, 1 in another module; 9 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 73 items: 52 same, 4 different, 16 missing, 1 in another module; 9 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -32,7 +32,7 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="j-014"></a>J-014 | Provider `delivery.carrier.provider` | [delivery_carrier_views.xml:32](../../addons/delivery/views/delivery_carrier_views.xml#L32) | Missing | Delivery Methods | Only two providers now |   |
+| <a id="j-014"></a>J-014 | Provider `delivery.carrier.provider` | [delivery_carrier_views.xml:32](../../addons/delivery/views/delivery_carrier_views.xml#L32) | Same | Delivery Methods › By Provider |   | [S-1237](tests.md#s-1237) |
 
 ## Fields
 

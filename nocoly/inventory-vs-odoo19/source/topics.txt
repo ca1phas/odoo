@@ -24,7 +24,7 @@ defaultwh|The usual warehouse, for the company and for each person|2|wait|3B|Dec
 routeorder|The order in which routes and rules are tried|2|do|3A|Done on 28 Dec: the field Sequence is shown|
 smallchecks|Warnings and refusals that are missing|2|do|3A|Done on 28 Dec|
 policytype|Shipping Policy as the usual setting of an operation type|2|do|3A|Done on 28 Dec|
-activities|Activities on transfers, lots and batches; the person responsible for a product|2|wait|3B|Done on 29 Dec: activities are planned on transfers, lots and batches, with their own filters, and the product has a Responsible. Left: the sign and the next deadline as columns of the lists; the change is ready and waits for Li Wei|
+activities|Activities on transfers, lots and batches; the person responsible for a product|2|no||Done on 29 and 30 Dec for transfers, lots, batches and reordering rules. Landed costs have none: somebody enters one when the bill comes|
 replinfo|Window that explains a replenishment: dates, forecast, other vendors, other warehouses|2|do|3B|EMS shows the result, not how it came about|The window Replenishment Information
 rulemessage|What a rule does, in words, and who is told when it fails|2|do|3B|A wrong rule is found faster when the screen says in words what it does|
 traceability|One traceability report, up and down the chain, with a print|2|do|3B|The information is there in several lists on the lot; for a recall one report is needed|
@@ -47,8 +47,8 @@ countsheet|Count sheet for the lines that are ticked|2|do|3B|Prints what has to 
 massactions|Buttons above ticked transfers (Confirm, Check Availability, Validate, Print, Cancel)|2|do|3B|Only Add to Batch is there; many transfers together go through a batch|
 doneby|Who did a movement, in Moves History|2|wait|3B|Done on 29 Dec for everything that Inventory posts. Manufacturing, Repair, Unbuild and the till post with their own workflows (asked of hong (Travis) in CLAIMS.md)|
 scheduler|Run the scheduler by hand|2|do|3B|The three timed runs cannot be started by a person|
-groupby|Group the lists by a field|2|do|3B|HAP can group a view by one field. Proposal: for the lists used most (Transfers, Stock, Moves History, Reordering Rules, Lots). The rest is on the Operation Deck|Not offered in the list itself; the Operation Deck has groups for many lists
-filters|Ready-made filters|2|do|3B|Most of these can be reached with the general filter or on the Operation Deck. Proposal: add them where a group is added|Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name
+groupby|Group the lists by a field|2|no||HAP shows 50 groups of a list at most and leaves the others out without saying so. Decided by Li Wei on 29 Dec: a list gets groups only when there can never be more than 50. Ten lists have them since 30 Dec (by status, by type and so on); for the others there are quick filters|Not as groups of the list; the Operation Deck has groups for many lists, and a quick filter shows one at a time
+filters|Ready-made filters|2|wait|3B|Done on 30 Dec for all lists of Inventory. Three are on Products and Product Variants (asked of Casimir in CLAIMS.md)|Through the general filter of the list or on the Operation Deck; not as a ready-made filter of the same name
 shipweight|Weight on the scale, with the boxes|2|do|5|A courier's price needs the real weight of a parcel|
 trackinglinks|One tracking link for each parcel|2|do|5|Comes with the connection to a courier|
 customs|Customs data (HS code, who pays the duties)|2|do|5|Only for parcels to other countries|Needed for parcels to other countries

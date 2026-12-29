@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1221**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1252**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1235,6 +1235,37 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1219"></a>S-1219 | 30 Dec | Packages | page of an empty package: Weight 0 kg, no contents | right |
 | <a id="s-1220"></a>S-1220 | 30 Dec | Package History | page of an Unpack: date, places, product, quantity and the tab Transfers | right |
 | <a id="s-1221"></a>S-1221 | 30 Dec | Label Prints | page of a print shows when it was made | right |
+| <a id="s-1222"></a>S-1222 | 30 Dec | Transfers | All Transfers with the saved filter To Do: 278 transfers, the same as counted from the records, the panel Saved lists the 14 public filters, the everyday ones first | right |
+| <a id="s-1223"></a>S-1223 | 30 Dec | Transfers | the saved filter Scheduled: Later (after the day after tomorrow): 223 transfers, as counted | right |
+| <a id="s-1224"></a>S-1224 | 30 Dec | Stock Move Lines | Moves History: the quick filter Date opens with ready periods (today, this week, last month, next 7 days and so on) and Designated Time for a free range, Last 14 days shows 10,043 of 10,391 lines | right |
+| <a id="s-1225"></a>S-1225 | 30 Dec | Stock Move Lines | Moves History: the quick filter Product Category with Office shows 4 lines | right |
+| <a id="s-1226"></a>S-1226 | 30 Dec | Stock | Physical Inventory: TWY/ in the quick filter Location Path shows the 4 lines of that warehouse, so one warehouse can be counted by itself | right |
+| <a id="s-1227"></a>S-1227 | 30 Dec | Landed Costs | quick filter Date: Last Month finds nothing (there was none), Last Week 37 landed costs | right |
+| <a id="s-1228"></a>S-1228 | 30 Dec | Lots & Serial Numbers | quick filter Creation Time with Yesterday: 27 lots, as counted | right |
+| <a id="s-1229"></a>S-1229 | 30 Dec | Stock | the search box of the list finds a product by the name of its product template: 47 lines | right |
+| <a id="s-1230"></a>S-1230 | 30 Dec | Stock Move Lines | By Status: 15,061 lines in the groups To Do 1,189, Done 10,391, Cancelled 3,480 and one without a status, all closed, open in half a second, the group To Do shows the newest first | right |
+| <a id="s-1231"></a>S-1231 | 30 Dec | Transfers | By Type of Operation: Receipt 2,211, Delivery 2,806, Internal Transfer 715, Dropship 24, Manufacturing 1,248, Repair 180, without a type 5 | right |
+| <a id="s-1232"></a>S-1232 | 30 Dec | Operation Types | By Type of Operation: 99 operation types, Receipt 27, Delivery 27, Internal Transfer 22, Dropship 1, Manufacturing 14, Repair 8, as counted | right |
+| <a id="s-1233"></a>S-1233 | 30 Dec | Locations | By Location Type: 156 places, Internal 135, Virtual 14, Inventory Loss 2, Transit 2, Customer, Vendor and Production one each, the quick filters stand above it | right |
+| <a id="s-1234"></a>S-1234 | 30 Dec | Batch Transfers | By Vehicle Category: 227 batches, 12 in four vehicle categories and 215 without a vehicle | right |
+| <a id="s-1235"></a>S-1235 | 30 Dec | Stock Moves | By Type of Operation: 12,557 operations in six types, 2,026 without a type (counts, scrap and manufacturing have none) | right |
+| <a id="s-1236"></a>S-1236 | 30 Dec | Landed Costs | By Status: Draft 1, Posted 32, Cancelled 11 | right |
+| <a id="s-1237"></a>S-1237 | 30 Dec | Delivery Methods | By Provider: Fixed Price 31, Based on Rules 8 | right |
+| <a id="s-1238"></a>S-1238 | 30 Dec | Transfers | By Status together with the saved filter Scheduled: Today: 114 transfers, Waiting 1, Ready 15, Done 46, Cancelled 52, as counted from the records | right |
+| <a id="s-1239"></a>S-1239 | 30 Dec | Reordering Rules | quick filter Available Vendor with a part of a vendor's name: 2 of 70 rules, the two whose product this vendor sells | right |
+| <a id="s-1240"></a>S-1240 | 30 Dec | Stock Moves | By Status: 12,856 operations in the groups Draft, Waiting, Partially Available, Ready, Done and Cancelled, all closed, with the number beside each | right |
+| <a id="s-1241"></a>S-1241 | 30 Dec | Transfers | quick filter Destination Country with Singapore: 70 transfers, as counted | right |
+| <a id="s-1242"></a>S-1242 | 30 Dec | Stock Rules | quick filter Warehouse: the 4 rules of one warehouse out of 103 | right |
+| <a id="s-1243"></a>S-1243 | 30 Dec | Batch Transfers | quick filter Scheduled Date with Last Week: 135 of 227 batches | right |
+| <a id="s-1244"></a>S-1244 | 30 Dec | Scrap | quick filter Creation Time with This Week: 22 of 169 scrap orders | right |
+| <a id="s-1245"></a>S-1245 | 30 Dec | Transfers | All Transfers has the column Next Activity Deadline at the end of the list | right |
+| <a id="s-1246"></a>S-1246 | 30 Dec | Lots & Serial Numbers | page of a lot with a planned activity: Next Activity Deadline 29/12/2026, the tab Activities counts 5 | right |
+| <a id="s-1247"></a>S-1247 | 30 Dec | Transfers | list Activities: the column Document names the lot, the lead or the purchase order that an activity belongs to | right |
+| <a id="s-1248"></a>S-1248 | 30 Dec | Transfers | New Activity: About offers Transfer, Lot/Serial Number, Batch Transfer and Reordering Rule too, with Transfer the field for the transfer comes up (nothing saved) | right |
+| <a id="s-1249"></a>S-1249 | 30 Dec | Package History | quick filter Package Type with Standard Carton: 25 of 375 entries, as counted | right |
+| <a id="s-1250"></a>S-1250 | 30 Dec | Transfers | the delivery of a sales order with 100 lines, 4 minutes after Confirm: Ready, Product Availability Available, 100 operations, each with the sign Available | right |
+| <a id="s-1251"></a>S-1251 | 30 Dec | Packages | page of a package: Size 40 x 30 x 30 mm comes from its package type, Weight 4.9 kg, one line of contents | right |
+| <a id="s-1252"></a>S-1252 | 30 Dec | Lots & Serial Numbers | page of a lot: Created On 29/12/2026 05:07:27 PM under its purchase orders and sales orders | right |
 
 ## Through the API
 
@@ -1307,3 +1338,7 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-2018"></a>A-2018 | A sales order that a workflow confirms without a warehouse: no delivery and a sentence on the order; the warehouse chosen afterwards: the delivery is made; another line, then Cancel: the delivery follows | right |
 | <a id="a-2019"></a>A-2019 | Five transfers of one product with two receipts on the way: Available, Exp in time, Exp too late, Not available; a receipt moved to a later day changes them | right |
 | <a id="a-2020"></a>A-2020 | The run of every morning at 06:40, started by hand: 88 waiting operations, all done; the hourly run with this step on 30 Dec at 00:00: 15 seconds | right |
+| <a id="a-2023"></a>A-2023 | Ready-made filters: the number HAP shows for each new saved filter of Transfers, Batch Transfers, Stock, Stock Move Lines, Stock Moves, Lots, Packages, Package History and Putaway Rules is the number worked out from the records | right |
+| <a id="a-2024"></a>A-2024 | Date conditions of the filters (today, yesterday, before yesterday, the day after tomorrow, last 30 days, next 7 days and so on) against the dates of 7,078 transfers and 14,990 detailed lines: the same records | right |
+| <a id="a-2025"></a>A-2025 | Quick filters on fields that are not columns (product category, storage category, country, location path, places of a package): the number shown is the number worked out from the records, nothing for a name that does not exist | right |
+| <a id="a-2026"></a>A-2026 | Available Vendor on all 714 reordering rules against the 211 vendor prices: the same names; a refresh of a rule with two vendors, one vendor and none writes both, one and nothing | right |

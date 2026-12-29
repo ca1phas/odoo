@@ -46,10 +46,10 @@
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
 | <a id="f-025"></a>F-025 | To Order `product.product.products_with_negative_forecast` | [product_views.xml:52](../../addons/purchase_stock/views/product_views.xml#L52) | Other module | Purchase | Not there: products to order in the purchase catalogue |   |
-| <a id="f-026"></a>F-026 | Available Products `product.product.real_stock_available` | [product_views.xml:170](../../addons/stock/views/product_views.xml#L170) | Different | Operation Deck › Product Variants; Product Variants › Product Variants (Filter: On Hand) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
-| <a id="f-027"></a>F-027 | Negative Forecasted Quantity `product.product.real_stock_negative` | [product_views.xml:171](../../addons/stock/views/product_views.xml#L171) | Different | Operation Deck › Product Variants; Product Variants › Product Variants (Filter: Forecasted) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
+| <a id="f-026"></a>F-026 | Available Products `product.product.real_stock_available` | [product_views.xml:170](../../addons/stock/views/product_views.xml#L170) | Different | Operation Deck › Product Variants; Product Variants › Product Variants (Filter: On Hand) | The list belongs to Products (Casimir), asked in CLAIMS.md on 30 Dec |   |
+| <a id="f-027"></a>F-027 | Negative Forecasted Quantity `product.product.real_stock_negative` | [product_views.xml:171](../../addons/stock/views/product_views.xml#L171) | Different | Operation Deck › Product Variants; Product Variants › Product Variants (Filter: Forecasted) | The list belongs to Products (Casimir), asked in CLAIMS.md on 30 Dec |   |
 | <a id="f-028"></a>F-028 | Suggested `product.product.suggested` | [product_views.xml:50](../../addons/purchase_stock/views/product_views.xml#L50) | Other module | Purchase | Not there: products with a suggested quantity in the purchase catalogue |   |
-| <a id="f-029"></a>F-029 | Tracked Stock `product.template.is_storable` | [product_views.xml:156](../../addons/stock/views/product_views.xml#L156) | Different | Products › List (Filter: Track Inventory) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
+| <a id="f-029"></a>F-029 | Tracked Stock `product.template.is_storable` | [product_views.xml:156](../../addons/stock/views/product_views.xml#L156) | Different | Products › List (Filter: Track Inventory) | The list belongs to Products (Casimir), asked in CLAIMS.md on 30 Dec |   |
 
 ## Fields
 

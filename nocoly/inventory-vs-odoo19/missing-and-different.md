@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 636 items in 79 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 578 items in 78 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -166,134 +166,6 @@ Later, when a customer needs it. 1 item: 1 different. A small difference, only a
 
 ## Importance 2: the work takes longer, or information is missing
 
-### <a id="groupby"></a>Group the lists by a field
-
-Do, part 3B. 69 items: 46 different, 23 missing. HAP can group a view by one field. Proposal: for the lists used most (Transfers, Stock, Moves History, Reordering Rules, Lots). The rest is on the Operation Deck.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [B-018](b-operation-types.md#b-018) | Type of Operation `stock.picking.type.groupby_code` | Operation Deck › Operations Types, Overview | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [B-019](b-operation-types.md#b-019) | Warehouse `stock.picking.type.groupby_warehouse_id` | Operation Deck › Operations Types, Overview | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-123](c-transfers.md#c-123) | Product `stock.move.by_product` | Operation Deck › Moves Analysis | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-124](c-transfers.md#c-124) | Creation Date `stock.move.groupby_create_date` | Stock Moves | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-125](c-transfers.md#c-125) | Scheduled Date `stock.move.groupby_date` | Operation Deck › Moves Analysis | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-126](c-transfers.md#c-126) | Destination Location `stock.move.groupby_dest_location_id` | Operation Deck › Moves Analysis | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-127](c-transfers.md#c-127) | Source Location `stock.move.groupby_location_id` | Operation Deck › Moves Analysis | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-128](c-transfers.md#c-128) | Picking `stock.move.groupby_picking_id` | Operation Deck › Moves Analysis | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-129](c-transfers.md#c-129) | Operation Type `stock.move.groupby_picking_type_id` | Operation Deck › Moves Analysis | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-130](c-transfers.md#c-130) | Status `stock.move.status` | Operation Deck › Moves Analysis | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-131](c-transfers.md#c-131) | Batch Transfer `stock.move.line.by_batch_id` | Stock Move Lines | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-132](c-transfers.md#c-132) | Carrier `stock.move.line.by_carrier` | Stock Move Lines | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-133](c-transfers.md#c-133) | Category `stock.move.line.by_category` | Stock Move Lines | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-134](c-transfers.md#c-134) | Date `stock.move.line.by_date` | Operation Deck › Moves History | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-135](c-transfers.md#c-135) | Location `stock.move.line.by_location` | Operation Deck › Moves History | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-136](c-transfers.md#c-136) | Transfers `stock.move.line.by_picking` | Operation Deck › Moves History | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-137](c-transfers.md#c-137) | Status `stock.move.line.by_state` | Operation Deck › Moves History | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-138](c-transfers.md#c-138) | Product `stock.move.line.groupby_product_id` | Operation Deck › Moves History | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-139](c-transfers.md#c-139) | Batch Transfer `stock.picking.batch` | Transfers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-140](c-transfers.md#c-140) | Scheduled Date `stock.picking.expected_date` | Operation Deck › Transfers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-142](c-transfers.md#c-142) | Source Document `stock.picking.origin` | Operation Deck › Transfers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-143](c-transfers.md#c-143) | Destination Country `stock.picking.partner_country` | Transfers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-144](c-transfers.md#c-144) | Operation Type `stock.picking.picking_type` | Operation Deck › Transfers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-145](c-transfers.md#c-145) | Status `stock.picking.status` | Operation Deck › Transfers; Transfers › Status Board | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [C-208](c-transfers.md#c-208) | Category `stock.move.line.product_category_name` | Stock Move Lines | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [D-039](d-batches-and-waves.md#d-039) | Operation Type `stock.picking.batch.group_by_picking_type_id` | Operation Deck › Batch Transfers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [D-040](d-batches-and-waves.md#d-040) | Scheduled Date `stock.picking.batch.group_by_scheduled_date` | Operation Deck › Batch Transfers; Batch Transfers › Dispatch Calendar | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [D-041](d-batches-and-waves.md#d-041) | Vehicle Category `stock.picking.batch.group_by_vehicle_category_id` | Batch Transfers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [D-044](d-batches-and-waves.md#d-044) | Responsible `stock.picking.batch.user` | Operation Deck › Batch Transfers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-061](e-stock-and-counts.md#e-061) | Lot/Serial Number `stock.quant.Lot_Serial_number` | Operation Deck › Locations, Physical Inventory | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-063](e-stock-and-counts.md#e-063) | Location `stock.quant.locationgroup` | Operation Deck › Locations, Physical Inventory | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-064](e-stock-and-counts.md#e-064) | Owner `stock.quant.owner` | Operation Deck › Locations, Physical Inventory | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-065](e-stock-and-counts.md#e-065) | Package `stock.quant.package` | Operation Deck › Locations, Physical Inventory | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-066](e-stock-and-counts.md#e-066) | Product Category `stock.quant.productcategorygroup` | Stock | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-067](e-stock-and-counts.md#e-067) | Product `stock.quant.productgroup` | Operation Deck › Locations, Physical Inventory | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-068](e-stock-and-counts.md#e-068) | Storage Category `stock.quant.storagecategorygroup` | Stock | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-069](e-stock-and-counts.md#e-069) | Location `stock.scrap.location` | Operation Deck › Scrap Orders | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-070](e-stock-and-counts.md#e-070) | Product `stock.scrap.product` | Operation Deck › Scrap Orders | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-071](e-stock-and-counts.md#e-071) | Scrap Location `stock.scrap.scrap_location` | Operation Deck › Scrap Orders | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-072](e-stock-and-counts.md#e-072) | Transfer `stock.scrap.transfer` | Operation Deck › Scrap Orders | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-102](e-stock-and-counts.md#e-102) | Product Categ `stock.quant.product_categ_id` | Stock | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [E-109](e-stock-and-counts.md#e-109) | Storage Category `stock.quant.storage_category_id` | Stock | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [G-018](g-lots-and-expiry.md#g-018) | Creation date `stock.lot.group_by_creation_date` | Operation Deck › Lots / Serial Numbers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [G-019](g-lots-and-expiry.md#g-019) | Location `stock.lot.group_by_location` | Lots & Serial Numbers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [G-021](g-lots-and-expiry.md#g-021) | Product `stock.lot.group_by_product` | Operation Deck › Lots / Serial Numbers | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [H-046](h-places-and-packages.md#h-046) | Location Type `stock.location.usage` | Operation Deck › Locations | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [H-047](h-places-and-packages.md#h-047) | Warehouse `stock.location.warehouse` | Locations | The warehouse is not a field of a location; the path begins with its short name |
-| [H-048](h-places-and-packages.md#h-048) | Location `stock.package.location` | Operation Deck › Packages | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [H-049](h-places-and-packages.md#h-049) | Package Type `stock.package.package_type` | Operation Deck › Packages | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [H-050](h-places-and-packages.md#h-050) | Location `stock.package.history.location` | Package History | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [H-051](h-places-and-packages.md#h-051) | Package Type `stock.package.history.package_type` | Package History | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [H-052](h-places-and-packages.md#h-052) | Location: When arrives to `stock.putaway.rule.location_in` | Operation Deck › Putaway Rules | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [H-053](h-places-and-packages.md#h-053) | Location: Store to `stock.putaway.rule.location_out` | Operation Deck › Putaway Rules | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [H-070](h-places-and-packages.md#h-070) | Warehouse `stock.location.warehouse_id` | Locations | The warehouse is not a field of a location; the path begins with its short name |
-| [I-040](i-routes-and-replenishment.md#i-040) | Destination Location `stock.rule.groupby_location_dest` | Stock Rules | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [I-041](i-routes-and-replenishment.md#i-041) | Route `stock.rule.groupby_route` | Operation Deck › Rules | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [I-042](i-routes-and-replenishment.md#i-042) | Warehouse `stock.rule.groupby_warehouse` | Stock Rules | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [I-043](i-routes-and-replenishment.md#i-043) | Category `stock.warehouse.orderpoint.groupby_category` | Reordering Rules | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [I-044](i-routes-and-replenishment.md#i-044) | Location `stock.warehouse.orderpoint.groupby_location` | Operation Deck › Replenishment | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [I-045](i-routes-and-replenishment.md#i-045) | Product `stock.warehouse.orderpoint.groupby_product` | Operation Deck › Replenishment | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [I-046](i-routes-and-replenishment.md#i-046) | Warehouse `stock.warehouse.orderpoint.groupby_warehouse` | Operation Deck › Replenishment | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [I-047](i-routes-and-replenishment.md#i-047) | Location `stock.warehouse.orderpoint.location` | Operation Deck › Replenishment | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [I-048](i-routes-and-replenishment.md#i-048) | Product `stock.warehouse.orderpoint.product` | Operation Deck › Replenishment | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [I-049](i-routes-and-replenishment.md#i-049) | Warehouse `stock.warehouse.orderpoint.warehouse` | Operation Deck › Replenishment | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [I-111](i-routes-and-replenishment.md#i-111) | Available Vendor `stock.warehouse.orderpoint.available_vendor` | Reordering Rules | Find the rules of all products that a vendor sells |
-| [I-118](i-routes-and-replenishment.md#i-118) | Category `stock.warehouse.orderpoint.product_category_id` | Reordering Rules | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [J-014](j-delivery-methods.md#j-014) | Provider `delivery.carrier.provider` | Delivery Methods | Only two providers now |
-| [K-019](k-valuation.md#k-019) | Date `stock.landed.cost.group_by_month` | Operation Deck › Landed Costs | Not offered in the list itself; the Operation Deck has groups for many lists |
-| [K-020](k-valuation.md#k-020) | Status `stock.landed.cost.status` | Operation Deck › Landed Costs | Not offered in the list itself; the Operation Deck has groups for many lists |
-
-### <a id="filters"></a>Ready-made filters
-
-Do, part 3B. 45 items: 45 different. Most of these can be reached with the general filter or on the Operation Deck. Proposal: add them where a group is added.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-083](c-transfers.md#c-083) | Inventory `stock.move.inventory` | Operation Deck › Moves Analysis; Stock Moves (Filter: Inventory Adjustment) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-087](c-transfers.md#c-087) | Date `stock.move.today` | Operation Deck › Moves Analysis; Stock Moves (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-088](c-transfers.md#c-088) | `stock.move.line.date` | Operation Deck › Moves History; Stock Move Lines › Moves History (Filter: Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-090](c-transfers.md#c-090) | Last 12 Months `stock.move.line.filter_last_12_months` | Stock Move Lines › Moves History (Filter: Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-091](c-transfers.md#c-091) | Last 30 Days `stock.move.line.filter_last_30_days` | Operation Deck › Moves History; Stock Move Lines › Moves History (Filter: Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-092](c-transfers.md#c-092) | Last 3 Months `stock.move.line.filter_last_3_months` | Stock Move Lines › Moves History (Filter: Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-093](c-transfers.md#c-093) | Incoming `stock.move.line.incoming` | Stock Move Lines › Moves History (quick filters From, To) | By place, not by type of operation |
-| [C-094](c-transfers.md#c-094) | Internal `stock.move.line.internal` | Stock Move Lines › Moves History (quick filters From, To) | By place, not by type of operation |
-| [C-096](c-transfers.md#c-096) | Manufacturing `stock.move.line.manufacturing` | Stock Move Lines › Moves History (quick filters From, To) | By place, not by type of operation |
-| [C-097](c-transfers.md#c-097) | Outgoing `stock.move.line.outgoing` | Stock Move Lines › Moves History (quick filters From, To) | By place, not by type of operation |
-| [C-103](c-transfers.md#c-103) | After `stock.picking.after` | Transfers (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-106](c-transfers.md#c-106) | Before `stock.picking.before` | Transfers (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-107](c-transfers.md#c-107) | Tomorrow `stock.picking.day_1` | Operation Deck › Transfers; Transfers (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-108](c-transfers.md#c-108) | The day after tomorrow `stock.picking.day_2` | Transfers (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-118](c-transfers.md#c-118) | Starred `stock.picking.starred` | Operation Deck › Transfers; Transfers (Filter: Priority) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-119](c-transfers.md#c-119) | To Do `stock.picking.to_do_transfers` | Operation Deck › Transfers; Transfers › To Process | To Process shows everybody's transfers |
-| [C-120](c-transfers.md#c-120) | Today `stock.picking.today` | Operation Deck › Transfers; Transfers (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [C-122](c-transfers.md#c-122) | Yesterday `stock.picking.yesterday` | Operation Deck › Transfers; Transfers (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [D-030](d-batches-and-waves.md#d-030) | Next 7 Days `stock.picking.batch.filter_next_7_days` | Batch Transfers (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [D-031](d-batches-and-waves.md#d-031) | Today `stock.picking.batch.filter_today` | Batch Transfers (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [D-032](d-batches-and-waves.md#d-032) | Tomorrow `stock.picking.batch.filter_tomorrow` | Batch Transfers (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [D-035](d-batches-and-waves.md#d-035) | Scheduled Date `stock.picking.batch.scheduled_date` | Batch Transfers › Dispatch Calendar; Batch Transfers (Filter: Scheduled Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [D-036](d-batches-and-waves.md#d-036) | To Do `stock.picking.batch.to_do_transfers` | Operation Deck › Batch Transfers; Batch Transfers › Batch Transfers (quick filter Status) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [D-037](d-batches-and-waves.md#d-037) | Own Fleet `stock.picking.batch.vehicle_id` | Batch Transfers (Filter: Vehicle is not empty) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [E-051](e-stock-and-counts.md#e-051) | Alert Lots `stock.quant.alert_lots` | Lots & Serial Numbers › Expiration Alerts | A list of lots, not of stock lines |
-| [E-053](e-stock-and-counts.md#e-053) | Expired Lots `stock.quant.expired_lots` | Lots & Serial Numbers › Expired Lots | A list of lots, not of stock lines |
-| [E-054](e-stock-and-counts.md#e-054) | `stock.quant.filter_in_date` | Stock › Stock (Filter: Incoming Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [E-057](e-stock-and-counts.md#e-057) | Negative Stock `stock.quant.negative` | Operation Deck › Physical Inventory; Stock › Stock (Filter: On Hand) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [E-058](e-stock-and-counts.md#e-058) | To Apply `stock.quant.to_apply` | Operation Deck › Physical Inventory; Stock › Physical Inventory (Filter: Counted is not empty) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [E-060](e-stock-and-counts.md#e-060) | Transit Locations `stock.quant.transit_loc` | Operation Deck › Locations; Stock (Filter: Location) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [E-104](e-stock-and-counts.md#e-104) | Product Template `stock.quant.product_tmpl_id` | Stock › Stock (quick filter Product) | By variant |
-| [E-112](e-stock-and-counts.md#e-112) | Warehouse `stock.quant.warehouse_id` | Stock › Stock (Filter: Location) | By the path of the place |
-| [E-122](e-stock-and-counts.md#e-122) | Create Date `stock.scrap.create_date` | Scrap (Filter: Creation Time) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [F-026](f-products-and-forecast.md#f-026) | Available Products `product.product.real_stock_available` | Operation Deck › Product Variants; Product Variants › Product Variants (Filter: On Hand) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [F-027](f-products-and-forecast.md#f-027) | Negative Forecasted Quantity `product.product.real_stock_negative` | Operation Deck › Product Variants; Product Variants › Product Variants (Filter: Forecasted) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [F-029](f-products-and-forecast.md#f-029) | Tracked Stock `product.template.is_storable` | Products › List (Filter: Track Inventory) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [G-013](g-lots-and-expiry.md#g-013) | Creation Date `stock.lot.creation_date` | Lots & Serial Numbers › Lots & Serial Numbers (Filter: Creation Time) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [G-016](g-lots-and-expiry.md#g-016) | On Hand `stock.lot.on_hand` | Operation Deck › Lots / Serial Numbers; Lots & Serial Numbers › Lots & Serial Numbers (Filter: On Hand Quantity) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [H-039](h-places-and-packages.md#h-039) | In internal locations `stock.package.internal` | Packages › Packages (Filter: Location) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [H-040](h-places-and-packages.md#h-040) | Main Packages `stock.package.main_packages` | Packages › Packages (Filter: Container is empty) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [H-041](h-places-and-packages.md#h-041) | In internal locations `stock.package.history.internal` | Package History › Package History (Filter: Destination Location) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [H-042](h-places-and-packages.md#h-042) | Main Packages `stock.package.history.main_packages` | Package History › Package History (Filter: Destination Container is empty) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [H-043](h-places-and-packages.md#h-043) | Rules on Categories `stock.putaway.rule.filter_to_rules_on_category` | Putaway Rules › Putaway Rules (Filter: Product Category is not empty) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [H-044](h-places-and-packages.md#h-044) | Rules on Products `stock.putaway.rule.filter_to_rules_on_product` | Putaway Rules › Putaway Rules (Filter: Product is not empty) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-| [K-015](k-valuation.md#k-015) | Date `stock.landed.cost.date` | Operation Deck › Landed Costs; Landed Costs (Filter: Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
-
 ### <a id="lotseq"></a>A numbering of its own for the lots of a product
 
 Do, part 4. 2 items: 2 missing. Goes well with 1,000 numbers in one go.
@@ -420,17 +292,6 @@ Do, part 3A, after the answer. 1 item: 1 different. The price workflow belongs t
 |---|---|---|---|
 | [I-158](i-routes-and-replenishment.md#i-158) | A purchase line keeps its price when a rule adds to it and no price of the vendor is valid | Purchase Orders › Products | The reordering rule keeps the price; seconds later the price workflow of Purchase puts in the product's cost, which can be 0 |
 
-### <a id="activities"></a>Activities on transfers, lots and batches; the person responsible for a product
-
-Do, part 3B, after the answer. 4 items: 4 different. Done on 29 Dec: activities are planned on transfers, lots and batches, with their own filters, and the product has a Responsible. Left: the sign and the next deadline as columns of the lists; the change is ready and waits for Li Wei.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-218](c-transfers.md#c-218) | Activity Exception Decoration `stock.picking.activity_exception_decoration` | Transfers › Activity Warning (hidden field) | The sign is worked out, but not shown in the lists yet, because that changes views that stood there before (script ready) |
-| [C-219](c-transfers.md#c-219) | Activity `stock.picking.activity_ids` | Transfers › Activities (tab), Next Activity Deadline (hidden field) | The activities are a tab of the transfer; the next deadline is not shown in the lists yet, because that changes views that stood there before (script ready) |
-| [D-052](d-batches-and-waves.md#d-052) | Activity Exception Decoration `stock.picking.batch.activity_exception_decoration` | Batch Transfers › Activity Warning (hidden field) | The sign is worked out, but not shown in the lists yet, because that changes views that stood there before (script ready) |
-| [G-022](g-lots-and-expiry.md#g-022) | Activity `stock.lot.activity_ids` | Lots & Serial Numbers › Activities (tab), Next Activity Deadline (hidden field) | The activities are a tab of the lot; the next deadline is not shown in the lists yet, because that changes views that stood there before (script ready) |
-
 ### <a id="pickdesc"></a>Texts for the warehouse on the picking list
 
 Do, part 3B, after the answer. 4 items: 1 different, 3 missing. The three texts of the product are there since 29 Dec (Casimir). To print them, three look-ups on Product Variants are needed (asked in CLAIMS.md).
@@ -441,6 +302,16 @@ Do, part 3B, after the answer. 4 items: 1 different, 3 missing. The three texts 
 | [F-069](f-products-and-forecast.md#f-069) | Description on Receptions `product.template.description_pickingin` | Products | The text can be typed on the product, it is not printed yet |
 | [F-070](f-products-and-forecast.md#f-070) | Description on Delivery Orders `product.template.description_pickingout` | Products | The text can be typed on the product, it is not printed yet |
 | [N-090](n-prints-and-rights.md#n-090) | Picking Operations `action_report_picking` | Transfers › Print › Picking Operations | Without the text of the product for the warehouse |
+
+### <a id="filters"></a>Ready-made filters
+
+Do, part 3B, after the answer. 3 items: 3 different. Done on 30 Dec for all lists of Inventory. Three are on Products and Product Variants (asked of Casimir in CLAIMS.md).
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [F-026](f-products-and-forecast.md#f-026) | Available Products `product.product.real_stock_available` | Operation Deck › Product Variants; Product Variants › Product Variants (Filter: On Hand) | The list belongs to Products (Casimir), asked in CLAIMS.md on 30 Dec |
+| [F-027](f-products-and-forecast.md#f-027) | Negative Forecasted Quantity `product.product.real_stock_negative` | Operation Deck › Product Variants; Product Variants › Product Variants (Filter: Forecasted) | The list belongs to Products (Casimir), asked in CLAIMS.md on 30 Dec |
+| [F-029](f-products-and-forecast.md#f-029) | Tracked Stock `product.template.is_storable` | Products › List (Filter: Track Inventory) | The list belongs to Products (Casimir), asked in CLAIMS.md on 30 Dec |
 
 ### <a id="forecastreport"></a>Forecasted report: graph, pairs of supply and demand, Reserve on a line
 
@@ -475,6 +346,55 @@ Do, part 3B, after the answer. 1 item: 1 different. Done on 29 Dec: the routes o
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [F-032](f-products-and-forecast.md#f-032) | Parent Routes `product.category.parent_route_ids` | Product Categories › Routes | The routes of up to five categories above count since 29 Dec; they are not shown on the category itself |
+
+### <a id="groupby"></a>Group the lists by a field
+
+Leave as it is. 42 items: 38 different, 4 missing. HAP shows 50 groups of a list at most and leaves the others out without saying so. Decided by Li Wei on 29 Dec: a list gets groups only when there can never be more than 50. Ten lists have them since 30 Dec (by status, by type and so on); for the others there are quick filters.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [B-019](b-operation-types.md#b-019) | Warehouse `stock.picking.type.groupby_warehouse_id` | Operation Deck › Operations Types, Overview | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-123](c-transfers.md#c-123) | Product `stock.move.by_product` | Operation Deck › Moves Analysis | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-124](c-transfers.md#c-124) | Creation Date `stock.move.groupby_create_date` | Stock Moves | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so. The creation time stands in the list |
+| [C-125](c-transfers.md#c-125) | Scheduled Date `stock.move.groupby_date` | Operation Deck › Moves Analysis | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-126](c-transfers.md#c-126) | Destination Location `stock.move.groupby_dest_location_id` | Operation Deck › Moves Analysis | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-127](c-transfers.md#c-127) | Source Location `stock.move.groupby_location_id` | Operation Deck › Moves Analysis | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-128](c-transfers.md#c-128) | Picking `stock.move.groupby_picking_id` | Operation Deck › Moves Analysis | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-131](c-transfers.md#c-131) | Batch Transfer `stock.move.line.by_batch_id` | Batch Transfers › Detailed Operations | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so. The lines of one batch are in the tab Detailed Operations of the batch |
+| [C-132](c-transfers.md#c-132) | Carrier `stock.move.line.by_carrier` | Transfers (quick filter or general filter Carrier) | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so. The transfers of one carrier are found with the general filter |
+| [C-134](c-transfers.md#c-134) | Date `stock.move.line.by_date` | Operation Deck › Moves History | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-135](c-transfers.md#c-135) | Location `stock.move.line.by_location` | Operation Deck › Moves History | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-136](c-transfers.md#c-136) | Transfers `stock.move.line.by_picking` | Operation Deck › Moves History | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-138](c-transfers.md#c-138) | Product `stock.move.line.groupby_product_id` | Operation Deck › Moves History | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-140](c-transfers.md#c-140) | Scheduled Date `stock.picking.expected_date` | Operation Deck › Transfers | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [C-142](c-transfers.md#c-142) | Source Document `stock.picking.origin` | Operation Deck › Transfers | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [D-039](d-batches-and-waves.md#d-039) | Operation Type `stock.picking.batch.group_by_picking_type_id` | Operation Deck › Batch Transfers | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [D-040](d-batches-and-waves.md#d-040) | Scheduled Date `stock.picking.batch.group_by_scheduled_date` | Operation Deck › Batch Transfers; Batch Transfers › Dispatch Calendar | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [D-044](d-batches-and-waves.md#d-044) | Responsible `stock.picking.batch.user` | Operation Deck › Batch Transfers | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [E-061](e-stock-and-counts.md#e-061) | Lot/Serial Number `stock.quant.Lot_Serial_number` | Operation Deck › Locations, Physical Inventory | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [E-063](e-stock-and-counts.md#e-063) | Location `stock.quant.locationgroup` | Operation Deck › Locations, Physical Inventory | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [E-064](e-stock-and-counts.md#e-064) | Owner `stock.quant.owner` | Operation Deck › Locations, Physical Inventory | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [E-065](e-stock-and-counts.md#e-065) | Package `stock.quant.package` | Operation Deck › Locations, Physical Inventory | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [E-067](e-stock-and-counts.md#e-067) | Product `stock.quant.productgroup` | Operation Deck › Locations, Physical Inventory | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [E-069](e-stock-and-counts.md#e-069) | Location `stock.scrap.location` | Operation Deck › Scrap Orders | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [E-070](e-stock-and-counts.md#e-070) | Product `stock.scrap.product` | Operation Deck › Scrap Orders | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [E-071](e-stock-and-counts.md#e-071) | Scrap Location `stock.scrap.scrap_location` | Operation Deck › Scrap Orders | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [E-072](e-stock-and-counts.md#e-072) | Transfer `stock.scrap.transfer` | Operation Deck › Scrap Orders | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [G-018](g-lots-and-expiry.md#g-018) | Creation date `stock.lot.group_by_creation_date` | Operation Deck › Lots / Serial Numbers | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [G-019](g-lots-and-expiry.md#g-019) | Location `stock.lot.group_by_location` | Stock (quick filter Location) | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so. The lots of one place are in the list Stock |
+| [G-021](g-lots-and-expiry.md#g-021) | Product `stock.lot.group_by_product` | Operation Deck › Lots / Serial Numbers | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [H-048](h-places-and-packages.md#h-048) | Location `stock.package.location` | Operation Deck › Packages | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [H-049](h-places-and-packages.md#h-049) | Package Type `stock.package.package_type` | Operation Deck › Packages | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [H-052](h-places-and-packages.md#h-052) | Location: When arrives to `stock.putaway.rule.location_in` | Operation Deck › Putaway Rules | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [H-053](h-places-and-packages.md#h-053) | Location: Store to `stock.putaway.rule.location_out` | Operation Deck › Putaway Rules | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [I-041](i-routes-and-replenishment.md#i-041) | Route `stock.rule.groupby_route` | Operation Deck › Rules | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [I-044](i-routes-and-replenishment.md#i-044) | Location `stock.warehouse.orderpoint.groupby_location` | Operation Deck › Replenishment | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [I-045](i-routes-and-replenishment.md#i-045) | Product `stock.warehouse.orderpoint.groupby_product` | Operation Deck › Replenishment | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [I-046](i-routes-and-replenishment.md#i-046) | Warehouse `stock.warehouse.orderpoint.groupby_warehouse` | Operation Deck › Replenishment | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [I-047](i-routes-and-replenishment.md#i-047) | Location `stock.warehouse.orderpoint.location` | Operation Deck › Replenishment | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [I-048](i-routes-and-replenishment.md#i-048) | Product `stock.warehouse.orderpoint.product` | Operation Deck › Replenishment | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [I-049](i-routes-and-replenishment.md#i-049) | Warehouse `stock.warehouse.orderpoint.warehouse` | Operation Deck › Replenishment | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
+| [K-019](k-valuation.md#k-019) | Date `stock.landed.cost.group_by_month` | Operation Deck › Landed Costs | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |
 
 ## Importance 3: comfort
 
@@ -927,7 +847,7 @@ Leave as it is. 1 item: 1 different. Proposal of 28 Dec, for Li Wei to confirm. 
 
 ### <a id="smallways"></a>Small differences in the way it works
 
-Leave as it is. 42 items: 42 different. The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes.
+Leave as it is. 57 items: 57 different. The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -937,6 +857,11 @@ Leave as it is. 42 items: 42 different. The result is the same or can be seen at
 | [C-100](c-transfers.md#c-100) | Late Activities `stock.picking.activities_overdue` | Transfers › Filter › Saved › Public › Late Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
 | [C-101](c-transfers.md#c-101) | Today Activities `stock.picking.activities_today` | Transfers › Filter › Saved › Public › Today Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
 | [C-102](c-transfers.md#c-102) | Future Activities `stock.picking.activities_upcoming_all` | Transfers › Filter › Saved › Public › Future Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
+| [C-129](c-transfers.md#c-129) | Operation Type `stock.move.groupby_picking_type_id` | Stock Moves › By Type of Operation | Six groups, by the type of operation; a group for each single operation type would be more than the 50 that HAP shows |
+| [C-133](c-transfers.md#c-133) | Category `stock.move.line.by_category` | Stock Move Lines › Moves History (quick filter Product Category) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
+| [C-139](c-transfers.md#c-139) | Batch Transfer `stock.picking.batch` | Transfers › All Transfers (quick filter Batch Transfer) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
+| [C-143](c-transfers.md#c-143) | Destination Country `stock.picking.partner_country` | Transfers › All Transfers (quick filter Destination Country) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
+| [C-144](c-transfers.md#c-144) | Operation Type `stock.picking.picking_type` | Transfers › By Type of Operation | Six groups, by the type of operation; a group for each single operation type would be more than the 50 that HAP shows |
 | [C-160](c-transfers.md#c-160) | Forecast Availability `stock.move.forecast_availability` | Transfers › Operations › Forecast; Stock Moves › Forecast | Worked out when an operation begins to wait, every hour and each morning, not at each opening of the list; an arrival on the same day counts as in time |
 | [C-174](c-transfers.md#c-174) | Picked `stock.move.picked` | Stock Moves › Picked | Stays empty on operations that went out without it; Odoo ticks them at Validate. When it is taken off, wait five seconds before Validate |
 | [C-180](c-transfers.md#c-180) | Unit `stock.move.product_uom` | Stock Moves › Unit | Offers the unit and the packagings of the product, not the units of vendor prices and bills of materials |
@@ -950,6 +875,9 @@ Leave as it is. 42 items: 42 different. The result is the same or can be seen at
 | [D-026](d-batches-and-waves.md#d-026) | Future Activities `stock.picking.batch.activities_upcoming_all` | Batch Transfers › Filter › Saved › Public › Future Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
 | [D-078](d-batches-and-waves.md#d-078) | A batch is posted as a whole or not at all | Batch Transfers › Validate | When one transfer is refused, the others are posted and a card names the one |
 | [E-002](e-stock-and-counts.md#e-002) | form of stock.inventory.conflict `stock_inventory_conflict_form_view` | Stock › Filter › Saved › Public › Conflicts; Stock › Apply All | A saved list instead of a window; what to do with them is chosen in the window of Apply All, for all ticked lines |
+| [E-066](e-stock-and-counts.md#e-066) | Product Category `stock.quant.productcategorygroup` | Stock (quick filter Product Category) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
+| [E-068](e-stock-and-counts.md#e-068) | Storage Category `stock.quant.storagecategorygroup` | Stock (quick filter Storage Category) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
+| [E-112](e-stock-and-counts.md#e-112) | Warehouse `stock.quant.warehouse_id` | Stock (quick filter Location Path) | By the short name of the warehouse, with which the path of each place begins |
 | [E-168](e-stock-and-counts.md#e-168) | You cannot delete a scrap which is done. | Scrap | A done scrap is closed about 30 seconds after it is done; until then the menu still offers Delete |
 | [E-171](e-stock-and-counts.md#e-171) | Warehouse Metrics: Ageing stock qty by product and creation date | Inventory Reporting › Stock Age: Stock Quantity by Product and Quarter Received | By the day the goods came in, not by the day the stock line was made |
 | [E-172](e-stock-and-counts.md#e-172) | Warehouse Metrics: Ageing stock value by product and creation date | Inventory Reporting › Stock Age: Stock Value by Product and Quarter Received; Stock Value by Quarter Received | By the day the goods came in, not by the day the stock line was made |
@@ -958,10 +886,17 @@ Leave as it is. 42 items: 42 different. The result is the same or can be seen at
 | [G-010](g-lots-and-expiry.md#g-010) | Today Activities `stock.lot.activities_today` | Lots & Serial Numbers › Filter › Saved › Public › Today Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
 | [G-011](g-lots-and-expiry.md#g-011) | Future Activities `stock.lot.activities_upcoming_all` | Lots & Serial Numbers › Filter › Saved › Public › Future Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
 | [G-033](g-lots-and-expiry.md#g-033) | Customer `stock.lot.partner_ids` | Lots & Serial Numbers › Customers, Quantity at Customers | Kept for good, also after a return. The customer of a made product reaches the lots that were used in it, one step down; Odoo goes all the way (here: button Traceability) |
+| [H-047](h-places-and-packages.md#h-047) | Warehouse `stock.location.warehouse` | Locations (quick filter Full Location Path) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
+| [H-050](h-places-and-packages.md#h-050) | Location `stock.package.history.location` | Package History (quick filters Origin Location, Destination Location) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
+| [H-051](h-places-and-packages.md#h-051) | Package Type `stock.package.history.package_type` | Package History (quick filter Package Type) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
+| [H-070](h-places-and-packages.md#h-070) | Warehouse `stock.location.warehouse_id` | Locations (quick filter Full Location Path) | By the short name of the warehouse, with which the path of each place begins |
 | [H-076](h-places-and-packages.md#h-076) | Location `stock.package.location_id` | Packages › Location | Read-only: Relocate moves the goods |
 | [H-171](h-places-and-packages.md#h-171) | The weight of a package follows its lines | Packages › Weight | Worked out at Put In Pack and at Validate; a quantity changed by hand in between counts after Validate |
 | [I-010](i-routes-and-replenishment.md#i-010) | form of stock.rules.report `view_stock_rules_report` | Products › Routes Report (button); Stock Report › Product Routes (view) | Pick lists on the screen instead of a window first |
 | [I-025](i-routes-and-replenishment.md#i-025) | Overview `stock.rules.report.print_report` | Products › Routes Report (button); Stock Report › Product Routes (view) | No button needed: the picture stands there at once |
+| [I-040](i-routes-and-replenishment.md#i-040) | Destination Location `stock.rule.groupby_location_dest` | Stock Rules (quick filter Destination Location) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
+| [I-042](i-routes-and-replenishment.md#i-042) | Warehouse `stock.rule.groupby_warehouse` | Stock Rules (quick filter Warehouse) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
+| [I-043](i-routes-and-replenishment.md#i-043) | Category `stock.warehouse.orderpoint.groupby_category` | Reordering Rules (quick filter Product Category) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
 | [I-058](i-routes-and-replenishment.md#i-058) | Warehouse `product.replenish.warehouse_id` | Product Variants › Replenish (Warehouse) | Opens empty and has to be chosen; Odoo offers the usual warehouse |
 | [I-071](i-routes-and-replenishment.md#i-071) | Lead Time `stock.replenishment.option.lead_time` | Reordering Rules › Replenishment Information › Warehouses › Lead Time | The days of the way by the route that is chosen; Odoo shows the days of the rule that supplies the other warehouse |
 | [I-103](i-routes-and-replenishment.md#i-103) | Push Applicability `stock.rule.push_domain` | Stock Rules › Push Applicability | A condition is typed; Odoo has a builder in which it is chosen |

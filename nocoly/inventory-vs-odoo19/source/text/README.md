@@ -19,7 +19,7 @@ What to do with the {{D}} + {{N}} items that are different or missing (a proposa
 | | Items |
 |---|---|
 | Part 3A: quantities, dates and documents as in Odoo (done on 29 December) | {{P3A}} left, and {{PWAIT}} that wait for Casimir or hong (Travis) |
-| Part 3B: screens, reports and prints (since 29 December; the groups and ready-made filters of the lists come last) | {{P3B}} left, and {{PWAITB}} that wait for an answer |
+| Part 3B: screens, reports and prints (done on 30 December) | {{P3B}} left, and {{PWAITB}} that wait for an answer |
 | Part 4: higher limits | {{P4}} |
 | Part 5: couriers and tours | {{P5}} |
 | Part 5, only finding out: a cloud service for printers and scales | {{PSTUDY}} |

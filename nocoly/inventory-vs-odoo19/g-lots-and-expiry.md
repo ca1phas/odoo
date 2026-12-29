@@ -1,6 +1,6 @@
 # G. Lots, serial numbers and expiry
 
-[Back to the overview](README.md). 51 items: 28 same, 15 different, 5 missing, 3 in another module.
+[Back to the overview](README.md). 51 items: 31 same, 12 different, 5 missing, 3 in another module.
 
 ## Screens
 
@@ -28,26 +28,26 @@
 | <a id="g-010"></a>G-010 | Today Activities `stock.lot.activities_today` | [stock_lot_views.xml:116](../../addons/stock/views/stock_lot_views.xml#L116) | Different | Lots & Serial Numbers › Filter › Saved › Public › Today Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document | [S-1177](tests.md#s-1177) [S-1178](tests.md#s-1178) |
 | <a id="g-011"></a>G-011 | Future Activities `stock.lot.activities_upcoming_all` | [stock_lot_views.xml:117](../../addons/stock/views/stock_lot_views.xml#L117) | Different | Lots & Serial Numbers › Filter › Saved › Public › Future Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document | [S-1177](tests.md#s-1177) [S-1178](tests.md#s-1178) |
 | <a id="g-012"></a>G-012 | At Customer `stock.lot.at_customer` | [stock_lot_views.xml:109](../../addons/stock/views/stock_lot_views.xml#L109) | Same | Lots & Serial Numbers › Filter › Saved › Public › At Customer |   | [S-1133](tests.md#s-1133) |
-| <a id="g-013"></a>G-013 | Creation Date `stock.lot.creation_date` | [stock_lot_views.xml:111](../../addons/stock/views/stock_lot_views.xml#L111) | Different | Lots & Serial Numbers › Lots & Serial Numbers (Filter: Creation Time) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
+| <a id="g-013"></a>G-013 | Creation Date `stock.lot.creation_date` | [stock_lot_views.xml:111](../../addons/stock/views/stock_lot_views.xml#L111) | Same | Lots & Serial Numbers (quick filter Creation Time) |   | [S-1228](tests.md#s-1228) |
 | <a id="g-014"></a>G-014 | Expiration Alerts `stock.lot.expiration_alerts` | [production_lot_views.xml:38](../../addons/product_expiry/views/production_lot_views.xml#L38) | Same | Lots & Serial Numbers › Expiration Alerts |   | [S-280](tests.md#s-280) |
 | <a id="g-015"></a>G-015 | My Activities `stock.lot.filter_activities_my` | [stock_lot_views.xml:113](../../addons/stock/views/stock_lot_views.xml#L113) | Same | Lots & Serial Numbers › Filter › Saved › Public › My Activities |   | [S-1177](tests.md#s-1177) [S-1178](tests.md#s-1178) |
-| <a id="g-016"></a>G-016 | On Hand `stock.lot.on_hand` | [stock_lot_views.xml:110](../../addons/stock/views/stock_lot_views.xml#L110) | Different | Operation Deck › Lots / Serial Numbers; Lots & Serial Numbers › Lots & Serial Numbers (Filter: On Hand Quantity) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |   |
+| <a id="g-016"></a>G-016 | On Hand `stock.lot.on_hand` | [stock_lot_views.xml:110](../../addons/stock/views/stock_lot_views.xml#L110) | Same | Lots & Serial Numbers › Filter › Saved › Public › On Hand |   | [A-2023](tests.md#a-2023) |
 
 ## Groups
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
 | <a id="g-017"></a>G-017 | Company `stock.lot.group_by_Company` | [stock_lot_views.xml:122](../../addons/stock/views/stock_lot_views.xml#L122) | Missing | Lots & Serial Numbers | EMS works for one company |   |
-| <a id="g-018"></a>G-018 | Creation date `stock.lot.group_by_creation_date` | [stock_lot_views.xml:121](../../addons/stock/views/stock_lot_views.xml#L121) | Different | Operation Deck › Lots / Serial Numbers | Not offered in the list itself; the Operation Deck has groups for many lists |   |
-| <a id="g-019"></a>G-019 | Location `stock.lot.group_by_location` | [stock_lot_views.xml:120](../../addons/stock/views/stock_lot_views.xml#L120) | Missing | Lots & Serial Numbers | Not offered in the list itself; the Operation Deck has groups for many lists |   |
+| <a id="g-018"></a>G-018 | Creation date `stock.lot.group_by_creation_date` | [stock_lot_views.xml:121](../../addons/stock/views/stock_lot_views.xml#L121) | Different | Operation Deck › Lots / Serial Numbers | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |   |
+| <a id="g-019"></a>G-019 | Location `stock.lot.group_by_location` | [stock_lot_views.xml:120](../../addons/stock/views/stock_lot_views.xml#L120) | Missing | Stock (quick filter Location) | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so. The lots of one place are in the list Stock |   |
 | <a id="g-020"></a>G-020 | Properties `stock.lot.group_by_lot_properties` | [stock_lot_views.xml:123](../../addons/stock/views/stock_lot_views.xml#L123) | Missing | Lots & Serial Numbers | An administrator adds a field in HAP |   |
-| <a id="g-021"></a>G-021 | Product `stock.lot.group_by_product` | [stock_lot_views.xml:119](../../addons/stock/views/stock_lot_views.xml#L119) | Different | Operation Deck › Lots / Serial Numbers | Not offered in the list itself; the Operation Deck has groups for many lists |   |
+| <a id="g-021"></a>G-021 | Product `stock.lot.group_by_product` | [stock_lot_views.xml:119](../../addons/stock/views/stock_lot_views.xml#L119) | Different | Operation Deck › Lots / Serial Numbers | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |   |
 
 ## Fields
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="g-022"></a>G-022 | Activity `stock.lot.activity_ids` | [stock_lot_views.xml:75](../../addons/stock/views/stock_lot_views.xml#L75) | Different | Lots & Serial Numbers › Activities (tab), Next Activity Deadline (hidden field) | The activities are a tab of the lot; the next deadline is not shown in the lists yet, because that changes views that stood there before (script ready) | [S-1175](tests.md#s-1175) [S-1177](tests.md#s-1177) [S-1182](tests.md#s-1182) |
+| <a id="g-022"></a>G-022 | Activity `stock.lot.activity_ids` | [stock_lot_views.xml:75](../../addons/stock/views/stock_lot_views.xml#L75) | Same | Lots & Serial Numbers › Activities (tab), Next Activity Deadline (form and lists) |   | [S-1175](tests.md#s-1175) [S-1177](tests.md#s-1177) [S-1182](tests.md#s-1182) [S-1246](tests.md#s-1246) |
 | <a id="g-023"></a>G-023 | Alert from `stock.lot.alert_date` | [production_lot_views.xml:13](../../addons/product_expiry/views/production_lot_views.xml#L13) | Same | Lots & Serial Numbers › Alert Date |   | [S-309](tests.md#s-309) |
 | <a id="g-024"></a>G-024 | Average Cost `stock.lot.avg_cost` | [stock_lot_views.xml:14](../../addons/stock_account/views/stock_lot_views.xml#L14) | Other module | Lots & Serial Numbers | Not there |   |
 | <a id="g-025"></a>G-025 | Company `stock.lot.company_id` | [stock_lot_views.xml:10](../../addons/stock/views/stock_lot_views.xml#L10) | Different | Warehouses › Company; Operation Types › Company | The company is chosen on the warehouse and on the operation type; other Inventory records do not carry it | [S-633](tests.md#s-633) [S-631](tests.md#s-631) |

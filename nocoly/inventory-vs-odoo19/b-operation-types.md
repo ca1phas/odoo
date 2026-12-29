@@ -1,6 +1,6 @@
 # B. Operation types and overview
 
-[Back to the overview](README.md). 77 items: 46 same, 25 different, 6 missing, 0 in another module; 1 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 77 items: 47 same, 24 different, 6 missing, 0 in another module; 1 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -38,8 +38,8 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="b-018"></a>B-018 | Type of Operation `stock.picking.type.groupby_code` | [stock_picking_type_views.xml:51](../../addons/stock/views/stock_picking_type_views.xml#L51) | Different | Operation Deck › Operations Types, Overview | Not offered in the list itself; the Operation Deck has groups for many lists |   |
-| <a id="b-019"></a>B-019 | Warehouse `stock.picking.type.groupby_warehouse_id` | [stock_picking_type_views.xml:52](../../addons/stock/views/stock_picking_type_views.xml#L52) | Different | Operation Deck › Operations Types, Overview | Not offered in the list itself; the Operation Deck has groups for many lists |   |
+| <a id="b-018"></a>B-018 | Type of Operation `stock.picking.type.groupby_code` | [stock_picking_type_views.xml:51](../../addons/stock/views/stock_picking_type_views.xml#L51) | Same | Operation Types › By Type of Operation |   | [S-1232](tests.md#s-1232) |
+| <a id="b-019"></a>B-019 | Warehouse `stock.picking.type.groupby_warehouse_id` | [stock_picking_type_views.xml:52](../../addons/stock/views/stock_picking_type_views.xml#L52) | Different | Operation Deck › Operations Types, Overview | Not built: there can be more than 50 groups, and HAP then leaves some out without saying so |   |
 
 ## Fields
 
