@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2026-12-30 05:10 | 2026-12-31 | Li Wei | Inventory | Stock Moves, Stock Move Lines, Lots & Serial Numbers, Transfers, Batch Transfers, Label Prints | *Generate Serials*, *Validate*, *Inventory - Putaway of a transfer* (a new flow in front of it), the label flows of Transfers, Lots and Packages, *Validate* and *Check Availability* of Batch Transfers, the choice of serial numbers on an operation; new sub-processes named *Inventory Sub - ...* | **Part 4: higher limits** (1,000 lots or serial numbers and 1,000 label lines at once, 300 transfers in a batch, many serial numbers chosen at once). The ways for small numbers stay as they are. Please do not change these workflows meanwhile; ask here if you must |
 
 ## Requests to other modules' owners
 
