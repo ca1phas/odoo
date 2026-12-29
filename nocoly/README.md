@@ -14,6 +14,8 @@ from.
 | **Reviewing a worksheet** | [`REVIEWING.md`](REVIEWING.md) — access, how to review, and the status of every hand-off, 01–23 |
 | **Building or changing one** | [`BUILDING.md`](BUILDING.md) — setup, the per-worksheet loop, conventions, HAP traps. The scripts in `build/` refuse the app under its current name; see below |
 | **Asking what works and what does not** | [`USER-FLOW-TEST-2026-12.md`](USER-FLOW-TEST-2026-12.md) — the test of 24–25 Dec 2026, job by job, with the state of every repair; the page with filters is [`artifacts/ems-user-flow-test/index.html`](artifacts/ems-user-flow-test/index.html) (download it, then open it) |
+| **Asking what is not built yet** | [`NOT-BUILT-2026-12-29.md`](NOT-BUILT-2026-12-29.md) — what Odoo 19 has and EMS does not, module by module, with a column for the owner's decision; the open faults; what nobody has started |
+| **A list, a total or a run that leaves out records** (over 50 groups, over 100 or 1,000 records) | [`HAP-LIMITS-2026-12-29.md`](HAP-LIMITS-2026-12-29.md) — the limits of HAP that EMS meets today, where, whose module it is, and how to get around each |
 | **Working on the Point of Sale** | [`pos/README.md`](pos/README.md) — the plans, the user guides, the till's script and the plug-in's source |
 | **Giving the app, or a part of it, to a customer** | [`TRANSFER-TO-CUSTOMER.md`](TRANSFER-TO-CUSTOMER.md) — what must be changed in the copy first, for all modules: who is told when a workflow fails, other places that name one of us, keys, own screens (27 Dec 2026) |
 | **Asking why** | [`DECISIONS.md`](DECISIONS.md) — every decision, with its reason and who made it |
