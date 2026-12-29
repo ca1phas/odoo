@@ -1,4 +1,4 @@
-# Inventory: state and changes, 15–28 Dec 2026
+# Inventory: state and changes, 15–30 Dec 2026
 
 **Module Owner, Inventory.** Written for the builders of the other modules: what changed in Inventory since
 `STATE-2026-11-24.md`, what was removed, and what touches your module. Names only, no ids (`PARALLEL-BUILD.md`);
@@ -391,7 +391,7 @@ Decided by Li Wei on 27 Dec: no key and no lock on the names, but links by recor
 location*. Last changed by hong (Travis): *Inventory - Manufacture to Resupply switches the warehouse's Manufacture rule*, *Inventory - Replenish a product*, *Inventory Sub - Purchase line to Stock Move*, *Validate Scrap (Native)*. Last changed by
 Casimir: *Inventory - a reordering rule's Warehouse sets its Location*, *Inventory Sub - one resupply route*. Each was read live right before; only the steps that find the place are different, all other work of the colleagues is still in them.
 
-**Two forms:** Reordering Rules › *Location* is the *Location Stock* of the chosen *Warehouse*; Scrap › *Source Location* is the *Location Stock* of the first active warehouse.
+**Two forms:** Reordering Rules › *Location* is the *Location Stock* of the chosen *Warehouse*; Scrap › *Source Location* is the *Location Stock* of the first active warehouse (since 29 Dec the first by *Sequence*).
 
 **The scrap place** is not a field of the warehouse in Odoo. *Scrap Location* is the first made place of the type Inventory Loss (`addons/stock/models/stock_scrap.py`, `_compute_scrap_location_id`). EMS does the same now, so a new scrap proposes
 *Inventory adjustment* where it proposed *Scrap* before; *Scrap* can still be chosen. *Inventory adjustment* has an account (611100), *Scrap* has none.
@@ -619,9 +619,117 @@ back on 29 Dec: open documents cancelled, the stock of the test products at 0, t
 - 29 Dec, 03:59 to 04:35: our test place was a second place of the type *Customer* while some steps still searched "the" customer place without an order. No wrong record was found. These steps have an order now.
 - 29 Dec, 06:34 to 06:40: a lowered dropship line did not lower its request for quotation. The function was six minutes old; only our own test order was touched.
 
+### 29 and 30 Dec: part 3B, the daily screens, prints and reports as in Odoo
+
+Three sessions of Li Wei worked on it side by side. Each point was tried in the app "test" first, also the case in which it must not work, and then in EMS with test data (S-1094 to S-1221 and A-2004 to A-2022 in
+[`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). Groups of the lists and ready-made filters are the last piece of part 3B and follow.
+
+**Transfers**
+
+- *Detailed Operations* has a tab of its own. The tab *Operations* shows only its own table, as in Odoo.
+- A return shows the quantity of its lines at once, with their lots. Before, an operation could show 0 for some seconds after *Create Return* while its lines held the goods. *Clear* also empties lines with lots and serial numbers, and lots that came
+  back already are not offered again.
+- *Mark as To Do*, *Check Availability*, *Unreserve*, *Validate* and *Print Labels* work for ticked transfers (tried with 20). Each partly done transfer asks for itself, *Create Backorder* or *No Backorder*, and keeps its own answer.
+- **When do the goods come?** Each operation that waits has the sign *Forecast* beside *Demand*: *Available*, *Exp dd/mm/yyyy* (orange: in time, red: too late) or *Not available*. The lists show the worst of a transfer as *Availability*, and the saved filter
+  *Late Availability* finds what will be late. It is worked out when an operation begins to wait or its demand or date changes, every hour for goods whose stock or arrivals changed, and every morning at 06:40 for all. Free goods and arrivals are given out in
+  the order of the *Scheduled Date*. *Runs:* two for each operation that begins to wait, and one for each waiting operation of a changed product per hour.
+- A detailed line that must not go on is named by product and lot (*Validate*, *Check Availability*, *Mark as To Do*).
+- *Generate Serials / Lots* asks for *Quantity Received* when the product has lots; it starts with the quantity of the operation.
+- An operation that is added to a draft transfer without an *Operation Type* takes the type of the transfer (30 Dec). The reports by operation type had left such operations out.
+- Labels show prices in the currency of the company. *Add Shipping* and the shipping cost of a validated delivery use the currency of the order. That was Inventory's part of "RM".
+
+**Counts**
+
+- *Apply All* asks for *Inventory Reason*, *Counting Date* and *Accounting Date* for all ticked lines. The moves carry all three. A counting date in the future is refused. The value of a count and its journal entry still take the day of the posting (request to
+  Invoicing in `CLAIMS.md`).
+- *Request a Count* has the tick *Show Expected Quantity*, off as in Odoo. Without it the person who counts does not see the quantity: not in the list, not on the count sheet and not on the scan screen. A line that nobody asked to count shows it as before.
+- The saved filter *Conflicts* on Stock lists the lines whose stock changed since they were counted; *Moved Since Count* says by how much. What to do with them is chosen in the window of *Apply All*.
+- *Count Sheet* can be printed for ticked stock lines, also for a whole location as before.
+- *Done By* stands on every detailed line that Inventory posts, in *Moves History* and in *Inventory Adjustment History*. Lines from before 29 Dec have none.
+
+**Lots and expiration dates**
+
+- An *Expiration Date* can be typed on the line of a receipt; the new lot takes it, and its other dates follow. For a lot that was moved before, and for goods without expiration dates, the typed date is taken back with a card.
+- *Expiry Status* is a coloured sign on the lot, the stock line and the detailed line: *Expiring* from the *Alert Date*, *Expired* from the *Expiration Date*. It is looked at every morning at 06:15 and when a date or the product of the lot changes.
+- A lot knows its *Customers*, *Sales Orders*, *Purchase Orders* and the *Quantity at Customers*, also when it was used in a product that was made and sold (one step down). The saved filter *At Customer* lists what customers have now. 545 older lots were
+  filled. A contact has the tab *Lots/Serial Numbers*, with the lots of the contacts one level below it.
+- At the *Alert Date* a lot with goods on hand gets a to-do for the *Responsible* of the product, who is told about it. Without a *Responsible* the to-do has no name.
+
+**Rules, routes and the scheduler**
+
+- *What This Rule Does* on a stock rule says in words and with a small picture what happens. It follows while the form is filled in.
+- *Run Scheduler* on *Inventory Operations › Stock Metrics* starts the three runs of the morning, one after the other. It takes about 17 minutes and about 230 workflow runs; a second start in that time is refused, and the person who pressed gets a notice at the
+  end.
+- The routes of up to five product categories above a category count, the nearest first. *Route Names (text)* on Product Categories, which workflows read, therefore holds more than names now: `key:…` and `id:…` of each route, and `^` before the ones of the
+  category above.
+- When a rule on *Auto* cannot order, the *Responsible* of the product gets one to-do on the reordering rule, not one each day. When goods of a confirmed order cannot be ordered, that person gets the notice too.
+
+**The usual warehouse**
+
+- Warehouses have a *Sequence*; the smallest number is the usual one (Shah Alam has 1, all others 10). The forms of Scrap and Reordering Rules and the receipt of a purchase without *Deliver To* take it.
+- **No warehouse is guessed for a sales order any more** (decided by Li Wei on 28 Dec): a new order takes the one that stands in *Default Warehouses* for its salesperson, else the field stays empty and has to be filled. When a workflow confirms an order without
+  a warehouse, no delivery is made and *Delivery Message* says so; as soon as a warehouse is chosen the delivery is made.
+
+**Traceability**
+
+- The button *Traceability* on a lot, and in the menu *Show* of a done transfer, opens one report: every step of the lot with date, places and quantity, and through manufacturing, unbuild and repair orders what it was made from and what it went into. Each step
+  opens the next one, *Open All* opens everything (80 steps for each press), and a click on another lot shows that lot. *Print* prints what is open; the print *Traceability Report* prints the lines of one lot.
+
+**Replenishment information**
+
+- The button on a reordering rule shows the days one by one up to the date that the forecast looks at, *Min* and *Max* over time against the average use of a chosen period, the vendor prices with the last purchase (*Set as Supplier*), and the other warehouses
+  with free quantity and days (*Select Route*; when a warehouse has too little, it asks first). *Order* uses the existing button. OK saves *Min* and *Max*.
+
+**Activities**
+
+- Transfers, lots and batches can have activities: button *Schedule Activity*, tab *Activities*. The document knows its next deadline, the people, the kinds and whether there is a warning (tick *Warning* on the activity). Saved filters *My*, *Late*, *Today* and
+  *Future Activities* on the three lists, *Warnings* on Transfers; board *About Transfers* on Activities.
+- The next deadline and the warning sign are not columns of the lists yet, and the column *Document* on Activities does not name a transfer, a lot, a batch or a reordering rule yet. That changes things that stood there before; it is ready and waits for Li Wei.
+- A workflow that adds an activity to such a document has to write the document, set *Active*, and be allowed to start *Inventory Info - Who has a planned activity on a document* (*Settings › Trigger Other Workflows*). Else the deadline is right, but people and
+  kinds stay empty.
+
+**Prints**
+
+- The delivery slip lists what is still to come (every open backorder), the packages with their weight, and the expiration date of each lot; a part without content is left out. Picking list, delivery slip and batch sheet show the pieces behind a pack
+  ("2 Dozens (24 Units)") and the own text of an operation. A slip that is printed again for a delivery from before 29 Dec, 12:54 has no text and no pieces.
+
+**Charts and reports**
+
+- *Inventory Reporting* has two more tabs. *Stock Age*: value and quantity by product and by the quarter in which the goods came in, lines below zero, products with the most negative stock. *Deliveries*: fill rate, average delay, deliveries done, fill rate by
+  product, ordered and delivered by product.
+- *Stock Report* (Inventory › Reporting): one line for each product or variant with cost, value, on hand, free, incoming, outgoing and forecasted, for all warehouses, one warehouse or one location with everything below it; a panel with the places, the reordering
+  rules, the movements and the forecast of a product.
+- *Forecast*: the first tab *By Product* shows a graph over six months, the pairs of supply and demand with *Reserve* and *Unreserve*, and at the start the products that run short. It also opens from the stock report and by *Forecast Report* on a reordering
+  rule. The page as it was is the second tab.
+- *Product Routes* (button *Routes Report* on Products): the way of the goods through the chosen warehouses, with rules, putaway rules and reordering rules.
+- *Stock Report* is still closed for every custom role, so the reports and their buttons are for administrators until Li Wei opens it.
+
+**Workflows.** New: *Inventory - A lot knows its customers and orders*, *- An expiration date typed on a line goes to its lot*, *- An automatic rule that could not order gives a to-do*, *- A confirmed sales order gets its warehouse afterwards*, *- A waiting
+operation says when its goods come*, *- Every morning: when do the goods of waiting operations come*, *- run the scheduler now*, *Inventory Sub - when does a waiting operation get its goods*, *- the routes of a product category below a changed one*, the workflow of the
+new button *Print Labels*, *Inventory Info - …* (activities, two and their sub-process) and *Inventory Report - …* (two that open a report). Changed: the workflows of returns, of a corrected transfer, of counts, of labels and shipping cost, *Validate*, *Check
+Availability*, *Mark as To Do*, *Generate Serials / Lots*, both ways of a scrap, *Relocate*, *Unpack*, *Revert Inventory Adjustment*, *Lot/Serial from name*, *lot expiry alerts*, the hourly refresh of the stock report, *Initialize Move Draft*, *route names of a
+product category*, *Inventory - Sales Order creates Delivery*, *Inventory - Purchase Order creates Receipt* and the two that follow a changed or cancelled order. Switched off: *Inventory - Return line follows Demand* (ZZ obsolete).
+
+**Our mistakes on the way**
+
+- 29 Dec, 10:44 to 10:48: the workflow behind a demand that is changed by hand failed on every call, because a relation had been handed to a code step (point 19 below). About twelve runs failed, all on our own test return.
+- Since 28 Dec the same fault slept in the correction of a done transfer with goods of an *Owner*: the stock did not follow. Found by reading, repaired on 29 Dec at 12:03; no real case is known.
+- 29 Dec, 12:52 to 13:31: the new button *Print Labels* on Transfers was open to eleven roles for which the old one was closed.
+
+**For the shared files** (not changed by us; for whoever keeps them)
+
+- `build/buttons.py`, *LOOK*: *Traceability* `(TOOL, S('blockchain_symbol'))`, *Replenishment Information* `(TOOL, S('info-point_people'))`, *Forecast Report* `(TOOL, S('chart-growth_finance'))`, *Routes Report* `(TOOL, S('distance_activity'))`. *ORDER*: on
+  Transfers *Traceability* in *Show* after *Moves*, and *Schedule Activity* before *Undo or Stop*; on Batch Transfers *Schedule Activity* before *Undo or Stop*; on Reordering Rules *Replenishment Information* and *Forecast Report* before *Archive*; on Products
+  *Routes Report* after *Compute Cost from Bill*. The views in EMS stand like this since 30 Dec, 00:16.
+- `screens/README.md`: *Stock Report › Report* is `stock-report.report.jsx`, one code with three screens (the name of the record says which one is drawn), written in the parts of `stock-report/`; change a part, run `join.py`, put the joined text into the field.
+  *Traceability Report* on Lots & Serial Numbers and on Transfers is the same code twice (constant `KIND`). *Replenishment Information* on Reordering Rules writes only *Vendor*, *Route* and the manual quantity of the rule and presses *Order*. *What This Rule Does* on
+  Stock Rules writes nothing.
+- `TRANSFER-TO-CUSTOMER.md`, section 4: these screens hold ids of the app, worksheets, views, options and buttons in the constants at their top (`SR` in the stock report, there also the currency sign). The workflows *Inventory Report - Open the routes of a
+  product* and *- Open the forecast of a reordering rule* hold the full address of a page in the step that opens it. The three records of *Stock Report* (*Stock*, *Forecast*, *Product Routes*) must go along: each view finds its screen by this name.
+
 ### Written down for the next parts
 
-Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A and is done; B stays as it is for now; C is part 3B. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
+Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A and is done; B stays as it is for now; C is part 3B, and Inventory's three are done. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
 missing or different, with its part: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
 **A. To be made as in Odoo**
@@ -644,14 +752,14 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 - *Effect:* right for Malaysia, and for Singapore, Hong Kong and China, which have the same time. In another time zone a day would begin at the wrong hour, for example for due dates, count dates and expiry dates.
 - *Proposal:* leave it while the customers are in UTC+8. For the first customer elsewhere: one *Time Zone* on the company, which the code steps read instead of the fixed eight hours, in all modules together.
 
-**C. RM: to be changed in part 3B, as soon as *Companies* has a *Currency* (decided 28 Dec; asked of Casimir in `CLAIMS.md`)**
+**C. RM (decided 28 Dec): *Companies* has a *Currency* since 28 Dec, and Inventory's three workflows use it since 29 Dec; Casimir's 115 and hong (Travis)'s 11 are open**
 
 - *Now:* 130 workflows (186 steps) write RM or MYR in a text or a code step: Casimir 115, hong (Travis) 11, Li Wei 4. Ours are *Inventory Sub - print labels* (prices on labels), *Add Shipping* and *Inventory - shipping cost of a validated delivery*; the
   fourth, *Inventory - Sales Order creates Delivery*, only has it in the description of a step. Of 81 money fields 41 are set to MYR, 38 have no currency and 2 are set to Hong Kong dollars, probably by mistake (Sales Teams › *Invoiced This Month*
   and a test sheet; the list shows no currency sign). 34 other fields carry RM before or after the number. The till and two sales reports have it in their code.
 - *Odoo:* a company has a currency, proposed from its country (`res.company.currency_id`), and every document has its own; amounts are shown with the currency of the document.
 - *Effect:* a customer outside Malaysia reads RM on labels, notices and fields.
-- *Proposal:* yes, change it. Inventory's three first: they take the currency of the order, or else of the company. The others belong to Casimir and hong (Travis).
+- *Done on 29 Dec for Inventory's three:* they take the currency of the order, or else of the company. The others belong to Casimir and hong (Travis).
 
 ### What another builder needs to know
 
@@ -692,6 +800,9 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
     lost with them.
 18. **The standard places of a warehouse can be renamed, so never look for *Stock*, *Input*, *Quality Control*, *Packing Zone* or *Output* by name.** Take the place from the operation type or the rule, or from the warehouse: it has the
     hidden relations *Location Stock*, *Input Location*, *Quality Control Location*, *Packing Location* and *Output Location*. The scrap place is the first made place of the type Inventory Loss. How to do it in a workflow: *27 Dec, 18:45 to 20:40*.
+19. **Never hand a relation field to a code step, or into a text, when the related worksheet has a function as its title** (Stock Moves, Contacts, Product Variants, Order Lines and others; platform issue P84). The step works as long as the field is
+    empty and fails as soon as it is filled, so a test with an empty field shows nothing. Take a look-up of the name, or a step that finds the related record. From a step that finds several records the relation arrives as a title and is fine.
+20. **A new button is open to every role that can open the record, a new view and a new worksheet to none.** After a new button run `build/buttons.py roles "<Worksheet>"` and close it where what it opens may not be read.
 
 ### New since 22 Dec
 
@@ -810,20 +921,20 @@ The short list. Item by item, with the reason for each: [`inventory-vs-odoo19/mi
 - Labels and slips are Word files; PDF output is charged by the platform.
 - After a changed demand a delivery is reserved again at once. A quantity typed above the demand is posted as typed.
 - An order quantity below what was shipped was allowed, with a notice. When the app was read on 27 Dec at 23:19, a rule on *Order Lines* that refuses it stood there (*The quantity is not lowered below what was delivered*, with Odoo's words). Inventory has not tried it.
-- A batch has one answer for all its partly done transfers, and posts the others when one is refused.
+- A batch has one answer for all its partly done transfers, and posts the others when one is refused. Ticked transfers in the list ask one by one (29 Dec).
 - A return starts with the whole quantity, and *Return All* leaves it as a draft.
 - *Replenish on Order*: each delivery has its own RFQ line; when nothing can be ordered, the order says so and the goods
   come from stock; an RFQ stays when its order is cancelled (a to-do asks about it); components of production orders do not use it.
 - Goods in transit between two warehouses keep their number and package. If the receipt was unreserved in between, it
   takes the oldest free ones.
-- The Replenish dialog leaves the warehouse empty: the product's usual one is taken.
-- Product Availability is on the form only, and counts a same-day arrival as on time.
+- The Replenish dialog opens without a warehouse, and it has to be chosen.
+- Product Availability on the form, and *Forecast* and *Availability* in the tables and lists, count a same-day arrival as on time.
 - Scrap with *Should Replenish* orders through a reordering rule only. The weight of a transfer and of a batch leaves out the boxes.
 - A suggested line in *Replenishment* is worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10, not each time the
   list is opened. While a package is being packed its weight follows the lines at the moment of *Put In Pack*; a quantity changed by hand afterwards
   counts after *Validate*. A suggested line that was archived by hand and is unarchived stays as a rule with Min 0 and Max 0.
 - Limits: 200 numbers per press, 200 lines per label print, 100 transfers per batch.
-- Small differences seen in the browser test (25 and 26 Dec): *Free To Use* and *Forecasted* count expired lots; *Docks* of an operation type
+- Small differences seen in the browser test (25 and 26 Dec): *Docks* of an operation type
   offers places of other warehouses too; the *Location* window of a lot also lists customers and vendors; the unit of an operation offers the
   product's unit and packagings, not those of vendor prices and bills of materials; a package's *Location* is read-only (*Relocate* moves its goods);
   *Picked* stays empty on operations that went out without it; a cancelled operation stays on the done transfer after *Create Backorder*;
@@ -834,7 +945,6 @@ The short list. Item by item, with the reason for each: [`inventory-vs-odoo19/mi
 The largest parts. All of it, with the part in which it is planned: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
 - Courier connections (rates, shipments, labels and returns from a courier) and SMS on a done delivery.
-- *Product Routes Report* and the picture of a product's routes; Lock/Unlock of a done transfer.
 - Quality checks, and the Barcode app's shared barcode database.
 - Valuation of dropship moves (Invoicing).
 

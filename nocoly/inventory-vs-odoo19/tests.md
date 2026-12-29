@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1093**: seen on the screen of EMS by the Inventory session, 25 to 29 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1221**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1107,6 +1107,134 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1091"></a>S-1091 | 29 Dec | Routes | two routes chosen on one order line (Dropship and TEST 3A Ship through the hall): the one with the lower Sequence counts, so the line is a dropship, without a vendor the order's Delivery Message says what to do | right |
 | <a id="s-1092"></a>S-1092 | 29 Dec | Routes | order S02086 with eight lines and seven combinations of routes: every line went the right way, but the steps before a delivery whose rule came from the SECOND route of its line were not made (repaired 07:34) | was wrong, repaired later or written down |
 | <a id="s-1093"></a>S-1093 | 29 Dec | Routes | order S02087 after the repair: the line with two routes and the line with one both got all their steps, Stock to Hall 07898 (Ready), Hall to Rack 07899 and the delivery from the Rack 07897, one transfer for each step, a line with a route and Replenish on Order together was bought (4 and 3 on P00896), the line without a route left from the stock and the dropship product was bought on P00897 | right |
+| <a id="s-1094"></a>S-1094 | 28 Dec | Transfers | found by Li Wei by hand: on a return just made with Create Return an operation showed Quantity 0 while its detailed lines held 20, the quantity came about twelve seconds later (repaired 29 Dec, the lines are made in the unit of the operation and the operation shows them at once) | was wrong, repaired later or written down |
+| <a id="s-1095"></a>S-1095 | 29 Dec | Transfers | Clear on a return left the detailed lines of lots and serial numbers, and lots that were returned already were offered again by the next Create Return (repaired 29 Dec, 11:19) | was wrong, repaired later or written down |
+| <a id="s-1096"></a>S-1096 | 29 Dec | Transfers | tab Detailed Operations of its own beside Operations on a Draft, a Ready, a Done and an unlocked transfer and in the window of a new one: the tab Operations shows only its own table | right |
+| <a id="s-1097"></a>S-1097 | 29 Dec | Transfers | return TWY/IN/07916 with four products: quantities typed on the operations (14 Paint in two lots, 1 Dozen, 2 serial numbers), the detailed lines follow with their lots, Validate with one operation left at 0: Done, that operation is Cancelled | right |
+| <a id="s-1098"></a>S-1098 | 29 Dec | Transfers | Create Return again on the same delivery (TWY/IN/07924): only what is left can come back, Clear sets every line to 0, Return All fills them again with their lots | right |
+| <a id="s-1099"></a>S-1099 | 29 Dec | Transfers | ordinary receipt TWY/IN/07934 after the change of the return flows: Quantity typed on the operation and on a detailed line, both follow each other | right |
+| <a id="s-1100"></a>S-1100 | 29 Dec | Transfers | five ticked Draft transfers in the list: Mark as To Do takes all five to Ready in about 20 seconds | right |
+| <a id="s-1101"></a>S-1101 | 29 Dec | Transfers | five ticked transfers, two of them partly done: Validate posts three and asks for each of the other two on its own card, Create Backorder on one (07940) and No Backorder on the other (07936): each keeps its own answer | right |
+| <a id="s-1102"></a>S-1102 | 29 Dec | Transfers | goods with an Owner on a done and unlocked transfer: the correction of a quantity did not reach the stock (run failed, repaired 12:03) | was wrong, repaired later or written down |
+| <a id="s-1103"></a>S-1103 | 29 Dec | Transfers | the same after the repair (TWY/IN/07967): Unlock, quantity 7 to 8, then the Owner taken away, Lock: stock with and without owner is right each time | right |
+| <a id="s-1104"></a>S-1104 | 29 Dec | Transfers | twenty ticked deliveries at once: Mark as To Do, Unreserve, Check Availability and Validate, all twenty Done, none failed | right |
+| <a id="s-1105"></a>S-1105 | 29 Dec | Label Prints | Print Labels on two ticked transfers: ONE print that names both transfers, with the prices in RM | right |
+| <a id="s-1106"></a>S-1106 | 29 Dec | Transfers | Print Labels on the page of one transfer | right |
+| <a id="s-1107"></a>S-1107 | 29 Dec | Batch Transfers | Print Labels on batch BATCH/00241 after the change | right |
+| <a id="s-1108"></a>S-1108 | 29 Dec | Delivery Methods | Add Shipping on an order in ringgit: "(Estimated Cost: RM 18.00)" in the line's text | right |
+| <a id="s-1109"></a>S-1109 | 29 Dec | Delivery Methods | Add Shipping on an order in SGD: "(Estimated Cost: S$ 5.63)", the currency of the order | right |
+| <a id="s-1110"></a>S-1110 | 29 Dec | Stock | Apply All on three ticked lines with Inventory Reason, Counting Date 28/12 10:00 and Accounting Date 27/12: the moves carry the reason and the three dates | right |
+| <a id="s-1111"></a>S-1111 | 29 Dec | Stock | Done By of lines applied with Apply All was the workflow, not the person (repaired 15:12) | was wrong, repaired later or written down |
+| <a id="s-1112"></a>S-1112 | 29 Dec | Stock | Count and Apply on one line: reason "Physical Inventory Count", counting date now, Done By is the person | right |
+| <a id="s-1113"></a>S-1113 | 29 Dec | Stock | Apply All with a Counting Date in the future is refused with a card, nothing is posted | right |
+| <a id="s-1114"></a>S-1114 | 29 Dec | Stock | Apply All with what the window offers (today, no reason typed): Done By is the person now | right |
+| <a id="s-1115"></a>S-1115 | 29 Dec | Stock Move Lines | Moves History and Inventory Adjustment History show Done By and the reason | right |
+| <a id="s-1116"></a>S-1116 | 29 Dec | Stock | three ticked lines, Print, Count Sheet: place, product, lot, package, owner, expected quantity and an empty box for the count, the column titles on every page | right |
+| <a id="s-1117"></a>S-1117 | 29 Dec | Stock | Clear takes the count, its reason and its dates away again | right |
+| <a id="s-1118"></a>S-1118 | 29 Dec | Stock | Request a Count for two ticked lines without the tick Show Expected Quantity: the expected quantity is hidden from the person who counts | right |
+| <a id="s-1119"></a>S-1119 | 29 Dec | Barcode | count on the scan screen with a hidden expected quantity: no quantity stands on the lines, 45 typed | right |
+| <a id="s-1120"></a>S-1120 | 29 Dec | Stock | a delivery of 2 left after the count: Apply is refused and says that the stock has changed since the count | right |
+| <a id="s-1121"></a>S-1121 | 29 Dec | Stock | saved filter Conflicts lists that line (Moved Since Count -2), Apply All with Keep Difference: 43 on hand | right |
+| <a id="s-1122"></a>S-1122 | 29 Dec | Stock | Request a Count with the tick Show Expected Quantity still hid the quantity (repaired 15:59) | was wrong, repaired later or written down |
+| <a id="s-1123"></a>S-1123 | 29 Dec | Stock | the same after the repair: the expected quantity is shown | right |
+| <a id="s-1124"></a>S-1124 | 29 Dec | Stock Move Lines | receipt TWY/IN/08013: a new lot name and an Expiration Date typed on the line: the lot is made with that date and with its other dates worked out from it | right |
+| <a id="s-1125"></a>S-1125 | 29 Dec | Lots & Serial Numbers | another Expiration Date typed on the same line: the lot follows, its removal and alert dates too | right |
+| <a id="s-1126"></a>S-1126 | 29 Dec | Stock Move Lines | a date typed for goods without expiration dates stayed on the line and went to the lot (repaired 17:12) | was wrong, repaired later or written down |
+| <a id="s-1127"></a>S-1127 | 29 Dec | Stock Move Lines | the same after the repair: the typed date is taken back and a card says why | right |
+| <a id="s-1128"></a>S-1128 | 29 Dec | Lots & Serial Numbers | Validate of the receipt of P00910: the purchase order stands on the three lots, list Purchase Orders(1) | right |
+| <a id="s-1129"></a>S-1129 | 29 Dec | Lots & Serial Numbers | Validate of a delivery of S02108: customer, sales order and Quantity at Customers stand on the lot | right |
+| <a id="s-1130"></a>S-1130 | 29 Dec | Lots & Serial Numbers | a lot whose Alert Date is reached shows the orange sign Expiring on its page | right |
+| <a id="s-1131"></a>S-1131 | 29 Dec | Lots & Serial Numbers | list with the columns Expiration Date and Expiry Status, Expiring in orange and Expired in red | right |
+| <a id="s-1132"></a>S-1132 | 29 Dec | Stock Move Lines | an Expiration Date typed for a lot that was moved before: the lot keeps its date, the typed one is taken back with a card | right |
+| <a id="s-1133"></a>S-1133 | 29 Dec | Lots & Serial Numbers | saved filter At Customer: 441 lots, the same as counted another way | right |
+| <a id="s-1134"></a>S-1134 | 29 Dec | Lots & Serial Numbers | page of a lot past its Alert Date: the to-do for the person responsible for the product stands in its tab Activities | right |
+| <a id="s-1135"></a>S-1135 | 29 Dec | Stock Rules | What This Rule Does on a Buy rule and on a Pull From rule: sentence and picture with the two places | right |
+| <a id="s-1136"></a>S-1136 | 29 Dec | Stock Rules | the sentence follows while Action, Supply Method and Automatic Move are changed, before Save, and Cancel puts it back | right |
+| <a id="s-1137"></a>S-1137 | 29 Dec | Stock Metrics (page) | Run Scheduler: question, Run, and while another run is at work the card "Already running" | right |
+| <a id="s-1138"></a>S-1138 | 29 Dec | Warehouses | list Warehouses in the order of Sequence, the usual one first | right |
+| <a id="s-1139"></a>S-1139 | 29 Dec | Transfers | Confirm on an order without a warehouse is refused, on an order of a person with a Default Warehouse the delivery is made there (TWY/OUT/08022, Ready) | right |
+| <a id="s-1140"></a>S-1140 | 29 Dec | Transfers | list Deliveries with the column Availability: Available, Exp 05/01/2027, Not available | right |
+| <a id="s-1141"></a>S-1141 | 29 Dec | Transfers | saved filter Late Availability: 49 transfers whose goods come too late or not at all | right |
+| <a id="s-1142"></a>S-1142 | 29 Dec | Stock Moves | sign Forecast on each operation of a waiting delivery, in the table and on the page of the operation: Exp 05/01/2027 | right |
+| <a id="s-1143"></a>S-1143 | 29 Dec | Barcode | the card "Not everything is done" came up on the scan screen after its own question was answered (repaired 23:24) | was wrong, repaired later or written down |
+| <a id="s-1144"></a>S-1144 | 29 Dec | Barcode | partial delivery on the scan screen, its question answered with Create Backorder: no second card, the backorder is there, the last screen says what was done | right |
+| <a id="s-1145"></a>S-1145 | 29 Dec | Reordering Rules | a new rule starts with the usual warehouse | right |
+| <a id="s-1146"></a>S-1146 | 29 Dec | Scrap | a new scrap starts with the stock place of the usual warehouse | right |
+| <a id="s-1147"></a>S-1147 | 29 Dec | Transfers | new order: with a salesperson without a Default Warehouse the field Warehouse stays empty and is required, with one it is filled in | right |
+| <a id="s-1148"></a>S-1148 | 29 Dec | Stock Moves | Generate Serials / Lots for lots: Quantity Received 5 with 2 per lot makes three lines 2, 2, 1, and for serial numbers the window has no such field | right |
+| <a id="s-1149"></a>S-1149 | 30 Dec | Stock Moves | the same with Keep Current Lines: what has no lot yet (3 of 8) goes onto one more line | right |
+| <a id="s-1150"></a>S-1150 | 30 Dec | Lots & Serial Numbers | page of a customer, tab Lots/Serial Numbers: the 8 lots the customer has or had, with product, quantity and dates | right |
+| <a id="s-1151"></a>S-1151 | 30 Dec | Lots & Serial Numbers | the same on a company whose contact below it got a lot: the lot is in the list, and on a contact without lots the list is empty | right |
+| <a id="s-1152"></a>S-1152 | 30 Dec | Reordering Rules | Replenishment Information after the days of the company are read from the warehouse: Today, Time Horizon + 365 days, Forecasted Date, vendors | right |
+| <a id="s-1153"></a>S-1153 | 30 Dec | Transfers | buttons in the right places: a receipt that is Ready and a delivery that waits, Schedule Activity stands before Undo or Stop | right |
+| <a id="s-1154"></a>S-1154 | 30 Dec | Stock | page of a stock line with a lot: Lot Expiration Date and Lot Removal Date under Tracking and Ownership, the reason and dates of a count are hidden while nothing is counted | right |
+| <a id="s-1155"></a>S-1155 | 30 Dec | Stock Move Lines | page of a done line: Lot Expiration Date, Lot Removal Date and Done By | right |
+| <a id="s-1156"></a>S-1156 | 29 Dec | Lots & Serial Numbers | Button Traceability on TEST 26DEC MRP x3 OIL-01: receipt WH/IN/07077, manufacturing order WH/MO/00554, what was made with it; Open All, the report of another lot and Back | right |
+| <a id="s-1157"></a>S-1157 | 29 Dec | Transfers | Button Traceability on WH/IN/07077: two lots, "Went to", "Used to make" WH/MO/00554 | right |
+| <a id="s-1158"></a>S-1158 | 29 Dec | Lots & Serial Numbers | 406 lots that went through a manufacturing order compared with a separate calculation: 886 steps, 633 links; 404 the same. The other two (WMSL-BOARD-1, WMSL-OFFCUT-1) are right in the report: unbuild order UB/00050 was made twice because the first try had failed (WH/MFG/04254 done, 04255 cancelled), and the report shows both | right |
+| <a id="s-1159"></a>S-1159 | 29 Dec | Lots & Serial Numbers | 7 lots from repair orders compared with a separate calculation: 0 different | right |
+| <a id="s-1160"></a>S-1160 | 29 Dec | Transfers | 30 transfers with lots and 3 without compared with a separate calculation: 191 lines, 189 links, 0 different | right |
+| <a id="s-1161"></a>S-1161 | 29 Dec | Lots & Serial Numbers | Nothing to show or refused: TEST 3P Lot A "No operation made on this lot."; transfer XVQ/OUT/07991 "No goods with a lot or serial number in this transfer."; two ticked lots "Choose one lot or serial number to see its report."; an order that may not be read (simulated) "The order cannot be read.", the rest is shown | right |
+| <a id="s-1162"></a>S-1162 | 29 Dec | Lots & Serial Numbers | Print template Traceability Report: OIL-01, a lot with 16 lines, TEST 26DEC MRP x3 SOAP-01, T3A-NEW | right |
+| <a id="s-1163"></a>S-1163 | 29 Dec | Lots & Serial Numbers | Phone: window, steps, another lot, Back, Cancel (no Print on the phone, as designed) | right |
+| <a id="s-1164"></a>S-1164 | 29 Dec | Reordering Rules | 75 active and 57 archived rules compared with what Refresh Replenishment had worked out and with a separate calculation: days, dates, forecast, quantity: 0 different; the slowest 1.4 seconds | right |
+| <a id="s-1165"></a>S-1165 | 29 Dec | Reordering Rules | Periods: 1,096 days x 8 periods; use: 48 products x 4 periods (4,158 moves, also in other units): 0 different | right |
+| <a id="s-1166"></a>S-1166 | 29 Dec | Reordering Rules | Vendors and warehouses: 22 cases of last purchase, free quantity and days of the way: 0 different | right |
+| <a id="s-1167"></a>S-1167 | 29 Dec | Reordering Rules | REO/00755 (Bolt, 15 needed, the other warehouse has 5): Select Route, question "Quantity available too low", Order 5: route and quantity stand in the rule, Order makes XVQ/OUT/07992 and CRQ/IN/07993 (5 each); again with 15: XVQ/OUT/07994 and CRQ/IN/07995 | right |
+| <a id="s-1168"></a>S-1168 | 29 Dec | Reordering Rules | Set as Supplier on REO/00755: TEST 3P Vendor B, "To Order is now 25 Units, the smallest quantity of this price"; Order writes onto P00911 | right |
+| <a id="s-1169"></a>S-1169 | 29 Dec | Reordering Rules | REO/00756 (Nut) without vendor and route: Set as Supplier writes TEST 3P Vendor A, the route Buy and the smallest quantity 6; Order makes P00913 | right |
+| <a id="s-1170"></a>S-1170 | 29 Dec | Reordering Rules | Min and Max: 3 and 8 saved with OK. Refused: Min above Max (rule of the sheet, the window stays open); Order is offered only when the typed numbers are saved | right |
+| <a id="s-1171"></a>S-1171 | 29 Dec | Reordering Rules | Order from the form (the result stands about 2 seconds, then HAP reloads the record and closes the window) and from the list (the window stays open with the result and the link) | right |
+| <a id="s-1172"></a>S-1172 | 29 Dec | Reordering Rules | Nothing to show: no vendor price "No vendor price for this product."; no route; no demand in the period; goods that are made (REO/00261, looked at only): no list of vendors. A rule with the trigger Auto (simulated): Select Route writes the route only | right |
+| <a id="s-1173"></a>S-1173 | 29 Dec | Reordering Rules | Refused: two ticked rules "Choose one reordering rule to see its information."; every sheet unreadable once (simulated): the window names what cannot be read and shows the rest; a write that is refused; phone: window, vendors, warehouses, save, refused Min above Max | right |
+| <a id="s-1174"></a>S-1174 | 29 Dec | Transfers | Schedule Activity on XVQ/OUT/07991: the transfer is filled in, kinds To-Do, Email, Call, Meeting, Document; To-Do and Call saved. Refused: without Summary "Please fill in Summary", a date in the past "Time cannot be earlier than ..." | right |
+| <a id="s-1175"></a>S-1175 | 29 Dec | Lots & Serial Numbers | Schedule Activity on TEST 3P Lot B; no tick Warning there | right |
+| <a id="s-1176"></a>S-1176 | 29 Dec | Batch Transfers | Schedule Activity on BATCH/00242 with the tick Warning; a meeting: the deadline of the batch is the start of the meeting; meeting deleted: deadline, kinds and people as before | right |
+| <a id="s-1177"></a>S-1177 | 29 Dec | Activities | Deadline, people, kinds and warning of XVQ/OUT/07991, TEST 3P Lot B and BATCH/00242: 21 of 21 cases (nothing planned, planned with a warning, late, archived, back, done, both deleted); nothing else on the documents changed | right |
+| <a id="s-1178"></a>S-1178 | 29 Dec | Transfers | Saved filters: Transfers My 1, Late 0, Today 1, Future 0, Warnings 1; the same on Lots & Serial Numbers and Batch Transfers with a late and a future activity | right |
+| <a id="s-1179"></a>S-1179 | 29 Dec | Transfers | New Filter by Activities of and by Activity Types finds XVQ/OUT/07991 | right |
+| <a id="s-1180"></a>S-1180 | 29 Dec | Activities | View About Transfers: the cards of XVQ/OUT/07991 by kind; Cancel from a card; Reschedule; Mark Done with feedback: the transfer keeps only what is still planned | right |
+| <a id="s-1181"></a>S-1181 | 29 Dec | Transfers | Phone: button, window, submit, tab Activities (3) | right |
+| <a id="s-1182"></a>S-1182 | 29 Dec | Activities | Script after_activities.py on trial sheets in the app "test": all four parts, every older record keeps its name, a second run finds nothing to do. In EMS only read | right |
+| <a id="s-1183"></a>S-1183 | 29 Dec | Activities | CRM as before: lead TEST 3P Lead: existing button, window without the new fields, document, kind, deadline and Mark Done as before; the new workflows did not run for it | right |
+| <a id="s-1184"></a>S-1184 | 29 Dec | Activities | App "test": an activity that a workflow makes. The deadline follows in any case; people and kinds only when the setting "Trigger Other Workflows" of that workflow lets the new workflow start, and the activity is Active | right |
+| <a id="s-1185"></a>S-1185 | 29 Dec | Products | Responsible: field on the form, filled on products; looked at only | right |
+| <a id="s-1186"></a>S-1186 | 29 Dec | Transfers | S02097, KUA/OUT/07965: goods added to a delivery before Validate: a new product invoiced on ordered quantities (3) comes onto the order once, ordered 0, delivered 3, price 0; one invoiced on delivered quantities (2) with its sales price 40 | right |
+| <a id="s-1187"></a>S-1187 | 29 Dec | Transfers | KUA/OUT/07965: the same new product added twice (2 and 1): one line, delivered 3; a product that is on the order, 1 more: no second line, delivered 3 | right |
+| <a id="s-1188"></a>S-1188 | 29 Dec | Transfers | KUA/OUT/07965 after Unlock: a new product (4): one line, ordered 0, delivered 4, price 60, stock 20 to 16; a product that is on the order, 5 more: delivered 2 to 7 | right |
+| <a id="s-1189"></a>S-1189 | 29 Dec | Transfers | KUA/IN/07944: receipt of 10 at 5.00 corrected to 8 after Unlock, average cost: nothing delivered 18 / 70 / 3.89, 6 delivered before 12 / 46.67 / 3.89 (on hand, value, cost); value of the receipt 40 | right |
+| <a id="s-1190"></a>S-1190 | 29 Dec | Transfers | KUA/IN/07944: the same with FIFO: nothing delivered 18 / 70 / 3.89, 12 delivered before 6 / 30 / 5.00; value of the receipt 40 | right |
+| <a id="s-1191"></a>S-1191 | 29 Dec | Transfers | Delivery Slip KUA/OUT/07970: what is still to come as a list, packages PACK/00260 and PACK/00261 with weight, expiration dates 31/03/2027 and 30/06/2027, packs with their pieces | right |
+| <a id="s-1192"></a>S-1192 | 29 Dec | Transfers | Delivery Slip KUA/OUT/07972 (backorder of a backorder) lists what KUA/OUT/07976 still brings; after that one was cancelled the list is gone | right |
+| <a id="s-1193"></a>S-1193 | 29 Dec | Transfers | Delivery Slip KUA/OUT/07975 and KUA/3ROUT/07977: nothing to come and no packages, both parts are left out; a lot without a date has an empty date | right |
+| <a id="s-1194"></a>S-1194 | 29 Dec | Batch Transfers | Picking Operations and BATCH/00240: "2 Dozens (24 Units)", own text of the operation under the product | right |
+| <a id="s-1195"></a>S-1195 | 29 Dec | Transfers | Slip printed by itself after Validate (6.6 s) and from the print menu; 12 of 12 repeated prints complete; six old documents printed with the old and the new template: only the wanted differences | right |
+| <a id="s-1196"></a>S-1196 | 29 Dec | Inventory Reporting (page) | All 11 charts of the tabs Stock Age and Deliveries compared with sums made another way: equal. Stock value RM 1,502,001.73 on 29 Dec | right |
+| <a id="s-1197"></a>S-1197 | 29 Dec | Inventory Reporting (page) | Stock Age, filters: Location KUA/Stock RM 22,155.17 and 2 lines below zero; a product without stock: RM 0 and 0 lines | right |
+| <a id="s-1198"></a>S-1198 | 29 Dec | Inventory Reporting (page) | Deliveries: Done On = Today 99.25 %, 0.06 days, 49 deliveries, as counted by hand; No Backorder on KUA/OUT/07979 (2 of 5, 0 of 1) lowers the fill rate; computer and phone | right |
+| <a id="s-1199"></a>S-1199 | 29 Dec | Stock Report | On hand, free, incoming, outgoing, forecasted and value of 1,651 products compared with a separate calculation for all warehouses, one warehouse and one location: 0 different; the total is the Stock Value of Inventory Reporting. Again on 29 Dec, 21:46, with 1,667 products: 0 different | right |
+| <a id="s-1200"></a>S-1200 | 29 Dec | Stock Report | Receipts KUA/IN/07988 and KUA/IN/07989 of 2 each: 17, 19, 21 on hand at the first look after Done | right |
+| <a id="s-1201"></a>S-1201 | 29 Dec | Stock Report | Variants grouped by product: the same totals; search without a hit: a sentence and "Show all products"; computer and phone | right |
+| <a id="s-1202"></a>S-1202 | 29 Dec | Stock Report | Refused (in the app "test"): no right on a sheet: "You have no access to the stock figures. Ask an administrator."; no right on the cost: the columns Unit Cost and Total Value go away, the quantities stay | right |
+| <a id="s-1203"></a>S-1203 | 29 Dec | Stock Report | 1,076 products in a warehouse (2,238 lines) and 3,000 made-up cases compared with a separate calculation of Odoo's way: 0 different; 205 of 205 read by the screen itself | right |
+| <a id="s-1204"></a>S-1204 | 29 Dec | Stock Report | TEST 3R Fore Bolt in Kuantan: 10 on hand + 19 incoming - 38 outgoing = -9, every document on its line (KUA/OUT/07997, 07998, 08000, 08001, 08004, KUA/IN/07999, 08005), footer +2 KUA/IN/08002, -3 KUA/OUT/08003, -2 S02104, +9 P00907 | right |
+| <a id="s-1205"></a>S-1205 | 29 Dec | Stock Report | Warehouse with pick, pack and delivery: 4 goods in transit after PKK/PICK/08007 for S02105; expiration dates: 12 on hand, 3 to remove, 6 outgoing = 3 | right |
+| <a id="s-1206"></a>S-1206 | 29 Dec | Stock Report | Unreserve KUA/OUT/07998 (3 to 0), Reserve KUA/OUT/08004 (to 3 of 4), star on KUA/OUT/07997 (Urgent). Refused: Reserve on KUA/OUT/08014 while the only free lot expires before the delivery: nothing is reserved and the screen says so | right |
+| <a id="s-1207"></a>S-1207 | 29 Dec | Stock Report | Nothing to show: a product without stock and plans, an unknown product, a kit (points to its components). Refused: no right on the sheet, no right on the button: a sentence each | right |
+| <a id="s-1208"></a>S-1208 | 29 Dec | Stock Report | Page Forecast: the seven old parts in the tab All Products by Day are unchanged; the filter Product still reaches all three tables (TEST 26DEC NEW x3 long item A: 200 - 150 = 50); computer and phone | right |
+| <a id="s-1209"></a>S-1209 | 29 Dec | Stock Report | Search of the forecast and the routes: arrow keys, Enter, Escape; a scanned barcode with Enter opens the variant | right |
+| <a id="s-1210"></a>S-1210 | 29 Dec | Stock Report | Product Routes: 3,840 cases (43,836 lines) compared with Odoo's report written line by line: 0 different | right |
+| <a id="s-1211"></a>S-1211 | 29 Dec | Products | Button Routes Report: offered on goods, not on a service; TEST 3R Fore Washer in PKK (3 + 3 steps), TEST Order Item 1224 with CRQ and XVQ, TEST Dropship Item 1218 on the phone; Back returns to the product | right |
+| <a id="s-1212"></a>S-1212 | 29 Dec | Stock Report | Product Routes: all variants, one, an archived one, specific routes; empty: service, unknown product, no warehouse chosen; refused: no right on Stock Rules: "You have no access to the routes. Ask an administrator." | right |
+| <a id="s-1213"></a>S-1213 | 29 Dec | Reordering Rules | Button Forecast Report: REO/00150 and REO/00107, the same product (TEST UAT WMS B Gasket) in two warehouses, open TEST UAT WMS Recheck B (23) and TEST UAT WMS Main (36); REO/00245 opens Shah Alam Warehouse, -1 for S00126; empty: REO/00017 has no warehouse, the busiest one opens (Shah Alam Warehouse, 11). Computer 0.3 s, phone 1.5 s; Back returns to the list (computer) or to the rule (phone); the rules are not changed by it | right |
+| <a id="s-1214"></a>S-1214 | 30 Dec | Stock | page of a stock line with a lot that is past its date: the red sign Expired beside the two dates | right |
+| <a id="s-1215"></a>S-1215 | 30 Dec | Stock Move Lines | page of a detailed line with such a lot: the same sign | right |
+| <a id="s-1216"></a>S-1216 | 30 Dec | Stock Moves | page of the move of a count shows its Accounting Date 27/12/2026 | right |
+| <a id="s-1217"></a>S-1217 | 30 Dec | Reordering Rules | page of REO/00531: its tab Activities holds the to-dos that were made when the automatic rule could not order | right |
+| <a id="s-1218"></a>S-1218 | 30 Dec | Scrap | page of SCRAP/00188 names its stock move | right |
+| <a id="s-1219"></a>S-1219 | 30 Dec | Packages | page of an empty package: Weight 0 kg, no contents | right |
+| <a id="s-1220"></a>S-1220 | 30 Dec | Package History | page of an Unpack: date, places, product, quantity and the tab Transfers | right |
+| <a id="s-1221"></a>S-1221 | 30 Dec | Label Prints | page of a print shows when it was made | right |
 
 ## Through the API
 
@@ -1149,7 +1277,6 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-828"></a>A-828 | Less is wanted of what is on an RFQ: 3 instead of 5 | right |
 | <a id="a-834"></a>A-834 | Less is wanted after the purchase order is confirmed | right |
 | <a id="a-838"></a>A-838 | Picking Operations | right |
-| <a id="a-846"></a>A-846 | Delivery Slip | right |
 | <a id="a-851"></a>A-851 | Word file of the print Batch Transfer: every field filled in, nothing left over | right |
 | <a id="a-852"></a>A-852 | Count Sheet | right |
 | <a id="a-854"></a>A-854 | Sign a delivery that is done | right |
@@ -1165,3 +1292,18 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-1069"></a>A-1069 | Delivery slip with a real signature | right |
 | <a id="a-2001"></a>A-2001 | App "test": the code that runs before Order makes anything gets rules that lead in a circle, of two and of three rules: refused, the rules are named; a good chain goes through. Not tried in EMS on purpose | right |
 | <a id="a-2002"></a>A-2002 | Two runs of Order on the same reordering rule in the same second, three times: ordered exactly once each time (by script, nobody can press that fast) | right |
+| <a id="a-2004"></a>A-2004 | Returns by script after the repair of 29 Dec: three products with lots and serial numbers, a partial return with its backorder, and a return to the vendor: quantities, lots and stock right | right |
+| <a id="a-2005"></a>A-2005 | Return for Exchange by script after the same repair: the return and the delivery of the new goods are made with the right quantities | right |
+| <a id="a-2008"></a>A-2008 | Done By is written by Validate, by the two ways of a scrap, by Relocate, by Unpack and by Revert Inventory Adjustment | right |
+| <a id="a-2009"></a>A-2009 | Request a Count for three serial numbers of one product, with and without Show Expected Quantity: each line hides or shows its quantity | right |
+| <a id="a-2010"></a>A-2010 | A delivered lot comes back with a return: Quantity at Customers goes down, the customer and the order stay on the lot | right |
+| <a id="a-2011"></a>A-2011 | The sign of a lot: Expiring from the Alert Date, Expired from the Expiration Date, none without dates; it follows a changed date and the run of every morning | right |
+| <a id="a-2012"></a>A-2012 | A made product with a lot is delivered: the customer and the order also stand on the lots that were used in it | right |
+| <a id="a-2013"></a>A-2013 | A lot reaches its Alert Date: with goods on hand a to-do for the person responsible for the product, who gets a notice; without that person the to-do has no name; with nothing on hand no to-do | right |
+| <a id="a-2014"></a>A-2014 | A reordering rule on Auto that cannot order: one to-do on the rule for the person responsible for the product, no second one at the next run, one without a name when the product has nobody | right |
+| <a id="a-2015"></a>A-2015 | Goods of a confirmed order that cannot be ordered (Replenish on Order without a vendor, a dropship without a vendor): the person responsible for the product gets the notice too | right |
+| <a id="a-2016"></a>A-2016 | Run Scheduler, one full run by script: 16 minutes 37 seconds, a delivery that had lost its reservation was Ready again with 5 of 5, the end was told by a notice; a second start in the same time is refused | right |
+| <a id="a-2017"></a>A-2017 | Routes of the categories above: a route set on, and taken away from, the category two levels above, a category moved under another one: the reordering rule and a sales order of a product below follow each time | right |
+| <a id="a-2018"></a>A-2018 | A sales order that a workflow confirms without a warehouse: no delivery and a sentence on the order; the warehouse chosen afterwards: the delivery is made; another line, then Cancel: the delivery follows | right |
+| <a id="a-2019"></a>A-2019 | Five transfers of one product with two receipts on the way: Available, Exp in time, Exp too late, Not available; a receipt moved to a later day changes them | right |
+| <a id="a-2020"></a>A-2020 | The run of every morning at 06:40, started by hand: 88 waiting operations, all done; the hourly run with this step on 30 Dec at 00:00: 15 seconds | right |

@@ -1,6 +1,6 @@
 # H. Warehouses, locations, putaway, storage and packages
 
-[Back to the overview](README.md). 202 items: 129 same, 54 different, 17 missing, 2 in another module; 12 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 202 items: 130 same, 54 different, 16 missing, 2 in another module; 12 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -179,7 +179,7 @@
 | <a id="h-157"></a>H-157 | Quality Control Type `stock.warehouse.qc_type_id` | [stock_warehouse_views.xml:60](../../addons/stock/views/stock_warehouse_views.xml#L60) | Different | Operation Types › Warehouse | Developer mode only in Odoo; in EMS the list of operation types | [S-173](tests.md#s-173) [S-186](tests.md#s-186) [S-631](tests.md#s-631) |
 | <a id="h-158"></a>H-158 | Reception Steps `stock.warehouse.reception_steps` | [stock_warehouse_views.xml:39](../../addons/stock/views/stock_warehouse_views.xml#L39) | Same | Warehouses › Incoming Shipments |   | [S-812](tests.md#s-812) [S-179](tests.md#s-179) [S-793](tests.md#s-793) |
 | <a id="h-159"></a>H-159 | Resupply From `stock.warehouse.resupply_wh_ids` | [stock_warehouse_views.xml:43](../../addons/stock/views/stock_warehouse_views.xml#L43) | Same | Warehouses › Resupply From |   | [S-223](tests.md#s-223) |
-| <a id="h-160"></a>H-160 | Sequence `stock.warehouse.sequence` | [stock_warehouse_views.xml:80](../../addons/stock/views/stock_warehouse_views.xml#L80) | Missing | Warehouses | The first warehouse of the list is Odoo's usual one |   |
+| <a id="h-160"></a>H-160 | Sequence `stock.warehouse.sequence` | [stock_warehouse_views.xml:80](../../addons/stock/views/stock_warehouse_views.xml#L80) | Same | Warehouses › Sequence |   | [S-1138](tests.md#s-1138) [S-1145](tests.md#s-1145) [S-1146](tests.md#s-1146) |
 | <a id="h-161"></a>H-161 | Storage Type `stock.warehouse.store_type_id` | [stock_warehouse_views.xml:61](../../addons/stock/views/stock_warehouse_views.xml#L61) | Different | Operation Types › Warehouse | Developer mode only in Odoo; in EMS the list of operation types | [S-173](tests.md#s-173) [S-186](tests.md#s-186) [S-631](tests.md#s-631) |
 | <a id="h-162"></a>H-162 | Warehouse view location `stock.warehouse.view_location_id` | [stock_warehouse_views.xml:50](../../addons/stock/views/stock_warehouse_views.xml#L50) | Different | Locations | Developer mode only in Odoo; kept, hidden in EMS |   |
 | <a id="h-163"></a>H-163 | Input Location `stock.warehouse.wh_input_stock_loc_id` | [stock_warehouse_views.xml:52](../../addons/stock/views/stock_warehouse_views.xml#L52) | Different | Locations | Developer mode only in Odoo; kept, hidden in EMS |   |

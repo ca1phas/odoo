@@ -1,8 +1,8 @@
 # Parts that belong to another module
 
-[Back to the overview](README.md). 101 items. Inventory has not changed anything there. What is missing here is no fault: nobody had written it down until now.
+[Back to the overview](README.md). 100 items. Inventory has not changed anything there. What is missing here is no fault: nobody had written it down until now.
 
-## Not there, or not compared: Invoicing and valuation, Products, Sales, Contacts (Casimir): 24
+## Not there, or not compared: Invoicing and valuation, Products, Sales, Contacts (Casimir): 23
 
 | No. | Odoo 19 | Where in Odoo | Place in EMS | State |
 |---|---|---|---|---|
@@ -26,7 +26,6 @@
 | [K-078](k-valuation.md#k-078) | A lot/serial number is required for product '%s' as it has lot valuation enabled. | [stock_move.py:332](../../addons/stock_account/models/stock_move.py#L332) | Products | Not there: value kept for each lot (valuation is Casimir's) |
 | [K-080](k-valuation.md#k-080) | You cannot modify the scheduled date of operation %s because it falls within a locked fiscal period. | [stock_picking.py:19](../../addons/stock_account/models/stock_picking.py#L19) | Transfers › Scheduled Date | Not there: a transfer can be dated into a closed period (the lock dates are Casimir's) |
 | [K-081](k-valuation.md#k-081) | You cannot change the product type or disable landed cost option because the product is used in an account move line. | [product.py:21](../../addons/stock_landed_costs/models/product.py#L21) | Products | Not there: the tick for landed costs can be taken off after use (Products is Casimir's) |
-| [L-007](l-sales-and-purchase.md#l-007) | Lots/Serial Numbers `res.partner.action_view_stock_serial` | [res_partner_views.xml:40](../../addons/stock/views/res_partner_views.xml#L40) | Contacts | Not there: the lots and serial numbers delivered to a contact (Contacts is Casimir's) |
 | [L-011](l-sales-and-purchase.md#l-011) | Late Availability `sale.order.late_availability` | [sale_order_views.xml:122](../../addons/sale_stock/views/sale_order_views.xml#L122) | Orders | Not there: orders whose goods come too late (Sales is Casimir's) |
 | [N-039](n-prints-and-rights.md#n-039) | Portal Follower Transfers `stock_picking_rule_portal` | [sale_stock_security.xml:6](../../addons/sale_stock/security/sale_stock_security.xml#L6) | Orders | Not there: the customer sees the transfers of the order in the customer portal (Sales is Casimir's) |
 | [N-052](n-prints-and-rights.md#n-052) | Adjust Valuation `stock_move_action_adjust_valuation` | [stock_move_views.xml:57](../../addons/stock_account/views/stock_move_views.xml#L57) | Stock Moves › Valuation | Not there: the value of a single move cannot be corrected (valuation is Casimir's) |

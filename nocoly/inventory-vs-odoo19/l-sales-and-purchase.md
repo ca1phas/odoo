@@ -1,6 +1,6 @@
 # L. What Inventory adds to Sales, Purchase, Contacts and Companies
 
-[Back to the overview](README.md). 71 items: 45 same, 2 different, 2 missing, 22 in another module; 1 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 71 items: 46 same, 2 different, 2 missing, 21 in another module; 1 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -17,7 +17,7 @@
 | <a id="l-004"></a>L-004 | `purchase.order.action_view_dropship` | [purchase_order_views.xml:13](../../addons/stock_dropshipping/views/purchase_order_views.xml#L13) | Other module | Purchase Orders › Receipts | There: dropships stand in the same list |   |
 | <a id="l-005"></a>L-005 | Receive `purchase.order.action_view_picking` | [purchase_views.xml:13](../../addons/purchase_stock/views/purchase_views.xml#L13) · [purchase_views.xml:19](../../addons/purchase_stock/views/purchase_views.xml#L19) | Other module | Purchase Orders › Receipts | There |   |
 | <a id="l-006"></a>L-006 | % On-time Rate `res.partner.%(action_purchase_vendor_delay_report)d` | [res_partner_views.xml:14](../../addons/purchase_stock/views/res_partner_views.xml#L14) | Other module | Contacts › On-time Rate, On-time Delivery | There |   |
-| <a id="l-007"></a>L-007 | Lots/Serial Numbers `res.partner.action_view_stock_serial` | [res_partner_views.xml:40](../../addons/stock/views/res_partner_views.xml#L40) | Other module | Contacts | Not there: the lots and serial numbers delivered to a contact (Contacts is Casimir's) |   |
+| <a id="l-007"></a>L-007 | Lots/Serial Numbers `res.partner.action_view_stock_serial` | [res_partner_views.xml:40](../../addons/stock/views/res_partner_views.xml#L40) | Different | Contacts › Lots/Serial Numbers (tab) | With the lots of the contacts one level below; Odoo takes all levels | [S-1150](tests.md#s-1150) [S-1151](tests.md#s-1151) |
 | <a id="l-008"></a>L-008 | Add shipping `sale.order.action_open_delivery_wizard` | [sale_order_views.xml:18](../../addons/delivery/views/sale_order_views.xml#L18) · [sale_order_views.xml:25](../../addons/delivery/views/sale_order_views.xml#L25) · and 1 more | Same | Orders › Add Shipping |   | [S-393](tests.md#s-393) UF:SALES-09.4 |
 | <a id="l-009"></a>L-009 | `sale.order.action_view_delivery` | [sale_order_views.xml:17](../../addons/sale_stock/views/sale_order_views.xml#L17) | Same | Orders › Deliveries | A list on the form | UF:SALES-03.8 |
 | <a id="l-010"></a>L-010 | `sale.order.action_view_dropship` | [sale_order_views.xml:17](../../addons/stock_dropshipping/views/sale_order_views.xml#L17) | Same | Orders › Deliveries | Dropships stand in the same list | UF:SALES-16.4 |
@@ -98,7 +98,7 @@
 | <a id="l-063"></a>L-063 | Warning!: This product has the "Buy" route checked but is not purchasable. | [product.py:26](../../addons/purchase_stock/models/product.py#L26) | Same | Products › Purchase, Routes | Said in a notice after the change is saved (built by Casimir) | [S-1057](tests.md#s-1057) |
 | <a id="l-065"></a>L-065 | The warehouse of operation type (%(operation_type)s) is inconsistent with location (%(location)s) of reordering rule (%(reordering_rule)s) for product %(product)s. Change the operation type … | [purchase_order_line.py:279](../../addons/purchase_stock/models/purchase_order_line.py#L279) | Other module | Purchase Orders › Confirm Order | Not there: nothing checks that Deliver To belongs to the warehouse of the reordering rule behind the line (Purchase is hong's (Travis)) |   |
 | <a id="l-066"></a>L-066 | The following replenishment order has been generated: %s | [stock.py:286](../../addons/purchase_stock/models/stock.py#L286) | Same | Reordering Rules › Last Purchase Order |   | UF:WMS-13.6 UF:WMS-13.9 |
-| <a id="l-067"></a>L-067 | You must set a warehouse on your sale order to proceed. | [sale_order.py:159](../../addons/sale_stock/models/sale_order.py#L159) | Different | Orders › Warehouse | An order without one takes the usual warehouse |   |
+| <a id="l-067"></a>L-067 | You must set a warehouse on your sale order to proceed. | [sale_order.py:159](../../addons/sale_stock/models/sale_order.py#L159) | Same | Orders › Warehouse | A workflow that confirms an order without one gets no delivery, and the order says why | [A-2018](tests.md#a-2018) [S-1139](tests.md#s-1139) [S-1147](tests.md#s-1147) |
 | <a id="l-068"></a>L-068 | You must have a warehouse for line using a delivery in different company. | [sale_order.py:163](../../addons/sale_stock/models/sale_order.py#L163) | Missing | Orders | EMS works for one company |   |
 | <a id="l-069"></a>L-069 | Warning!: Do not forget to change the partner on the following delivery orders: %s | [sale_order.py:252](../../addons/sale_stock/models/sale_order.py#L252) | Different | Orders › Delivery Address | No warning: the open deliveries take the new address by themselves |   |
 | <a id="l-070"></a>L-070 | The ordered quantity of a sale order line cannot be decreased below the amount already delivered. Instead, create a return in your inventory. | [sale_order_line.py:435](../../addons/sale_stock/models/sale_order_line.py#L435) | Same | Order Lines › Quantity |   | UF:SALES-10.7 |

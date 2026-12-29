@@ -1,7 +1,7 @@
 # Inventory: Odoo 19 compared with EMS
 
 28 December 2026. Asked for by Li Wei (Module Owner, Inventory): EMS Inventory shall be able to replace Odoo 19 Inventory completely, the paid functions too. So this list starts from Odoo and not from what we have built. Every menu, setting,
-screen, button, filter, field, print, refusal, warning and automatic action of Odoo's Inventory was written down first, and then looked for in EMS. EMS was only read for it; nothing in the app was changed. Part 3A was built after it, on 28 and 29 December, and this list was brought up to date with it.
+screen, button, filter, field, print, refusal, warning and automatic action of Odoo's Inventory was written down first, and then looked for in EMS. EMS was only read for it; nothing in the app was changed. Part 3A was built after it, on 28 and 29 December, and part 3B on 29 and 30 December; this list was brought up to date with both.
 
 ## Result
 
@@ -19,7 +19,7 @@ What to do with the {{D}} + {{N}} items that are different or missing (a proposa
 | | Items |
 |---|---|
 | Part 3A: quantities, dates and documents as in Odoo (done on 29 December) | {{P3A}} left, and {{PWAIT}} that wait for Casimir or hong (Travis) |
-| Part 3B: screens, reports and prints | {{P3B}} |
+| Part 3B: screens, reports and prints (since 29 December; the groups and ready-made filters of the lists come last) | {{P3B}} left, and {{PWAITB}} that wait for an answer |
 | Part 4: higher limits | {{P4}} |
 | Part 5: couriers and tours | {{P5}} |
 | Part 5, only finding out: a cloud service for printers and scales | {{PSTUDY}} |
@@ -79,7 +79,7 @@ Li Wei decided on all six points on 28 December 2026.
    *To-Do* gets a hidden key as well. (The decision of 27 Dec, "no key", was about the places of a warehouse; they are linked by record.)
 3. **Everything that was found only now goes into part 3A.** The four fields on *Companies* and *Contacts* waited for Casimir's yes (request in [`../CLAIMS.md`](../CLAIMS.md)); Casimir added them on 28 Dec.
 4. **Part 3 has two halves:** 3A changes quantities, dates and documents; 3B adds screens, reports and prints.
-5. **RM is changed in part 3B,** after *Companies* has a currency (Casimir). **Malaysian time stays** for now. Both are explained in [`new-company.md`](new-company.md#what-is-still-fixed).
+5. **RM is changed in part 3B,** after *Companies* has a currency (Casimir); done for Inventory's own workflows on 29 Dec. **Malaysian time stays** for now. Both are explained in [`new-company.md`](new-company.md#what-is-still-fixed).
 6. **"Leave as it is" ({{PNO}}) and "later" ({{PLATER}}) stay as proposed,** except: charts for the age of the stock, negative stock, the average delay and the fill rate go into part 3B; many serial numbers at once on one line go into part 4; for
    printing by itself and for a scale, part 5 first finds out whether there is a cloud service that can be connected, and nothing is built before Li Wei has seen the result; RFID is a [limit of the platform](#limits-of-the-platform).
 
@@ -92,7 +92,7 @@ Li Wei decided on all six points on 28 December 2026.
 
 | Evidence of the {{S}} items that are called "same" | Items |
 |---|---|
-| Seen on the screen by the Inventory session, 25 to 29 Dec (S-…) | {{E_S}} |
+| Seen on the screen by the sessions of Inventory, 25 to 30 Dec (S-…) | {{E_S}} |
 | Seen in the browser test of hong (Travis), 24 and 25 Dec (UF:…) | {{E_UF}} |
 | Tried through the API only, not on the screen (A-…) | {{E_A}} |
 | A rule or a setting that hong (Travis) tried in the browser on 24 Dec (N…) | {{E_N}} |

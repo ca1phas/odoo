@@ -24,28 +24,28 @@ defaultwh|The usual warehouse, for the company and for each person|2|wait|3B|Dec
 routeorder|The order in which routes and rules are tried|2|do|3A|Done on 28 Dec: the field Sequence is shown|
 smallchecks|Warnings and refusals that are missing|2|do|3A|Done on 28 Dec|
 policytype|Shipping Policy as the usual setting of an operation type|2|do|3A|Done on 28 Dec|
-activities|Activities on transfers, lots and batches; the person responsible for a product|2|do|3B|Planned to-dos exist for orders, invoices and other documents, not for these. The responsible person of the product is told in Odoo when a replenishment fails or a lot is about to expire|Activities cannot be planned here
+activities|Activities on transfers, lots and batches; the person responsible for a product|2|wait|3B|Done on 29 Dec: activities are planned on transfers, lots and batches, with their own filters, and the product has a Responsible. Left: the sign and the next deadline as columns of the lists; the change is ready and waits for Li Wei|
 replinfo|Window that explains a replenishment: dates, forecast, other vendors, other warehouses|2|do|3B|EMS shows the result, not how it came about|The window Replenishment Information
 rulemessage|What a rule does, in words, and who is told when it fails|2|do|3B|A wrong rule is found faster when the screen says in words what it does|
 traceability|One traceability report, up and down the chain, with a print|2|do|3B|The information is there in several lists on the lot; for a recall one report is needed|
 lotcustomer|Which customer has a lot|2|do|3B|For a recall|
 lotorders|Orders and purchases of a lot|2|do|3B|Useful for a recall. Today the orders and purchases of a lot are found through its transfers, one by one|The number of orders of the lot
 routesreport|Product Routes Report and the picture of a route|2|do|3B|Decided on 27 Dec|Part of the Product Routes Report
-pickdesc|Texts for the warehouse on the picking list|2|do|3B|Three texts on the product: for receipts, deliveries and internal transfers|
+pickdesc|Texts for the warehouse on the picking list|2|wait|3B|The three texts of the product are there since 29 Dec (Casimir). To print them, three look-ups on Product Variants are needed (asked in CLAIMS.md)|
 movepackaging|Packs on the picking list (2 boxes of 12)|2|do|3B|The picker takes boxes, not pieces. The number is kept already, it is only not shown|The packs of a line
 slipdetails|Delivery slip: what is still to come|2|do|3B|EMS names the next delivery; Odoo lists the goods|
 expiry-slip|Expiration dates on the delivery slip|2|do|3B|Needed for food and medicine. The lot knows its date, it is only not printed|The slip shows the lot without its expiration date
 expirysigns|Expiration date typed on the receipt, and a sign on expired lots|2|do|3B|In EMS the date is worked out when the lot is made and corrected on the lot|
 stockreport|Stock report by product, with the panel of warehouses|2|do|3B|On the Operation Deck without that panel; the total of free goods for a product is missing|
-forecastreport|Forecasted report: graph, pairs of supply and demand, Reserve on a line|2|do|3B|EMS has a list on the product and a page with tables|In the tables of the page Forecast
+forecastreport|Forecasted report: graph, pairs of supply and demand, Reserve on a line|2|wait|3B|Done on 29 Dec: page Forecast and a button on Reordering Rules. The same button on Products and Product Variants is asked of Casimir in CLAIMS.md|In the tables of the page Forecast
 availability|Late deliveries as a filter, and a sign on each line|2|do|3B|Product Availability is worked out on the form only, so a list cannot use it|
 conflicts|Counts: the lines whose stock changed since, one by one|2|do|3B|EMS asks once for all lines|One choice for all lines, the lines are not listed
 countreason|Reason of a count, also for Apply All|2|do|3B|Afterwards nobody knows why the stock was changed. Apply All does not ask; Odoo writes the reason on the moves|The reason of a count
-countdate|Another date for a count that is typed later|2|do|3B|A count of 31 December that is typed in January belongs to December|The day of a count
+countdate|Another date for the value of a count|2|wait|3B|A count of 31 December that is typed in January belongs to December. Done on 29 Dec: the day of the count and the accounting date are asked for and kept. The value and its journal entry follow with a change in Invoicing (asked of Casimir in CLAIMS.md)|
 blindcount|Count without seeing the expected quantity|2|do|3B|A count is more reliable when the person does not see the number that should be there|
 countsheet|Count sheet for the lines that are ticked|2|do|3B|Prints what has to be counted now, instead of a whole location|
 massactions|Buttons above ticked transfers (Confirm, Check Availability, Validate, Print, Cancel)|2|do|3B|Only Add to Batch is there; many transfers together go through a batch|
-doneby|Who did a movement, in Moves History|2|do|3B|To see who moved the goods without opening each transfer|
+doneby|Who did a movement, in Moves History|2|wait|3B|Done on 29 Dec for everything that Inventory posts. Manufacturing, Repair, Unbuild and the till post with their own workflows (asked of hong (Travis) in CLAIMS.md)|
 scheduler|Run the scheduler by hand|2|do|3B|The three timed runs cannot be started by a person|
 groupby|Group the lists by a field|2|do|3B|HAP can group a view by one field. Proposal: for the lists used most (Transfers, Stock, Moves History, Reordering Rules, Lots). The rest is on the Operation Deck|Not offered in the list itself; the Operation Deck has groups for many lists
 filters|Ready-made filters|2|do|3B|Most of these can be reached with the general filter or on the Operation Deck. Proposal: add them where a group is added|Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name
@@ -112,7 +112,7 @@ deadlinechain|A new deadline moves the deadlines of the whole chain|3|no||Propos
 ownreserve|Reservation days before the date, operation by operation|3|later||Only with Before scheduled date and with lines of one order that have different lead times: goods of the later line are held some days too early. A change would touch the reservation that every module uses|
 effectivedate|Effective Date of a done transfer|3|later||The quantities, lots, places and packages of a done transfer can be corrected since 28 Dec, its day cannot. The day stands on the transfer, its operations and lines, in the stock report and in the value, so all of them would have to follow|
 addedgoods|Goods that are added to a delivery reach its sales order|2|wait|3A|The order line belongs to Sales (Casimir), asked in CLAIMS.md on 28 Dec|
-parentroutes|Routes of the categories above a product category|2|do|3B|Found on 28 Dec: a route on a category does not reach the products of the categories below it. Until then the route has to be set on each category that needs it|
+parentroutes|Routes of the categories above a product category|2|wait|3B|Done on 29 Dec: the routes of up to five categories above count. That they are shown on the category needs a field on Product Categories (asked of Casimir in CLAIMS.md)|
 vendorday|The day on which a vendor price must be valid|1|later||A small difference, only around the first and the last day of a price|
 linekeepsprice|A purchase line keeps its price when a rule adds to it|2|wait|3A|The price workflow belongs to Purchase (hong (Travis)), asked in CLAIMS.md on 28 Dec|
 laterdropship|A dropship line that is added after Confirm|1|do|3A|Found by Casimir on 28 Dec: the goods are never ordered|

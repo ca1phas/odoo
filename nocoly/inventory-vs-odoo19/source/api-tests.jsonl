@@ -53,3 +53,22 @@
 {"n": 2001, "ok": true, "what": "App \"test\": the code that runs before Order makes anything gets rules that lead in a circle, of two and of three rules: refused, the rules are named; a good chain goes through. Not tried in EMS on purpose"}
 {"n": 2002, "ok": true, "what": "Two runs of Order on the same reordering rule in the same second, three times: ordered exactly once each time (by script, nobody can press that fast)"}
 {"n": 2003, "ok": true, "what": "Five places renamed at once through the API: all paths of the places below were right. By hand the places are renamed one after the other (S-941)"}
+{"n": 2004, "ok": true, "what": "Returns by script after the repair of 29 Dec: three products with lots and serial numbers, a partial return with its backorder, and a return to the vendor: quantities, lots and stock right"}
+{"n": 2005, "ok": true, "what": "Return for Exchange by script after the same repair: the return and the delivery of the new goods are made with the right quantities"}
+{"n": 2006, "ok": true, "what": "Print Labels by hand without a transfer, and of a manufacturing order: one print each, prices with the sign of the company's currency"}
+{"n": 2007, "ok": true, "what": "Validate of a delivery with a delivery method, one of an order in ringgit and one in SGD: the shipping cost is written with the currency of the order"}
+{"n": 2008, "ok": true, "what": "Done By is written by Validate, by the two ways of a scrap, by Relocate, by Unpack and by Revert Inventory Adjustment"}
+{"n": 2009, "ok": true, "what": "Request a Count for three serial numbers of one product, with and without Show Expected Quantity: each line hides or shows its quantity"}
+{"n": 2010, "ok": true, "what": "A delivered lot comes back with a return: Quantity at Customers goes down, the customer and the order stay on the lot"}
+{"n": 2011, "ok": true, "what": "The sign of a lot: Expiring from the Alert Date, Expired from the Expiration Date, none without dates; it follows a changed date and the run of every morning"}
+{"n": 2012, "ok": true, "what": "A made product with a lot is delivered: the customer and the order also stand on the lots that were used in it"}
+{"n": 2013, "ok": true, "what": "A lot reaches its Alert Date: with goods on hand a to-do for the person responsible for the product, who gets a notice; without that person the to-do has no name; with nothing on hand no to-do"}
+{"n": 2014, "ok": true, "what": "A reordering rule on Auto that cannot order: one to-do on the rule for the person responsible for the product, no second one at the next run, one without a name when the product has nobody"}
+{"n": 2015, "ok": true, "what": "Goods of a confirmed order that cannot be ordered (Replenish on Order without a vendor, a dropship without a vendor): the person responsible for the product gets the notice too"}
+{"n": 2016, "ok": true, "what": "Run Scheduler, one full run by script: 16 minutes 37 seconds, a delivery that had lost its reservation was Ready again with 5 of 5, the end was told by a notice; a second start in the same time is refused"}
+{"n": 2017, "ok": true, "what": "Routes of the categories above: a route set on, and taken away from, the category two levels above, a category moved under another one: the reordering rule and a sales order of a product below follow each time"}
+{"n": 2018, "ok": true, "what": "A sales order that a workflow confirms without a warehouse: no delivery and a sentence on the order; the warehouse chosen afterwards: the delivery is made; another line, then Cancel: the delivery follows"}
+{"n": 2019, "ok": true, "what": "Five transfers of one product with two receipts on the way: Available, Exp in time, Exp too late, Not available; a receipt moved to a later day changes them"}
+{"n": 2020, "ok": true, "what": "The run of every morning at 06:40, started by hand: 88 waiting operations, all done; the hourly run with this step on 30 Dec at 00:00: 15 seconds"}
+{"n": 2021, "ok": true, "what": "A detailed line that must not go on: Validate, Check Availability and Mark as To Do name the product and the lot"}
+{"n": 2022, "ok": true, "what": "An operation without an Operation Type that is added to a draft transfer takes the type of the transfer; one that has a type keeps it"}

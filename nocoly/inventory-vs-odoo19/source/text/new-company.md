@@ -46,7 +46,7 @@ belongs to the trial move in part 8.
 
 ## 3. After the import, only for Inventory
 
-- **The own screens** *Scan Screen* and *Product Availability* hold ids of worksheets, the scan screen also ids of views. They get new ids in a copy, so both have to be adjusted (`../TRANSFER-TO-CUSTOMER.md`, section 4). Odoo has nothing like it.
+- **The own screens** *Scan Screen*, *Product Availability*, *Stock Report*, *Traceability Report*, *Replenishment Information* and *What This Rule Does* hold ids of worksheets, views, options or buttons. They get new ids in a copy, so all have to be adjusted (`../TRANSFER-TO-CUSTOMER.md`, section 4). Odoo has nothing like it.
 - **Timed runs**: see that these are switched on. Their hour stands in the start step of each workflow, in the time of the server.
 
 | Hour | Workflow | What it does |
@@ -55,8 +55,9 @@ belongs to the trial move in part 8.
 | 05:10 | *Inventory - daily look for goods that no reordering rule covers* | Suggests lines in *Reordering Rules* |
 | 05:30 | *daily replenishment run* | Orders for rules on *Auto* |
 | 06:00 | *daily reservation run* | Reserves for transfers that wait |
-| 06:15 | *lot expiry alerts* | Tells about lots that reach their alert date |
-| every 15 minutes | *stock report sync* | Keeps the daily stock report right |
+| 06:15 | *lot expiry alerts* | Tells about lots that reach their alert date, with a to-do |
+| 06:40 | *Every morning: when do the goods of waiting operations come* | Works out the sign *Forecast* of all waiting operations |
+| every hour | *stock report sync* | Keeps the daily stock report right, and says when waiting operations get their goods |
 
 - **Workflow Owner and Notify Others** of all workflows, **roles**, **workflow runs of the organisation**: see `../TRANSFER-TO-CUSTOMER.md`.
 
@@ -65,14 +66,14 @@ belongs to the trial move in part 8.
 | | In EMS | Odoo | Change it? | Part |
 |---|---|---|---|---|
 | **Malaysian time** | 78 workflows add eight hours to find today's date: Casimir 48, Li Wei 24 (23 of them Inventory), hong (Travis) 6 | Date-times in UTC; "today" is the day in the user's time zone, planning uses the company's (`addons/resource/models/res_company.py`, `_get_company_tz`) | **Not yet.** It is right for Malaysia, Singapore, Hong Kong, China and Taiwan. Before the first customer elsewhere: one field *Time Zone* on the company, read by all these steps, in all modules together | Later |
-| **RM** | 130 workflows write RM or MYR: Casimir 115, hong (Travis) 11, Li Wei 4. Inventory's three are *Inventory Sub - print labels*, *Add Shipping* and *Inventory - shipping cost of a validated delivery*. *Stock* › *Value* and the values and prices of products show RM too | A company has a currency, every document has its own | **Yes.** First Inventory's three: the currency of the order, else of the company. *Companies* needs a field *Currency* first (Casimir). The rest belongs to Casimir and hong (Travis). No effect for a customer in Malaysia | 3B |
+| **RM** | 130 workflows write RM or MYR: Casimir 115, hong (Travis) 11, Li Wei 4. Inventory's three are *Inventory Sub - print labels*, *Add Shipping* and *Inventory - shipping cost of a validated delivery*. *Stock* › *Value* and the values and prices of products show RM too | A company has a currency, every document has its own | **Yes.** Inventory's three are done since 29 Dec: the currency of the order, else of the company (*Companies › Currency*, Casimir, 28 Dec). The rest belongs to Casimir and hong (Travis). No effect for a customer in Malaysia | 3B |
 | **One company** | The workflows take the first record of *Companies*; Inventory's records do not carry a company | Several companies in one database, each with its own records | **No.** Decided on 28 Dec: one app for each company ([decision 1](README.md#decisions-for-the-module-owner)) | |
 | **Routes *Buy* and *Manufacture* by their id** | *Inventory - Buy to Resupply switches the warehouse's Buy rule*, *Inventory - Manufacture to Resupply switches the warehouse's Manufacture rule*, and the rule *Inventory: Replenish asks for a vendor only when the goods are bought* on *Product Variants* | By a fixed external id | **Done** on 28 and 29 Dec: a hidden key on the route (decision 2), read by the two workflows and, through a hidden look-up of Casimir's, by the rule | 3A |
 | **Place *Inventory adjustment* by its id** | *Inventory - count selected balances* and *Apply* | Kept for each company (`property_stock_inventory`) | **Done** on 28 Dec: a hidden link on each warehouse, filled by itself for a new one | 3A |
 | **Place *Production* by its id** | *Inventory - Manufacture to Resupply switches the warehouse's Manufacture rule*; the other workflows find it by its type | Kept for each company (`property_stock_production`) | **Done** on 28 Dec: by its type, like the others | 3A |
 | **Activity type *To-Do* by its id** | *Inventory - A cancelled sales order cancels its open deliveries*, *Sales - A delivery closed short gives the salesperson a to-do*, *Sales - An upselling opportunity gives the salesperson a to-do* | By a fixed external id (`mail.mail_activity_data_todo`) | **Done** on 28 Dec: a hidden key on the activity type, read by all three | 3A |
 | **Records that are found by name** | See [`found-by-name.md`](found-by-name.md) | By record | **Done** on 28 Dec for Inventory's own | 3A |
-| **The usual warehouse is the oldest one** | An order without a warehouse, a purchase without *Deliver To*, the forms: the first active warehouse that was made | The first of the list, which can be sorted; or the one set for the person | **Yes**, see [topic](missing-and-different.md#defaultwh) | 3B |
+| **The usual warehouse** | *Warehouses › Sequence* since 29 Dec: the smallest number is the usual one for the forms and for a purchase without *Deliver To*. A sales order takes the one of its salesperson (*Default Warehouses*) and none is guessed. A few workflows of Purchase, Manufacturing and Sales still take the oldest one (asked in `CLAIMS.md`) | The first of the list, which can be sorted; or the one set for the person | Done for Inventory. **To set up:** the *Sequence* of the warehouses, and a line in *Default Warehouses* for each salesperson | 3B |
 | **Which place, when there are two of the type *Customer* or *Vendor*** | The workflows find these places by their type and take the oldest active one | The place of the contact, else the standard one | **Yes**, together with the places of a contact. **Done** on 29 Dec, for receipts, dropships, deliveries of sales orders and transfers made by hand | 3A |
 | **200 numbers, 200 label lines, 100 transfers in a batch** | Limits of the workflows | None | **Yes**, decided on 27 Dec | 4 |
 | **Hours of the timed runs** | In the start step of each workflow | An administrator changes them in the settings | **No.** An administrator of the app can change them there as well | |

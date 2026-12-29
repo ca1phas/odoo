@@ -53,7 +53,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     qPackage: '6ac3276091143e1169ecc22b', qQty: '6ac323b70e590eb436fe2e28', qReserved: '6ac323b70e590eb436fe2e29',
     qFree: '6b3190033c113f177065285b', qCounted: '6ac323b70e590eb436fe2e2c', qDue: '6ac323b70e590eb436fe2e2d',
     qUser: '6ac323b70e590eb436fe2e2e', qOwner: '6ac3276091143e1169ecc229', qPath: '6afbc9647b4a28f4aa6763f7',
-    qMsg: '6ac5b6475e337edf2bf1f50e', pStorable: '6b10c3246833155b66a33fa3',
+    qMsg: '6ac5b6475e337edf2bf1f50e', qHide: '6b3354cdbb0a1fd6d9cb16e9', pStorable: '6b10c3246833155b66a33fa3',
     uContains: '6aa8d1664720c515252be05c', uRef: '6aa8d1664720c515252be05d',
     pbCode: '6b29e1503c113f17705ec551', pbUnit: '6b29e1504c38d63d3e7e70d9', pbProduct: '6b29e1504c38d63d3e7e70db',
   };
@@ -175,6 +175,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     let d = {};
     try { d = JSON.parse(r.rowData || '{}'); } catch (e) { d = {}; }
     if (!d.rowid) d.rowid = rowId;
+    if (r && r.resultCode === 4) d.gone = true;                                                       // the record has been deleted
     return d;
   }
   async function details(worksheetId, list) {
@@ -196,10 +197,15 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     if (!r || r.resultCode !== 1 || !r.data || !r.data.rowid) throw new Error('Creating a record failed (code ' + (r && r.resultCode) + ')');
     return r.data;
   }
-  async function press(btnId, rowId, ws) {
-    const cfg = PAGE.md && PAGE.md.global && PAGE.md.global.Config;
-    const r = await PAGE.mdyAPI('Process', 'startProcess', { appId: ws || WS.transfer, triggerId: btnId, sources: [].concat(rowId),
-      pushUniqueId: (cfg && cfg.pushUniqueId) || '' }, { ajaxOptions: { url: cfg.WorkFlowUrl + '/process/startProcess', type: 'POST' } });
+  // quiet: the screen tells the result itself, so the card of the workflow, which comes later, is not shown on this page
+  async function press(btnId, rowId, ws, quiet) {
+    const cfg = PAGE.md && PAGE.md.global && PAGE.md.global.Config, page = cfg && cfg.pushUniqueId;
+    let r;
+    try {                                                          // the page puts its own id into every request: for a quiet press another one stands there until the request is made
+      if (quiet) cfg.pushUniqueId = 'quiet';
+      r = await PAGE.mdyAPI('Process', 'startProcess', { appId: ws || WS.transfer, triggerId: btnId, sources: [].concat(rowId),
+        pushUniqueId: (cfg && cfg.pushUniqueId) || '' }, { ajaxOptions: { url: cfg.WorkFlowUrl + '/process/startProcess', type: 'POST' } });
+    } finally { if (quiet) cfg.pushUniqueId = page; }
     if (!r) throw new Error('The button did not run: the record does not meet its condition.');
     return r;
   }
@@ -527,6 +533,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
   async function readTransfer(id) {
     const m = masterRef.current;
     const t = await detail(WS.transfer, id);
+    if (t.gone) throw new Error('it has been deleted.');
     const typeId = relId(t[F.tType]);
     let op = m.ops[typeId];
     const [opFull, lineRows, moveRows] = await Promise.all([
@@ -573,6 +580,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     // a batch (or wave) on one screen: every line of its open transfers; Validate presses the batch's Validate
     const m = masterRef.current;
     const b = await detail(WS.batch, id);
+    if (b.gone) throw new Error('it has been deleted.');
     const trs = await rows(WS.transfer, [relEq(F.tBatch, id)], { size: 200 });
     const openTrs = trs.filter((r) => [K.tDone, K.tCancel].indexOf(key0(r[F.tState])) < 0);
     const use = openTrs.length ? openTrs : trs;
@@ -1296,7 +1304,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     const due = String(d[F.qDue] || '').slice(0, 10);
     return { id: d.rowid, productId: relId(d[F.qProduct]), productLabel: relName(d[F.qProduct]), locId: relId(d[F.qLocation]), locName: relName(d[F.qLocation]),
       lotId: lot.sid || '', lotName: lot.name || '', pkgId: pk.sid || '', pkgName: pk.name || '', ownerId: ow.sid || '', owner: ow.name || '',
-      qty: num(d[F.qQty]), counted: c === undefined || c === null || c === '' ? null : num(c), asked: /accountId/.test(String(d[F.qUser] || '')) || (!!due && due <= today()), msg: '' };
+      qty: num(d[F.qQty]), counted: c === undefined || c === null || c === '' ? null : num(c), asked: /accountId/.test(String(d[F.qUser] || '')) || (!!due && due <= today()), hide: on(d[F.qHide]), msg: '' };
   }
   async function readCount(locId) {
     const want = anyOf(locId ? [HAS_STOCK, COUNTED, FOR_ME] : [HAS_STOCK, COUNTED, FOR_ME, DUE()]);
@@ -1440,6 +1448,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     const s = cvRef.current, name = pk[F.pkName] || '';
     const inside = s.lines.filter((l) => l.pkgId === pk.rowid && (!s.locId || l.locId === s.locId));
     if (!inside.length) return fail('Package ' + name + ' is not known here' + (relName(pk[F.pkLocation]) ? ' (it should be in ' + relName(pk[F.pkLocation]) + ')' : '') + '. Count its products one by one.');
+    if (inside.some((l) => l.hide)) return fail('Package ' + name + ': the expected quantities are hidden for this count. Count its products one by one.');
     inside.forEach((l) => setCount(l, l.qty));
     ok('Package ' + name + ': ' + inside.length + ' line' + (inside.length > 1 ? 's' : '') + ' counted as expected. Open a line to change it.');
   }
@@ -1510,14 +1519,14 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     const id = rowId || trRef.current.id;
     const before = await detail(WS.transfer, id);
     before.at = Date.now(); before.fresh = !errText(before[F.tError]); before.unasked = num(before[F.tBoPending]) <= 0;
-    await (answer ? pressWith(btn, id, answer) : press(btn, id));
+    await (answer ? pressWith(btn, id, answer) : press(btn, id, WS.transfer, [BTN.validate, BTN.backorder, BTN.noBackorder].includes(btn)));
     setBusy(label);
     return pollTransfer(before, done, 150, id);
   }
   async function validateBatch(t, btnId) {
     const before = await detail(WS.batch, t.id), at = Date.now(), old = before[F.bMsg] || '';
     let fresh = !on(before[F.bPend]);
-    await press(btnId || BTN.batchValidate, t.id, WS.batch);
+    await press(btnId || BTN.batchValidate, t.id, WS.batch, true);
     while (Date.now() < at + 300000) {
       await sleep(1000);
       const d = await detail(WS.batch, t.id), msg = d[F.bMsg] || '', late = d.utime !== before.utime && Date.now() - at > 8000;
@@ -2066,12 +2075,12 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     return cv.lines.some((l) => l.counted !== null) ? 'Scan more products or another location. Press Apply when you are done.' : 'Scan the products in ' + locPath(cv.locId) + '.';
   }
   function countCard(l) {
-    const p = pinfo(l.productId), done = l.counted !== null, diff = done ? r6(l.counted - l.qty) : 0;
-    const bar = l.msg ? 'bg-rose-500' : !done ? 'bg-slate-200' : diff ? 'bg-orange-500' : 'bg-emerald-500';
+    const p = pinfo(l.productId), done = l.counted !== null, diff = done && !l.hide ? r6(l.counted - l.qty) : 0;      // hide: the count was asked for without the expected quantity
+    const bar = l.msg ? 'bg-rose-500' : !done ? 'bg-slate-200' : l.hide ? 'bg-teal-500' : diff ? 'bg-orange-500' : 'bg-emerald-500';
     const small = btn + ' border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1';
     const set = (n) => (e) => { e.stopPropagation(); setCount((cvRef.current.lines.find((x) => x.id === l.id)) || l, n(cvRef.current.lines.find((x) => x.id === l.id) || l)); refocus(); };
     return (
-      <div key={l.id} data-line={l.id} className={'relative rounded-xl border border-slate-200 overflow-hidden ' + (done && !diff ? 'bg-emerald-50/60' : 'bg-white') + (cv.last === l.id ? ' ring-2 ring-teal-600' : '')}
+      <div key={l.id} data-line={l.id} className={'relative rounded-xl border border-slate-200 overflow-hidden ' + (done && !diff && !l.hide ? 'bg-emerald-50/60' : 'bg-white') + (cv.last === l.id ? ' ring-2 ring-teal-600' : '')}
         onClick={(e) => { e.stopPropagation(); setCv({ ...cvRef.current, last: l.id }); refocus(); }}>
         <div className={'absolute left-0 top-0 bottom-0 w-1.5 ' + bar} />
         <div className="pl-4 pr-3 py-2.5 flex gap-3 items-start">
@@ -2087,14 +2096,14 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
             {l.msg ? <div className="mt-1 text-[12px] text-rose-700">{l.msg}</div> : null}
           </div>
           <div className="text-right shrink-0">
-            <div className={'text-[17px] font-semibold ' + (!done ? 'text-slate-400' : diff ? 'text-orange-600' : 'text-emerald-700')}>{done ? fmt(l.counted) : '–'}<span className="text-slate-400 font-normal"> / {fmt(l.qty)}</span></div>
-            <div className="text-[11px] text-slate-500">{!done ? 'not counted' : diff ? (diff > 0 ? '+' : '−') + fmt(Math.abs(diff)) + ' ' + (p.unit || '') : 'as expected'}</div>
+            <div className={'text-[17px] font-semibold ' + (!done ? 'text-slate-400' : l.hide ? 'text-slate-800' : diff ? 'text-orange-600' : 'text-emerald-700')}>{done ? fmt(l.counted) : '–'}{l.hide ? null : <span className="text-slate-400 font-normal"> / {fmt(l.qty)}</span>}</div>
+            <div className="text-[11px] text-slate-500">{!done ? 'not counted' : l.hide ? 'counted' : diff ? (diff > 0 ? '+' : '−') + fmt(Math.abs(diff)) + ' ' + (p.unit || '') : 'as expected'}</div>
           </div>
         </div>
         <div className="pl-4 pr-3 pb-2 flex gap-1.5">
           <button className={small} disabled={!!busy || !l.counted} onClick={set((x) => Math.max(0, r6((x.counted || 0) - 1)))}>−1</button>
           <button className={small} disabled={!!busy || (p.tracking === 'serial' && l.counted >= 1)} onClick={set((x) => r6((x.counted || 0) + 1))}>+1</button>
-          {l.qty > 0 && l.counted !== l.qty ? <button className={small} disabled={!!busy} title="Counted as expected" onClick={set((x) => x.qty)}>All {fmt(l.qty)}</button> : null}
+          {l.qty > 0 && l.counted !== l.qty && !l.hide ? <button className={small} disabled={!!busy} title="Counted as expected" onClick={set((x) => x.qty)}>All {fmt(l.qty)}</button> : null}
           <button className={small + ' ml-auto'} disabled={!!busy} title="Type the quantity" onClick={(e) => { e.stopPropagation(); setModal({ kind: 'count', id: l.id, qty: done ? String(l.counted) : '' }); }}><LucideIcon name="Pencil" size="14" /></button>
         </div>
       </div>);
@@ -2117,7 +2126,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     cv.lines.forEach((l) => { const a = at[l.locId] || (at[l.locId] = { n: 0, done: 0, asked: 0 }); a.n += 1; if (l.counted !== null) a.done += 1; else if (l.asked) a.asked += 1; });
     const locs = Object.values(master.locs).filter((l) => l.usage === K.locInternal && (!root || l.path.split('/')[0] === root)).sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
     const full = locs.filter((l) => at[l.id]), empty = locs.filter((l) => !at[l.id]);
-    const bad = (l) => (l.msg ? 2 : l.counted !== l.qty ? 1 : 0);
+    const bad = (l) => (l.msg ? 2 : !l.hide && l.counted !== l.qty ? 1 : 0);
     const open = cv.lines.filter((l) => l.counted !== null).sort((a, b) => bad(b) - bad(a) || locPath(a.locId).localeCompare(locPath(b.locId)) || byName(a, b));
     const askedAt = full.filter((l) => at[l.id].asked), others = full.filter((l) => !at[l.id].asked), FEW = 4;
     const locTile = (l) => {
@@ -2136,7 +2145,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
         {askedAt.length ? <div className={'grid gap-2 ' + (mobile ? 'grid-cols-1' : 'grid-cols-2')}>{askedAt.map(locTile)}</div> : null}
         {open.length ? <div className="text-[12px] uppercase tracking-wide text-slate-500 font-semibold">Counted, not applied yet ({open.length})</div> : null}
         {open.slice(0, showAll ? 100 : FEW).map(countCard)}
-        {open.length > FEW ? <button className="self-start text-[12px] text-slate-500 underline" onClick={(e) => { e.stopPropagation(); setShowAll(!showAll); }}>{showAll ? 'Show fewer' : 'Show all ' + open.length + (open.some((l, i) => i >= FEW && bad(l)) ? '' : ', the others are as expected')}</button> : null}
+        {open.length > FEW ? <button className="self-start text-[12px] text-slate-500 underline" onClick={(e) => { e.stopPropagation(); setShowAll(!showAll); }}>{showAll ? 'Show fewer' : 'Show all ' + open.length + (open.some((l, i) => i >= FEW && (bad(l) || l.hide)) ? '' : ', the others are as expected')}</button> : null}
         {others.length ? <div className="text-[12px] uppercase tracking-wide text-slate-500 font-semibold">{askedAt.length ? 'Other locations' : 'Locations'}</div> : null}
         <div className={'grid gap-2 ' + (mobile ? 'grid-cols-1' : 'grid-cols-2')}>{others.map(locTile)}{showEmpty ? empty.map(locTile) : null}</div>
         {!full.length ? <div className="text-sm text-slate-500">No stock in this warehouse yet.</div> : null}
@@ -2224,7 +2233,7 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
         <div className="font-semibold">{p.display || l.productLabel}</div>
         <label className="text-sm flex items-center gap-2">Counted
           <input type="number" min="0" step="any" autoFocus className="border rounded-md px-2 py-1 w-28" value={modal.qty} onChange={(e) => setModal({ ...modal, qty: e.target.value })} />
-          <span className="text-slate-500">{p.unit} · {fmt(l.qty)} on hand</span></label>
+          <span className="text-slate-500">{p.unit}{l.hide ? '' : ' · ' + fmt(l.qty) + ' on hand'}</span></label>
         <div className="flex gap-2 justify-end">
           {l.counted !== null ? <button type="button" className={btn + ' border border-slate-300 mr-auto'} onClick={() => keep(null)}>Not counted</button> : null}
           <button type="button" className={btn + ' border border-slate-300'} onClick={() => { setModal(null); refocus(); }}>Cancel</button>

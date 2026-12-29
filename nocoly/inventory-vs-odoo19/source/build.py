@@ -132,7 +132,7 @@ def pages():
     def grid(first, rows): return table([first, 'Same', 'Different', 'Missing', 'Other module', 'Technical', 'All'], [[h] + line(l) for h, l in rows] + [['**All**'] + ['**%s**' % x for x in line(O)]])
     V = {'REAL': len(O) - c['-'], 'S': c['S'], 'D': c['D'], 'N': c['N'], 'O': c['O'], 'TECH': c['-'], 'ALL': len(O), 'THERE': len(there), 'NOTTHERE': len(notth), 'E_S': q['s'], 'E_UF': q['uf'], 'E_A': q['a'], 'E_N': q['n'], 'E_SET': q['set'], 'E_NO': q['no'], 'TOPICS': len(seq), 'P_PAGES': len({r['src'][0] for r in O if r['kind'] == 'paid'}),
          'BYAREA': grid('Area', [('[%s. %s](%s)' % (a, AREA[a][1], fname(a)), [r for r in O if r['no'][0] == a]) for a in AREA]), 'BYKIND': grid('Kind', [(kt, [r for r in O if r['kind'] == k]) for k, kt in KIND.items()]),
-         'P3A': pc['do', '3A'], 'P3B': pc['do', '3B'], 'P4': pc['do', '4'], 'P5': pc['do', '5'], 'P6': pc['do', '6'], 'P7': pc['do', '7'], 'PWAIT': pc['wait', '3A'], 'PSTUDY': pc['study', '5'], 'PDEC': pc['decide', ''], 'PLATER': pc['later', ''], 'PNO': pc['no', ''], 'POWN': pc['do', 'own task']}
+         'P3A': pc['do', '3A'], 'P3B': pc['do', '3B'], 'P4': pc['do', '4'], 'P5': pc['do', '5'], 'P6': pc['do', '6'], 'P7': pc['do', '7'], 'PWAIT': pc['wait', '3A'], 'PWAITB': pc['wait', '3B'], 'PSTUDY': pc['study', '5'], 'PDEC': pc['decide', ''], 'PLATER': pc['later', ''], 'PNO': pc['no', ''], 'POWN': pc['do', 'own task']}
     for i in IMP: V['RANK' + i] = ranking(i); V['I' + i] = sum(len(by[x['key']]) for x in seq if x['imp'] == i)
     for f in ('README.md', 'new-company.md', 'found-by-name.md'):
         w(f, re.sub(r'\{\{(\w+)\}\}', lambda m: (num(V[m.group(1)]) if isinstance(V[m.group(1)], int) else V[m.group(1)]).rstrip('\n'), text(f)))

@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 740 items in 99 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 636 items in 79 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -94,7 +94,7 @@ Do, part 7. 16 items: 16 missing. Decided on 27 Dec. A paid module of Odoo, all 
 
 ### <a id="multicompany"></a>Several companies in one app
 
-Decided: stays different from Odoo. 56 items: 18 different, 38 missing. Decided on 28 Dec: one copy of the app for each company. A difference from Odoo on purpose: EMS does not support several companies in one app. Nobody is limited to the records of a company, and the workflows take the first company.
+Decided: stays different from Odoo. 57 items: 19 different, 38 missing. Decided on 28 Dec: one copy of the app for each company. A difference from Odoo on purpose: EMS does not support several companies in one app. Nobody is limited to the records of a company, and the workflows take the first company.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -108,6 +108,7 @@ Decided: stays different from Odoo. 56 items: 18 different, 38 missing. Decided 
 | [D-085](d-batches-and-waves.md#d-085) | The selected transfers should belong to a unique company. | Batch Transfers | EMS works for one company |
 | [D-098](d-batches-and-waves.md#d-098) | The selected pickings should belong to an unique company. | Batch Transfers | EMS works for one company |
 | [E-062](e-stock-and-counts.md#e-062) | Company `stock.quant.company` | Stock | EMS works for one company |
+| [E-077](e-stock-and-counts.md#e-077) | Company `stock.inventory.conflict/quant_to_fix_ids.company_id` | Stock | One app for each company |
 | [E-089](e-stock-and-counts.md#e-089) | Company `stock.quant.company_id` | Warehouses › Company; Operation Types › Company | The company is chosen on the warehouse and on the operation type; other Inventory records do not carry it |
 | [E-121](e-stock-and-counts.md#e-121) | Company `stock.scrap.company_id` | Warehouses › Company; Operation Types › Company | The company is chosen on the warehouse and on the operation type; other Inventory records do not carry it |
 | [F-111](f-products-and-forecast.md#f-111) | This product's company cannot be changed as long as there are stock moves of it belonging to another company. | Products | EMS works for one company |
@@ -293,323 +294,6 @@ Do, part 3B. 45 items: 45 different. Most of these can be reached with the gener
 | [H-044](h-places-and-packages.md#h-044) | Rules on Products `stock.putaway.rule.filter_to_rules_on_product` | Putaway Rules › Putaway Rules (Filter: Product is not empty) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
 | [K-015](k-valuation.md#k-015) | Date `stock.landed.cost.date` | Operation Deck › Landed Costs; Landed Costs (Filter: Date) | Through the general filter of the list, a view or the Operation Deck; not as a ready-made filter of the same name |
 
-### <a id="replinfo"></a>Window that explains a replenishment: dates, forecast, other vendors, other warehouses
-
-Do, part 3B. 28 items: 1 different, 27 missing. EMS shows the result, not how it came about.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-013](f-products-and-forecast.md#f-013) | Set as Supplier `product.supplierinfo.action_set_supplier` | Reordering Rules › Vendor, Vendors of This Product | The vendor is chosen in the field |
-| [F-065](f-products-and-forecast.md#f-065) | Last Purchase `product.supplierinfo.last_purchase_date` | Vendor Pricelists | When it was last bought from this vendor |
-| [I-003](i-routes-and-replenishment.md#i-003) | form of stock.replenishment.info `view_stock_replenishment_info` | Reordering Rules | No window that explains the dates and offers other vendors and warehouses |
-| [I-004](i-routes-and-replenishment.md#i-004) | list of stock.replenishment.option `replenishment_option_tree_view` | Reordering Rules | Choose another warehouse to replenish from, with its free quantity and lead time |
-| [I-005](i-routes-and-replenishment.md#i-005) | form of stock.replenishment.option `replenishment_option_warning_view` | Reordering Rules | Question when that warehouse has less than needed |
-| [I-019](i-routes-and-replenishment.md#i-019) | Save `stock.replenishment.info.?Save` | Reordering Rules | The window Replenishment Information |
-| [I-021](i-routes-and-replenishment.md#i-021) | Order `stock.replenishment.option.order_all` | Reordering Rules | The window Replenishment Information |
-| [I-022](i-routes-and-replenishment.md#i-022) | Order `stock.replenishment.option.order_avbl` | Reordering Rules | The window Replenishment Information |
-| [I-023](i-routes-and-replenishment.md#i-023) | Select Route `stock.replenishment.option.select_route` | Reordering Rules | The window Replenishment Information |
-| [I-031](i-routes-and-replenishment.md#i-031) | Replenishment Information `stock.warehouse.orderpoint.action_stock_replenishment_info` | Reordering Rules | The window Replenishment Information |
-| [I-032](i-routes-and-replenishment.md#i-032) | Forecast Description `stock.warehouse.orderpoint.stock.action_stock_replenishment_info` | Reordering Rules | The window Replenishment Information |
-| [I-061](i-routes-and-replenishment.md#i-061) | Based on `stock.replenishment.info.based_on` | Reordering Rules | The window Replenishment Information |
-| [I-062](i-routes-and-replenishment.md#i-062) | Json Lead Days `stock.replenishment.info.json_lead_days` | Reordering Rules | The window Replenishment Information |
-| [I-063](i-routes-and-replenishment.md#i-063) | Json Replenishment Graph `stock.replenishment.info.json_replenishment_graph` | Reordering Rules | The window Replenishment Information |
-| [I-064](i-routes-and-replenishment.md#i-064) | Percent Factor `stock.replenishment.info.percent_factor` | Reordering Rules | The window Replenishment Information |
-| [I-065](i-routes-and-replenishment.md#i-065) | Max `stock.replenishment.info.product_max_qty` | Reordering Rules | The window Replenishment Information |
-| [I-066](i-routes-and-replenishment.md#i-066) | Min `stock.replenishment.info.product_min_qty` | Reordering Rules | The window Replenishment Information |
-| [I-067](i-routes-and-replenishment.md#i-067) | Product Uom Name `stock.replenishment.info.product_uom_name` | Reordering Rules | The window Replenishment Information |
-| [I-068](i-routes-and-replenishment.md#i-068) | Supplierinfo `stock.replenishment.info.supplierinfo_ids` | Reordering Rules | The window Replenishment Information |
-| [I-069](i-routes-and-replenishment.md#i-069) | Wh Replenishment Option `stock.replenishment.info.wh_replenishment_option_ids` | Reordering Rules | The window Replenishment Information |
-| [I-070](i-routes-and-replenishment.md#i-070) | Available Quantity `stock.replenishment.option.free_qty` | Reordering Rules | The window Replenishment Information |
-| [I-071](i-routes-and-replenishment.md#i-071) | Lead Time `stock.replenishment.option.lead_time` | Reordering Rules | The window Replenishment Information |
-| [I-072](i-routes-and-replenishment.md#i-072) | Warehouse Location `stock.replenishment.option.location_id` | Reordering Rules | The window Replenishment Information |
-| [I-073](i-routes-and-replenishment.md#i-073) | Qty To Order `stock.replenishment.option.qty_to_order` | Reordering Rules | The window Replenishment Information |
-| [I-074](i-routes-and-replenishment.md#i-074) | Route `stock.replenishment.option.route_id` | Reordering Rules | The window Replenishment Information |
-| [I-075](i-routes-and-replenishment.md#i-075) | Uom `stock.replenishment.option.uom` | Reordering Rules | The window Replenishment Information |
-| [I-076](i-routes-and-replenishment.md#i-076) | Warehouse `stock.replenishment.option.warehouse_id` | Reordering Rules | The window Replenishment Information |
-| [I-077](i-routes-and-replenishment.md#i-077) | Warning Message `stock.replenishment.option.warning_message` | Reordering Rules | The window Replenishment Information |
-
-### <a id="activities"></a>Activities on transfers, lots and batches; the person responsible for a product
-
-Do, part 3B. 22 items: 1 different, 21 missing. Planned to-dos exist for orders, invoices and other documents, not for these. The responsible person of the product is told in Odoo when a replenishment fails or a lot is about to expire.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-028](c-transfers.md#c-028) | activity of stock.picking `stock_picking_view_activity` | Transfers | Activities cannot be planned on a transfer, so there is no overview of them |
-| [C-099](c-transfers.md#c-099) | Warnings `stock.picking.activities_exception` |   | Activities cannot be planned here |
-| [C-100](c-transfers.md#c-100) | Late Activities `stock.picking.activities_overdue` |   | Activities cannot be planned here |
-| [C-101](c-transfers.md#c-101) | Today Activities `stock.picking.activities_today` |   | Activities cannot be planned here |
-| [C-102](c-transfers.md#c-102) | Future Activities `stock.picking.activities_upcoming_all` |   | Activities cannot be planned here |
-| [C-112](c-transfers.md#c-112) | My Activities `stock.picking.filter_activities_my` |   | Activities cannot be planned here |
-| [C-218](c-transfers.md#c-218) | Activity Exception Decoration `stock.picking.activity_exception_decoration` | Transfers | Activities cannot be planned here |
-| [C-219](c-transfers.md#c-219) | Activity `stock.picking.activity_ids` | Transfers | Activities cannot be planned here |
-| [C-220](c-transfers.md#c-220) | Activity type `stock.picking.activity_type_id` | Transfers | Activities cannot be planned here |
-| [C-221](c-transfers.md#c-221) | Activities of `stock.picking.activity_user_id` | Transfers | Activities cannot be planned here |
-| [D-024](d-batches-and-waves.md#d-024) | Late Activities `stock.picking.batch.activities_overdue` |   | Activities cannot be planned here |
-| [D-025](d-batches-and-waves.md#d-025) | Today Activities `stock.picking.batch.activities_today` |   | Activities cannot be planned here |
-| [D-026](d-batches-and-waves.md#d-026) | Future Activities `stock.picking.batch.activities_upcoming_all` |   | Activities cannot be planned here |
-| [D-029](d-batches-and-waves.md#d-029) | My Activities `stock.picking.batch.filter_activities_my` |   | Activities cannot be planned here |
-| [D-052](d-batches-and-waves.md#d-052) | Activity Exception Decoration `stock.picking.batch.activity_exception_decoration` | Batch Transfers | Activities cannot be planned here |
-| [F-087](f-products-and-forecast.md#f-087) | Responsible `product.template.responsible_id` | Products | The person who is told when a replenishment fails, a lot is about to expire or a transfer has a problem |
-| [G-009](g-lots-and-expiry.md#g-009) | Late Activities `stock.lot.activities_overdue` |   | Activities cannot be planned here |
-| [G-010](g-lots-and-expiry.md#g-010) | Today Activities `stock.lot.activities_today` |   | Activities cannot be planned here |
-| [G-011](g-lots-and-expiry.md#g-011) | Future Activities `stock.lot.activities_upcoming_all` |   | Activities cannot be planned here |
-| [G-015](g-lots-and-expiry.md#g-015) | My Activities `stock.lot.filter_activities_my` |   | Activities cannot be planned here |
-| [G-022](g-lots-and-expiry.md#g-022) | Activity `stock.lot.activity_ids` | Lots & Serial Numbers | Activities cannot be planned here |
-| [G-045](g-lots-and-expiry.md#g-045) | An alert for lots that reach their alert date | Lots & Serial Numbers › Expiration Alerts; a message in the app every morning at 06:15 | A message in the app to the owner of the lot record; Odoo makes a to-do for the person responsible for the product |
-
-### <a id="conflicts"></a>Counts: the lines whose stock changed since, one by one
-
-Do, part 3B. 13 items: 13 different. EMS asks once for all lines.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [E-002](e-stock-and-counts.md#e-002) | form of stock.inventory.conflict `stock_inventory_conflict_form_view` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines instead of a list line by line |
-| [E-052](e-stock-and-counts.md#e-052) | Conflicts `stock.quant.conflicts` | Operation Deck › Physical Inventory | One choice for all lines, the lines are not listed |
-| [E-076](e-stock-and-counts.md#e-076) | Conflicts `stock.inventory.conflict.quant_to_fix_ids` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-| [E-077](e-stock-and-counts.md#e-077) | Company `stock.inventory.conflict/quant_to_fix_ids.company_id` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-| [E-078](e-stock-and-counts.md#e-078) | Difference `stock.inventory.conflict/quant_to_fix_ids.inventory_diff_quantity` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-| [E-079](e-stock-and-counts.md#e-079) | Counted Quantity `stock.inventory.conflict/quant_to_fix_ids.inventory_quantity` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-| [E-080](e-stock-and-counts.md#e-080) | Location `stock.inventory.conflict/quant_to_fix_ids.location_id` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-| [E-081](e-stock-and-counts.md#e-081) | Lot `stock.inventory.conflict/quant_to_fix_ids.lot_id` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-| [E-082](e-stock-and-counts.md#e-082) | Owner `stock.inventory.conflict/quant_to_fix_ids.owner_id` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-| [E-083](e-stock-and-counts.md#e-083) | Package `stock.inventory.conflict/quant_to_fix_ids.package_id` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-| [E-084](e-stock-and-counts.md#e-084) | Product `stock.inventory.conflict/quant_to_fix_ids.product_id` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-| [E-085](e-stock-and-counts.md#e-085) | Product Uom `stock.inventory.conflict/quant_to_fix_ids.product_uom_id` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-| [E-086](e-stock-and-counts.md#e-086) | Quantity `stock.inventory.conflict/quant_to_fix_ids.quantity` | Stock › Apply All (If Stock Changed Since Count) | One choice for all lines, the lines are not listed |
-
-### <a id="stockreport"></a>Stock report by product, with the panel of warehouses
-
-Do, part 3B. 9 items: 9 different. On the Operation Deck without that panel; the total of free goods for a product is missing.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [A-016](a-menus-and-settings.md#a-016) | Stock `menu_product_stock` | Operation Deck › Inventory › Reporting › Stock; Product Variants; page \*Inventory at Date\* | A list of all products with stock, value and buttons stands only on the Operation Deck, without the panel of warehouses and locations at the left; the worksheet Product Variants has the numbers on its form |
-| [F-001](f-products-and-forecast.md#f-001) | list of product.product `product_product_stock_tree` | Operation Deck › Reporting › Stock; Product Variants | See menu Reporting › Stock |
-| [F-046](f-products-and-forecast.md#f-046) | Free to Use `product.product.free_qty` | Stock › Free To Use | On the stock line, no total for each product |
-| [F-047](f-products-and-forecast.md#f-047) | Incoming `product.product.incoming_qty` | Product Variants › Incoming and Outgoing | A list on the form, no column in the product list |
-| [F-049](f-products-and-forecast.md#f-049) | Location `product.product.location_id` | Stock › Stock (Filter: Location); Product Variants › Stock by Location | Odoo's product list can show the stock of one place only |
-| [F-054](f-products-and-forecast.md#f-054) | Outgoing `product.product.outgoing_qty` | Product Variants › Incoming and Outgoing | A list on the form, no column in the product list |
-| [F-064](f-products-and-forecast.md#f-064) | Warehouse `product.product.warehouse_id` | Stock › Stock (Filter: Location); Forecast (page) | Odoo's product list can show the stock of one warehouse only |
-| [F-075](f-products-and-forecast.md#f-075) | Location `product.template.location_id` | Stock › Stock (Filter: Location) | Odoo's product list can show the stock of one place only |
-| [F-100](f-products-and-forecast.md#f-100) | Warehouse `product.template.warehouse_id` | Stock › Stock (Filter: Location) | Odoo's product list can show the stock of one warehouse only |
-
-### <a id="forecastreport"></a>Forecasted report: graph, pairs of supply and demand, Reserve on a line
-
-Do, part 3B. 9 items: 8 different, 1 missing. EMS has a list on the product and a page with tables.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-002](f-products-and-forecast.md#f-002) | graph of report.stock.quantity `stock_report_view_graph` | Dashboards › Forecast (page) | Tables of incoming and outgoing by day instead of a line graph; a graph on the Operation Deck |
-| [F-008](f-products-and-forecast.md#f-008) | View Availability `product.product.action_product_forecast_report` | Product Variants › Incoming and Outgoing; Forecast (page) | A list on the form and a page of tables instead of the Forecasted report with its graph, its pairs of supply and demand and its buttons |
-| [F-017](f-products-and-forecast.md#f-017) | On Hand Forecasted `product.template.action_product_tmpl_forecast_report` | Products › Incoming and Outgoing; Forecast (page) | As on the variant |
-| [F-101](f-products-and-forecast.md#f-101) | Date `report.stock.quantity.date` | Forecast (page) | The forecast is a table for one chosen day, no graph over time |
-| [F-102](f-products-and-forecast.md#f-102) | Product `report.stock.quantity.product_id` | Forecast (page) | In the tables of the page Forecast |
-| [F-103](f-products-and-forecast.md#f-103) | Quantity `report.stock.quantity.product_qty` | Forecast (page) | In the tables of the page Forecast |
-| [I-027](i-routes-and-replenishment.md#i-027) | Forecast Report `stock.warehouse.orderpoint.action_product_forecast_report` | Forecast (page) | No button on the rule |
-| [N-042](n-prints-and-rights.md#n-042) | Forecasted Report `stock_forecasted_product_product_action` | Product Variants › Incoming and Outgoing; Forecast (page) | No graph, no pairs of supply and demand, no Reserve / Unreserve on a line |
-| [N-043](n-prints-and-rights.md#n-043) | Forecasted Report `stock_forecasted_product_template_action` | Products › Incoming and Outgoing; Forecast (page) | No graph, no pairs of supply and demand, no Reserve / Unreserve on a line |
-
-### <a id="routesreport"></a>Product Routes Report and the picture of a route
-
-Do, part 3B. 8 items: 8 missing. Decided on 27 Dec.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-014](f-products-and-forecast.md#f-014) | View Diagram `product.template.%(action_open_routes)d` | Products › Routes | The picture of the routes of a product |
-| [F-023](f-products-and-forecast.md#f-023) | Routes `action_open_routes` | Products | Part of the Product Routes Report |
-| [I-010](i-routes-and-replenishment.md#i-010) | form of stock.rules.report `view_stock_rules_report` | Products | Product Routes Report: choose the warehouses |
-| [I-025](i-routes-and-replenishment.md#i-025) | Overview `stock.rules.report.print_report` | Products | Part of the Product Routes Report |
-| [I-108](i-routes-and-replenishment.md#i-108) | Product `stock.rules.report.product_id` | Products | Part of the Product Routes Report |
-| [I-109](i-routes-and-replenishment.md#i-109) | Apply specific routes `stock.rules.report.so_route_ids` | Products | Part of the Product Routes Report |
-| [I-110](i-routes-and-replenishment.md#i-110) | Warehouses `stock.rules.report.warehouse_ids` | Products | Part of the Product Routes Report |
-| [N-077](n-prints-and-rights.md#n-077) | Product Routes Report `action_report_stock_rule` | Products | Part of the Product Routes Report |
-
-### <a id="stockcharts"></a>Charts: age of the stock, negative stock, average delay, fill rate
-
-Do, part 3B. 7 items: 7 missing. Decided on 28 Dec. Which goods lie for how long, which balances are below zero, how late transfers are on average, and how much of what was asked for was delivered.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [E-171](e-stock-and-counts.md#e-171) | Warehouse Metrics: Ageing stock qty by product and creation date |   | Which goods lie for how long |
-| [E-172](e-stock-and-counts.md#e-172) | Warehouse Metrics: Ageing stock value by product and creation date |   | A chart of Odoo's dashboard |
-| [E-175](e-stock-and-counts.md#e-175) | Warehouse Metrics: Lines with negative stock |   | A filter of the list Stock shows them |
-| [E-178](e-stock-and-counts.md#e-178) | Warehouse Metrics: Top 10 products with negative stock |   | A chart of Odoo's dashboard |
-| [P-048](p-paid-parts.md#p-048) | Operation analysis: Avg Delay | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
-| [P-050](p-paid-parts.md#p-050) | Operation analysis: Fill Rate by Demand | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
-| [P-051](p-paid-parts.md#p-051) | Operation analysis: Fill rate | Inventory Operations, Inventory Reporting | A chart of Odoo's dashboard |
-
-### <a id="massactions"></a>Buttons above ticked transfers (Confirm, Check Availability, Validate, Print, Cancel)
-
-Do, part 3B. 6 items: 6 different. Only Add to Batch is there; many transfers together go through a batch.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-153](c-transfers.md#c-153) | Backorder Confirmation Lines `stock.backorder.confirmation.backorder_confirmation_line_ids` | Batch Transfers › Validate | One answer for all partly done transfers; for different answers they are validated one by one |
-| [C-154](c-transfers.md#c-154) | Picking `stock.backorder.confirmation/backorder_confirmation_line_ids.picking_id` | Batch Transfers › Validate | One answer for all partly done transfers; for different answers they are validated one by one |
-| [C-155](c-transfers.md#c-155) | To Backorder `stock.backorder.confirmation/backorder_confirmation_line_ids.to_backorder` | Batch Transfers › Validate | One answer for all partly done transfers; for different answers they are validated one by one |
-| [N-060](n-prints-and-rights.md#n-060) | Labels `action_print_labels` | Transfers › Print Labels; Batch Transfers › Print Labels | One transfer at a time in the list; many together through a batch |
-| [N-063](n-prints-and-rights.md#n-063) | Unreserve `action_unreserve_picking` | Transfers › Unreserve; Batch Transfers › Unreserve | One transfer at a time in the list; many together through a batch |
-| [N-064](n-prints-and-rights.md#n-064) | Validate `action_validate_picking` | Transfers › Validate; Batch Transfers › Validate | One transfer at a time in the list; many together through a batch |
-
-### <a id="expirysigns"></a>Expiration date typed on the receipt, and a sign on expired lots
-
-Do, part 3B. 5 items: 5 different. In EMS the date is worked out when the lot is made and corrected on the lot.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-198](c-transfers.md#c-198) | Expiration Date `stock.move.line.expiration_date` | Lots & Serial Numbers › Expiration Date | Worked out from the product when the lot is made, corrected on the lot; not shown or typed on the line of the receipt |
-| [C-214](c-transfers.md#c-214) | Removal Date `stock.move.line.removal_date` | Lots & Serial Numbers › Removal Date | Not shown on the line |
-| [E-091](e-stock-and-counts.md#e-091) | Expiration Date `stock.quant.expiration_date` | Lots & Serial Numbers › Expiration Date | On the lot, not on the stock line |
-| [E-107](e-stock-and-counts.md#e-107) | Removal Date `stock.quant.removal_date` | Lots & Serial Numbers › Removal Date | On the lot, not on the stock line |
-| [G-034](g-lots-and-expiry.md#g-034) | Product Expiry Alert `stock.lot.product_expiry_alert` | Lots & Serial Numbers › Expiration Alerts, Expired Lots | Lists; no sign on the lot itself |
-
-### <a id="lotorders"></a>Orders and purchases of a lot
-
-Do, part 3B. 4 items: 4 missing. Useful for a recall. Today the orders and purchases of a lot are found through its transfers, one by one.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [G-007](g-lots-and-expiry.md#g-007) | Purchases `stock.lot.action_view_po` | Lots & Serial Numbers | The purchase orders of a lot are found through its transfer |
-| [G-008](g-lots-and-expiry.md#g-008) | Sales `stock.lot.action_view_so` | Lots & Serial Numbers | The sales orders of a lot are found through its transfer |
-| [G-038](g-lots-and-expiry.md#g-038) | Purchase order count `stock.lot.purchase_order_count` | Lots & Serial Numbers | The number of orders of the lot |
-| [G-041](g-lots-and-expiry.md#g-041) | Sale order count `stock.lot.sale_order_count` | Lots & Serial Numbers | The number of orders of the lot |
-
-### <a id="pickdesc"></a>Texts for the warehouse on the picking list
-
-Do, part 3B. 4 items: 1 different, 3 missing. Three texts on the product: for receipts, deliveries and internal transfers.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-068](f-products-and-forecast.md#f-068) | Description on Picking `product.template.description_picking` | Products | A text for internal transfers |
-| [F-069](f-products-and-forecast.md#f-069) | Description on Receptions `product.template.description_pickingin` | Products | A text for receipts, printed for the warehouse |
-| [F-070](f-products-and-forecast.md#f-070) | Description on Delivery Orders `product.template.description_pickingout` | Products | A text for deliveries, printed on the picking list and the delivery slip |
-| [N-090](n-prints-and-rights.md#n-090) | Picking Operations `action_report_picking` | Transfers › Picking Operations (print) | Without the product's text for the warehouse and without the packs of a line |
-
-### <a id="traceability"></a>One traceability report, up and down the chain, with a print
-
-Do, part 3B. 3 items: 3 different. The information is there in several lists on the lot; for a recall one report is needed.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-051](c-transfers.md#c-051) | Traceability `stock.picking.%(action_stock_report)d` | Transfers › Detailed Operations; Lots & Serial Numbers › Traceability | Opened from the lot, not from the transfer |
-| [G-004](g-lots-and-expiry.md#g-004) | Traceability `stock.lot.%(action_stock_report)d` | Lots & Serial Numbers › Traceability, Made In, Used In, Unbuild Orders | Lists on the lot instead of one report that opens step by step up and down the chain, with a print |
-| [N-041](n-prints-and-rights.md#n-041) | Traceability Report `action_stock_report` | Lots & Serial Numbers › Traceability, Made In, Used In, Unbuild Orders | Lists on the lot instead of one report that opens step by step up and down the chain, with a print |
-
-### <a id="countreason"></a>Reason of a count, also for Apply All
-
-Do, part 3B. 3 items: 1 different, 2 missing. Afterwards nobody knows why the stock was changed. Apply All does not ask; Odoo writes the reason on the moves.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [E-001](e-stock-and-counts.md#e-001) | form of stock.inventory.adjustment.name `stock_inventory_adjustment_name_form_view` | Stock › Apply All | Apply All does not ask for a reason; Odoo writes it on the moves |
-| [E-020](e-stock-and-counts.md#e-020) | Update Quantities `stock.inventory.adjustment.name.action_apply` | Stock › Apply All | Without the reason |
-| [E-075](e-stock-and-counts.md#e-075) | Inventory Reason `stock.inventory.adjustment.name.inventory_adjustment_name` | Stock › Apply All | The reason of a count |
-
-### <a id="countdate"></a>Another date for a count that is typed later
-
-Do, part 3B. 3 items: 3 missing. A count of 31 December that is typed in January belongs to December.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [E-073](e-stock-and-counts.md#e-073) | Accounting Date `stock.inventory.adjustment.name.accounting_date` | Stock › Apply All | The day of a count |
-| [E-074](e-stock-and-counts.md#e-074) | Counting Date `stock.inventory.adjustment.name.counting_date` | Stock › Apply All | The day of the count, when it is typed in later |
-| [E-087](e-stock-and-counts.md#e-087) | Accounting Date `stock.quant.accounting_date` | Stock | Another date for the value of a count |
-
-### <a id="rulemessage"></a>What a rule does, in words, and who is told when it fails
-
-Do, part 3B. 2 items: 1 different, 1 missing. A wrong rule is found faster when the screen says in words what it does.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [I-105](i-routes-and-replenishment.md#i-105) | Rule Message `stock.rule.rule_message` | Stock Rules | The sentence and picture that explain what the rule does |
-| [I-135](i-routes-and-replenishment.md#i-135) | People are told when a procurement fails | Reordering Rules; Orders | The reason stands on the rule or as a to-do on the document, not as an activity for the person responsible for the product |
-
-### <a id="lotcustomer"></a>Which customer has a lot
-
-Do, part 3B. 2 items: 2 missing. For a recall.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [G-012](g-lots-and-expiry.md#g-012) | At Customer `stock.lot.at_customer` | Lots & Serial Numbers | Lots that a customer has now: only one by one through Traceability |
-| [G-033](g-lots-and-expiry.md#g-033) | Customer `stock.lot.partner_ids` | Lots & Serial Numbers | The customers who have the lot |
-
-### <a id="movepackaging"></a>Packs on the picking list (2 boxes of 12)
-
-Do, part 3B. 2 items: 2 missing. The picker takes boxes, not pieces. The number is kept already, it is only not shown.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-171](c-transfers.md#c-171) | Packaging `stock.move.packaging_uom_id` | Stock Moves | Kept, hidden: the packs of a line are not shown to the warehouse |
-| [C-172](c-transfers.md#c-172) | Packaging Quantity `stock.move.packaging_uom_qty` | Stock Moves | The packs of a line |
-
-### <a id="expiry-slip"></a>Expiration dates on the delivery slip
-
-Do, part 3B. 2 items: 2 missing. Needed for food and medicine. The lot knows its date, it is only not printed.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [A-058](a-menus-and-settings.md#a-058) | `group_expiry_date_on_delivery_slip.group_expiry_date_on_delivery_slip` | Transfers › Print › Delivery Slip | The slip shows the lot without its expiration date |
-| [N-002](n-prints-and-rights.md#n-002) | Include expiration dates on delivery slip `group_expiry_date_on_delivery_slip` | Transfers › Delivery Slip (print) | The slip shows the lot without its expiration date |
-
-### <a id="availability"></a>Late deliveries as a filter, and a sign on each line
-
-Do, part 3B. 2 items: 1 different, 1 missing. Product Availability is worked out on the form only, so a list cannot use it.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-115](c-transfers.md#c-115) | Late Availability `stock.picking.late_availability` | Transfers › Product Availability | Product Availability is worked out on the form only, so a list cannot be filtered by it |
-| [C-160](c-transfers.md#c-160) | Forecast Availability `stock.move.forecast_availability` | Transfers › Product Availability | One text for the whole transfer that names the products that are short, not a sign on every line |
-
-### <a id="blindcount"></a>Count without seeing the expected quantity
-
-Do, part 3B. 2 items: 2 missing. A count is more reliable when the person does not see the number that should be there.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [E-119](e-stock-and-counts.md#e-119) | Show Expected Quantity `stock.request.count.show_expected_quantity` | Stock › Request a Count | A blind count: the person does not see the quantity that should be there |
-| [P-082](p-paid-parts.md#p-082) | The expected quantity is hidden, unless the request says Show Expected Quantity | Barcode › Scan Screen; Stock › Request a Count | The scan screen always shows the expected quantity |
-
-### <a id="scheduler"></a>Run the scheduler by hand
-
-Do, part 3B. 2 items: 2 different. The three timed runs cannot be started by a person.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [A-032](a-menus-and-settings.md#a-032) | Inventory › Operations › stock.menu_procurement_compute `stock.menu_procurement_compute` | Reordering Rules › Refresh Replenishment (button); timed workflows at 05:10, 05:30 and 06:00 | The scheduler runs by itself once a day, as in Odoo; there is no menu that starts all of it by hand. The button works on the ticked rules |
-| [N-100](n-prints-and-rights.md#n-100) | Procurement: run scheduler `ir_cron_scheduler_action` | Workflows at 05:10, 05:30 and 06:00 | Three timed workflows once a day; there is no Run Scheduler button (menu Procurement) |
-
-### <a id="slipdetails"></a>Delivery slip: what is still to come
-
-Do, part 3B. 1 item: 1 different. EMS names the next delivery; Odoo lists the goods.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [N-089](n-prints-and-rights.md#n-089) | Delivery Slip `action_report_delivery` | Transfers › Delivery Slip (print) | What is still to come is given as the number of the next delivery, not as a list; no expiration dates, no HS code, no weight for each package |
-
-### <a id="countsheet"></a>Count sheet for the lines that are ticked
-
-Do, part 3B. 1 item: 1 different. Prints what has to be counted now, instead of a whole location.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [N-097](n-prints-and-rights.md#n-097) | Count Sheet `action_report_inventory` | Locations › Count Sheet (print) | For one location; Odoo prints the stock lines that are ticked |
-
-### <a id="doneby"></a>Who did a movement, in Moves History
-
-Do, part 3B. 1 item: 1 missing. To see who moved the goods without opening each transfer.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-195](c-transfers.md#c-195) | Done By `stock.move.line.create_uid` | Stock Move Lines | Odoo's Moves History says who did it (Done By) |
-
-### <a id="parentroutes"></a>Routes of the categories above a product category
-
-Do, part 3B. 1 item: 1 different. Found on 28 Dec: a route on a category does not reach the products of the categories below it. Until then the route has to be set on each category that needs it.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-032](f-products-and-forecast.md#f-032) | Parent Routes `product.category.parent_route_ids` | Product Categories › Routes | Only the routes of the category itself count (read again on 28 Dec); Odoo also takes those of the categories above it and shows them |
-
 ### <a id="lotseq"></a>A numbering of its own for the lots of a product
 
 Do, part 4. 2 items: 2 missing. Goes well with 1,000 numbers in one go.
@@ -736,15 +420,61 @@ Do, part 3A, after the answer. 1 item: 1 different. The price workflow belongs t
 |---|---|---|---|
 | [I-158](i-routes-and-replenishment.md#i-158) | A purchase line keeps its price when a rule adds to it and no price of the vendor is valid | Purchase Orders › Products | The reordering rule keeps the price; seconds later the price workflow of Purchase puts in the product's cost, which can be 0 |
 
-### <a id="defaultwh"></a>The usual warehouse, for the company and for each person
+### <a id="activities"></a>Activities on transfers, lots and batches; the person responsible for a product
 
-Do, part 3B, after the answer. 3 items: 1 different, 2 missing. Decided by Li Wei on 28 Dec: every person has a Default Warehouse, a new order takes the one of its salesperson, without one the field stays empty and has to be filled. Asked of Casimir in CLAIMS.md (Orders belongs to Sales).
+Do, part 3B, after the answer. 4 items: 4 different. Done on 29 Dec: activities are planned on transfers, lots and batches, with their own filters, and the product has a Responsible. Left: the sign and the next deadline as columns of the lists; the change is ready and waits for Li Wei.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [H-160](h-places-and-packages.md#h-160) | Sequence `stock.warehouse.sequence` | Warehouses | The first warehouse of the list is Odoo's usual one |
-| [L-067](l-sales-and-purchase.md#l-067) | You must set a warehouse on your sale order to proceed. | Orders › Warehouse | An order without one takes the usual warehouse |
-| [N-075](n-prints-and-rights.md#n-075) | Default Warehouse `res.users.property_warehouse_id` | Orders › Warehouse | A usual warehouse for every person |
+| [C-218](c-transfers.md#c-218) | Activity Exception Decoration `stock.picking.activity_exception_decoration` | Transfers › Activity Warning (hidden field) | The sign is worked out, but not shown in the lists yet, because that changes views that stood there before (script ready) |
+| [C-219](c-transfers.md#c-219) | Activity `stock.picking.activity_ids` | Transfers › Activities (tab), Next Activity Deadline (hidden field) | The activities are a tab of the transfer; the next deadline is not shown in the lists yet, because that changes views that stood there before (script ready) |
+| [D-052](d-batches-and-waves.md#d-052) | Activity Exception Decoration `stock.picking.batch.activity_exception_decoration` | Batch Transfers › Activity Warning (hidden field) | The sign is worked out, but not shown in the lists yet, because that changes views that stood there before (script ready) |
+| [G-022](g-lots-and-expiry.md#g-022) | Activity `stock.lot.activity_ids` | Lots & Serial Numbers › Activities (tab), Next Activity Deadline (hidden field) | The activities are a tab of the lot; the next deadline is not shown in the lists yet, because that changes views that stood there before (script ready) |
+
+### <a id="pickdesc"></a>Texts for the warehouse on the picking list
+
+Do, part 3B, after the answer. 4 items: 1 different, 3 missing. The three texts of the product are there since 29 Dec (Casimir). To print them, three look-ups on Product Variants are needed (asked in CLAIMS.md).
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [F-068](f-products-and-forecast.md#f-068) | Description on Picking `product.template.description_picking` | Products | The text can be typed on the product, it is not printed yet |
+| [F-069](f-products-and-forecast.md#f-069) | Description on Receptions `product.template.description_pickingin` | Products | The text can be typed on the product, it is not printed yet |
+| [F-070](f-products-and-forecast.md#f-070) | Description on Delivery Orders `product.template.description_pickingout` | Products | The text can be typed on the product, it is not printed yet |
+| [N-090](n-prints-and-rights.md#n-090) | Picking Operations `action_report_picking` | Transfers › Print › Picking Operations | Without the text of the product for the warehouse |
+
+### <a id="forecastreport"></a>Forecasted report: graph, pairs of supply and demand, Reserve on a line
+
+Do, part 3B, after the answer. 2 items: 2 different. Done on 29 Dec: page Forecast and a button on Reordering Rules. The same button on Products and Product Variants is asked of Casimir in CLAIMS.md.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [F-008](f-products-and-forecast.md#f-008) | View Availability `product.product.action_product_forecast_report` | Product Variants › Incoming and Outgoing; Forecast (page) | No button here; the report itself is there: page Forecast › By Product |
+| [F-017](f-products-and-forecast.md#f-017) | On Hand Forecasted `product.template.action_product_tmpl_forecast_report` | Products › Incoming and Outgoing; Forecast (page) | No button here; the report itself is there: page Forecast › By Product |
+
+### <a id="countdate"></a>Another date for the value of a count
+
+Do, part 3B, after the answer. 2 items: 2 different. A count of 31 December that is typed in January belongs to December. Done on 29 Dec: the day of the count and the accounting date are asked for and kept. The value and its journal entry follow with a change in Invoicing (asked of Casimir in CLAIMS.md).
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [E-073](e-stock-and-counts.md#e-073) | Accounting Date `stock.inventory.adjustment.name.accounting_date` | Stock › Apply All › Accounting Date; Stock Moves › Accounting Date | The date is asked for and kept on the move. The value and its journal entry still take the day of the posting: that workflow belongs to Invoicing |
+| [E-087](e-stock-and-counts.md#e-087) | Accounting Date `stock.quant.accounting_date` | Stock › Apply All › Accounting Date; Stock Moves › Accounting Date | The date is asked for and kept on the move. The value and its journal entry still take the day of the posting: that workflow belongs to Invoicing |
+
+### <a id="doneby"></a>Who did a movement, in Moves History
+
+Do, part 3B, after the answer. 1 item: 1 different. Done on 29 Dec for everything that Inventory posts. Manufacturing, Repair, Unbuild and the till post with their own workflows (asked of hong (Travis) in CLAIMS.md).
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-195](c-transfers.md#c-195) | Done By `stock.move.line.create_uid` | Stock Move Lines › Done By; Moves History | Empty for goods that a manufacturing order, a repair, an unbuild order or the till moved, and for lines from before 29 Dec |
+
+### <a id="parentroutes"></a>Routes of the categories above a product category
+
+Do, part 3B, after the answer. 1 item: 1 different. Done on 29 Dec: the routes of up to five categories above count. That they are shown on the category needs a field on Product Categories (asked of Casimir in CLAIMS.md).
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [F-032](f-products-and-forecast.md#f-032) | Parent Routes `product.category.parent_route_ids` | Product Categories › Routes | The routes of up to five categories above count since 29 Dec; they are not shown on the category itself |
 
 ## Importance 3: comfort
 
@@ -1195,9 +925,58 @@ Leave as it is. 1 item: 1 different. Proposal of 28 Dec, for Li Wei to confirm. 
 
 ## No need: leave as it is
 
+### <a id="smallways"></a>Small differences in the way it works
+
+Leave as it is. 42 items: 42 different. The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [B-053](b-operation-types.md#b-053) | dock_location_stock_picking_type_rel `stock.picking.type.dock_ids` | Operation Types › Docks | Places of other warehouses are offered too |
+| [C-028](c-transfers.md#c-028) | activity of stock.picking `stock_picking_view_activity` | Activities › About Transfers | A board on Activities with one column for each kind; Odoo shows a table of transfers and kinds |
+| [C-099](c-transfers.md#c-099) | Warnings `stock.picking.activities_exception` | Transfers › Filter › Saved › Public › Warnings | The sign comes from the tick Warning on the activity; in Odoo from the activity type Exception |
+| [C-100](c-transfers.md#c-100) | Late Activities `stock.picking.activities_overdue` | Transfers › Filter › Saved › Public › Late Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
+| [C-101](c-transfers.md#c-101) | Today Activities `stock.picking.activities_today` | Transfers › Filter › Saved › Public › Today Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
+| [C-102](c-transfers.md#c-102) | Future Activities `stock.picking.activities_upcoming_all` | Transfers › Filter › Saved › Public › Future Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
+| [C-160](c-transfers.md#c-160) | Forecast Availability `stock.move.forecast_availability` | Transfers › Operations › Forecast; Stock Moves › Forecast | Worked out when an operation begins to wait, every hour and each morning, not at each opening of the list; an arrival on the same day counts as in time |
+| [C-174](c-transfers.md#c-174) | Picked `stock.move.picked` | Stock Moves › Picked | Stays empty on operations that went out without it; Odoo ticks them at Validate. When it is taken off, wait five seconds before Validate |
+| [C-180](c-transfers.md#c-180) | Unit `stock.move.product_uom` | Stock Moves › Unit | Offers the unit and the packagings of the product, not the units of vendor prices and bills of materials |
+| [C-250](c-transfers.md#c-250) | Product Availability `stock.picking.products_availability` | Transfers › Product Availability (form), Availability (lists) | Worked out when an operation begins to wait, every hour and each morning, not at each opening of the list; an arrival on the same day counts as in time |
+| [C-275](c-transfers.md#c-275) | A changed demand on a confirmed delivery | Stock Moves › Demand | The goods are reserved again at once; Odoo waits for Check Availability |
+| [C-281](c-transfers.md#c-281) | Goods in transit between two warehouses keep lot and package | Transfers | Yes; but when the receipt was unreserved in between, it takes the oldest free ones |
+| [C-289](c-transfers.md#c-289) | What was ordered for one order waits for it | Transfers | When only a part has arrived, the rest may be taken from free stock |
+| [C-312](c-transfers.md#c-312) | What was not done leaves the transfer for the backorder | Transfers › Create Backorder | An operation with nothing done also stays on the done transfer, as cancelled |
+| [D-024](d-batches-and-waves.md#d-024) | Late Activities `stock.picking.batch.activities_overdue` | Batch Transfers › Filter › Saved › Public › Late Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
+| [D-025](d-batches-and-waves.md#d-025) | Today Activities `stock.picking.batch.activities_today` | Batch Transfers › Filter › Saved › Public › Today Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
+| [D-026](d-batches-and-waves.md#d-026) | Future Activities `stock.picking.batch.activities_upcoming_all` | Batch Transfers › Filter › Saved › Public › Future Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
+| [D-078](d-batches-and-waves.md#d-078) | A batch is posted as a whole or not at all | Batch Transfers › Validate | When one transfer is refused, the others are posted and a card names the one |
+| [E-002](e-stock-and-counts.md#e-002) | form of stock.inventory.conflict `stock_inventory_conflict_form_view` | Stock › Filter › Saved › Public › Conflicts; Stock › Apply All | A saved list instead of a window; what to do with them is chosen in the window of Apply All, for all ticked lines |
+| [E-168](e-stock-and-counts.md#e-168) | You cannot delete a scrap which is done. | Scrap | A done scrap is closed about 30 seconds after it is done; until then the menu still offers Delete |
+| [E-171](e-stock-and-counts.md#e-171) | Warehouse Metrics: Ageing stock qty by product and creation date | Inventory Reporting › Stock Age: Stock Quantity by Product and Quarter Received | By the day the goods came in, not by the day the stock line was made |
+| [E-172](e-stock-and-counts.md#e-172) | Warehouse Metrics: Ageing stock value by product and creation date | Inventory Reporting › Stock Age: Stock Value by Product and Quarter Received; Stock Value by Quarter Received | By the day the goods came in, not by the day the stock line was made |
+| [G-005](g-lots-and-expiry.md#g-005) | Location `stock.lot.action_lot_open_quants` | Lots & Serial Numbers › Location | The list also names customers and vendors, not only our own places |
+| [G-009](g-lots-and-expiry.md#g-009) | Late Activities `stock.lot.activities_overdue` | Lots & Serial Numbers › Filter › Saved › Public › Late Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
+| [G-010](g-lots-and-expiry.md#g-010) | Today Activities `stock.lot.activities_today` | Lots & Serial Numbers › Filter › Saved › Public › Today Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
+| [G-011](g-lots-and-expiry.md#g-011) | Future Activities `stock.lot.activities_upcoming_all` | Lots & Serial Numbers › Filter › Saved › Public › Future Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
+| [G-033](g-lots-and-expiry.md#g-033) | Customer `stock.lot.partner_ids` | Lots & Serial Numbers › Customers, Quantity at Customers | Kept for good, also after a return. The customer of a made product reaches the lots that were used in it, one step down; Odoo goes all the way (here: button Traceability) |
+| [H-076](h-places-and-packages.md#h-076) | Location `stock.package.location_id` | Packages › Location | Read-only: Relocate moves the goods |
+| [H-171](h-places-and-packages.md#h-171) | The weight of a package follows its lines | Packages › Weight | Worked out at Put In Pack and at Validate; a quantity changed by hand in between counts after Validate |
+| [I-010](i-routes-and-replenishment.md#i-010) | form of stock.rules.report `view_stock_rules_report` | Products › Routes Report (button); Stock Report › Product Routes (view) | Pick lists on the screen instead of a window first |
+| [I-025](i-routes-and-replenishment.md#i-025) | Overview `stock.rules.report.print_report` | Products › Routes Report (button); Stock Report › Product Routes (view) | No button needed: the picture stands there at once |
+| [I-058](i-routes-and-replenishment.md#i-058) | Warehouse `product.replenish.warehouse_id` | Product Variants › Replenish (Warehouse) | Opens empty and has to be chosen; Odoo offers the usual warehouse |
+| [I-071](i-routes-and-replenishment.md#i-071) | Lead Time `stock.replenishment.option.lead_time` | Reordering Rules › Replenishment Information › Warehouses › Lead Time | The days of the way by the route that is chosen; Odoo shows the days of the rule that supplies the other warehouse |
+| [I-103](i-routes-and-replenishment.md#i-103) | Push Applicability `stock.rule.push_domain` | Stock Rules › Push Applicability | A condition is typed; Odoo has a builder in which it is chosen |
+| [I-131](i-routes-and-replenishment.md#i-131) | Archiving a route archives its rules | Routes › Archive | All its rules go along; Odoo leaves out those whose destination is archived |
+| [I-133](i-routes-and-replenishment.md#i-133) | Automatic No Step Added: the goods go on without a transfer of their own | Stock Rules › Automatic Move | A second rule of this kind behind the first, or one that stands on a place above the destination, makes a normal transfer; putaway rules are not followed at the new place |
+| [I-135](i-routes-and-replenishment.md#i-135) | People are told when a procurement fails | Reordering Rules › Activities, Replenishment Result; Orders | For a rule on Auto a to-do on the rule, in Odoo on the product. For goods of an order a notice to the salesperson and to the person responsible for the product |
+| [I-141](i-routes-and-replenishment.md#i-141) | What is missing is ordered for exactly this order (Replenish on Order) | Routes › Replenish on Order (MTO) | Every delivery has its own line on the request for quotation. When nothing can be ordered, the goods come from stock and the order says so. Parts of manufacturing orders do not use it |
+| [I-144](i-routes-and-replenishment.md#i-144) | Missing goods without a rule are suggested | Reordering Rules | Worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10; Odoo does it each time the list is opened |
+| [J-058](j-delivery-methods.md#j-058) | Only the delivery methods that fit are offered | Orders › Add Shipping | All are offered; one that does not fit is refused, with the reason |
+| [L-007](l-sales-and-purchase.md#l-007) | Lots/Serial Numbers `res.partner.action_view_stock_serial` | Contacts › Lots/Serial Numbers (tab) | With the lots of the contacts one level below; Odoo takes all levels |
+| [N-077](n-prints-and-rights.md#n-077) | Product Routes Report `action_report_stock_rule` | Products › Routes Report (button); Stock Report › Product Routes (view) | Columns in the way of the goods; a pull rule is drawn to the place to which EMS sends the goods |
+
 ### <a id="switches"></a>Settings that switch a function on
 
-Leave as it is. 33 items: 33 different. In EMS these functions are always on: less to set up. What decides is the product, the warehouse or the operation type.
+Leave as it is. 34 items: 34 different. In EMS these functions are always on: less to set up. What decides is the product, the warehouse or the operation type.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -1207,6 +986,7 @@ Leave as it is. 33 items: 33 different. In EMS these functions are always on: le
 | [A-054](a-menus-and-settings.md#a-054) | Track following dates on lots & serial numbers: best before, removal, end of life, alert. Such dates are set automatically at lot/serial number … `expiration_dates_serial_numbers.module_product_expiry` | Lots & Serial Numbers; Products (days) | Always there, no switch |
 | [A-056](a-menus-and-settings.md#a-056) | `full_traceability.group_stock_lot_print_gs1` | Operation Types › GS1 Code on Lot Labels | An option of each operation type instead of one for the company |
 | [A-057](a-menus-and-settings.md#a-057) | `full_traceability.group_stock_production_lot` | Lots & Serial Numbers; Products › Tracking | Always there, no switch |
+| [A-058](a-menus-and-settings.md#a-058) | `group_expiry_date_on_delivery_slip.group_expiry_date_on_delivery_slip` | Transfers › Print › Delivery Slip (also printed by itself after Validate) | Always printed when the lot has a date, no switch for it |
 | [A-059](a-menus-and-settings.md#a-059) | `group_lot_on_delivery_slip.group_lot_on_delivery_slip` | Transfers › Print › Delivery Slip | Lots are always on the slip, no switch |
 | [A-062](a-menus-and-settings.md#a-062) | This adds a dropshipping route to apply on products in order to request your vendors to deliver to your customers. A product to dropship will … `module_stock_dropshipping` | Routes › Dropship | Always there, no switch |
 | [A-063](a-menus-and-settings.md#a-063) | `owner_stored_products.group_stock_tracking_owner` | Transfers › Assign Owner; Stock › Owner | Always there, no switch |
@@ -1291,32 +1071,26 @@ Leave as it is. 20 items: 19 different, 1 missing. Not for the user of Odoo eith
 | [I-107](i-routes-and-replenishment.md#i-107) | Warehouse `stock.rule.warehouse_id` | Stock Rules | Developer mode only in Odoo; kept, hidden in EMS |
 | [L-023](l-sales-and-purchase.md#l-023) | Propagate Cancel `purchase.order.propagate_cancel` | Purchase Order Lines | Developer mode only in Odoo |
 
-### <a id="smallways"></a>Small differences in the way it works
+### <a id="smallplaces"></a>The same information in another place
 
-Leave as it is. 20 items: 20 different. The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes.
+Leave as it is. 14 items: 14 different. The information is there, in another place.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [B-053](b-operation-types.md#b-053) | dock_location_stock_picking_type_rel `stock.picking.type.dock_ids` | Operation Types › Docks | Places of other warehouses are offered too |
-| [C-174](c-transfers.md#c-174) | Picked `stock.move.picked` | Stock Moves › Picked | Stays empty on operations that went out without it; Odoo ticks them at Validate. When it is taken off, wait five seconds before Validate |
-| [C-180](c-transfers.md#c-180) | Unit `stock.move.product_uom` | Stock Moves › Unit | Offers the unit and the packagings of the product, not the units of vendor prices and bills of materials |
-| [C-250](c-transfers.md#c-250) | Product Availability `stock.picking.products_availability` | Transfers › Product Availability | On the form, not in the list; an arrival on the same day counts as on time |
-| [C-275](c-transfers.md#c-275) | A changed demand on a confirmed delivery | Stock Moves › Demand | The goods are reserved again at once; Odoo waits for Check Availability |
-| [C-281](c-transfers.md#c-281) | Goods in transit between two warehouses keep lot and package | Transfers | Yes; but when the receipt was unreserved in between, it takes the oldest free ones |
-| [C-289](c-transfers.md#c-289) | What was ordered for one order waits for it | Transfers | When only a part has arrived, the rest may be taken from free stock |
-| [C-312](c-transfers.md#c-312) | What was not done leaves the transfer for the backorder | Transfers › Create Backorder | An operation with nothing done also stays on the done transfer, as cancelled |
-| [D-078](d-batches-and-waves.md#d-078) | A batch is posted as a whole or not at all | Batch Transfers › Validate | When one transfer is refused, the others are posted and a card names the one |
-| [E-168](e-stock-and-counts.md#e-168) | You cannot delete a scrap which is done. | Scrap | A done scrap is closed about 30 seconds after it is done; until then the menu still offers Delete |
-| [G-005](g-lots-and-expiry.md#g-005) | Location `stock.lot.action_lot_open_quants` | Lots & Serial Numbers › Location | The list also names customers and vendors, not only our own places |
-| [H-076](h-places-and-packages.md#h-076) | Location `stock.package.location_id` | Packages › Location | Read-only: Relocate moves the goods |
-| [H-171](h-places-and-packages.md#h-171) | The weight of a package follows its lines | Packages › Weight | Worked out at Put In Pack and at Validate; a quantity changed by hand in between counts after Validate |
-| [I-058](i-routes-and-replenishment.md#i-058) | Warehouse `product.replenish.warehouse_id` | Product Variants › Replenish (Warehouse) | Opens empty; left empty, the usual warehouse is taken |
-| [I-103](i-routes-and-replenishment.md#i-103) | Push Applicability `stock.rule.push_domain` | Stock Rules › Push Applicability | A condition is typed; Odoo has a builder in which it is chosen |
-| [I-131](i-routes-and-replenishment.md#i-131) | Archiving a route archives its rules | Routes › Archive | All its rules go along; Odoo leaves out those whose destination is archived |
-| [I-133](i-routes-and-replenishment.md#i-133) | Automatic No Step Added: the goods go on without a transfer of their own | Stock Rules › Automatic Move | A second rule of this kind behind the first, or one that stands on a place above the destination, makes a normal transfer; putaway rules are not followed at the new place |
-| [I-141](i-routes-and-replenishment.md#i-141) | What is missing is ordered for exactly this order (Replenish on Order) | Routes › Replenish on Order (MTO) | Every delivery has its own line on the request for quotation. When nothing can be ordered, the goods come from stock and the order says so. Parts of manufacturing orders do not use it |
-| [I-144](i-routes-and-replenishment.md#i-144) | Missing goods without a rule are suggested | Reordering Rules | Worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10; Odoo does it each time the list is opened |
-| [J-058](j-delivery-methods.md#j-058) | Only the delivery methods that fit are offered | Orders › Add Shipping | All are offered; one that does not fit is refused, with the reason |
+| [A-011](a-menus-and-settings.md#a-011) | Inventory › Configuration › Delivery › menu_delivery_zip_prefix `menu_delivery_zip_prefix` | Delivery Methods › ZIP Prefixes | A text on the delivery method instead of a list of prefixes of its own |
+| [A-031](a-menus-and-settings.md#a-031) | `sale_menu_action_delivery_carrier_form` | Delivery Methods | One place only, under Inventory › Warehouse Setup; no second menu in Sales |
+| [C-161](c-transfers.md#c-161) | Inventory `stock.move.is_inventory` | Stock Move Lines › Inventory Adjustment History | In a view of its own |
+| [C-171](c-transfers.md#c-171) | Packaging `stock.move.packaging_uom_id` | Transfers › Print › Picking Operations and Delivery Slip; Batch Transfers › Print | Printed as "2 Dozens (24 Units)"; the pack is the unit of the line, no column on the screen |
+| [C-172](c-transfers.md#c-172) | Packaging Quantity `stock.move.packaging_uom_qty` | Transfers › Print › Picking Operations and Delivery Slip; Batch Transfers › Print | As C-171 |
+| [C-173](c-transfers.md#c-173) | Partner `stock.move.partner_id` | Transfers › Contact | On the transfer |
+| [C-203](c-transfers.md#c-203) | Source `stock.move.line.origin` | Transfers › Source Document | On the transfer |
+| [C-216](c-transfers.md#c-216) | Scheduled Date `stock.move.line.scheduled_date` | Stock Moves › Scheduled Date | On the operation |
+| [C-235](c-transfers.md#c-235) | Lot/Serial Number `stock.picking.lot_id` | Stock Move Lines › Moves History; Lots & Serial Numbers › Traceability | Transfers are found by lot through their lines |
+| [C-249](c-transfers.md#c-249) | Product `stock.picking.product_id` | Stock Move Lines › Moves History (quick filter Product); Operation Deck › Transfers | Transfers are found by product through their lines |
+| [D-059](d-batches-and-waves.md#d-059) | Stock moves `stock.picking.batch.move_ids` | Batch Transfers › Detailed Operations, Transfers | The operations are seen on each transfer |
+| [E-095](e-stock-and-counts.md#e-095) | Inventoried Quantity `stock.quant.inventory_quantity_auto_apply` | Stock › Count, Apply | Two presses instead of typing over the quantity |
+| [H-078](h-places-and-packages.md#h-078) | Owner `stock.package.owner_id` | Packages › Contents | The owner stands on the lines of the contents |
+| [I-052](i-routes-and-replenishment.md#i-052) | Forecasted Quantity `product.replenish.forecasted_quantity` | Product Variants › Forecasted | On the form behind the window |
 
 ### <a id="courier-abroad"></a>Couriers of other countries
 
@@ -1338,24 +1112,19 @@ Leave as it is. 13 items: 13 missing. USA, Belgium, France, India, Australia and
 | [P-061](p-paid-parts.md#p-061) | Pickup points of the courier | Delivery Methods | Sendcloud, only from eight European countries |
 | [P-080](p-paid-parts.md#p-080) | The address is checked by the courier | Contacts | UPS, only in the United States and Puerto Rico |
 
-### <a id="smallplaces"></a>The same information in another place
+### <a id="stricter"></a>EMS refuses more than Odoo
 
-Leave as it is. 12 items: 12 different. The information is there, in another place.
+Leave as it is. 7 items: 7 different. On purpose.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [A-011](a-menus-and-settings.md#a-011) | Inventory › Configuration › Delivery › menu_delivery_zip_prefix `menu_delivery_zip_prefix` | Delivery Methods › ZIP Prefixes | A text on the delivery method instead of a list of prefixes of its own |
-| [A-031](a-menus-and-settings.md#a-031) | `sale_menu_action_delivery_carrier_form` | Delivery Methods | One place only, under Inventory › Warehouse Setup; no second menu in Sales |
-| [C-161](c-transfers.md#c-161) | Inventory `stock.move.is_inventory` | Stock Move Lines › Inventory Adjustment History | In a view of its own |
-| [C-173](c-transfers.md#c-173) | Partner `stock.move.partner_id` | Transfers › Contact | On the transfer |
-| [C-203](c-transfers.md#c-203) | Source `stock.move.line.origin` | Transfers › Source Document | On the transfer |
-| [C-216](c-transfers.md#c-216) | Scheduled Date `stock.move.line.scheduled_date` | Stock Moves › Scheduled Date | On the operation |
-| [C-235](c-transfers.md#c-235) | Lot/Serial Number `stock.picking.lot_id` | Stock Move Lines › Moves History; Lots & Serial Numbers › Traceability | Transfers are found by lot through their lines |
-| [C-249](c-transfers.md#c-249) | Product `stock.picking.product_id` | Stock Move Lines › Moves History (quick filter Product); Operation Deck › Transfers | Transfers are found by product through their lines |
-| [D-059](d-batches-and-waves.md#d-059) | Stock moves `stock.picking.batch.move_ids` | Batch Transfers › Detailed Operations, Transfers | The operations are seen on each transfer |
-| [E-095](e-stock-and-counts.md#e-095) | Inventoried Quantity `stock.quant.inventory_quantity_auto_apply` | Stock › Count, Apply | Two presses instead of typing over the quantity |
-| [H-078](h-places-and-packages.md#h-078) | Owner `stock.package.owner_id` | Packages › Contents | The owner stands on the lines of the contents |
-| [I-052](i-routes-and-replenishment.md#i-052) | Forecasted Quantity `product.replenish.forecasted_quantity` | Product Variants › Forecasted | On the form behind the window |
+| [C-322](c-transfers.md#c-322) | You can not delete moves linked to another operation | Transfers › Operations | Nobody can delete an operation: delete is switched off on the worksheet and in the list on the transfer; a detailed line goes with Delete Line, a transfer with Cancel Transfer |
+| [F-110](f-products-and-forecast.md#f-110) | Warning!: This product has been used in at least one inventory movement. It is not advised to change the Product Type since it can lead to inconsistencies. A better solution could be to … | Products › Product Type, Track Inventory | Locked while there is stock; Odoo only warns |
+| [F-118](f-products-and-forecast.md#f-118) | As other units of measure (ex : %(problem_uom)s) than %(uom)s have already been used for this product, the change of unit of measure can not be done.If you want to change it, please archive … | Products › Unit | The unit is locked while there is stock or a sale; Odoo refuses only when another unit was used |
+| [F-119](f-products-and-forecast.md#f-119) | As other units of measure (ex : %(problem_uom)s) than %(uom)s have already been used for this product, the change of unit of measure can not be done.If you want to change it, please archive … | Products › Unit | The unit is locked while there is stock or a sale; Odoo refuses only when another unit was used |
+| [H-106](h-places-and-packages.md#h-106) | Package Type `stock.package.type.name` | Package Types › Package Type | A name can be used only once |
+| [H-136](h-places-and-packages.md#h-136) | Storage Category `stock.storage.category.name` | Storage Categories › Storage Category | A name can be used only once |
+| [N-075](n-prints-and-rights.md#n-075) | Default Warehouse `res.users.property_warehouse_id` | Default Warehouses; Orders › Warehouse | Without a line for the salesperson the field stays empty and has to be filled (decided by Li Wei, 28 Dec); Odoo takes the first warehouse |
 
 ### <a id="othermessage"></a>Another way instead of a refusal
 
@@ -1369,19 +1138,6 @@ Leave as it is. 6 items: 6 different. In EMS the value follows by itself or cann
 | [J-072](j-delivery-methods.md#j-072) | unique (name) \| Prefix already exists! | Delivery Methods › Zip Prefixes | A text on the method instead of a list of prefixes |
 | [J-081](j-delivery-methods.md#j-081) | Your delivery method has no redirect on courier provider's website to track this order. | Transfers › Tracking URL | A link in the form; without one the field is empty and nothing is said |
 | [L-069](l-sales-and-purchase.md#l-069) | Warning!: Do not forget to change the partner on the following delivery orders: %s | Orders › Delivery Address | No warning: the open deliveries take the new address by themselves |
-
-### <a id="stricter"></a>EMS refuses more than Odoo
-
-Leave as it is. 6 items: 6 different. On purpose.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-322](c-transfers.md#c-322) | You can not delete moves linked to another operation | Transfers › Operations | Nobody can delete an operation: delete is switched off on the worksheet and in the list on the transfer; a detailed line goes with Delete Line, a transfer with Cancel Transfer |
-| [F-110](f-products-and-forecast.md#f-110) | Warning!: This product has been used in at least one inventory movement. It is not advised to change the Product Type since it can lead to inconsistencies. A better solution could be to … | Products › Product Type, Track Inventory | Locked while there is stock; Odoo only warns |
-| [F-118](f-products-and-forecast.md#f-118) | As other units of measure (ex : %(problem_uom)s) than %(uom)s have already been used for this product, the change of unit of measure can not be done.If you want to change it, please archive … | Products › Unit | The unit is locked while there is stock or a sale; Odoo refuses only when another unit was used |
-| [F-119](f-products-and-forecast.md#f-119) | As other units of measure (ex : %(problem_uom)s) than %(uom)s have already been used for this product, the change of unit of measure can not be done.If you want to change it, please archive … | Products › Unit | The unit is locked while there is stock or a sale; Odoo refuses only when another unit was used |
-| [H-106](h-places-and-packages.md#h-106) | Package Type `stock.package.type.name` | Package Types › Package Type | A name can be used only once |
-| [H-136](h-places-and-packages.md#h-136) | Storage Category `stock.storage.category.name` | Storage Categories › Storage Category | A name can be used only once |
 
 ### <a id="properties"></a>Properties: extra fields added by a user
 
