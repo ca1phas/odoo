@@ -379,7 +379,7 @@ figcaption b{color:var(--ink-2);font-weight:500}
   <h1>Nocoly Ground-Up Build</h1>
   <p class="lede">Eleven phases. One builds the worksheets every app relates into; the other ten are Odoo's own app groups, added whole. Within each phase, worksheets and their relations go in one at a time, in dependency order.</p>
   <div class="byline">
-    <span>11 phases</span><span>232 worksheets</span><span>~37 weeks at 40 h/wk</span><span>ca1phas/odoo @ 7bbce824</span><span>plan 14 Sep 2026</span><span>status 15 Dec 2026</span>
+    <span>11 phases</span><span>232 worksheets</span><span>~37 weeks at 40 h/wk</span><span>ca1phas/odoo @ 7bbce824</span><span>plan 14 Sep 2026</span><span>status 29 Dec 2026</span>
   </div>
 </header>
 
@@ -403,54 +403,56 @@ figcaption b{color:var(--ink-2);font-weight:500}
     <div class="wall" id="wall"></div>
     <div class="wdetail" id="detail"></div>
   </div>
-  <p class="figcap"><b>Live</b>, on when the page opens, shows what stands in the app on 15 December 2026: solid bricks are built, dashed ones are not. Switch it off to use the plan itself — drag the slider to add phases. Switch a feature bundle off and the worksheets that use it turn dotted; switch off one another phase hard-depends on and they turn orange. Every phase can be built in its numbered order.</p>
+  <p class="figcap"><b>Live</b>, on when the page opens, shows what stands in the app on 29 December 2026: solid bricks are built, dashed ones are not. Switch it off to use the plan itself — drag the slider to add phases. Switch a feature bundle off and the worksheets that use it turn dotted; switch off one another phase hard-depends on and they turn orange. Every phase can be built in its numbered order.</p>
   <div class="note">
-    <p><b>Where the build actually is — 15 December 2026.</b> Read from the live app, now named <b>EMS</b>, on 18 December: 149 worksheets
-    and 577 workflows, most of the early ones built in the browser after September. Measured against this plan, <b>Phases 1 to 8
-    all stand</b>: overnight on 14–15 December Manufacturing, Repair and Maintenance finished Phase 4, Project and
-    Timesheet built Phase 6 on the Analytic Accounting bundle, and early on 15 December <b>Phase 7, Human Resources</b> —
-    Employees, Time Off, Recruitment and Fleet — was built, and later that day <b>Phase 8, Finance</b> — Expenses, Bank Statements and Bank Reconciliation; all of it tested through the API with TEST records,
-    not yet checked in a browser. Phase 5, Point of Sale, is built. The wall below opens on <b>Live</b>: what stands in the app today, solid when built and dashed when not.</p>
-    <p><b>Phase 1 — built; close-out under way.</b> All seven core worksheets, and fifteen of the eighteen
-    bundles: Analytic Accounting was built on 15 December for Phase 6, and the other three are not needed now (decided 14 December). Re-checked live that day: none of the five defects
-    found in September is known to be open, no <code>TEST</code> record from the hand-offs is left, and Payment Terms now
-    marks a term that does not add up to 100 %. Still open: people in the four accounting roles (all four are empty), the
-    same role settings on the worksheets built since, and a reviewer's sign-off.</p>
-    <p><b>Phase 2 CRM — built; tested through the API.</b> Stages, Lost Reasons and Leads stand, with the pipeline
-    board grouped by stage and Won, Lost (with a lost reason) and Restore. On 14 December an order gained its
-    <b>Opportunity</b>, and a lead a <b>New Quotation</b> button that makes a quotation linked back to it; a stage moved
-    outside the buttons now wins or reopens the opportunity, as Odoo does. <b>One finding holds up sign-off:</b> Leads
-    holds 22 records — 18 from earlier tests, 4 from this one — but no listing returns them, so the boards may be empty
-    in the browser. Recurring Plans is hidden, as the feature is off in Odoo. Not yet checked in the browser.</p>
-    <p><b>Phase 3 Sales — built and in use.</b> 47 orders, with pricelists, fiscal positions, templates kept on Orders
-    itself, and invoicing and delivery status worked out from the lines.</p>
-    <p><b>Phase 4 Inventory &amp; Manufacturing — built.</b> Inventory is built and running: 26 worksheets with transfers,
-    stock moves, balances and daily jobs. <b>Purchase was built on 14 December</b>: requests for quotation and purchase
-    orders, a receipt into Inventory on Confirm Order, and a vendor bill into Invoices from Create Bill; it holds only
-    test orders so far. <b>Manufacturing, Repair and Maintenance were built on 14–15
-    December</b>, core models only: bills of materials and manufacturing orders that use and make stock through
-    Inventory's own transfers, work centers and operations; repair orders whose parts leave stock the same way; equipment
-    and maintenance requests on a board. Tested through the API with TEST records; Shah Alam has no real manufacturing
-    operation type yet.</p>
-    <p><b>Phase 5 Point of Sale — built.</b> Sixteen worksheets and a till terminal; four sessions and fifteen orders so
-    far. It was built alongside Inventory, which it needs.</p>
-    <p><b>Phase 6 Services — built 15 December; tested through the API.</b> Projects, each with its own analytic
-    account, and tasks on a board by stage. Time is entered as analytic lines against a task, and a task shows the time
-    spent and remaining. Since Phase 7 a timesheet's employee is a real employee, filled from the user; its cost
-    (minus hours times the employee's hourly cost) is filled in automatically, switched on by the owner on 15 December.
-    The Analytic Accounting bundle was built first for it. Not yet checked in the browser.</p>
-    <p><b>Phase 7 Human Resources — built 15 December; tested through the API.</b> Employees with versions for their
-    contract details, departments and job positions; time off counted Monday to Friday, refused beyond the allocation or
-    on a mandatory day, approved by the type's rule, with allocations and a nightly accrual; applicants on a board by
-    stage, hired into employees; vehicles with odometer, contracts that flag their expiry each night, services and driver
-    history. Linked to timesheets, equipment and vehicles. Not yet checked in the browser.</p>
-    <p><b>Phase 8 Finance — built 15 December; tested through the API.</b> Expenses are submitted, approved, posted as a
+    <p><b>Where the build actually is — 29 December 2026.</b> Read from the live app, named <b>EMS</b>, on 29 December
+    at 14:30 (UTC+8): 217 worksheets, 26 custom pages and 1,468 workflows (1,436 on, 32 off). Measured against this plan,
+    <b>Phases 1 to 8 all stand</b>, with 17 of the 18 feature bundles. Phases 9, 10 and 11 are not started. The app has
+    also grown past this plan: Attendances, stock valuation by average cost, FIFO or at invoicing, kits, landed costs,
+    fixed assets, MyInvois e-invoices, statements of account, accounting reports, sixteen Operation Deck pages (one per
+    module), a Simplified Chinese language pack, 32 roles, and one look for every e-mail and PDF print. <b>Phases 1 to 8
+    have now been tested in the browser</b>, not only through the API: a whole-app run on 19–21 December; a user-flow
+    test on 24–25 December of 191 jobs in 11 modules, whose 128 bugs and 110 missing features were all repaired or built
+    by 26 December; and from 26 December an end-to-end test of 251 flows, run round after round. It was paused on
+    28 December with 165 of the 251 flows right in every step twice in a row; the other 86 wait for it to go on. Most
+    records in the app come from these tests: 1,373 of the 1,455 orders were made on or after 24 December. The wall below
+    opens on <b>Live</b>: what stands in the app today, solid when built and dashed when not.</p>
+    <p><b>Phase 1 — built.</b> All seven core worksheets and 17 of the 18 bundles. Analytic Accounting was built on
+    15 December for Phase 6. Variants (Attributes, Attribute Values and the two tables that tie them to products) and
+    Multi-currency (Currencies and Currency Rates) were built on 22 December. Only Quote Builder is not built: on
+    14 December it was judged not needed now. The four accounting roles hold only the owner's own account; no other user
+    is in a module role yet.</p>
+    <p><b>Phase 2 CRM — built; tested in the browser.</b> Stages, Lost Reasons and Leads, with the pipeline board by
+    stage, Won, Lost and Restore, a <b>New Quotation</b> button on a lead and an <b>Opportunity</b> on each order. The
+    finding of 14 December is closed: the leads were there all along, and a listing without a view had left them out
+    (found 23 December). The user-flow test found 17 bugs and 15 missing features in CRM; all are repaired or built.</p>
+    <p><b>Phase 3 Sales — built; tested in the browser.</b> Quotations and orders with pricelists, fiscal positions,
+    templates and optional lines, sent by e-mail with a link to sign online; invoicing and delivery status are worked out
+    from the lines. 1,455 orders, most of them from the tests.</p>
+    <p><b>Phase 4 Inventory &amp; Manufacturing — built; tested in the browser.</b> Inventory now has 32 worksheets:
+    transfers and batch transfers, routes and reordering rules, lots, serial numbers and packages, barcode scanning,
+    label printing and landed costs. Its part 3A (lead times, dropship, several routes on one line) was finished on
+    29 December, and part 3B (screens, reports and prints) is under way. Purchase has purchase orders, vendor pricelists,
+    receipts and vendor bills. Manufacturing has 14 worksheets: bills of materials with kits and by-products, work
+    orders, unbuild orders and backorders. Repair has parts and services and makes quotations and invoices; Maintenance
+    has equipment, teams and recurring requests.</p>
+    <p><b>Phase 5 Point of Sale — built; tested in the browser.</b> 19 worksheets and a till terminal, with sessions,
+    cash moves, counts by payment method, combos, presets, printers and e-invoice requests. 139 sessions and 478 orders,
+    most of them from the tests.</p>
+    <p><b>Phase 6 Services — built 15 December; tested in the browser.</b> Projects, each with its own analytic
+    account; tasks on a board by stage; milestones and project updates. Time is entered against a task as analytic
+    lines, with its cost filled in from the employee. A service sold on an order now makes its own project and task.</p>
+    <p><b>Phase 7 Human Resources — built 15 December; tested in the browser.</b> Employees with versions, departments
+    and job positions; time off with allocations, accrual plans, public holidays and mandatory days; applicants on a
+    board, with talent pools and job boards; vehicles with contracts, services, odometer and costs. <b>Attendances</b>,
+    which is not in this plan, was added on 28 December: people check in and out on a phone or a shared tablet, with
+    overtime and monthly hours. It holds no attendance yet.</p>
+    <p><b>Phase 8 Finance — built 15 December; tested in the browser.</b> Expenses are submitted, approved, posted as a
     receipt to the employee or as a company-paid entry, and followed to Paid. Bank statements carry their balance from one
     to the next, and each bank transaction makes and posts its own journal entry. <b>Validate</b> reconciles a transaction
     with bills, invoices, payments and expenses to reimburse — in full or in part, several at once, a small difference
-    written off to an account — and <b>Unreconcile</b> undoes it; the document's payment status follows each time. Built on
-    the Journal Items, Reconciliations and matching that already stood. Not yet checked in the browser. Phases 9, 10 and
-    11 are not started.</p>
+    written off to an account — and <b>Unreconcile</b> undoes it; the document's payment status follows each time. The
+    user-flow test found 13 bugs and 5 missing features in finance and accounting; all are repaired or built.</p>
   </div>
 </section>
 
@@ -844,8 +846,8 @@ const PHASES=[
   const PHNAME={1:'Core Foundation'}; PHASES.forEach(p=>PHNAME[p[0]]=p[1]);
   const on=new Set(['bcat','bcoa','bterm','bgeo','btax','butm','bteam','bpay','bpl','bplan','bfp','binc','bcombo','btag']);
   let live=true;
-  const LIVE=new Set(["contacts", "units", "products", "variants", "journals", "invoices", "invlines", "taxes", "accounts", "categories", "terms", "termlines", "paymeth", "payments", "pricelists", "pricerules", "campaigns", "sources", "mediums", "teams", "countries", "states", "fiscal", "incoterms", "combos", "comboitems", "acttypes", "actplans", "actsteps", "tags", "stages", "lost", "recur", "leads", "orders", "ordl", "pospm", "poscfg", "possess", "posord", "posline", "pospay", "poscat", "posbill", "posnote", "pospre", "posprn", "poslot", "purchase", "stock", "recon", "expense", "bankst", "anaacc", "analine", "mrp", "maint", "repair", "project", "timesheet", "hr", "timeoff", "recruit", "fleet"]);
-  const LIVELBL='Live — what stands in the app, 15 Dec 2026', LIVEBTN='Live — the app on 15 Dec 2026', LIVESTATS=(b,d)=>`<span>plan worksheets standing in the app <b>${b}</b> of 234</span><span>solid = built · dashed = not built</span>`+(d?`<span>degraded <b>${d}</b> — an optional bundle they use is not built</span>`:``), LIVESAY=id=>`<br><span class="k">in the app</span> ${LIVE.has(id)?`built`:`<span class="miss">not built</span>`}`;
+  const LIVE=new Set(["contacts", "units", "products", "variants", "journals", "invoices", "invlines", "taxes", "accounts", "categories", "terms", "termlines", "paymeth", "payments", "pricelists", "pricerules", "campaigns", "sources", "mediums", "teams", "countries", "states", "fiscal", "incoterms", "combos", "comboitems", "acttypes", "actplans", "actsteps", "tags", "stages", "lost", "recur", "leads", "orders", "ordl", "pospm", "poscfg", "possess", "posord", "posline", "pospay", "poscat", "posbill", "posnote", "pospre", "posprn", "poslot", "purchase", "stock", "recon", "expense", "bankst", "anaacc", "analine", "mrp", "maint", "repair", "project", "timesheet", "hr", "timeoff", "recruit", "fleet", "attrs", "attrvals", "attrlines", "tav", "currencies"]);
+  const LIVELBL='Live — what stands in the app, 29 Dec 2026', LIVEBTN='Live — the app on 29 Dec 2026', LIVESTATS=(b,d)=>`<span>plan worksheets standing in the app <b>${b}</b> of 234</span><span>solid = built · dashed = not built</span>`+(d?`<span>degraded <b>${d}</b> — an optional bundle they use is not built</span>`:``), LIVESAY=id=>`<br><span class="k">in the app</span> ${LIVE.has(id)?`built`:`<span class="miss">not built</span>`}`;
   const META={}; // id -> {name, sub, deps, kind, count, course}
   CORE.forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'core',count:1,course:1});
   BUNDLES.forEach(b=>b[4].forEach(w=>META[w[0]]={name:w[1],sub:w[2],deps:w[3],kind:'bundle',count:1,course:1,bundle:b[0]}));

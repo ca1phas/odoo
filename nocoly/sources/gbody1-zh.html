@@ -12,7 +12,7 @@
   <h1>Nocoly 从零搭建</h1>
   <p class="lede">十一个阶段。第一个阶段搭的是所有 app 都要关联进去的 worksheet；其余十个就是 Odoo 自己的 app group，整组搬过来。每个阶段内部，worksheet 和它们的 Relation 按依赖顺序一张一张地加。</p>
   <div class="byline">
-    <span>11 个阶段</span><span>233 张 worksheet</span><span>约 38 周（每周 40 小时）</span><span>ca1phas/odoo @ 7bbce824</span><span>计划 2026 年 9 月 14 日</span><span>状态 2026 年 12 月 15 日</span>
+    <span>11 个阶段</span><span>233 张 worksheet</span><span>约 38 周（每周 40 小时）</span><span>ca1phas/odoo @ 7bbce824</span><span>计划 2026 年 9 月 14 日</span><span>状态 2026 年 12 月 29 日</span>
   </div>
 </header>
 
@@ -36,17 +36,17 @@
     <div class="wall" id="wall"></div>
     <div class="wdetail" id="detail"></div>
   </div>
-  <p class="figcap"><b>“实际”</b>在打开页面时默认开启，显示 2026 年 12 月 15 日应用中实际建成的部分：实线砖块已建成，虚线砖块未建。关掉它即可使用方案本身——拖动滑块可以逐阶段往上加。关掉某个 feature bundle，用到它的 worksheet 会变成虚线；关掉某个阶段硬依赖的东西，它们会变成橙色。每个阶段都可以按编号顺序搭建。</p>
+  <p class="figcap"><b>“实际”</b>在打开页面时默认开启，显示 2026 年 12 月 29 日应用中实际建成的部分：实线砖块已建成，虚线砖块未建。关掉它即可使用方案本身——拖动滑块可以逐阶段往上加。关掉某个 feature bundle，用到它的 worksheet 会变成虚线；关掉某个阶段硬依赖的东西，它们会变成橙色。每个阶段都可以按编号顺序搭建。</p>
   <div class="note">
-    <p><b>实际进度 —— 2026 年 12 月 15 日。</b>以下读自线上应用（现名 <b>EMS</b>，12 月 18 日重读）：149 张 worksheet、577 个 workflow，早期部分大多是 9 月之后在浏览器里手工搭建的。对照本方案，<b>Phase 1 到 Phase 8 都已建成</b>：12 月 14 日至 15 日夜间，Manufacturing、Repair 和 Maintenance 补齐了 Phase 4，Project 和 Timesheet 在 Analytic Accounting bundle 之上建成了 Phase 6；12 月 15 日凌晨又建成了 <b>Phase 7 Human Resources</b>（Employees、Time Off、Recruitment、Fleet），当天稍后又建成了 <b>Phase 8 Finance</b>（Expenses、Bank Statements、Bank Reconciliation）。以上都已用 TEST 记录通过 API 测试，尚未在浏览器中检查。Phase 5 Point of Sale 已建成。下方的砖墙默认显示<b>实际</b>状态：已建成的为实线，未建的为虚线。</p>
-    <p><b>Phase 1 —— 已建成，正在收尾。</b>七张核心 worksheet 全部建成，十七个 bundle 中建成了十五个：Analytic Accounting 于 12 月 15 日为 Phase 6 建成，其余两个暂不建（12 月 14 日决定）。当天线上复查：9 月发现的五个缺陷目前都没有发现仍然存在，各交接留下的 <code>TEST</code> 记录已经没有了，Payment Terms 现在会标出比例加起来不等于 100% 的付款条件。仍待完成：为四个会计角色分配成员（目前四个角色都没有成员）、把同样的角色设置套用到之后搭建的 worksheet 上，以及评审签收。</p>
-    <p><b>Phase 2 CRM —— 已建成，已通过 API 测试。</b>Stages、Lost Reasons 和 Leads 已建成：有按阶段分组的 pipeline 看板，以及 Won、Lost（需选择丢单原因）和 Restore。12 月 14 日，订单新增了 <b>Opportunity</b> 字段，Leads 新增了 <b>New Quotation</b> 按钮，生成的报价单会关联回该商机；在按钮之外改变阶段时，商机会像 Odoo 一样被标为赢单或重新打开。<b>有一个问题影响签收：</b>Leads 实际有 22 条记录（18 条来自之前的测试，4 条来自这次测试），但任何列表都读不出来，所以浏览器里的看板可能是空的。Recurring Plans 已隐藏，因为 Odoo 里这个功能是关闭的。尚未在浏览器中检查。</p>
-    <p><b>Phase 3 Sales —— 已建成并在使用。</b>47 张订单，有 Pricelist 和 Fiscal Position；报价模板直接放在 Orders 上，没有另建 Quotation Templates、Template Lines 和 Headers / Footers 三张表；开票状态和发货状态由订单行算出。</p>
-    <p><b>Phase 4 Inventory &amp; Manufacturing —— 已建成。</b>Inventory 已建成并在运行：26 张 worksheet，有调拨、库存移动、库存余额和每日自动任务。<b>Purchase 于 12 月 14 日建成</b>：询价单和采购订单，确认订单时在 Inventory 生成收货单，按 Create Bill 时在 Invoices 生成供应商账单；目前只有测试订单。<b>Manufacturing、Repair 和 Maintenance 于 12 月 14 日至 15 日建成</b>，只建了核心模型：物料清单（BoM）和制造订单，通过 Inventory 自己的调拨单消耗和产出库存；工作中心和工序；维修单的配件同样经调拨单出库；设备和看板上的维护请求。已用 TEST 记录通过 API 测试；Shah Alam 还没有正式的制造作业类型。</p>
-    <p><b>Phase 5 Point of Sale —— 已建成。</b>十六张 worksheet 加一个收银终端；目前有四个营业班次（session）、十五张订单。它是和它所依赖的 Inventory 同时搭建的。</p>
-    <p><b>Phase 6 Services —— 12 月 15 日建成，已通过 API 测试。</b>项目（每个项目有自己的分析账户）和按阶段分组的任务看板。工时以分析明细的形式记在任务上，任务会显示已用工时和剩余工时。Phase 7 建成后，工时单上的员工已是真正的员工记录（按用户自动填入）；工时成本（工时乘以员工时薪，取负数）已自动填入，负责人于 12 月 15 日批准启用。为此先建成了 Analytic Accounting bundle。尚未在浏览器中检查。</p>
-    <p><b>Phase 7 Human Resources —— 12 月 15 日建成，已通过 API 测试。</b>员工及其合同版本、部门和职位；休假按周一至周五计算天数，超出额度或落在强制上班日会被拒绝，按休假类型的规则审批，并有额度分配和每晚的累计；应聘者按阶段看板推进，录用后生成员工；车辆含里程、每晚标记到期的合同、服务记录和司机历史。已与工时单、设备和车辆打通。尚未在浏览器中检查。</p>
-    <p><b>Phase 8 Finance —— 12 月 15 日建成，已通过 API 测试。</b>费用可提交、审批，过账为给员工的收据或公司支付的分录，并跟进到已付款。银行对账单的余额逐张衔接，每笔银行交易自动生成并过账自己的会计分录。用 <b>Validate</b> 对账：可对应账单、发票、付款和待报销的费用，全额或部分、一次多张，小额差异可核销到指定科目；<b>Unreconcile</b> 可撤销，单据的付款状态每次都随之更新。建在原有的 Journal Items、Reconciliations 和核销机制之上。尚未在浏览器中检查。Phase 9、10、11 都还没有开始。</p>
+    <p><b>实际进度 —— 2026 年 12 月 29 日。</b>以下于 12 月 29 日 14:30（UTC+8）读自线上应用 <b>EMS</b>：217 张 worksheet、26 个自定义页面、1,468 个 workflow（1,436 个启用，32 个关闭）。对照本方案，<b>Phase 1 到 Phase 8 都已建成</b>，十七个 feature bundle 也全部建成。Phase 9、10、11 都还没有开始。应用还做了本方案以外的内容：Attendances（考勤）、按平均成本、FIFO 或开票时计价的库存估值、套件（kit）、到岸成本、固定资产、MyInvois 电子发票、对账单、会计报表、16 个 Operation Deck 页面（每个模块一个）、简体中文语言包、32 个角色，以及统一样式的全部邮件和 PDF 打印模板。<b>Phase 1 到 Phase 8 现在都已在浏览器中测试过</b>，不再只是通过 API：12 月 19 日至 21 日的全应用测试；12 月 24 日至 25 日的用户流程测试，覆盖 11 个模块的 191 项工作，发现的 128 个 bug 和 110 处缺少的功能到 12 月 26 日已全部修好或补上；以及从 12 月 26 日起对 251 个流程一轮又一轮的端到端测试。该测试于 12 月 28 日暂停，当时 251 个流程中有 165 个连续两次每一步都正确，其余 86 个等测试继续。应用里的记录大多来自这些测试：1,455 张订单中有 1,373 张是 12 月 24 日或之后建的。下方的砖墙默认显示<b>实际</b>状态：已建成的为实线，未建的为虚线。</p>
+    <p><b>Phase 1 —— 已建成。</b>七张核心 worksheet 和十七个 bundle 全部建成。Analytic Accounting 于 12 月 15 日为 Phase 6 建成；Variants（Attributes、Attribute Values，以及把它们连到产品上的两张表）和多币种（Currencies、Currency Rates）于 12 月 22 日建成。四个会计角色里只有负责人自己的账号；其他用户都还没有加入任何模块角色。</p>
+    <p><b>Phase 2 CRM —— 已建成，已在浏览器中测试。</b>Stages、Lost Reasons 和 Leads：有按阶段分组的 pipeline 看板，有 Won、Lost 和 Restore，商机上有 <b>New Quotation</b> 按钮，订单上有 <b>Opportunity</b> 字段。12 月 14 日的问题已经解决：Leads 的记录一直都在，只是不指定视图的列表读不出它们（12 月 23 日查明）。用户流程测试在 CRM 中发现 17 个 bug 和 15 处缺少的功能，已全部修好或补上。</p>
+    <p><b>Phase 3 Sales —— 已建成，已在浏览器中测试。</b>报价单和订单，有 Pricelist、Fiscal Position 和可选行；报价模板直接放在 Orders 上；报价单可用邮件发出，客户通过链接在线签名；开票状态和发货状态由订单行算出。共 1,455 张订单，大多来自测试。</p>
+    <p><b>Phase 4 Inventory &amp; Manufacturing —— 已建成，已在浏览器中测试。</b>Inventory 现有 32 张 worksheet：调拨和批量调拨、路线和补货规则、批次、序列号和包裹、条码扫描、标签打印和到岸成本。它的第 3A 部分（交货周期、直运、一行多条路线）于 12 月 29 日完成，第 3B 部分（页面、报表和打印）正在进行。Purchase 有采购订单、供应商价格表、收货和供应商账单。Manufacturing 有 14 张 worksheet：含套件和副产品的物料清单、工单、拆解单和欠单。Repair 有配件和服务，可生成报价单和发票；Maintenance 有设备、维护团队和定期维护请求。</p>
+    <p><b>Phase 5 Point of Sale —— 已建成，已在浏览器中测试。</b>19 张 worksheet 加一个收银终端，有营业班次（session）、现金收支、按付款方式清点、套餐、预设、打印机和电子发票申请。共 139 个营业班次、478 张订单，大多来自测试。</p>
+    <p><b>Phase 6 Services —— 12 月 15 日建成，已在浏览器中测试。</b>项目（每个项目有自己的分析账户）、按阶段分组的任务看板、里程碑和项目更新。工时以分析明细的形式记在任务上，成本按员工自动填入。订单上卖出的服务现在会自动生成自己的项目和任务。</p>
+    <p><b>Phase 7 Human Resources —— 12 月 15 日建成，已在浏览器中测试。</b>员工及其版本、部门和职位；休假有额度分配、累计计划、公共假日和强制上班日；应聘者看板，有人才库和招聘网站；车辆有合同、服务、里程和费用。本方案以外的 <b>Attendances</b>（考勤）于 12 月 28 日加入：员工可用手机或共用平板签到签退，并有加班和每月工时；目前还没有考勤记录。</p>
+    <p><b>Phase 8 Finance —— 12 月 15 日建成，已在浏览器中测试。</b>费用可提交、审批，过账为给员工的收据或公司支付的分录，并跟进到已付款。银行对账单的余额逐张衔接，每笔银行交易自动生成并过账自己的会计分录。用 <b>Validate</b> 对账：可对应账单、发票、付款和待报销的费用，全额或部分、一次多张，小额差异可核销到指定科目；<b>Unreconcile</b> 可撤销，单据的付款状态每次都随之更新。用户流程测试在财务和会计中发现 13 个 bug 和 5 处缺少的功能，已全部修好或补上。</p>
   </div>
 </section>
 
