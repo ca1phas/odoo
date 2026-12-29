@@ -24,6 +24,10 @@ more data. This is what we have found so far. Please look at the rows of your mo
 | Stock Moves › Quantity | Li Wei | Matters only for one operation with more than 1,000 serial numbers ([limit 3](#3-a-roll-up-field-counts-1000-records)) | Keep one operation at 1,000 at most |
 | Lots & Serial Numbers › *Customers*, *Sales Orders*, *Purchase Orders* | Li Wei | A lot that went to more than 1,000 customers or orders would show 1,000 ([limit 4](#4-a-relation-with-several-records-on-both-sides-shows-1000)) | Enough for now; above that a list by condition |
 | The lots on a contact (Q11 of [REQUESTS-2026-12-28.md](REQUESTS-2026-12-28.md)) | Li Wei | Not built yet. A walk-in customer can get more than 1,000 serial numbers ([limit 4](#4-a-relation-with-several-records-on-both-sides-shows-1000)) | A list that asks *Lots & Serial Numbers* by condition, not the second half of a two-way relation |
+| **The copy of EMS for a customer** (*Export App* with records) | All | EMS holds about 120,000 records, nearly all of them tests. *Stock Move Lines* (15,052), *Stock Moves* (12,551) and *Stock Ledger* (12,022) are too large alone ([limit 6](#6-a-copy-of-the-app-takes-10000-records-of-a-worksheet)) | Take master data only, and type the number for each worksheet |
+| Workflows that start when a record is added or changed: about 680 of 1,489 | All | Each one waits 5 seconds, so a chain of three takes 15 or more ([limit 7](#7-a-workflow-that-a-record-starts-waits-5-seconds)) | Subflow or button in place of a chain |
+| The 12 workflows that e-mail a customer, vendor, driver or applicant, for example *Send one invoice*, *Purchase - Send PO*, *Sales - Send a pro-forma invoice* and the delivery e-mail (still switched off) | All | More than 10 documents to one address within an hour, for example the invoices at the end of a month ([limit 8](#8-one-address-gets-10-e-mails-an-hour)) | One e-mail for several documents, or spread them |
+| Indexes | All | Far from the limit: States, Job Positions, Taxes, Payment Methods, Lots & Serial Numbers and Storage Capacity Lines have one each, all against double records ([limit 9](#9-a-worksheet-takes-5-indexes)) | Keep the others for large worksheets that get slow |
 
 ## How to get around each limit
 
@@ -74,6 +78,44 @@ rest, without a message.
 - **Add:** a code step builds the rows and one Add Record step writes them. Rows from code or from an API are not held to 100: 3,000 written in one run.
 - **A code step that reads:** two searches of 100, one from each end, joined in the code. In use in *Stock availability: one line* (up to 200 lines).
 - **Anything else:** a Subflow, one run for each record. 250 of 250 done, where a PBP for each record did none.
+
+### 6. A copy of the app takes 10,000 records of a worksheet
+
+[Official page](https://help.nocoly.com/application/import-export/), 2026-07-07. An app takes 50,000 records in all with it. With the option that shares the number
+out evenly, each worksheet gets 100,000 divided by the number of worksheets, which is 454 for EMS. Not tried by us.
+
+- Take master data only; tests and demos stay here ([TRANSFER-TO-CUSTOMER.md](TRANSFER-TO-CUSTOMER.md), section 4).
+- Choose *Customize the number of records to export* and type the number for each worksheet. Shared out evenly, *States* (2,131) and *MSIC Codes* (1,174) would
+  arrive incomplete.
+- More than 10,000 of one worksheet: Excel import (20,000 rows a file) or the API (1,000 a request).
+- After the import compare the number of records of each worksheet with EMS.
+
+### 7. A workflow that a record starts waits 5 seconds
+
+[Official page](https://help.nocoly.com/worksheet/submit-form/), 2026-05-08, section 8; more on the [Mingdao page, Chinese](https://help.mingdao.com/workflow/trigger-by-worksheet/),
+2026-11-17. When the record changes again within the wait, the wait starts over. In a chain every link adds its own 5 seconds (measured on 10 December: 5 to 6).
+
+- Let the later work run as a Subflow of the first workflow, or start it from a button. Both start in the same second.
+- Records made with the *Create* button can start theirs at once: form setting *Trigger Workflow Immediately After Submission*. Not for imports, workflows or
+  the API. Not tried by us.
+
+### 8. One address gets 10 e-mails an hour
+
+[Official page](https://help.nocoly.com/workflow/node-send-email/), 2026-06-24. The e-mail provider may block the rest. We have not tried whether the run then says so.
+
+- One e-mail for several documents; its files may have 50 MB together.
+- Or spread them: a timed workflow that sends at most 10 an hour to one address, and a field that says what has been sent.
+- For our own people use the notice in the app.
+
+### 9. A worksheet takes 5 indexes
+
+[Official page](https://help.nocoly.com/worksheet/index-acceleration/), 2026-07-15. One of the five may be a text index. A unique index against double records counts as well.
+The page speaks of tens of thousands of records before an index is needed.
+
+- Put one on the fields that the slowest searches filter by. One index takes one option or relation field at most ([BUILDING.md](BUILDING.md), *Unique index*).
+
+The 100 worksheets of the Standard plan are no obstacle: we go to the Professional plan, which has no limit
+([page](https://help.nocoly.com/purchase/version-comparison/), 2026-10-13; Li Wei, 29 December).
 
 Two faults of HAP that EMS met as well stand in [TRAPS-HAP-CLI-0.9.md](TRAPS-HAP-CLI-0.9.md): a code step that mixes up the rows of a list without a sort
 (P123), and a date trigger that starts a record only once a minute.
