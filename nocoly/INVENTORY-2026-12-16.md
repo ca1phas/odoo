@@ -758,7 +758,7 @@ product category*, *Inventory - Sales Order creates Delivery*, *Inventory - Purc
 
 ### 30 Dec: part 4, larger amounts in one go, and the closing test
 
-Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1359 and A-2037 to A-2059 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
+Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1363 and A-2037 to A-2069 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
 through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 test products was the same as their posted lines and their done operations.
 
 **Larger amounts**
@@ -802,6 +802,23 @@ through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 te
   while a count is going on or asked of a person, read only, and *Open Count* says that it is not applied yet. In the lists *Physical Inventory* and *Counts Due* the number is no longer typed into the cell either; Odoo allows that. This came with the rule for the page, and whether it stays so is still open with Li Wei. HAP applies a rule that locks a field to the cells of the
   lists too. On a new stock line, on the scan screen and in an import the number is still typed directly.
 
+**More than 100 ticked rows** (30 Dec, 21:05 to 22:40, after the closing test)
+
+HAP lets no step of a workflow read more than 100 ticked records: the run stops at that step and nobody is told. The guard against a double click in these buttons reads them in its first step since 27 Dec. So from then on *Apply All*, *Relocate*, *Revert Inventory Adjustment*, *Order*
+and *Order To Max* did nothing at all above 100 ticked rows. The history shows no such press but our own tests.
+
+- All five work above 100 now (HAP lets a person tick 1,000). Tried with 101 rows, except *Order*: it has the same steps as *Order To Max* and was tried with fewer. Above 100 a message says at the start how long it takes, and one says at the end what was done and what was not. The rows go one after the other: *Relocate* and *Revert* take a little more than a second for each, *Apply All* 1 second without and 2.5 with a
+  difference, *Order To Max* 3.
+- *Set to 0*, *Set to Quantity On Hand* and *Clear* work through the rows at the same time: 101 rows in 14, 15 and 8 seconds (113 and 95 before).
+- *Archive* of reordering rules works above 100 too (tried with 101), and so do *Archive* and *Unarchive* of putaway rules, stock rules and delivery methods, which are built the same way (tried with one or two). For routes, operation types and *Merge* of batches a message says "at most 100".
+- *Unarchive* on several reordering rules looks at each rule by itself. Until now one ticked rule whose product and place seemed taken held all of them back.
+
+**Pressed again while it still works** (30 Dec, 22:40 to 22:55)
+
+- *Apply All* pressed again while the first press was still working posted a line twice when both runs came to it in the same second: 8 of 12 lines in our test had 2 on hand instead of 1. Before a line is posted now, its run writes the key of the posting into the hidden field *Posting Claim (Service)* of the
+  stock line and gets back what stood there. Only the first run posts. *Apply*, *Relocate* and *Revert Inventory Adjustment* have the same protection. Tried with 12 lines each, pressed again after 3 seconds: every line once.
+- We read all 21,976 posted lines that carry a key: apart from the 8 of this test none was posted twice.
+
 **Good to know**
 
 - Two people who reserve the same scarce goods in the same second can leave one transfer *Partially Available* although goods are free; *Check Availability* completes it. (Tried at 20:23 with two people, both ways: everything was reserved and no serial number twice.) Two transfers that are the first ever to bring a product to a place in the same second
@@ -822,6 +839,7 @@ through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 te
 - 16:48 to 16:50: *Generate Serials / Lots* refused products without a numbering of their own. Only our own test pressed it.
 - 17:54 to 19:34: a next step that HAP made after *Validate* (quality control, storage) had no queue and could have been posted beside another transfer of its warehouse. No such case is known; all open transfers have their queue now.
 - 18:40 to 18:44: *goods arrived* stopped at its last steps for six deliveries of our own test.
+- 27 Dec to 30 Dec, 21:22: *Apply All*, *Order*, *Order To Max*, *Relocate* and *Revert Inventory Adjustment* did nothing above 100 ticked rows (above).
 
 ### Written down for the next parts
 
@@ -909,6 +927,11 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
     Workflows*). So the next steps after *Validate* get what they need from the step that makes them, and their queue from *Inventory Sub - one reservation of a transfer at a time*.
 26. **A rule that hides or locks a field, or the tab it stands in, also takes it out of the windows of the buttons and out of the cells of the lists.** A required field is then not asked for, without a word. Where a window needs the field, put a read-only text with a fixed
     value into the window and let the rule ask whether this text is empty; the workflow of the button empties it (*Count*, *What Happens*).
+27. **When a button has one run for all ticked rows, no step may read the ticked rows themselves above 100.** That holds for a code step, a condition (*is one of* their ids), *Get Single Data*, and an *Update Record* step on them: the run stops with "too many records", in the history only. Two things work: the
+    step *Record count* of a list, and a sub-process for each ticked row. So: count first and put a gateway at 100. Above it let a small sub-process write the run's id into a hidden text field of each row, and find the rows by this text from then on. A step after a gateway cannot read a step inside one of its
+    paths; *Update Parameters* carries the value over. The guard against a double click is built that way in *Apply All*: up to 100 rows it knows them by their ids, above 100 by their number. `build/bulk100.py` lists the buttons and the steps that stop.
+28. **"Look whether it is there, then create it" is not safe when two runs can come at the same moment.** *Get Single Data* › *Query and update record* with *Use pre-update data* writes and reads in one step: write a key that belongs to this one posting and compare it with the value from before. In the app "test" 60 runs
+    wrote the same key on one record at once, three times: each time exactly one of them was the first.
 
 ### New since 22 Dec
 

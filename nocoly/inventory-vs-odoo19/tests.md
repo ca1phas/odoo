@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1359**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1363**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1373,6 +1373,10 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1357"></a>S-1357 | 30 Dec | Stock | Clear on this page: the group is gone again | right |
 | <a id="s-1358"></a>S-1358 | 30 Dec | Stock | list Physical Inventory: the cell Counted cannot be typed into any more, Count in the row, 0, then Apply in the row: on hand 8 becomes 0 and the line leaves the list | right |
 | <a id="s-1359"></a>S-1359 | 30 Dec | Barcode | Count Inventory after this change: a place opened, a lot scanned: 1 counted, and the number is recorded on the stock line | right |
+| <a id="s-1360"></a>S-1360 | 30 Dec | Stock | Select All on 101 filtered lines, Relocate to another shelf with a reason: a message says how long it takes, after 112 seconds all 101 stand on the shelf and a second message says so | right |
+| <a id="s-1361"></a>S-1361 | 30 Dec | Reordering Rules | Order To Max on 101 ticked rules with nothing to order: the card names them with the reason, the first hundred of them | right |
+| <a id="s-1362"></a>S-1362 | 30 Dec | Stock | Select All on 101 lines, Set Quantity, Set to 0: all 101 are counted at 0 | right |
+| <a id="s-1363"></a>S-1363 | 30 Dec | Stock | Select All on the same 101 lines, Apply All with its window: all 101 are at 0, a message at the start and one at the end | right |
 
 ## Through the API
 
@@ -1463,3 +1467,7 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-2052"></a>A-2052 | three lots of one product saved without a number in the same second: one is saved, two are refused because number and product must be unique; saved again they work | not right |
 | <a id="a-2056"></a>A-2056 | goods arrived, new way: 18 plain cases; a delivery of 60 operations is looked through in 1 second (116 before); a receipt of four products for two deliveries 21 seconds (32 before), for three deliveries 20 (39 before); goods for an order, assigned goods, scarce goods (urgent first, then by date) and a warehouse with three receipt steps: the same result as before | right |
 | <a id="a-2059"></a>A-2059 | two receipts of one product validated in the same second while two deliveries wait: until 20:29 one piece stayed free and the second delivery went on waiting (repaired: after the reservations the workflow looks once more); tried again with four deliveries that wait: all 8 pieces are reserved, the earliest date first; one receipt for one delivery takes 15 seconds as before | right |
+| <a id="a-2060"></a>A-2060 | Apply All with 101 ticked lines: until 21:22 the workflow stopped at its first step, nothing was applied and nobody was told; now 101 counts without a difference in 111 seconds, with a difference in 256; one line as before (2 seconds); pressed twice in the same second it runs once | right |
+| <a id="a-2061"></a>A-2061 | Relocate with 101 ticked lines of which two are at the new place already: 99 are moved in 98 seconds, the message names the two with the reason; one line as before (3 seconds) | right |
+| <a id="a-2067"></a>A-2067 | Apply All pressed again after 3 seconds while the first press still works, 12 lines with a difference: until 22:50 8 of them were posted twice (2 on hand instead of 1), now every line once; Relocate and Revert Inventory Adjustment, 12 lines each, pressed again: every line once | right |
+| <a id="a-2068"></a>A-2068 | one line each through Apply, Relocate, Apply All and Revert Inventory Adjustment after that change: as before | right |

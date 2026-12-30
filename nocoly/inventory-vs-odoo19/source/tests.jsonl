@@ -1357,3 +1357,7 @@
 {"n": 1357, "day": "30 Dec", "sheet": "Stock", "result": "ok", "what": "Clear on this page: the group is gone again"}
 {"n": 1358, "day": "30 Dec", "sheet": "Stock", "result": "ok", "what": "list Physical Inventory: the cell Counted cannot be typed into any more, Count in the row, 0, then Apply in the row: on hand 8 becomes 0 and the line leaves the list"}
 {"n": 1359, "day": "30 Dec", "sheet": "Barcode", "result": "ok", "what": "Count Inventory after this change: a place opened, a lot scanned: 1 counted, and the number is recorded on the stock line"}
+{"n": 1360, "day": "30 Dec", "sheet": "Stock", "result": "ok", "what": "Select All on 101 filtered lines, Relocate to another shelf with a reason: a message says how long it takes, after 112 seconds all 101 stand on the shelf and a second message says so"}
+{"n": 1361, "day": "30 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order To Max on 101 ticked rules with nothing to order: the card names them with the reason, the first hundred of them"}
+{"n": 1362, "day": "30 Dec", "sheet": "Stock", "result": "ok", "what": "Select All on 101 lines, Set Quantity, Set to 0: all 101 are counted at 0"}
+{"n": 1363, "day": "30 Dec", "sheet": "Stock", "result": "ok", "what": "Select All on the same 101 lines, Apply All with its window: all 101 are at 0, a message at the start and one at the end"}
