@@ -25,12 +25,13 @@ Please write into the lines of your modules, one line for each worksheet, and ad
 
 | Module | Owner | Worksheet | Which records | How many | What stops without them | Locked |
 |---|---|---|---|---:|---|---|
-| CRM | Li Wei | Stages | *New*, *Qualified*, *Proposition*, *Won* | 4 | The four buttons on an opportunity, and the first stage of a new one | not yet |
+| CRM | Li Wei | Stages | *New*, *Qualified*, *Proposition*, *Won* | 4 | The four buttons on an opportunity, and the first stage of a new one | yes, 30 December. To archive one, unlock it first |
 | CRM | Li Wei | Sales Teams | *Sales*, or one other active team | 1 | Opportunities and invoices take the first active team when their salesperson has none | no, workflows change this worksheet |
-| Activities | Li Wei | Activity Types | *To-Do*, *Meeting*, *Maintenance Request* | 3 | To-dos of Inventory and Sales (by the hidden key `todo`), *Plan an interview* of Recruitment (by the name), the technician's to-do of Maintenance (by the Record ID) | not yet |
+| Activities | Li Wei | Activity Types | *To-Do*, *Meeting*, *Maintenance Request* | 3 | To-dos of Inventory and Sales (by the hidden key `todo`), *Plan an interview* of Recruitment (by the name), the technician's to-do of Maintenance (by the Record ID) | yes, 30 December |
 | Inventory | Li Wei | Locations | *Vendors*, *Customers*, *Inventory adjustment*, *Scrap*, *Production*, *Inter-warehouse transit*, *Inter-company transit* | 7 | Receipts, deliveries, counts, scrap and transfers between warehouses have no other side | no, workflows change this worksheet |
 | Inventory | Li Wei | Routes | *Buy*, *Manufacture*, *Dropship*, *Replenish on Order (MTO)* | 4 | Workflows find them by their hidden key | no, workflows change this worksheet |
 | Inventory | Li Wei | Operation Types, Stock Rules | *Dropship* and its rule | 1 + 1 | A vendor cannot deliver straight to the customer | no, workflows change these worksheets |
+| Inventory | Li Wei | Stock Report | *Stock*, *Forecast*, *Product Routes* | 3 | The stock report, the forecast of a product and the routes of a product: each view finds its screen by this name | not yet |
 | Contacts | Casimir | | | | | |
 | Products | Casimir | | | | | |
 | Sales | Casimir | | | | | |
