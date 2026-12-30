@@ -758,8 +758,8 @@ product category*, *Inventory - Sales Order creates Delivery*, *Inventory - Purc
 
 ### 30 Dec: part 4, larger amounts in one go, and the closing test
 
-Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1355 and A-2037 to A-2057 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
-through parts 1 to 4 on the screen. At the end the quantity on hand of all 26 test products was the same as their posted lines and their done operations.
+Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1359 and A-2037 to A-2057 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
+through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 test products was the same as their posted lines and their done operations.
 
 **Larger amounts**
 
@@ -794,9 +794,9 @@ through parts 1 to 4 on the screen. At the end the quantity on hand of all 26 te
 - ***Check Availability*** on a transfer on which products stand three times or more: each product by itself, all products at the same time, as the automatic reservation does since part 3B. 60 operations: 166 seconds (303 before), with the same lines.
 - **Goods arrived:** the workflow that gives them to waiting transfers looks only at operations whose goods came to a place inside and that somebody waits for. Transfers that share no product are served at the same time. A delivery of 60 operations: 1
   second (116 before); a receipt of four products for three deliveries: 20 seconds (39 before). Who gets what is the same as before.
-- **Stock:** a line opened from *Stock*, *On Hand* or *Reserved Stock* has no fields to type a count any more. *Count* asks for the number, and *Open Count* says what was counted and not applied yet. In the lists *Physical Inventory* and *Counts Due*
-  the number is still typed straight into the cell, as in Odoo; a page opened from these two lists shows the fields of the count for that reason. (A rule that locks or hides such a field on the page would also take it out of the window of *Count* and out of
-  the cells of the lists.)
+- **Stock:** the page of a stock line has no fields to type a count any more (Li Wei: a count is recorded only with *Count*). *Count* and *Request a Count* ask for their values in a window, which also says what happens next. The group *Physical Inventory* stands on the page only
+  while a count is going on or asked of a person, read only, and *Open Count* says that it is not applied yet. In the lists *Physical Inventory* and *Counts Due* the number is no longer typed into the cell either; Odoo allows that. HAP applies a rule that locks a field to the cells of the
+  lists too. On a new stock line, on the scan screen and in an import the number is still typed directly.
 
 **Good to know**
 
@@ -877,8 +877,7 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 9. 44 workflows and 14 fields are in the recycle bin since 25 Dec, see *Removed on 25 Dec*.
 10. What each module should look at is in `CLAIMS.md` (25 Dec).
 11. **The view *Stock* of the worksheet Stock must stay without a filter on the quantity** (26 Dec). The scan screen looks there for the line of a product
-    that has nothing on hand; with a filter it would make a second line. The views to work with are *On Hand* and *Physical Inventory*. Since 30 Dec *Stock*, *On Hand* and *Reserved Stock* hide the fields of a count, so a search through one of these
-    views returns them empty; use *Physical Inventory* for them.
+    that has nothing on hand; with a filter it would make a second line. The views to work with are *On Hand* and *Physical Inventory*.
 12. Transfers has **two buttons named *Put In Pack***, each for its own records. The scan screen presses the one that fits the operation type (since
     26 Dec, 22:00).
 13. **A sub-process that has something to tell the person** adds a record to the hidden worksheet *Screen Messages* (title, message, person). The workflow
@@ -902,8 +901,10 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 23. **When a workflow calls a sub-process for each record "one after the other", ask what has to wait for what.** Several such chains can run at the same time, and the caller waits for all of them. That is what made the long order faster.
 24. **A button works off its records by warehouse only through a relation field.** *Validate* uses *Strict Serial Execution by Partition* with *Warehouse (Service)*. A look-up is accepted when it is saved, but then every press is refused. A transfer without a value has
     a queue of its own, so a workflow that makes transfers and never reserves them must write this field.
-25. **A record that a workflow makes far down a chain of workflows may not start the workflow for new records.** The next steps after *Validate* do not start *Inventory - Initialize Transfer Draft*. What such a record needs must be written by the step that makes it or by
-    a workflow that it passes later.
+26. **A rule that hides or locks a field, or the tab it stands in, also takes it out of the windows of the buttons and out of the cells of the lists.** A required field is then not asked for, without a word. Where a window needs the field, put a read-only text with a fixed
+    value into the window and let the rule ask whether this text is empty; the workflow of the button empties it (*Count*, *What Happens*).
+25. **A workflow that was started by a change of a transfer and makes another transfer does not start *Inventory - Initialize Transfer Draft*.** HAP starts a second workflow on the same worksheet only when fields are chosen in its trigger ([help page](https://help.nocoly.com/workflow/configuration/), *Trigger Other
+    Workflows*). So the next steps after *Validate* get what they need from the step that makes them, and their queue from *Inventory Sub - one reservation of a transfer at a time*.
 
 ### New since 22 Dec
 

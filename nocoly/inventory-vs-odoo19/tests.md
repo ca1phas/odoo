@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1355**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1359**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1367,8 +1367,12 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1351"></a>S-1351 | 30 Dec | Transfers | a delivery with 60 operations is being posted (51 seconds): a small receipt of the same warehouse waits for it and is done 9 seconds after it, a receipt of another warehouse, pressed meanwhile, is done at once | right |
 | <a id="s-1352"></a>S-1352 | 30 Dec | Transfers | three receipts of two warehouses ticked in the list, Validate: one of each warehouse at the same time, the third after them, Execution completed for each group | right |
 | <a id="s-1353"></a>S-1353 | 30 Dec | Stock | page of a stock line opened from the list Stock: nothing to type for a count any more, Count asks for the number, then Open Count says Counted: 9. Not applied yet, Clear in the menu Set Quantity takes it back and the line is gone | right |
-| <a id="s-1354"></a>S-1354 | 30 Dec | Stock | list Physical Inventory: 7 typed straight into the cell Counted is recorded like Count, Difference shows -1, Clear in the row | right |
+| <a id="s-1354"></a>S-1354 | 30 Dec | Stock | list Physical Inventory (until 19:56): 7 typed straight into the cell Counted is recorded like Count, Difference shows -1, Clear in the row | right |
 | <a id="s-1355"></a>S-1355 | 30 Dec | Stock | Request a Count from this page: its window still asks for the day, the person and Show Expected Quantity | right |
+| <a id="s-1356"></a>S-1356 | 30 Dec | Stock | page of a stock line opened from the list Physical Inventory: the group Physical Inventory does not stand there while nothing is counted, Count asks for the number and says what happens next, afterwards the group shows Counted 9, the day and the person, read only | right |
+| <a id="s-1357"></a>S-1357 | 30 Dec | Stock | Clear on this page: the group is gone again | right |
+| <a id="s-1358"></a>S-1358 | 30 Dec | Stock | list Physical Inventory: the cell Counted cannot be typed into any more, Count in the row, 0, then Apply in the row: on hand 8 becomes 0 and the line leaves the list | right |
+| <a id="s-1359"></a>S-1359 | 30 Dec | Barcode | Count Inventory after this change: a place opened, a lot scanned: 1 counted, and the number is recorded on the stock line | right |
 
 ## Through the API
 
