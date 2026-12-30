@@ -26,7 +26,7 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="l-011"></a>L-011 | Late Availability `sale.order.late_availability` | [sale_order_views.xml:122](../../addons/sale_stock/views/sale_order_views.xml#L122) | Other module | Orders | Not there: orders whose goods come too late (Sales is Casimir's) |   |
+| <a id="l-011"></a>L-011 | Late Availability `sale.order.late_availability` | [sale_order_views.xml:122](../../addons/sale_stock/views/sale_order_views.xml#L122) | Other module | Orders › Late Availability | A list of its own since 28 Dec (Sales is Casimir's) |   |
 | <a id="l-012"></a>L-012 | Effective Date Last Year `vendor.delay.report.later_than_a_year_ago` | [vendor_delay_report.xml:10](../../addons/purchase_stock/report/vendor_delay_report.xml#L10) | Other module | Contacts › On-time Delivery | There, without this filter |   |
 
 ## Fields

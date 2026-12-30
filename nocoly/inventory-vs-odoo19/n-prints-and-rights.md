@@ -1,6 +1,6 @@
 # N. Prints, automatic actions, messages and rights
 
-[Back to the overview](README.md). 91 items: 41 same, 20 different, 23 missing, 7 in another module; 9 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 91 items: 42 same, 19 different, 23 missing, 7 in another module; 9 technical ones stand at the end and are not counted.
 
 ## Rights and functions that are switched on
 
@@ -59,7 +59,7 @@
 | <a id="n-041"></a>N-041 | Traceability Report `action_stock_report` | [stock_traceability_report_data.xml:4](../../addons/stock/data/stock_traceability_report_data.xml#L4) | Same | Lots & Serial Numbers and Transfers › Traceability; Lots & Serial Numbers › Print › Traceability Report |   | [S-1156](tests.md#s-1156) [S-1157](tests.md#s-1157) [S-1158](tests.md#s-1158) [S-1160](tests.md#s-1160) [S-1162](tests.md#s-1162) |
 | <a id="n-042"></a>N-042 | Forecasted Report `stock_forecasted_product_product_action` | [stock_forecasted.xml:4](../../addons/stock/views/stock_forecasted.xml#L4) | Same | Forecast › By Product; Stock Report › Forecast (view), also the tab Forecast in the panel of a product |   | [S-1203](tests.md#s-1203) [S-1204](tests.md#s-1204) [S-1205](tests.md#s-1205) [S-1206](tests.md#s-1206) [S-1207](tests.md#s-1207) |
 | <a id="n-043"></a>N-043 | Forecasted Report `stock_forecasted_product_template_action` | [stock_forecasted.xml:10](../../addons/stock/views/stock_forecasted.xml#L10) | Same | Forecast › By Product; Stock Report › Forecast (view), also the tab Forecast in the panel of a product |   | [S-1203](tests.md#s-1203) [S-1207](tests.md#s-1207) |
-| <a id="n-044"></a>N-044 | Reception Report `stock_reception_action` | [report_stock_reception.xml:38](../../addons/stock/report/report_stock_reception.xml#L38) | Same | Transfers › Allocation |   | [S-758](tests.md#s-758) [S-4](tests.md#s-4) [S-7](tests.md#s-7) |
+| <a id="n-044"></a>N-044 | Reception Report `stock_reception_action` | [report_stock_reception.xml:38](../../addons/stock/report/report_stock_reception.xml#L38) | Same | Transfers › Allocation |   | [S-4](tests.md#s-4) [S-7](tests.md#s-7) [S-758](tests.md#s-758) [S-1313](tests.md#s-1313) [S-1335](tests.md#s-1335) [S-1337](tests.md#s-1337) [S-1338](tests.md#s-1338) [S-1340](tests.md#s-1340) |
 
 ## Buttons
 
@@ -116,10 +116,10 @@
 | <a id="n-087"></a>N-087 | Package Barcode (PDF) `action_report_package_history_barcode_small` | [stock_report_views.xml:72](../../addons/stock/report/stock_report_views.xml#L72) | Different | Packages › Package Label (print) | From the package, not from its history |   |
 | <a id="n-088"></a>N-088 | Package Barcode (ZPL) `label_package_history_template` | [stock_report_views.xml:148](../../addons/stock/report/stock_report_views.xml#L148) | Different | Packages › ZPL File | From the package, not from its history | [S-600](tests.md#s-600) |
 | <a id="n-089"></a>N-089 | Delivery Slip `action_report_delivery` | [stock_report_views.xml:14](../../addons/stock/report/stock_report_views.xml#L14) | Same | Transfers › Print › Delivery Slip (also printed by itself after Validate) |   | [S-1191](tests.md#s-1191) [S-1192](tests.md#s-1192) [S-1193](tests.md#s-1193) [S-1195](tests.md#s-1195) |
-| <a id="n-090"></a>N-090 | Picking Operations `action_report_picking` | [stock_report_views.xml:4](../../addons/stock/report/stock_report_views.xml#L4) | Different | Transfers › Print › Picking Operations | Without the text of the product for the warehouse | [S-1194](tests.md#s-1194) [S-1195](tests.md#s-1195) |
+| <a id="n-090"></a>N-090 | Picking Operations `action_report_picking` | [stock_report_views.xml:4](../../addons/stock/report/stock_report_views.xml#L4) | Same | Transfers › Print › Picking Operations |   | [A-2042](tests.md#a-2042) [S-1194](tests.md#s-1194) [S-1195](tests.md#s-1195) |
 | <a id="n-091"></a>N-091 | Packages `action_report_picking_packages` | [stock_report_views.xml:24](../../addons/stock/report/stock_report_views.xml#L24) | Same | Transfers › Packages (print) |   | [S-602](tests.md#s-602) |
 | <a id="n-092"></a>N-092 | Return slip `return_label_report` | [report_return_slip.xml:45](../../addons/stock/report/report_return_slip.xml#L45) | Same | Transfers › Return Slip (print) | Without Odoo's extra barcode that starts a return in the paid Barcode app | [S-559](tests.md#s-559) [S-559](tests.md#s-559) |
-| <a id="n-093"></a>N-093 | Reception Report `stock_reception_report_action` | [report_stock_reception.xml:31](../../addons/stock/report/report_stock_reception.xml#L31) | Same | Transfers › Reception Report (print); Allocation |   | [S-651](tests.md#s-651) |
+| <a id="n-093"></a>N-093 | Reception Report `stock_reception_report_action` | [report_stock_reception.xml:31](../../addons/stock/report/report_stock_reception.xml#L31) | Same | Transfers › Reception Report (print); Allocation |   | [A-2048](tests.md#a-2048) [S-651](tests.md#s-651) [S-1313](tests.md#s-1313) [S-1335](tests.md#s-1335) [S-1337](tests.md#s-1337) [S-1338](tests.md#s-1338) [S-1340](tests.md#s-1340) |
 | <a id="n-094"></a>N-094 | Batch Transfer `action_report_picking_batch` | [stock_picking_batch_report_views.xml:4](../../addons/stock_picking_batch/report/stock_picking_batch_report_views.xml#L4) | Different | Batch Transfers › Batch Transfer (print) | One list of all lines; Odoo makes a block for each pair of places | [A-851](tests.md#a-851) |
 | <a id="n-095"></a>N-095 | Operation type (PDF) `action_report_picking_type_label` | [stock_report_views.xml:103](../../addons/stock/report/stock_report_views.xml#L103) | Same | Operation Types › Operation Type Barcode (print) |   | **not tested** |
 | <a id="n-096"></a>N-096 | Operation type (ZPL) `label_picking_type` | [stock_report_views.xml:166](../../addons/stock/report/stock_report_views.xml#L166) | Different | Operation Types › Operation Type Barcode (print) | As a page, not as ZPL |   |

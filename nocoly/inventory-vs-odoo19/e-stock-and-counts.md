@@ -1,6 +1,6 @@
 # E. Stock, counts, scrap, relocation and history
 
-[Back to the overview](README.md). 160 items: 113 same, 42 different, 5 missing, 0 in another module; 19 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 160 items: 115 same, 40 different, 5 missing, 0 in another module; 19 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -87,7 +87,7 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="e-073"></a>E-073 | Accounting Date `stock.inventory.adjustment.name.accounting_date` | [stock_inventory_adjustment_name_views.xml:9](../../addons/stock_account/wizard/stock_inventory_adjustment_name_views.xml#L9) | Different | Stock › Apply All › Accounting Date; Stock Moves › Accounting Date | The date is asked for and kept on the move. The value and its journal entry still take the day of the posting: that workflow belongs to Invoicing | [S-1110](tests.md#s-1110) |
+| <a id="e-073"></a>E-073 | Accounting Date `stock.inventory.adjustment.name.accounting_date` | [stock_inventory_adjustment_name_views.xml:9](../../addons/stock_account/wizard/stock_inventory_adjustment_name_views.xml#L9) | Same | Stock › Apply All › Accounting Date; Stock Moves › Accounting Date |   | [A-2043](tests.md#a-2043) [S-1110](tests.md#s-1110) |
 | <a id="e-074"></a>E-074 | Counting Date `stock.inventory.adjustment.name.counting_date` | [stock_inventory_adjustment_name.xml:12](../../addons/stock/wizard/stock_inventory_adjustment_name.xml#L12) | Same | Stock › Apply All › Counting Date |   | [S-1110](tests.md#s-1110) [S-1113](tests.md#s-1113) |
 | <a id="e-075"></a>E-075 | Inventory Reason `stock.inventory.adjustment.name.inventory_adjustment_name` | [stock_inventory_adjustment_name.xml:11](../../addons/stock/wizard/stock_inventory_adjustment_name.xml#L11) | Same | Stock › Apply All › Inventory Reason |   | [S-1110](tests.md#s-1110) [S-1112](tests.md#s-1112) [S-1115](tests.md#s-1115) |
 | <a id="e-076"></a>E-076 | Conflicts `stock.inventory.conflict.quant_to_fix_ids` | [stock_inventory_conflict.xml:23](../../addons/stock/wizard/stock_inventory_conflict.xml#L23) | Same | Stock › Filter › Saved › Public › Conflicts |   | [S-48](tests.md#s-48) [S-54](tests.md#s-54) [S-735](tests.md#s-735) [S-1121](tests.md#s-1121) |
@@ -101,7 +101,7 @@
 | <a id="e-084"></a>E-084 | Product `stock.inventory.conflict/quant_to_fix_ids.product_id` | [stock_inventory_conflict.xml:28](../../addons/stock/wizard/stock_inventory_conflict.xml#L28) | Same | Stock › Physical Inventory, filter Conflicts: Product |   | [S-48](tests.md#s-48) [S-54](tests.md#s-54) [S-735](tests.md#s-735) [S-1121](tests.md#s-1121) |
 | <a id="e-085"></a>E-085 | Product Uom `stock.inventory.conflict/quant_to_fix_ids.product_uom_id` | [stock_inventory_conflict.xml:36](../../addons/stock/wizard/stock_inventory_conflict.xml#L36) | Same | Stock › Physical Inventory, filter Conflicts: Unit |   | [S-48](tests.md#s-48) [S-54](tests.md#s-54) [S-735](tests.md#s-735) [S-1121](tests.md#s-1121) |
 | <a id="e-086"></a>E-086 | Quantity `stock.inventory.conflict/quant_to_fix_ids.quantity` | [stock_inventory_conflict.xml:33](../../addons/stock/wizard/stock_inventory_conflict.xml#L33) | Same | Stock › Physical Inventory, filter Conflicts: On Hand |   | [S-48](tests.md#s-48) [S-54](tests.md#s-54) [S-735](tests.md#s-735) [S-1121](tests.md#s-1121) |
-| <a id="e-087"></a>E-087 | Accounting Date `stock.quant.accounting_date` | [stock_quant_views.xml:34](../../addons/stock_account/views/stock_quant_views.xml#L34) | Different | Stock › Apply All › Accounting Date; Stock Moves › Accounting Date | The date is asked for and kept on the move. The value and its journal entry still take the day of the posting: that workflow belongs to Invoicing | [S-1110](tests.md#s-1110) |
+| <a id="e-087"></a>E-087 | Accounting Date `stock.quant.accounting_date` | [stock_quant_views.xml:34](../../addons/stock_account/views/stock_quant_views.xml#L34) | Same | Stock › Apply All › Accounting Date; Stock Moves › Accounting Date |   | [A-2043](tests.md#a-2043) [S-1110](tests.md#s-1110) |
 | <a id="e-088"></a>E-088 | Available `stock.quant.available_quantity` | [stock_quant_views.xml:91](../../addons/stock/views/stock_quant_views.xml#L91) | Same | Stock › Free To Use |   | [S-18](tests.md#s-18) [S-37](tests.md#s-37) [S-147](tests.md#s-147) [S-850](tests.md#s-850) |
 | <a id="e-089"></a>E-089 | Company `stock.quant.company_id` | [stock_quant_views.xml:72](../../addons/stock/views/stock_quant_views.xml#L72) | Different | Warehouses › Company; Operation Types › Company | The company is chosen on the warehouse and on the operation type; other Inventory records do not carry it | [S-633](tests.md#s-633) [S-631](tests.md#s-631) |
 | <a id="e-090"></a>E-090 | Cyclic Inventory Frequency `stock.quant.cyclic_inventory_frequency` | [stock_quant_views.xml:298](../../addons/stock/views/stock_quant_views.xml#L298) | Same | Locations › Inventory Frequency |   | [S-242](tests.md#s-242) |

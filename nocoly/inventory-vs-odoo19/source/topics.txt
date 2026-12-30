@@ -10,8 +10,8 @@ leadtimes|Days to Purchase, Security Lead Time for Sales|1|do|3A|Two settings th
 opdates|Dates of the operations of one transfer|1|do|3A|Done on 28 Dec: every operation keeps its own date|
 whrule|Archive of a warehouse leaves one rule on|1|do|3A|Only a wrong display: nothing uses the rule. Decided on 27 Dec|
 lock|Lock / Unlock of a done transfer|1|do|3A|A wrong quantity of a done transfer cannot be corrected on the transfer itself. Decided on 27 Dec|
-limits|200 numbers, 200 label lines, 100 transfers in one batch|1|do|4|Odoo has no such limits. Decided on 27 Dec: 1,000 numbers, 1,000 label lines, 300 transfers|
-lotseq|A numbering of its own for the lots of a product|2|do|4|Goes well with 1,000 numbers in one go|
+limits|1,000 numbers, 1,000 label lines, 300 transfers in one batch|3|no||Odoo has no such limits. Until 30 Dec they were 200, 200 and 100|
+lotseq|A numbering of its own for the lots of a product|3|no||Done on 30 Dec: two fields on Products; the numbers are taken from there also when two people press at the same moment|
 courier|Connection to couriers: price, shipment, label, tracking, return, cancel|1|do|5|Decided on 27 Dec, Delyva first|Needs a courier connection
 quality|Quality: control points, checks, alerts|1|do|7|Decided on 27 Dec. A paid module of Odoo, all of it is missing|Part of the paid module Quality
 barcodedb|Barcode database: an unknown barcode becomes a product with name and picture|1|do|6|Decided on 27 Dec|Needs an account at a barcode database
@@ -74,7 +74,7 @@ packdest|Put In Pack when the goods go to different places|3|later||EMS takes th
 packlines|Pack the lines that are ticked|3|no||The lines are chosen with Picked|
 addpackages|A window that adds whole packages from the stock|3|later||The scan screen does it|
 wavelist|Waves from ticked lines|3|later||In EMS the batch is made first, then its lines are chosen|The lines are chosen on the batch
-lotpick|Many serial numbers at once on a line|2|do|4|Decided on 28 Dec. Today every number has a line of its own; it is reserved, scanned or typed there|
+lotpick|Many serial numbers at once on a line|3|no||Done on 30 Dec with the button Choose Serial Numbers: tick, first number and how many, or a pasted list|
 pickfrom|Choose one stock line instead of place, lot, package and owner|3|later||The same result with four fields instead of one|
 smallfields|Small fields|3|later||For example the unit of a capacity, the routes of the parent category|
 smallprints|Small prints|3|later||The same labels are printed from another place, or as a page instead of ZPL|

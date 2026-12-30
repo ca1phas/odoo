@@ -756,6 +756,69 @@ product category*, *Inventory - Sales Order creates Delivery*, *Inventory - Purc
 - `TRANSFER-TO-CUSTOMER.md`, section 4: these screens hold ids of the app, worksheets, views, options and buttons in the constants at their top (`SR` in the stock report, there also the currency sign). The workflows *Inventory Report - Open the routes of a
   product* and *- Open the forecast of a reordering rule* hold the full address of a page in the step that opens it. The three records of *Stock Report* (*Stock*, *Forecast*, *Product Routes*) must go along: each view finds its screen by this name.
 
+### 30 Dec: part 4, larger amounts in one go, and the closing test
+
+Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1355 and A-2037 to A-2057 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
+through parts 1 to 4 on the screen. At the end the quantity on hand of all 26 test products was the same as their posted lines and their done operations.
+
+**Larger amounts**
+
+- ***Generate Serials / Lots*:** up to 1,000 numbers at a time (200 before). 200 numbers take 10 seconds (24 before), 1,000 take 50. One operation holds at most 1,000 serial numbers; the rest goes on a backorder.
+- ***Validate*:** more than 200 detailed lines are posted in ten groups at the same time. 200 lines take 82 seconds (350 before), 1,000 lines 6.5 to 7.5 minutes (more than 25 before). Above 200 lines a message says how long it takes; the person can
+  go on working. A transfer with more than 3,000 lines is refused. The quantity on hand on the product is right after ten minutes at the latest, because HAP adds up so many new lines slowly; *Inventory Sub - a long transfer is counted again* asks for it.
+- ***Print Labels*:** up to 1,000 lines in one print, 26 seconds. **Until 30 Dec a print of more than 200 lines held only the first and the last hundred and did not say so.** New on *Lots & Serial Numbers*: the same button for one lot or for ticked lots.
+- **Batches:** up to 300 transfers. *Validate* posts ten at a time: 101 deliveries in 3 minutes (14 before), 300 receipts in 8. Transfers that share a package, a serial number, goods without a reservation or goods whose cost follows the movements
+  go one after the other. *Unreserve* of 101 transfers takes 21 seconds (479 before). *Add to Batch*, *Merge*, *Cancel / Detach* and a new *Responsible* work for 300 too; **until 30 Dec these four stopped above 100 without a word.**
+- **Many serial numbers at once:** the new button *Choose Serial Numbers* on an operation of a delivery or an internal transfer. Tick the numbers (50 on a page), or type the first number and how many, or paste a list, up to 1,000. They take the place of
+  the reserved lines; *Keep Current Lines* adds them. A number that is not in stock, or that another transfer has reserved, is refused with its reason.
+- **A numbering for each product** (Odoo's *Custom Lot/Serial* and *Next Serial*): two fields on Products, on the tab *Inventory*, for products with lots or serial numbers. An empty first number in *Generate Serials / Lots* means the next numbers of
+  the product, and a new lot that is saved without a number gets the next one; a card says which. The beginning may hold `%(year)s`, `%(y)s`, `%(month)s` and `%(day)s`. The numbers are taken from *Next Serial* in one step, so two people at the same
+  moment get different ones. A product without a *Custom Lot/Serial* works as before.
+
+**Found by the closing test and repaired the same day**
+
+- A package with several products did not go along with a delivery or an internal transfer: its goods left and the package lost its place. A package that leaves completely goes along now, as in Odoo; a *Reusable Box* stays.
+- After a scrap the package showed its old quantity for five minutes.
+- An operation in dozens with twelve serial numbers stayed *Partially Available*.
+- The lines of one product did not stand together on the slips and in *Detailed Operations*. They are sorted by product and lot.
+- *Allocation:* when the receipt was done, some operations lost their assignment; goods assigned to one delivery could go to another one that had no assignment; goods that were bought for an order were not listed on their receipt.
+- *Quantity Received* stood on the page of an operation as an input without effect. It is asked for in the window only.
+- Eight functions knew only the English names of statuses and types. They know the Chinese ones too.
+- With the fields of Products from 30 Dec: the three texts of a product stand on their prints, and *Expiration Date* on the line of a receipt is asked only for goods that use expiration dates.
+
+**Faster, and the page of a stock line** (Li Wei, 30 Dec)
+
+- ***Validate* has one queue for each warehouse.** Until now it had one for the whole company: while a long transfer was posted, everybody waited. Now only the transfers of the same warehouse wait for each other. A dropship has a queue of its own. The
+  queue is the hidden relation *Warehouse (Service)* on Transfers; it is written when a transfer is made, when its operation type changes and before every reservation. Average cost and first in, first out were tried with two warehouses in the same
+  second: right.
+- ***Check Availability*** on a transfer on which products stand three times or more: each product by itself, all products at the same time, as the automatic reservation does since part 3B. 60 operations: 166 seconds (303 before), with the same lines.
+- **Goods arrived:** the workflow that gives them to waiting transfers looks only at operations whose goods came to a place inside and that somebody waits for. Transfers that share no product are served at the same time. A delivery of 60 operations: 1
+  second (116 before); a receipt of four products for three deliveries: 20 seconds (39 before). Who gets what is the same as before.
+- **Stock:** a line opened from *Stock*, *On Hand* or *Reserved Stock* has no fields to type a count any more. *Count* asks for the number, and *Open Count* says what was counted and not applied yet. In the lists *Physical Inventory* and *Counts Due*
+  the number is still typed straight into the cell, as in Odoo; a page opened from these two lists shows the fields of the count for that reason. (A rule that locks or hides such a field on the page would also take it out of the window of *Count* and out of
+  the cells of the lists.)
+
+**Good to know**
+
+- Two people who reserve the same scarce goods in the same second can leave one transfer *Partially Available* although goods are free; *Check Availability* completes it. Two transfers that are the first ever to bring a product to a place in the same second
+  can make its stock line twice; the second one stays at 0.
+- Places with a storage category: beyond 200 lines on their way the free capacity is not counted exactly.
+- *Put In Pack* of a batch takes the goods of at most 100 transfers into one package. The window *Transfers* of a batch takes 100 at a time, the tick in the list 300. At most 100 transfers can be ticked for one print. *Confirm* on a batch works through
+  draft deliveries one after the other (12 seconds each), and so does a changed *Dock* (10 seconds each).
+- When scarce goods are reserved for a whole batch, urgent transfers come first; the others go ten at a time by date, so neighbours can swap.
+- On a receipt the text of the purchase line is printed beside the text of the product.
+- Two people who save a new lot of the same product without a number within a few seconds: the second one is refused, because number and product must be unique together. Saved again it works.
+- After a refused *Generate Serials / Lots* the values of its window stand on the page of the operation until the next good press.
+- A long transfer worked out in one go instead of line by line (about 3 minutes for 1,000 lines) is an idea for later: *Future plan (optional)*, Li Wei, 30 Dec.
+
+**Faults of ours on 30 Dec, all repaired**
+
+- 08:05 to 13:04: the form of a transfer could not be saved, because a hidden field stood on it twice with the same alias. Buttons and workflows were not affected.
+- 06:34 to 06:41: the new button *Print Labels* on lots was open to every role for seven minutes.
+- 16:48 to 16:50: *Generate Serials / Lots* refused products without a numbering of their own. Only our own test pressed it.
+- 17:54 to 19:34: a next step that HAP made after *Validate* (quality control, storage) had no queue and could have been posted beside another transfer of its warehouse. No such case is known; all open transfers have their queue now.
+- 18:40 to 18:44: *goods arrived* stopped at its last steps for six deliveries of our own test.
+
 ### Written down for the next parts
 
 Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A and is done; B stays as it is for now; C is part 3B, and Inventory's three are done. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
@@ -814,7 +877,8 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 9. 44 workflows and 14 fields are in the recycle bin since 25 Dec, see *Removed on 25 Dec*.
 10. What each module should look at is in `CLAIMS.md` (25 Dec).
 11. **The view *Stock* of the worksheet Stock must stay without a filter on the quantity** (26 Dec). The scan screen looks there for the line of a product
-    that has nothing on hand; with a filter it would make a second line. The views to work with are *On Hand* and *Physical Inventory*.
+    that has nothing on hand; with a filter it would make a second line. The views to work with are *On Hand* and *Physical Inventory*. Since 30 Dec *Stock*, *On Hand* and *Reserved Stock* hide the fields of a count, so a search through one of these
+    views returns them empty; use *Physical Inventory* for them.
 12. Transfers has **two buttons named *Put In Pack***, each for its own records. The scan screen presses the one that fits the operation type (since
     26 Dec, 22:00).
 13. **A sub-process that has something to tell the person** adds a record to the hidden worksheet *Screen Messages* (title, message, person). The workflow
@@ -836,6 +900,10 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
     is allowed once in two hours for each worksheet, so choose all fields in one go.
 22. **Group a list only by a field that can never have more than 50 values.** HAP shows 50 groups and says nothing about the rest.
 23. **When a workflow calls a sub-process for each record "one after the other", ask what has to wait for what.** Several such chains can run at the same time, and the caller waits for all of them. That is what made the long order faster.
+24. **A button works off its records by warehouse only through a relation field.** *Validate* uses *Strict Serial Execution by Partition* with *Warehouse (Service)*. A look-up is accepted when it is saved, but then every press is refused. A transfer without a value has
+    a queue of its own, so a workflow that makes transfers and never reserves them must write this field.
+25. **A record that a workflow makes far down a chain of workflows may not start the workflow for new records.** The next steps after *Validate* do not start *Inventory - Initialize Transfer Draft*. What such a record needs must be written by the step that makes it or by
+    a workflow that it passes later.
 
 ### New since 22 Dec
 
@@ -845,7 +913,7 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
   Not Available. Read only, no workflow.
 - Lists *Scraps*, *Next Transfers* and *Backorders*; an *Allocation* tab.
 - A product added to a confirmed transfer is confirmed and reserved. The detailed lines follow a changed demand.
-- Transfers with more than 100 lines; up to 200 lot or serial numbers per press.
+- Transfers with more than 100 lines; up to 200 lot or serial numbers per press (1,000 since 30 Dec).
 
 **Batches and waves**
 - *Merge*, *Check Availability*, *Unreserve*, *Put In Pack*, *Print Labels*, *Allocation* and *Assign All* for a whole batch.
@@ -905,6 +973,12 @@ From the click to the finished result, in seconds.
 | Waiting deliveries take goods that arrived | 12–18 |
 | Order a reordering rule | 2–4 |
 | A sales order of 100 lines, from *Confirm* to reserved (30 Dec) | 220 |
+| *Generate Serials / Lots* with 20 / 200 / 1,000 numbers (30 Dec) | 3 / 10 / 50 |
+| *Validate* with 200 / 1,000 detailed lines (30 Dec) | 82 / 390–450 |
+| *Choose Serial Numbers*, 60 / 1,000 (30 Dec) | 5 / 41 |
+| *Print Labels* of 1,000 lots, to the file (30 Dec) | 26 |
+| *Validate* on a batch of 101 deliveries / 300 receipts (30 Dec) | 175 / 492 |
+| *Check Availability* on 60 operations of 3 products (30 Dec) | 166 |
 | Scan a product / open a transfer by scan | 0.1–0.8 / 0.7–1.6 |
 | Apply 1 count / 17 counts | 3 / 32 |
 | Receipt / delivery of 120 serial numbers, Validate | 36 / 46 |
@@ -967,7 +1041,7 @@ The short list. Item by item, with the reason for each: [`inventory-vs-odoo19/mi
 - A suggested line in *Replenishment* is worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10, not each time the
   list is opened. While a package is being packed its weight follows the lines at the moment of *Put In Pack*; a quantity changed by hand afterwards
   counts after *Validate*. A suggested line that was archived by hand and is unarchived stays as a rule with Min 0 and Max 0.
-- Limits: 200 numbers per press, 200 lines per label print, 100 transfers per batch.
+- Limits: 1,000 numbers per press, 1,000 lines per label print, 300 transfers per batch, 3,000 detailed lines per *Validate* (since 30 Dec).
 - Small differences seen in the browser test (25 and 26 Dec): *Docks* of an operation type
   offers places of other warehouses too; the *Location* window of a lot also lists customers and vendors; the unit of an operation offers the
   product's unit and packagings, not those of vendor prices and bills of materials; a package's *Location* is read-only (*Relocate* moves its goods);

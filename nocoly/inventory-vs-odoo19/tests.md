@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1252**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1355**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1266,6 +1266,109 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1250"></a>S-1250 | 30 Dec | Transfers | the delivery of a sales order with 100 lines, 4 minutes after Confirm: Ready, Product Availability Available, 100 operations, each with the sign Available | right |
 | <a id="s-1251"></a>S-1251 | 30 Dec | Packages | page of a package: Size 40 x 30 x 30 mm comes from its package type, Weight 4.9 kg, one line of contents | right |
 | <a id="s-1252"></a>S-1252 | 30 Dec | Lots & Serial Numbers | page of a lot: Created On 29/12/2026 05:07:27 PM under its purchase orders and sales orders | right |
+| <a id="s-1253"></a>S-1253 | 30 Dec | Label Prints | a print of 1,000 serial numbers opened: 23 pages, T4G-0001 to T4G-1000 in order, none missing | right |
+| <a id="s-1254"></a>S-1254 | 30 Dec | Lots & Serial Numbers | search T4P-, Select All = 250 ticked, Print Labels, format ZPL, OK: the label print of 250 labels opens by itself after about 10 seconds | right |
+| <a id="s-1255"></a>S-1255 | 30 Dec | Lots & Serial Numbers | the same print pressed a second time: 250 rows, none twice | right |
+| <a id="s-1256"></a>S-1256 | 30 Dec | Stock Moves | Choose Serial Numbers: the window has the demand as default, Select Record lists only numbers of this product that are in stock, with on hand and expiration date | right |
+| <a id="s-1257"></a>S-1257 | 30 Dec | Stock Moves | 50 numbers ticked in one go, the list opened again without them, 10 more: the 60 old lines are replaced by the 60 chosen numbers, the transfer stays Ready | right |
+| <a id="s-1258"></a>S-1258 | 30 Dec | Stock Moves | a number of another product typed as first number: card "No serial numbers chosen", nothing changed | right |
+| <a id="s-1259"></a>S-1259 | 30 Dec | Transfers | purchase P00919 confirmed for a warehouse with three steps: the receipt is Ready with the ordered quantities | right |
+| <a id="s-1260"></a>S-1260 | 30 Dec | Stock Move Lines | New Lot / Serial Number from the lot field of a line: number and expiration date typed, Submit puts it on the line, best before, removal and alert date come by themselves | right |
+| <a id="s-1261"></a>S-1261 | 30 Dec | Stock Moves | Generate Serials / Lots: first number CT-S001, five numbers: five lines after 3 seconds | right |
+| <a id="s-1262"></a>S-1262 | 30 Dec | Transfers | receipt, quality control and storage of the three-step warehouse validated one after the other: each next step comes Ready with the same lots | right |
+| <a id="s-1263"></a>S-1263 | 30 Dec | Transfers | order S02149 confirmed: the pick is Ready with its lots within 20 seconds | right |
+| <a id="s-1264"></a>S-1264 | 30 Dec | Stock Move Lines | a line lowered from 8 to 5 and Check Availability: a second line of 3, Delete Line asks first, the operation shows 5 of 8, Partially Available | right |
+| <a id="s-1265"></a>S-1265 | 30 Dec | Transfers | Validate with a rest: card with Create Backorder and No Backorder, Create Backorder: Done, the backorder of 3 is Ready, the pack transfer is Ready | right |
+| <a id="s-1266"></a>S-1266 | 30 Dec | Transfers | Put In Pack: one new package on all four lines | right |
+| <a id="s-1267"></a>S-1267 | 30 Dec | Transfers | a package with three products did not go along with the delivery: its goods left, the package lost its place (repaired: S02151 below) | was wrong, repaired later or written down |
+| <a id="s-1268"></a>S-1268 | 30 Dec | Transfers | after the repair: PACK/00267 with three products goes through pack and delivery to the customer as one package, both orders are Fully Delivered | right |
+| <a id="s-1269"></a>S-1269 | 30 Dec | Transfers | Create Return, Return All, Mark as To Do, Validate: the package comes back with all three products, quality control and storage take it along too | right |
+| <a id="s-1270"></a>S-1270 | 30 Dec | Transfers | Show, Traceability on a done delivery: per lot the whole way back, delivery, pack, pick, storage, quality control, receipt, vendor | right |
+| <a id="s-1271"></a>S-1271 | 30 Dec | Barcode | a receipt of four products on the scan screen: All, lot number typed, two packages (one with two products), Validate: goods and packages in stock | right |
+| <a id="s-1272"></a>S-1272 | 30 Dec | Transfers | an order cancelled from its page: More, Undo or Stop, Cancel, with its question, the order and its reserved delivery are Cancelled, the package is free again | right |
+| <a id="s-1273"></a>S-1273 | 30 Dec | Stock | Physical Inventory with quick filters: Count 28 of 30, difference -2, Apply: on hand 28 within 4 seconds, the count is cleared | right |
+| <a id="s-1274"></a>S-1274 | 30 Dec | Transfers | delivery with a kit of 3 and 10 paint: Check Availability, Ready, Validate, Done, the package with one product goes to the customer, the one of which only a part was taken stays, the order is Fully Delivered | right |
+| <a id="s-1275"></a>S-1275 | 30 Dec | Scrap | New Scrap: 2 of a product out of a package, Confirm asks, Scrap: 7 of 9 left | right |
+| <a id="s-1276"></a>S-1276 | 30 Dec | Packages | after the scrap the package still said 9 for five minutes (repaired 12:13, tried by script: right after 5 seconds) | was wrong, repaired later or written down |
+| <a id="s-1277"></a>S-1277 | 30 Dec | Transfers | internal transfer made by hand: type, shelf as destination, two products with Save and New, Mark as To Do, Validate: goods on the shelf, the package with all that was in it went along | right |
+| <a id="s-1278"></a>S-1278 | 30 Dec | Stock | goods inside a package counted 6 of 7 on the shelf, Apply: 6 on hand and the package says 6 at once | right |
+| <a id="s-1279"></a>S-1279 | 30 Dec | Transfers | order with a dropship product, a product replenished on order and a product from stock: two requests for quotation, both confirmed, dropship and receipt validated, the delivery got the arrived goods by itself, Validate, order Fully Delivered | right |
+| <a id="s-1280"></a>S-1280 | 30 Dec | Transfers | manufacturing order confirmed and Produce All: component taken from the stock, product in the stock | right |
+| <a id="s-1281"></a>S-1281 | 30 Dec | Reordering Rules | manual rule 5/10 with nothing in stock: To Order 10, Order: the message names the request for quotation, 1 box of 10 stands on the purchase, To Order 0 | right |
+| <a id="s-1282"></a>S-1282 | 30 Dec | Transfers | two receipts found with the search of the list and ticked, More, Goods, Add to Batch, window left empty: 2 transfers are now in BATCH/00266 | right |
+| <a id="s-1283"></a>S-1283 | 30 Dec | Barcode | batch opened by its reference: rows under each transfer, All 10, +1, Validate: the complete receipt is done, a question about the backorder for the other one, Create Backorder: the batch is validated | right |
+| <a id="s-1284"></a>S-1284 | 30 Dec | Landed Costs | made on the screen from a receipt: freight 16.00 By Quantity 10/6, Validate with its question, Posted, average cost 6.00 to 6.50, first in first out value 104 to 110 | right |
+| <a id="s-1285"></a>S-1285 | 30 Dec | Transfers | 12 of each delivered: average cost 78.00 (12 x 6.50), first in first out 90.00 (10 x 8 + 2 x 5), 52.00 and 20.00 left | right |
+| <a id="s-1286"></a>S-1286 | 30 Dec | Warehouses | own archived warehouse Unarchive, Outgoing changed from three to two steps and saved: Pick goes to Output, Pack is switched off, Quality Control stays off | right |
+| <a id="s-1287"></a>S-1287 | 30 Dec | Stock Moves | receipt in two steps: Generate Serials / Lots with three numbers pasted into Lots to Import: three lines with these numbers | right |
+| <a id="s-1288"></a>S-1288 | 30 Dec | Transfers | receipt in two steps validated, the storage transfer is Ready by itself with the same serial numbers, Validate: goods in stock | right |
+| <a id="s-1289"></a>S-1289 | 30 Dec | Transfers | delivery in two steps: pick validated, the delivery is Ready about 30 seconds later with the same serial numbers, Validate: Done | right |
+| <a id="s-1290"></a>S-1290 | 30 Dec | Stock Moves | Choose Serial Numbers: first number and 5: the five of the range take the place of the five reserved ones | right |
+| <a id="s-1291"></a>S-1291 | 30 Dec | Stock Moves | Choose Serial Numbers: two numbers pasted and Keep Current Lines: seven lines, quantity 7 of demand 5 | right |
+| <a id="s-1292"></a>S-1292 | 30 Dec | Transfers | return of a delivery with three serial numbers: Create Return opens the draft with all goods, Mark as To Do, one serial number taken off with Delete Line, Validate says that not everything is done, Create Backorder: two numbers come back, the third stands on the backorder | right |
+| <a id="s-1293"></a>S-1293 | 30 Dec | Stock Move Lines | Delete Line asks first, the operation is Partially Available with 2 of 3 afterwards | right |
+| <a id="s-1294"></a>S-1294 | 30 Dec | Transfers | backorder of the return and the storage of the returned goods validated one right after the other: the second one waits in HAP's queue and is done some 15 seconds later | right |
+| <a id="s-1295"></a>S-1295 | 30 Dec | Transfers | delivery slip: the serial numbers of one product did not stand together (repaired 13:04) | was wrong, repaired later or written down |
+| <a id="s-1296"></a>S-1296 | 30 Dec | Transfers | tab Detailed Operations: the lines of one product stand together, serial numbers in order | right |
+| <a id="s-1297"></a>S-1297 | 30 Dec | Transfers | storage of the last returned serial number: Validate, Done | right |
+| <a id="s-1298"></a>S-1298 | 30 Dec | Transfers | return of 12 and 12 split: Create Return, Mark as To Do, one line lowered to 5 in its window, Goods, Split asks, Confirm: 7 stand on a new transfer, both validated at the same time, average cost 20 for 130.00, first in first out 16 for 110.00 | right |
+| <a id="s-1299"></a>S-1299 | 30 Dec | Stock Move Lines | line of a receipt: Expiration Date can be typed for goods that use expiration dates and does not stand there for others | right |
+| <a id="s-1300"></a>S-1300 | 30 Dec | Lots & Serial Numbers | Print Labels on the page of one lot: format 4 x 12, OK: the label print opens with its file | right |
+| <a id="s-1301"></a>S-1301 | 30 Dec | Transfers | two receipts ticked in the list, More, Print Labels, 2 x 7 with price: one label print of 36 labels for the products of both opens with its file | right |
+| <a id="s-1302"></a>S-1302 | 30 Dec | Transfers | receipt of goods that were bought for an order (Replenish on Order): the tab Allocation stays empty and the Reception Report has no line for the delivery that waits for them, Odoo lists it as assigned, repaired at 15:37 | right, with a remark |
+| <a id="s-1303"></a>S-1303 | 30 Dec | Stock Report | Inventory Reporting: the five tabs Stock, Moves, Returns, Stock Age and Deliveries open with their figures, Stock Age with the filter Product gives 50.00 and 5 pieces, the same as on the stock line | right |
+| <a id="s-1304"></a>S-1304 | 30 Dec | Stock | public filters of Products and Product Variants: Tracked Stock 1,370, Negative Forecasted Quantity 55 and Available Products 904 rows | right |
+| <a id="s-1305"></a>S-1305 | 30 Dec | Stock Report | Forecasted on a product opens its forecast: 20 on hand, nothing planned, 20 | right |
+| <a id="s-1306"></a>S-1306 | 30 Dec | Stock Report | forecast of a product with an order in three steps: 7 on hand, 6 outgoing for the order and its pick with Unreserve, 1 left, the other warehouse shows the open receipt of 3 with its purchase | right |
+| <a id="s-1307"></a>S-1307 | 30 Dec | Transfers | Schedule Activity on a pick, Warning ticked: the page and the card on the Status Board show Next Activity Deadline and the warning | right |
+| <a id="s-1308"></a>S-1308 | 30 Dec | Batch Transfers | More, Schedule Activity with Warning: deadline and warning stand on the page, Activities (1) | right |
+| <a id="s-1309"></a>S-1309 | 30 Dec | Batch Transfers | the activity opened from the tab Activities, Mark Done with its window Feedback: deadline and warning are gone | right |
+| <a id="s-1310"></a>S-1310 | 30 Dec | Stock | Count 18 of 20, one piece scrapped meanwhile, Apply: not applied, the message says 20 when counted and 19 now, and names Keep Counted Quantity and Keep Difference | right |
+| <a id="s-1311"></a>S-1311 | 30 Dec | Stock | the refused count ticked, Apply All with Keep Counted Quantity: on hand 19 becomes 18, the count is cleared, value 117.00 at 6.50 each | right |
+| <a id="s-1312"></a>S-1312 | 30 Dec | Transfers | delivery of a two-step warehouse validated | right |
+| <a id="s-1313"></a>S-1313 | 30 Dec | Transfers | order without stock, receipt still open: Allocation says 2 operations wait for these goods and lists them, Assign All assigns both, the delivery becomes Waiting Another Operation | right |
+| <a id="s-1314"></a>S-1314 | 30 Dec | Transfers | this receipt validated: the assigned delivery turns Ready by itself with exactly the lot and serial number that came | right |
+| <a id="s-1315"></a>S-1315 | 30 Dec | Transfers | Unlock on a done delivery without an owner, line 2 changed to 1, Lock again: stock +1, order delivered 1, three clear messages | right |
+| <a id="s-1316"></a>S-1316 | 30 Dec | Locations | quick filters: Full Location Path TWY/ gives 24 places, Location Type Transit gives 2, Reset empties them | right |
+| <a id="s-1317"></a>S-1317 | 30 Dec | Stock | public filters Negative Stock 16, Expired Lots 12, Alert Lots 14 rows, the same as counted by script | right |
+| <a id="s-1318"></a>S-1318 | 30 Dec | Packages | public filters In Internal Locations 172 and Main Packages 216 rows, the same as counted | right |
+| <a id="s-1319"></a>S-1319 | 30 Dec | Stock Move Lines | public filters Internal 529 and Manufacturing 1,689 rows, the same as counted | right |
+| <a id="s-1320"></a>S-1320 | 30 Dec | Stock Report | Forecasted on a product variant opens its forecast: 18 on hand after the count | right |
+| <a id="s-1321"></a>S-1321 | 30 Dec | Routes | a route on a product category: Parent Routes shows it on the category two levels below within ten seconds, route taken away: gone there too | right |
+| <a id="s-1322"></a>S-1322 | 30 Dec | Transfers | places of the buttons on Products (Archive, Unarchive, Compute Cost from Bill, Routes Report, Forecasted) and on a batch (Check Availability, Validate, Goods, Print Labels, Transfers, More) | right |
+| <a id="s-1323"></a>S-1323 | 30 Dec | Batch Transfers | Dock chosen on a batch of five deliveries: every operation leaves from the dock and gives its reservation back, about 50 seconds | right |
+| <a id="s-1324"></a>S-1324 | 30 Dec | Batch Transfers | Dock taken away again: every operation leaves from the stock again and the seven pieces are reserved again | right |
+| <a id="s-1325"></a>S-1325 | 30 Dec | Transfers | purchase order without Deliver To confirmed: its receipt goes to the main warehouse, as in Odoo | right |
+| <a id="s-1326"></a>S-1326 | 30 Dec | Transfers | the delivery that was assigned to the receipt validated | right |
+| <a id="s-1327"></a>S-1327 | 30 Dec | Transfers | Status Board: the column Draft is always empty, because the view leaves drafts out | right, with a remark |
+| <a id="s-1328"></a>S-1328 | 30 Dec | Stock | Request a Count without Show Expected Quantity: the Count Sheet leaves the column Expected empty | right |
+| <a id="s-1329"></a>S-1329 | 30 Dec | Barcode | Count Inventory says 1 to count, the blind line shows no expected quantity and no button All, 18 typed, Apply 1 count: the stock is corrected, a place with 879 lines opens within 8 seconds | right |
+| <a id="s-1330"></a>S-1330 | 30 Dec | Transfers | Operation Deck, tab Inventory: the overview of the operation types opens | right |
+| <a id="s-1331"></a>S-1331 | 30 Dec | Transfers | delivery with 60 operations: Unreserve asks first and gives everything back within 3 seconds | right |
+| <a id="s-1332"></a>S-1332 | 30 Dec | Transfers | the same delivery: Check Availability reserves all 60 operations, 5 minutes (166 seconds since 18:13) | right |
+| <a id="s-1333"></a>S-1333 | 30 Dec | Transfers | phone page of a receipt: Detailed Operations shows product, quantity and lot of each line, all buttons stand under the arrow | right |
+| <a id="s-1334"></a>S-1334 | 30 Dec | Transfers | Allocation of a done receipt lists only one of the two operations that were assigned to it, repaired at 15:00 | was wrong, repaired later or written down |
+| <a id="s-1335"></a>S-1335 | 30 Dec | Transfers | after the repair: both assigned operations stay in the tab Allocation of the done receipt | right |
+| <a id="s-1336"></a>S-1336 | 30 Dec | Transfers | a serial number assigned to one delivery was taken by the part of another delivery that was not assigned, repaired at 15:27 | was wrong, repaired later or written down |
+| <a id="s-1337"></a>S-1337 | 30 Dec | Transfers | Allocation says 3 operations wait for these goods, Assign All with too few pieces: the older order gets its piece, the other one is split into an assigned part and a rest | right |
+| <a id="s-1338"></a>S-1338 | 30 Dec | Transfers | that receipt validated after the repair: every delivery gets what was assigned to it, the part without an assignment goes on waiting | right |
+| <a id="s-1339"></a>S-1339 | 30 Dec | Transfers | request for quotation with goods for an order and goods for a reordering rule confirmed: one receipt with both | right |
+| <a id="s-1340"></a>S-1340 | 30 Dec | Transfers | receipt of goods bought for an order validated: the tab Allocation of the done receipt lists the delivery they were bought for | right |
+| <a id="s-1341"></a>S-1341 | 30 Dec | Stock Moves | phone page, emulated in the browser: Detailed Operations opens its window from the bar, pressed in the list More Actions neither the new nor the old button opens a window there, so Choose Serial Numbers was not seen on a phone | right, with a remark |
+| <a id="s-1342"></a>S-1342 | 30 Dec | Stock Moves | page of an operation of a product tracked by lots: Quantity Received stands at the bottom as an input without effect, repaired at 16:57 | was wrong, repaired later or written down |
+| <a id="s-1343"></a>S-1343 | 30 Dec | Lots & Serial Numbers | page of a product tracked by lots, tab Inventory: Custom Lot/Serial typed, Next Serial appears at once with 1, both saved, a product without it shows only the empty field | right |
+| <a id="s-1344"></a>S-1344 | 30 Dec | Stock Moves | page of an operation of a product with lots: Quantity Received and the numbering fields do not stand there any more | right |
+| <a id="s-1345"></a>S-1345 | 30 Dec | Stock Moves | Generate Serials / Lots on a product with its own numbering: the window shows Custom Lot/Serial TL%(y)s- and Next Serial 1, first number left empty, 2 per lot of 5: TL26-0000001 with 2, TL26-0000002 with 2, TL26-0000003 with 1 | right |
+| <a id="s-1346"></a>S-1346 | 30 Dec | Lots & Serial Numbers | new lot: without a product the number is required, product with its own numbering chosen: not required any more, prefix and next number stand below with their explanation, saved empty it gets TB-26-0001011 | right |
+| <a id="s-1347"></a>S-1347 | 30 Dec | Lots & Serial Numbers | another one: the message The new number is TL26-0000004 comes on the page | right |
+| <a id="s-1348"></a>S-1348 | 30 Dec | Stock Move Lines | new lot without a number made from the Lot field of a receipt's line: the line carries TS-0000001 after Save | right |
+| <a id="s-1349"></a>S-1349 | 30 Dec | Barcode | receipt with own-numbered lots and serial numbers: every number scanned by its text, All 2, Everything is scanned, Validate: validated within 16 seconds | right |
+| <a id="s-1350"></a>S-1350 | 30 Dec | Stock Moves | Choose Serial Numbers: its window is as before, without the numbering fields | right |
+| <a id="s-1351"></a>S-1351 | 30 Dec | Transfers | a delivery with 60 operations is being posted (51 seconds): a small receipt of the same warehouse waits for it and is done 9 seconds after it, a receipt of another warehouse, pressed meanwhile, is done at once | right |
+| <a id="s-1352"></a>S-1352 | 30 Dec | Transfers | three receipts of two warehouses ticked in the list, Validate: one of each warehouse at the same time, the third after them, Execution completed for each group | right |
+| <a id="s-1353"></a>S-1353 | 30 Dec | Stock | page of a stock line opened from the list Stock: nothing to type for a count any more, Count asks for the number, then Open Count says Counted: 9. Not applied yet, Clear in the menu Set Quantity takes it back and the line is gone | right |
+| <a id="s-1354"></a>S-1354 | 30 Dec | Stock | list Physical Inventory: 7 typed straight into the cell Counted is recorded like Count, Difference shows -1, Clear in the row | right |
+| <a id="s-1355"></a>S-1355 | 30 Dec | Stock | Request a Count from this page: its window still asks for the day, the person and Show Expected Quantity | right |
 
 ## Through the API
 
@@ -1342,3 +1445,15 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-2024"></a>A-2024 | Date conditions of the filters (today, yesterday, before yesterday, the day after tomorrow, last 30 days, next 7 days and so on) against the dates of 7,078 transfers and 14,990 detailed lines: the same records | right |
 | <a id="a-2025"></a>A-2025 | Quick filters on fields that are not columns (product category, storage category, country, location path, places of a package): the number shown is the number worked out from the records, nothing for a name that does not exist | right |
 | <a id="a-2026"></a>A-2026 | Available Vendor on all 714 reordering rules against the 211 vendor prices: the same names; a refresh of a rule with two vendors, one vendor and none writes both, one and nothing | right |
+| <a id="a-2037"></a>A-2037 | labels: prints of 1, 20, 200, 201 and 1,000 lots of a transfer, of 3, 150, 300 and 1,000 ticked lots, of 200 products and of 250 operations (748 labels): every label is there once, in order; 26 seconds for 1,000. A print of 1,001 lines or 1,200 rows is refused with its reason. Before, a print of more than 200 lines left out the middle | right |
+| <a id="a-2038"></a>A-2038 | Generate Serials / Lots with 1, 3, 20, 201, 230, 250 and 995 numbers and 201 lots of 3: right numbers and quantities; 200 numbers in 9.9 seconds (24 before), 995 in 50; more than 1,000, a number in stock already and a full operation are refused with their reason | right |
+| <a id="a-2039"></a>A-2039 | Validate with 1,000 serial numbers: receipt 447 seconds, delivery 392 seconds, value 10,000.00; 200 lines 82 seconds (350 before), 201 lots 99, 250 lines with a putaway rule 167; the quantity on hand of the product is right after ten minutes at the latest | right |
+| <a id="a-2040"></a>A-2040 | batches: Validate of 101 deliveries in 175 seconds and of 300 receipts in 492 (one that cannot be validated is named, 299 are done), 301 are refused; Unreserve 101 in 21 seconds, Check Availability 101 in 105, Add to Batch 110 ticked in 5, Merge 110 and Cancel / Detach 118 in 2. Before, the last three did nothing above 100 and said nothing | right |
+| <a id="a-2041"></a>A-2041 | Choose Serial Numbers: 1,000 by first number and count in 41 seconds, 60 in 5, 12 numbers for 1 dozen; refused with the reason: a number of another product, one that is not in stock, one that is reserved elsewhere, 2.5 and 1,001 numbers, a full operation; no other workflow starts for the lines | right |
+| <a id="a-2042"></a>A-2042 | the three texts of a product for the warehouse: on the picking list, on the slip of a receipt and on the delivery slip, each only on its own print, with quotation marks and two lines | right |
+| <a id="a-2043"></a>A-2043 | two counts with the accounting dates 30/11 and 29/11: their journal entries carry these dates | right |
+| <a id="a-2048"></a>A-2048 | goods bought for an order arrive in one delivery: the reception report and its label name the delivery with quantity 2 | right |
+| <a id="a-2049"></a>A-2049 | the same goods arrive in two parts: the second part went to an older delivery that waited for the product (Odoo keeps it for the order) | not right |
+| <a id="a-2050"></a>A-2050 | the numbering of a product: 131 cases for operations, 10 for a new lot; a product without a numbering gives the same answers as before | right |
+| <a id="a-2051"></a>A-2051 | a numbering of its own: 3 numbers and Next Serial 4; two people in the same second get 4 to 6 and 7 to 9; 1,000 numbers; Keep Current Lines; a pasted number of its own moves Next Serial behind it; a number that exists already is refused and passed over, the next press works; a lot without a number passes over two taken numbers; lots made without the form get one too | right |
+| <a id="a-2052"></a>A-2052 | three lots of one product saved without a number in the same second: one is saved, two are refused because number and product must be unique; saved again they work | not right |

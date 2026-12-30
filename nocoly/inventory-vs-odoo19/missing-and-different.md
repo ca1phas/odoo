@@ -1,18 +1,8 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 578 items in 78 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 566 items in 73 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
-
-### <a id="limits"></a>200 numbers, 200 label lines, 100 transfers in one batch
-
-Do, part 4. 3 items: 3 different. Odoo has no such limits. Decided on 27 Dec: 1,000 numbers, 1,000 label lines, 300 transfers.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-274](c-transfers.md#c-274) | Labels for any number of products, lots or packages | Label Prints; Transfers › Print Labels | At most 200 lines in one print |
-| [C-279](c-transfers.md#c-279) | Any number of lots or serial numbers in one go | Stock Moves › Generate Serials / Lots | At most 200 at a time |
-| [D-079](d-batches-and-waves.md#d-079) | Any number of transfers in one batch | Batch Transfers › Validate | At most 100 transfers in one batch |
 
 ### <a id="courier"></a>Connection to couriers: price, shipment, label, tracking, return, cancel
 
@@ -166,23 +156,6 @@ Later, when a customer needs it. 1 item: 1 different. A small difference, only a
 
 ## Importance 2: the work takes longer, or information is missing
 
-### <a id="lotseq"></a>A numbering of its own for the lots of a product
-
-Do, part 4. 2 items: 2 missing. Goes well with 1,000 numbers in one go.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-080](f-products-and-forecast.md#f-080) | Next Serial `product.template.next_serial` | Products | The next number of that numbering |
-| [F-091](f-products-and-forecast.md#f-091) | Custom Lot/Serial `product.template.serial_prefix_format` | Products | A numbering of its own for the lots or serial numbers of a product |
-
-### <a id="lotpick"></a>Many serial numbers at once on a line
-
-Do, part 4. 1 item: 1 different. Decided on 28 Dec. Today every number has a line of its own; it is reserved, scanned or typed there.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-165](c-transfers.md#c-165) | Serial Numbers `stock.move.lot_ids` | Stock Moves › Detailed Operations, Generate Serials / Lots | No field to pick many serial numbers at once on the line |
-
 ### <a id="shipweight"></a>Weight on the scale, with the boxes
 
 Do, part 5. 6 items: 3 different, 3 missing. A courier's price needs the real weight of a parcel.
@@ -292,45 +265,6 @@ Do, part 3A, after the answer. 1 item: 1 different. The price workflow belongs t
 |---|---|---|---|
 | [I-158](i-routes-and-replenishment.md#i-158) | A purchase line keeps its price when a rule adds to it and no price of the vendor is valid | Purchase Orders › Products | The reordering rule keeps the price; seconds later the price workflow of Purchase puts in the product's cost, which can be 0 |
 
-### <a id="pickdesc"></a>Texts for the warehouse on the picking list
-
-Do, part 3B, after the answer. 4 items: 1 different, 3 missing. The three texts of the product are there since 29 Dec (Casimir). To print them, three look-ups on Product Variants are needed (asked in CLAIMS.md).
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-068](f-products-and-forecast.md#f-068) | Description on Picking `product.template.description_picking` | Products | The text can be typed on the product, it is not printed yet |
-| [F-069](f-products-and-forecast.md#f-069) | Description on Receptions `product.template.description_pickingin` | Products | The text can be typed on the product, it is not printed yet |
-| [F-070](f-products-and-forecast.md#f-070) | Description on Delivery Orders `product.template.description_pickingout` | Products | The text can be typed on the product, it is not printed yet |
-| [N-090](n-prints-and-rights.md#n-090) | Picking Operations `action_report_picking` | Transfers › Print › Picking Operations | Without the text of the product for the warehouse |
-
-### <a id="filters"></a>Ready-made filters
-
-Do, part 3B, after the answer. 3 items: 3 different. Done on 30 Dec for all lists of Inventory. Three are on Products and Product Variants (asked of Casimir in CLAIMS.md).
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-026](f-products-and-forecast.md#f-026) | Available Products `product.product.real_stock_available` | Operation Deck › Product Variants; Product Variants › Product Variants (Filter: On Hand) | The list belongs to Products (Casimir), asked in CLAIMS.md on 30 Dec |
-| [F-027](f-products-and-forecast.md#f-027) | Negative Forecasted Quantity `product.product.real_stock_negative` | Operation Deck › Product Variants; Product Variants › Product Variants (Filter: Forecasted) | The list belongs to Products (Casimir), asked in CLAIMS.md on 30 Dec |
-| [F-029](f-products-and-forecast.md#f-029) | Tracked Stock `product.template.is_storable` | Products › List (Filter: Track Inventory) | The list belongs to Products (Casimir), asked in CLAIMS.md on 30 Dec |
-
-### <a id="forecastreport"></a>Forecasted report: graph, pairs of supply and demand, Reserve on a line
-
-Do, part 3B, after the answer. 2 items: 2 different. Done on 29 Dec: page Forecast and a button on Reordering Rules. The same button on Products and Product Variants is asked of Casimir in CLAIMS.md.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-008](f-products-and-forecast.md#f-008) | View Availability `product.product.action_product_forecast_report` | Product Variants › Incoming and Outgoing; Forecast (page) | No button here; the report itself is there: page Forecast › By Product |
-| [F-017](f-products-and-forecast.md#f-017) | On Hand Forecasted `product.template.action_product_tmpl_forecast_report` | Products › Incoming and Outgoing; Forecast (page) | No button here; the report itself is there: page Forecast › By Product |
-
-### <a id="countdate"></a>Another date for the value of a count
-
-Do, part 3B, after the answer. 2 items: 2 different. A count of 31 December that is typed in January belongs to December. Done on 29 Dec: the day of the count and the accounting date are asked for and kept. The value and its journal entry follow with a change in Invoicing (asked of Casimir in CLAIMS.md).
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [E-073](e-stock-and-counts.md#e-073) | Accounting Date `stock.inventory.adjustment.name.accounting_date` | Stock › Apply All › Accounting Date; Stock Moves › Accounting Date | The date is asked for and kept on the move. The value and its journal entry still take the day of the posting: that workflow belongs to Invoicing |
-| [E-087](e-stock-and-counts.md#e-087) | Accounting Date `stock.quant.accounting_date` | Stock › Apply All › Accounting Date; Stock Moves › Accounting Date | The date is asked for and kept on the move. The value and its journal entry still take the day of the posting: that workflow belongs to Invoicing |
-
 ### <a id="doneby"></a>Who did a movement, in Moves History
 
 Do, part 3B, after the answer. 1 item: 1 different. Done on 29 Dec for everything that Inventory posts. Manufacturing, Repair, Unbuild and the till post with their own workflows (asked of hong (Travis) in CLAIMS.md).
@@ -338,14 +272,6 @@ Do, part 3B, after the answer. 1 item: 1 different. Done on 29 Dec for everythin
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [C-195](c-transfers.md#c-195) | Done By `stock.move.line.create_uid` | Stock Move Lines › Done By; Moves History | Empty for goods that a manufacturing order, a repair, an unbuild order or the till moved, and for lines from before 29 Dec |
-
-### <a id="parentroutes"></a>Routes of the categories above a product category
-
-Do, part 3B, after the answer. 1 item: 1 different. Done on 29 Dec: the routes of up to five categories above count. That they are shown on the category needs a field on Product Categories (asked of Casimir in CLAIMS.md).
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-032](f-products-and-forecast.md#f-032) | Parent Routes `product.category.parent_route_ids` | Product Categories › Routes | The routes of up to five categories above count since 29 Dec; they are not shown on the category itself |
 
 ### <a id="groupby"></a>Group the lists by a field
 
@@ -808,6 +734,16 @@ Leave as it is. 5 items: 4 different, 1 missing. The return opens as a draft and
 | [C-269](c-transfers.md#c-269) | Product Return Moves `stock.return.picking.product_return_moves` | Transfers › Create Return (Operations) | The return opens as a draft transfer, its lines are changed there |
 | [C-270](c-transfers.md#c-270) | To Refund `stock.return.picking.to_refund` | Transfers › Create Return | Developer mode only in Odoo: do not lower the delivered quantity of the order |
 
+### <a id="limits"></a>1,000 numbers, 1,000 label lines, 300 transfers in one batch
+
+Leave as it is. 3 items: 3 different. Odoo has no such limits. Until 30 Dec they were 200, 200 and 100.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-274](c-transfers.md#c-274) | Labels for any number of products, lots or packages | Label Prints; Transfers, Batch Transfers, Lots & Serial Numbers › Print Labels | At most 1,000 lines in one print; at most 100 transfers ticked for one print |
+| [C-279](c-transfers.md#c-279) | Any number of lots or serial numbers in one go | Stock Moves › Generate Serials / Lots | At most 1,000 at a time; one operation holds at most 1,000 serial numbers, a rest goes on a backorder |
+| [D-079](d-batches-and-waves.md#d-079) | Any number of transfers in one batch | Batch Transfers › Validate | At most 300 transfers in one batch; Put In Pack takes the goods of at most 100 transfers into one package |
+
 ### <a id="references"></a>Transfers and orders of a reference
 
 Leave as it is. 3 items: 3 different. They are found through the operations.
@@ -817,6 +753,15 @@ Leave as it is. 3 items: 3 different. They are found through the operations.
 | [C-266](c-transfers.md#c-266) | Transfers `stock.reference.picking_ids` | Stock References › Stock Moves | Through the moves |
 | [C-267](c-transfers.md#c-267) | Purchases `stock.reference.purchase_ids` | Stock References › Stock Moves | Through the moves |
 | [C-268](c-transfers.md#c-268) | Sales `stock.reference.sale_ids` | Stock References › Stock Moves | Through the moves |
+
+### <a id="lotseq"></a>A numbering of its own for the lots of a product
+
+Leave as it is. 2 items: 2 different. Done on 30 Dec: two fields on Products; the numbers are taken from there also when two people press at the same moment.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [F-080](f-products-and-forecast.md#f-080) | Next Serial `product.template.next_serial` | Products › Next Serial | Read only, without the zeros in front. Every product counts for itself, also when two have the same beginning |
+| [F-091](f-products-and-forecast.md#f-091) | Custom Lot/Serial `product.template.serial_prefix_format` | Products › Custom Lot/Serial; Stock Moves › Generate Serials / Lots | The window shows the beginning and the next number; an empty first number means the next ones (HAP cannot put the two together in a window). A product without it has no numbering, Odoo has one for all of them |
 
 ### <a id="dropviews"></a>A list of its own for dropships
 
@@ -834,6 +779,14 @@ Leave as it is. 1 item: 1 different. The lines are chosen with Picked.
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [C-048](c-transfers.md#c-048) | Put in Pack `stock.move.line.action_put_in_pack` | Transfers › Put In Pack | The lines are chosen with Picked, not by ticking them in the list |
+
+### <a id="lotpick"></a>Many serial numbers at once on a line
+
+Leave as it is. 1 item: 1 different. Done on 30 Dec with the button Choose Serial Numbers: tick, first number and how many, or a pasted list.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [C-165](c-transfers.md#c-165) | Serial Numbers `stock.move.lot_ids` | Stock Moves › Choose Serial Numbers; Detailed Operations | In a window: tick the numbers (50 on a page), or type the first number and how many, or paste a list, up to 1,000. They are seen as detailed lines, not as tags on the operation; a number that is not free is refused with its reason. Components of a manufacturing order are chosen on that order |
 
 ### <a id="deadlinechain"></a>A new deadline moves the deadlines of the whole chain
 
@@ -873,7 +826,7 @@ Leave as it is. 57 items: 57 different. The result is the same or can be seen at
 | [D-024](d-batches-and-waves.md#d-024) | Late Activities `stock.picking.batch.activities_overdue` | Batch Transfers › Filter › Saved › Public › Late Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
 | [D-025](d-batches-and-waves.md#d-025) | Today Activities `stock.picking.batch.activities_today` | Batch Transfers › Filter › Saved › Public › Today Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
 | [D-026](d-batches-and-waves.md#d-026) | Future Activities `stock.picking.batch.activities_upcoming_all` | Batch Transfers › Filter › Saved › Public › Future Activities | Looks at the earliest deadline of the document; Odoo at the deadline of the user. It differs only when several people have an activity on one document |
-| [D-078](d-batches-and-waves.md#d-078) | A batch is posted as a whole or not at all | Batch Transfers › Validate | When one transfer is refused, the others are posted and a card names the one |
+| [D-078](d-batches-and-waves.md#d-078) | A batch is posted as a whole or not at all | Batch Transfers › Validate | When one transfer is refused, the others are posted and a card names the one. Complete transfers are posted at once; the question about a backorder comes for the others only |
 | [E-002](e-stock-and-counts.md#e-002) | form of stock.inventory.conflict `stock_inventory_conflict_form_view` | Stock › Filter › Saved › Public › Conflicts; Stock › Apply All | A saved list instead of a window; what to do with them is chosen in the window of Apply All, for all ticked lines |
 | [E-066](e-stock-and-counts.md#e-066) | Product Category `stock.quant.productcategorygroup` | Stock (quick filter Product Category) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
 | [E-068](e-stock-and-counts.md#e-068) | Storage Category `stock.quant.storagecategorygroup` | Stock (quick filter Storage Category) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
@@ -903,7 +856,7 @@ Leave as it is. 57 items: 57 different. The result is the same or can be seen at
 | [I-131](i-routes-and-replenishment.md#i-131) | Archiving a route archives its rules | Routes › Archive | All its rules go along; Odoo leaves out those whose destination is archived |
 | [I-133](i-routes-and-replenishment.md#i-133) | Automatic No Step Added: the goods go on without a transfer of their own | Stock Rules › Automatic Move | A second rule of this kind behind the first, or one that stands on a place above the destination, makes a normal transfer; putaway rules are not followed at the new place |
 | [I-135](i-routes-and-replenishment.md#i-135) | People are told when a procurement fails | Reordering Rules › Activities, Replenishment Result; Orders | For a rule on Auto a to-do on the rule, in Odoo on the product. For goods of an order a notice to the salesperson and to the person responsible for the product |
-| [I-141](i-routes-and-replenishment.md#i-141) | What is missing is ordered for exactly this order (Replenish on Order) | Routes › Replenish on Order (MTO) | Every delivery has its own line on the request for quotation. When nothing can be ordered, the goods come from stock and the order says so. Parts of manufacturing orders do not use it |
+| [I-141](i-routes-and-replenishment.md#i-141) | What is missing is ordered for exactly this order (Replenish on Order) | Routes › Replenish on Order (MTO) | Every delivery has its own line on the request for quotation. When nothing can be ordered, the goods come from stock and the order says so. When the goods come in two parts, the second part goes to who has waited longest. Parts of manufacturing orders do not use it |
 | [I-144](i-routes-and-replenishment.md#i-144) | Missing goods without a rule are suggested | Reordering Rules | Worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10; Odoo does it each time the list is opened |
 | [J-058](j-delivery-methods.md#j-058) | Only the delivery methods that fit are offered | Orders › Add Shipping | All are offered; one that does not fit is refused, with the reason |
 | [L-007](l-sales-and-purchase.md#l-007) | Lots/Serial Numbers `res.partner.action_view_stock_serial` | Contacts › Lots/Serial Numbers (tab) | With the lots of the contacts one level below; Odoo takes all levels |
