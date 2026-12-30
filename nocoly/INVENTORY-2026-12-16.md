@@ -642,7 +642,7 @@ Three sessions of Li Wei worked on it side by side. Each point was tried in the 
 
 - *Apply All* asks for *Inventory Reason*, *Counting Date* and *Accounting Date* for all ticked lines. The moves carry all three. A counting date in the future is refused. The value of a count and its journal entry still take the day of the posting (request to
   Invoicing in `CLAIMS.md`).
-- *Request a Count* has the tick *Show Expected Quantity*, off as in Odoo. Without it the person who counts does not see the quantity: not in the list, not on the count sheet and not on the scan screen. A line that nobody asked to count shows it as before.
+- *Request a Count* has the tick *Show Expected Quantity*, off as in Odoo. Without it the count sheet and the scan screen leave the quantity out. The lists *Physical Inventory* and *Counts Due* show *On Hand* all the same, as in Odoo. A line that nobody asked to count shows it as before.
 - The saved filter *Conflicts* on Stock lists the lines whose stock changed since they were counted; *Moved Since Count* says by how much. What to do with them is chosen in the window of *Apply All*.
 - *Count Sheet* can be printed for ticked stock lines, also for a whole location as before.
 - *Done By* stands on every detailed line that Inventory posts, in *Moves History* and in *Inventory Adjustment History*. Lines from before 29 Dec have none.
