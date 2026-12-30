@@ -758,7 +758,7 @@ product category*, *Inventory - Sales Order creates Delivery*, *Inventory - Purc
 
 ### 30 Dec: part 4, larger amounts in one go, and the closing test
 
-Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1359 and A-2037 to A-2057 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
+Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1359 and A-2037 to A-2059 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
 through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 test products was the same as their posted lines and their done operations.
 
 **Larger amounts**
@@ -784,6 +784,8 @@ through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 te
 - *Allocation:* when the receipt was done, some operations lost their assignment; goods assigned to one delivery could go to another one that had no assignment; goods that were bought for an order were not listed on their receipt.
 - *Quantity Received* stood on the page of an operation as an input without effect. It is asked for in the window only.
 - Eight functions knew only the English names of statuses and types. They know the Chinese ones too.
+- Two receipts of one product posted in the same second: what the first waiting transfer left over stayed free, and the next one went on waiting. After the reservations *Inventory Sub - goods of one operation arrived: who waits for them?* now looks once more
+  at what is free and at who comes next (20:29).
 - With the fields of Products from 30 Dec: the three texts of a product stand on their prints, and *Expiration Date* on the line of a receipt is asked only for goods that use expiration dates.
 
 **Faster, and the page of a stock line** (Li Wei, 30 Dec)
@@ -800,7 +802,7 @@ through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 te
 
 **Good to know**
 
-- Two people who reserve the same scarce goods in the same second can leave one transfer *Partially Available* although goods are free; *Check Availability* completes it. Two transfers that are the first ever to bring a product to a place in the same second
+- Two people who reserve the same scarce goods in the same second can leave one transfer *Partially Available* although goods are free; *Check Availability* completes it. (Tried at 20:23 with two people, both ways: everything was reserved and no serial number twice.) Two transfers that are the first ever to bring a product to a place in the same second
   can make its stock line twice; the second one stays at 0.
 - Places with a storage category: beyond 200 lines on their way the free capacity is not counted exactly.
 - *Put In Pack* of a batch takes the goods of at most 100 transfers into one package. The window *Transfers* of a batch takes 100 at a time, the tick in the list 300. At most 100 transfers can be ticked for one print. *Confirm* on a batch works through
