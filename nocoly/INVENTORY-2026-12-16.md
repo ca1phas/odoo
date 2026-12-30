@@ -791,13 +791,15 @@ through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 te
 **Faster, and the page of a stock line** (Li Wei, 30 Dec)
 
 - ***Validate* has one queue for each warehouse.** Until now it had one for the whole company: while a long transfer was posted, everybody waited. Now only the transfers of the same warehouse wait for each other. A dropship has a queue of its own. The
-  queue is the hidden relation *Warehouse (Service)* on Transfers; it is written when a transfer is made, when its operation type changes and before every reservation. Average cost and first in, first out were tried with two warehouses in the same
+  queue is the hidden relation *Warehouse (Service)* on Transfers; it is written when a transfer is made, when its operation type changes and before every reservation. **The queue holds only what a person starts with the button.** The run after *Create Backorder* or *No Backorder*, a batch, the
+  till, *Produce All* and *End Repair* start *Validate* as a sub-process, and that run begins at once, beside another transfer of the same warehouse (seen on 30 Dec; the [help page](https://help.nocoly.com/workflow/configuration/) says that the step that calls a sub-process decides how it
+  runs). It was the same before this change. Average cost and first in, first out were tried with two warehouses in the same
   second: right.
 - ***Check Availability*** on a transfer on which products stand three times or more: each product by itself, all products at the same time, as the automatic reservation does since part 3B. 60 operations: 166 seconds (303 before), with the same lines.
 - **Goods arrived:** the workflow that gives them to waiting transfers looks only at operations whose goods came to a place inside and that somebody waits for. Transfers that share no product are served at the same time. A delivery of 60 operations: 1
   second (116 before); a receipt of four products for three deliveries: 20 seconds (39 before). Who gets what is the same as before.
 - **Stock:** the page of a stock line has no fields to type a count any more (Li Wei: a count is recorded only with *Count*). *Count* and *Request a Count* ask for their values in a window, which also says what happens next. The group *Physical Inventory* stands on the page only
-  while a count is going on or asked of a person, read only, and *Open Count* says that it is not applied yet. In the lists *Physical Inventory* and *Counts Due* the number is no longer typed into the cell either; Odoo allows that. HAP applies a rule that locks a field to the cells of the
+  while a count is going on or asked of a person, read only, and *Open Count* says that it is not applied yet. In the lists *Physical Inventory* and *Counts Due* the number is no longer typed into the cell either; Odoo allows that. This came with the rule for the page, and whether it stays so is still open with Li Wei. HAP applies a rule that locks a field to the cells of the
   lists too. On a new stock line, on the scan screen and in an import the number is still typed directly.
 
 **Good to know**
@@ -902,11 +904,11 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 22. **Group a list only by a field that can never have more than 50 values.** HAP shows 50 groups and says nothing about the rest.
 23. **When a workflow calls a sub-process for each record "one after the other", ask what has to wait for what.** Several such chains can run at the same time, and the caller waits for all of them. That is what made the long order faster.
 24. **A button works off its records by warehouse only through a relation field.** *Validate* uses *Strict Serial Execution by Partition* with *Warehouse (Service)*. A look-up is accepted when it is saved, but then every press is refused. A transfer without a value has
-    a queue of its own, so a workflow that makes transfers and never reserves them must write this field.
-26. **A rule that hides or locks a field, or the tab it stands in, also takes it out of the windows of the buttons and out of the cells of the lists.** A required field is then not asked for, without a word. Where a window needs the field, put a read-only text with a fixed
-    value into the window and let the rule ask whether this text is empty; the workflow of the button empties it (*Count*, *What Happens*).
+    a queue of its own, so a workflow that makes transfers and never reserves them must write this field. A *Validate* that another workflow starts as a sub-process does not wait in the queue.
 25. **A workflow that was started by a change of a transfer and makes another transfer does not start *Inventory - Initialize Transfer Draft*.** HAP starts a second workflow on the same worksheet only when fields are chosen in its trigger ([help page](https://help.nocoly.com/workflow/configuration/), *Trigger Other
     Workflows*). So the next steps after *Validate* get what they need from the step that makes them, and their queue from *Inventory Sub - one reservation of a transfer at a time*.
+26. **A rule that hides or locks a field, or the tab it stands in, also takes it out of the windows of the buttons and out of the cells of the lists.** A required field is then not asked for, without a word. Where a window needs the field, put a read-only text with a fixed
+    value into the window and let the rule ask whether this text is empty; the workflow of the button empties it (*Count*, *What Happens*).
 
 ### New since 22 Dec
 
@@ -1011,15 +1013,14 @@ From the click to the finished result, in seconds.
 The short list. Item by item, with the reason for each: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
 - A refusal is a card on the screen, not a dialog.
-- Routes: one route per sales order line (Odoo 19 allows several). Each order line with a route of its own gets its own transfer at every step; Odoo puts the lines
-  of one order on one transfer. *Archive* on a route takes all its rules along; Odoo leaves out those whose destination is archived.
+- *Archive* on a route takes all its rules along; Odoo leaves out those whose destination is archived. The steps before a delivery follow the route that was found for the step after them; Odoo looks in all routes of the order line again. (Several routes on one order line, and one
+  transfer at each step for the lines that go the same way, are as in Odoo since 28 and 29 Dec.)
 - When only part of what the route *Replenish on Order* ordered for a delivery has arrived, the rest of that delivery is served from the free stock. Goods assigned to it on a receipt
   are different: their rest waits for the backorder, and after *No Backorder* it is served from the stock (in Odoo it keeps waiting for the finished receipt).
 - An RFQ that a rule makes for a delivery is dated from today, not from the day of the delivery (request to Purchase in `CLAIMS.md`).
 - *Automatic No Step Added*: a second rule of this kind behind the first, or one that stands on a place above the destination, makes a normal transfer; putaway rules and storage capacities are not followed at the
   place it leads to; the operation shows the new place already while *Validate* asks about a backorder.
-- An order line with *Dropship* ticked follows no other route, also when that one has a lower sequence. The routes of a package type count for received
-  goods, not for a sales order.
+- The routes of a package type count for received goods, not for a sales order.
 - *Push Applicability* is typed, not chosen in a condition builder.
 - When only a part of a package goes, *Validate* takes the package off the line and asks for a second press. In Odoo a delivery stops with an error and the
   person takes the package off; a return leaves it off by itself. In a backorder the goods of such a line come without a package too.
