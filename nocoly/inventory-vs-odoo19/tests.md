@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1363**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1364**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1377,6 +1377,7 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1361"></a>S-1361 | 30 Dec | Reordering Rules | Order To Max on 101 ticked rules with nothing to order: the card names them with the reason, the first hundred of them | right |
 | <a id="s-1362"></a>S-1362 | 30 Dec | Stock | Select All on 101 lines, Set Quantity, Set to 0: all 101 are counted at 0 | right |
 | <a id="s-1363"></a>S-1363 | 30 Dec | Stock | Select All on the same 101 lines, Apply All with its window: all 101 are at 0, a message at the start and one at the end | right |
+| <a id="s-1364"></a>S-1364 | 30 Dec | Operation Types | view Archived, search TEST, Select All on 168 archived types, Unarchive: the message "Tick at most 100 operation types at a time. Nothing was changed." comes, and all of them are archived still | right |
 
 ## Through the API
 
@@ -1469,5 +1470,9 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-2059"></a>A-2059 | two receipts of one product validated in the same second while two deliveries wait: until 20:29 one piece stayed free and the second delivery went on waiting (repaired: after the reservations the workflow looks once more); tried again with four deliveries that wait: all 8 pieces are reserved, the earliest date first; one receipt for one delivery takes 15 seconds as before | right |
 | <a id="a-2060"></a>A-2060 | Apply All with 101 ticked lines: until 21:22 the workflow stopped at its first step, nothing was applied and nobody was told; now 101 counts without a difference in 111 seconds, with a difference in 256; one line as before (2 seconds); pressed twice in the same second it runs once | right |
 | <a id="a-2061"></a>A-2061 | Relocate with 101 ticked lines of which two are at the new place already: 99 are moved in 98 seconds, the message names the two with the reason; one line as before (3 seconds) | right |
+| <a id="a-2064"></a>A-2064 | Unarchive with 99 ticked reordering rules: each is looked at by itself, 27 come back, the message names the others and the active rule that is in their way; until 22:04 one rule that looked taken held all of them back; Archive with 101 rules: 1 second | right |
+| <a id="a-2066"></a>A-2066 | Set to Quantity On Hand, Set to 0 and Clear with 101 ticked lines: 15, 14 and 8 seconds (the first two 95 and 113 before) | right |
 | <a id="a-2067"></a>A-2067 | Apply All pressed again after 3 seconds while the first press still works, 12 lines with a difference: until 22:50 8 of them were posted twice (2 on hand instead of 1), now every line once; Relocate and Revert Inventory Adjustment, 12 lines each, pressed again: every line once | right |
 | <a id="a-2068"></a>A-2068 | one line each through Apply, Relocate, Apply All and Revert Inventory Adjustment after that change: as before | right |
+| <a id="a-2070"></a>A-2070 | Merge of two draft batches with two transfers each after the change of 22:28: one batch keeps all four, the other is cancelled; pressed again after 3 seconds: nothing more happens | right |
+| <a id="a-2071"></a>A-2071 | Archive, Unarchive and Archive of a delivery method after the change of 22:21: as before | right |

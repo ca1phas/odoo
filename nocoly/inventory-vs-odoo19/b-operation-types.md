@@ -32,7 +32,7 @@
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
 | <a id="b-016"></a>B-016 | Favorites `stock.picking.type.favorites` | [stock_picking_type_views.xml:48](../../addons/stock/views/stock_picking_type_views.xml#L48) | Missing | Operation Types | A star for one's own operation types |   |
-| <a id="b-017"></a>B-017 | Archived `stock.picking.type.inactive` | [stock_picking_type_views.xml:49](../../addons/stock/views/stock_picking_type_views.xml#L49) | Same | Operation Types › Archived |   | [S-587](tests.md#s-587) [S-624](tests.md#s-624) [S-739](tests.md#s-739) |
+| <a id="b-017"></a>B-017 | Archived `stock.picking.type.inactive` | [stock_picking_type_views.xml:49](../../addons/stock/views/stock_picking_type_views.xml#L49) | Same | Operation Types › Archived |   | [S-587](tests.md#s-587) [S-624](tests.md#s-624) [S-739](tests.md#s-739) [S-1364](tests.md#s-1364) |
 
 ## Groups
 

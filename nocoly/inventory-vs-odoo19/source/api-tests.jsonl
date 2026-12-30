@@ -119,3 +119,5 @@
 {"n": 2067, "ok": true, "what": "Apply All pressed again after 3 seconds while the first press still works, 12 lines with a difference: until 22:50 8 of them were posted twice (2 on hand instead of 1), now every line once; Relocate and Revert Inventory Adjustment, 12 lines each, pressed again: every line once"}
 {"n": 2068, "ok": true, "what": "one line each through Apply, Relocate, Apply All and Revert Inventory Adjustment after that change: as before"}
 {"n": 2069, "ok": true, "what": "all 21,976 posted lines and 3,291 operations that carry a posting key read: none was posted twice but the 8 lines of the test above"}
+{"n": 2070, "ok": true, "what": "Merge of two draft batches with two transfers each after the change of 22:28: one batch keeps all four, the other is cancelled; pressed again after 3 seconds: nothing more happens"}
+{"n": 2071, "ok": true, "what": "Archive, Unarchive and Archive of a delivery method after the change of 22:21: as before"}

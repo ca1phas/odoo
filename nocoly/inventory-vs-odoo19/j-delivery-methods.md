@@ -26,7 +26,7 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="j-013"></a>J-013 | Archived `delivery.carrier.inactive` | [delivery_carrier_views.xml:30](../../addons/delivery/views/delivery_carrier_views.xml#L30) | Same | Delivery Methods › Archived |   | [S-479](tests.md#s-479) |
+| <a id="j-013"></a>J-013 | Archived `delivery.carrier.inactive` | [delivery_carrier_views.xml:30](../../addons/delivery/views/delivery_carrier_views.xml#L30) | Same | Delivery Methods › Archived |   | [A-2071](tests.md#a-2071) [S-479](tests.md#s-479) |
 
 ## Groups
 

@@ -1361,3 +1361,4 @@
 {"n": 1361, "day": "30 Dec", "sheet": "Reordering Rules", "result": "ok", "what": "Order To Max on 101 ticked rules with nothing to order: the card names them with the reason, the first hundred of them"}
 {"n": 1362, "day": "30 Dec", "sheet": "Stock", "result": "ok", "what": "Select All on 101 lines, Set Quantity, Set to 0: all 101 are counted at 0"}
 {"n": 1363, "day": "30 Dec", "sheet": "Stock", "result": "ok", "what": "Select All on the same 101 lines, Apply All with its window: all 101 are at 0, a message at the start and one at the end"}
+{"n": 1364, "day": "30 Dec", "sheet": "Operation Types", "result": "ok", "what": "view Archived, search TEST, Select All on 168 archived types, Unarchive: the message \"Tick at most 100 operation types at a time. Nothing was changed.\" comes, and all of them are archived still"}

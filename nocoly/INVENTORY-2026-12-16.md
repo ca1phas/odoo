@@ -758,7 +758,7 @@ product category*, *Inventory - Sales Order creates Delivery*, *Inventory - Purc
 
 ### 30 Dec: part 4, larger amounts in one go, and the closing test
 
-Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1363 and A-2037 to A-2069 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
+Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1364 and A-2037 to A-2071 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
 through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 test products was the same as their posted lines and their done operations.
 
 **Larger amounts**
@@ -810,7 +810,10 @@ and *Order To Max* did nothing at all above 100 ticked rows. The history shows n
 - All five work above 100 now (HAP lets a person tick 1,000). Tried with 101 rows, except *Order*: it has the same steps as *Order To Max* and was tried with fewer. Above 100 a message says at the start how long it takes, and one says at the end what was done and what was not. The rows go one after the other: *Relocate* and *Revert* take a little more than a second for each, *Apply All* 1 second without and 2.5 with a
   difference, *Order To Max* 3.
 - *Set to 0*, *Set to Quantity On Hand* and *Clear* work through the rows at the same time: 101 rows in 14, 15 and 8 seconds (113 and 95 before).
-- *Archive* of reordering rules works above 100 too (tried with 101), and so do *Archive* and *Unarchive* of putaway rules, stock rules and delivery methods, which are built the same way (tried with one or two). For routes, operation types and *Merge* of batches a message says "at most 100".
+- *Archive* of reordering rules works above 100 too (tried with 101). *Archive* and *Unarchive* of putaway rules, stock rules and delivery methods have a way of their own above 100, six small sub-processes that write the same value as the step for at most 100. **That way was not tried:** the
+  sub-processes have no run yet. One or two rows were tried, and those take the old step.
+- For routes, operation types and *Merge* of batches a message says "at most 100". It was seen on the screen with 168 archived operation types: nothing changed. On *Merge* it was not seen: the button takes only batches in *Draft* or *In Progress*, and there are not that many.
+- *Merge* on Leads (CRM) says above 100 what it says for six to a hundred: "Tick at most five opportunities at a time". Until 30 Dec, 23:41 it said nothing. Tried with 101 leads (nothing changed) and with two (merged as before).
 - *Unarchive* on several reordering rules looks at each rule by itself. Until now one ticked rule whose product and place seemed taken held all of them back.
 
 **Pressed again while it still works** (30 Dec, 22:40 to 22:55)

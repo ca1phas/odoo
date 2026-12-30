@@ -49,7 +49,7 @@
 | <a id="i-036"></a>I-036 | Manual `stock.warehouse.orderpoint.filter_creation_manual_trigger` | [stock_orderpoint_views.xml:79](../../addons/stock/views/stock_orderpoint_views.xml#L79) | Same | Reordering Rules › Replenishment (quick filter Trigger) |   | [S-1022](tests.md#s-1022) |
 | <a id="i-037"></a>I-037 | Not Snoozed `stock.warehouse.orderpoint.filter_not_snoozed` | [stock_orderpoint_views.xml:84](../../addons/stock/views/stock_orderpoint_views.xml#L84) | Same | Reordering Rules › To Replenish |   | [S-213](tests.md#s-213) [S-740](tests.md#s-740) |
 | <a id="i-038"></a>I-038 | To Reorder `stock.warehouse.orderpoint.filter_to_reorder` | [stock_orderpoint_views.xml:82](../../addons/stock/views/stock_orderpoint_views.xml#L82) | Same | Reordering Rules › To Replenish |   | [S-213](tests.md#s-213) [S-740](tests.md#s-740) |
-| <a id="i-039"></a>I-039 | Archived `stock.warehouse.orderpoint.inactive` | [stock_orderpoint_views.xml:77](../../addons/stock/views/stock_orderpoint_views.xml#L77) · [stock_orderpoint_views.xml:111](../../addons/stock/views/stock_orderpoint_views.xml#L111) | Same | Reordering Rules › Archived |   | [S-208](tests.md#s-208) [S-579](tests.md#s-579) [S-740](tests.md#s-740) |
+| <a id="i-039"></a>I-039 | Archived `stock.warehouse.orderpoint.inactive` | [stock_orderpoint_views.xml:77](../../addons/stock/views/stock_orderpoint_views.xml#L77) · [stock_orderpoint_views.xml:111](../../addons/stock/views/stock_orderpoint_views.xml#L111) | Same | Reordering Rules › Archived |   | [A-2064](tests.md#a-2064) [S-208](tests.md#s-208) [S-579](tests.md#s-579) [S-740](tests.md#s-740) |
 
 ## Groups
 
