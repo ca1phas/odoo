@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 568 items in 73 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 567 items in 72 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -248,14 +248,6 @@ Do, own task. 1 item: 1 different. Built and switched off on purpose; to be swit
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [N-098](n-prints-and-rights.md#n-098) | Shipping: Send by Email `mail_template_data_delivery_confirmation` | Companies › Email Confirmation | Built and switched off on purpose; what is still to do before it is switched on stands in the Inventory report |
-
-### <a id="addedgoods"></a>Goods that are added to a delivery reach its sales order
-
-Do, part 3A, after the answer. 1 item: 1 missing. The order line belongs to Sales (Casimir), asked in CLAIMS.md on 28 Dec.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-365](c-transfers.md#c-365) | Goods added to a delivery come onto its sales order | Order Lines | The goods leave the stock, but the order gets no line for them (ordered 0, delivered n), so nobody invoices them |
 
 ### <a id="linekeepsprice"></a>A purchase line keeps its price when a rule adds to it
 
