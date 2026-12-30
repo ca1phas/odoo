@@ -7,14 +7,14 @@ screen, button, filter, field, print, refusal, warning and automatic action of O
 
 | Result | Items | Meaning |
 |---|---|---|
-| **Same** | 1,052 | EMS does the same. The list names the test that shows it; 50 have no test yet |
-| **Different** | 370 | The function is there and works in another way, or stands in another place |
+| **Same** | 1,054 | EMS does the same. The list names the test that shows it; 50 have no test yet |
+| **Different** | 368 | The function is there and works in another way, or stands in another place |
 | **Missing** | 197 | Not in EMS |
 | **Other module** | 100 | It belongs to Products, Sales, Purchase, Invoicing, Contacts, Manufacturing or Maintenance. 58 are there, 42 are not there or were not compared: [list](other-modules.md) |
 | Not sure | 0 | Every open question was settled in the source, in the app or in the tests |
 | **All** | **1,719** | 99 more are technical (a *Discard* button, the label of a unit) and are not counted |
 
-What to do with the 370 + 197 items that are different or missing (a proposal, except where the list says "decided"):
+What to do with the 368 + 197 items that are different or missing (a proposal, except where the list says "decided"):
 
 | | Items |
 |---|---|
@@ -28,13 +28,13 @@ What to do with the 370 + 197 items that are different or missing (a proposal, e
 | Delivery e-mail, a task of its own, switched off on purpose | 1 |
 | Decided: one app for each company, so several companies in one app are not supported | 57 |
 | Later, when a customer needs it | 140 |
-| Leave as it is | 283 |
+| Leave as it is | 281 |
 
 ## The files
 
 | File | What is in it |
 |---|---|
-| [`missing-and-different.md`](missing-and-different.md) | The 370 + 197 items by topic and importance. **Work from this one** |
+| [`missing-and-different.md`](missing-and-different.md) | The 368 + 197 items by topic and importance. **Work from this one** |
 | [`new-company.md`](new-company.md) | What a new company sets up from zero, and what is still fixed in EMS: what Odoo does, and whether to change it |
 | [`found-by-name.md`](found-by-name.md) | Where a workflow, a rule or a screen finds a record by its name |
 | [`not-tested.md`](not-tested.md) | The 50 items that are called "same" without a test, for the acceptance test |
@@ -50,7 +50,7 @@ What to do with the 370 + 197 items that are different or missing (a proposal, e
 | [B. Operation types and overview](b-operation-types.md) | 47 | 24 | 6 | 0 | 1 | 78 |
 | [C. Transfers, operations, lines and returns](c-transfers.md) | 232 | 90 | 22 | 4 | 25 | 373 |
 | [D. Batches, waves and dispatch](d-batches-and-waves.md) | 63 | 21 | 8 | 0 | 7 | 99 |
-| [E. Stock, counts, scrap, relocation and history](e-stock-and-counts.md) | 113 | 42 | 5 | 0 | 19 | 179 |
+| [E. Stock, counts, scrap, relocation and history](e-stock-and-counts.md) | 115 | 40 | 5 | 0 | 19 | 179 |
 | [F. Products, Replenish and forecast](f-products-and-forecast.md) | 73 | 25 | 9 | 8 | 5 | 120 |
 | [G. Lots, serial numbers and expiry](g-lots-and-expiry.md) | 31 | 12 | 5 | 3 | 0 | 51 |
 | [H. Warehouses, locations, putaway, storage and packages](h-places-and-packages.md) | 137 | 51 | 12 | 2 | 12 | 214 |
@@ -61,7 +61,7 @@ What to do with the 370 + 197 items that are different or missing (a proposal, e
 | [M. Barcode patterns and GS1](m-barcode-patterns.md) | 0 | 0 | 31 | 0 | 0 | 31 |
 | [N. Prints, automatic actions, messages and rights](n-prints-and-rights.md) | 42 | 19 | 23 | 7 | 9 | 100 |
 | [P. Paid parts of Odoo: Barcode, Quality, couriers and others](p-paid-parts.md) | 27 | 21 | 36 | 2 | 0 | 86 |
-| **All** | **1,052** | **370** | **197** | **100** | **99** | **1,818** |
+| **All** | **1,054** | **368** | **197** | **100** | **99** | **1,818** |
 
 | Kind | Same | Different | Missing | Other module | Technical | All |
 |---|---|---|---|---|---|---|
@@ -75,7 +75,7 @@ What to do with the 370 + 197 items that are different or missing (a proposal, e
 | Actions | 14 | 1 | 0 | 1 | 8 | 24 |
 | Filters | 92 | 11 | 2 | 9 | 0 | 114 |
 | Groups | 11 | 51 | 8 | 0 | 0 | 70 |
-| Fields | 481 | 132 | 58 | 45 | 21 | 737 |
+| Fields | 483 | 130 | 58 | 45 | 21 | 737 |
 | What happens by itself | 79 | 24 | 5 | 4 | 0 | 112 |
 | Refusals and warnings | 107 | 20 | 30 | 15 | 39 | 211 |
 | Prints | 15 | 6 | 1 | 0 | 0 | 22 |
@@ -83,7 +83,7 @@ What to do with the 370 + 197 items that are different or missing (a proposal, e
 | Timed actions | 1 | 0 | 0 | 1 | 0 | 2 |
 | Free dashboard | 2 | 5 | 2 | 0 | 0 | 9 |
 | Paid parts | 27 | 21 | 36 | 2 | 0 | 86 |
-| **All** | **1,052** | **370** | **197** | **100** | **99** | **1,818** |
+| **All** | **1,054** | **368** | **197** | **100** | **99** | **1,818** |
 
 ## Missing or different, by importance
 
@@ -162,11 +162,11 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | [Many serial numbers at once on a line](missing-and-different.md#lotpick) | 1 | Leave as it is | Done on 30 Dec with the button Choose Serial Numbers: tick, first number and how many, or a pasted list |
 | [A new deadline moves the deadlines of the whole chain](missing-and-different.md#deadlinechain) | 1 | Leave as it is | Proposal of 28 Dec, for Li Wei to confirm. The promised day should not move because a vendor is late; since 28 Dec the planning issue says it instead. Nobody can type a deadline in Odoo either |
 
-### No need: leave as it is (193 items)
+### No need: leave as it is (191 items)
 
 | Topic | Items | Recommendation | What and why |
 |---|---|---|---|
-| [Small differences in the way it works](missing-and-different.md#smallways) | 59 | Leave as it is | The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes |
+| [Small differences in the way it works](missing-and-different.md#smallways) | 57 | Leave as it is | The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes |
 | [Settings that switch a function on](missing-and-different.md#switches) | 34 | Leave as it is | In EMS these functions are always on: less to set up. What decides is the product, the warehouse or the operation type |
 | [Dialogs](missing-and-different.md#cards) | 22 | Leave as it is | A card on the screen and a second button instead of a dialog: a workflow of HAP shows a card or opens a page, it has no window that asks and waits for the answer |
 | [Fields that Odoo shows only in developer mode](missing-and-different.md#devmode) | 20 | Leave as it is | Not for the user of Odoo either |
@@ -193,7 +193,7 @@ Li Wei decided on all six points on 28 December 2026.
 3. **Everything that was found only now goes into part 3A.** The four fields on *Companies* and *Contacts* waited for Casimir's yes (request in [`../CLAIMS.md`](../CLAIMS.md)); Casimir added them on 28 Dec.
 4. **Part 3 has two halves:** 3A changes quantities, dates and documents; 3B adds screens, reports and prints.
 5. **RM is changed in part 3B,** after *Companies* has a currency (Casimir); done for Inventory's own workflows on 29 Dec. **Malaysian time stays** for now. Both are explained in [`new-company.md`](new-company.md#what-is-still-fixed).
-6. **"Leave as it is" (283) and "later" (140) stay as proposed,** except: charts for the age of the stock, negative stock, the average delay and the fill rate go into part 3B; many serial numbers at once on one line go into part 4; for
+6. **"Leave as it is" (281) and "later" (140) stay as proposed,** except: charts for the age of the stock, negative stock, the average delay and the fill rate go into part 3B; many serial numbers at once on one line go into part 4; for
    printing by itself and for a scale, part 5 first finds out whether there is a cloud service that can be connected, and nothing is built before Li Wei has seen the result; RFID is a [limit of the platform](#limits-of-the-platform).
 
 ## Limits of the platform
@@ -203,9 +203,9 @@ Li Wei decided on all six points on 28 December 2026.
 
 ## How sure "same" is
 
-| Evidence of the 1,052 items that are called "same" | Items |
+| Evidence of the 1,054 items that are called "same" | Items |
 |---|---|
-| Seen on the screen by the sessions of Inventory, 25 to 30 Dec (S-…) | 847 |
+| Seen on the screen by the sessions of Inventory, 25 to 30 Dec (S-…) | 849 |
 | Seen in the browser test of hong (Travis), 24 and 25 Dec (UF:…) | 81 |
 | Tried through the API only, not on the screen (A-…) | 57 |
 | A rule or a setting that hong (Travis) tried in the browser on 24 Dec (N…) | 15 |

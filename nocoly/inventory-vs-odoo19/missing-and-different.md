@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 567 items in 72 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 565 items in 72 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -792,7 +792,7 @@ Leave as it is. 1 item: 1 different. Proposal of 28 Dec, for Li Wei to confirm. 
 
 ### <a id="smallways"></a>Small differences in the way it works
 
-Leave as it is. 59 items: 59 different. The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes.
+Leave as it is. 57 items: 57 different. The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -822,8 +822,6 @@ Leave as it is. 59 items: 59 different. The result is the same or can be seen at
 | [E-002](e-stock-and-counts.md#e-002) | form of stock.inventory.conflict `stock_inventory_conflict_form_view` | Stock › Filter › Saved › Public › Conflicts; Stock › Apply All | A saved list instead of a window; what to do with them is chosen in the window of Apply All, for all ticked lines |
 | [E-066](e-stock-and-counts.md#e-066) | Product Category `stock.quant.productcategorygroup` | Stock (quick filter Product Category) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
 | [E-068](e-stock-and-counts.md#e-068) | Storage Category `stock.quant.storagecategorygroup` | Stock (quick filter Storage Category) | One at a time with the quick filter, not as groups of the list: there can be more than the 50 groups that HAP shows |
-| [E-092](e-stock-and-counts.md#e-092) | Scheduled `stock.quant.inventory_date` | Stock › Request a Count › Scheduled Count Date | Set in the window of Request a Count. On the page of a stock line it is read only (decided by Li Wei on 28 and 30 Dec); the cells of the counting lists are closed with it, and whether that stays is still open |
-| [E-094](e-stock-and-counts.md#e-094) | Counted `stock.quant.inventory_quantity` | Stock › Count › Counted | Typed in the window of Count. On the page of a stock line it is read only (decided by Li Wei on 28 and 30 Dec); the cells of the counting lists are closed with it, and whether that stays is still open |
 | [E-112](e-stock-and-counts.md#e-112) | Warehouse `stock.quant.warehouse_id` | Stock (quick filter Location Path) | By the short name of the warehouse, with which the path of each place begins |
 | [E-168](e-stock-and-counts.md#e-168) | You cannot delete a scrap which is done. | Scrap | A done scrap is closed about 30 seconds after it is done; until then the menu still offers Delete |
 | [E-171](e-stock-and-counts.md#e-171) | Warehouse Metrics: Ageing stock qty by product and creation date | Inventory Reporting › Stock Age: Stock Quantity by Product and Quarter Received | By the day the goods came in, not by the day the stock line was made |

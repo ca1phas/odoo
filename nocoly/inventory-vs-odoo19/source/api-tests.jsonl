@@ -121,3 +121,6 @@
 {"n": 2069, "ok": true, "what": "all 21,976 posted lines and 3,291 operations that carry a posting key read: none was posted twice but the 8 lines of the test above"}
 {"n": 2070, "ok": true, "what": "Merge of two draft batches with two transfers each after the change of 22:28: one batch keeps all four, the other is cancelled; pressed again after 3 seconds: nothing more happens"}
 {"n": 2071, "ok": true, "what": "Archive, Unarchive and Archive of a delivery method after the change of 22:21: as before"}
+{"n": 2072, "ok": true, "what": "a count typed in the list and Apply pressed 0.5, 1, 1.5 to 6 seconds later, twelve lines: every line right, posted once, nothing left over"}
+{"n": 2073, "ok": true, "what": "Apply All on twelve typed lines, pressed again after 3 seconds while it still works: every line posted once"}
+{"n": 2074, "ok": true, "what": "a serial number typed as 2 in the list is not posted and says why: count 0 or 1"}

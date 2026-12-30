@@ -758,7 +758,7 @@ product category*, *Inventory - Sales Order creates Delivery*, *Inventory - Purc
 
 ### 30 Dec: part 4, larger amounts in one go, and the closing test
 
-Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1364 and A-2037 to A-2071 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
+Each point was tried in the app "test" first and then in EMS with test data (S-1253 to S-1374 and A-2037 to A-2074 in [`inventory-vs-odoo19/tests.md`](inventory-vs-odoo19/tests.md)). The closing test went once
 through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 test products was the same as their posted lines and their done operations.
 
 **Larger amounts**
@@ -798,9 +798,11 @@ through parts 1 to 4 on the screen. At the end the quantity on hand of all 29 te
 - ***Check Availability*** on a transfer on which products stand three times or more: each product by itself, all products at the same time, as the automatic reservation does since part 3B. 60 operations: 166 seconds (303 before), with the same lines.
 - **Goods arrived:** the workflow that gives them to waiting transfers looks only at operations whose goods came to a place inside and that somebody waits for. Transfers that share no product are served at the same time. A delivery of 60 operations: 1
   second (116 before); a receipt of four products for three deliveries: 20 seconds (39 before). Who gets what is the same as before.
-- **Stock:** the page of a stock line has no fields to type a count any more (Li Wei: a count is recorded only with *Count*). *Count* and *Request a Count* ask for their values in a window, which also says what happens next. The group *Physical Inventory* stands on the page only
-  while a count is going on or asked of a person, read only, and *Open Count* says that it is not applied yet. In the lists *Physical Inventory* and *Counts Due* the number is no longer typed into the cell either; Odoo allows that. This came with the rule for the page, and whether it stays so is still open with Li Wei. HAP applies a rule that locks a field to the cells of the
-  lists too. On a new stock line, on the scan screen and in an import the number is still typed directly.
+- **Stock, where a count is typed** (Li Wei, 28 and 30 Dec):
+  - In the lists *Physical Inventory* and *Counts Due*, as in Odoo: *Counted*, *Scheduled Count Date* and *User* can be typed into the cells. *Product*, *Location*, *Lot/Serial Number*, *Package* and *Owner* of a saved line stay closed. A page opened from these two lists has the three fields too.
+  - A page opened from *Stock*, *On Hand*, *Reserved Stock*, a package, a lot or a product has nothing to type for a count. There the line *Open Count* says what was counted and is not applied yet. *Count* and *Request a Count* ask for their values in a window, which also says what happens next.
+  - A count that is typed again after *Apply* is posted again, once. *Apply* right after typing works too.
+  - On a new stock line, on the scan screen and in an import the number is typed as before. From 30 Dec, 19:57 to 23:52 the two lists were closed too.
 
 **More than 100 ticked rows** (30 Dec, 21:05 to 22:40, after the closing test)
 
@@ -929,7 +931,8 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
 25. **A workflow that was started by a change of a transfer and makes another transfer does not start *Inventory - Initialize Transfer Draft*.** HAP starts a second workflow on the same worksheet only when fields are chosen in its trigger ([help page](https://help.nocoly.com/workflow/configuration/), *Trigger Other
     Workflows*). So the next steps after *Validate* get what they need from the step that makes them, and their queue from *Inventory Sub - one reservation of a transfer at a time*.
 26. **A rule that hides or locks a field, or the tab it stands in, also takes it out of the windows of the buttons and out of the cells of the lists.** A required field is then not asked for, without a word. Where a window needs the field, put a read-only text with a fixed
-    value into the window and let the rule ask whether this text is empty; the workflow of the button empties it (*Count*, *What Happens*).
+    value into the window and let the rule ask whether this text is empty; the workflow of the button empties it (*Count*, *What Happens*). When a field should be gone from the page but stay open in some lists, take no rule: hide it in the views from which the page is opened, and set the view on every
+    relation that opens such a record (*openview*), or the page opens without a view and shows everything. Who reads records through such a view gets the hidden fields empty.
 27. **When a button has one run for all ticked rows, no step may read the ticked rows themselves above 100.** That holds for a code step, a condition (*is one of* their ids), *Get Single Data*, and an *Update Record* step on them: the run stops with "too many records", in the history only. Two things work: the
     step *Record count* of a list, and a sub-process for each ticked row. So: count first and put a gateway at 100. Above it let a small sub-process write the run's id into a hidden text field of each row, and find the rows by this text from then on. A step after a gateway cannot read a step inside one of its
     paths; *Update Parameters* carries the value over. The guard against a double click is built that way in *Apply All*: up to 100 rows it knows them by their ids, above 100 by their number. `build/bulk100.py` lists the buttons and the steps that stop.

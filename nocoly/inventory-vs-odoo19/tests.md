@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1364**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1374**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1378,6 +1378,16 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1362"></a>S-1362 | 30 Dec | Stock | Select All on 101 lines, Set Quantity, Set to 0: all 101 are counted at 0 | right |
 | <a id="s-1363"></a>S-1363 | 30 Dec | Stock | Select All on the same 101 lines, Apply All with its window: all 101 are at 0, a message at the start and one at the end | right |
 | <a id="s-1364"></a>S-1364 | 30 Dec | Operation Types | view Archived, search TEST, Select All on 168 archived types, Unarchive: the message "Tick at most 100 operation types at a time. Nothing was changed." comes, and all of them are archived still | right |
+| <a id="s-1365"></a>S-1365 | 30 Dec | Stock | list Physical Inventory: 7 typed into Counted on a line with 5: the person and the difference 2 are there after some seconds, Apply in the row posts it, 7 on hand, then 4 typed on the same line and applied: 4 on hand, each count posted once | right |
+| <a id="s-1366"></a>S-1366 | 30 Dec | Stock | 9 typed into Counted and Apply pressed one second later, before the workflow had recorded the count: 9 on hand, posted once | right |
+| <a id="s-1367"></a>S-1367 | 31 Dec | Stock | page opened from the list Stock: no field for a count, Count asks for the number in its window, then Open Count says "Counted: 8", Apply and Apply All stand there, Clear, Set to 0 and Set to Quantity On Hand (after its question) work | right |
+| <a id="s-1368"></a>S-1368 | 31 Dec | Stock | Request a Count on this page asks for the day, the person and whether the expected quantity is shown | right |
+| <a id="s-1369"></a>S-1369 | 31 Dec | Stock | list Counts Due: 6 typed over a count of 5 and applied: 6 on hand, posted once, the line leaves the list, its next count is on 31 Dec 2027 | right |
+| <a id="s-1370"></a>S-1370 | 31 Dec | Stock | which cells of the two counting lists can be typed into: Counted, Scheduled Count Date and User, Product, Location, Lot, Package and Owner are closed | right |
+| <a id="s-1371"></a>S-1371 | 31 Dec | Stock | pages opened from On Hand, from Reserved Stock and from the contents of a package: no field for a count, opened from Physical Inventory: the three fields can be typed into | right |
+| <a id="s-1372"></a>S-1372 | 31 Dec | Lots & Serial Numbers | Location on a lot, a line opened from its window: the count fields could be typed into (repaired 00:17: the list opens a line with the view Stock, the lists on Locations too) | was wrong, repaired later or written down |
+| <a id="s-1373"></a>S-1373 | 31 Dec | Lots & Serial Numbers | the same after the repair, on a line in the warehouse and on one of the place Vendors: no field for a count | right |
+| <a id="s-1374"></a>S-1374 | 31 Dec | Barcode | Count Inventory with a count that was asked for without its expected quantity: the line says "To count" and shows no number, the others do, +1 twice: 2 are counted and recorded | right |
 
 ## Through the API
 
@@ -1476,3 +1486,5 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-2068"></a>A-2068 | one line each through Apply, Relocate, Apply All and Revert Inventory Adjustment after that change: as before | right |
 | <a id="a-2070"></a>A-2070 | Merge of two draft batches with two transfers each after the change of 22:28: one batch keeps all four, the other is cancelled; pressed again after 3 seconds: nothing more happens | right |
 | <a id="a-2071"></a>A-2071 | Archive, Unarchive and Archive of a delivery method after the change of 22:21: as before | right |
+| <a id="a-2072"></a>A-2072 | a count typed in the list and Apply pressed 0.5, 1, 1.5 to 6 seconds later, twelve lines: every line right, posted once, nothing left over | right |
+| <a id="a-2073"></a>A-2073 | Apply All on twelve typed lines, pressed again after 3 seconds while it still works: every line posted once | right |
