@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2026-12-31 18:05 | 2027-01-01 12:00 | Li Wei | Inventory | Delivery Methods, Transfers, Courier Shipments, Package Types, Screen Messages; read only: Products, Orders, Order Lines, Contacts, Companies, Warehouses, Countries | *Inventory Courier - …*, *Inventory Courier Sub - …*, *Inventory - shipping cost of a validated delivery*, *Inventory - tracking link of a transfer*, both *Put In Pack* buttons (only their conditions), Orders › *Add Shipping* | FedEx, DHL Express and UPS as providers next to Delyva and EasyParcel |
 
 ## Requests to other modules' owners
 
