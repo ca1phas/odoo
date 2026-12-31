@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2026-12-31 11:23 | 2026-12-31 20:00 | Module Owner, Inventory (Li Wei's AI session) | Purchase, Manufacturing | Purchase Order Lines, Manufacturing Orders with their components and components transfer | *Purchase - A line takes its vendor's price*; *Manufacturing Sub - Stock follows the components*, *Manufacturing - Stock follows the components of an order* | **hong (Travis): at Li Wei's word Inventory repairs these two for you, you have nothing to do.** (1) Our request of 28 Dec: a purchase line keeps its price when a reordering rule adds to it and the vendor has no valid price any more. (2) E2E-MRP-B8: the transfer that brings the components of a manufacturing order is sometimes cancelled in the second it is made; the way of your hand-over of 28 Dec is taken (the overtaken run leaves the transfer to the later one). Built on the live versions, everything else of yours is kept; what was changed and how to undo it is written below when it is done |
 
 ## Requests to other modules' owners
 
