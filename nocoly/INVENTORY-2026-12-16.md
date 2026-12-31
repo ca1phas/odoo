@@ -857,6 +857,17 @@ At Li Wei's word, because hong (Travis) has other work now. Built on the live ve
   The earlier one then found no operation and cancelled the transfer that the later one was filling. Now it leaves the transfer to the later run (path *There is none, or a later run has it*). Provoked with ten orders before and ten after the repair: before,
   five transfers were cancelled and one order was left without one; after, none, although seven runs were overtaken in the same way. A component set to 0 still cancels the transfer.
 
+### 31 Dec: the points that were "the same, but not tested"
+
+50 points of the comparison with Odoo 19 stood in the app but no test showed that they work. 47 of them were tried on the screen (S-1380 to S-1402): quick filters, lists on the forms, refusals, labels and prints, the scan screen. 45 are the same, four of
+these after a repair; two work in another way. Three are left for the acceptance test: the delivery e-mail, the role *Inventory User* on the lines of orders, and a real hand scanner ([`not-tested.md`](inventory-vs-odoo19/not-tested.md)).
+
+- **Stock Moves** has three more public saved filters: *To Do*, *Incoming* and *Outgoing* (Filter › Saved › Public). A quick filter takes one value only; Odoo's *To Do* takes several statuses, and the other two look at both places.
+- **Moves History** on Stock Move Lines shows done lines only, as Odoo opens it. Its quick filter *Status* could therefore only give an empty list and was taken out. The open lines stand in the list *By Status*, group *To Do*.
+- **Package Contents**, the print of a package, has the barcode of the package now, as Odoo's sheet.
+- **Operation Type Barcode** and **Location Barcode**: a long name was cut off at the edge of the label; it gets smaller until it fits.
+- *Other than Odoo:* *Add to Wave* adds the operations of the wave's own operation type and names the others, Odoo refuses them all. The *On-time Rate* of a vendor counts all orders, Odoo those of the last 365 days.
+
 ### Written down for the next parts
 
 Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A and is done; B stays as it is for now; C is part 3B, and Inventory's three are done. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is

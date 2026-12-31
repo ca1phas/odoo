@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1378**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1402**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1392,6 +1392,30 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1376"></a>S-1376 | 31 Dec | Reordering Rules | Order on a rule whose vendor price ended on 1 December: the line of 2 boxes at 50.00 on the open request becomes 4 boxes and stays at 50.00, with its discount and description (0.00 before the repair of 31 December) | right |
 | <a id="s-1377"></a>S-1377 | 31 Dec | Reordering Rules | Order again with a valid vendor price of 44.00: the line becomes 8 boxes at 44.00 | right |
 | <a id="s-1378"></a>S-1378 | 31 Dec | Reordering Rules | the same purchase line, a person types 5 boxes on the order while no price of the vendor is valid: the line takes the product's cost, here 0.00, as in Odoo | right |
+| <a id="s-1379"></a>S-1379 | 31 Dec | Transfers | a manufacturing order: Confirm makes the transfers for its components and its finished goods, and with To Consume of the only component set to 0 the components transfer is cancelled and the order names none | right |
+| <a id="s-1380"></a>S-1380 | 31 Dec | Stock Moves | Moves Analysis: the quick filter Status on Done (11,355) and on Ready (1,111) and Operation Type on Shah Alam: Receipts (1,010) show as many rows as the worksheet has | right |
+| <a id="s-1381"></a>S-1381 | 31 Dec | Stock Moves | Moves Analysis: To Do, Incoming and Outgoing of Odoo take several statuses or both places at once, but a quick filter takes one value. Three public saved filters were added: To Do 1,205 rows, Incoming 5,482, Outgoing 9,615, each as counted in the worksheet | was wrong, repaired later or written down |
+| <a id="s-1382"></a>S-1382 | 31 Dec | Stock Move Lines | Moves History shows done lines only, so its quick filter Status gave an empty list for every other value: it was taken out. The open lines stand in the list By Status, group To Do | was wrong, repaired later or written down |
+| <a id="s-1383"></a>S-1383 | 31 Dec | Transfers | All Transfers: the quick filter Responsible on Current user shows 1,718 of 8,339 transfers, as counted | right |
+| <a id="s-1384"></a>S-1384 | 31 Dec | Batch Transfers | the quick filter Status on Draft (3), In Progress (1), Done (122) and Cancelled (134) and Responsible on Current user (34) show the right batches | right |
+| <a id="s-1385"></a>S-1385 | 31 Dec | Batch Transfers | Add to Wave with operations of a receipt and of a delivery chosen: the wave takes the delivery and names the other one (Not added: TWY/IN/09189, another operation type) | right |
+| <a id="s-1386"></a>S-1386 | 31 Dec | Batch Transfers | Merge of a wave and a batch of the same operation type, and of two with different operation types: a card says why they cannot be merged and nothing changes | right |
+| <a id="s-1387"></a>S-1387 | 31 Dec | Batch Transfers | Merge of two done batches is refused with HAP's own words (the records chosen do not meet the conditions, in Chinese on the English screen too), nothing changes | right |
+| <a id="s-1388"></a>S-1388 | 31 Dec | Stock | Physical Inventory: after Request a Count for oneself the quick filter User on Current user shows this one line of 1,417 | right |
+| <a id="s-1389"></a>S-1389 | 31 Dec | Locations | the quick filter Location Type shows Customer 1, Internal 135, Inventory Loss 2, Production 1, Vendor 1, Virtual 14 places, each as counted, and only places of the type chosen | right |
+| <a id="s-1390"></a>S-1390 | 31 Dec | Stock | the lists on the tab Stock of a product (7 places, 1 open operation, 320 done lines, 1 reordering rule) and of two of its variants (7, 0, 264, 0 and 0, 1, 28, 1) are each as counted. The Display Name of a variant is its code, its name and its values | right |
+| <a id="s-1391"></a>S-1391 | 31 Dec | Stock | the category Goods shows 611100 as Stock Variation, the Variation Account that is set on its stock account 260400 | right |
+| <a id="s-1392"></a>S-1392 | 31 Dec | Lots & Serial Numbers | Created On of a lot shows the moment it was made, to the second | right |
+| <a id="s-1393"></a>S-1393 | 31 Dec | Package History | Package on a line of the history opens the package | right |
+| <a id="s-1394"></a>S-1394 | 31 Dec | Transfers | a purchase order line shows its stock move with transfer, demand, quantity, status and places. The On-time Rate of its vendor is 94%, 480 of 510 pieces, worked out again from 46 orders, and a request for quotation shows the same as On-Time Delivery | right |
+| <a id="s-1395"></a>S-1395 | 31 Dec | Stock Moves | the chart Moves by Operation Type on the page Inventory Reporting counts the operations of each type as the list does (Kuantan: Receipts 704, Kuantan: Delivery Orders 1,135) | right |
+| <a id="s-1396"></a>S-1396 | 31 Dec | Locations | the print Location Barcode gives a label with the barcode and the full path | right |
+| <a id="s-1397"></a>S-1397 | 31 Dec | Operation Types | the print Operation Type Barcode cut off the end of a long name (Kuantan: Delivery Orde). Since 12:24 the name gets smaller until it fits, on the label of a location too | was wrong, repaired later or written down |
+| <a id="s-1398"></a>S-1398 | 31 Dec | Packages | the print Package Contents had no barcode, Odoo's sheet has one. Package Barcode was added at 12:24, seen in the print of a package with two lots | was wrong, repaired later or written down |
+| <a id="s-1399"></a>S-1399 | 31 Dec | Barcode | scan screen, a receipt of 30: a GS1 code with product, lot and quantity counts 6 of its lot, and a code in the raw form without brackets counts 1 of another lot on a line of its own | right |
+| <a id="s-1400"></a>S-1400 | 31 Dec | Barcode | scan screen, a receipt: the barcode of a box of 10 raises the count from 4 to 14. When the unit of the box is archived, the screen says that it cannot read how many it holds | right |
+| <a id="s-1401"></a>S-1401 | 31 Dec | Barcode | scan screen, the pencil on a line of a receipt: another lot number and 4 pieces are typed, the line shows both | right |
+| <a id="s-1402"></a>S-1402 | 31 Dec | Lots & Serial Numbers | Force Removal Strategy of a product category: with Last In First Out a delivery reserves the lot that came last, with First In First Out the lot that came first | right |
 
 ## Through the API
 

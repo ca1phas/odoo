@@ -47,7 +47,7 @@
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
 | <a id="k-021"></a>K-021 | Expense Account `account.account.account_stock_expense_id` | [account_account_views.xml:10](../../addons/stock_account/views/account_account_views.xml#L10) | Other module | Chart of Accounts | Not there (valuation is Casimir's) |   |
-| <a id="k-022"></a>K-022 | Variation Account `account.account.account_stock_variation_id` | [account_account_views.xml:9](../../addons/stock_account/views/account_account_views.xml#L9) | Same | Chart of Accounts › Variation Account |   | **not tested** |
+| <a id="k-022"></a>K-022 | Variation Account `account.account.account_stock_variation_id` | [account_account_views.xml:9](../../addons/stock_account/views/account_account_views.xml#L9) | Same | Chart of Accounts › Variation Account |   | [S-1391](tests.md#s-1391) |
 | <a id="k-023"></a>K-023 | Landed Costs `account.move.is_landed_costs_line` | [account_move_views.xml:27](../../addons/stock_landed_costs/views/account_move_views.xml#L27) | Same | Invoices › Landed Costs |   | [A-1054](tests.md#a-1054) |
 | <a id="k-024"></a>K-024 | Computed Value Description `product.value.computed_value_description` | [product_value_views.xml:23](../../addons/stock_account/views/product_value_views.xml#L23) | Other module | Valuation Adjustments | There: old and new cost with a description, without the explanation of the present value |   |
 | <a id="k-025"></a>K-025 | Current Value `product.value.current_value` | [product_value_views.xml:15](../../addons/stock_account/views/product_value_views.xml#L15) | Other module | Valuation Adjustments | There: old and new cost with a description, without the explanation of the present value |   |

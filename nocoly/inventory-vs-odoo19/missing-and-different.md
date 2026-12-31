@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 564 items in 71 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 566 items in 72 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -467,7 +467,7 @@ Later, when a customer needs it. 9 items: 9 different. EMS takes the first place
 
 ### <a id="wavelist"></a>Waves from ticked lines
 
-Later, when a customer needs it. 8 items: 6 different, 2 missing. In EMS the batch is made first, then its lines are chosen.
+Later, when a customer needs it. 9 items: 7 different, 2 missing. In EMS the batch is made first, then its lines are chosen.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -479,6 +479,7 @@ Later, when a customer needs it. 8 items: 6 different, 2 missing. In EMS the bat
 | [D-049](d-batches-and-waves.md#d-049) | Mode `stock.add.to.wave.mode` | Batch Transfers › Select Wave Operations, Add to Wave | The batch is made first, with its person |
 | [D-050](d-batches-and-waves.md#d-050) | Responsible `stock.add.to.wave.user_id` | Batch Transfers › Select Wave Operations, Add to Wave | The batch is made first, with its person |
 | [D-051](d-batches-and-waves.md#d-051) | Wave Transfer `stock.add.to.wave.wave_id` | Batch Transfers › Select Wave Operations, Add to Wave | The batch is made first, with its person |
+| [D-083](d-batches-and-waves.md#d-083) | The selected transfers should belong to the same operation type | Batch Transfers › Add to Wave | The wave takes the operations of its own operation type and names the others; Odoo refuses them all |
 
 ### <a id="smallfields"></a>Small fields
 
@@ -661,6 +662,14 @@ Later, when a customer needs it. 1 item: 1 missing. The lead time of a product t
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [I-160](i-routes-and-replenishment.md#i-160) | The days to make a product count in the lead time (Manufacturing Lead Time, Days to Supply Components) | Bills of Materials | Bills of Materials in EMS have neither of the two fields; a product that is made counts no days of its own |
+
+### <a id="ontimedays"></a>The on-time rate of a vendor counts all orders
+
+Later, when a customer needs it. 1 item: 1 different. EMS adds up all purchase orders of the vendor, Odoo those of the last 365 days (a system parameter). The same as long as no order is older than a year; the figure belongs to Contacts and Purchase.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [L-057](l-sales-and-purchase.md#l-057) | The days a vendor was on time | Contacts › On-time Rate | All orders of the vendor count; Odoo takes those of the last 365 days |
 
 ### <a id="overview"></a>Overview with a card and counts for each operation type
 
