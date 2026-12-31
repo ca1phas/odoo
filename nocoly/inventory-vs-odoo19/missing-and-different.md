@@ -1,19 +1,16 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 539 items in 68 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 535 items in 68 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
 ### <a id="courier"></a>Connection to couriers: price, shipment, label, tracking, return, cancel
 
-Do, part 5. 4 items: 4 missing. Decided on 27 Dec, Delyva first.
+Do, part 5. 1 item: 1 missing. Decided on 27 Dec, Delyva first.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [A-042](a-menus-and-settings.md#a-042) | `compute_shipping_costs_dhl` |   | The connection DHL Express is in the library since 30 Dec; it needs the account of a customer |
 | [A-044](a-menus-and-settings.md#a-044) | `compute_shipping_costs_envia.module_delivery_envia` |   | Malaysia is not among its countries of origin (docs.envia.com, read on 27 Dec) |
-| [A-045](a-menus-and-settings.md#a-045) | `compute_shipping_costs_fedex` |   | The connection FedEx is complete in the library since 31 Dec; comes after EasyParcel |
-| [A-049](a-menus-and-settings.md#a-049) | `compute_shipping_costs_ups` |   | The connection UPS is in the library since 30 Dec; it needs the account of a customer |
 
 ### <a id="sms"></a>Text message to the customer when a delivery is done
 
@@ -139,13 +136,12 @@ Later, when a customer needs it. 1 item: 1 different. A small difference, only a
 
 ### <a id="customs"></a>Customs data (HS code, who pays the duties)
 
-Do, part 5. 3 items: 3 missing. Only for parcels to other countries.
+Do, part 5. 2 items: 2 missing. Only for parcels to other countries.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [F-067](f-products-and-forecast.md#f-067) | Origin of Goods `product.template.country_of_origin` | Products | Needed for parcels to other countries |
 | [F-072](f-products-and-forecast.md#f-072) | HS Code `product.template.hs_code` | Products | Needed for parcels to other countries |
-| [P-038](p-paid-parts.md#p-038) | Customs: duties paid by sender or receiver, export papers | Delivery Methods | Needed for parcels to other countries |
 
 ### <a id="shipweight"></a>Weight on the scale, with the boxes
 

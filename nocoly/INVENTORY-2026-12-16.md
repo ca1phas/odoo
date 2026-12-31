@@ -872,7 +872,7 @@ these after a repair; two work in another way. Three are left for the acceptance
 
 **All of it, with the set-up at a customer and what is not tried yet: [`COURIERS-2026-12-31.md`](COURIERS-2026-12-31.md).** In short:
 
-- *Delyva* and *EasyParcel* are providers of *Delivery Methods*. *Add Shipping* asks them for the price, *Validate* sends the parcels, *Courier Shipments* keeps number, link, label and status of each parcel. No account is entered yet, so nothing was booked.
+- *Delyva*, *EasyParcel*, *FedEx*, *DHL Express* and *UPS* are providers of *Delivery Methods*. *Add Shipping* asks them for the price, *Validate* sends the parcels, *Courier Shipments* keeps number, link, label, customs papers and status of each parcel. No account is entered yet, so nothing real was booked.
 - *Transfers* have *Weight for Shipping* (the goods with their boxes and the weights from the scale), the buttons *Send to Shipper*, *Update Tracking*, *Cancel Shipment* and *Print Return Label*, and *Stop*, the place on the tour of a batch.
 - *Put In Pack* asks for the package type and the *Shipping Weight* when the carrier is a courier, whatever the operation type says.
 - *Operation Types*: *Batch by Carrier* and *Maximum weight* for automatic batches and waves. *Weight* and *Volume* of a batch count the boxes. *Route in Google Maps* opens its way.
@@ -1118,7 +1118,7 @@ The short list. Item by item, with the reason for each: [`inventory-vs-odoo19/mi
 
 The largest parts. All of it, with the part in which it is planned: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
-- The couriers *DHL Express*, *UPS* and *FedEx*, customs papers, and SMS on a done delivery. *Delyva* and *EasyParcel* are built and wait for an account ([`COURIERS-2026-12-31.md`](COURIERS-2026-12-31.md)).
+- SMS on a done delivery. The five couriers and the customs papers are built and wait for an account ([`COURIERS-2026-12-31.md`](COURIERS-2026-12-31.md)); *HS Code* and *Origin of Goods* are asked for on *Products*.
 - Quality checks, and the Barcode app's shared barcode database.
 - Valuation of dropship moves (Invoicing).
 

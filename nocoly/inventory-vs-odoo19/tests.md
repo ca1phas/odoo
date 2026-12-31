@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1423**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1446**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1437,6 +1437,29 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1421"></a>S-1421 | 31 Dec | Orders | Add Shipping with a courier for goods without a weight: the price cannot be asked, the line in Prices Asked says that the products have no weight | right |
 | <a id="s-1422"></a>S-1422 | 31 Dec | Transfers | A parcel that the courier refuses after Validate: the person who validated it gets a card | right |
 | <a id="s-1423"></a>S-1423 | 31 Dec | Transfers | The sender of a parcel is the address of the warehouse; without one, the address of its company | right |
+| <a id="s-1424"></a>S-1424 | 31 Dec | Transfers | Validate with UPS, an address in another country, loose goods: number, link and price come back a few seconds later (a made-up courier answers) | right |
+| <a id="s-1425"></a>S-1425 | 31 Dec | Transfers | Validate with UPS inside the own country | right |
+| <a id="s-1426"></a>S-1426 | 31 Dec | Transfers | Validate with DHL Express and no size of the parcel: the card says to choose a package type; the transfer stays done | right |
+| <a id="s-1427"></a>S-1427 | 31 Dec | Transfers | Send to Shipper after that: DHL Express takes the shipment, weight with the box, size, number, link and price are there | right |
+| <a id="s-1428"></a>S-1428 | 31 Dec | Transfers | Cancel Shipment at DHL Express: the shipment was cancelled and then booked once more by itself. Repaired: the price of the courier becomes 0, and only an empty one starts a booking | was wrong, repaired later or written down |
+| <a id="s-1429"></a>S-1429 | 31 Dec | Transfers | Cancel Shipment again: it stays cancelled; a card and Courier Message say that the label of DHL Express must not be used any more | right |
+| <a id="s-1430"></a>S-1430 | 31 Dec | Transfers | Send to Shipper after a cancelling books it again; a card shows the new number | right |
+| <a id="s-1431"></a>S-1431 | 31 Dec | Transfers | Cancel Shipment that UPS does not answer: the card Not cancelled at the courier, the parcel stays booked | right |
+| <a id="s-1432"></a>S-1432 | 31 Dec | Transfers | Send to Shipper on a delivery that is with the courier: nothing is booked, the message says so | right |
+| <a id="s-1433"></a>S-1433 | 31 Dec | Transfers | Update Tracking: DHL Express Delivered, UPS In Transit, with the words of the courier | right |
+| <a id="s-1434"></a>S-1434 | 31 Dec | Transfers | Two packages with UPS: one shipment, a number for each parcel, both on the transfer, the price once | right |
+| <a id="s-1435"></a>S-1435 | 31 Dec | Transfers | Two packages with DHL Express: one number for both, the price once | right |
+| <a id="s-1436"></a>S-1436 | 31 Dec | Transfers | FedEx without keys: the card says what to look at | right |
+| <a id="s-1437"></a>S-1437 | 31 Dec | Transfers | EasyParcel without a size, a contact without an address, goods without weight, UPS without an account number: each time the reason, nothing is sent | right |
+| <a id="s-1438"></a>S-1438 | 31 Dec | Transfers | Validate pressed twice, Send to Shipper pressed twice: one booking | right |
+| <a id="s-1439"></a>S-1439 | 31 Dec | Orders | Add Shipping with UPS and with DHL Express: one charge for the whole shipment, Delivery Message names service, parcels and weight | right |
+| <a id="s-1440"></a>S-1440 | 31 Dec | Orders | An order with UPS is confirmed: its delivery has the method, Validate books it | right |
+| <a id="s-1441"></a>S-1441 | 31 Dec | Transfers | The invoice for the customs had the sales price of the product, not the price on the order. Repaired: what the customer pays with tax, as in Odoo; without an order the sales price | was wrong, repaired later or written down |
+| <a id="s-1442"></a>S-1442 | 31 Dec | Transfers | A delivery with an order (RM 10 on the order, sales price RM 20) and one without: the right value for the customs | right |
+| <a id="s-1443"></a>S-1443 | 31 Dec | Transfers | Print Return Label with UPS, and with DHL Express for two packages: the customer is the sender, the warehouse the receiver | right |
+| <a id="s-1444"></a>S-1444 | 31 Dec | Delivery Methods | Account Number, Duties Paid By and Pickup are on the form for the couriers that need them | right |
+| <a id="s-1445"></a>S-1445 | 31 Dec | Orders | Add Shipping with a method Based on Rules after a courier was chosen: the price of the rule with its margins; the delivery keeps it | right |
+| <a id="s-1446"></a>S-1446 | 31 Dec | Transfers | The old ways after the change: a fixed price, Delyva without an account | right |
 
 ## Through the API
 

@@ -1421,3 +1421,26 @@
 {"n": 1421, "day": "31 Dec", "sheet": "Orders", "result": "ok", "what": "Add Shipping with a courier for goods without a weight: the price cannot be asked, the line in Prices Asked says that the products have no weight"}
 {"n": 1422, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "A parcel that the courier refuses after Validate: the person who validated it gets a card"}
 {"n": 1423, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "The sender of a parcel is the address of the warehouse; without one, the address of its company"}
+{"n": 1424, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate with UPS, an address in another country, loose goods: number, link and price come back a few seconds later (a made-up courier answers)"}
+{"n": 1425, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate with UPS inside the own country"}
+{"n": 1426, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate with DHL Express and no size of the parcel: the card says to choose a package type; the transfer stays done"}
+{"n": 1427, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Send to Shipper after that: DHL Express takes the shipment, weight with the box, size, number, link and price are there"}
+{"n": 1428, "day": "31 Dec", "sheet": "Transfers", "result": "bug", "what": "Cancel Shipment at DHL Express: the shipment was cancelled and then booked once more by itself. Repaired: the price of the courier becomes 0, and only an empty one starts a booking"}
+{"n": 1429, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel Shipment again: it stays cancelled; a card and Courier Message say that the label of DHL Express must not be used any more"}
+{"n": 1430, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Send to Shipper after a cancelling books it again; a card shows the new number"}
+{"n": 1431, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Cancel Shipment that UPS does not answer: the card Not cancelled at the courier, the parcel stays booked"}
+{"n": 1432, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Send to Shipper on a delivery that is with the courier: nothing is booked, the message says so"}
+{"n": 1433, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Update Tracking: DHL Express Delivered, UPS In Transit, with the words of the courier"}
+{"n": 1434, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Two packages with UPS: one shipment, a number for each parcel, both on the transfer, the price once"}
+{"n": 1435, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Two packages with DHL Express: one number for both, the price once"}
+{"n": 1436, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "FedEx without keys: the card says what to look at"}
+{"n": 1437, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "EasyParcel without a size, a contact without an address, goods without weight, UPS without an account number: each time the reason, nothing is sent"}
+{"n": 1438, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Validate pressed twice, Send to Shipper pressed twice: one booking"}
+{"n": 1439, "day": "31 Dec", "sheet": "Orders", "result": "ok", "what": "Add Shipping with UPS and with DHL Express: one charge for the whole shipment, Delivery Message names service, parcels and weight"}
+{"n": 1440, "day": "31 Dec", "sheet": "Orders", "result": "ok", "what": "An order with UPS is confirmed: its delivery has the method, Validate books it"}
+{"n": 1441, "day": "31 Dec", "sheet": "Transfers", "result": "bug", "what": "The invoice for the customs had the sales price of the product, not the price on the order. Repaired: what the customer pays with tax, as in Odoo; without an order the sales price"}
+{"n": 1442, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "A delivery with an order (RM 10 on the order, sales price RM 20) and one without: the right value for the customs"}
+{"n": 1443, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "Print Return Label with UPS, and with DHL Express for two packages: the customer is the sender, the warehouse the receiver"}
+{"n": 1444, "day": "31 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Account Number, Duties Paid By and Pickup are on the form for the couriers that need them"}
+{"n": 1445, "day": "31 Dec", "sheet": "Orders", "result": "ok", "what": "Add Shipping with a method Based on Rules after a courier was chosen: the price of the rule with its margins; the delivery keeps it"}
+{"n": 1446, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "The old ways after the change: a fixed price, Delyva without an account"}
