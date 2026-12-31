@@ -11,7 +11,7 @@ Do, part 5. 23 items: 23 missing. Decided on 27 Dec, Delyva first.
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [A-042](a-menus-and-settings.md#a-042) | `compute_shipping_costs_dhl` |   | Connector asked for |
-| [A-044](a-menus-and-settings.md#a-044) | `compute_shipping_costs_envia.module_delivery_envia` |   | The documentation says it works everywhere; whether it has Malaysian couriers was not looked up |
+| [A-044](a-menus-and-settings.md#a-044) | `compute_shipping_costs_envia.module_delivery_envia` |   | Malaysia is not among its countries of origin (docs.envia.com, read on 27 Dec) |
 | [A-045](a-menus-and-settings.md#a-045) | `compute_shipping_costs_fedex` |   | Connector asked for |
 | [A-049](a-menus-and-settings.md#a-049) | `compute_shipping_costs_ups` |   | Connector asked for |
 | [C-068](c-transfers.md#c-068) | Cancel `stock.picking.cancel_shipment` | Transfers | Needs a courier connection |

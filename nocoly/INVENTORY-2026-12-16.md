@@ -862,7 +862,7 @@ At Li Wei's word, because hong (Travis) has other work now. Built on the live ve
 50 points of the comparison with Odoo 19 stood in the app but no test showed that they work. 47 of them were tried on the screen (S-1380 to S-1402): quick filters, lists on the forms, refusals, labels and prints, the scan screen. 45 are the same, four of
 these after a repair; two work in another way. Three are left for the acceptance test: the delivery e-mail, the role *Inventory User* on the lines of orders, and a real hand scanner ([`not-tested.md`](inventory-vs-odoo19/not-tested.md)).
 
-- **Stock Moves** has three more public saved filters: *To Do*, *Incoming* and *Outgoing* (Filter › Saved › Public). A quick filter takes one value only; Odoo's *To Do* takes several statuses, and the other two look at both places.
+- **Stock Moves** has three more public saved filters: *To Do*, *Incoming* and *Outgoing* (Filter › Saved › Public). Odoo's *To Do* takes several statuses, and the quick filter *Status* of this list is set to take one; *Incoming* and *Outgoing* look at both places at once.
 - **Moves History** on Stock Move Lines shows done lines only, as Odoo opens it. Its quick filter *Status* could therefore only give an empty list and was taken out. The open lines stand in the list *By Status*, group *To Do*.
 - **Package Contents**, the print of a package, has the barcode of the package now, as Odoo's sheet.
 - **Operation Type Barcode** and **Location Barcode**: a long name was cut off at the edge of the label; it gets smaller until it fits.
