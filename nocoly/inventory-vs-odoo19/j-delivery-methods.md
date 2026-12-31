@@ -1,6 +1,6 @@
 # J. Delivery methods and shipping
 
-[Back to the overview](README.md). 73 items: 58 same, 6 different, 8 missing, 1 in another module; 9 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 73 items: 59 same, 6 different, 7 missing, 1 in another module; 9 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -43,7 +43,7 @@
 | <a id="j-017"></a>J-017 | Cost `choose.delivery.carrier.display_price` | [choose_delivery_carrier_views.xml:22](../../addons/delivery/wizard/choose_delivery_carrier_views.xml#L22) | Same | Orders › Add Shipping (Cost) |   | [S-393](tests.md#s-393) |
 | <a id="j-018"></a>J-018 | Invoicing Message `choose.delivery.carrier.invoicing_message` | [choose_delivery_carrier_views.xml:30](../../addons/delivery/wizard/choose_delivery_carrier_views.xml#L30) | Missing | Orders › Add Shipping | A sentence that says what will be charged |   |
 | <a id="j-019"></a>J-019 | Last Relay Selected `choose.delivery.carrier.mondialrelay_last_selected` | [choose_delivery_carrier_views.xml:11](../../addons/delivery_mondialrelay/wizard/choose_delivery_carrier_views.xml#L11) | Missing | Orders › Add Shipping | A courier for France, Belgium, Spain … |   |
-| <a id="j-020"></a>J-020 | Total Order Weight `choose.delivery.carrier.total_weight` | [choose_delivery_carrier_views.xml:13](../../addons/delivery/wizard/choose_delivery_carrier_views.xml#L13) | Missing | Orders › Add Shipping | The weight of the order cannot be typed over yet; it needs one field on Orders |   |
+| <a id="j-020"></a>J-020 | Total Order Weight `choose.delivery.carrier.total_weight` | [choose_delivery_carrier_views.xml:13](../../addons/delivery/wizard/choose_delivery_carrier_views.xml#L13) | Same | Orders › Add Shipping › Total Order Weight | Empty as a rule; what is typed counts once | [S-1447](tests.md#s-1447) [S-1448](tests.md#s-1448) |
 | <a id="j-022"></a>J-022 | Cash on Delivery `delivery.carrier.allow_cash_on_delivery` | [delivery_carrier_views.xml:99](../../addons/delivery/views/delivery_carrier_views.xml#L99) | Other module | Delivery Methods | Not there: for the web shop |   |
 | <a id="j-023"></a>J-023 | Amount `delivery.carrier.amount` | [delivery_carrier_views.xml:125](../../addons/delivery/views/delivery_carrier_views.xml#L125) | Same | Delivery Methods › Amount |   | [S-478](tests.md#s-478) |
 | <a id="j-024"></a>J-024 | Carrier Description `delivery.carrier.carrier_description` | [delivery_carrier_views.xml:195](../../addons/delivery/views/delivery_carrier_views.xml#L195) | Same | Delivery Methods › Description |   | [S-506](tests.md#s-506) |

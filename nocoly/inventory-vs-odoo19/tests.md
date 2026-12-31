@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1446**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1449**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1460,6 +1460,9 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1444"></a>S-1444 | 31 Dec | Delivery Methods | Account Number, Duties Paid By and Pickup are on the form for the couriers that need them | right |
 | <a id="s-1445"></a>S-1445 | 31 Dec | Orders | Add Shipping with a method Based on Rules after a courier was chosen: the price of the rule with its margins; the delivery keeps it | right |
 | <a id="s-1446"></a>S-1446 | 31 Dec | Transfers | The old ways after the change: a fixed price, Delyva without an account | right |
+| <a id="s-1447"></a>S-1447 | 31 Dec | Orders | Add Shipping with a Total Order Weight of 20 kg typed for goods of 5 kg, method Based on Rules: the charge of the rule for 20 kg with its margins (RM 40.50); the weight is empty the next time | right |
+| <a id="s-1448"></a>S-1448 | 31 Dec | Orders | The same with a courier: it is asked for 20 kg; without an account the reason is shown and the charge on the order stays as it was | right |
+| <a id="s-1449"></a>S-1449 | 31 Dec | Transfers | A delivery to another country: the line for the customs has the HS code of the product and the two letters of its Origin of Goods | right |
 
 ## Through the API
 

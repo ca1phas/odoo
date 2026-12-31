@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 535 items in 68 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 532 items in 66 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -133,23 +133,6 @@ Later, when a customer needs it. 1 item: 1 different. A small difference, only a
 | [I-157](i-routes-and-replenishment.md#i-157) | The vendor is chosen by the prices that are valid on the day the goods arrive | Reordering Rules; Vendor Pricelists | EMS takes the prices that are valid on the day of ordering. It makes a difference only when a price starts or ends within the lead time. The price on the line follows the Order Deadline, as in Odoo |
 
 ## Importance 2: the work takes longer, or information is missing
-
-### <a id="customs"></a>Customs data (HS code, who pays the duties)
-
-Do, part 5. 2 items: 2 missing. Only for parcels to other countries.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [F-067](f-products-and-forecast.md#f-067) | Origin of Goods `product.template.country_of_origin` | Products | Needed for parcels to other countries |
-| [F-072](f-products-and-forecast.md#f-072) | HS Code `product.template.hs_code` | Products | Needed for parcels to other countries |
-
-### <a id="shipweight"></a>Weight on the scale, with the boxes
-
-Do, part 5. 1 item: 1 missing. A courier's price needs the real weight of a parcel.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [J-020](j-delivery-methods.md#j-020) | Total Order Weight `choose.delivery.carrier.total_weight` | Orders › Add Shipping | The weight of the order cannot be typed over yet; it needs one field on Orders |
 
 ### <a id="commands"></a>Command barcodes (Validate, Cancel, Put in Pack …) and the sheet to print them
 

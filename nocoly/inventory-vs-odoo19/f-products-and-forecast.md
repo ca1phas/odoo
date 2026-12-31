@@ -1,6 +1,6 @@
 # F. Products, Replenish and forecast
 
-[Back to the overview](README.md). 115 items: 73 same, 25 different, 9 missing, 8 in another module; 5 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 115 items: 75 same, 25 different, 7 missing, 8 in another module; 5 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -91,12 +91,12 @@
 | <a id="f-064"></a>F-064 | Warehouse `product.product.warehouse_id` | [product_views.xml:277](../../addons/stock/views/product_views.xml#L277) | Same | Inventory › Reporting › Stock Report › panel Warehouses |   | [S-1199](tests.md#s-1199) |
 | <a id="f-065"></a>F-065 | Last Purchase `product.supplierinfo.last_purchase_date` | [stock_replenishment_info.xml:13](../../addons/purchase_stock/wizard/stock_replenishment_info.xml#L13) | Same | Reordering Rules › Replenishment Information › Vendors › Last Purchase |   | [S-1166](tests.md#s-1166) |
 | <a id="f-066"></a>F-066 | Alert Date `product.template.alert_time` | [product_template_views.xml:31](../../addons/product_expiry/views/product_template_views.xml#L31) | Same | Products › Alert Date |   | UF:WMS-09.1 |
-| <a id="f-067"></a>F-067 | Origin of Goods `product.template.country_of_origin` | [product_template_view.xml:11](../../addons/stock_delivery/views/product_template_view.xml#L11) | Missing | Products | Needed for parcels to other countries |   |
+| <a id="f-067"></a>F-067 | Origin of Goods `product.template.country_of_origin` | [product_template_view.xml:11](../../addons/stock_delivery/views/product_template_view.xml#L11) | Same | Products › Inventory › Origin of Goods |   | [S-1449](tests.md#s-1449) |
 | <a id="f-068"></a>F-068 | Description on Picking `product.template.description_picking` | [product_views.xml:242](../../addons/stock/views/product_views.xml#L242) | Same | Products › Description on Picking |   | [A-2042](tests.md#a-2042) |
 | <a id="f-069"></a>F-069 | Description on Receptions `product.template.description_pickingin` | [product_views.xml:236](../../addons/stock/views/product_views.xml#L236) | Same | Products › Description on Receptions |   | [A-2042](tests.md#a-2042) |
 | <a id="f-070"></a>F-070 | Description on Delivery Orders `product.template.description_pickingout` | [product_views.xml:239](../../addons/stock/views/product_views.xml#L239) | Same | Products › Description on Delivery Orders |   | [A-2042](tests.md#a-2042) |
 | <a id="f-071"></a>F-071 | Expiration Date `product.template.expiration_time` | [product_template_views.xml:16](../../addons/product_expiry/views/product_template_views.xml#L16) | Same | Products › Expiration Date |   | UF:WMS-09.1 |
-| <a id="f-072"></a>F-072 | HS Code `product.template.hs_code` | [product_template_view.xml:10](../../addons/stock_delivery/views/product_template_view.xml#L10) | Missing | Products | Needed for parcels to other countries |   |
+| <a id="f-072"></a>F-072 | HS Code `product.template.hs_code` | [product_template_view.xml:10](../../addons/stock_delivery/views/product_template_view.xml#L10) | Same | Products › Inventory › HS Code |   | [S-1449](tests.md#s-1449) |
 | <a id="f-073"></a>F-073 | Track Inventory `product.template.is_storable` | [product_views.xml:185](../../addons/stock/views/product_views.xml#L185) | Same | Products › Track Inventory |   | UF:SALES-01.4 UF:MASTER-09.3 |
 | <a id="f-074"></a>F-074 | Is a Landed Cost `product.template.landed_cost_ok` | [product_views.xml:10](../../addons/stock_landed_costs/views/product_views.xml#L10) | Same | Products › Is a Landed Cost |   | UF:MASTER-09.5 |
 | <a id="f-075"></a>F-075 | Location `product.template.location_id` | [product_views.xml:144](../../addons/stock/views/product_views.xml#L144) | Same | Inventory › Reporting › Stock Report › All Locations, lines grouped by product |   | [S-1199](tests.md#s-1199) [S-1201](tests.md#s-1201) |

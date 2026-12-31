@@ -1118,7 +1118,7 @@ The short list. Item by item, with the reason for each: [`inventory-vs-odoo19/mi
 
 The largest parts. All of it, with the part in which it is planned: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
-- SMS on a done delivery. The five couriers and the customs papers are built and wait for an account ([`COURIERS-2026-12-31.md`](COURIERS-2026-12-31.md)); *HS Code* and *Origin of Goods* are asked for on *Products*.
+- SMS on a done delivery. The five couriers and the customs papers are built and wait for an account ([`COURIERS-2026-12-31.md`](COURIERS-2026-12-31.md)).
 - Quality checks, and the Barcode app's shared barcode database.
 - Valuation of dropship moves (Invoicing).
 

@@ -1444,3 +1444,6 @@
 {"n": 1444, "day": "31 Dec", "sheet": "Delivery Methods", "result": "ok", "what": "Account Number, Duties Paid By and Pickup are on the form for the couriers that need them"}
 {"n": 1445, "day": "31 Dec", "sheet": "Orders", "result": "ok", "what": "Add Shipping with a method Based on Rules after a courier was chosen: the price of the rule with its margins; the delivery keeps it"}
 {"n": 1446, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "The old ways after the change: a fixed price, Delyva without an account"}
+{"n": 1447, "day": "31 Dec", "sheet": "Orders", "result": "ok", "what": "Add Shipping with a Total Order Weight of 20 kg typed for goods of 5 kg, method Based on Rules: the charge of the rule for 20 kg with its margins (RM 40.50); the weight is empty the next time"}
+{"n": 1448, "day": "31 Dec", "sheet": "Orders", "result": "ok", "what": "The same with a courier: it is asked for 20 kg; without an account the reason is shown and the charge on the order stays as it was"}
+{"n": 1449, "day": "31 Dec", "sheet": "Transfers", "result": "ok", "what": "A delivery to another country: the line for the customs has the HS code of the product and the two letters of its Origin of Goods"}

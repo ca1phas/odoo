@@ -7,21 +7,21 @@ screen, button, filter, field, print, refusal, warning and automatic action of O
 
 | Result | Items | Meaning |
 |---|---|---|
-| **Same** | 1,084 | EMS does the same. The list names the test that shows it; 7 have no test yet |
+| **Same** | 1,087 | EMS does the same. The list names the test that shows it; 7 have no test yet |
 | **Different** | 368 | The function is there and works in another way, or stands in another place |
-| **Missing** | 167 | Not in EMS |
+| **Missing** | 164 | Not in EMS |
 | **Other module** | 100 | It belongs to Products, Sales, Purchase, Invoicing, Contacts, Manufacturing or Maintenance. 58 are there, 42 are not there or were not compared: [list](other-modules.md) |
 | Not sure | 0 | Every open question was settled in the source, in the app or in the tests |
 | **All** | **1,719** | 99 more are technical (a *Discard* button, the label of a unit) and are not counted |
 
-What to do with the 368 + 167 items that are different or missing (a proposal, except where the list says "decided"):
+What to do with the 368 + 164 items that are different or missing (a proposal, except where the list says "decided"):
 
 | | Items |
 |---|---|
 | Part 3A: quantities, dates and documents as in Odoo (done on 29 December) | 0 left, and 0 that wait for Casimir or hong (Travis) |
 | Part 3B: screens, reports and prints (done on 30 December) | 0 left, and 1 that wait for an answer |
 | Part 4: higher limits (done on 30 December) | 0 left |
-| Part 5: couriers and tours (built on 31 December, [`../COURIERS-2026-12-31.md`](../COURIERS-2026-12-31.md); the bookings are tried when there is an account) | 4 left |
+| Part 5: couriers and tours (built on 31 December, [`../COURIERS-2026-12-31.md`](../COURIERS-2026-12-31.md); the bookings are tried when there is an account) | 1 left |
 | Part 5, only finding out: a cloud service for printers and scales | 3 |
 | Part 6: barcode database, text messages, scan screen | 27 |
 | Part 7: Quality | 16 |
@@ -34,7 +34,7 @@ What to do with the 368 + 167 items that are different or missing (a proposal, e
 
 | File | What is in it |
 |---|---|
-| [`missing-and-different.md`](missing-and-different.md) | The 368 + 167 items by topic and importance. **Work from this one** |
+| [`missing-and-different.md`](missing-and-different.md) | The 368 + 164 items by topic and importance. **Work from this one** |
 | [`new-company.md`](new-company.md) | What a new company sets up from zero, and what is still fixed in EMS: what Odoo does, and whether to change it |
 | [`found-by-name.md`](found-by-name.md) | Where a workflow, a rule or a screen finds a record by its name |
 | [`not-tested.md`](not-tested.md) | The 7 items that are called "same" without a test, for the acceptance test |
@@ -51,17 +51,17 @@ What to do with the 368 + 167 items that are different or missing (a proposal, e
 | [C. Transfers, operations, lines and returns](c-transfers.md) | 238 | 89 | 17 | 4 | 25 | 373 |
 | [D. Batches, waves and dispatch](d-batches-and-waves.md) | 65 | 20 | 7 | 0 | 7 | 99 |
 | [E. Stock, counts, scrap, relocation and history](e-stock-and-counts.md) | 115 | 40 | 5 | 0 | 19 | 179 |
-| [F. Products, Replenish and forecast](f-products-and-forecast.md) | 73 | 25 | 9 | 8 | 5 | 120 |
+| [F. Products, Replenish and forecast](f-products-and-forecast.md) | 75 | 25 | 7 | 8 | 5 | 120 |
 | [G. Lots, serial numbers and expiry](g-lots-and-expiry.md) | 31 | 12 | 5 | 3 | 0 | 51 |
 | [H. Warehouses, locations, putaway, storage and packages](h-places-and-packages.md) | 140 | 51 | 9 | 2 | 12 | 214 |
 | [I. Routes, rules, replenishment and dropship](i-routes-and-replenishment.md) | 120 | 29 | 4 | 1 | 6 | 160 |
-| [J. Delivery methods and shipping](j-delivery-methods.md) | 58 | 6 | 8 | 1 | 9 | 82 |
+| [J. Delivery methods and shipping](j-delivery-methods.md) | 59 | 6 | 7 | 1 | 9 | 82 |
 | [K. Valuation and landed costs](k-valuation.md) | 36 | 3 | 0 | 43 | 5 | 87 |
 | [L. What Inventory adds to Sales, Purchase, Contacts and Companies](l-sales-and-purchase.md) | 45 | 3 | 2 | 21 | 1 | 72 |
 | [M. Barcode patterns and GS1](m-barcode-patterns.md) | 0 | 0 | 31 | 0 | 0 | 31 |
 | [N. Prints, automatic actions, messages and rights](n-prints-and-rights.md) | 42 | 19 | 23 | 7 | 9 | 100 |
 | [P. Paid parts of Odoo: Barcode, Quality, couriers and others](p-paid-parts.md) | 35 | 21 | 28 | 2 | 0 | 86 |
-| **All** | **1,084** | **368** | **167** | **100** | **99** | **1,818** |
+| **All** | **1,087** | **368** | **164** | **100** | **99** | **1,818** |
 
 | Kind | Same | Different | Missing | Other module | Technical | All |
 |---|---|---|---|---|---|---|
@@ -75,7 +75,7 @@ What to do with the 368 + 167 items that are different or missing (a proposal, e
 | Actions | 14 | 1 | 0 | 1 | 8 | 24 |
 | Filters | 92 | 11 | 2 | 9 | 0 | 114 |
 | Groups | 11 | 51 | 8 | 0 | 0 | 70 |
-| Fields | 494 | 128 | 49 | 45 | 21 | 737 |
+| Fields | 497 | 128 | 46 | 45 | 21 | 737 |
 | What happens by itself | 80 | 24 | 4 | 4 | 0 | 112 |
 | Refusals and warnings | 109 | 21 | 27 | 15 | 39 | 211 |
 | Prints | 15 | 6 | 1 | 0 | 0 | 22 |
@@ -83,7 +83,7 @@ What to do with the 368 + 167 items that are different or missing (a proposal, e
 | Timed actions | 1 | 0 | 0 | 1 | 0 | 2 |
 | Free dashboard | 2 | 5 | 2 | 0 | 0 | 9 |
 | Paid parts | 35 | 21 | 28 | 2 | 0 | 86 |
-| **All** | **1,084** | **368** | **167** | **100** | **99** | **1,818** |
+| **All** | **1,087** | **368** | **164** | **100** | **99** | **1,818** |
 
 ## Missing or different, by importance
 
@@ -100,12 +100,10 @@ What to do with the 368 + 167 items that are different or missing (a proposal, e
 
 Not counted above, but part of the same work: records that a workflow finds by name or by a fixed id, see [`found-by-name.md`](found-by-name.md) and [`new-company.md`](new-company.md#what-is-still-fixed).
 
-### Importance 2: the work takes longer, or information is missing (62 items)
+### Importance 2: the work takes longer, or information is missing (59 items)
 
 | Topic | Items | Recommendation | What and why |
 |---|---|---|---|
-| [Customs data (HS code, who pays the duties)](missing-and-different.md#customs) | 2 | Do, part 5 | Only for parcels to other countries |
-| [Weight on the scale, with the boxes](missing-and-different.md#shipweight) | 1 | Do, part 5 | A courier's price needs the real weight of a parcel |
 | [Command barcodes (Validate, Cancel, Put in Pack …) and the sheet to print them](missing-and-different.md#commands) | 9 | Do, part 6 | Somebody who holds a scanner does not have to touch the screen. The buttons are there already |
 | [Scan screen: add a product by hand, choose the place from a list, a button for a pack](missing-and-different.md#scanadd) | 5 | Do, part 6 | For goods whose barcode is missing or cannot be read |
 | [Scan screen: lines of a batch by place](missing-and-different.md#scanbatch) | 1 | Do, part 6 | The picker walks from place to place, not from transfer to transfer |
@@ -199,9 +197,9 @@ Li Wei decided on all six points on 28 December 2026.
 
 ## How sure "same" is
 
-| Evidence of the 1,084 items that are called "same" | Items |
+| Evidence of the 1,087 items that are called "same" | Items |
 |---|---|
-| Seen on the screen by the sessions of Inventory, 25 to 30 Dec (S-…) | 922 |
+| Seen on the screen by the sessions of Inventory, 25 to 30 Dec (S-…) | 925 |
 | Seen in the browser test of hong (Travis), 24 and 25 Dec (UF:…) | 81 |
 | Tried through the API only, not on the screen (A-…) | 57 |
 | A rule or a setting that hong (Travis) tried in the browser on 24 Dec (N…) | 15 |
