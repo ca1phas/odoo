@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2027-01-01 00:50 | 2027-01-01 12:00 | Li Wei | Inventory | Stock; read only: Stock Move Lines, Stock Moves, Locations | *Stock: a line added for a product and place that already has one joins it*, and if needed *Apply*, *Record Count* | Li Wei said yes on 1 Jan, 00:20: a stock line that was just added is deleted when *Apply* is pressed about five seconds later (seen once, in the test of Casimir on 31 Dec, 23:51; nothing was posted) |
 
 ## Requests to other modules' owners
 
