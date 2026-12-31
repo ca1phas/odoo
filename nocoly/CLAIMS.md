@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2026-12-31 22:25 | 2027-01-01 12:00 | Li Wei | Inventory | Product Variants (two hidden look-ups of *HS Code* and *Origin of Goods*), Orders (one number, *Total Order Weight*, and the window of *Add Shipping*), Stock Moves (two hidden look-ups); read only: Products, Countries | *Inventory Courier Sub - the parcels of a transfer go to its courier*, *Inventory Courier Sub - what does a courier ask for an order?*, Orders › *Add Shipping* | Li Wei said yes on 31 Dec, 17:54: the customs papers get the HS code and the origin, and the weight can be typed before a price is asked. *HS Code* and *Origin of Goods* stand on *Products* since 31 Dec, 18:58 (not made by Inventory, thank you) |
 
 ## Requests to other modules' owners
 
