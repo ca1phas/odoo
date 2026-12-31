@@ -846,6 +846,17 @@ and *Order To Max* did nothing at all above 100 ticked rows. The history shows n
 - 18:40 to 18:44: *goods arrived* stopped at its last steps for six deliveries of our own test.
 - 27 Dec to 30 Dec, 21:22: *Apply All*, *Order*, *Order To Max*, *Relocate* and *Revert Inventory Adjustment* did nothing above 100 ticked rows (above).
 
+### 31 Dec: two repairs in Purchase and Manufacturing, for hong (Travis)
+
+At Li Wei's word, because hong (Travis) has other work now. Built on the live versions; each workflow has the version before it, and nothing else in them was changed (S-1376 to S-1379, A-2075, A-2076).
+
+- **A purchase line keeps its price** when a reordering rule or another workflow adds to it and no price of the vendor is valid any more (request of 28 Dec). *Purchase - A line takes its vendor's price*, step *Work out price, discount, description and
+  delivery time*, has one more input: who changed the line last. A workflow: price, discount and description stay. A person: the product's cost, as before and as in Odoo. A valid price is taken in both cases, and another product, vendor, unit or currency
+  is worked out as before.
+- **The transfer that brings the components is no longer cancelled in the second it is made** (E2E-MRP-B8). Every changed component of an order starts a run of *Manufacturing Sub - Stock follows the components*, and a later run takes the components over.
+  The earlier one then found no operation and cancelled the transfer that the later one was filling. Now it leaves the transfer to the later run (path *There is none, or a later run has it*). Provoked with ten orders before and ten after the repair: before,
+  five transfers were cancelled and one order was left without one; after, none, although seven runs were overtaken in the same way. A component set to 0 still cancels the transfer.
+
 ### Written down for the next parts
 
 Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A and is done; B stays as it is for now; C is part 3B, and Inventory's three are done. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is

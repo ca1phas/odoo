@@ -124,3 +124,5 @@
 {"n": 2072, "ok": true, "what": "a count typed in the list and Apply pressed 0.5, 1, 1.5 to 6 seconds later, twelve lines: every line right, posted once, nothing left over"}
 {"n": 2073, "ok": true, "what": "Apply All on twelve typed lines, pressed again after 3 seconds while it still works: every line posted once"}
 {"n": 2074, "ok": true, "what": "a serial number typed as 2 in the list is not posted and says why: count 0 or 1"}
+{"n": 2075, "ok": true, "what": "ten manufacturing orders with four components, a component changed while the first hand-over works: before the repair of 31 December five components transfers were cancelled in the second they were made and one order was left without one; after it none in ten orders, although seven runs were overtaken in the same way, and every component stands on the transfer of its order with the right demand"}
+{"n": 2076, "ok": true, "what": "To Consume of the only component of a confirmed manufacturing order set from 0 to 2: a new components transfer is made, the order names it"}

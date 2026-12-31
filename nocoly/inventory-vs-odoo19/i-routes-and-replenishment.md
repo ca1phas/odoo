@@ -1,6 +1,6 @@
 # I. Routes, rules, replenishment and dropship
 
-[Back to the overview](README.md). 154 items: 119 same, 30 different, 4 missing, 1 in another module; 6 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 154 items: 120 same, 29 different, 4 missing, 1 in another module; 6 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -171,7 +171,7 @@
 | <a id="i-144"></a>I-144 | Missing goods without a rule are suggested | [stock_orderpoint.py:497](../../addons/stock/models/stock_orderpoint.py#L497) | Different | Reordering Rules | Worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10; Odoo does it each time the list is opened | [S-577](tests.md#s-577) [S-579](tests.md#s-579) [S-653](tests.md#s-653) [S-776](tests.md#s-776) |
 | <a id="i-145"></a>I-145 | Rules on Auto order once a day | [stock_orderpoint.py:696](../../addons/stock/models/stock_orderpoint.py#L696) | Same | Reordering Rules › Trigger | Every morning at 05:30. On 27 December the run made the request for quotation P00633 by itself | seen in the run history |
 | <a id="i-157"></a>I-157 | The vendor is chosen by the prices that are valid on the day the goods arrive | [stock_rule.py:178](../../addons/purchase_stock/models/stock_rule.py#L178) | Different | Reordering Rules; Vendor Pricelists | EMS takes the prices that are valid on the day of ordering. It makes a difference only when a price starts or ends within the lead time. The price on the line follows the Order Deadline, as in Odoo |   |
-| <a id="i-158"></a>I-158 | A purchase line keeps its price when a rule adds to it and no price of the vendor is valid | [stock_rule.py:308](../../addons/purchase_stock/models/stock_rule.py#L308) | Different | Purchase Orders › Products | The reordering rule keeps the price; seconds later the price workflow of Purchase puts in the product's cost, which can be 0 | [S-939](tests.md#s-939) |
+| <a id="i-158"></a>I-158 | A purchase line keeps its price when a rule adds to it and no price of the vendor is valid | [stock_rule.py:308](../../addons/purchase_stock/models/stock_rule.py#L308) | Same | Purchase Orders › Products |   | [S-939](tests.md#s-939) [S-1376](tests.md#s-1376) [S-1377](tests.md#s-1377) [S-1378](tests.md#s-1378) |
 | <a id="i-159"></a>I-159 | A changed date of a transfer changes the forecast of the reordering rules | [stock_orderpoint.py:376](../../addons/stock/models/stock_orderpoint.py#L376) | Same | Reordering Rules › Forecast | A date changed on one operation counts at the next event of the product, every morning at 05:30, or with Refresh Replenishment | [S-1024](tests.md#s-1024) [S-1025](tests.md#s-1025) [S-1027](tests.md#s-1027) |
 | <a id="i-160"></a>I-160 | The days to make a product count in the lead time (Manufacturing Lead Time, Days to Supply Components) | [stock_rule.py:207](../../addons/mrp/models/stock_rule.py#L207) | Missing | Bills of Materials | Bills of Materials in EMS have neither of the two fields; a product that is made counts no days of its own |   |
 

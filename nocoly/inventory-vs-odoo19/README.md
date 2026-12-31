@@ -7,18 +7,18 @@ screen, button, filter, field, print, refusal, warning and automatic action of O
 
 | Result | Items | Meaning |
 |---|---|---|
-| **Same** | 1,054 | EMS does the same. The list names the test that shows it; 50 have no test yet |
-| **Different** | 368 | The function is there and works in another way, or stands in another place |
+| **Same** | 1,055 | EMS does the same. The list names the test that shows it; 50 have no test yet |
+| **Different** | 367 | The function is there and works in another way, or stands in another place |
 | **Missing** | 197 | Not in EMS |
 | **Other module** | 100 | It belongs to Products, Sales, Purchase, Invoicing, Contacts, Manufacturing or Maintenance. 58 are there, 42 are not there or were not compared: [list](other-modules.md) |
 | Not sure | 0 | Every open question was settled in the source, in the app or in the tests |
 | **All** | **1,719** | 99 more are technical (a *Discard* button, the label of a unit) and are not counted |
 
-What to do with the 368 + 197 items that are different or missing (a proposal, except where the list says "decided"):
+What to do with the 367 + 197 items that are different or missing (a proposal, except where the list says "decided"):
 
 | | Items |
 |---|---|
-| Part 3A: quantities, dates and documents as in Odoo (done on 29 December) | 0 left, and 1 that wait for Casimir or hong (Travis) |
+| Part 3A: quantities, dates and documents as in Odoo (done on 29 December) | 0 left, and 0 that wait for Casimir or hong (Travis) |
 | Part 3B: screens, reports and prints (done on 30 December) | 0 left, and 1 that wait for an answer |
 | Part 4: higher limits (done on 30 December) | 0 left |
 | Part 5: couriers and tours | 38 |
@@ -34,7 +34,7 @@ What to do with the 368 + 197 items that are different or missing (a proposal, e
 
 | File | What is in it |
 |---|---|
-| [`missing-and-different.md`](missing-and-different.md) | The 368 + 197 items by topic and importance. **Work from this one** |
+| [`missing-and-different.md`](missing-and-different.md) | The 367 + 197 items by topic and importance. **Work from this one** |
 | [`new-company.md`](new-company.md) | What a new company sets up from zero, and what is still fixed in EMS: what Odoo does, and whether to change it |
 | [`found-by-name.md`](found-by-name.md) | Where a workflow, a rule or a screen finds a record by its name |
 | [`not-tested.md`](not-tested.md) | The 50 items that are called "same" without a test, for the acceptance test |
@@ -54,14 +54,14 @@ What to do with the 368 + 197 items that are different or missing (a proposal, e
 | [F. Products, Replenish and forecast](f-products-and-forecast.md) | 73 | 25 | 9 | 8 | 5 | 120 |
 | [G. Lots, serial numbers and expiry](g-lots-and-expiry.md) | 31 | 12 | 5 | 3 | 0 | 51 |
 | [H. Warehouses, locations, putaway, storage and packages](h-places-and-packages.md) | 137 | 51 | 12 | 2 | 12 | 214 |
-| [I. Routes, rules, replenishment and dropship](i-routes-and-replenishment.md) | 119 | 30 | 4 | 1 | 6 | 160 |
+| [I. Routes, rules, replenishment and dropship](i-routes-and-replenishment.md) | 120 | 29 | 4 | 1 | 6 | 160 |
 | [J. Delivery methods and shipping](j-delivery-methods.md) | 52 | 4 | 16 | 1 | 9 | 82 |
 | [K. Valuation and landed costs](k-valuation.md) | 36 | 3 | 0 | 43 | 5 | 87 |
 | [L. What Inventory adds to Sales, Purchase, Contacts and Companies](l-sales-and-purchase.md) | 46 | 2 | 2 | 21 | 1 | 72 |
 | [M. Barcode patterns and GS1](m-barcode-patterns.md) | 0 | 0 | 31 | 0 | 0 | 31 |
 | [N. Prints, automatic actions, messages and rights](n-prints-and-rights.md) | 42 | 19 | 23 | 7 | 9 | 100 |
 | [P. Paid parts of Odoo: Barcode, Quality, couriers and others](p-paid-parts.md) | 27 | 21 | 36 | 2 | 0 | 86 |
-| **All** | **1,054** | **368** | **197** | **100** | **99** | **1,818** |
+| **All** | **1,055** | **367** | **197** | **100** | **99** | **1,818** |
 
 | Kind | Same | Different | Missing | Other module | Technical | All |
 |---|---|---|---|---|---|---|
@@ -76,14 +76,14 @@ What to do with the 368 + 197 items that are different or missing (a proposal, e
 | Filters | 92 | 11 | 2 | 9 | 0 | 114 |
 | Groups | 11 | 51 | 8 | 0 | 0 | 70 |
 | Fields | 483 | 130 | 58 | 45 | 21 | 737 |
-| What happens by itself | 79 | 24 | 5 | 4 | 0 | 112 |
+| What happens by itself | 80 | 23 | 5 | 4 | 0 | 112 |
 | Refusals and warnings | 107 | 20 | 30 | 15 | 39 | 211 |
 | Prints | 15 | 6 | 1 | 0 | 0 | 22 |
 | E-mails | 0 | 1 | 0 | 0 | 0 | 1 |
 | Timed actions | 1 | 0 | 0 | 1 | 0 | 2 |
 | Free dashboard | 2 | 5 | 2 | 0 | 0 | 9 |
 | Paid parts | 27 | 21 | 36 | 2 | 0 | 86 |
-| **All** | **1,054** | **368** | **197** | **100** | **99** | **1,818** |
+| **All** | **1,055** | **367** | **197** | **100** | **99** | **1,818** |
 
 ## Missing or different, by importance
 
@@ -100,7 +100,7 @@ What to do with the 368 + 197 items that are different or missing (a proposal, e
 
 Not counted above, but part of the same work: records that a workflow finds by name or by a fixed id, see [`found-by-name.md`](found-by-name.md) and [`new-company.md`](new-company.md#what-is-still-fixed).
 
-### Importance 2: the work takes longer, or information is missing (74 items)
+### Importance 2: the work takes longer, or information is missing (73 items)
 
 | Topic | Items | Recommendation | What and why |
 |---|---|---|---|
@@ -113,7 +113,6 @@ Not counted above, but part of the same work: records that a workflow finds by n
 | [Scan screen: add a product by hand, choose the place from a list, a button for a pack](missing-and-different.md#scanadd) | 5 | Do, part 6 | For goods whose barcode is missing or cannot be read |
 | [Scan screen: lines of a batch by place](missing-and-different.md#scanbatch) | 1 | Do, part 6 | The picker walks from place to place, not from transfer to transfer |
 | [Delivery e-mail](missing-and-different.md#email) | 1 | Do, own task | Built and switched off on purpose; to be switched on later, see the open task in the Inventory report |
-| [A purchase line keeps its price when a rule adds to it](missing-and-different.md#linekeepsprice) | 1 | Do, part 3A, after the answer | The price workflow belongs to Purchase (hong (Travis)), asked in CLAIMS.md on 28 Dec |
 | [Who did a movement, in Moves History](missing-and-different.md#doneby) | 1 | Do, part 3B, after the answer | Done on 29 Dec for everything that Inventory posts. Manufacturing, Repair, Unbuild and the till post with their own workflows (asked of hong (Travis) in CLAIMS.md) |
 | [Group the lists by a field](missing-and-different.md#groupby) | 42 | Leave as it is | HAP shows 50 groups of a list at most and leaves the others out without saying so. Decided by Li Wei on 29 Dec: a list gets groups only when there can never be more than 50. Ten lists have them since 30 Dec (by status, by type and so on); for the others there are quick filters |
 
@@ -203,9 +202,9 @@ Li Wei decided on all six points on 28 December 2026.
 
 ## How sure "same" is
 
-| Evidence of the 1,054 items that are called "same" | Items |
+| Evidence of the 1,055 items that are called "same" | Items |
 |---|---|
-| Seen on the screen by the sessions of Inventory, 25 to 30 Dec (S-…) | 849 |
+| Seen on the screen by the sessions of Inventory, 25 to 30 Dec (S-…) | 850 |
 | Seen in the browser test of hong (Travis), 24 and 25 Dec (UF:…) | 81 |
 | Tried through the API only, not on the screen (A-…) | 57 |
 | A rule or a setting that hong (Travis) tried in the browser on 24 Dec (N…) | 15 |

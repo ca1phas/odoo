@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 565 items in 72 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 564 items in 71 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -248,14 +248,6 @@ Do, own task. 1 item: 1 different. Built and switched off on purpose; to be swit
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
 | [N-098](n-prints-and-rights.md#n-098) | Shipping: Send by Email `mail_template_data_delivery_confirmation` | Companies › Email Confirmation | Built and switched off on purpose; what is still to do before it is switched on stands in the Inventory report |
-
-### <a id="linekeepsprice"></a>A purchase line keeps its price when a rule adds to it
-
-Do, part 3A, after the answer. 1 item: 1 different. The price workflow belongs to Purchase (hong (Travis)), asked in CLAIMS.md on 28 Dec.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [I-158](i-routes-and-replenishment.md#i-158) | A purchase line keeps its price when a rule adds to it and no price of the vendor is valid | Purchase Orders › Products | The reordering rule keeps the price; seconds later the price workflow of Purchase puts in the product's cost, which can be 0 |
 
 ### <a id="doneby"></a>Who did a movement, in Moves History
 

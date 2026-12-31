@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1375**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1378**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1389,6 +1389,9 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1373"></a>S-1373 | 31 Dec | Lots & Serial Numbers | the same after the repair, on a line in the warehouse and on one of the place Vendors: no field for a count | right |
 | <a id="s-1374"></a>S-1374 | 31 Dec | Barcode | Count Inventory with a count that was asked for without its expected quantity: the line says "To count" and shows no number, the others do, +1 twice: 2 are counted and recorded | right |
 | <a id="s-1375"></a>S-1375 | 31 Dec | Stock | Operation Deck, Physical Inventory, as administrator: Count opens the page of the line, which has no field for a count, Count there asks for the number, 2 typed: the list of the deck shows 2 counted and 2 difference and offers Apply, pressed: 2 on hand, posted once | right |
+| <a id="s-1376"></a>S-1376 | 31 Dec | Reordering Rules | Order on a rule whose vendor price ended on 1 December: the line of 2 boxes at 50.00 on the open request becomes 4 boxes and stays at 50.00, with its discount and description (0.00 before the repair of 31 December) | right |
+| <a id="s-1377"></a>S-1377 | 31 Dec | Reordering Rules | Order again with a valid vendor price of 44.00: the line becomes 8 boxes at 44.00 | right |
+| <a id="s-1378"></a>S-1378 | 31 Dec | Reordering Rules | the same purchase line, a person types 5 boxes on the order while no price of the vendor is valid: the line takes the product's cost, here 0.00, as in Odoo | right |
 
 ## Through the API
 
