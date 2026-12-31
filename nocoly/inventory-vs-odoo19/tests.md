@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1450**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1453**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1464,6 +1464,9 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1448"></a>S-1448 | 31 Dec | Orders | The same with a courier: it is asked for 20 kg; without an account the reason is shown and the charge on the order stays as it was | right |
 | <a id="s-1449"></a>S-1449 | 31 Dec | Transfers | A delivery to another country: the line for the customs has the HS code of the product and the two letters of its Origin of Goods | right |
 | <a id="s-1450"></a>S-1450 | 1 Jan | Courier Shipments | DHL Express inside the country, through the live workflow with a made-up courier: booked; the request carries one plain line of goods, its value and currency, and is marked as not for the customs; 94 values, all as DHL's description wants them | right |
+| <a id="s-1451"></a>S-1451 | 1 Jan | Stock | Physical Inventory: a new line with a count of 20 and Apply 4.0 seconds after Submit: the line is there with 20 on hand, posted once, no count is left open. Before the repair of 1 January such a line could be deleted | right |
+| <a id="s-1452"></a>S-1452 | 1 Jan | Stock | The same for a product and a place that has a line already, count 25, Apply after 4.2 seconds: the new line goes, the count stands on the older line and waits for Apply, the stock is unchanged; the last of three messages says where the count stands | right |
+| <a id="s-1453"></a>S-1453 | 1 Jan | Stock | A new line that is only added: its count is recorded by itself and the line offers Apply and Clear. Five open counts of one product applied one after the other: on hand 20, 20, 7, 25 and 25, nothing left open | right |
 
 ## Through the API
 
@@ -1564,3 +1567,4 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="a-2071"></a>A-2071 | Archive, Unarchive and Archive of a delivery method after the change of 22:21: as before | right |
 | <a id="a-2072"></a>A-2072 | a count typed in the list and Apply pressed 0.5, 1, 1.5 to 6 seconds later, twelve lines: every line right, posted once, nothing left over | right |
 | <a id="a-2073"></a>A-2073 | Apply All on twelve typed lines, pressed again after 3 seconds while it still works: every line posted once | right |
+| <a id="a-2077"></a>A-2077 | 45 new stock lines by script: 24 with a count, 5 with a serial number, 6 for a product and place that has a line already and 6 without a count, each with Apply 1 to 8 seconds after it was added, most of them between 3.5 and 5 seconds; 4 only added. Each count posted once, no line deleted, Apply refused without a count, no failed run | right |

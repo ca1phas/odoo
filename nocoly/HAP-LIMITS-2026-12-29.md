@@ -1,19 +1,18 @@
 # Limits of HAP that EMS meets, and how to get around them
 
-29 December 2026, by Li Wei's Claude; numbers read again, three limits added and the rows of Inventory brought up to date on 30 December. The places were read in the live app;
+29 December 2026, by Li Wei's Claude; numbers read again, three limits added and the rows of Inventory brought up to date on 30 December; limit 2 corrected on 31 December. The places were read in the live app;
 nothing was changed for this page. The ways around were tried in the app "test", unless a line says otherwise.
 
-**Three lists leave out records today** (bold), and *Invoices* takes no new field any more. The other places are fine now and meet their limit when there is
+**One list leaves out records today** (bold), and *Invoices* and *Orders* take no new field any more. The other places are fine now and meet their limit when there is
 more data. This is what we have found so far. Please look at the rows of your modules.
 
 ## Where EMS meets them
 
 | Where | Owner | Today | What to do |
 |---|---|---|---|
-| **Journal Items › General Ledger**, grouped by account | Casimir | **Shows 3,411 of 8,482 posted items**, without a message ([limit 1](#1-a-grouped-list-shows-50-groups)) | Take the grouping off. The quick filters *Account* and *Partner* are there already, and *Accounting Reports* has a General Ledger of its own |
-| **Journal Items › Partner Ledger**, grouped by partner | Casimir | **Shows 321 of 2,551 items** ([limit 1](#1-a-grouped-list-shows-50-groups)) | The same |
-| **Attribute Values**, grouped by attribute | Casimir | **Shows 108 of 123 values** ([limit 1](#1-a-grouped-list-shows-50-groups)) | The same |
-| Invoices, Orders | Casimir | 247 and 197 fields on 30 December, 238 and 196 the day before ([limit 2](#2-a-worksheet-takes-200-fields)) | New things for Invoices go into a worksheet of their own |
+| Journal Items › General Ledger and Partner Ledger | Casimir | Repaired on 31 December: the grouping is off. Before, they showed 3,411 of 8,482 and 321 of 2,551 items ([limit 1](#1-a-grouped-list-shows-50-groups)) | Nothing |
+| **Attribute Values**, grouped by attribute | Casimir | **Shows 108 of 123 values** ([limit 1](#1-a-grouped-list-shows-50-groups)) | Take the grouping off |
+| Invoices, Orders | Casimir | **Both forms are full:** the editor counts 253 and 205 of 200 on 31 December. Our numbers of 30 December (247 and 197) left out sections, tabs and remarks, but the editor counts them ([limit 2](#2-a-worksheet-takes-200-fields)) | For the time being a new field goes in over the API, only when something uses it (Li Wei, 31 December); or a worksheet of its own |
 | Contacts › Open on their account, Receivable and Payable Items | Casimir | The largest customer has 406 items; a walk-in customer of a shop can pass 1,000 ([limit 3](#3-a-roll-up-field-counts-1000-records)) | 3b, as for *Invoiced here* |
 | MyInvois Documents › POS Orders, the consolidated e-invoice | Casimir | A shop with more than 1,000 till orders in the period would see only 1,000 on the document ([limit 4](#4-a-relation-with-several-records-on-both-sides-shows-1000)) | Look at how the workflow adds them up (we have not). It should ask *POS Orders* by condition, not the document |
 | Workflow *POS - Create Invoices* | Casimir | With more than 100 till orders selected it stops: no invoice is made and nobody is told ([limit 5](#5-one-step-takes-100-worksheet-records)) | Count the selection first and refuse more than 100 with a message, as *Merge* on Batch Transfers does |
@@ -45,7 +44,14 @@ only what is shown. Which groups are missing changes from hour to hour.
 [Official page](https://help.nocoly.com/faq/numbers/), 2026-05-21. Above that the form editor refuses a new field; old fields can still be changed. The API
 and hap-cli go on adding without a warning.
 
-- Put new things into a second worksheet that is related to the first. Do not go further over the API.
+**Corrected on 31 December: sections, tabs, remarks and hidden fields count too.** The page [Create and edit a worksheet](https://help.nocoly.com/worksheet/create-edit/)
+says that sections and remarks do not, but the form editor counts them: *Transfers* shows 151/200 with 142 fields, 3 sections and 6 tabs. The number stands
+beside *Form Design* in the editor.
+
+- Put new things into a second worksheet that is related to the first.
+- **For the time being in EMS (Li Wei, 31 December):** when a form is full, a field may go in over the API or hap-cli, but only a field that something uses. Tried in
+  the app "test" with 205 fields: the fields beyond 200 take and keep values, a condition finds them, and a copy of the worksheet keeps all of them. Moving the whole app to another
+  organization is not tried: count these worksheets there first ([TRANSFER-TO-CUSTOMER.md](TRANSFER-TO-CUSTOMER.md)). 200 stays the official limit.
 
 ### 3. A roll-up field counts 1,000 records
 

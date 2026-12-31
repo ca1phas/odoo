@@ -879,6 +879,18 @@ these after a repair; two work in another way. Three are left for the acceptance
 - **For other modules:** a delivery method can have a provider that is neither *Fixed Price* nor *Based on Rules*. A workflow that treats every provider but the rules as a fixed price would charge 0 for it. A price for a courier comes from *Add Shipping* only.
 - *The rule of the batch form:* the transfers of a batch can be changed while it is *Draft* or *In Progress*, as in Odoo; it was *Draft* only.
 
+### 1 Jan 2027: a new stock line was deleted when *Apply* was pressed right after it
+
+**Seen once,** in a test of the App Owner on 31 December, 23:51: a line with a count was added on *Stock*, *Apply* was pressed four seconds later, and two seconds after that the line was gone. Nothing was posted; the line had to be added again.
+
+- **Cause:** two workflows worked on the new line at the same moment. HAP starts the workflow of an added record about five seconds later. *Stock: a line added for a product and place that already has one joins it* then looks for another line with the same product, place, lot, package and owner.
+  *Apply* had written exactly these on the new line a moment earlier, so the workflow found the new line itself, took it for an older one and removed it. It needs an *Apply* about four seconds after the line was added: 1 of 16 trials with the old version (at 4.2 seconds).
+- **What it could do:** in that trial the movement was posted although its line was gone, so stock and movements differ by 20. All counts of the app that have no stock line on one side (33) were compared with their movements: only the product of this trial differs (*TEST 4 Wait C*, an archived test product). No other posted count was hit.
+- **Repair:** the search leaves out the line itself, and the count of a new line is recorded by one of the two only: by *Apply* when it has the line in hand already, else by the workflow.
+- **Tried** on the screen (S-1451 to S-1453) and with 45 lines by script (A-2077): *Apply* 1 to 8 seconds after the line was added, most of them between 3.5 and 5 seconds; with a serial number; for a product and place that has a line already; without a count; and lines that are only added. Each count was posted once, no line was deleted, no run failed.
+- **From 00:58 to 01:01** on 1 January a first version was live in which the count of a line that was only added stayed typed on the line and was not recorded by itself. Nobody else added a stock line in these minutes.
+- *Not changed:* for a product and place that has a line already the new line goes and its count stands on the older one, waiting for *Apply*. When *Apply* was pressed on the new line, three messages appear; the last one says where the count stands.
+
 ### Written down for the next parts
 
 Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A and is done; B stays as it is for now; C is part 3B, and Inventory's three are done. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
@@ -1068,6 +1080,8 @@ From the click to the finished result, in seconds.
 - 24 Dec 15:46–15:56: the Batch Transfer print had no company header.
 - 25 Dec 00:00–07:20: 76 rows stood twice in the stock report, because two refreshes ran at the same moment. A refresh
   now takes its lines first, so this cannot happen again.
+- Until 1 Jan 2027, 01:01: a stock line on which *Apply* was pressed about four seconds after it was added could be deleted
+  (*1 Jan 2027* above). Seen once, in a test.
 - The route *Stock Replenishment* lost its warehouses on 23 Dec. The earlier value is not known: App Owner, please look.
 
 ### Kept different on purpose
@@ -1260,7 +1274,9 @@ again afterwards. Everything can be restored from the recycle bins for 60 days.
 - A sub-process does not know who started its caller. A sub-process that is waited for and starts another workflow whose
   start condition is not met never answers.
 - A comparison with an empty value stops the run. A step after a branch cannot read a step inside a branch.
-- A workflow started by a change begins 5 to 6 seconds later; the workflow of a button begins at once.
+- A workflow started by a change begins 5 to 6 seconds later and looks at its start condition only then; the workflow of a button begins at once.
+  So both can work on a new record at the same moment: a search for "another one like this" has to leave out the record itself.
+- *Query and update record* gives the record as it is after the change, unless it is set to give the data from before.
 - A new rollup or stored lookup stays empty on old records until they are calculated again.
 - A hidden field can be what a button shows: search the buttons before a field is removed.
 
