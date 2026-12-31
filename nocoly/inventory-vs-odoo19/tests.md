@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1402**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1423**: seen on the screen of EMS by the sessions of Inventory, 25 to 30 Dec 2026, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1416,6 +1416,27 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1400"></a>S-1400 | 31 Dec | Barcode | scan screen, a receipt: the barcode of a box of 10 raises the count from 4 to 14. When the unit of the box is archived, the screen says that it cannot read how many it holds | right |
 | <a id="s-1401"></a>S-1401 | 31 Dec | Barcode | scan screen, the pencil on a line of a receipt: another lot number and 4 pieces are typed, the line shows both | right |
 | <a id="s-1402"></a>S-1402 | 31 Dec | Lots & Serial Numbers | Force Removal Strategy of a product category: with Last In First Out a delivery reserves the lot that came last, with First In First Out the lot that came first | right |
+| <a id="s-1403"></a>S-1403 | 31 Dec | Transfers | A delivery with the method of a courier is validated: Done, then one line in Courier Shipments with the goods, their weight and value and both addresses. No account is entered yet, so the courier refuses: Courier Message says why, and Send to Shipper is offered | right |
+| <a id="s-1404"></a>S-1404 | 31 Dec | Transfers | A delivery with a fixed price is validated: Shipping Cost 12.00 as before, no list of parcels | right |
+| <a id="s-1405"></a>S-1405 | 31 Dec | Transfers | Send to Shipper: a second attempt makes new lines, the transfer lists only the newest. Pressed twice in a row it books once: the second run ends at once | right |
+| <a id="s-1406"></a>S-1406 | 31 Dec | Transfers | Update Tracking and Cancel Shipment on a parcel that was marked as booked: Cancel Shipment asks first, then says that the courier did not cancel it; the tracking link of the method stands on the transfer | right |
+| <a id="s-1407"></a>S-1407 | 31 Dec | Transfers | A return with a carrier: Print Return Label books the way back, from the customer to the warehouse, with the names and the value of the goods, also before they are received | right |
+| <a id="s-1408"></a>S-1408 | 31 Dec | Transfers | Put In Pack for a courier asks for package type, package and Shipping Weight. 13 kg typed: the package keeps it, Weight for Shipping is 14.50 kg with 1.5 kg of loose goods; without a typed weight the box of 0.5 kg is added (12.00 kg) | right |
+| <a id="s-1409"></a>S-1409 | 31 Dec | Courier Shipments | A package and loose goods become two parcels: 1 of 2 with 13 kg and 40 x 30 x 20 cm, 2 of 2 with 1.5 kg | right |
+| <a id="s-1410"></a>S-1410 | 31 Dec | Transfers | Put In Pack without a courier packs at once, as before, without a window | right |
+| <a id="s-1411"></a>S-1411 | 31 Dec | Batch Transfers | Weight and Volume of a batch count the box of a packed transfer: 12.00 kg and 0.024 m3 | right |
+| <a id="s-1412"></a>S-1412 | 31 Dec | Operation Types | Automatic Batches shows Maximum weight and Batch by Carrier; saving without any Group by is refused | right |
+| <a id="s-1413"></a>S-1413 | 31 Dec | Batch Transfers | Automatic batches by carrier, at the most 20 kg: deliveries of 10 and 5 kg share a batch, the next 10 kg get a new one, another carrier gets its own, a delivery of 25 kg gets none | right |
+| <a id="s-1414"></a>S-1414 | 31 Dec | Batch Transfers | The transfers of a batch stand by ZIP; a Stop typed in the list puts that transfer first | right |
+| <a id="s-1415"></a>S-1415 | 31 Dec | Batch Transfers | Route in Google Maps opens the way from the warehouse through three stops in the order of the batch; two transfers for one address are one stop; the link and the list of the stops stay on the batch | right |
+| <a id="s-1416"></a>S-1416 | 31 Dec | Transfers | A courier and a contact without phone number, street, ZIP, city and country: the transfer is done, Courier Message names what is missing | right |
+| <a id="s-1417"></a>S-1417 | 31 Dec | Transfers | A courier and goods without a weight: "The package cannot be created because the total weight of the products in the transfer is 0.0 kg.", as a card and on the transfer | right |
+| <a id="s-1418"></a>S-1418 | 31 Dec | Delivery Methods | Integration Level Get Rate: a validated delivery is not sent to the courier | right |
+| <a id="s-1419"></a>S-1419 | 31 Dec | Delivery Methods | Insurance Percentage 120: "The shipping insurance must be a percentage between 0 and 100.", saving is refused | right |
+| <a id="s-1420"></a>S-1420 | 31 Dec | Orders | Add Shipping with a courier that has no account yet: a card gives the reason, no line of 0 is added. With a fixed price the charge is added as before (30.00 becomes 42.00), and a method with a limit of 1 kg still says why it does not fit | right |
+| <a id="s-1421"></a>S-1421 | 31 Dec | Orders | Add Shipping with a courier for goods without a weight: the price cannot be asked, the line in Prices Asked says that the products have no weight | right |
+| <a id="s-1422"></a>S-1422 | 31 Dec | Transfers | A parcel that the courier refuses after Validate: the person who validated it gets a card | right |
+| <a id="s-1423"></a>S-1423 | 31 Dec | Transfers | The sender of a parcel is the address of the warehouse; without one, the address of its company | right |
 
 ## Through the API
 

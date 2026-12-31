@@ -38,7 +38,7 @@ belongs to the trial move in part 8.
 | 6 | **Storage** | *Storage Categories* with *Storage Capacity Lines*, *Package Types*, *Putaway Rules* | | The same |
 | 7 | **Products** | *Products*: unit, barcode, *Track Inventory*, *Tracking*, weight, volume, category, vendors with price and lead time, routes; dates for expiry | Variants | The same |
 | 8 | **Contacts** | Vendors and customers | | The same |
-| 9 | **Delivery** | *Delivery Methods*, each with a service product for its price; *Delivery Price Rules* | | The same; couriers in part 5 |
+| 9 | **Delivery** | *Delivery Methods*, each with a service product for its price; *Delivery Price Rules* | | The same. For a courier: its connection and account in the Integration Center first ([`../COURIERS-2026-12-31.md`](../COURIERS-2026-12-31.md#2-set-it-up-once-in-each-organization)) |
 | 10 | **Reordering rules** | *Reordering Rules*: product, place, minimum, maximum, *Trigger* | The place, from the warehouse | The same |
 | 11 | **Opening stock** | *Stock*: typed as a count and applied (*Apply*, *Apply All*); with lots, packages and owners | Movements and value | The same |
 | 12 | **People** | Roles: *Inventory User*, *Inventory Administrator*, and the roles of the other modules | | Groups on the user |

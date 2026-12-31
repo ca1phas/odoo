@@ -1,7 +1,7 @@
 # Inventory: Odoo 19 compared with EMS
 
 28 December 2026. Asked for by Li Wei (Module Owner, Inventory): EMS Inventory shall be able to replace Odoo 19 Inventory completely, the paid functions too. So this list starts from Odoo and not from what we have built. Every menu, setting,
-screen, button, filter, field, print, refusal, warning and automatic action of Odoo's Inventory was written down first, and then looked for in EMS. EMS was only read for it; nothing in the app was changed. Part 3A was built after it, on 28 and 29 December, part 3B on 29 and 30 December and part 4 on 30 December; this list was brought up to date with each of them.
+screen, button, filter, field, print, refusal, warning and automatic action of Odoo's Inventory was written down first, and then looked for in EMS. EMS was only read for it; nothing in the app was changed. Part 3A was built after it, on 28 and 29 December, part 3B on 29 and 30 December and part 4 on 30 December, part 5 without its bookings on 31 December; this list was brought up to date with each of them.
 
 ## Result
 
@@ -21,7 +21,7 @@ What to do with the {{D}} + {{N}} items that are different or missing (a proposa
 | Part 3A: quantities, dates and documents as in Odoo (done on 29 December) | {{P3A}} left, and {{PWAIT}} that wait for Casimir or hong (Travis) |
 | Part 3B: screens, reports and prints (done on 30 December) | {{P3B}} left, and {{PWAITB}} that wait for an answer |
 | Part 4: higher limits (done on 30 December) | {{P4}} left |
-| Part 5: couriers and tours | {{P5}} |
+| Part 5: couriers and tours (built on 31 December, [`../COURIERS-2026-12-31.md`](../COURIERS-2026-12-31.md); the bookings are tried when there is an account) | {{P5}} left |
 | Part 5, only finding out: a cloud service for printers and scales | {{PSTUDY}} |
 | Part 6: barcode database, text messages, scan screen | {{P6}} |
 | Part 7: Quality | {{P7}} |
@@ -81,7 +81,7 @@ Li Wei decided on all six points on 28 December 2026.
 4. **Part 3 has two halves:** 3A changes quantities, dates and documents; 3B adds screens, reports and prints.
 5. **RM is changed in part 3B,** after *Companies* has a currency (Casimir); done for Inventory's own workflows on 29 Dec. **Malaysian time stays** for now. Both are explained in [`new-company.md`](new-company.md#what-is-still-fixed).
 6. **"Leave as it is" ({{PNO}}) and "later" ({{PLATER}}) stay as proposed,** except: charts for the age of the stock, negative stock, the average delay and the fill rate go into part 3B; many serial numbers at once on one line go into part 4; for
-   printing by itself and for a scale, part 5 first finds out whether there is a cloud service that can be connected, and nothing is built before Li Wei has seen the result; RFID is a [limit of the platform](#limits-of-the-platform).
+   printing by itself and for a scale, a cloud service was looked up on 31 Dec ([`../COURIERS-2026-12-31.md`](../COURIERS-2026-12-31.md#7-printing-by-itself-and-scales-what-is-possible-only-looked-up-nothing-built)), and nothing is built before Li Wei has decided; RFID is a [limit of the platform](#limits-of-the-platform).
 
 ## Limits of the platform
 

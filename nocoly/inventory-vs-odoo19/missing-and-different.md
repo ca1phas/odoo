@@ -1,38 +1,19 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 566 items in 72 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 539 items in 68 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
 ### <a id="courier"></a>Connection to couriers: price, shipment, label, tracking, return, cancel
 
-Do, part 5. 23 items: 23 missing. Decided on 27 Dec, Delyva first.
+Do, part 5. 4 items: 4 missing. Decided on 27 Dec, Delyva first.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [A-042](a-menus-and-settings.md#a-042) | `compute_shipping_costs_dhl` |   | Connector asked for |
+| [A-042](a-menus-and-settings.md#a-042) | `compute_shipping_costs_dhl` |   | The connection DHL Express is in the library since 30 Dec; it needs the account of a customer |
 | [A-044](a-menus-and-settings.md#a-044) | `compute_shipping_costs_envia.module_delivery_envia` |   | Malaysia is not among its countries of origin (docs.envia.com, read on 27 Dec) |
-| [A-045](a-menus-and-settings.md#a-045) | `compute_shipping_costs_fedex` |   | Connector asked for |
-| [A-049](a-menus-and-settings.md#a-049) | `compute_shipping_costs_ups` |   | Connector asked for |
-| [C-068](c-transfers.md#c-068) | Cancel `stock.picking.cancel_shipment` | Transfers | Needs a courier connection |
-| [C-072](c-transfers.md#c-072) | Print Return Label `stock.picking.print_return_label` | Transfers | Needs a courier connection |
-| [C-073](c-transfers.md#c-073) | Send to Shipper `stock.picking.send_to_shipper` | Transfers | Needs a courier connection |
-| [H-107](h-places-and-packages.md#h-107) | Carrier `stock.package.type.package_carrier_type` | Package Types | Needs a courier connection |
-| [H-113](h-places-and-packages.md#h-113) | Carrier Code `stock.package.type.shipper_package_code` | Package Types | Needs a courier connection |
-| [J-009](j-delivery-methods.md#j-009) | Get rate `choose.delivery.carrier.update_price` | Orders › Add Shipping | Asks a courier for its price |
-| [J-011](j-delivery-methods.md#j-011) | No debug `delivery.carrier.toggle_debug` | Delivery Methods | Log of a courier connection |
-| [J-012](j-delivery-methods.md#j-012) | Production Environment `delivery.carrier.toggle_prod_environment` | Delivery Methods | Test and production of a courier connection |
-| [J-032](j-delivery-methods.md#j-032) | Integration Level `delivery.carrier.integration_level` | Delivery Methods | Needs a courier connection |
-| [J-044](j-delivery-methods.md#j-044) | Insurance Percentage `delivery.carrier.shipping_insurance` | Delivery Methods | Needs a courier connection |
-| [J-065](j-delivery-methods.md#j-065) | CHECK(shipping_insurance >= 0 AND shipping_insurance &lt;= 100) \| The shipping insurance must be a percentage between 0 and 100. | Delivery Methods | Insurance, only for couriers |
-| [J-077](j-delivery-methods.md#j-077) | The package cannot be created because the total weight of the products in the picking is 0.0 %s | Orders › Add Shipping | A parcel without a weight; only couriers ask for it |
-| [J-078](j-delivery-methods.md#j-078) | The package cannot be created because the total weight of the products in the picking is 0.0 %s | Transfers | A parcel without a weight; only couriers ask for it |
-| [P-013](p-paid-parts.md#p-013) | Account, service, package type, weight unit, label size of each courier | Delivery Methods | Needs a courier connection |
-| [P-020](p-paid-parts.md#p-020) | Cancel the shipment at the courier, send it again | Transfers | Needs a courier connection |
-| [P-042](p-paid-parts.md#p-042) | Label of the courier as PDF or ZPL, one for each package | Transfers | Needs a courier connection |
-| [P-062](p-paid-parts.md#p-062) | Price asked from the courier on the order (Get Rate) | Orders › Add Shipping | Fixed prices and own price rules only |
-| [P-069](p-paid-parts.md#p-069) | Return label of the courier | Transfers | Needs a courier connection |
-| [P-078](p-paid-parts.md#p-078) | Shipment sent to the courier at Validate; tracking number and label come back | Transfers | The tracking number is typed |
+| [A-045](a-menus-and-settings.md#a-045) | `compute_shipping_costs_fedex` |   | The connection FedEx is complete in the library since 31 Dec; comes after EasyParcel |
+| [A-049](a-menus-and-settings.md#a-049) | `compute_shipping_costs_ups` |   | The connection UPS is in the library since 30 Dec; it needs the account of a customer |
 
 ### <a id="sms"></a>Text message to the customer when a delivery is done
 
@@ -156,19 +137,6 @@ Later, when a customer needs it. 1 item: 1 different. A small difference, only a
 
 ## Importance 2: the work takes longer, or information is missing
 
-### <a id="shipweight"></a>Weight on the scale, with the boxes
-
-Do, part 5. 6 items: 3 different, 3 missing. A courier's price needs the real weight of a parcel.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-255](c-transfers.md#c-255) | Shipping Weight `stock.picking.shipping_weight` | Transfers › Weight | Worked out from the products only; the typed weights of the packages do not count |
-| [C-263](c-transfers.md#c-263) | Shipping Weight `stock.put.in.pack.shipping_weight` | Transfers › Put In Pack | The weight on the scale |
-| [D-057](d-batches-and-waves.md#d-057) | shipping_volume `stock.picking.batch.estimated_shipping_volume` | Batch Transfers › Volume | Worked out from the products, not from the size of the boxes |
-| [D-058](d-batches-and-waves.md#d-058) | shipping_weight `stock.picking.batch.estimated_shipping_weight` | Batch Transfers › Weight | Worked out from the products; the boxes themselves are left out |
-| [H-083](h-places-and-packages.md#h-083) | Shipping Weight `stock.package.shipping_weight` | Packages › Weight | The weight on the scale, typed when it differs from the worked out weight |
-| [J-020](j-delivery-methods.md#j-020) | Total Order Weight `choose.delivery.carrier.total_weight` | Orders › Add Shipping | The weight of the order can be typed over before the price is worked out |
-
 ### <a id="customs"></a>Customs data (HS code, who pays the duties)
 
 Do, part 5. 3 items: 3 missing. Only for parcels to other countries.
@@ -179,31 +147,13 @@ Do, part 5. 3 items: 3 missing. Only for parcels to other countries.
 | [F-072](f-products-and-forecast.md#f-072) | HS Code `product.template.hs_code` | Products | Needed for parcels to other countries |
 | [P-038](p-paid-parts.md#p-038) | Customs: duties paid by sender or receiver, export papers | Delivery Methods | Needed for parcels to other countries |
 
-### <a id="autobatch"></a>Automatic batches by courier and by weight
+### <a id="shipweight"></a>Weight on the scale, with the boxes
 
-Do, part 5. 2 items: 2 missing. When a courier collects: one batch for each courier, up to a weight.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [B-031](b-operation-types.md#b-031) | Carrier `stock.picking.type.batch_group_by_carrier` | Operation Types › Automatic Batches | Automatic batches by carrier |
-| [B-038](b-operation-types.md#b-038) | Maximum weight `stock.picking.type.batch_max_weight` | Operation Types › Automatic Batches | The most weight of an automatic batch |
-
-### <a id="batchorder"></a>The order of the stops in a batch
-
-Do, part 5. 2 items: 2 missing. By hand or by postal code.
+Do, part 5. 1 item: 1 missing. A courier's price needs the real weight of a parcel.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [C-224](c-transfers.md#c-224) | Sequence `stock.picking.batch_sequence` | Batch Transfers › Transfers | The order of the transfers in a batch (the stops of a tour) cannot be set by dragging |
-| [D-082](d-batches-and-waves.md#d-082) | The stops of a batch are put in order by postal code | Batch Transfers | The stops cannot be put in order |
-
-### <a id="trackinglinks"></a>One tracking link for each parcel
-
-Do, part 5. 1 item: 1 different. Comes with the connection to a courier.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [C-023](c-transfers.md#c-023) | form of stock.picking `delivery_tracking_url_warning_form` | Transfers › Tracking URL | One link; several parcels with a link each are not possible |
+| [J-020](j-delivery-methods.md#j-020) | Total Order Weight `choose.delivery.carrier.total_weight` | Orders › Add Shipping | The weight of the order cannot be typed over yet; it needs one field on Orders |
 
 ### <a id="commands"></a>Command barcodes (Validate, Cancel, Put in Pack …) and the sheet to print them
 
@@ -308,14 +258,6 @@ Leave as it is. 42 items: 38 different, 4 missing. HAP shows 50 groups of a list
 
 ## Importance 3: comfort
 
-### <a id="map"></a>Map of the stops of a batch
-
-Do, part 5. 1 item: 1 missing. HAP has a map view; the addresses need a position first.
-
-| No. | Odoo 19 | In EMS | What is different |
-|---|---|---|---|
-| [P-045](p-paid-parts.md#p-045) | Map of the stops of a batch, and the way in Google Maps | Batch Transfers | HAP has a map view; the addresses need a position first |
-
 ### <a id="productbarcodes"></a>A page to give many products their barcode
 
 Do, part 6. 1 item: 1 different. Once at the start, for all products without a barcode. Today it is typed in the list of variants.
@@ -330,8 +272,8 @@ Only find out, part 5. 2 items: 2 missing. Decided on 28 Dec: first find out whe
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
-| [P-011](p-paid-parts.md#p-011) | A scale on the operation type: the weight of the package is read | Operation Types; Packages | The weight is typed |
-| [P-060](p-paid-parts.md#p-060) | Papers, labels and courier labels go to a printer by themselves (IoT) | Operation Types › Print on Validation | The files are kept on the transfer and printed by hand |
+| [P-011](p-paid-parts.md#p-011) | A scale on the operation type: the weight of the package is read | Operation Types; Packages | The weight is typed; a service that reads scales was looked up (COURIERS-2026-12-31.md) |
+| [P-060](p-paid-parts.md#p-060) | Papers, labels and courier labels go to a printer by themselves (IoT) | Operation Types › Print on Validation | The files are printed by hand; a cloud print service was looked up (COURIERS-2026-12-31.md) |
 
 ### <a id="autoprint"></a>Papers go to the printer by themselves
 
@@ -793,7 +735,7 @@ Leave as it is. 1 item: 1 different. Proposal of 28 Dec, for Li Wei to confirm. 
 
 ### <a id="smallways"></a>Small differences in the way it works
 
-Leave as it is. 57 items: 57 different. The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes.
+Leave as it is. 60 items: 60 different. The result is the same or can be seen at once. One of them would be good to have as in Odoo: Check Availability is done by itself when a demand changes.
 
 | No. | Odoo 19 | In EMS | What is different |
 |---|---|---|---|
@@ -811,6 +753,7 @@ Leave as it is. 57 items: 57 different. The result is the same or can be seen at
 | [C-160](c-transfers.md#c-160) | Forecast Availability `stock.move.forecast_availability` | Transfers › Operations › Forecast; Stock Moves › Forecast | Worked out when an operation begins to wait, every hour and each morning, not at each opening of the list; an arrival on the same day counts as in time |
 | [C-174](c-transfers.md#c-174) | Picked `stock.move.picked` | Stock Moves › Picked | Stays empty on operations that went out without it; Odoo ticks them at Validate. When it is taken off, wait five seconds before Validate |
 | [C-180](c-transfers.md#c-180) | Unit `stock.move.product_uom` | Stock Moves › Unit | Offers the unit and the packagings of the product, not the units of vendor prices and bills of materials |
+| [C-224](c-transfers.md#c-224) | Sequence `stock.picking.batch_sequence` | Batch Transfers › Transfers › Stop | A number is typed in the list instead of dragging the line |
 | [C-250](c-transfers.md#c-250) | Product Availability `stock.picking.products_availability` | Transfers › Product Availability (form), Availability (lists) | Worked out when an operation begins to wait, every hour and each morning, not at each opening of the list; an arrival on the same day counts as in time |
 | [C-275](c-transfers.md#c-275) | A changed demand on a confirmed delivery | Stock Moves › Demand | The goods are reserved again at once; Odoo waits for Check Availability |
 | [C-281](c-transfers.md#c-281) | Goods in transit between two warehouses keep lot and package | Transfers | Yes; but when the receipt was unreserved in between, it takes the oldest free ones |
@@ -851,6 +794,8 @@ Leave as it is. 57 items: 57 different. The result is the same or can be seen at
 | [I-135](i-routes-and-replenishment.md#i-135) | People are told when a procurement fails | Reordering Rules › Activities, Replenishment Result; Orders | For a rule on Auto a to-do on the rule, in Odoo on the product. For goods of an order a notice to the salesperson and to the person responsible for the product |
 | [I-141](i-routes-and-replenishment.md#i-141) | What is missing is ordered for exactly this order (Replenish on Order) | Routes › Replenish on Order (MTO) | Every delivery has its own line on the request for quotation. When nothing can be ordered, the goods come from stock and the order says so. When the goods come in two parts, the second part goes to who has waited longest. Parts of manufacturing orders do not use it |
 | [I-144](i-routes-and-replenishment.md#i-144) | Missing goods without a rule are suggested | Reordering Rules | Worked out when an operation starts to wait, when one is cancelled, and every morning at 05:10; Odoo does it each time the list is opened |
+| [J-011](j-delivery-methods.md#j-011) | No debug `delivery.carrier.toggle_debug` | Courier Shipments; log of the connection in the Integration Center | The answer of the courier stands on each parcel; the requests themselves are in the log of the Integration Center |
+| [J-012](j-delivery-methods.md#j-012) | Production Environment `delivery.carrier.toggle_prod_environment` | Integration Center › the connection | The account decides whether it is a test or the real thing, for all methods of that courier together |
 | [J-058](j-delivery-methods.md#j-058) | Only the delivery methods that fit are offered | Orders › Add Shipping | All are offered; one that does not fit is refused, with the reason |
 | [L-007](l-sales-and-purchase.md#l-007) | Lots/Serial Numbers `res.partner.action_view_stock_serial` | Contacts › Lots/Serial Numbers (tab) | With the lots of the contacts one level below; Odoo takes all levels |
 | [N-077](n-prints-and-rights.md#n-077) | Product Routes Report `action_report_stock_rule` | Products › Routes Report (button); Stock Report › Product Routes (view) | Columns in the way of the goods; a pull rule is drawn to the place to which EMS sends the goods |

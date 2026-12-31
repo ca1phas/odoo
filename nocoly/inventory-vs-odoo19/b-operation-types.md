@@ -1,6 +1,6 @@
 # B. Operation types and overview
 
-[Back to the overview](README.md). 77 items: 47 same, 24 different, 6 missing, 0 in another module; 1 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 77 items: 49 same, 24 different, 4 missing, 0 in another module; 1 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -56,14 +56,14 @@
 | <a id="b-028"></a>B-028 | Return Slip `stock.picking.type.auto_print_return_slip` | [stock_picking_type_views.xml:138](../../addons/stock/views/stock_picking_type_views.xml#L138) | Same | Operation Types › Return Slip |   | [S-559](tests.md#s-559) |
 | <a id="b-029"></a>B-029 | Show Reception Report at Validation `stock.picking.type.auto_show_reception_report` | [stock_picking_type_views.xml:101](../../addons/stock/views/stock_picking_type_views.xml#L101) | Same | Operation Types › Show Allocation |   | UF:WMS-19.5 |
 | <a id="b-030"></a>B-030 | Auto-confirm `stock.picking.type.batch_auto_confirm` | [stock_picking_type_views.xml:15](../../addons/stock_picking_batch/views/stock_picking_type_views.xml#L15) | Same | Operation Types › Auto-confirm |   | [S-632](tests.md#s-632) [S-243](tests.md#s-243) [S-244](tests.md#s-244) |
-| <a id="b-031"></a>B-031 | Carrier `stock.picking.type.batch_group_by_carrier` | [stock_picking_type_views.xml:11](../../addons/delivery_stock_picking_batch/views/stock_picking_type_views.xml#L11) | Missing | Operation Types › Automatic Batches | Automatic batches by carrier |   |
+| <a id="b-031"></a>B-031 | Carrier `stock.picking.type.batch_group_by_carrier` | [stock_picking_type_views.xml:11](../../addons/delivery_stock_picking_batch/views/stock_picking_type_views.xml#L11) | Same | Operation Types › Batch by Carrier |   | [S-1412](tests.md#s-1412) [S-1413](tests.md#s-1413) |
 | <a id="b-032"></a>B-032 | Group by Destination Location `stock.picking.type.batch_group_by_dest_loc` | [stock_picking_type_views.xml:35](../../addons/stock_picking_batch/views/stock_picking_type_views.xml#L35) | Same | Operation Types › Batch by Destination Location |   | [S-608](tests.md#s-608) |
 | <a id="b-033"></a>B-033 | Destination Country `stock.picking.type.batch_group_by_destination` | [stock_picking_type_views.xml:25](../../addons/stock_picking_batch/views/stock_picking_type_views.xml#L25) | Same | Operation Types › Batch by Destination Country |   | [S-596](tests.md#s-596) |
 | <a id="b-034"></a>B-034 | Contact `stock.picking.type.batch_group_by_partner` | [stock_picking_type_views.xml:20](../../addons/stock_picking_batch/views/stock_picking_type_views.xml#L20) | Same | Operation Types › Batch by Contact |   | [S-243](tests.md#s-243) [S-244](tests.md#s-244) |
 | <a id="b-035"></a>B-035 | Group by Source Location `stock.picking.type.batch_group_by_src_loc` | [stock_picking_type_views.xml:30](../../addons/stock_picking_batch/views/stock_picking_type_views.xml#L30) | Same | Operation Types › Batch by Source Location |   | [S-608](tests.md#s-608) |
 | <a id="b-036"></a>B-036 | Maximum lines `stock.picking.type.batch_max_lines` | [stock_picking_type_views.xml:13](../../addons/stock_picking_batch/views/stock_picking_type_views.xml#L13) | Same | Operation Types › Maximum lines |   | [S-598](tests.md#s-598) |
 | <a id="b-037"></a>B-037 | Maximum transfers `stock.picking.type.batch_max_pickings` | [stock_picking_type_views.xml:14](../../addons/stock_picking_batch/views/stock_picking_type_views.xml#L14) | Same | Operation Types › Maximum transfers |   | [S-243](tests.md#s-243) [S-244](tests.md#s-244) |
-| <a id="b-038"></a>B-038 | Maximum weight `stock.picking.type.batch_max_weight` | [stock_picking_type_views.xml:18](../../addons/delivery_stock_picking_batch/views/stock_picking_type_views.xml#L18) | Missing | Operation Types › Automatic Batches | The most weight of an automatic batch |   |
+| <a id="b-038"></a>B-038 | Maximum weight `stock.picking.type.batch_max_weight` | [stock_picking_type_views.xml:18](../../addons/delivery_stock_picking_batch/views/stock_picking_type_views.xml#L18) | Same | Operation Types › Maximum weight |   | [S-1412](tests.md#s-1412) [S-1413](tests.md#s-1413) |
 | <a id="b-039"></a>B-039 | Code `stock.picking.type.code` | [stock_picking_type_views.xml:87](../../addons/stock/views/stock_picking_type_views.xml#L87) | Same | Operation Types › Type of Operation |   | [S-173](tests.md#s-173) |
 | <a id="b-040"></a>B-040 | Color `stock.picking.type.color` | [stock_picking_type_views.xml:185](../../addons/stock/views/stock_picking_type_views.xml#L185) | Missing | Operation Types | A colour of its own on the overview |   |
 | <a id="b-041"></a>B-041 | Company `stock.picking.type.company_id` | [stock_picking_type_views.xml:68](../../addons/stock/views/stock_picking_type_views.xml#L68) | Same | Operation Types › Company |   | [S-631](tests.md#s-631) |

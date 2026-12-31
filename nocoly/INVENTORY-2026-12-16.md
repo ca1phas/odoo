@@ -1,4 +1,4 @@
-# Inventory: state and changes, 15–30 Dec 2026
+# Inventory: state and changes, 15–31 Dec 2026
 
 **Module Owner, Inventory.** Written for the builders of the other modules: what changed in Inventory since
 `STATE-2026-11-24.md`, what was removed, and what touches your module. Names only, no ids (`PARALLEL-BUILD.md`);
@@ -868,6 +868,17 @@ these after a repair; two work in another way. Three are left for the acceptance
 - **Operation Type Barcode** and **Location Barcode**: a long name was cut off at the edge of the label; it gets smaller until it fits.
 - *Other than Odoo:* *Add to Wave* adds the operations of the wave's own operation type and names the others, Odoo refuses them all. The *On-time Rate* of a vendor counts all orders, Odoo those of the last 365 days.
 
+### 31 Dec: part 5, couriers and deliveries
+
+**All of it, with the set-up at a customer and what is not tried yet: [`COURIERS-2026-12-31.md`](COURIERS-2026-12-31.md).** In short:
+
+- *Delyva* and *EasyParcel* are providers of *Delivery Methods*. *Add Shipping* asks them for the price, *Validate* sends the parcels, *Courier Shipments* keeps number, link, label and status of each parcel. No account is entered yet, so nothing was booked.
+- *Transfers* have *Weight for Shipping* (the goods with their boxes and the weights from the scale), the buttons *Send to Shipper*, *Update Tracking*, *Cancel Shipment* and *Print Return Label*, and *Stop*, the place on the tour of a batch.
+- *Put In Pack* asks for the package type and the *Shipping Weight* when the carrier is a courier, whatever the operation type says.
+- *Operation Types*: *Batch by Carrier* and *Maximum weight* for automatic batches and waves. *Weight* and *Volume* of a batch count the boxes. *Route in Google Maps* opens its way.
+- **For other modules:** a delivery method can have a provider that is neither *Fixed Price* nor *Based on Rules*. A workflow that treats every provider but the rules as a fixed price would charge 0 for it. A price for a courier comes from *Add Shipping* only.
+- *The rule of the batch form:* the transfers of a batch can be changed while it is *Draft* or *In Progress*, as in Odoo; it was *Draft* only.
+
 ### Written down for the next parts
 
 Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A and is done; B stays as it is for now; C is part 3B, and Inventory's three are done. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
@@ -1107,7 +1118,7 @@ The short list. Item by item, with the reason for each: [`inventory-vs-odoo19/mi
 
 The largest parts. All of it, with the part in which it is planned: [`inventory-vs-odoo19/missing-and-different.md`](inventory-vs-odoo19/missing-and-different.md).
 
-- Courier connections (rates, shipments, labels and returns from a courier) and SMS on a done delivery.
+- The couriers *DHL Express*, *UPS* and *FedEx*, customs papers, and SMS on a done delivery. *Delyva* and *EasyParcel* are built and wait for an account ([`COURIERS-2026-12-31.md`](COURIERS-2026-12-31.md)).
 - Quality checks, and the Barcode app's shared barcode database.
 - Valuation of dropship moves (Invoicing).
 

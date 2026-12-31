@@ -1,6 +1,6 @@
 # D. Batches, waves and dispatch
 
-[Back to the overview](README.md). 92 items: 62 same, 22 different, 8 missing, 0 in another module; 7 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 92 items: 65 same, 20 different, 7 missing, 0 in another module; 7 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -78,8 +78,8 @@
 | <a id="d-054"></a>D-054 | Description `stock.picking.batch.description` | [stock_picking_batch_views.xml:141](../../addons/stock_picking_batch/views/stock_picking_batch_views.xml#L141) | Same | Batch Transfers › Description |   | [S-156](tests.md#s-156) [S-189](tests.md#s-189) [S-245](tests.md#s-245) |
 | <a id="d-055"></a>D-055 | Dock `stock.picking.batch.dock_id` | [stock_picking_batch.xml:31](../../addons/stock_fleet/views/stock_picking_batch.xml#L31) | Same | Batch Transfers › Dock |   | [S-245](tests.md#s-245) [S-275](tests.md#s-275) |
 | <a id="d-056"></a>D-056 | Driver `stock.picking.batch.driver_id` | [stock_picking_batch.xml:84](../../addons/stock_fleet/views/stock_picking_batch.xml#L84) | Same | Batch Transfers › Driver |   | [S-155](tests.md#s-155) |
-| <a id="d-057"></a>D-057 | shipping_volume `stock.picking.batch.estimated_shipping_volume` | [stock_picking_batch.xml:46](../../addons/stock_fleet/views/stock_picking_batch.xml#L46) | Different | Batch Transfers › Volume | Worked out from the products, not from the size of the boxes | [S-155](tests.md#s-155) [S-229](tests.md#s-229) |
-| <a id="d-058"></a>D-058 | shipping_weight `stock.picking.batch.estimated_shipping_weight` | [stock_picking_batch.xml:37](../../addons/stock_fleet/views/stock_picking_batch.xml#L37) | Different | Batch Transfers › Weight | Worked out from the products; the boxes themselves are left out | [S-155](tests.md#s-155) [S-229](tests.md#s-229) |
+| <a id="d-057"></a>D-057 | shipping_volume `stock.picking.batch.estimated_shipping_volume` | [stock_picking_batch.xml:46](../../addons/stock_fleet/views/stock_picking_batch.xml#L46) | Same | Batch Transfers › Volume |   | [S-1411](tests.md#s-1411) [S-155](tests.md#s-155) [S-229](tests.md#s-229) |
+| <a id="d-058"></a>D-058 | shipping_weight `stock.picking.batch.estimated_shipping_weight` | [stock_picking_batch.xml:37](../../addons/stock_fleet/views/stock_picking_batch.xml#L37) | Same | Batch Transfers › Weight |   | [S-1411](tests.md#s-1411) [S-155](tests.md#s-155) [S-229](tests.md#s-229) |
 | <a id="d-059"></a>D-059 | Stock moves `stock.picking.batch.move_ids` | [stock_picking_batch_views.xml:147](../../addons/stock_picking_batch/views/stock_picking_batch_views.xml#L147) | Different | Batch Transfers › Detailed Operations, Transfers | The operations are seen on each transfer | [S-249](tests.md#s-249) [S-190](tests.md#s-190) [S-230](tests.md#s-230) |
 | <a id="d-060"></a>D-060 | Batch Transfer `stock.picking.batch.name` | [stock_picking_batch_views.xml:134](../../addons/stock_picking_batch/views/stock_picking_batch_views.xml#L134) | Same | Batch Transfers › Batch Reference |   | [S-14](tests.md#s-14) [S-154](tests.md#s-154) |
 | <a id="d-061"></a>D-061 | Transfers `stock.picking.batch.picking_ids` | [stock_picking_batch_views.xml:153](../../addons/stock_picking_batch/views/stock_picking_batch_views.xml#L153) | Same | Batch Transfers › Transfers |   | [S-249](tests.md#s-249) [S-14](tests.md#s-14) [S-16](tests.md#s-16) |
@@ -106,7 +106,7 @@
 | <a id="d-079"></a>D-079 | Any number of transfers in one batch | [stock_picking_batch.py:220](../../addons/stock_picking_batch/models/stock_picking_batch.py#L220) | Different | Batch Transfers › Validate | At most 300 transfers in one batch; Put In Pack takes the goods of at most 100 transfers into one package | [S-16](tests.md#s-16) [S-775](tests.md#s-775) [S-1282](tests.md#s-1282) [S-1283](tests.md#s-1283) [A-2040](tests.md#a-2040) |
 | <a id="d-080"></a>D-080 | The place of a batch at its dock | [stock_picking_batch.py:97](../../addons/stock_fleet/models/stock_picking_batch.py#L97) | Same | Batch Transfers › Dock |   | [S-245](tests.md#s-245) |
 | <a id="d-081"></a>D-081 | The status of a batch follows its transfers | [stock_picking_batch.py:145](../../addons/stock_picking_batch/models/stock_picking_batch.py#L145) | Same | Batch Transfers › Status |   | [S-191](tests.md#s-191) [S-195](tests.md#s-195) [A-997](tests.md#a-997) |
-| <a id="d-082"></a>D-082 | The stops of a batch are put in order by postal code | [stock_picking_batch.py:91](../../addons/stock_fleet/models/stock_picking_batch.py#L91) | Missing | Batch Transfers | The stops cannot be put in order |   |
+| <a id="d-082"></a>D-082 | The stops of a batch are put in order by postal code | [stock_picking_batch.py:91](../../addons/stock_fleet/models/stock_picking_batch.py#L91) | Same | Batch Transfers › Transfers (sorted by Stop, then ZIP) |   | [S-1414](tests.md#s-1414) |
 
 ## Refusals and warnings
 
