@@ -1,6 +1,6 @@
 # B. Operation types and overview
 
-[Back to the overview](README.md). 77 items: 49 same, 24 different, 4 missing, 0 in another module; 1 technical ones stand at the end and are not counted.
+[Back to the overview](README.md). 77 items: 47 same, 26 different, 4 missing, 0 in another module; 1 technical ones stand at the end and are not counted.
 
 ## Screens
 
@@ -75,8 +75,8 @@
 | <a id="b-047"></a>B-047 | Count Picking Waiting `stock.picking.type.count_picking_waiting` | [stock_picking_type_views.xml:256](../../addons/stock/views/stock_picking_type_views.xml#L256) | Different | Operation Deck › Overview; Inventory Operations | On the Operation Deck |   |
 | <a id="b-048"></a>B-048 | Count Picking Wave `stock.picking.type.count_picking_wave` | [stock_picking_wave_views.xml:126](../../addons/stock_picking_batch/views/stock_picking_wave_views.xml#L126) | Different | Operation Deck › Overview; Inventory Operations | On the Operation Deck |   |
 | <a id="b-049"></a>B-049 | Create Backorder `stock.picking.type.create_backorder` | [stock_picking_type_views.xml:106](../../addons/stock/views/stock_picking_type_views.xml#L106) | Same | Operation Types › Create Backorder |   | [S-173](tests.md#s-173) [S-568](tests.md#s-568) [S-569](tests.md#s-569) |
-| <a id="b-050"></a>B-050 | Destination Location `stock.picking.type.default_location_dest_id` | [stock_picking_type_views.xml:129](../../addons/stock/views/stock_picking_type_views.xml#L129) | Same | Operation Types › Destination Location |   | [S-180](tests.md#s-180) [S-186](tests.md#s-186) [S-788](tests.md#s-788) |
-| <a id="b-051"></a>B-051 | Source Location `stock.picking.type.default_location_src_id` | [stock_picking_type_views.xml:125](../../addons/stock/views/stock_picking_type_views.xml#L125) | Same | Operation Types › Source Location |   | [S-180](tests.md#s-180) [S-186](tests.md#s-186) [S-788](tests.md#s-788) |
+| <a id="b-050"></a>B-050 | Destination Location `stock.picking.type.default_location_dest_id` | [stock_picking_type_views.xml:129](../../addons/stock/views/stock_picking_type_views.xml#L129) | Different | Operation Types › Destination Location | Chosen by hand on a new operation type; Odoo fills it in | [S-180](tests.md#s-180) [S-186](tests.md#s-186) [S-788](tests.md#s-788) |
+| <a id="b-051"></a>B-051 | Source Location `stock.picking.type.default_location_src_id` | [stock_picking_type_views.xml:125](../../addons/stock/views/stock_picking_type_views.xml#L125) | Different | Operation Types › Source Location | Chosen by hand on a new operation type; Odoo fills it in | [S-180](tests.md#s-180) [S-186](tests.md#s-186) [S-788](tests.md#s-788) |
 | <a id="b-052"></a>B-052 | Dispatch Management `stock.picking.type.dispatch_management` | [stock_picking_type.xml:11](../../addons/stock_fleet/views/stock_picking_type.xml#L11) | Same | Operation Types › Dispatch Management |   | [S-243](tests.md#s-243) |
 | <a id="b-053"></a>B-053 | dock_location_stock_picking_type_rel `stock.picking.type.dock_ids` | [stock_picking_type.xml:54](../../addons/stock_fleet/views/stock_picking_type.xml#L54) | Different | Operation Types › Docks | Places of other warehouses are offered too | [S-243](tests.md#s-243) |
 | <a id="b-054"></a>B-054 | Show Operation in Overview `stock.picking.type.is_favorite` | [stock_picking_type_views.xml:225](../../addons/stock/views/stock_picking_type_views.xml#L225) | Missing | Operation Types | A star for one's own operation types |   |

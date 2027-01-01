@@ -29,7 +29,7 @@
 
 | No. | Odoo 19 | Where in Odoo | Result | In EMS | What is different | Evidence |
 |---|---|---|---|---|---|---|
-| <a id="h-019"></a>H-019 | Putaway Rules `stock.location.%(location_open_putaway)d` | [stock_location_views.xml:22](../../addons/stock/views/stock_location_views.xml#L22) | Same | Locations › Putaway Rules |   | [S-493](tests.md#s-493) |
+| <a id="h-019"></a>H-019 | Putaway Rules `stock.location.%(location_open_putaway)d` | [stock_location_views.xml:22](../../addons/stock/views/stock_location_views.xml#L22) | Same | Locations › Putaway Rules |   | [S-493](tests.md#s-493) [S-1480](tests.md#s-1480) |
 | <a id="h-020"></a>H-020 | Equipments `stock.location.action_view_equipments_records` | [stock_location.xml:11](../../addons/stock_maintenance/views/stock_location.xml#L11) | Other module | Equipment | Not there: an equipment has no location (Maintenance) |   |
 | <a id="h-021"></a>H-021 | Products `stock.location.stock.act_product_location_open` | [stock_location_views.xml:25](../../addons/stock/views/stock_location_views.xml#L25) | Same | Locations › Products |   | [S-493](tests.md#s-493) |
 | <a id="h-022"></a>H-022 | Put in Pack `stock.package.action_put_in_pack` | [stock_package_views.xml:101](../../addons/stock/views/stock_package_views.xml#L101) | Different | Transfers › Put In Pack; Packages › Container | A second press puts the packages into a container; no list of packages to tick | [S-127](tests.md#s-127) [S-288](tests.md#s-288) |

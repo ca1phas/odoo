@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1475**: seen on the screen of EMS by the sessions of Inventory, 25 Dec 2026 to 1 Jan 2027, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1497**: seen on the screen of EMS by the sessions of Inventory, 25 Dec 2026 to 1 Jan 2027, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1489,6 +1489,28 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1473"></a>S-1473 | 1 Jan | Orders | Role Inventory User: a sales order can be read with its lines and quantities; no button stands on it | right |
 | <a id="s-1474"></a>S-1474 | 1 Jan | Operation Deck | Role Inventory User, Physical Inventory: a counted line that is searched for shows no Difference (-4) when the list before it had none. It belongs to hong (Travis) and is written down for them in CLAIMS.md | was wrong, repaired later or written down |
 | <a id="s-1475"></a>S-1475 | 1 Jan | Roles | The run history of all 1,549 workflows during the tests with the role, 12:05 to 14:48: no run failed, none was stopped. Stock and movements of the goods used agree, and the test data is put back | right |
+| <a id="s-1476"></a>S-1476 | 1 Jan | Roles | Role Inventory Administrator (Select Role): 72 worksheets, their 186 lists and five pages were opened, nothing was refused. Every list of the set-up offers a new record. Products, sales orders and purchase orders can only be read; the server refuses a change of a product | right |
+| <a id="s-1477"></a>S-1477 | 1 Jan | Warehouses | Role Inventory Administrator: a new warehouse through the form, two steps in, two steps out, resupplied from another warehouse: its places, routes and rules are there within half a minute. Changed to three steps out: Packing Zone and the route follow. A short name that is in use is refused at the field | right |
+| <a id="s-1478"></a>S-1478 | 1 Jan | Warehouses | Role Inventory Administrator: Archive is refused while a transfer is open and while a place has goods, each time with the name. Without both it goes, with its places, operation types and rules (the last press by script, as administrator) | right |
+| <a id="s-1479"></a>S-1479 | 1 Jan | Locations | Role Inventory Administrator: two shelves are made, one with a storage category. Archive is refused while goods are there and works when the shelf is empty; Unarchive; the buttons Products and Putaway Rules | right |
+| <a id="s-1480"></a>S-1480 | 1 Jan | Locations | The button Putaway Rules of a place listed only the rules for goods that arrive there, not those that store to it. Repaired: both, as in Odoo, only active ones; a place without a rule shows none | was wrong, repaired later or written down |
+| <a id="s-1481"></a>S-1481 | 1 Jan | Operation Types | Role Inventory Administrator: a new type for internal transfers is made, changed, archived and unarchived. Its two places are chosen by hand, Odoo fills them in | right |
+| <a id="s-1482"></a>S-1482 | 1 Jan | Routes | Role Inventory Administrator: a new route, and a rule from its page with the words of What This Rule Does; both are archived and unarchived | right |
+| <a id="s-1483"></a>S-1483 | 1 Jan | Storage Categories | Role Inventory Administrator: a new storage category and a new package type, Add a Capacity from both | right |
+| <a id="s-1484"></a>S-1484 | 1 Jan | Putaway Rules | Role Inventory Administrator: a new rule for a product. 6 pieces stay in Stock because the shelf may hold 5, 3 pieces go to the shelf; Archive, Unarchive | right |
+| <a id="s-1485"></a>S-1485 | 1 Jan | Reordering Rules | Role Inventory Administrator: a rule that buys. Order makes the request for quotation; Replenishment Information, Forecast Report, Refresh Replenishment, Snooze for a week, a quantity of one's own and Undo Manual Quantity | right |
+| <a id="s-1486"></a>S-1486 | 1 Jan | Reordering Rules | Role Inventory Administrator: two rules fed by another warehouse. Order To Max and Automate make the transfers; one is shipped there, received and stored in the new warehouse; Archive, Unarchive | right |
+| <a id="s-1487"></a>S-1487 | 1 Jan | Reordering Rules | Role Inventory Administrator, phone size in the browser: the cards of To Replenish, the form, and Order To Max with nothing to order, which says so | right |
+| <a id="s-1488"></a>S-1488 | 1 Jan | Delivery Methods | Role Inventory Administrator: a method with a fixed price and one based on rules, a price rule from its page; Archive, Unarchive | right |
+| <a id="s-1489"></a>S-1489 | 1 Jan | Transfers | Role Inventory Administrator: Unlock on a receipt that is done, 10 pieces become 12 and the stock follows, Lock | right |
+| <a id="s-1490"></a>S-1490 | 1 Jan | Stock | Role Inventory Administrator: Request a Count, Set to 0, Clear, Apply. Relocate moves all 12 pieces, 3 of them reserved: the delivery that had them waits again | right |
+| <a id="s-1491"></a>S-1491 | 1 Jan | Stock Moves | Role Inventory Administrator: Adjust Valuation of goods with average cost, RM 72.93 becomes RM 80.00; the movement says who did it and why | right |
+| <a id="s-1492"></a>S-1492 | 1 Jan | Stock Moves | Role Inventory Administrator: Adjust Valuation of goods with a fixed cost is refused, but the reason goes to the message inbox only; the window says Submitted successfully. It belongs to Invoicing (Casimir) and is written down in CLAIMS.md | was wrong, repaired later or written down |
+| <a id="s-1493"></a>S-1493 | 1 Jan | Landed Costs | Role Inventory Administrator: a landed cost of RM 20 is made, computed and posted, a negative one takes it back, a draft is cancelled. The journal is filled in although the role cannot open the journals | right |
+| <a id="s-1494"></a>S-1494 | 1 Jan | Roles | Role Inventory Administrator: a scrap reason and a scan station are deleted. Transfers, batches, packages, return reasons, delivery methods and routes offer no Delete: it is switched off there for everybody since 24 December | right |
+| <a id="s-1495"></a>S-1495 | 1 Jan | Other set-up | Role Inventory Administrator: a scrap reason, a return reason, a product tag, a pack barcode and a scan station are made through the form | right |
+| <a id="s-1496"></a>S-1496 | 1 Jan | Other set-up | Seven forms of Inventory were headed Create Record. They say now what is made, for example New Delivery Method; the field Resupply From of a warehouse asks for warehouses in plain words | was wrong, repaired later or written down |
+| <a id="s-1497"></a>S-1497 | 1 Jan | Roles | The run history of all 1,549 workflows during the tests with the role Inventory Administrator and the clean-up, 16:45 to 18:05: no run failed, none was stopped. The test data is put back | right |
 
 ## Through the API
 

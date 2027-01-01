@@ -918,7 +918,38 @@ Li Wei's account looked at EMS as *Inventory User* (*Select Role*) between 12:17
 - A delivery that was assigned to a receipt and loses its reservation with *Unreserve* after that receipt has arrived says *Waiting Another Operation*; Odoo says *Waiting*. *Check Availability* makes it *Ready* in both.
 - HAP sends the card on the screen once. A page that has no connection at that moment does not show it, so the results that matter also stand on the record (*Courier Message*, *Operation Result*, *Stock Validation Message*).
 
-**Next, when Li Wei says so:** *Inventory Administrator* (warehouses, locations, routes, rules, *Unlock*, *Landed Costs*), then two roles at once, as in a small company: purchase to receipt and order to delivery.
+**Next:** the second part, below.
+
+### 1 Jan 2027: acceptance test, second part: the role *Inventory Administrator*
+
+The same way as the first part, between 16:52 and 17:53, with the role *Inventory Administrator*: the person who sets up the warehouses and decides what is ordered. Tests S-1476 to S-1497. No role was changed.
+
+| What was tried | Result |
+|---|---|
+| Open everything: 72 worksheets, 186 lists, five pages | Nothing is refused; every list of the set-up offers a new record |
+| A new warehouse with its steps, changed afterwards; shelves, operation type, route and rule, putaway rule, storage category, package type, delivery methods, reasons, pack barcode, scan station | Works; what was made was used for a real transfer: shipped from one warehouse, received and put away in the new one |
+| *Archive* and *Unarchive* of each of them | Works. A warehouse with open transfers or goods and a shelf with goods stay, and the screen says why |
+| Reordering rules: all buttons, two kinds of supply | Works: one request for quotation and two deliveries between the warehouses |
+| *Unlock* and *Lock*, *Relocate*, *Request a Count*, *Set to 0* | Works |
+| *Adjust Valuation* and *Landed Costs* | Works, with one point for Invoicing (below) |
+| What the role may not do: change products, sales orders, purchase orders | Not offered; the server refuses it too |
+| Phone: the list *To Replenish*, a rule and its buttons | Works |
+| Run history of all workflows, 16:45 to 18:05 | None failed, none stopped |
+
+**Repaired on the way**
+
+1. *Locations › Putaway Rules* listed only the rules for goods that arrive in the place. It lists those that store to it as well now, as in Odoo. New hidden list field *Putaway Rules* on Locations; the old relation stays.
+2. Seven forms were headed *Create Record*: Delivery Methods, Delivery Price Rules, Storage Categories, Storage Capacity Lines, Scrap Reasons, Return Reasons, Barcode. They say what is made.
+3. The grey text in *Warehouses › Resupply From* was cut off.
+
+**Seen, not changed**
+
+- *Adjust Valuation* of goods with a fixed cost: the reason of the refusal goes to the message inbox only. Request to Casimir in `CLAIMS.md`.
+- A new *operation type* does not propose its two places; Odoo fills them in by the type of operation (B-050, B-051).
+- After *New Stock Rule* on a route, and *New Price Rule* on a delivery method, HAP shows *Modifying form data* although the line is saved already. The rule was still there after the page was left without pressing either.
+- The page *Settings* shows the cards of all modules to everybody; a card that the role may not open leads to the Operation Deck.
+
+**Next, when Li Wei says so:** two roles at once, as in a small company: purchase to receipt, and order to delivery.
 
 ### Written down for the next parts
 

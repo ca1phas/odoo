@@ -1,6 +1,6 @@
 # Missing and different, by topic
 
-[Back to the overview](README.md). 532 items in 66 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
+[Back to the overview](README.md). 534 items in 67 topics. The recommendations are proposals of the Inventory session, except where it says "decided".
 
 ## Importance 1: quantities, dates or documents, or a daily job that cannot be done
 
@@ -503,6 +503,15 @@ Later, when a customer needs it. 2 items: 2 missing. Only where the goods of one
 |---|---|---|---|
 | [I-086](i-routes-and-replenishment.md#i-086) | Shipping Methods `stock.route.shipping_selectable` | Routes; Delivery Methods | A route chosen by the delivery method |
 | [J-042](j-delivery-methods.md#j-042) | Routes `delivery.carrier.route_ids` | Delivery Methods | A route chosen by the delivery method |
+
+### <a id="typeplaces"></a>The places of a new operation type are chosen by hand
+
+Later, when a customer needs it. 2 items: 2 different. Odoo fills both in by the type of operation: the stock of the warehouse, Vendors for receipts, Customers for deliveries. The types that come with a warehouse have theirs; only a type that somebody adds is concerned, and the form asks for both.
+
+| No. | Odoo 19 | In EMS | What is different |
+|---|---|---|---|
+| [B-050](b-operation-types.md#b-050) | Destination Location `stock.picking.type.default_location_dest_id` | Operation Types › Destination Location | Chosen by hand on a new operation type; Odoo fills it in |
+| [B-051](b-operation-types.md#b-051) | Source Location `stock.picking.type.default_location_src_id` | Operation Types › Source Location | Chosen by hand on a new operation type; Odoo fills it in |
 
 ### <a id="numbering"></a>A number series for each operation type
 
