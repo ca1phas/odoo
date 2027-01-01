@@ -109,7 +109,10 @@ export class Ems {
       case 6: case 8: {                                                       // HAP draws a number box anew when it gets the focus: first the click, then everything selected, then the number
         await edit(textbox); await expect(async () => { await textbox.click(); await expect(textbox).toBeFocused(); await textbox.press('ControlOrMeta+a'); await textbox.pressSequentially(text); await textbox.press('Tab'); expect(fits((await this.value(name, of)) ?? '', Number(text)), `"${name}" was typed as ${text}, the box says ${await this.value(name, of)}`).toBe(true); }).toPass({ timeout: 15_000 }); return;
       }
-      default: await edit(textbox); await textbox.fill(text); await textbox.press('Tab'); await expect.poll(async () => tidy(await this.value(name, of)).replace(/\D/g, '') === text.replace(/\D/g, '') && (tidy(await this.value(name, of)).includes(tidy(text)) || f.type !== 2), { message: `"${name}" holds what was typed` }).toBe(true);
+      default: {                                                              // on a saved record the box is drawn anew when it gets the focus, and the first text can land behind the old one: then once more
+        const holds = async () => { const v = tidy(await this.value(name, of)); return v.replace(/\D/g, '') === text.replace(/\D/g, '') && (f.type !== 2 || v === tidy(text)); };
+        await expect(async () => { await edit(textbox); await textbox.click(); await expect(textbox).toBeFocused(); await textbox.fill(text); await textbox.press('Tab'); await expect.poll(holds, { timeout: 2_500, message: `"${name}" holds "${text.slice(0, 80)}", it shows "${(await this.value(name, of) ?? '').slice(0, 160)}"` }).toBe(true); }).toPass({ timeout: 20_000 });
+      }
     }
   }
   /** A choice in the drop-down that is open now. */
@@ -201,6 +204,7 @@ export class Ems {
         const bar = [...box.querySelectorAll('.scaleText')] as any[]; if (bar.length) { const big = [...box.querySelectorAll('.pointItem')].findIndex((e: any) => e.querySelector('[class*=active], .current')); if (big >= 0) return t(bar[big].innerText); return bar.filter(e => { const m = getComputedStyle(e).color.match(/[\d.]+/g)!.map(Number); return (m[0] + m[1] + m[2]) / 3 < 120; }).map(e => t(e.innerText)).pop() || ''; }
       }
       const cards = [...box.querySelectorAll('.recordCoverCard')] as any[]; if (cards.length) return cards.map(k => t((k.querySelector('[title]') || k).getAttribute('title') || k.innerText)).join(', ');
+      const picked = [...box.querySelectorAll('.RelateRecordDropdown-recordLabel')] as any[]; if (type === 29 && picked.length) return picked.map(e => t(e.getAttribute('title') || e.innerText)).join(', ');      // beside it stands a hidden text with the id, for screen readers
       const inputs = [...box.querySelectorAll('input:not([type=hidden]):not([role=combobox]),textarea')].filter((i: any) => i.value) as any[]; if (inputs.length && type !== 34 && type !== 29) return inputs.map(i => t(i.value)).join(' ');
       const ph = box.querySelector('.hap-select-placeholder'), txt = text(box); return (ph && t(ph.innerText) === txt) || (hint && t(hint) === txt) ? '' : txt;
     }, [f.type, f.hint || ''] as const));
@@ -233,7 +237,10 @@ export class Ems {
     if (LEAVES.test(name) && !o.stop) throw new Error(`"${name}" would leave the app (e-mail, link, payment, tax office): the test has to be Blocked`);
     const meta: Button | undefined = this.cur.buttons.find(b => b.name === name), b = await this.find(name), n = this.writes.length; await b.click();
     const win = this.page.getByRole('dialog').filter({ visible: true }).last();
-    if (meta && (meta.click !== 1 || meta.confirm) || o.fill || o.stop) { await expect(win, `the window of "${name}"`).toBeVisible({ timeout: 30_000 }); if (meta?.click === 3) await expect(win.getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(); if (o.fill) await this.fill(o.fill, o.of); if (o.stop) return; await this.okButton(win, o.ok).click(); }
+    if (meta && (meta.click !== 1 || meta.confirm) || o.fill || o.stop) { await expect(win, `the window of "${name}"`).toBeVisible({ timeout: 30_000 }); if (meta?.click === 3) await expect(win.getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(); if (o.fill) await this.fill(o.fill, o.of); if (o.stop) return;
+      const open = this.page.getByRole('dialog').filter({ visible: true }), windows = await open.count(); await this.okButton(win, o.ok).click();
+      if (meta?.click === 3 && meta.confirm) { await expect.poll(async () => await open.count() > windows || this.writes.length > n || (await this.complaints()).some(c => REFUSES.test(c)), { message: `"${name}" asks once more, after its form`, timeout: 30_000 }).toBe(true); if (await open.count() > windows) await this.okButton(open.last()).click(); }
+    }
     await expect.poll(() => this.writes.length - n, { message: `"${name}" reached the server`, timeout: 45_000 }).toBeGreaterThan(0); expect(this.writes.slice(n).filter(w => !w.ok).map(w => `${w.call}: ${JSON.stringify(w.body).slice(0, 200)}`), `the server accepted "${name}"`).toEqual([]); await this.settled();
   }
   /** Opens the record's own menu (the three dots) and returns what it offers. */
