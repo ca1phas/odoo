@@ -131,5 +131,16 @@
   "expected": [],
   "spec": "",
   "assumed": true
+ },
+ {
+  "id": "SMOKE-11",
+  "role": "Accountant",
+  "title": "A record opens through a list that holds it, and a list of choices folds up",
+  "kind": "normal",
+  "preconditions": "a vendor bill in draft from an earlier run",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
  }
 ]

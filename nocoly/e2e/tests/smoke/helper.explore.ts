@@ -62,3 +62,9 @@ flow('SMOKE-10', async ({ ems }) => {      // role debug by hand gives the same 
   await ems.openList('Operation Deck', 'Contacts'); console.log(JSON.stringify(seen[0]), seen[1].length, 'screens; as admin again:', (await tabs()).length);
   expect(seen[0]).toEqual(['CRM', 'Sales', 'Contacts']); expect(seen[2]).toEqual(seen[0]); expect(seen[3]).toEqual(seen[1]); expect((await tabs()).length, 'the admin sees all pages again').toBeGreaterThan(10);
 });
+flow('SMOKE-11', async ({ ems, stored, as }) => {      // nothing is stored: a draft bill is not in the first list of Invoices; several choices stay open over the next field
+  const bill = (await stored.find('Invoices', 'CROSS-TEST01020618 03 vendor', ['Type', 'Status'])).find(r => r.Type === 'Vendor Bill' && r.Status === 'Draft'); expect(bill, 'a draft bill of an earlier run').toBeTruthy();
+  await as('Accountant', async () => { await ems.open('Invoices', bill!.rowId); console.log('opened through', ems.page.url().split('/')[6]); await ems.set('Invoice Date', '2027-01-02'); });
+  await as('Purchase User', async () => { await ems.open('Invoices', bill!.rowId); await ems.expectShown({ Type: 'Vendor Bill' }); await ems.expectReadOnly('Number'); });
+  await as('Product Manager', async () => { await ems.openNew('Products'); await ems.fill({ Name: 'not stored', 'Product Type': 'Goods', 'Sales Taxes': '10% G', 'Sales Price': 480, 'Purchase Taxes': '10% G', Cost: 20 }); await ems.expectShown({ 'Sales Taxes': /10% G/, 'Sales Price': 480, 'Purchase Taxes': /10% G/ }); });
+});

@@ -2,7 +2,7 @@
 // Places marked "no name" are parts of HAP that carry no role, label, title or id; only there a class of HAP is used, and only in this file.
 import { expect, Locator, Page, Request, Response } from '@playwright/test';
 import { APP, Button, esc, field, Field, Screen, screen, tidy } from './data';
-import { fits, Stored } from './admin';
+import { api, fits, Stored } from './admin';
 
 export type Value = string | number | boolean | string[];
 type Want = string | number | RegExp | ((v: string) => boolean);
@@ -30,11 +30,19 @@ export class Ems {
     await this.page.goto(s.page ? `/app/${APP}/${s.id}` : `/worksheet/${s.id}${v ? `/view/${v.id}` : ''}`, { waitUntil: 'domcontentloaded' });
     await expect(this.page.getByText('EMS', { exact: true }).first()).toBeVisible({ timeout: 45_000 }); await this.settled();
   }
-  /** Opens one record on its own page. */
+  /** Opens one record on its own page, through the view named, or else through one that lists it, as a person would: HAP shows a record read-only, or not at all, through a view that does not list it. */
   async open(name: string, rowId: string, view?: string) {
-    const s = this.cur = screen(name); this.rowId = rowId; const v = s.views.find(x => x.name === view) || s.views[0];
-    await this.page.goto(`/app/${APP}/${s.id}/${v.id}/row/${rowId}`, { waitUntil: 'domcontentloaded' });
+    const s = this.cur = screen(name); this.rowId = rowId; const named = s.views.find(x => x.name === view); if (view && !named) throw new Error(`"${s.name}" has no view "${view}": ${s.views.map(x => x.name).join(', ')}`);
+    const v = named ? named.id : await this.viewWith(s, rowId); this.through.set(rowId, v);
+    await this.page.goto(`/app/${APP}/${s.id}/${v}/row/${rowId}`, { waitUntil: 'domcontentloaded' });
     await expect(this.page.getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 45_000 }); await this.settled();
+  }
+  private through = new Map<string, string>();
+  /** The view to open a record through: the one used before, or the first that lets the person of now change it, or the first that shows it. */
+  private async viewWith(s: Screen, rowId: string): Promise<string> {
+    const ids = [...new Set([this.through.get(rowId), ...s.views.map(x => x.id)].filter((x): x is string => !!x))], ask = async (viewId: string) => ({ viewId, d: await api(this.page.request, 'Worksheet/GetRowDetail', { worksheetId: s.id, rowId, getType: 1, appId: APP, viewId, checkView: true, getTemplate: false }) });
+    const first = await ask(ids[0]); if (first.d?.allowEdit) return ids[0]; const all = [first, ...await Promise.all(ids.slice(1).map(ask))];
+    return (all.find(x => x.d?.allowEdit) || all.find(x => x.d?.resultCode === 1) || first).viewId;
   }
   async reload() { await this.open(this.cur.name === screen(this.cur.id).name ? this.cur.id : this.cur.name, this.rowId); }
   /** The screens the menu offers now (names). */
@@ -103,7 +111,7 @@ export class Ems {
       case 9: case 10: case 11: {
         const wants = Array.isArray(value) ? value : [text], combo = loc.getByRole('combobox');
         for (const w of wants) if (await combo.count()) { await combo.first().click({ force: true }); await this.offered(w).click(); } else await this.pick(loc, w);
-        if (wants.length > 1 && await combo.count()) await combo.first().press('Tab'); return;
+        await this.folded(combo); return;
       }
       case 15: case 16: {
         const m = text.match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?$/); if (!m) throw new Error(`A date is written 2027-01-31 or 2027-01-31 09:30, not "${text}"`); const h = +(m[4] || 0);
@@ -120,11 +128,11 @@ export class Ems {
       case 28: await loc.locator('.StarScore-item').nth(Number(value) - 1).click(); return;                                                                                                                       // no name
       case 14: await loc.locator('input[type=file]').first().setInputFiles(value as any); await this.settled(); return;                                                                                         // no name
       case 6: case 8: {                                                       // HAP draws a number box anew when it gets the focus: first the click, then everything selected, then the number
-        await edit(textbox); await expect(async () => { await textbox.click(); await expect(textbox).toBeFocused(); await textbox.press('ControlOrMeta+a'); await textbox.pressSequentially(text); await textbox.press('Tab'); expect(fits((await this.value(name, of)) ?? '', Number(text)), `"${name}" was typed as ${text}, the box says ${await this.value(name, of)}`).toBe(true); }).toPass({ timeout: 15_000 }); return;
+        await edit(textbox); await expect(async () => { await textbox.click({ timeout: 4_000 }); await expect(textbox).toBeFocused({ timeout: 2_000 }); await textbox.press('ControlOrMeta+a'); await textbox.pressSequentially(text); await textbox.press('Tab'); expect(fits((await this.value(name, of)) ?? '', Number(text)), `"${name}" was typed as ${text}, the box says ${await this.value(name, of)}`).toBe(true); }).toPass({ timeout: 25_000 }); return;
       }
       default: {                                                              // on a saved record the box is drawn anew when it gets the focus, and the first text can land behind the old one: then once more
         const holds = async () => { const v = tidy(await this.value(name, of)); return v.replace(/\D/g, '') === text.replace(/\D/g, '') && (f.type !== 2 || v === tidy(text)); };
-        await expect(async () => { await edit(textbox); await textbox.click(); await expect(textbox).toBeFocused(); await textbox.fill(text); await textbox.press('Tab'); await expect.poll(holds, { timeout: 2_500, message: `"${name}" holds "${text.slice(0, 80)}", it shows "${(await this.value(name, of) ?? '').slice(0, 160)}"` }).toBe(true); }).toPass({ timeout: 20_000 });
+        await expect(async () => { await edit(textbox); await textbox.click({ timeout: 4_000 }); await expect(textbox).toBeFocused({ timeout: 2_000 }); await textbox.fill(text); await textbox.press('Tab'); await expect.poll(holds, { timeout: 2_500, message: `"${name}" holds "${text.slice(0, 80)}", it shows "${(await this.value(name, of) ?? '').slice(0, 160)}"` }).toBe(true); }).toPass({ timeout: 20_000 });
       }
     }
   }
@@ -152,7 +160,12 @@ export class Ems {
         const ok = win.getByRole('button', { name: /^(OK|Confirm)/ }); if (await ok.isVisible().catch(() => false)) await ok.click();
       }
     }
-    await this.settled(5_000);
+    await this.folded(combo); await this.settled(5_000);
+  }
+  /** A field that takes several choices leaves its list open, over the fields beside it: leave the field, and the list folds up. */
+  private async folded(combo: Locator) {
+    const pop = this.page.locator('.hap-select-dropdown').filter({ visible: true }); if (!(await pop.count()) || !(await combo.count())) return;      // no name: the drop-down itself
+    await combo.first().blur(); await expect(pop, 'the list of choices is folded up').toHaveCount(0);
   }
   /** The picker of a relation does not offer this record. */
   async expectNotOffered(name: string, word: string, of?: string) {
