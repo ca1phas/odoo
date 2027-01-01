@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2027-01-01 18:35 | 2027-01-02 23:59 | Li Wei | Inventory (with test orders in Purchase and Sales) | test records only: Purchase Orders, Orders, Transfers, Stock | none | **Acceptance test, third part: two roles at once, on the screen.** *Purchase User* with *Inventory User* from the order to the receipt, *Salesperson - Personal Pipeline* with *Inventory User* from the order to the delivery. Vendor Sinar Teknologi, a test customer, warehouse TWY; no e-mail is sent; everything is cancelled or put back at the end. No role, workflow or form of yours is changed. What does not work is repaired here when it belongs to Inventory, and written below as a request when it does not. |
 
 ## Requests to other modules' owners
 
