@@ -71,13 +71,14 @@ blocked('SALES-09');
 - buttons: `buttons()` `expectButtons(…)` `expectNoButtons(…)` `press(name, {fill, of, stop})`; `of`: the screen whose form the window shows; `stop`: open the window only
 - delete: `expectCanDelete()` `expectCannotDelete()` `deleteOwn(title)`
 - admin, reads only: `stored.get(screen, id, [fields])` `find(screen, word, [fields])` `related(screen, id, table, [fields])` `until(screen, id, {…})` `untilRelated(screen, id, table, count, [fields])`
+- **inside `as(…)`** use `seen` in place of `stored`: the same reads, with the rights of the active role (the id of a record an automation made, waiting for a value). `stored` refuses there, because it stands for the admin's check
 - values: a date `'2027-01-31'` (or `day(7)`), a tick box `true`, a choice by its words, a relation by the record's name, several as a list; wanted: text, number, `/regex/`, a date, `''` for empty, a function.
 - `also('what', async () => …)`: a stated requirement **beside** the main goal. When only such ones fail, the flow is *partly*.
 Need a locator of your own: `ems.page.getByRole`, `getByLabel`, `getByTestId` (test id = HAP's element id), `getByTitle`, `getByText`. No CSS, no XPath, no fixed waits.
 
 ## Running
 `./run.sh <module>` all · `./run.sh <module> -g "CRM-0[3-5]"` some · `STEPS=1 ./run.sh …` with the time of every step. Start it with `run_in_background: true` and go on
-writing; you are called when it has ended. It may wait a long time for the browser, because up to eleven modules share it. **So write all flows first, check every field and button name
+writing, and give it `timeout: 7200000`; you are called when it has ended. Runs take place in the order they were asked for. If your command is stopped while it waits, the run still takes place: read `results/<module>.log`. It may wait a long time for the browser, because up to eleven modules share it. **So write all flows first, check every field and button name
 against `data/screens.json`, run `npx tsc --noEmit -p .`, then run everything at once, correct, and run only what failed.** To look at a screen first, write `tests/<module>/look.explore.ts` (see
 `tests/explore/menus.explore.ts`) and run `./run.sh <module> --project=explore`. The output names the picture at the failure (`Read` it) and the trace.
 

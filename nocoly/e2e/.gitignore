@@ -7,3 +7,4 @@ playwright-report/
 results/
 evidence/
 .role-lock
+report/out/

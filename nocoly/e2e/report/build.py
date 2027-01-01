@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Makes the result page from the JSON report of a full run.   python3 report/build.py   → report/out/ (index.html, data.json, shots/)
+Results come only from results/all.json (and results/rerun-*.json for the repeats); flows.json gives the texts, triage.json says what a failure is.
+It stops when a failure has no triage, when a flow has no test, or when a flow ran twice under one id."""
+import glob, json, os, re, shutil, sys
+R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=f'{R}/report/out'; L=lambda p:json.load(open(p,encoding='utf-8'))
+MOD=[('crm','CRM'),('sales','Sales'),('pos','Point of Sale'),('purchase','Purchase'),('wms','WMS (Inventory)'),('mrp','Manufacturing'),('service','Service and Assets'),('finance','Finance'),('hr','HR'),('project','Project'),('master','Master data'),('cross','Across modules')]
+def tests(path):
+    def walk(s):
+        for x in s.get('suites',[]): yield from walk(x)
+        for p in s.get('specs',[]):
+            for t in p['tests']: yield p,t
+    rep=L(path); return rep,[(p,t) for p,t in walk(rep) if t.get('projectName')=='chromium']
+rep,T=tests(f'{R}/results/all.json'); ran={}; stop=[]
+for p,t in T:
+    i=p['title'].split(' ')[0]; stop+= [f'{i} ran twice in one run'] if i in ran else []; ran[i]=t
+again={}
+for f in sorted(glob.glob(f'{R}/results/rerun-*.json')):
+    for p,t in tests(f)[1]: again.setdefault(p['title'].split(' ')[0],[]).extend(r['status'] for r in t['results'])
+clean=lambda s:re.sub(r'\x1b\[[0-9;]*m','',s or ''); flows=[]; bugs=[]; shots=f'{OUT}/shots'; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(shots)
+def one(d): return [one(x) for x in d] if isinstance(d,list) else d
+for key,name in MOD:
+    d=f'{R}/tests/{key}'
+    if not os.path.exists(f'{d}/flows.json'): continue
+    tri=L(f'{d}/triage.json') if os.path.exists(f'{d}/triage.json') else {}
+    for f in L(f'{d}/flows.json'):
+        t=ran.get(f['id']); tr=tri.get(f['id'])
+        if not t: stop.append(f"{f['id']} has no test result"); continue
+        last=t['results'][-1] if t['results'] else {'status':'skipped'}; st=last['status']; rer=again.get(f['id'],[]); note=''; flaky=''
+        if st=='skipped': res='Blocked'; note=f.get('blocked') or ''; stop+=[] if note else [f"{f['id']} was skipped without a reason"]
+        elif st=='passed': res='Satisfied'
+        elif not tr: stop.append(f"{f['id']} failed and has no triage"); continue
+        else:
+            res={'bug':'Bug','partly':'Partly','environment':'Blocked'}.get(tr['class']); note=tr['title']; stop+=[] if res else [f"{f['id']}: unknown class {tr['class']}"]
+        if rer:
+            ok=rer.count('passed')+(st=='passed'); n=len(rer)+1
+            if 0<ok<n: flaky=f'Flaky: {ok} of {n} runs passed'
+            elif st!='passed': note+=f' (the same in {n} of {n} runs)'
+        pic=''
+        if res in('Bug','Partly') and os.path.exists(f"{R}/evidence/{f['id']}.jpg"): pic=f"shots/{f['id']}.jpg"; shutil.copy(f"{R}/evidence/{f['id']}.jpg",f'{OUT}/{pic}')
+        trace=next((a['path'].split('/nocoly/e2e/')[-1] for a in last.get('attachments',[]) if a['name']=='trace' and a.get('path')),'')
+        flows.append(dict(id=f['id'],module=name,title=f['title'],role=f['role'],kind=f['kind'],result=res,note=' · '.join(x for x in(flaky,note) if x),flaky=bool(flaky),pre=f.get('preconditions',''),steps=f['steps'],expected=f['expected'],spec=f.get('spec',''),assumed=bool(f.get('assumed')),secs=round(last.get('duration',0)/1000),trace=trace))
+        if res in('Bug','Partly'): bugs.append(dict(id=f['id'],module=name,role=f['role'],kind=res,title=tr['title'],severity=tr.get('severity','medium'),steps=tr.get('steps') or f['steps'],expected=tr.get('expected',''),actual=tr.get('actual',''),cause=tr.get('cause',''),pic=pic,trace=trace))
+known={f['id'] for f in flows}; stop+=[f'{i} ran but stands in no flows.json' for i in ran if i not in known and not any(i in s for s in stop)]
+if stop: sys.exit('Not built:\n  '+'\n  '.join(stop))
+extra=L(f'{R}/report/extra.json'); menus=L(f'{R}/results/menus.json') if os.path.exists(f'{R}/results/menus.json') else {}
+when=rep['stats']['startTime']; json.dump(dict(when=when,minutes=round(rep['stats']['duration']/60000),modules=[n for _,n in MOD if any(f['module']==n for f in flows)],flows=flows,bugs=bugs,roles=len(menus),**extra),open(f'{OUT}/data.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
+shutil.copy(f'{R}/report/page.html',f'{OUT}/index.html'); from collections import Counter; print(len(flows),'flows',dict(Counter(f['result'] for f in flows)),'flaky',sum(f['flaky'] for f in flows),'| bugs',len(bugs),'| pictures',len(os.listdir(shots)))

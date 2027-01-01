@@ -10,6 +10,7 @@ export type Flow = { id: string; role: string; title: string; kind: string; prec
 export type World = {
   ems: Ems;                                    // the screen
   stored: Stored;                              // what is saved, read as full admin (refuses while a role is active)
+  seen: Stored;                                // the same reads with the rights of the role that is active: for ids and waits inside as(…)
   name: (word: string) => string;              // 'customer' → 'CRM-TEST01012330 07 customer'
   day: (plus?: number) => string;              // a date, 2027-01-31
   /** Does the steps as this role: switches role debug on, checks it on screen, and always leaves it again. */
@@ -32,7 +33,7 @@ const test = base.extend<{ world: World }>({
     const ems = named(new Ems(page, prefix)), picture = async () => { if (shot || page.isClosed()) return; shot = true; await page.screenshot({ path: info.outputPath('at-the-failure.png') }).then(() => info.attach('at the failure', { path: info.outputPath('at-the-failure.png'), contentType: 'image/png' })).catch(() => {}); await evidence(page, `${id}.jpg`, RUN, role ? [role] : []).catch(e => console.log(`no evidence picture for ${id}: ${e.message.split('\n')[0]}`)); };
     page.on('dialog', d => d.accept().catch(() => {}));
     const world: World = {
-      ems, stored: new Stored(page.request, true), name: w => `${prefix} ${no} ${w}`, day: (n = 0) => new Date(Date.now() + 8 * 3600e3 + n * 864e5).toISOString().slice(0, 10),
+      ems, stored: new Stored(page.request, true), seen: new Stored(page.request, false), name: w => `${prefix} ${no} ${w}`, day: (n = 0) => new Date(Date.now() + 8 * 3600e3 + n * 864e5).toISOString().slice(0, 10),
       as: (r, steps) => test.step(`as ${r}`, async () => {
         if (role) throw new Error(`The role ${role} is still active`); await enterRole(page, r); role = r;
         try { const out = await steps(); expect(await activeRole(page.request), 'the role is still the same at the end of its steps').toBe(r); return out; }
