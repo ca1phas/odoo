@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2027-01-01 23:00 | 2027-01-03 | Travis, his Claude (role test with Playwright) | all, test only | only own records, named `<MODULE>-TEST0101… ` (CRM, SALES, POS, PURCHASE, WMS, MRP, SERVICE, FINANCE, HR, PROJECT, MASTER, CROSS) | none changed | Only looks and adds test records, changes nothing in the app. Travis's account shows EMS as the role being tested while it runs. Code: `nocoly/e2e/` |
 
 ## Requests to other modules' owners
 

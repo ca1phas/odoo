@@ -1,0 +1,80 @@
+[
+ {
+  "id": "SMOKE-01",
+  "role": "Sales Manager",
+  "title": "Creates an opportunity, reads it back, and cannot delete it",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [
+   "open Leads",
+   "create an opportunity",
+   "reload"
+  ],
+  "expected": [
+   "it is saved"
+  ],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-02",
+  "role": "POS Cashier",
+  "title": "Does not see Employees and cannot open it",
+  "kind": "permission",
+  "preconditions": "none",
+  "steps": [
+   "open the menu",
+   "open Employees by address"
+  ],
+  "expected": [
+   "no Employees"
+  ],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-03",
+  "role": "Sales Manager",
+  "title": "Quotation with a line, confirmed",
+  "kind": "status",
+  "preconditions": "none",
+  "steps": [
+   "trial of the helper"
+  ],
+  "expected": [
+   "works"
+  ],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-04",
+  "role": "Sales Manager",
+  "title": "Quotation without a customer is refused",
+  "kind": "invalid",
+  "preconditions": "none",
+  "steps": [
+   "trial of the helper"
+  ],
+  "expected": [
+   "works"
+  ],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-05",
+  "role": "Sales Manager",
+  "title": "Who may delete: helper control",
+  "kind": "permission",
+  "preconditions": "none",
+  "steps": [
+   "trial of the helper"
+  ],
+  "expected": [
+   "works"
+  ],
+  "spec": "",
+  "assumed": true
+ }
+]

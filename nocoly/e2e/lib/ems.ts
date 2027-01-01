@@ -1,0 +1,246 @@
+// What a person does on a HAP screen. Fields are found by test id (their stable id), buttons by role, choices by title.
+// Places marked "no name" are parts of HAP that carry no role, label, title or id; only there a class of HAP is used, and only in this file.
+import { expect, Locator, Page, Request, Response } from '@playwright/test';
+import { APP, Button, esc, field, Field, Screen, screen, tidy } from './data';
+import { fits, Stored } from './admin';
+
+export type Value = string | number | boolean | string[];
+type Want = string | number | RegExp | ((v: string) => boolean);
+const WRITE = /\/(AddWorksheetRow|UpdateWorksheetRow|UpdateWorksheetRows|DeleteWorksheetRows|startProcess|AddWSRowsBatch)(\?|$)/;
+/** Would leave the app: an e-mail, a share link, a payment, the tax office. Tests may look at such a button, never press it on to the end. */
+const LEAVES = /\b(send|e-?mail|share|stripe|pay online|myinvois|lhdn|e-?invoice|whatsapp|sms|print & send|book courier|create shipment|ship now)\b/i;
+
+export class Ems {
+  cur!: Screen; rowId = '';
+  private open_ = new Map<Request, number>(); private quietSince = Date.now(); writes: { call: string; ok: boolean; body: any }[] = [];
+  constructor(public page: Page, private prefix: string) {
+    const ours = (u: string) => /nocoly\.com\/(wwwapi|api|report|workflow)/.test(u), done = (r: Request) => { if (this.open_.delete(r)) this.quietSince = Date.now(); };
+    page.on('request', r => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) this.open_.clear(); else if (ours(r.url())) { this.open_.set(r, Date.now()); this.quietSince = Date.now(); } });      // a new page drops what the old one still asked
+    page.on('requestfinished', done); page.on('requestfailed', done);
+    page.on('response', async r => { const m = r.url().match(WRITE); if (!m) return; const body = await r.json().catch(() => null); this.writes.push({ call: m[1], ok: Ems.accepted(r, body), body }); });
+  }
+  private static accepted(r: Response, j: any) { const d = j?.data; return r.ok() && j?.state !== 0 && d !== false && !(d && typeof d === 'object' && d.resultCode !== undefined && d.resultCode !== 1); }
+  /** The page has nothing left to ask the server. */
+  async settled(timeout = 15_000) { await expect.poll(() => ![...this.open_.values()].some(at => Date.now() - at < 12_000) && Date.now() - this.quietSince > 400, { message: 'the page is still loading', timeout, intervals: [100] }).toBe(true).catch(() => {}); }
+
+  // ── moving around ──────────────────────────────────────────────────────────────────────────────
+  async openList(name: string, view?: string) {
+    const s = this.cur = screen(name); const v = view ? s.views.find(x => x.name === view) : s.views[0]; if (view && !v) throw new Error(`"${s.name}" has no view "${view}": ${s.views.map(x => x.name).join(', ')}`);
+    await this.page.goto(s.page ? `/app/${APP}/${s.id}` : `/worksheet/${s.id}${v ? `/view/${v.id}` : ''}`, { waitUntil: 'domcontentloaded' });
+    await expect(this.page.getByText('EMS', { exact: true }).first()).toBeVisible({ timeout: 45_000 }); await this.settled();
+  }
+  /** Opens one record on its own page. */
+  async open(name: string, rowId: string, view?: string) {
+    const s = this.cur = screen(name); this.rowId = rowId; const v = s.views.find(x => x.name === view) || s.views[0];
+    await this.page.goto(`/app/${APP}/${s.id}/${v.id}/row/${rowId}`, { waitUntil: 'domcontentloaded' });
+    await expect(this.page.getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 45_000 }); await this.settled();
+  }
+  async reload() { await this.open(this.cur.name === screen(this.cur.id).name ? this.cur.id : this.cur.name, this.rowId); }
+  /** The screens the menu offers now (names). */
+  async menu(): Promise<string[]> {
+    const hrefs = await this.page.getByRole('link', { includeHidden: true }).evaluateAll(a => a.map(x => x.getAttribute('href') || '')); const ids = new Set([...hrefs, new URL(this.page.url()).pathname].flatMap(h => h.split('/')));      // the open screen stands in the menu without a link
+    return (await import('./data')).screens.filter(s => ids.has(s.id)).map(s => s.name);
+  }
+  async expectInMenu(...names: string[]) { await expect.poll(async () => { const m = await this.menu(); return names.filter(n => !m.includes(n)); }, { message: 'missing in the menu' }).toEqual([]); }
+  async expectNotInMenu(...names: string[]) { await expect.poll(async () => (await this.menu()).length, { message: 'the menu is there' }).toBeGreaterThan(0); await this.settled(); const m = await this.menu(); expect(names.filter(n => m.includes(n)), 'should not stand in the menu').toEqual([]); }
+  /** The role may not open this screen: its address leads back to another screen, and the server gives this role no records of it. */
+  async expectNoAccess(name: string) {
+    const s = screen(name); await this.page.goto(`/worksheet/${s.id}`, { waitUntil: 'domcontentloaded' });
+    await expect(this.page, `${name} is closed to this role: its address leads elsewhere`).not.toHaveURL(new RegExp(s.id), { timeout: 45_000 });
+    if (!s.page) expect((await new Stored(this.page.request, false).find(s.id, '')).length, `records of ${name} the server gives to this role`).toBe(0);
+  }
+
+  // ── lists ──────────────────────────────────────────────────────────────────────────────────────
+  newButton() { return this.page.getByRole('button', { name: new RegExp(`${esc(this.cur.newLabel || 'Record')}$`) }).first(); }
+  async expectCanAdd() { await expect(this.newButton(), `${this.cur.name}: the "${this.cur.newLabel}" button`).toBeVisible({ timeout: 30_000 }); }
+  async expectCannotAdd() { await this.settled(); await expect(this.newButton(), `${this.cur.name}: no "${this.cur.newLabel}" button`).toBeHidden(); }
+  /** Searches the open list with its own magnifier. */
+  async search(word: string) {
+    const box = this.page.locator('.sheetHeader .searchInputComp, .workSheetHeader .searchInputComp, .worksheetHeader .searchInputComp').first(); await expect(box).toBeVisible({ timeout: 30_000 });       // no name
+    const input = box.getByRole('textbox').or(box.locator('input')).first(); if (!(await input.isVisible())) await box.locator('.icon-search').first().click();                                                   // no name
+    await input.fill(word); await Promise.all([this.page.waitForResponse(r => /\/GetFilterRows(\?|$)/.test(r.url()), { timeout: 15_000 }).catch(() => null), input.press('Enter')]); await this.settled();
+  }
+  async expectListed(word: string) { await this.search(word); await expect(this.page.getByText(word).first(), `"${word}" stands in the list`).toBeVisible(); }
+  async expectNotListed(word: string) { await this.search(word); await expect(this.page.getByText(word), `"${word}" does not stand in the list`).toHaveCount(0); }
+
+  // ── forms ──────────────────────────────────────────────────────────────────────────────────────
+  /** The window on top, or the page. */
+  private async top(): Promise<Locator> { const d = this.page.getByRole('dialog').filter({ visible: true }); const n = await d.count(); return n ? d.nth(n - 1) : this.page.locator('body'); }
+  /** A field on the open form. of = the screen the field belongs to, when a window shows another screen's form. */
+  field(name: string, of?: string): Locator { const s = of ? screen(of) : this.cur; return this.page.getByTestId(new RegExp(`^formItem-.*${field(s, name).id}$`)).filter({ visible: true }).last(); }
+  async tab(name: string) { await (await this.top()).getByText(new RegExp(`^\\s*${esc(name)}\\s*(\\(\\d+\\))?\\s*$`)).filter({ visible: true }).last().click(); await this.settled(5_000); }
+  /** Brings a field into sight, on another tab of the form when needed. */
+  private async reach(name: string, of?: string): Promise<[Locator, Field]> {
+    const s = of ? screen(of) : this.cur, f = field(s, name), loc = this.field(name, of);
+    if (!(await loc.isVisible()) && f.tab) await this.tab(f.tab).catch(() => {});
+    await expect(loc, `the field "${name}" is on the form`).toBeVisible(); await loc.scrollIntoViewIfNeeded(); return [loc, f];
+  }
+  async openNew(name: string, view?: string) {
+    await this.openList(name, view); await this.newButton().click({ timeout: 45_000 }); await expect(this.page.getByRole('dialog').last().getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled();
+    const rest = this.page.getByText('Restored to the last interrupted content'); if (await rest.isVisible() && ((await rest.boundingBox())?.y ?? -1) > 0) await this.page.getByText('Clear', { exact: true }).click();    // an unsent form of this account: start empty
+  }
+  async fill(values: Record<string, Value>, of?: string) { for (const [k, v] of Object.entries(values)) await this.set(k, v, of); }
+  async set(name: string, value: Value, of?: string) {
+    const [loc, f] = await this.reach(name, of); const text = String(value), page = this.page;
+    const edit = async (box: Locator) => { if (!(await box.isVisible())) await loc.locator('.customFormControlBox').first().click(); await expect(box).toBeVisible(); return box; };                            // no name: a saved record shows plain text until it is clicked
+    const textbox = loc.getByRole('textbox').or(loc.getByRole('spinbutton')).or(loc.locator('input:not([type=hidden]), textarea')).first();
+    switch (f.type) {
+      case 36: { const b = loc.getByRole('switch').or(loc.getByRole('checkbox')).first(); if ((await b.isChecked()) !== (value === true || value === 'on')) await b.click(); return; }
+      case 9: case 10: case 11: {
+        const wants = Array.isArray(value) ? value : [text], combo = loc.getByRole('combobox');
+        for (const w of wants) if (await combo.count()) { await combo.first().click({ force: true }); await this.offered(w).click(); } else await loc.getByText(w, { exact: true }).first().click();
+        if (wants.length > 1 && await combo.count()) await combo.first().press('Tab'); return;
+      }
+      case 15: case 16: {
+        const m = text.match(/^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d))?$/); if (!m) throw new Error(`A date is written 2027-01-31 or 2027-01-31 09:30, not "${text}"`); const h = +(m[4] || 0);
+        const shown = `${m[3]}/${m[2]}/${m[1]}` + (f.type === 16 ? ` ${String(h % 12 || 12).padStart(2, '0')}:${m[5] || '00'}:00 ${h < 12 ? 'AM' : 'PM'}` : '');
+        await edit(textbox); await textbox.click(); await textbox.fill(shown); const ok = page.getByRole('button', { name: 'OK', exact: true }).filter({ visible: true }); if (f.type === 16 && await ok.count()) await ok.last().click(); else await textbox.press('Enter'); await expect(textbox).toHaveValue(shown); return;
+      }
+      case 26: {
+        await loc.locator('.controlAddButton, .addBtn, .icon-plus').first().click();                                                                                                                            // no name
+        const box = page.locator('.selectUserBox').filter({ visible: true }).last(); await box.locator('input').first().fill(text); await box.getByText(text).or(box.getByText('Myself', { exact: true })).last().click();   // no name
+        const ok = box.getByText(/^(OK|Confirm)$/); if (await ok.isVisible().catch(() => false)) await ok.click(); return;
+      }
+      case 29: return this.choose(loc, f, Array.isArray(value) ? value : [text]);
+      case 41: { const e = loc.getByRole('textbox').last(); await edit(e); await e.fill(text); return; }
+      case 28: await loc.locator('.StarScore-item').nth(Number(value) - 1).click(); return;                                                                                                                       // no name
+      case 14: await loc.locator('input[type=file]').first().setInputFiles(value as any); await this.settled(); return;                                                                                         // no name
+      case 6: case 8: {                                                       // HAP draws a number box anew when it gets the focus: first the click, then everything selected, then the number
+        await edit(textbox); await expect(async () => { await textbox.click(); await expect(textbox).toBeFocused(); await textbox.press('ControlOrMeta+a'); await textbox.pressSequentially(text); await textbox.press('Tab'); expect(fits((await this.value(name, of)) ?? '', Number(text)), `"${name}" was typed as ${text}, the box says ${await this.value(name, of)}`).toBe(true); }).toPass({ timeout: 15_000 }); return;
+      }
+      default: await edit(textbox); await textbox.fill(text); await textbox.press('Tab'); await expect.poll(async () => tidy(await this.value(name, of)).replace(/\D/g, '') === text.replace(/\D/g, '') && (tidy(await this.value(name, of)).includes(tidy(text)) || f.type !== 2), { message: `"${name}" holds what was typed` }).toBe(true);
+    }
+  }
+  /** A choice in the drop-down that is open now. */
+  private offered(name: string) { const pop = this.page.locator('.hap-select-dropdown').filter({ visible: true }).last(); return pop.getByTitle(name, { exact: true }).or(pop.getByText(name, { exact: true })).filter({ visible: true }).first(); }      // no name: the drop-down itself
+  /** Picks records in a relation field: a drop-down with a search, or a button that opens a window with a list. */
+  private async choose(loc: Locator, f: Field, names: string[]) {
+    const combo = loc.getByRole('combobox');
+    for (const n of names) {
+      if (tidy(await loc.innerText()).includes(n) && await loc.getByTitle(n, { exact: true }).count()) continue;                     // it stands there already, for example as the default
+      if (await combo.count()) {
+        await combo.first().click({ force: true }); const hit = this.offered(n);
+        await expect(async () => { await combo.first().fill(''); await combo.first().fill(n); await expect(hit).toBeVisible({ timeout: 6_000 }); }, `"${f.name}" offers "${n}"`).toPass({ timeout: 45_000 });   // the search knows a new record only after a while
+        await hit.click(); await expect(loc, `"${f.name}" holds "${n}"`).toContainText(n);
+      } else {
+        await loc.getByRole('button').or(loc.locator('.relateRecordBtn')).first().click(); const pick = this.page.getByRole('menuitem', { name: /Select|Existing|Link/ }); if (await pick.first().isVisible().catch(() => false)) await pick.first().click();   // no name
+        const win = this.page.getByRole('dialog').filter({ visible: true }).last(), hit = win.getByText(n, { exact: true }).last(), find = win.getByRole('textbox').or(win.locator('input')).first();
+        await expect(async () => { await find.fill(n); await find.press('Enter'); await expect(hit).toBeVisible({ timeout: 6_000 }); }, `the window of "${f.name}" lists "${n}"`).toPass({ timeout: 45_000 }); await hit.click();
+        const ok = win.getByRole('button', { name: /^(OK|Confirm)/ }); if (await ok.isVisible().catch(() => false)) await ok.click();
+      }
+    }
+    await this.settled(5_000);
+  }
+  /** The picker of a relation does not offer this record. */
+  async expectNotOffered(name: string, word: string, of?: string) {
+    const [loc] = await this.reach(name, of), combo = loc.getByRole('combobox').first(); await combo.click({ force: true }); await Promise.all([this.page.waitForResponse(r => /GetFilterRows|RelationRows/.test(r.url()), { timeout: 15_000 }).catch(() => null), combo.fill(word)]); await this.settled();
+    await expect(this.offered(word), `"${name}" does not offer "${word}"`).toHaveCount(0); await combo.press('Tab');
+  }
+  /** Adds one line to a table on the form, in the line's own window. */
+  async addRow(table: string, values: Record<string, Value>) {
+    const [loc, f] = await this.reach(table), child = f.to!; const before = await this.rowsShown(table);
+    await loc.getByRole('button', { name: f.type === 34 ? /Add a row$/ : /\S/ }).first().click(); await this.settled(5_000);
+    if (f.type === 34) { await expect.poll(() => this.rowsShown(table)).toBe(before + 1); await this.openRow(table, before + 1); await this.fill(values, child); await this.closeRow(); return ''; }
+    const fresh = this.page.getByRole('menuitem', { name: /New|Create/ }); if (await fresh.first().isVisible().catch(() => false)) await fresh.first().click();
+    await expect(this.page.getByRole('dialog').last().getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(); await this.fill(values, child); return this.submit();
+  }
+  private heads(table: string) { return this.field(table).locator('.control-rowHead:not(.row-head):not(.row-id-undefined)').filter({ has: this.page.locator('.open') }); }                                 // no name: the number in front of a line
+  async rowsShown(table: string) { return this.heads(table).count(); }
+  async openRow(table: string, n: number) { const h = this.heads(table).nth(n - 1); await h.hover(); await h.locator('.open').click({ force: true }); await expect(this.page.getByRole('dialog').last().getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(5_000); }   // no name
+  async closeRow() { const d = this.page.getByRole('dialog').filter({ visible: true }).last(); const n = await this.page.getByRole('dialog').filter({ visible: true }).count(); await d.locator('.icon-close, .hap-modal-close').filter({ visible: true }).first().click(); await expect(this.page.getByRole('dialog').filter({ visible: true })).toHaveCount(n - 1); }   // no name
+  async editRow(table: string, n: number, values: Record<string, Value>) { const [, f] = await this.reach(table); await this.openRow(table, n); await this.fill(values, f.to!); if (f.type === 34) await this.closeRow(); else { await this.save(); await this.closeRow(); } }
+
+  // ── saving ─────────────────────────────────────────────────────────────────────────────────────
+  private okButton(win: Locator, label = '') { return label ? win.getByRole('button', { name: label, exact: true }).last() : win.getByRole('button').filter({ visible: true }).filter({ hasText: /\S/, hasNotText: /^\W*(Cancel|Close|Save as Draft|Save & New|Discard|No|Edit Now|Add a row|Batch Operation)\W*$/ }).last(); }
+  /** Presses a button that saves, and waits for the server's answer. A refusal of the form is reported at once, in its own words. */
+  private async sent(call: string, click: () => Promise<unknown>): Promise<any> {
+    const n = this.writes.length, got = () => this.writes.slice(n).find(w => w.call === call); let said: string[] = []; await click();
+    await expect.poll(async () => !!got() || (said = await this.complaints()).some(c => /please (correct|fill)|must|cannot|can't|required|not allowed|already|invalid/i.test(c)), { message: `${call}: an answer of the server`, timeout: 45_000, intervals: [100, 250] }).toBe(true);
+    const w = got(); if (!w) throw new Error(`The form refused to save: ${said.join(' | ')}`); expect(w.ok, `the server saved it (${JSON.stringify(w.body).slice(0, 300)})`).toBe(true); return w.body;
+  }
+  /** Presses the last button of the new form and returns the id of the new record. */
+  async submit(label = ''): Promise<string> {
+    const j = await this.sent('AddWorksheetRow', () => this.okButton(this.page.getByRole('dialog').filter({ visible: true }).last(), label).click());
+    const id = j.data?.data?.rowid || j.data?.rowid; expect(id, 'id of the new record').toBeTruthy(); await this.settled(); return id;
+  }
+  async create(name: string, values: Record<string, Value>, view?: string): Promise<string> { await this.openNew(name, view); await this.fill(values); return this.rowId = await this.submit(); }
+  /** Saves what was typed on an open record. */
+  async save() { await this.sent('UpdateWorksheetRow', this.clickSave); await this.settled(); }
+  /** What HAP says is wrong now: under a field, in the window "Please correct form errors", in a short message, or in a question window. Labels of fields do not count. */
+  async complaints(): Promise<string[]> {
+    return [...new Set((await this.page.locator('.customFormErrorMessage, [class*=rrorMessage], .customFormItemError, .hap-message-notice, .hap-notification-notice, .mdAlertDialog, .alertDialog').or(this.page.getByRole('dialog').filter({ hasText: /Please correct form errors/ })).filter({ visible: true })                          // no name
+      .evaluateAll(es => es.map((e: any) => { const f = e.closest('.customFormItem')?.querySelector('.controlLabelName')?.innerText; return (f ? f + ': ' : '') + e.innerText; }))).map(tidy).filter(Boolean))];
+  }
+  /** The form (or the server) refuses, says why, and nothing is stored. act = what should be refused; by default pressing the form's last button. Returns what it said. */
+  async expectRefused(why: RegExp, act: () => Promise<unknown> = async () => this.okButton(this.page.getByRole('dialog').filter({ visible: true }).last()).click()): Promise<string> {
+    const n = this.writes.length, seen = new Set<string>(); await act();
+    await expect.poll(async () => { (await this.complaints()).forEach(c => seen.add(c)); return [...seen].join(' | '); }, { message: `the app refuses and says ${why}`, intervals: [100, 200, 300] }).toMatch(why); await this.settled();
+    expect(this.writes.slice(n).filter(w => w.ok).map(w => w.call), 'nothing was stored').toEqual([]); return [...seen].join(' | ');
+  }
+  /** Saving an open record, for expectRefused. */
+  clickSave = async () => { await this.page.getByText('Save', { exact: true }).filter({ visible: true }).last().click(); };
+  /** Closes the window "Please correct form errors", when it is there. */
+  async closeErrors() { const b = this.page.getByRole('button', { name: /Edit Now/ }); if (await b.isVisible().catch(() => false)) await b.click(); }
+
+  // ── what the screen shows ──────────────────────────────────────────────────────────────────────
+  /** The text of a field, as a person reads it. undefined: the field is not on the form. */
+  async value(name: string, of?: string): Promise<string | undefined> {
+    const f = field(of ? screen(of) : this.cur, name), loc = this.field(name, of); if (!(await loc.isVisible()) && f.tab) await this.tab(f.tab).catch(() => {}); if (!(await loc.isVisible())) return undefined;
+    return tidy(await loc.evaluate((el, [type, hint]) => {
+      const t = (s: any) => String(s || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(), box: any = el.querySelector('.customFormItemControl') || el, help = [...box.querySelectorAll('.descBox')].map((e: any) => t(e.innerText)).filter(Boolean), text = (e: any) => help.reduce((s, h) => t(s.replace(h, ' ')), t(e.innerText));
+      const on = box.querySelector('[role=switch],[role=checkbox],input[type=checkbox]'); if (type === 36 && on) return on.getAttribute('aria-checked') === 'true' || on.checked ? 'on' : 'off';
+      if ([9, 10, 11].includes(type as number)) {
+        const all = [...box.querySelectorAll('.hap-radio-wrapper, .hap-checkbox-wrapper, .ming.Radio, .ming.Checkbox')] as any[]; if (all.length) return all.filter(e => /(^|[\s-])checked(\s|$)/.test(e.className)).map(e => t(e.getAttribute('title') || e.innerText)).join(', ');
+        const bar = [...box.querySelectorAll('.scaleText')] as any[]; if (bar.length) { const big = [...box.querySelectorAll('.pointItem')].findIndex((e: any) => e.querySelector('[class*=active], .current')); if (big >= 0) return t(bar[big].innerText); return bar.filter(e => { const m = getComputedStyle(e).color.match(/[\d.]+/g)!.map(Number); return (m[0] + m[1] + m[2]) / 3 < 120; }).map(e => t(e.innerText)).pop() || ''; }
+      }
+      const cards = [...box.querySelectorAll('.recordCoverCard')] as any[]; if (cards.length) return cards.map(k => t((k.querySelector('[title]') || k).getAttribute('title') || k.innerText)).join(', ');
+      const inputs = [...box.querySelectorAll('input:not([type=hidden]):not([role=combobox]),textarea')].filter((i: any) => i.value) as any[]; if (inputs.length && type !== 34 && type !== 29) return inputs.map(i => t(i.value)).join(' ');
+      const ph = box.querySelector('.hap-select-placeholder'), txt = text(box); return (ph && t(ph.innerText) === txt) || (hint && t(hint) === txt) ? '' : txt;
+    }, [f.type, f.hint || ''] as const));
+  }
+  /** What the open form shows, retried until it is so: {Status: 'Sales Order', Total: 792, Customer: /Kedai/}. */
+  async expectShown(want: Record<string, Want>, of?: string) { for (const [k, w] of Object.entries(want)) await expect.poll(async () => { const v = await this.value(k, of); return v !== undefined && fits(v, w) ? 'as expected' : `"${v}"`; }, { message: `${k} should show ${w}` }).toBe('as expected'); }
+  /** Waits until the stored record is so, then opens it anew and reads the same on the screen. */
+  async expectSaved(name: string, rowId: string, want: Record<string, Want>, timeout = 60_000) { await new Stored(this.page.request, false).until(name, rowId, want, timeout); await this.open(name, rowId); await this.expectShown(want); }
+  async expectHidden(...names: string[]) { await this.settled(); for (const n of names) expect(await this.value(n), `"${n}" is not shown`).toBeUndefined(); }
+  /** The field is shown, but this role cannot type in it. */
+  async expectReadOnly(...names: string[]) { for (const n of names) { const [loc] = await this.reach(n); await expect(loc.locator('.customFormReadonly, .controlDisabled, .hap-select-disabled, [disabled], .customFormNull').first(), `"${n}" is read-only`).toBeVisible(); } }
+
+  // ── custom buttons ─────────────────────────────────────────────────────────────────────────────
+  private groups() { return this.page.locator('.recordHeader .customButtonsCon .hap-dropdown-trigger, .recordHeader .customButtonsCon .moreBtn').filter({ visible: true }); }   // no name: a group of buttons
+  /** The custom buttons of the open record that can be pressed, those in a group too. */
+  async buttons(): Promise<string[]> {
+    await this.settled(); const top = this.page.locator('.recordHeader .recordCustomButton').filter({ visible: true }), names = (await top.evaluateAll(es => es.filter((e: any) => !e.disabled).map(e => e.getAttribute('title') || (e as any).innerText))).map(tidy), out: string[] = [];   // no name
+    for (let i = 0; i < await this.groups().count(); i++) { const g = this.groups().nth(i), label = tidy(await g.innerText()); await g.click(); const items = this.page.getByRole('menuitem').filter({ visible: true }); await expect(items.first()).toBeVisible(); out.push(...(await items.evaluateAll(es => es.filter(e => e.getAttribute('aria-disabled') !== 'true').map(e => e.getAttribute('title') || (e as any).innerText))).map(tidy)); await g.click(); await expect(items).toHaveCount(0).catch(() => this.page.keyboard.press('Tab')); const k = names.indexOf(label); if (k >= 0) names.splice(k, 1); }
+    return [...names, ...out];
+  }
+  async expectButtons(...names: string[]) { await expect(async () => { const b = await this.buttons(); expect(names.filter(n => !b.includes(n)), `missing; there are: ${b.join(', ')}`).toEqual([]); }).toPass({ timeout: 45_000 }); }
+  async expectNoButtons(...names: string[]) { const b = await this.buttons(); expect(names.filter(n => b.includes(n)), 'should not be offered').toEqual([]); }
+  private async find(name: string): Promise<Locator> {
+    const top = this.page.locator('.recordHeader').getByTitle(name, { exact: true }).filter({ visible: true }).first(); await this.settled(); if (await top.isVisible()) return top;
+    for (let i = 0; i < await this.groups().count(); i++) { const g = this.groups().nth(i); await g.click(); const it = this.page.getByRole('menuitem').filter({ visible: true }).filter({ hasText: new RegExp(`^\\W*${esc(name)}\\s*$`) }); await expect(this.page.getByRole('menuitem').filter({ visible: true }).first()).toBeVisible(); if (await it.count()) return it.first(); await g.click(); }
+    throw new Error(`No button "${name}" on this record`);
+  }
+  /** Presses a custom button. fill = values for its window (of = the screen that window belongs to). stop: only open the window and leave it. */
+  async press(name: string, o: { fill?: Record<string, Value>; of?: string; stop?: boolean; ok?: string } = {}) {
+    if (LEAVES.test(name) && !o.stop) throw new Error(`"${name}" would leave the app (e-mail, link, payment, tax office): the test has to be Blocked`);
+    const meta: Button | undefined = this.cur.buttons.find(b => b.name === name), b = await this.find(name), n = this.writes.length; await b.click();
+    const win = this.page.getByRole('dialog').filter({ visible: true }).last();
+    if (meta && (meta.click !== 1 || meta.confirm) || o.fill || o.stop) { await expect(win, `the window of "${name}"`).toBeVisible({ timeout: 30_000 }); if (meta?.click === 3) await expect(win.getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(); if (o.fill) await this.fill(o.fill, o.of); if (o.stop) return; await this.okButton(win, o.ok).click(); }
+    await expect.poll(() => this.writes.length - n, { message: `"${name}" reached the server`, timeout: 45_000 }).toBeGreaterThan(0); expect(this.writes.slice(n).filter(w => !w.ok).map(w => `${w.call}: ${JSON.stringify(w.body).slice(0, 200)}`), `the server accepted "${name}"`).toEqual([]); await this.settled();
+  }
+  /** Opens the record's own menu (the three dots) and returns what it offers. */
+  private async recordMenu(): Promise<Locator> {
+    await this.settled(); await this.page.locator('.recordHeader .moreBtn').filter({ visible: true }).last().click();                                                                                          // no name
+    const items = this.page.getByRole('menuitem').or(this.page.locator('.hap-dropdown .MenuItem, .ming.Menu .MenuItem')).filter({ visible: true }); await expect(items.first(), 'the menu of the record is open').toBeVisible(); return items;      // no name
+  }
+  async recordMenuItems(): Promise<string[]> { const i = await this.recordMenu(), names = (await i.allInnerTexts()).map(tidy).filter(Boolean); await this.page.keyboard.press('Escape'); return names; }
+  async expectCanDelete() { expect((await this.recordMenuItems()).filter(x => /^Delete/.test(x)), 'the menu of the record offers Delete').toHaveLength(1); }
+  async expectCannotDelete() { const names = await this.recordMenuItems(); expect(names.length, 'the menu of the record offers something').toBeGreaterThan(0); expect(names.filter(x => /^Delete/.test(x)), `Delete is not offered (there is: ${names.join(', ')})`).toEqual([]); }
+  /** Deletes the open record through its own menu. Only a record of this run: its title carries the run's mark. */
+  async deleteOwn(title: string) {
+    if (!title.includes(this.prefix)) throw new Error('Only records of this run may be deleted'); await expect(this.page.getByText(title).first()).toBeVisible();
+    await (await this.recordMenu()).filter({ hasText: /Delete/ }).last().click(); const win = this.page.getByRole('dialog').filter({ visible: true }).last(), n = this.writes.length; await win.getByRole('button', { name: /^(Delete|OK|Confirm)$/ }).last().click();
+    await expect.poll(() => this.writes.slice(n).filter(w => w.ok && w.call === 'DeleteWorksheetRows').length, { message: 'the server deleted the record' }).toBe(1);
+  }
+}
