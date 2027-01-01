@@ -24,7 +24,7 @@ If a run is killed: leave the role by the cross at the foot of the menu, or star
 |---|---|
 | `tests/<module>/flows.json` | the userflows: id, role, preconditions, steps, expected result, where that is written down |
 | `tests/<module>/<module>.spec.ts` · `triage.json` | the tests · what each failure is |
-| `tests/explore/` | the look at the menu as each role (module map) |
+| `tests/explore/` · `tests/smoke/` | the look at the menu as each role (module map) · trials of the helper itself (not counted) |
 | `lib/ems.ts` · `role.ts` · `admin.ts` · `test.ts` · `evidence.ts` | what a person does on a HAP screen · role debug on and off · reads what is saved, as admin · `flow`, `as`, `also`, `blocked` · masked pictures |
 | `data/read.py` | reads the names and ids of screens, fields, buttons, rules and roles again (only reads) |
 | `GUIDE.md` | how the flows and tests are written |
