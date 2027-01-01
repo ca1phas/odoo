@@ -72,6 +72,8 @@ blocked('SALES-09');
 - delete: `expectCanDelete()` `expectCannotDelete()` `deleteOwn(title)`
 - admin, reads only: `stored.get(screen, id, [fields])` `find(screen, word, [fields])` `related(screen, id, table, [fields])` `until(screen, id, {…})` `untilRelated(screen, id, table, count, [fields])`
 - after `as(…)` the browser shows an empty page: open a list or a record before you do anything more on screen.
+- HAP keeps worksheets with their rights in the browser. `as(…)` throws that away before and after a role, so never switch a role in another way.
+- a choice that is the default already stays as it is when you `set` it again; `expectListed` and `expectNotListed` know HAP's text *No result on …*.
 - **inside `as(…)`** use `seen` in place of `stored`: the same reads, with the rights of the active role (the id of a record an automation made, waiting for a value). `stored` refuses there, because it stands for the admin's check
 - values: a date `'2027-01-31'` (or `day(7)`), a tick box `true`, a choice by its words, a relation by the record's name, several as a list; wanted: text, number, `/regex/`, a date, `''` for empty, a function.
 - `also('what', async () => …)`: a stated requirement **beside** the main goal. When only such ones fail, the flow is *partly*.

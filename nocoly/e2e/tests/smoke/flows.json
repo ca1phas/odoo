@@ -120,5 +120,16 @@
   "expected": [],
   "spec": "",
   "assumed": true
+ },
+ {
+  "id": "SMOKE-10",
+  "role": "Sales Manager",
+  "title": "Picking a role by hand gives the same as the way the tests switch",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
  }
 ]

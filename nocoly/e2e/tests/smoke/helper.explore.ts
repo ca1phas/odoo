@@ -1,4 +1,5 @@
 import { expect, flows } from '../../lib/test';
+import { byHand, enterRole, leaveRole } from '../../lib/role';
 const { flow } = flows(__filename);
 flow('SMOKE-01', async ({ ems, stored, name, as }) => {
   const title = name('first enquiry'); let id = '';
@@ -53,4 +54,11 @@ flow('SMOKE-09', async ({ ems, name, as }) => {      // a choice that is the def
     await ems.openList('Products', 'List'); await ems.expectNotListed(desk + ' nowhere'); await expect(ems.expectListed(desk + ' nowhere'), 'a record that is not there is not taken for listed').rejects.toThrow(/stands in the list/);
     await ems.expectListed(desk); await expect(ems.expectNotListed(desk), 'a record that is there is seen').rejects.toThrow(/does not stand/);
   });
+});
+flow('SMOKE-10', async ({ ems }) => {      // role debug by hand gives the same as the faster way that the tests use
+  await ems.openList('Operation Deck', 'Contacts'); const seen: string[][] = [], tabs = async () => (await ems.page.locator('[class*=viewsScroll]').first().innerText()).split(/\s*\n\s*/).filter(Boolean);
+  await byHand(ems.page, 'Sales Manager'); try { await ems.openList('Operation Deck', 'Contacts'); seen.push(await tabs(), (await ems.menu()).sort()); } finally { await leaveRole(ems.page); }
+  await enterRole(ems.page, 'Sales Manager'); try { await ems.openList('Operation Deck', 'Contacts'); seen.push(await tabs(), (await ems.menu()).sort()); } finally { await leaveRole(ems.page); }
+  await ems.openList('Operation Deck', 'Contacts'); console.log(JSON.stringify(seen[0]), seen[1].length, 'screens; as admin again:', (await tabs()).length);
+  expect(seen[0]).toEqual(['CRM', 'Sales', 'Contacts']); expect(seen[2]).toEqual(seen[0]); expect(seen[3]).toEqual(seen[1]); expect((await tabs()).length, 'the admin sees all pages again').toBeGreaterThan(10);
 });
