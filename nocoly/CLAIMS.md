@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2027-01-01 12:30 | 2027-01-02 23:59 | Li Wei | Inventory | test records only: Transfers, Batch Transfers, Stock, Scrap, Lots & Serial Numbers, Packages, Activities, Courier Shipments | none | **Acceptance test, first part: tests with the roles *Inventory User* and *Inventory Administrator*, on the screen.** Test records are named TEST …, in the warehouses TWY and TWB. No role is changed. What does not work is repaired here when it belongs to Inventory, and written below as a request when it does not. |
 
 ## Requests to other modules' owners
 
