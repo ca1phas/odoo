@@ -62,15 +62,27 @@ export class Ems {
     const input = box.getByRole('textbox').or(box.locator('input')).first(); if (!(await input.isVisible())) await box.locator('.icon-search').first().click();                                                   // no name
     await input.fill(word); await Promise.all([this.page.waitForResponse(r => /\/GetFilterRows(\?|$)/.test(r.url()), { timeout: 15_000 }).catch(() => null), input.press('Enter')]); await this.settled();
   }
-  async expectListed(word: string) { await this.search(word); await expect(this.page.getByText(word).first(), `"${word}" stands in the list`).toBeVisible(); }
-  async expectNotListed(word: string) { await this.search(word); await expect(this.page.getByText(word), `"${word}" does not stand in the list`).toHaveCount(0); }
+  /** The places where this text stands in the list. An empty list repeats the word itself (No result on "…"): that one does not count. */
+  private async listed(word: string) { return this.page.getByText(word).filter({ visible: true }).evaluateAll(es => es.filter(e => !/^\s*No result on/.test(e.textContent || '') && !/^\s*No result on/.test(e.parentElement?.textContent || '')).length); }
+  async expectListed(word: string) { await this.search(word); await expect.poll(() => this.listed(word), { message: `"${word}" stands in the list` }).toBeGreaterThan(0); }
+  async expectNotListed(word: string) { await this.search(word); await expect.poll(() => this.listed(word), { message: `"${word}" does not stand in the list` }).toBe(0); }
 
   // ── forms ──────────────────────────────────────────────────────────────────────────────────────
   /** The window on top, or the page. */
   private async top(): Promise<Locator> { const d = this.page.getByRole('dialog').filter({ visible: true }); const n = await d.count(); return n ? d.nth(n - 1) : this.page.locator('body'); }
   /** A field on the open form. of = the screen the field belongs to, when a window shows another screen's form. */
   field(name: string, of?: string): Locator { const s = of ? screen(of) : this.cur; return this.page.getByTestId(new RegExp(`^formItem-.*${field(s, name).id}$`)).filter({ visible: true }).last(); }
-  async tab(name: string) { await (await this.top()).getByText(new RegExp(`^\\s*${esc(name)}\\s*(\\(\\d+\\))?\\s*$`)).filter({ visible: true }).last().click(); await this.settled(5_000); }
+  async tab(name: string) {
+    const top = await this.top(), re = new RegExp(`^\\s*${esc(name)}\\s*(\\(\\d+\\))?\\s*$`), bar = top.locator('.sectionTabItem').filter({ hasText: re }).filter({ visible: true });                     // no name
+    await expect(bar.or(top.getByText(re).filter({ visible: true })).first(), `the tab "${name}" is there`).toBeVisible(); const all = await bar.count() ? bar : top.getByText(re).filter({ visible: true });
+    await this.pressable(all, `the tab "${name}" can be pressed`, true); await this.settled(5_000);
+  }
+  /** HAP keeps second copies of some bars (Save, the tabs) behind the page. Presses the one that a person can see: nothing lies over it. */
+  private async pressable(all: Locator, message: string, scroll = false) {
+    let n = -1;
+    await expect.poll(async () => n = await all.evaluateAll((els, scroll) => els.reduce((found, e, i) => { if (scroll) e.scrollIntoView({ block: 'center', inline: 'center' }); const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return t && (e.contains(t) || t === e.parentElement) ? i : found; }, -1), scroll), { message, intervals: [100, 250] }).toBeGreaterThan(-1);
+    if (scroll) await all.nth(n).evaluate(e => e.scrollIntoView({ block: 'center', inline: 'center' })); await all.nth(n).click();
+  }
   /** Brings a field into sight, on another tab of the form when needed. */
   private async reach(name: string, of?: string): Promise<[Locator, Field]> {
     const s = of ? screen(of) : this.cur, f = field(s, name), loc = this.field(name, of);
@@ -90,7 +102,7 @@ export class Ems {
       case 36: { const b = loc.getByRole('switch').or(loc.getByRole('checkbox')).first(); if ((await b.isChecked()) !== (value === true || value === 'on')) await b.click(); return; }
       case 9: case 10: case 11: {
         const wants = Array.isArray(value) ? value : [text], combo = loc.getByRole('combobox');
-        for (const w of wants) if (await combo.count()) { await combo.first().click({ force: true }); await this.offered(w).click(); } else await loc.getByText(w, { exact: true }).first().click();
+        for (const w of wants) if (await combo.count()) { await combo.first().click({ force: true }); await this.offered(w).click(); } else await this.pick(loc, w);
         if (wants.length > 1 && await combo.count()) await combo.first().press('Tab'); return;
       }
       case 15: case 16: {
@@ -115,6 +127,12 @@ export class Ems {
         await expect(async () => { await edit(textbox); await textbox.click(); await expect(textbox).toBeFocused(); await textbox.fill(text); await textbox.press('Tab'); await expect.poll(holds, { timeout: 2_500, message: `"${name}" holds "${text.slice(0, 80)}", it shows "${(await this.value(name, of) ?? '').slice(0, 160)}"` }).toBe(true); }).toPass({ timeout: 20_000 });
       }
     }
+  }
+  /** Chooses one of the round or square boxes of a choice field. A click on a box that is chosen already, for example as the default, would empty the field. */
+  private async pick(loc: Locator, name: string) {
+    const box = loc.getByRole('radio', { name, exact: true }).or(loc.getByRole('checkbox', { name, exact: true })).first(), word = loc.getByText(name, { exact: true }).first();
+    await expect(box.or(word).first()).toBeVisible(); if (!(await box.count())) return word.click();
+    await expect(async () => { if (!(await box.isChecked())) await word.click(); await expect(box).toBeChecked({ timeout: 2_000 }); }, `"${name}" is chosen`).toPass({ timeout: 15_000 });
   }
   /** A choice in the drop-down that is open now. */
   private offered(name: string) { const pop = this.page.locator('.hap-select-dropdown').filter({ visible: true }).last(); return pop.getByTitle(name, { exact: true }).or(pop.getByText(name, { exact: true })).filter({ visible: true }).first(); }      // no name: the drop-down itself
@@ -185,11 +203,7 @@ export class Ems {
     expect(this.writes.slice(n).filter(w => w.ok).map(w => w.call), 'nothing was stored').toEqual([]); return [...seen].join(' | ');
   }
   /** Saving an open record, for expectRefused. */
-  clickSave = async () => {                                                     // HAP keeps a second, empty bar with Save behind the header of the page: only the one a person can see and press counts
-    const all = this.page.getByText('Save', { exact: true }).filter({ visible: true }); let n = -1;
-    await expect.poll(async () => n = await all.evaluateAll(els => els.reduce((found, e, i) => { const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return t && (e.contains(t) || t === e.parentElement) ? i : found; }, -1)), { message: 'a Save that can be pressed', intervals: [100] }).toBeGreaterThan(-1);
-    await all.nth(n).click();
-  };
+  clickSave = async () => this.pressable(this.page.getByText('Save', { exact: true }).filter({ visible: true }), 'a Save that can be pressed');
   /** Closes the window "Please correct form errors", when it is there. */
   async closeErrors() { const b = this.page.getByRole('button', { name: /Edit Now/ }); if (await b.isVisible().catch(() => false)) await b.click(); }
 

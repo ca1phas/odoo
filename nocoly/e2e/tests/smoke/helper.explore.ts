@@ -45,3 +45,12 @@ flow('SMOKE-08', async ({ ems, stored, name }) => {  // refused, corrected, sent
   const tag = name('tag'); await ems.openNew('CRM Tags'); await ems.expectRefused(/Tag Name/); await ems.closeErrors(); await ems.fill({ 'Tag Name': tag }); const id = await ems.submit();
   await stored.until('CRM Tags', id, { 'Tag Name': tag }); await ems.open('CRM Tags', id); await ems.deleteOwn(tag);
 });
+flow('SMOKE-09', async ({ ems, name, as }) => {      // a choice that is the default already, a tab on the page of a record, a list without and with the record
+  const desk = name('chosen desk'); let id = '';
+  await as('Product Manager', async () => {
+    id = await ems.create('Products', { Name: desk, 'Product Type': 'Goods', 'Sales Price': 5 }); await ems.expectSaved('Products', id, { 'Product Type': 'Goods' });
+    for (const t of ['Attributes & Variants', 'Accounting', 'Stock', 'General Information']) { await ems.tab(t); console.log(t, '→', (await ems.page.locator('.sectionTabItem.active').allInnerTexts()).join(',')); await expect(ems.page.locator('.sectionTabItem.active').filter({ hasText: t }).first()).toBeVisible(); }
+    await ems.openList('Products', 'List'); await ems.expectNotListed(desk + ' nowhere'); await expect(ems.expectListed(desk + ' nowhere'), 'a record that is not there is not taken for listed').rejects.toThrow(/stands in the list/);
+    await ems.expectListed(desk); await expect(ems.expectNotListed(desk), 'a record that is there is seen').rejects.toThrow(/does not stand/);
+  });
+});

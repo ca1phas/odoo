@@ -109,5 +109,16 @@
   "expected": [],
   "spec": "",
   "assumed": true
+ },
+ {
+  "id": "SMOKE-09",
+  "role": "Product Manager",
+  "title": "Keeps a default choice, opens tabs and reads an empty list rightly",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
  }
 ]
