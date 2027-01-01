@@ -52,7 +52,8 @@ export class Ems {
   }
 
   // ── lists ──────────────────────────────────────────────────────────────────────────────────────
-  newButton() { return this.page.getByRole('button', { name: new RegExp(`${esc(this.cur.newLabel || 'Record')}$`) }).first(); }
+  /** The + button of the list. A quick filter above the list can have the same name (Status: Purchase Order); that one can be switched on and off, so it has aria-pressed. */
+  newButton() { return this.page.getByRole('button', { name: new RegExp(`${esc(this.cur.newLabel || 'Record')}$`) }).and(this.page.locator('button:not([aria-pressed]), [role=button]:not([aria-pressed])')).first(); }
   async expectCanAdd() { await expect(this.newButton(), `${this.cur.name}: the "${this.cur.newLabel}" button`).toBeVisible({ timeout: 30_000 }); }
   async expectCannotAdd() { await this.settled(); await expect(this.newButton(), `${this.cur.name}: no "${this.cur.newLabel}" button`).toBeHidden(); }
   /** Searches the open list with its own magnifier. */
