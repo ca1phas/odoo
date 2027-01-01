@@ -12,6 +12,7 @@
 
 | Since | Until | Holder (role, session) | Module | Worksheets | Workflows | Note |
 |---|---|---|---|---|---|---|
+| 2027-01-01 16:50 | 2027-01-02 23:59 | Li Wei | Inventory | test records only: Warehouses, Locations, Operation Types, Routes, Stock Rules, Storage Categories, Package Types, Putaway Rules, Reordering Rules, Delivery Methods, Transfers, Stock, Landed Costs | none | **Acceptance test, second part: the role *Inventory Administrator*, on the screen.** Test records are named TEST …, in the warehouses TWY and TWB and one new one (TEST UAT U2 House). Rules for the test products make RFQs for the vendor Sinar Teknologi; they are cancelled at the end. No role is changed. What does not work is repaired here when it belongs to Inventory, and written below as a request when it does not. |
 
 ## Requests to other modules' owners
 
