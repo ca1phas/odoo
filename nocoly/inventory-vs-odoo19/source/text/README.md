@@ -92,7 +92,7 @@ Li Wei decided on all six points on 28 December 2026.
 
 | Evidence of the {{S}} items that are called "same" | Items |
 |---|---|
-| Seen on the screen by the sessions of Inventory, 25 to 30 Dec (S-…) | {{E_S}} |
+| Seen on the screen by the sessions of Inventory, 25 Dec to 1 Jan (S-…) | {{E_S}} |
 | Seen in the browser test of hong (Travis), 24 and 25 Dec (UF:…) | {{E_UF}} |
 | Tried through the API only, not on the screen (A-…) | {{E_A}} |
 | A rule or a setting that hong (Travis) tried in the browser on 24 Dec (N…) | {{E_N}} |

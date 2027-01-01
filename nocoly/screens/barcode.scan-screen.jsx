@@ -775,7 +775,16 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
       const g1 = v1 ? null : await fromGs1(c);
       const b1 = v1 || (g1 && g1.v) ? null : findPackaging(c) || (await latePackaging(c));
       const p1 = v1 || (g1 && g1.v) || (b1 && (await product(b1.variantId)));
-      if (!p1) return (await learn(c)) ? handleScan(c) : fail('Scan a product to start this transfer.');
+      if (!p1) {
+        if (await learn(c)) return handleScan(c);
+        // a lot or serial number says which product it is; the number of another transfer opens that transfer
+        const [found, others] = await Promise.all([findLots(c), rows(WS.transfer, [textEq(F.tName, c)], { size: 2 })]);
+        const lots = found.lots.filter((x) => relId(x[F.lotProduct]));
+        if (lots.length > 1) return fail('Lot/serial ' + c + ' is used by ' + lots.length + ' products. Scan the product first.');
+        if (lots.length) return startDraft(t, await product(relId(lots[0][F.lotProduct])), { lotId: lots[0].rowid, lotName: lots[0][F.lotName] });
+        if (others.length && others[0].rowid !== t.id) { note('Opening ' + c + '…'); return openTransfer(others[0].rowid); }
+        return fail('Scan a product to start this transfer.');
+      }
       return startDraft(t, p1, b1 ? { uomId: b1.uomId } : (g1 && g1.want) || {});
     }
     const s = ssRef.current;
@@ -821,6 +830,8 @@ function BarcodeScreen({ value, onChange, disabled, formData, env, currentContro
     if (transfers.length) { note('Opening ' + c + '…'); return openTransfer(transfers[0].rowid); }
     const op = Object.values(m.ops).find((o) => o.barcode && o.barcode === c);
     if (op) return openList(op);
+    // taken from our stock: the lot says the product, which is added or refused as if the product was scanned
+    if (lots.length === 1 && srcInternal(t)) return scanProduct(await product(relId(lots[0][F.lotProduct])), { lotId: lots[0].rowid, lotName: lots[0][F.lotName] });
     if (lots.length) return fail('Lot/serial ' + c + ' belongs to ' + relName(lots[0][F.lotProduct]) + ', which is not in this transfer.');
     if (bare) return scanLotFor({ id: bare.id, counted: true }, c);
     if (moreOf(t, s.again)) return scanProduct(await product(s.again), { lotName: c });

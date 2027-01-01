@@ -7,7 +7,7 @@ screen, button, filter, field, print, refusal, warning and automatic action of O
 
 | Result | Items | Meaning |
 |---|---|---|
-| **Same** | 1,087 | EMS does the same. The list names the test that shows it; 7 have no test yet |
+| **Same** | 1,087 | EMS does the same. The list names the test that shows it; 6 have no test yet |
 | **Different** | 368 | The function is there and works in another way, or stands in another place |
 | **Missing** | 164 | Not in EMS |
 | **Other module** | 100 | It belongs to Products, Sales, Purchase, Invoicing, Contacts, Manufacturing or Maintenance. 58 are there, 42 are not there or were not compared: [list](other-modules.md) |
@@ -37,7 +37,7 @@ What to do with the 368 + 164 items that are different or missing (a proposal, e
 | [`missing-and-different.md`](missing-and-different.md) | The 368 + 164 items by topic and importance. **Work from this one** |
 | [`new-company.md`](new-company.md) | What a new company sets up from zero, and what is still fixed in EMS: what Odoo does, and whether to change it |
 | [`found-by-name.md`](found-by-name.md) | Where a workflow, a rule or a screen finds a record by its name |
-| [`not-tested.md`](not-tested.md) | The 7 items that are called "same" without a test, for the acceptance test |
+| [`not-tested.md`](not-tested.md) | The 6 items that are called "same" without a test, for the acceptance test |
 | [`other-modules.md`](other-modules.md) | The 100 items of other modules |
 | [`tests.md`](tests.md) | The tests that are named as evidence |
 | [`all-items.csv`](all-items.csv) | All items in one table, for a spreadsheet |
@@ -199,12 +199,12 @@ Li Wei decided on all six points on 28 December 2026.
 
 | Evidence of the 1,087 items that are called "same" | Items |
 |---|---|
-| Seen on the screen by the sessions of Inventory, 25 to 30 Dec (S-…) | 925 |
+| Seen on the screen by the sessions of Inventory, 25 Dec to 1 Jan (S-…) | 926 |
 | Seen in the browser test of hong (Travis), 24 and 25 Dec (UF:…) | 81 |
 | Tried through the API only, not on the screen (A-…) | 57 |
 | A rule or a setting that hong (Travis) tried in the browser on 24 Dec (N…) | 15 |
 | Read in the settings, or seen in the run history of a workflow (the reordering of every morning at 05:30) | 2 |
-| **Not tested** ([list](not-tested.md)) | 7 |
+| **Not tested** ([list](not-tested.md)) | 6 |
 
 A field, a button or a screen counts as tested when a test used it. A refusal, a filter or something that happens by itself counts as tested only when somebody made it happen.
 

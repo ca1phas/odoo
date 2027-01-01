@@ -891,6 +891,35 @@ these after a repair; two work in another way. Three are left for the acceptance
 - **From 00:58 to 01:01** on 1 January a first version was live in which the count of a line that was only added stayed typed on the line and was not recorded by itself. Nobody else added a stock line in these minutes.
 - *Not changed:* for a product and place that has a line already the new line goes and its count stands on the older one, waiting for *Apply*. When *Apply* was pressed on the new line, three messages appear; the last one says where the count stands.
 
+### 1 Jan 2027: acceptance test, first part: the role *Inventory User*
+
+Li Wei's account looked at EMS as *Inventory User* (*Select Role*) between 12:17 and 14:41 and did the work of a storekeeper on the screen: in the forms, with the buttons, on the scan screen, and on the phone page in the size of a Pixel 7. The pages were driven with Playwright. **No role was changed, and nobody was given one.** Tests S-1454 to S-1475.
+
+| What was tried | Result |
+|---|---|
+| Open everything the role may see: 66 worksheets, 179 views, 78 buttons of Inventory, four pages and three of the Operation Deck | Nothing is refused, *New* stands only where the role may add |
+| What the role may not do: change a warehouse, delete a transfer, 32 closed buttons (*Unlock*, *Archive*, *Order*, *Relocate* and so on) | Not offered; the server refuses it too |
+| Receive, put away, pick, pack, ship, a part only, return, exchange, allocate, scrap | Works |
+| Batches and waves | Works |
+| Count: on *Stock*, several lines at once, on the scan screen | Works |
+| Lots and serial numbers, packages, labels, activities, *Create Repair* | Works |
+| Courier buttons without an account | They work and say what the courier did not do |
+| Phone: list, form, *Validate*, scan screen | Works. Not with the HAP app, a camera or a real scanner |
+| Run history of all workflows, 12:05 to 14:48 | None failed, none stopped |
+
+**Repaired on the way**
+
+1. *Scan screen:* on a transfer that was just started a lot or serial number was refused. It starts the transfer now with its product and counts 1; the number of another transfer opens that one. The copy in `screens/barcode.scan-screen.jsx` is the live one.
+2. *Warehouses › Routes:* the window offered *Select Record* and *OK* to roles that may only read warehouses. The list in it is read only now. The settings of all buttons of the app were read: no other button that only shows something lets a person change it.
+
+**Seen, not changed**
+
+- *Operation Deck › Physical Inventory* leaves *Difference* empty for a role in one case: a request to hong (Travis) stands in `CLAIMS.md`.
+- A delivery that was assigned to a receipt and loses its reservation with *Unreserve* after that receipt has arrived says *Waiting Another Operation*; Odoo says *Waiting*. *Check Availability* makes it *Ready* in both.
+- HAP sends the card on the screen once. A page that has no connection at that moment does not show it, so the results that matter also stand on the record (*Courier Message*, *Operation Result*, *Stock Validation Message*).
+
+**Next, when Li Wei says so:** *Inventory Administrator* (warehouses, locations, routes, rules, *Unlock*, *Landed Costs*), then two roles at once, as in a small company: purchase to receipt and order to delivery.
+
 ### Written down for the next parts
 
 Li Wei's list of 27 Dec, decided on 28 Dec: A belongs to part 3A and is done; B stays as it is for now; C is part 3B, and Inventory's three are done. B and C in more detail: [`inventory-vs-odoo19/new-company.md`](inventory-vs-odoo19/new-company.md#what-is-still-fixed). Everything else that is
@@ -983,6 +1012,7 @@ missing or different, with its part: [`inventory-vs-odoo19/missing-and-different
     paths; *Update Parameters* carries the value over. The guard against a double click is built that way in *Apply All*: up to 100 rows it knows them by their ids, above 100 by their number. `build/bulk100.py` lists the buttons and the steps that stop.
 28. **"Look whether it is there, then create it" is not safe when two runs can come at the same moment.** *Get Single Data* › *Query and update record* with *Use pre-update data* writes and reads in one step: write a key that belongs to this one posting and compare it with the value from before. In the app "test" 60 runs
     wrote the same key on one record at once, three times: each time exactly one of them was the first.
+29. **A button that only shows something: set the fields of its window to read only** (*Read-only* in the button's settings). With *Editable* the window offers *Select Record* and *OK* to everybody who may press the button, also to a role that may only read the worksheet. Seen with *Inventory User* on *Warehouses › Routes*, 1 Jan; whether the save would have gone through was not tried.
 
 ### New since 22 Dec
 
