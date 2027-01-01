@@ -96,7 +96,7 @@ export class Ems {
   async fill(values: Record<string, Value>, of?: string) { for (const [k, v] of Object.entries(values)) await this.set(k, v, of); }
   async set(name: string, value: Value, of?: string) {
     const [loc, f] = await this.reach(name, of); const text = String(value), page = this.page;
-    const edit = async (box: Locator) => { if (!(await box.isVisible())) await loc.locator('.customFormControlBox').first().click(); await expect(box).toBeVisible(); return box; };                            // no name: a saved record shows plain text until it is clicked
+    const edit = async (box: Locator) => { await expect(async () => { if (!(await box.isVisible())) await loc.locator('.customFormControlBox').first().click({ timeout: 3_000 }); await expect(box).toBeVisible({ timeout: 3_000 }); }, `"${name}" can be typed in`).toPass({ timeout: 20_000 }); return box; };                            // no name: a saved record shows plain text until it is clicked
     const textbox = loc.getByRole('textbox').or(loc.getByRole('spinbutton')).or(loc.locator('input:not([type=hidden]), textarea')).first();
     switch (f.type) {
       case 36: { const b = loc.getByRole('switch').or(loc.getByRole('checkbox')).first(); if ((await b.isChecked()) !== (value === true || value === 'on')) await b.click(); return; }
@@ -181,7 +181,8 @@ export class Ems {
   private async sent(call: string, click: () => Promise<unknown>): Promise<any> {
     const n = this.writes.length, got = () => this.writes.slice(n).find(w => w.call === call); let said: string[] = []; await this.faded(); await click();
     await expect.poll(async () => !!got() || (said = await this.complaints()).some(c => REFUSES.test(c)), { message: `${call}: an answer of the server`, timeout: 45_000, intervals: [100, 250] }).toBe(true);
-    const w = got(); if (!w) throw new Error(`The form refused to save: ${said.join(' | ')}`); expect(w.ok, `the server saved it (${JSON.stringify(w.body).slice(0, 300)})`).toBe(true); return w.body;
+    const w = got(); if (!w) throw new Error(`The form refused to save: ${said.join(' | ')}`); 
+    if (!w.ok) { await expect.poll(async () => (said = await this.complaints()).length, { timeout: 5_000 }).toBeGreaterThan(0).catch(() => {}); throw new Error(`The server refused to save: ${said.join(' | ') || '(no message on screen)'} ${JSON.stringify(w.body).slice(0, 300)}`); } return w.body;
   }
   /** Presses the last button of the new form and returns the id of the new record. */
   async submit(label = ''): Promise<string> {

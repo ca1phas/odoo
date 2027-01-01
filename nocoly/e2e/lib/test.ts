@@ -42,8 +42,10 @@ const test = base.extend<{ world: World }>({
       }),
       also: (what, check) => test.step(`also: ${what}`, async () => { try { await check(); } catch (e: any) { await picture(); shot = false; missed.push(what); info.annotations.push({ type: 'missing', description: `${what}: ${String(e.message).replace(/\x1b\[[0-9;]*m/g, '').split('\n').slice(0, 6).join(' ')}` }); } }),
     };
+    const left = await activeRole(page.request); if (left) { console.log(`${id}: the role ${left} was still on from the test before, which was broken off; switched off.`); await leaveRole(page); }
     await use(world);
     if (info.status !== info.expectedStatus) await picture();
+    if (role) await leaveRole(page);                                            // the time of the test was up in the middle of a role
     expect(missed, 'requirements beside the main goal that are not met').toEqual([]);
   },
 });

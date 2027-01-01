@@ -12,7 +12,7 @@ export default defineConfig({
   workers: 1,                       // role debug belongs to the account, not to the browser: proven on 1 January 2027
   fullyParallel: false,
   retries: 0,                       // failures are rerun by hand, three times, so that a flaky test shows
-  timeout: 300_000,
+  timeout: 600_000,                 // long flows take five minutes; every single step has its own, short limit
   expect: { timeout: 20_000 },
   globalTeardown: './lib/teardown.ts',
   reporter: [['list'], ['json', { outputFile: `results/${part}.json` }], ['html', { outputFolder: `playwright-report/${part}`, open: 'never' }]],
