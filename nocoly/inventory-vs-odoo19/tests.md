@@ -2,7 +2,7 @@
 
 [Back to the overview](README.md). Four kinds of evidence stand in the lists:
 
-- **S-1 to S-1497**: seen on the screen of EMS by the sessions of Inventory, 25 Dec 2026 to 1 Jan 2027, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
+- **S-1 to S-1515**: seen on the screen of EMS by the sessions of Inventory, 25 Dec 2026 to 1 Jan 2027, with the buttons and forms a user has, in the browser at computer and phone size and in the Android emulator. All of them stand below, also those that
   found a fault. A fault that was found is repaired, or it is written down as a difference.
 - **A-…**: tried through the API of HAP on earlier days, not on the screen. Only the ones that are named in the lists stand below.
 - **UF:WMS-13.12** and the like: step 12 of job WMS-13 of the browser test that hong (Travis) did on 24 and 25 Dec. Its steps are in [`../artifacts/ems-user-flow-test/data.json`](../artifacts/ems-user-flow-test/data.json), with a page to read them.
@@ -1511,6 +1511,24 @@ Names of records that begin with TEST are test data. Times are in the original n
 | <a id="s-1495"></a>S-1495 | 1 Jan | Other set-up | Role Inventory Administrator: a scrap reason, a return reason, a product tag, a pack barcode and a scan station are made through the form | right |
 | <a id="s-1496"></a>S-1496 | 1 Jan | Other set-up | Seven forms of Inventory were headed Create Record. They say now what is made, for example New Delivery Method; the field Resupply From of a warehouse asks for warehouses in plain words | was wrong, repaired later or written down |
 | <a id="s-1497"></a>S-1497 | 1 Jan | Roles | The run history of all 1,549 workflows during the tests with the role Inventory Administrator and the clean-up, 16:45 to 18:05: no run failed, none was stopped. The test data is put back | right |
+| <a id="s-1498"></a>S-1498 | 1 Jan | Purchase Orders | Roles Purchase User and Inventory User at once (Select Role, multi-select): an order for a product with the vendor's price, Confirm Order, the receipt is Ready 14 to 16 seconds later | right |
+| <a id="s-1499"></a>S-1499 | 1 Jan | Transfers | Roles Purchase User and Inventory User: 6 of 10 pieces arrive. Validate says that not everything is done, Create Backorder keeps the rest in a second receipt. Received on the order line: 6, after the second receipt 10 | right |
+| <a id="s-1500"></a>S-1500 | 1 Jan | Transfers | Roles Purchase User and Inventory User: goods go back to the vendor, once a whole receipt of 6 and once 2 of 4. Received on the order line: 10, 4, 2 | right |
+| <a id="s-1501"></a>S-1501 | 1 Jan | Transfers | Roles Purchase User and Inventory User: a receipt with two products, a lot number is typed for one of them; both are received and the lot stands on its line | right |
+| <a id="s-1502"></a>S-1502 | 1 Jan | Purchase Orders | Roles Purchase User and Inventory User: a line of a confirmed order is changed from 4 to 8 and another from 5 to 3; the open receipt follows within 24 to 29 seconds | right |
+| <a id="s-1503"></a>S-1503 | 1 Jan | Purchase Orders | Roles Purchase User and Inventory User: Cancel asks first and cancels the open receipt too. An order whose goods have arrived can be cancelled as well, what was received stays, as in Odoo | right |
+| <a id="s-1504"></a>S-1504 | 1 Jan | Purchase Orders | Role Purchase User alone: the order, Confirm Order and the receipt with Validate; the role may receive goods | right |
+| <a id="s-1505"></a>S-1505 | 1 Jan | Orders | Roles Salesperson - Personal Pipeline and Inventory User at once: a quotation from a chosen warehouse, Confirm, the delivery is Ready 18 to 21 seconds later, Validate. Quantity Delivered is right. For about six seconds the order says Nothing to Deliver before it says Fully Delivered | right |
+| <a id="s-1506"></a>S-1506 | 1 Jan | Orders | Roles Salesperson - Personal Pipeline and Inventory User: 6 ordered, 4 there. Create Backorder delivers 4; 5 more arrive, the waiting delivery has its goods 19 to 20 seconds after that receipt; then 6 are delivered | right |
+| <a id="s-1507"></a>S-1507 | 1 Jan | Orders | Roles Salesperson - Personal Pipeline and Inventory User: Add Shipping with a delivery method of one's own adds its charge as a line; the delivery names the method | right |
+| <a id="s-1508"></a>S-1508 | 1 Jan | Orders | The quantity of a confirmed order line is changed, up (1 to 2, 2 to 4, 4 to 6) and down (5 to 3): the open delivery follows, its demand after about 28 seconds, its reserved goods after 37 to 40 | right |
+| <a id="s-1509"></a>S-1509 | 1 Jan | Orders | Roles Salesperson - Personal Pipeline and Inventory User: Cancel asks first and cancels the open delivery too. After Set to Quotation and Confirm the order has a new delivery | right |
+| <a id="s-1510"></a>S-1510 | 1 Jan | Orders | Three jobs, one chain: a line with the route Replenish on Order (MTO). Confirm makes the request for quotation with the order as its source and the delivery waits for it. After Confirm Order and the receipt the delivery is Ready within 20 seconds, then it is delivered | right |
+| <a id="s-1511"></a>S-1511 | 1 Jan | Transfers | A customer brings back 2 of 5 pieces (Create Return on the delivery): Quantity Delivered on the order line goes from 5 to 3 | right |
+| <a id="s-1512"></a>S-1512 | 1 Jan | Orders | Phone size in the browser, roles Salesperson - Personal Pipeline and Purchase User: the list, an order, Set to Quotation, Confirm, its delivery and Validate. Pressed before the goods are reserved, Validate says why nothing moves | right |
+| <a id="s-1513"></a>S-1513 | 1 Jan | Orders | Role Salesperson - Personal Pipeline alone: only orders of one's own; a quotation from a chosen warehouse is made and confirmed. The delivery can be read, its only button is Schedule Activity | right |
+| <a id="s-1514"></a>S-1514 | 1 Jan | Transfers | Role Inventory User alone delivers what the salesperson sold. The order can be read: no button, no New Quotation | right |
+| <a id="s-1515"></a>S-1515 | 1 Jan | Workflows | All 1,549 workflows that are on, 18:30 to 20:07, read with the status filter of the run history: none failed, none stopped. Stock and movements of the test products agree | right |
 
 ## Through the API
 

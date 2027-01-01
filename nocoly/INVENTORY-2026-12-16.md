@@ -949,7 +949,41 @@ The same way as the first part, between 16:52 and 17:53, with the role *Inventor
 - After *New Stock Rule* on a route, and *New Price Rule* on a delivery method, HAP shows *Modifying form data* although the line is saved already. The rule was still there after the page was left without pressing either.
 - The page *Settings* shows the cards of all modules to everybody; a card that the role may not open leads to the Operation Deck.
 
-**Next, when Li Wei says so:** two roles at once, as in a small company: purchase to receipt, and order to delivery.
+**Next:** the third part, below.
+
+### 1 Jan 2027: acceptance test, third part: two roles at once
+
+As in a small company, where one person has two jobs, between 18:36 and 20:03: *Select Role* with two roles at the same time, every step on the screen in Chrome (Playwright). Tests S-1498 to S-1515: 15 sales orders (S02229 to S02243), 6 purchase orders (P01012 to P01017), 26 transfers. No role was changed, and nothing in Inventory had to be repaired.
+
+| Who | What was tried | Result |
+|---|---|---|
+| *Purchase User* with *Inventory User* | Order, *Confirm Order*, 6 of 10 received with *Create Backorder*, the rest later, goods back to the vendor, a lot number on a receipt, a changed quantity, *Cancel* | Works; *Received* on the order line is right after every step |
+| *Salesperson - Personal Pipeline* with *Inventory User* | Quotation, *Add Shipping*, *Confirm*, delivery; 6 ordered and 4 there: two deliveries; a changed quantity; *Cancel* | Works; *Quantity Delivered* is right after every step |
+| The same, and then *Salesperson - Personal Pipeline* with *Purchase User* | One chain over three jobs: a line with the route *Replenish on Order (MTO)* makes the request for quotation, the delivery waits for the goods, they are received and delivered | Works |
+| *Salesperson - Personal Pipeline* with *Purchase User* | A customer brings goods back; a cancelled order is used again; the same on a phone size | Works |
+| *Purchase User* alone | Order, *Confirm Order*, receipt | Works; the role may receive goods |
+| *Salesperson - Personal Pipeline* alone | Own orders only, a quotation, *Confirm* | Works; the delivery can be read, not changed |
+| *Inventory User* alone | Delivers what the salesperson sold | Works; the order can be read, not changed |
+| Run history of all workflows, 18:30 to 20:07 | | None failed, none stopped |
+
+**How long it takes**
+
+| Step | Seconds until everything is right |
+|---|---|
+| *Confirm Order*: the receipt is *Ready* | 14 to 16 |
+| *Confirm*: the delivery is *Ready* | 18 to 21 |
+| Goods arrive: the delivery that waited for them is *Ready* | 19 to 20 |
+| The quantity of a confirmed purchase order line is changed: the receipt | 24 to 29 |
+| The quantity of a confirmed sales order line is changed: the delivery | 37 to 40 |
+
+Odoo does all of this at once. When the delivery is validated before it has followed, it says that not everything is done, or the difference goes out with a delivery of its own; no goods are lost.
+
+**Seen, not changed**
+
+- While a delivery is posted, its sales order says *Nothing to Deliver* for about six seconds, then *Fully Delivered*. For Casimir, in `CLAIMS.md`.
+- After *Validate* has asked about the rest, *Create Backorder* and *No Backorder* stay until the next *Validate*, also when the missing goods are reserved meanwhile. Both still do the right thing then, so they stay.
+
+**What the three parts did not try:** a real phone and a hand scanner, the couriers with a real account, e-mail, several people at the same moment, an import of a company's own products.
 
 ### Written down for the next parts
 
