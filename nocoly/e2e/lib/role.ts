@@ -22,12 +22,9 @@ export async function expectRole(page: Page, role: string) {
   await expect(page.getByText(role, { exact: true }).last(), `the role "${role}" stands at the foot of the menu`).toBeVisible();
   await expect.poll(() => activeRole(page.request), { message: 'the role the server uses' }).toBe(role);
 }
-/** Leaves role debug by the cross beside the role's name. */
-export async function leaveRole(page: Page, role: string) {
-  await home(page);
-  const name = page.getByText(role, { exact: true }).last();
-  await expect(name).toBeVisible({ timeout: 45_000 });
-  await name.locator('xpath=..').locator('i, .icon').last().click();          // the cross has no name of its own
-  await expect(foot(page)).toBeVisible();
+/** Leaves role debug with the call that the cross beside the role's name makes, and proves with the server that it is off. Then the page is emptied: what the role had on screen cannot be used with admin rights. */
+export async function leaveRole(page: Page) {
+  const r = await page.request.post('/wwwapi/AppManagement/SetDebugRoles', { data: { appId: APP, roleIds: [] } }); expect(r.ok(), 'HAP accepts that role debug ends').toBe(true);
   await expect.poll(() => activeRole(page.request), { message: 'role debug is off' }).toBe('');
+  await page.goto('about:blank');
 }

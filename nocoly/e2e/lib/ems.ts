@@ -10,6 +10,7 @@ const WRITE = /\/(AddWorksheetRow|UpdateWorksheetRow|UpdateWorksheetRows|DeleteW
 /** Would leave the app: an e-mail, a share link, a payment, the tax office. Tests may look at such a button, never press it on to the end. */
 const LEAVES = /\b(send|e-?mail|share|stripe|pay online|myinvois|lhdn|e-?invoice|whatsapp|sms|print & send|book courier|create shipment|ship now)\b/i;
 
+const REFUSES = /please (correct|fill)|must|cannot|can't|required|not allowed|already|invalid/i;
 export class Ems {
   cur!: Screen; rowId = '';
   private open_ = new Map<Request, number>(); private quietSince = Date.now(); writes: { call: string; ok: boolean; body: any }[] = [];
@@ -119,7 +120,7 @@ export class Ems {
     for (const n of names) {
       if (tidy(await loc.innerText()).includes(n) && await loc.getByTitle(n, { exact: true }).count()) continue;                     // it stands there already, for example as the default
       if (await combo.count()) {
-        await combo.first().click({ force: true }); const hit = this.offered(n);
+        if (await loc.locator('.RelateRecordDropdown-recordLabel').count()) await combo.first().focus(); else await combo.first().click({ force: true }); const hit = this.offered(n);      // no name: a click on a value that stands there opens that record
         await expect(async () => { await combo.first().fill(''); await combo.first().fill(n); await expect(hit).toBeVisible({ timeout: 6_000 }); }, `"${f.name}" offers "${n}"`).toPass({ timeout: 45_000 });   // the search knows a new record only after a while
         await hit.click(); await expect(loc, `"${f.name}" holds "${n}"`).toContainText(n);
       } else {
@@ -133,7 +134,7 @@ export class Ems {
   }
   /** The picker of a relation does not offer this record. */
   async expectNotOffered(name: string, word: string, of?: string) {
-    const [loc] = await this.reach(name, of), combo = loc.getByRole('combobox').first(); await combo.click({ force: true }); await Promise.all([this.page.waitForResponse(r => /GetFilterRows|RelationRows/.test(r.url()), { timeout: 15_000 }).catch(() => null), combo.fill(word)]); await this.settled();
+    const [loc] = await this.reach(name, of), combo = loc.getByRole('combobox').first(); if (await loc.locator('.RelateRecordDropdown-recordLabel').count()) await combo.focus(); else await combo.click({ force: true }); await Promise.all([this.page.waitForResponse(r => /GetFilterRows|RelationRows/.test(r.url()), { timeout: 15_000 }).catch(() => null), combo.fill(word)]); await this.settled();
     await expect(this.offered(word), `"${name}" does not offer "${word}"`).toHaveCount(0); await combo.press('Tab');
   }
   /** Adds one line to a table on the form, in the line's own window. */
@@ -152,10 +153,12 @@ export class Ems {
 
   // ── saving ─────────────────────────────────────────────────────────────────────────────────────
   private okButton(win: Locator, label = '') { return label ? win.getByRole('button', { name: label, exact: true }).last() : win.getByRole('button').filter({ visible: true }).filter({ hasText: /\S/, hasNotText: /^\W*(Cancel|Close|Save as Draft|Save & New|Discard|No|Edit Now|Add a row|Batch Operation)\W*$/ }).last(); }
+  /** Waits until the answer to the try before has left the screen: it fades for some seconds and must not be taken for the answer to this one. */
+  private async faded() { await expect.poll(async () => (await this.complaints()).filter(c => REFUSES.test(c)), { message: 'the message of the try before is gone', timeout: 8_000, intervals: [200] }).toEqual([]).catch(() => {}); }
   /** Presses a button that saves, and waits for the server's answer. A refusal of the form is reported at once, in its own words. */
   private async sent(call: string, click: () => Promise<unknown>): Promise<any> {
-    const n = this.writes.length, got = () => this.writes.slice(n).find(w => w.call === call); let said: string[] = []; await click();
-    await expect.poll(async () => !!got() || (said = await this.complaints()).some(c => /please (correct|fill)|must|cannot|can't|required|not allowed|already|invalid/i.test(c)), { message: `${call}: an answer of the server`, timeout: 45_000, intervals: [100, 250] }).toBe(true);
+    const n = this.writes.length, got = () => this.writes.slice(n).find(w => w.call === call); let said: string[] = []; await this.faded(); await click();
+    await expect.poll(async () => !!got() || (said = await this.complaints()).some(c => REFUSES.test(c)), { message: `${call}: an answer of the server`, timeout: 45_000, intervals: [100, 250] }).toBe(true);
     const w = got(); if (!w) throw new Error(`The form refused to save: ${said.join(' | ')}`); expect(w.ok, `the server saved it (${JSON.stringify(w.body).slice(0, 300)})`).toBe(true); return w.body;
   }
   /** Presses the last button of the new form and returns the id of the new record. */
@@ -173,12 +176,16 @@ export class Ems {
   }
   /** The form (or the server) refuses, says why, and nothing is stored. act = what should be refused; by default pressing the form's last button. Returns what it said. */
   async expectRefused(why: RegExp, act: () => Promise<unknown> = async () => this.okButton(this.page.getByRole('dialog').filter({ visible: true }).last()).click()): Promise<string> {
-    const n = this.writes.length, seen = new Set<string>(); await act();
+    await this.faded(); const n = this.writes.length, seen = new Set<string>(); await act();
     await expect.poll(async () => { (await this.complaints()).forEach(c => seen.add(c)); return [...seen].join(' | '); }, { message: `the app refuses and says ${why}`, intervals: [100, 200, 300] }).toMatch(why); await this.settled();
     expect(this.writes.slice(n).filter(w => w.ok).map(w => w.call), 'nothing was stored').toEqual([]); return [...seen].join(' | ');
   }
   /** Saving an open record, for expectRefused. */
-  clickSave = async () => { await this.page.getByText('Save', { exact: true }).filter({ visible: true }).last().click(); };
+  clickSave = async () => {                                                     // HAP keeps a second, empty bar with Save behind the header of the page: only the one a person can see and press counts
+    const all = this.page.getByText('Save', { exact: true }).filter({ visible: true }); let n = -1;
+    await expect.poll(async () => n = await all.evaluateAll(els => els.reduce((found, e, i) => { const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return t && (e.contains(t) || t === e.parentElement) ? i : found; }, -1)), { message: 'a Save that can be pressed', intervals: [100] }).toBeGreaterThan(-1);
+    await all.nth(n).click();
+  };
   /** Closes the window "Please correct form errors", when it is there. */
   async closeErrors() { const b = this.page.getByRole('button', { name: /Edit Now/ }); if (await b.isVisible().catch(() => false)) await b.click(); }
 

@@ -14,5 +14,5 @@ for (const r of roles) test(`menu of ${r.name}`, async ({ page }) => {
     await expect(async () => { const a = await ems.menu(); await ems.settled(); expect(await ems.menu()).toEqual(a); shown = a; }).toPass();
     const may = screens.filter(s => s.shown && (s.page ? r.pages.includes(s.name) : r.sheets[s.name]?.menu)).map(s => s.name), all = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
     all[r.name] = { shown, onlyInSettings: may.filter(x => !shown.includes(x)), onlyOnScreen: shown.filter(x => !may.includes(x)) }; fs.writeFileSync(file, JSON.stringify(all, null, 1));
-  } finally { await leaveRole(page, r.name); }
+  } finally { await leaveRole(page); }
 });

@@ -30,14 +30,15 @@ function named(ems: Ems): Ems {
 const test = base.extend<{ world: World }>({
   world: async ({ page }, use, info) => {
     const id = info.title.split(' ')[0], [mod, no] = [id.replace(/-\d+$/, ''), id.match(/\d+$/)?.[0] || '0'], prefix = `${mod}-${RUN}`; let role = '', shot = false; const missed: string[] = [];
-    const ems = named(new Ems(page, prefix)), picture = async () => { if (shot || page.isClosed()) return; shot = true; await page.screenshot({ path: info.outputPath('at-the-failure.png') }).then(() => info.attach('at the failure', { path: info.outputPath('at-the-failure.png'), contentType: 'image/png' })).catch(() => {}); await evidence(page, `${id}.jpg`, RUN, role ? [role] : []).catch(e => console.log(`no evidence picture for ${id}: ${e.message.split('\n')[0]}`)); };
+    const ems = named(new Ems(page, prefix)), last = (r: string) => evidence(page, `${id}.jpg`, RUN, [r], false).catch(e => console.log(`no last picture for ${id}: ${e.message.split('\n')[0]}`)),      // what the role saw last, for a fault that only shows in the saved data
+      picture = async () => { if (shot || page.isClosed() || page.url() === 'about:blank') return; shot = true; await page.screenshot({ path: info.outputPath('at-the-failure.png') }).then(() => info.attach('at the failure', { path: info.outputPath('at-the-failure.png'), contentType: 'image/png' })).catch(() => {}); await evidence(page, `${id}.jpg`, RUN, role ? [role] : []).catch(e => console.log(`no evidence picture for ${id}: ${e.message.split('\n')[0]}`)); };
     page.on('dialog', d => d.accept().catch(() => {}));
     const world: World = {
       ems, stored: new Stored(page.request, true), seen: new Stored(page.request, false), name: w => `${prefix} ${no} ${w}`, day: (n = 0) => new Date(Date.now() + 8 * 3600e3 + n * 864e5).toISOString().slice(0, 10),
       as: (r, steps) => test.step(`as ${r}`, async () => {
         if (role) throw new Error(`The role ${role} is still active`); await enterRole(page, r); role = r;
-        try { const out = await steps(); expect(await activeRole(page.request), 'the role is still the same at the end of its steps').toBe(r); return out; }
-        catch (e) { await picture(); throw e; } finally { await leaveRole(page, r); role = ''; }
+        try { const out = await steps(); expect(await activeRole(page.request), 'the role is still the same at the end of its steps').toBe(r); await last(r); return out; }
+        catch (e) { await picture(); throw e; } finally { await leaveRole(page); role = ''; }
       }),
       also: (what, check) => test.step(`also: ${what}`, async () => { try { await check(); } catch (e: any) { await picture(); shot = false; missed.push(what); info.annotations.push({ type: 'missing', description: `${what}: ${String(e.message).replace(/\x1b\[[0-9;]*m/g, '').split('\n').slice(0, 6).join(' ')}` }); } }),
     };

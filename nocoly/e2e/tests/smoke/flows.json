@@ -76,5 +76,38 @@
   ],
   "spec": "",
   "assumed": true
+ },
+ {
+  "id": "SMOKE-06",
+  "role": "-",
+  "title": "Saves a change on the page of a record",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-07",
+  "role": "Employee",
+  "title": "Picks another record in a field that is filled in",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-08",
+  "role": "-",
+  "title": "Is refused, corrects the form and saves at once",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
  }
 ]

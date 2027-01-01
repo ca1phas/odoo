@@ -7,7 +7,7 @@ const words = new Set<string>();
 for (const s of screens) { for (const w of [s.name, s.newLabel || '', ...s.section.split(' > '), ...s.views.map(v => v.name), ...s.fields.flatMap(f => [f.name, f.tab || '', f.hint || '', ...Object.values(f.options || {})]), ...s.buttons.flatMap(b => [b.name, b.ok || '', b.note]), ...s.rules.map(r => r.message || '')]) if (w) words.add(w.replace(/\s+/g, ' ').trim()); }
 
 /** A picture for the report. Every text that is neither a label of the app, nor a record of this run, nor one of the values to show, is covered; so are photos. */
-export async function evidence(page: Page, file: string, run: string, show: string[] = []) {
+export async function evidence(page: Page, file: string, run: string, show: string[] = [], sharp = true) {
   const dir = path.join(__dirname, '..', 'evidence'); fs.mkdirSync(dir, { recursive: true });
   await page.evaluate(({ words, run, show }) => {
     const known = new Set(words), t = (s: string) => s.replace(/[\u00a0\ue000-\uf8ff]/g, ' ').replace(/\s+/g, ' ').trim(), UI = /^(\*|\d{1,3}|Submit|Save|Cancel|OK|Close|Search|Query|Reset|Comments|Log|Create Record|Create|Edit|Delete|More|To-do|EMS|Select Role|AI Action|Number|Add a row|Expand|Collapse|Yes|No|Please .*|.*(must|cannot|can't|required|permission|not allowed|error|invalid|failed|already).*)$/i;
@@ -19,6 +19,7 @@ export async function evidence(page: Page, file: string, run: string, show: stri
     document.querySelectorAll<HTMLInputElement>('input,textarea').forEach(i => { if (i.value && !i.value.includes(run) && !form.some(f => f.contains(i))) i.style.filter = 'blur(6px)'; });
     document.querySelectorAll<HTMLElement>('img, iframe, canvas').forEach(i => { i.style.filter = 'blur(10px)'; });
   }, { words: [...words], run, show });
+  if (!sharp) { await page.screenshot({ path: path.join(dir, file), type: 'jpeg', quality: 70 }); return; }
   const cdp = await page.context().newCDPSession(page), v = page.viewportSize()!; await cdp.send('Emulation.setDeviceMetricsOverride', { width: v.width, height: v.height, deviceScaleFactor: 2, mobile: false });
   await page.screenshot({ path: path.join(dir, file), type: 'jpeg', quality: 55, scale: 'device' });
 }

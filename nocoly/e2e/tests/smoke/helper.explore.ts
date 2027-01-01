@@ -33,3 +33,15 @@ flow('SMOKE-05', async ({ ems, stored, name, as }) => {
   await as('Sales Manager', async () => { await ems.open('CRM Tags', id); await ems.expectShown({ 'Tag Name': tag }); await ems.expectCannotDelete(); });
   await ems.open('CRM Tags', id); await ems.deleteOwn(tag); expect(await stored.find('CRM Tags', tag)).toHaveLength(0);
 });
+flow('SMOKE-06', async ({ ems, stored, name }) => {      // Save on the page of a record
+  const a = name('tag'), b = name('tag renamed'), id = await ems.create('CRM Tags', { 'Tag Name': a }); await ems.open('CRM Tags', id); await ems.fill({ 'Tag Name': b }); await ems.save();
+  await ems.expectSaved('CRM Tags', id, { 'Tag Name': b }); await stored.until('CRM Tags', id, { 'Tag Name': b }); await ems.open('CRM Tags', id); await ems.deleteOwn(b);
+});
+flow('SMOKE-07', async ({ ems, name, as }) => {          // another choice in a field that is already filled in; nothing is sent
+  const who = name('claimant'); await ems.create('Employees', { 'Employee Name': who });
+  await as('Employee', async () => { await ems.openNew('Expenses'); console.log('before: ' + await ems.value('Employee')); await ems.fill({ Employee: who }); expect(await ems.value('Employee')).toBe(who); });
+});
+flow('SMOKE-08', async ({ ems, stored, name }) => {  // refused, corrected, sent again at once: the old message does not count
+  const tag = name('tag'); await ems.openNew('CRM Tags'); await ems.expectRefused(/Tag Name/); await ems.closeErrors(); await ems.fill({ 'Tag Name': tag }); const id = await ems.submit();
+  await stored.until('CRM Tags', id, { 'Tag Name': tag }); await ems.open('CRM Tags', id); await ems.deleteOwn(tag);
+});

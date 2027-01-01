@@ -71,6 +71,7 @@ blocked('SALES-09');
 - buttons: `buttons()` `expectButtons(…)` `expectNoButtons(…)` `press(name, {fill, of, stop})`; `of`: the screen whose form the window shows; `stop`: open the window only
 - delete: `expectCanDelete()` `expectCannotDelete()` `deleteOwn(title)`
 - admin, reads only: `stored.get(screen, id, [fields])` `find(screen, word, [fields])` `related(screen, id, table, [fields])` `until(screen, id, {…})` `untilRelated(screen, id, table, count, [fields])`
+- after `as(…)` the browser shows an empty page: open a list or a record before you do anything more on screen.
 - **inside `as(…)`** use `seen` in place of `stored`: the same reads, with the rights of the active role (the id of a record an automation made, waiting for a value). `stored` refuses there, because it stands for the admin's check
 - values: a date `'2027-01-31'` (or `day(7)`), a tick box `true`, a choice by its words, a relation by the record's name, several as a list; wanted: text, number, `/regex/`, a date, `''` for empty, a function.
 - `also('what', async () => …)`: a stated requirement **beside** the main goal. When only such ones fail, the flow is *partly*.

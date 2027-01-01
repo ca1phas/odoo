@@ -1,0 +1,87 @@
+{
+ "lead": "",
+ "meaning": {
+  "Satisfied": "The flow did what was expected, and the saved data was right.",
+  "Partly": "The main goal worked, but a requirement beside it did not.",
+  "Bug": "The app did not do what was expected.",
+  "Blocked": "The flow did not run, or role debug cannot show it correctly. The note says why."
+ },
+ "mapintro": "221 worksheets (49 of them hidden), 26 pages and 32 custom roles, read from the live app. The CEO role can read every module. Member has only a few rights.",
+ "map": [
+  [
+   "CRM",
+   "11 worksheets, 2 pages: leads, sales teams, stages, activities",
+   "Salesperson, Sales Manager",
+   "Sales, Master data"
+  ],
+  [
+   "Sales",
+   "2 worksheets, 4 pages: orders, default warehouses",
+   "Salesperson, Sales Manager",
+   "CRM, WMS, Finance, Project"
+  ],
+  [
+   "Point of Sale",
+   "16 worksheets, 1 page: terminals, sessions, orders, payments",
+   "POS Cashier, POS Manager",
+   "Finance, WMS, Sales"
+  ],
+  [
+   "Purchase",
+   "2 worksheets, 2 pages: purchase orders, vendor prices",
+   "Purchase User, Purchase Administrator",
+   "WMS, Finance, Sales"
+  ],
+  [
+   "WMS (Inventory)",
+   "24 worksheets, 4 pages: transfers, stock, lots, barcode, couriers",
+   "Inventory User, Inventory Administrator",
+   "Sales, Purchase, Manufacturing, Finance"
+  ],
+  [
+   "Manufacturing",
+   "9 worksheets, 1 page: orders, work orders, bills of materials",
+   "Manufacturing User, Manufacturing Administrator",
+   "WMS, Sales, Master data"
+  ],
+  [
+   "Service and Assets",
+   "19 worksheets, 1 page: repairs, maintenance, fleet",
+   "Maintenance Manager, Fleet Manager, Inventory User, Inventory Administrator",
+   "WMS, Finance, HR"
+  ],
+  [
+   "Finance",
+   "28 worksheets, 4 pages: invoices, payments, bank, reports, e-invoice, analytic",
+   "Accounting Administrator, Accountant, Invoicing, Accounting Read-only",
+   "Every other module except Manufacturing"
+  ],
+  [
+   "HR",
+   "34 worksheets, 3 pages: employees, time off, attendance, recruitment, expenses",
+   "HR Officer, Time Off Officer, Recruiter, Employee, Attendance Tablet, three Expenses roles",
+   "Finance, Project, Service and Assets"
+  ],
+  [
+   "Project",
+   "11 worksheets, 3 pages: projects, tasks, timesheets",
+   "Project User, Project Administrator, three Timesheets roles",
+   "Sales, Finance, HR"
+  ],
+  [
+   "Master data",
+   "16 worksheets: products, price lists, contacts, companies",
+   "Product Manager, Accounting Administrator",
+   "All modules"
+  ]
+ ],
+ "nomodule": [
+  "Operation Deck",
+  "the Settings page",
+  "TEST PT formulas, a hidden trial worksheet"
+ ],
+ "gaps": [],
+ "rerunintro": "",
+ "commands": [],
+ "files": []
+}
