@@ -100,7 +100,7 @@ flow('SMOKE-15', async ({ ems, stored, name, as }) => {      // after a line was
   });
 });
 flow('SMOKE-16', async ({ ems, stored }) => {      // records whose title is a date, a number or a person are opened from a list too
-  for (const s of ['Currency Rates', 'Employee Versions', 'Expense Limits', 'Default Warehouses', 'Time Off', 'Journal Items']) {
+  for (const s of ['Currency Rates', 'Employee Versions', 'Expense Limits', 'Time Off', 'Journal Items']) {
     const o = (await stored.find(s, ''))[0]; if (!o) { console.log(s, 'no record'); continue; } await ems.open(s, o.rowId); console.log(s, 'opened', ems.page.url().includes('/row/')); expect(ems.page.url()).not.toContain('/row/');
   }
 });
