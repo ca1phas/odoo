@@ -142,5 +142,16 @@
   "expected": [],
   "spec": "",
   "assumed": true
+ },
+ {
+  "id": "SMOKE-12",
+  "role": "CEO",
+  "title": "A dashboard opens at the address of the menu; two very large trial orders of earlier runs are cancelled",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
  }
 ]

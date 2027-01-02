@@ -68,3 +68,10 @@ flow('SMOKE-11', async ({ ems, stored, as }) => {      // nothing is stored: a d
   await as('Purchase User', async () => { await ems.open('Invoices', bill!.rowId); await ems.expectShown({ Type: 'Vendor Bill' }); await ems.expectReadOnly('Number'); });
   await as('Product Manager', async () => { await ems.openNew('Products'); await ems.fill({ Name: 'not stored', 'Product Type': 'Goods', 'Sales Taxes': '10% G', 'Sales Price': 480, 'Purchase Taxes': '10% G', Cost: 20 }); await ems.expectShown({ 'Sales Taxes': /10% G/, 'Sales Price': 480, 'Purchase Taxes': /10% G/ }); });
 });
+flow('SMOKE-12', async ({ ems, stored, as }) => {
+  for (const ref of ['P01035', 'P01045']) {           // RM 1.1 million each: they stood in the figures of the Purchase Dashboard. Only orders of our own trial vendors
+    const po = (await stored.find('Purchase Orders', ref, ['Order Reference', 'Vendor', 'Status', 'Total'])).find(p => p['Order Reference'] === ref); expect(po?.Vendor, `${ref} is an order of a trial vendor`).toMatch(/^PURCHASE-TEST/); console.log(ref, po!.Status, po!.Total);
+    if (po!.Status !== 'Cancelled') { await ems.open('Purchase Orders', po!.rowId); await ems.press('Cancel'); await stored.until('Purchase Orders', po!.rowId, { Status: 'Cancelled' }); }
+  }
+  await as('CEO', async () => { for (const p of ['Production Dashboard', 'Purchase Dashboard', 'Purchase Matching']) { await ems.openList(p); await ems.page.screenshot({ path: `results/page-${p.replace(/ /g, '-')}.png` }); } });
+});

@@ -26,9 +26,15 @@ export class Ems {
 
   // ── moving around ──────────────────────────────────────────────────────────────────────────────
   async openList(name: string, view?: string) {
-    const s = this.cur = screen(name); const v = view ? s.views.find(x => x.name === view) : s.views[0]; if (view && !v) throw new Error(`"${s.name}" has no view "${view}": ${s.views.map(x => x.name).join(', ')}`);
-    await this.page.goto(s.page ? `/app/${APP}/${s.id}` : `/worksheet/${s.id}${v ? `/view/${v.id}` : ''}`, { waitUntil: 'domcontentloaded' });
+    const s = this.cur = screen(name); const v = view ? s.views.find(x => x.name === view) : s.views[0]; if (view && !v) throw new Error(`"${s.name}" has no view "${view}": ${s.views.map(x => x.name).join(', ')}`); if (s.page) return this.openPage(s);
+    await this.page.goto(`/worksheet/${s.id}${v ? `/view/${v.id}` : ''}`, { waitUntil: 'domcontentloaded' });
     await expect(this.page.getByText('EMS', { exact: true }).first()).toBeVisible({ timeout: 45_000 }); await this.settled();
+  }
+  /** Opens a custom page (a dashboard) at the address that the menu links to; its group in the menu may be folded up. */
+  private async openPage(s: Screen) {
+    const links = this.page.getByRole('link', { includeHidden: true }), to = () => links.evaluateAll((a, id) => a.map(x => x.getAttribute('href') || '').find(h => h.split(/[/?]/).includes(id)) || '', s.id); let href = await to();
+    if (!href) { await this.page.goto(`/app/${APP}`, { waitUntil: 'domcontentloaded' }); await expect.poll(async () => href = await to(), { message: `the menu of this role offers "${s.name}"`, timeout: 45_000 }).not.toBe(''); }
+    await this.page.goto(href, { waitUntil: 'domcontentloaded' }); await expect(this.page, `"${s.name}" opens`).toHaveURL(new RegExp(s.id)); await expect(this.page.getByText('EMS', { exact: true }).first()).toBeVisible({ timeout: 45_000 }); await this.settled();
   }
   /** Opens one record on its own page, through the view named, or else through one that lists it, as a person would: HAP shows a record read-only, or not at all, through a view that does not list it. */
   async open(name: string, rowId: string, view?: string) {
@@ -99,7 +105,7 @@ export class Ems {
   }
   async openNew(name: string, view?: string) {
     await this.openList(name, view); await this.newButton().click({ timeout: 45_000 }); await expect(this.page.getByRole('dialog').last().getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled();
-    const rest = this.page.getByText('Restored to the last interrupted content'); if (await rest.isVisible() && ((await rest.boundingBox())?.y ?? -1) > 0) await this.page.getByText('Clear', { exact: true }).click();    // an unsent form of this account: start empty
+    const form = this.page.getByRole('dialog').last(), rest = form.getByText('Restored to the last interrupted content'); if (await rest.isVisible() && ((await rest.boundingBox())?.y ?? -1) > 0) await form.getByText('Clear', { exact: true }).first().click();    // an unsent form of this account: start empty
   }
   async fill(values: Record<string, Value>, of?: string) { for (const [k, v] of Object.entries(values)) await this.set(k, v, of); }
   async set(name: string, value: Value, of?: string) {
@@ -261,10 +267,12 @@ export class Ems {
     for (let i = 0; i < await this.groups().count(); i++) { const g = this.groups().nth(i); await g.click(); const it = this.page.getByRole('menuitem').filter({ visible: true }).filter({ hasText: new RegExp(`^\\W*${esc(name)}\\s*$`) }); await expect(this.page.getByRole('menuitem').filter({ visible: true }).first()).toBeVisible(); if (await it.count()) return it.first(); await g.click(); }
     throw new Error(`No button "${name}" on this record`);
   }
+  /** The list of a group of buttons can be drawn anew just before the click: then it is opened once more. */
+  private async hit(name: string) { const b = await this.find(name); try { await b.click({ timeout: 6_000 }); } catch { await this.page.keyboard.press('Escape'); await (await this.find(name)).click(); } }
   /** Presses a custom button. fill = values for its window (of = the screen that window belongs to). stop: only open the window and leave it. */
   async press(name: string, o: { fill?: Record<string, Value>; of?: string; stop?: boolean; ok?: string } = {}) {
     if (LEAVES.test(name) && !o.stop) throw new Error(`"${name}" would leave the app (e-mail, link, payment, tax office): the test has to be Blocked`);
-    const meta: Button | undefined = this.cur.buttons.find(b => b.name === name), b = await this.find(name), n = this.writes.length; await b.click();
+    const meta: Button | undefined = this.cur.buttons.find(b => b.name === name), n = this.writes.length; await this.hit(name);
     const win = this.page.getByRole('dialog').filter({ visible: true }).last();
     if (meta && (meta.click !== 1 || meta.confirm) || o.fill || o.stop) { await expect(win, `the window of "${name}"`).toBeVisible({ timeout: 30_000 }); if (meta?.click === 3) await expect(win.getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(); if (o.fill) await this.fill(o.fill, o.of); if (o.stop) return;
       const open = this.page.getByRole('dialog').filter({ visible: true }), windows = await open.count(); await this.okButton(win, o.ok).click();
@@ -283,7 +291,7 @@ export class Ems {
   /** Deletes the open record through its own menu. Only a record of this run: its title carries the run's mark. */
   async deleteOwn(title: string) {
     if (!title.includes(this.prefix)) throw new Error('Only records of this run may be deleted'); await expect(this.page.getByText(title).first()).toBeVisible();
-    await (await this.recordMenu()).filter({ hasText: /Delete/ }).last().click(); const win = this.page.getByRole('dialog').filter({ visible: true }).last(), n = this.writes.length; await win.getByRole('button', { name: /^(Delete|OK|Confirm)$/ }).last().click();
+    const offers = await this.recordMenu(), del = offers.filter({ hasText: /Delete/ }).last(); if (!(await del.count())) throw new Error(`The menu of the record does not offer Delete; it offers: ${(await offers.allInnerTexts()).map(tidy).filter(Boolean).join(', ')}`); await del.click(); const win = this.page.getByRole('dialog').filter({ visible: true }).last(), n = this.writes.length; await win.getByRole('button', { name: /^(Delete|OK|Confirm)$/ }).last().click();
     await expect.poll(() => this.writes.slice(n).filter(w => w.ok && w.call === 'DeleteWorksheetRows').length, { message: 'the server deleted the record' }).toBe(1);
   }
 }
