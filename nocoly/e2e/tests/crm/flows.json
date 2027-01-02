@@ -30,10 +30,11 @@
   ],
   "expected": [
    "One quotation linked to the opportunity",
+   "It takes the default warehouse of its salesperson; without one the field stays empty and the Sales Manager chooses",
    "The order is a Sales Order",
    "Sales Orders 1, Sum of Orders 6,000 without tax, Expected Revenue raised to 6,000"
   ],
-  "spec": "worksheets/25-crm.md §1.5; USER-FLOW-TEST-2026-12.md CRM-B3; flows/crm.json E2E-CRM-01",
+  "spec": "worksheets/25-crm.md §1.5; USER-FLOW-TEST-2026-12.md CRM-B3; flows/crm.json E2E-CRM-01; REQUESTS-2026-12-28.md Q1 (warehouse)",
   "assumed": false
  },
  {

@@ -49,8 +49,8 @@ flow('CRM-02', async ({ ems, stored, name, day, as, also }) => {
     const [o] = await seen(ems).untilRelated('Leads', id, 'Orders', 1);
     await ems.expectSaved('Orders', o.rowId, { Status: 'Quotation', Customer: buyer });
     await seen(ems).until('Orders', o.rowId, { Opportunity: new RegExp(title) });
-    const warehouse = (await seen(ems).get('Orders', o.rowId, ['Warehouse']))!.Warehouse; console.log('CRM-02 warehouse on the new quotation:', JSON.stringify(warehouse));
-    await also('the new quotation already names a warehouse', async () => expect(warehouse).not.toBe(''));
+    const { Warehouse: warehouse, Salesperson } = (await seen(ems).get('Orders', o.rowId, ['Warehouse', 'Salesperson']))!, own = (await seen(ems).find('Default Warehouses', '', ['Person', 'Warehouse'])).find(l => l.Person === Salesperson);
+    await also('the new quotation takes the default warehouse of its salesperson, and none when there is no such line', async () => expect(warehouse).toBe(own?.Warehouse || ''));      // decided on 28 Dec 2026: REQUESTS-2026-12-28.md, Q1
     if (!warehouse) await ems.fill({ Warehouse: 'Shah Alam Warehouse' });
     await ems.tab('Order Lines'); await ems.addRow('Order Lines', { Product: service, Quantity: 6 }); await ems.save();
     await ems.expectSaved('Orders', o.rowId, { 'Untaxed Amount': 6000, Total: 6480 });
