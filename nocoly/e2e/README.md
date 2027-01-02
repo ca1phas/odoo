@@ -38,6 +38,7 @@ Results, pictures, traces and the session stay out of Git (`.gitignore`): this r
 | 1 Jan 2027 | Test on the live EMS; report only, repair nothing | kept |
 | 2 Jan 2027 | The state of the test on a private page, kept up to date | done; `report/interim.py` builds it, the final report takes its place |
 | 2 Jan 2027 | Open a record from a view and not by its link, because some buttons are hidden in some views | `open()` in `lib/ems.ts` goes to the list, searches and clicks the line; `data/screens.json` names the views of every button that is not in all of them (16 of 378). Every module runs again from the start. POS-10 had been wrong because of this |
+| 2 Jan 2027 | Retest everything that way (said again at 08:00 UTC) | all twelve modules run again from start to end. `lib/ems.ts` holds no link of a record any more: one that no list shows is a failure |
 
 ## Selectors
 HAP gives no labels and no test ids. Its form fields carry a stable `id`, so the config names `id` as the test id and the tests use `getByTestId`, `getByRole`, `getByTitle`

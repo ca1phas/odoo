@@ -40,17 +40,15 @@ export class Ems {
    *  not list the record it is read-only or closed. view: the view named, or else the one used before, or the first table of the worksheet that lists the record and lets this role work on it. */
   async open(name: string, rowId: string, view?: string) {
     const s = screen(name), named = s.views.find(x => x.name === view); if (view && !named) throw new Error(`"${s.name}" has no view "${view}": ${s.views.map(x => x.name).join(', ')}`);
-    const at = await this.viewWith(s, rowId, named?.id), v = s.views.find(x => x.id === at.viewId)!, title = tidy(at.d?.titleName), line = this.line(rowId, title, v.type);
-    const where = this.page.url().split(/[/?]/), behind = this.cur === s && where.includes(v.id) && !where.includes('row') && await this.closeWindows() && await line.isVisible();      // the list is still there, under the window of the record
-    this.cur = s; this.rowId = rowId; this.through.set(rowId, v.id);
-    if (!behind) {
-      await this.openList(s.id, v.name); if (title) await this.search(title);
-      if (!await line.waitFor({ timeout: 15_000 }).then(() => true, () => false)) {                  // titles that the search does not know (a date, a person): the same view, by its link
-        console.log(`${s.name}: "${title}" is not found with the search of the view ${v.name}; opened by the link of that view`);
-        await this.page.goto(`/app/${APP}/${s.id}/${v.id}/row/${rowId}`, { waitUntil: 'domcontentloaded' }); await expect(this.page.getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 45_000 }); return this.settled();
-      }
+    const at = await this.viewWith(s, rowId, named?.id), title = tidy(at.d?.titleName), tried = [at.viewId];
+    for (const id of tried) {                                                  // never by the link of the record: a person does not have it
+      const v = s.views.find(x => x.id === id)!, line = this.line(rowId, title, v.type), where = this.page.url().split(/[/?]/);
+      const behind = this.cur === s && where.includes(v.id) && !where.includes('row') && await this.closeWindows() && await line.isVisible();      // the list is still there, under the window of the record
+      this.cur = s; this.rowId = rowId; this.through.set(rowId, v.id); const shows = (ms: number) => line.waitFor({ timeout: ms }).then(() => true, () => false);
+      if (!behind) { await this.openList(s.id, v.name); if (title) await this.search(title); if (!await shows(15_000)) { await this.search(''); if (!await shows(8_000)) { console.log(`${s.name}: "${title}" is not in sight in the view ${v.name}`); if (!named && tried.length === 1) tried.push(...(await Promise.all(s.views.filter(x => x.id !== id && [0, 1, 3].includes(x.type)).map(x => this.ask(s, rowId, x.id)))).filter(x => x.d?.isViewData).map(x => x.viewId)); continue; } console.log(`${s.name}: the search of the view ${v.name} does not know "${title}"; its line was found in the whole list`); } }      // a date or a person as the title
+      await line.click(); await expect(this.windows().first().getByTestId(/^formItem-/).first(), `the record "${title}" opens from the view ${v.name}`).toBeVisible({ timeout: 45_000 }); return this.settled();
     }
-    await line.click(); await expect(this.windows().first().getByTestId(/^formItem-/).first(), `the record "${title}" opens from the view ${v.name}`).toBeVisible({ timeout: 45_000 }); await this.settled();
+    throw new Error(`${s.name}: the record "${title}" is not found in the list of any view: ${tried.map(id => s.views.find(x => x.id === id)?.name).join(', ')}`);
   }
   /** The line of a record in a table (a cell with plain text: others open something else, or change), or its card on a board. */
   private line(rowId: string, title: string, type: number) {

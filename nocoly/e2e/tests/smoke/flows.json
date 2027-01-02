@@ -186,5 +186,16 @@
   "expected": [],
   "spec": "",
   "assumed": true
+ },
+ {
+  "id": "SMOKE-16",
+  "role": "full admin",
+  "title": "Records without a title in words open from a list",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
  }
 ]

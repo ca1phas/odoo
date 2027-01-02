@@ -4,7 +4,7 @@
   "Through with the new way: CRM (14 passed, 1 blocked), Project (15 passed, 1 blocked), Master data (14 passed, 1 partly), Finance (15 passed, 1 bug) and Sales (13 passed, 1 partly, 1 blocked, 1 to repeat).",
   "Two failures were mistakes in a test. CRM-02 expected a warehouse on every new quotation; it stays empty until the salesperson has a line in Default Warehouses, as decided on 28 December. SALES-07 expected a message where the form marks the missing price with a red star; it runs again.",
   "Running now: Manufacturing. Then, one after the other: HR, the cross-module flows, WMS, Point of Sale, Service and Assets, Purchase.",
-  "Your request, in short: 16 of the 378 buttons are not on the record in every view. On POS Orders, for example, Validate Order shows only in Cashier Orders. Tests now go to a view that shows the button, and “not allowed” is checked in every view that shows it. POS-10 was wrong because of this and is open again.",
+  "Your request: retest everything with records opened from a view. In the modules that are through, every record was opened from the list of a view and none by its link. 16 of the 378 buttons are not on the record in every view; on POS Orders, for example, Validate Order shows only in Cashier Orders. Tests go to a view that shows the button, and “not allowed” is checked in every view that shows it. POS-10 was wrong because of this and is open again.",
   "Every failure of these runs is checked against its recording. Mistakes of a test are corrected; real failures are repeated three times, to see whether they are stable.",
   "Then this page is replaced by the final report, under the same link. Expect it on 3 January."
  ],
