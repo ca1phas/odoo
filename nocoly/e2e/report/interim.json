@@ -1,9 +1,9 @@
 {
  "lead": "This is the state in the middle of the test, not the result. Every module gets one final run with the corrected tests, and only those runs count. Service and Assets has had its final run. For 23 of the 143 no report was kept; their notes say so.",
  "next": [
-  "The corrected WMS tests are running now.",
-  "Purchase and CRM follow with their final run, and Manufacturing a little later.",
-  "Project, Master data, Sales, Finance, HR and the cross-module flows first repeat only their corrected tests. They and Point of Sale and WMS get their final run after that.",
+  "Purchase is in its final run now.",
+  "CRM follows with its final run, and Manufacturing a little later.",
+  "Project, Master data, Sales, Finance, HR, WMS and the cross-module flows first repeat only their corrected tests. They and Point of Sale get their final run after that.",
   "Every failure of a final run is repeated three times, to see whether it is stable.",
   "Then this page is replaced by the final report, under the same link. Expected tonight (Malaysia time) at the earliest, more likely tomorrow morning."
  ],
@@ -219,6 +219,26 @@
   "MRP-10": {
    "status": "failed",
    "note": "Seen in an earlier run. The corrected test is waiting to run."
+  },
+  "WMS-06": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "WMS-07": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "WMS-11": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "WMS-12": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "WMS-14": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
   }
  },
  "bugs": {
