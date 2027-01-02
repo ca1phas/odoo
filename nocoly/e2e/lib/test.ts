@@ -33,6 +33,9 @@ const test = base.extend<{ world: World }>({
     const ems = named(new Ems(page, prefix)), last = (r: string) => evidence(page, `${id}.jpg`, RUN, [r], false).catch(e => console.log(`no last picture for ${id}: ${e.message.split('\n')[0]}`)),      // what the role saw last, for a fault that only shows in the saved data
       picture = async () => { if (shot || page.isClosed() || page.url() === 'about:blank') return; shot = true; await page.screenshot({ path: info.outputPath('at-the-failure.png') }).then(() => info.attach('at the failure', { path: info.outputPath('at-the-failure.png'), contentType: 'image/png' })).catch(() => {}); await evidence(page, `${id}.jpg`, RUN, role ? [role] : []).catch(e => console.log(`no evidence picture for ${id}: ${e.message.split('\n')[0]}`)); };
     page.on('dialog', d => d.accept().catch(() => {}));
+    // HAP keeps what was unsaved on a record that was left, and brings it back seconds after the record is opened again. Its blue bar lies over the buttons; a person presses Cancel on it first.
+    await page.addLocatorHandler(page.locator('.editingBar:not([style*="overflow: hidden"])').filter({ hasText: 'Restored to the last interrupted content' }).filter({ has: page.getByText('Cancel', { exact: true }) }),      // no name
+      async bar => { console.log(`${id}: HAP restored unsaved content; Cancel pressed`); await bar.getByText('Cancel', { exact: true }).click(); });
     const world: World = {
       ems, stored: new Stored(page.request, true), seen: new Stored(page.request, false), name: w => `${prefix} ${no} ${w}`, day: (n = 0) => new Date(Date.now() + 8 * 3600e3 + n * 864e5).toISOString().slice(0, 10),
       as: (r, steps) => test.step(`as ${r}`, async () => {

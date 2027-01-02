@@ -17,7 +17,7 @@ export default defineConfig({
   timeout: 600_000,                 // long flows take five minutes; every single step has its own, short limit
   expect: { timeout: 20_000 },
   globalTeardown: './lib/teardown.ts',
-  reporter: [['list'], ['json', { outputFile: `results/${part}.json` }], ...(whole ? [['json', { outputFile: `results/final-${part}.json` }] as ['json', { outputFile: string }]] : []), ['html', { outputFolder: `playwright-report/${part}`, open: 'never' }]],
+  reporter: [['list'], ['json', { outputFile: `results/${part}.json` }], ['json', { outputFile: `results/history/${part}-${process.env.RUN_ID}.json` }], ...(whole ? [['json', { outputFile: `results/final-${part}.json` }] as ['json', { outputFile: string }]] : []), ['html', { outputFolder: `playwright-report/${part}`, open: 'never' }]],
   use: {
     baseURL: process.env.EMS_URL || 'https://www.nocoly.com',
     testIdAttribute: 'id',          // HAP has no test ids; its form fields carry a stable id: formItem-<worksheet>-<field>

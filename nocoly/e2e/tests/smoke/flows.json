@@ -175,5 +175,16 @@
   "expected": [],
   "spec": "",
   "assumed": true
+ },
+ {
+  "id": "SMOKE-15",
+  "role": "Inventory User",
+  "title": "A record with restored content can be worked on",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
  }
 ]

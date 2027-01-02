@@ -91,3 +91,11 @@ flow('SMOKE-14', async ({ ems, stored, as }) => {      // each button of each gr
     await expect((ems as any).find('Nothing like this')).rejects.toThrow(/No button/);
   });
 });
+flow('SMOKE-15', async ({ ems, stored, name, as }) => {      // after a line was added the record is opened again: HAP's bar with the restored content does not stop the buttons
+  const p = name('panel'); await stored.untilRelated('Products', await ems.create('Products', { Name: p, 'Sales Price': 10, 'Track Inventory': true }), 'Variants', 1);
+  await as('Inventory User', async () => {
+    await ems.openNew('Transfers'); await ems.fill({ 'Operation Type': 'Shah Alam: Receipts' }); const id = await ems.submit(); await ems.open('Transfers', id);
+    await ems.addRow('Operations', { Product: p, Demand: 3 }); await ems.open('Transfers', id); await ems.press('Mark as To Do'); await ems.expectSaved('Transfers', id, { Status: 'Ready' });
+    await ems.open('Transfers', id); await ems.press('Cancel Transfer'); await ems.expectSaved('Transfers', id, { Status: 'Cancelled' });
+  });
+});
