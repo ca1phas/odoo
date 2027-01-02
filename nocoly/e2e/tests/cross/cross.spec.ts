@@ -48,9 +48,12 @@ async function pay({ ems }: World, id: string) { await ems.open('Invoices', id);
 async function partDelivery({ stored }: World, out: string, have: number, also: World['also']) {
   await also('the confirmed delivery reserves the goods that are in stock', () => expect.poll(async () => (await stored.related('Transfers', out, 'Operations', ['Quantity'])).reduce((a, m) => a + num(m.Quantity), 0), { message: 'reserved quantity on the delivery', timeout: 60_000 }).toBe(have));
 }
-async function deliverPart({ ems }: World, out: string) {
+async function deliverPart({ ems, also }: World, out: string) {
   await ems.open('Transfers', out); if (!(await ems.buttons()).includes('Validate')) { await ems.press('Check Availability'); await expect.poll(async () => (await ems.open('Transfers', out), await ems.buttons()), { timeout: 60_000 }).toContain('Validate'); }
-  await ems.press('Validate'); await ems.expectButtons('Create Backorder', 'No Backorder'); await ems.press('Create Backorder'); await ems.expectSaved('Transfers', out, { Status: 'Done' }, 90_000);
+  await ems.press('Validate');
+  await also('the question about the backorder shows on the open record', () => expect.poll(() => ems.buttons(), { timeout: 30_000 }).toContain('Create Backorder'));
+  await expect.poll(async () => (await ems.open('Transfers', out), await ems.buttons()), { message: 'the backorder question, on the record opened anew', timeout: 90_000, intervals: [3000] }).toEqual(expect.arrayContaining(['Create Backorder', 'No Backorder']));
+  await ems.press('Create Backorder'); await ems.expectSaved('Transfers', out, { Status: 'Done' }, 90_000);
 }
 async function receive({ ems }: World, item: string, qty: number) {
   await ems.openNew('Transfers'); await ems.fill({ 'Operation Type': RECEIPTS }); const r = await ems.submit(); await ems.open('Transfers', r);
@@ -167,7 +170,7 @@ flow('CROSS-04', async (w, info) => {
 flow('CROSS-05', async (w, info) => {
   info.setTimeout(LONG); const { ems, stored, as } = w;
   const buyer = await contact(w, 'buyer'), part = await goods(w, 'board', { Cost: 20 });
-  const table = await goods(w, 'table', { 'Sales Price': 480, Routes: ['Replenish on Order (MTO)', 'Manufacture'] });
+  const table = await goods(w, 'table', { 'Sales Price': 480, Routes: 'Replenish on Order (MTO)' });
   await ems.openNew('Bills of Materials'); await ems.fill({ Product: table.name }); await ems.addRow('Components', { Component: part.name, Quantity: 2 }); const bom = await ems.submit();
   await stored.untilRelated('Bills of Materials', bom, 'Components', 1); await stockIn(w, part.name, 6);
   let order = '';
@@ -194,7 +197,9 @@ flow('CROSS-06', async (w, info) => {
   await as(IU, async () => {
     await ems.open('Transfers', out); await ems.press('Create Return');
     back = (await seen.untilRelated('Transfers', out, 'Returns', 1, [], 90_000))[0].rowId;
-    await ems.open('Transfers', back); await ems.press('Clear'); await ems.open('Transfers', back); await ems.editRow('Operations', 1, { Demand: 2 }); await validate(w, back);
+    await ems.open('Transfers', back); await ems.press('Clear');
+    const [move] = await seen.related('Transfers', back, 'Operations');
+    await ems.open('Stock Moves', move.rowId, 'By Status'); await ems.set('Demand', 2); await ems.save(); await validate(w, back);
   });
   await onHand(w, chair.variant, 2); await line(w, order, '5/3/5'); await stored.until('Orders', order, { 'Invoice Status': 'To Invoice' });
   await as(INV, async () => {

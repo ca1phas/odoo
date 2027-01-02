@@ -78,12 +78,10 @@ flow('SERVICE-03', async (w) => {
     await ems.openNew('Repair Orders'); await ems.expectNotOffered('Product to Repair', labour);
     await ems.fill({ 'Product to Repair': machine });
     await also('a part with demand -1 is refused', async () => {
-      await ems.tab('Parts'); await ems.addRow('Parts', { Product: part, Demand: -1 });
+      await ems.tab('Parts'); await ems.addRow('Parts', { Product: part, Demand: -1 }, /can not enter negative quantities/i);
       // HAP marks the line and says this under the table; the helper's expectRefused does not read that place
       const n = ems.writes.length; await ems.page.getByRole('button', { name: 'Submit', exact: true }).click();
       await expect(ems.page.getByText('Please enter correct Parts')).toBeVisible(); expect(ems.writes.slice(n).filter(x => x.ok), 'nothing was stored').toEqual([]);
-      await ems.openRow('Parts', 1);                                        // the line's own window
-      await expect(ems.page.getByText(/can not enter negative quantities/i).first(), 'the line says why').toBeVisible();
     });
     await ems.openNew('Repair Orders');
     await also('Operation Type and Location are required', async () => {

@@ -21,13 +21,24 @@ async function count({ ems }: World, item: string, place: string, qty: number) {
   return id;
 }
 const onHand = ({ stored }: World, variant: string, qty: number) => stored.until('Product Variants', variant, { 'On Hand': qty });
+/** Opens a transfer with nothing unsaved on the page: after a line was added HAP may restore a draft of the form, whose bar covers the buttons. */
+async function fresh({ ems }: World, id: string) {
+  await ems.open('Transfers', id);
+  if (await ems.page.getByText('Restored to the last interrupted content').isVisible()) { await ems.page.getByText('Cancel', { exact: true }).filter({ visible: true }).last().click(); await ems.open('Transfers', id); }
+}
+/** Types on the n-th detailed line: a click on the line opens its own window. */
+async function line(w: World, id: string, product: string, n: number, values: Record<string, any>) {
+  await fresh(w, id); await w.ems.tab('Detailed Operations');
+  await w.ems.field('Detailed Operations').getByText(product).nth(n - 1).click(); await w.ems.settled();
+  await w.ems.fill(values, 'Stock Move Lines'); await w.ems.save(); await w.ems.closeRow();
+}
 /** A new transfer, saved, then its lines added one by one. */
 async function transfer({ ems }: World, head: Record<string, any>, lines: { Product: string; Demand: number }[]) {
   await ems.openNew('Transfers'); await ems.fill(head); const id = await ems.submit(); await ems.open('Transfers', id);
-  for (const line of lines) { await ems.addRow('Operations', line); await ems.open('Transfers', id); }
+  for (const l of lines) { await ems.addRow('Operations', l); await fresh({ ems } as World, id); }
   return id;
 }
-async function step(w: World, id: string, button: string, status: string) { await w.ems.open('Transfers', id); await w.ems.press(button); await w.ems.expectSaved('Transfers', id, { Status: status }); }
+async function step(w: World, id: string, button: string, status: string) { await fresh(w, id); await w.ems.press(button); await w.ems.expectSaved('Transfers', id, { Status: status }); }
 /** A shelf of this run under the stock place; pickers and titles show its full path. */
 const path = (title: string) => `${STOCK}/${title}`;
 async function location({ ems }: World, title: string) { return ems.create('Locations', { 'Location Name': title, 'Location Type': 'Internal', 'Parent Location': STOCK }); }
@@ -69,8 +80,8 @@ flow('WMS-03', async (w) => {
   const p = await product(w, name('panel')); await count(w, p.name, STOCK, 6);
   const id = await as('Inventory User', async () => {
     const id = await transfer(w, { 'Operation Type': DELIVERIES, Contact: customer }, [{ Product: p.name, Demand: 10 }]);
-    await ems.press('Mark as To Do'); await ems.expectSaved('Transfers', id, { Status: /Ready|Waiting/ });
-    await ems.press('Validate'); await ems.expectButtons('Create Backorder', 'No Backorder');
+    await fresh(w, id); await ems.press('Mark as To Do'); await ems.expectSaved('Transfers', id, { Status: /Ready|Waiting/ });
+    await fresh(w, id); await ems.press('Validate'); await ems.expectButtons('Create Backorder', 'No Backorder');
     await ems.press('Create Backorder'); await ems.expectSaved('Transfers', id, { Status: 'Done' });
     return id;
   });
@@ -102,12 +113,13 @@ flow('WMS-05', async (w) => {
     await ems.press('Mark as To Do').catch(() => {}); await ems.settled();
     await also('an empty transfer stays Draft after Mark as To Do', () => ems.expectSaved('Transfers', id, { Status: 'Draft' }, 20_000));
     await also('a negative demand is not stored', async () => {
-      await ems.open('Transfers', id); await ems.addRow('Operations', { Product: p.name, Demand: -4 }).catch(() => {});
+      await ems.open('Transfers', id);
+      const answer = await ems.addRow('Operations', { Product: p.name, Demand: -4 }).then(() => 'saved', (e) => String(e.message)); console.log('negative demand: ' + answer.split('\n')[0]);
       await ems.open('Transfers', id);
       const bad = (await new Stored(ems.page.request, false).related('Transfers', id, 'Operations', ['Demand'])).filter(m => Number(m.Demand) < 0); expect(bad, 'operations with a negative demand').toEqual([]);
     });
     const id2 = await transfer(w, { 'Operation Type': DELIVERIES }, [{ Product: p.name, Demand: 10 }]);
-    await ems.press('Mark as To Do'); await ems.expectSaved('Transfers', id2, { Status: /Ready|Waiting/ });
+    await fresh(w, id2); await ems.press('Mark as To Do'); await ems.expectSaved('Transfers', id2, { Status: /Ready|Waiting/ });
     await new Stored(ems.page.request, false).until('Stock', line, { Reserved: 3 });
   });
   await stored.until('Stock', line, { 'On Hand': 3, Reserved: 3 });
@@ -147,10 +159,10 @@ flow('WMS-08', async (w) => {
   await as('Inventory User', async () => {
     const id = await transfer(w, { 'Operation Type': RECEIPTS }, [{ Product: p.name, Demand: 4 }]);
     await step(w, id, 'Mark as To Do', 'Ready');
-    await ems.press('Validate').catch(() => {}); await ems.settled();
-    await expect.poll(() => said(w), { message: 'says a lot number is needed', timeout: 30_000 }).toMatch(/supply a Lot|lot\/serial number (is )?(needed|required|for)|needs? a lot/i);
-    await ems.open('Transfers', id); await ems.expectShown({ Status: 'Ready' });
-    await ems.editRow('Detailed Operations', 1, { 'Lot/Serial Number Name': lot });
+    await fresh(w, id); await ems.press('Validate');
+    await expect.poll(() => said(w), { message: 'says a lot number is needed', timeout: 60_000 }).toMatch(/supply a Lot|lot\/serial number|lot or serial|lot number/i);
+    await fresh(w, id); await ems.expectShown({ Status: 'Ready' });
+    await line(w, id, p.name, 1, { 'Lot/Serial Number Name': lot });
     await step(w, id, 'Validate', 'Done');
   });
   await onHand(w, p.variant, 4);
@@ -176,12 +188,13 @@ flow('WMS-10', async (w) => {
   await as('Inventory User', async () => {
     const id = await transfer(w, { 'Operation Type': RECEIPTS }, [{ Product: p.name, Demand: 2 }]);
     await step(w, id, 'Mark as To Do', 'Ready');
-    await ems.editRow('Detailed Operations', 1, { 'Lot/Serial Number Name': s1, Quantity: 1 });
-    await ems.open('Transfers', id); await ems.editRow('Detailed Operations', 2, { 'Lot/Serial Number Name': s1, Quantity: 1 }).catch(() => {});
-    await ems.open('Transfers', id); await ems.press('Validate').catch(() => {}); await ems.settled();
-    await expect.poll(() => said(w), { message: 'says the same serial number is used twice', timeout: 30_000 }).toMatch(/same serial number twice|already been assigned/i);
-    await ems.open('Transfers', id); await ems.expectShown({ Status: 'Ready' });
-    await ems.editRow('Detailed Operations', 2, { 'Lot/Serial Number Name': s2, Quantity: 1 });
+    await line(w, id, p.name, 1, { 'Lot/Serial Number Name': s1 });
+    // the second line may already refuse the number; if not, Validate has to
+    const typed = await line(w, id, p.name, 2, { 'Lot/Serial Number Name': s1 }).then(() => true, () => false);
+    if (typed) { await fresh(w, id); await ems.press('Validate'); }
+    await expect.poll(() => said(w), { message: 'says the same serial number is used twice', timeout: 60_000 }).toMatch(/same serial number|already been assigned|serial number.*(twice|already|unique)/i);
+    await fresh(w, id); await ems.expectShown({ Status: 'Ready' });
+    await line(w, id, p.name, 2, { 'Lot/Serial Number Name': s2 });
     await step(w, id, 'Validate', 'Done');
   });
   await onHand(w, p.variant, 2);

@@ -1,9 +1,9 @@
 {
- "lead": "This is the state in the middle of the test, not the result. Every module still gets one final run with the corrected tests, and only those runs count. For 23 of the 132 no report was kept; their notes say so.",
+ "lead": "This is the state in the middle of the test, not the result. Every module gets one final run with the corrected tests, and only those runs count. Service and Assets has had its final run. For 23 of the 143 no report was kept; their notes say so.",
  "next": [
-  "The cross-module flows are running now.",
-  "Point of Sale, WMS, Project, Master data, Sales, Finance and HR then repeat only their corrected tests.",
-  "Service and Assets, Purchase, CRM and Manufacturing are already waiting for their final run. The other modules get theirs after the repeats.",
+  "The corrected WMS tests are running now.",
+  "Purchase and CRM follow with their final run, and Manufacturing a little later.",
+  "Project, Master data, Sales, Finance, HR and the cross-module flows first repeat only their corrected tests. They and Point of Sale and WMS get their final run after that.",
   "Every failure of a final run is repeated three times, to see whether it is stable.",
   "Then this page is replaced by the final report, under the same link. Expected tonight (Malaysia time) at the earliest, more likely tomorrow morning."
  ],

@@ -180,11 +180,11 @@ export class Ems {
     const [loc] = await this.reach(name, of), combo = loc.getByRole('combobox').first(); if (await loc.locator('.RelateRecordDropdown-recordLabel').count()) await combo.focus(); else await combo.click({ force: true }); await Promise.all([this.page.waitForResponse(r => /GetFilterRows|RelationRows/.test(r.url()), { timeout: 15_000 }).catch(() => null), combo.fill(word)]); await this.settled();
     await expect(this.offered(word), `"${name}" does not offer "${word}"`).toHaveCount(0); await combo.press('Tab');
   }
-  /** Adds one line to a table on the form, in the line's own window. */
-  async addRow(table: string, values: Record<string, Value>) {
+  /** Adds one line to a table on the form, in the line's own window. says: a message HAP shows at the field while the line is open; opened again, the line shows it no more. */
+  async addRow(table: string, values: Record<string, Value>, says?: RegExp) {
     const [loc, f] = await this.reach(table), child = f.to!; const before = await this.rowsShown(table);
     await loc.getByRole('button', { name: f.type === 34 ? /Add a row$/ : /\S/ }).first().click(); await this.settled(5_000);
-    if (f.type === 34) { await expect.poll(() => this.rowsShown(table)).toBe(before + 1); await this.openRow(table, before + 1); await this.fill(values, child); await this.closeRow(); return ''; }
+    if (f.type === 34) { await expect.poll(() => this.rowsShown(table)).toBe(before + 1); await this.openRow(table, before + 1); await this.fill(values, child); if (says) await expect.poll(async () => (await this.complaints()).join(' | '), { message: `the line says ${says} while it is typed` }).toMatch(says); await this.closeRow(); return ''; }
     const fresh = this.page.getByRole('menuitem', { name: /New|Create/ }); if (await fresh.first().isVisible().catch(() => false)) await fresh.first().click();
     await expect(this.page.getByRole('dialog').last().getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(); await this.fill(values, child); return this.submit();
   }

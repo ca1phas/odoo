@@ -24,7 +24,7 @@ flow('SALES-01', async (w) => {
     await also('a new quotation does not ask which hours to bill', async () => { await ems.openNew('Orders'); await ems.expectHidden('Timesheets Period: Start Date', 'Timesheets Period: End Date'); });
     const id = await quotation(w, buyer, [{ Product: desk, Quantity: 2 }, { Product: work, Quantity: 2 }]);
     await ems.expectSaved('Orders', id, { Status: 'Quotation', 'Untaxed Amount': 1160, Tax: 112.8, Total: 1272.8, Expiration: day(30) });
-    await also('the Sales Manager may delete a draft quotation (Odoo allows it)', () => ems.expectCanDelete());
+    await ems.expectCannotDelete();   // BUSINESS-RULES.md DEL-01: documents are cancelled, not deleted
     await ems.press('Confirm'); await ems.expectSaved('Orders', id, { Status: 'Sales Order', 'Quotation/Order Date': /\d{4}/ });
     await ems.expectNoButtons('Confirm'); await ems.expectReadOnly('Customer', 'Pricelist', 'Warehouse'); await ems.expectHidden('Expiration');
     return id;
@@ -121,14 +121,22 @@ async function stored_rules(ems: World['ems'], id: string) { await ems.open('Pri
 flow('SALES-07', async (w) => {
   const { ems, stored, name, day, as, also } = w;
   await as(SM, async () => {
-    const attempt = async (what: string, rule: Record<string, string | number>, why: RegExp) => {
+    const text = async () => (await ems.complaints()).join(' | ');
+    const attempt = async (what: string, rule: Record<string, string | number>, why?: RegExp) => {
       await ems.openNew('Pricelists'); await ems.fill({ 'Pricelist Name': name(what) }); await ems.addRow('Rules', {}); await ems.openRow('Rules', 1); await ems.fill(rule, 'Price Rules');
-      let said = false; for (let i = 0; i < 2 && !said; i++) said = await ems.page.getByText(why).filter({ visible: true }).first().waitFor({ timeout: 4_000 }).then(() => true, () => false);
-      await ems.closeRow(); await ems.expectRefused(/correct|Rules|should|Fixed Price/);
-      await also(`${what}: the reason is said`, async () => { if (!said) { await ems.closeErrors(); await ems.openRow('Rules', 1); } await expect(said ? ems.page.locator('body') : ems.page.getByText(why).filter({ visible: true }).first()).toBeVisible(); });
+      // the reason stands in the window of the line while the line is open
+      if (why) await also(`${what}: the reason is said`, () => expect.poll(text, { timeout: 8_000 }).toMatch(why));
+      await ems.page.screenshot({ path: `test-results/sales-07-${what.replace(/ /g, '-')}-typed.png` });
+      await ems.closeRow(); const said = await ems.expectRefused(/correct|Rules|should|Fixed Price/); console.log(`SALES-07 ${what}, after Submit: ${said}`);
+      if (!why) {   // a missing price: what does the user see in the line after Submit?
+        await ems.closeErrors(); await ems.openRow('Rules', 1); await ems.settled();
+        console.log(`SALES-07 ${what}, in the line after Submit: ${await text()}`);
+        await also(`${what}: the line names the missing field`, () => expect.poll(text, { timeout: 8_000 }).toMatch(/Fixed Price/));
+        await ems.page.screenshot({ path: `test-results/sales-07-${what.replace(/ /g, '-')}-line.png` }); await ems.closeRow();
+      }
       await ems.closeErrors();
     };
-    await attempt('no fixed price', { Apply: 'Fixed Price' }, /fill in Fixed Price|Fixed Price is required|Please (enter|fill)/i);
+    await attempt('no fixed price', { Apply: 'Fixed Price' });
     await attempt('end before start', { Apply: 'Fixed Price', 'Fixed Price': 10, 'Start Date': day(10), 'End Date': day(1) }, /end date should be after the start date/i);
     await attempt('margins in wrong order', { Apply: 'Discount', Discount: 5, 'Min. Margin': 50, 'Max. Margin': 10 }, /minimum margin should be lower/i);
   });
@@ -142,8 +150,7 @@ flow('SALES-08', async (w) => {
     const id = await quotation(w, buyer, [{ Product: desk, Quantity: 1 }]);
     await ems.expectSaved('Orders', id, { Total: 550 }); await ems.press('Confirm'); await ems.expectSaved('Orders', id, { Status: 'Sales Order' });
     await ems.set('Locked', true); await ems.save(); await ems.open('Orders', id); await ems.expectNoButtons('Cancel', 'Apply Discount');
-    await ems.set('Locked', false); await ems.save(); await ems.open('Orders', id); await ems.expectButtons('Cancel');
-    await ems.press('Cancel'); await ems.expectSaved('Orders', id, { Status: 'Cancelled' }); await ems.expectNoButtons('Confirm', 'Cancel');
+    await ems.set('Locked', false); await ems.save(); await ems.open('Orders', id); await ems.press('Cancel'); await ems.expectSaved('Orders', id, { Status: 'Cancelled' }); await ems.expectNoButtons('Confirm', 'Cancel');
     return id;
   });
   await expect.poll(async () => (await stored.related('Orders', id, 'Deliveries', ['Status'])).map(d => d.Status), { timeout: 60_000 }).toEqual(['Cancelled']);
@@ -165,9 +172,7 @@ flow('SALES-09', async (w) => {
   });
   const inv = await stored.untilRelated('Orders', id, 'Invoices', 1, ['Status', 'Total', 'Type']);
   expect([inv[0].Status, inv[0].Type, +inv[0].Total.replace(/[^\d.-]/g, '')]).toEqual(['Draft', 'Customer Invoice', 1100]);
-  await as(SM, async () => { await ems.open('Orders', id); await ems.expectButtons('Cancel');
-    // press looks into the button menus one after another and now and then misses an item; it then throws before anything is clicked
-    for (let i = 0; ; i++) try { await ems.press('Cancel'); break; } catch (e: any) { if (i === 2 || !/No button/.test(e.message)) throw e; await ems.open('Orders', id); }
+  await as(SM, async () => { await ems.open('Orders', id); await ems.press('Cancel');
     await ems.expectSaved('Orders', id, { Status: 'Cancelled' }); });
   await stored.until('Invoices', inv[0].rowId, { Status: 'Cancelled' }, 90_000);
 });

@@ -87,7 +87,7 @@
   "role": "Sales Manager, Manufacturing User, Inventory User",
   "title": "Sells a product that is made to order: produced, then delivered",
   "kind": "normal",
-  "preconditions": "A product with routes Replenish on Order (MTO) and Manufacture, a bill of 2 parts, 6 parts in stock",
+  "preconditions": "A product with the route Replenish on Order (MTO), a bill of 2 parts, 6 parts in stock",
   "steps": [
    "Sales Manager: confirm an order of 3",
    "Manufacturing User: press Produce All on the manufacturing order",

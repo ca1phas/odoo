@@ -13,9 +13,10 @@
   "expected": [
    "Untaxed Amount 1160, Tax 112.80, Total 1272.80. Expiration is today + 30 days.",
    "After Confirm: status Sales Order, Quotation date set, Customer, Pricelist and Warehouse closed, one delivery made.",
-   "A draft quotation can be deleted by the Sales Manager, as in Odoo."
+   "The Sales Manager is not offered Delete: a document is cancelled, not deleted.",
+   "A new quotation does not ask which hours to bill."
   ],
-  "spec": "worksheets/16-orders.md; addons/sale/security/ir.model.access.csv access_sale_order_manager",
+  "spec": "worksheets/16-orders.md; BUSINESS-RULES.md DEL-01; addons/sale_timesheet/wizard/sale_make_invoice_advance_views.xml:19 (Odoo asks the hours to bill in the invoice window)",
   "assumed": false
  },
  {
