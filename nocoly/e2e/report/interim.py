@@ -35,5 +35,7 @@ for key,name in MOD:
             if pic: shutil.copy(f'{R}/results/pictures/{i}.jpg',f'{OUT}/{pic}'); size=Image.open(f'{OUT}/{pic}').size
             bugs.append(dict(id=i,module=name,role=f['role'],kind=res,title=tr['title'],severity=tr['severity'],steps=tr['steps'],expected=tr['expected'],actual=tr['actual'],cause=tr.get('cause',''),pic=pic,w=size[0],h=size[1],trace='')|better.get(i,{}))
 if stop: sys.exit('Not built:\n  '+'\n  '.join(stop))
-extra['lead']=say['lead']; json.dump(dict(interim=True,when=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),next=say['next'],modules=[n for _,n in MOD],flows=flows,bugs=bugs,**extra),open(f'{OUT}/data.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
-shutil.copy(f'{R}/report/page.html',f'{OUT}/index.html'); print(len(flows),dict(Counter(f['result'] for f in flows)),[(n,dict(Counter(f['result'] for f in flows if f['module']==n))) for _,n in MOD])
+new=Counter(f['module'] for f in flows if f['result']=='Satisfied' and last.get(f['id'],('',))[0]>=say['since'])      # passed since records are opened from a view
+fill=lambda t:t.replace('{new}',str(sum(new.values()))).replace('{passed}',str(sum(f['result']=='Satisfied' for f in flows))); extra['lead']=fill(say['lead']); say['next']=[fill(t) for t in say['next']]
+json.dump(dict(interim=True,when=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),next=say['next'],modules=[n for _,n in MOD],flows=flows,bugs=bugs,**extra),open(f'{OUT}/data.json','w',encoding='utf-8'),ensure_ascii=False,indent=0)
+shutil.copy(f'{R}/report/page.html',f'{OUT}/index.html'); print(len(flows),dict(Counter(f['result'] for f in flows)),[(n,dict(Counter(f['result'] for f in flows if f['module']==n))) for _,n in MOD]); print('since the change',dict(new))

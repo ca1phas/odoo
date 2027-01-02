@@ -12,8 +12,8 @@
   ],
   "expected": [
    "One variant is made with the same reference and cost",
-   "The variant shows the price of the product",
-   "The barcode and cost stay",
+   "On the variant the cost and reference cannot be typed in while it is the only one",
+   "The barcode is saved on the variant; a cost changed on the product reaches it",
    "Delete is not offered"
   ],
   "spec": "worksheets/04-product-variants.md; BUSINESS-RULES.md DEL-02",
@@ -59,15 +59,15 @@
  },
  {
   "id": "MASTER-04",
-  "role": "Product Manager",
+  "role": "Product Manager, Accounting Administrator",
   "title": "Makes categories under each other, a product in one and a product tag used once",
   "kind": "duplicate",
   "preconditions": "None",
   "steps": [
    "Add a parent category and a child category",
-   "Set the child to Perpetual valuation without an expense account",
    "Add a product in the child category",
-   "Add a product tag twice"
+   "Add a product tag twice",
+   "As Accounting Administrator set a new category to Perpetual valuation without an expense account"
   ],
   "expected": [
    "The child is called parent / child",
@@ -92,8 +92,8 @@
   ],
   "expected": [
    "The price list and rule are saved as typed",
-   "End before start is refused",
-   "A fixed price rule without a price is refused",
+   "End before start is refused and the line says why",
+   "A fixed price rule without a price is refused and the line shows what is missing",
    "A price of 0 is accepted"
   ],
   "spec": "BUSINESS-RULES.md N38; worksheets/03-products.md; addons/product/models/product_pricelist_item.py (_check_date_range)",

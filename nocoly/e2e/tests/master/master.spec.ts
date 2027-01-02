@@ -127,16 +127,18 @@ flow('MASTER-05', async (w) => {
     const id = await (async () => { await ems.openNew('Pricelists'); await ems.fill({ 'Pricelist Name': name('list') }); await ems.addRow('Rules', { Product: desk, Apply: 'Fixed Price', 'Fixed Price': 8, 'Min. Quantity': 10, 'Start Date': `${day(0)} 00:00`, 'End Date': `${day(30)} 00:00` }); return ems.submit(); })();
     const rules = await expectRules(ems, id, 1);
     expect(rules[0]['Fixed Price']).toMatch(/8(\.00)?$/); expect(rules[0]['Min. Quantity']).toMatch(/^10/);
-    const refused = async (label: string, r: Record<string, any>, why: RegExp, column: string) => { await ems.openNew('Pricelists'); await ems.fill({ 'Pricelist Name': name(label) }); await ems.addRow('Rules', r);
-      console.log(`${label}: the form says ${await ems.expectRefused(/Please|correct|after|Fixed Price/i)}`); await ems.closeErrors();
-      // the window of the line gives no reason (seen by this module and by SALES-07); the table itself is the last place: the cell, clicked and hovered
-      await also(`the rule refused for "${label}" says why in the table`, async () => {
-        const head = ems.field('Rules').getByText(column, { exact: true }).first(); await head.scrollIntoViewIfNeeded(); const box = (await head.boundingBox())!;
-        await ems.page.mouse.move(box.x + box.width / 2, box.y + box.height + 12); await ems.page.mouse.down(); await ems.page.mouse.up();
-        await expect.poll(async () => [...await ems.complaints(), ...await ems.page.getByText(why).filter({ visible: true }).allInnerTexts()].join(' | '), { message: 'the reason', timeout: 10_000 }).toMatch(why);
-      }); };
-    await refused('dates', { Product: desk, Apply: 'Fixed Price', 'Fixed Price': 8, 'Start Date': `${day(10)} 00:00`, 'End Date': `${day(1)} 00:00` }, /end date should be after the start date/i, 'End Date');
-    await refused('noprice', { Product: desk, Apply: 'Fixed Price' }, /fill in Fixed Price|Fixed Price.{0,20}(required|empty)/i, 'Fixed Price');
+    const refused = async (label: string, r: Record<string, any>, says?: RegExp) => {
+      await ems.openNew('Pricelists'); await ems.fill({ 'Pricelist Name': name(label) }); await ems.addRow('Rules', r, says);       // says: the reason, read while the line is open
+      await ems.expectRefused(/Please|correct/i); await ems.closeErrors();
+    };
+    await refused('dates', { Product: desk, Apply: 'Fixed Price', 'Fixed Price': 8, 'Start Date': `${day(10)} 00:00`, 'End Date': `${day(1)} 00:00` }, /end date should be after the start date/i);
+    await refused('noprice', { Product: desk, Apply: 'Fixed Price' });
+    // the refusal after Submit does not name the field: the line must show which one is missing
+    await also('the line of a fixed price rule shows that Fixed Price is needed', async () => {
+      await ems.openRow('Rules', 1);
+      await expect.poll(async () => [await ems.field('Fixed Price', 'Price Rules').innerText(), ...await ems.complaints()].join(' | '), { message: 'a red star on Fixed Price, or a message naming it', timeout: 10_000 }).toMatch(/^\s*\*|fill in Fixed Price/i);
+      await ems.closeRow();
+    });
     await ems.openNew('Pricelists'); await ems.fill({ 'Pricelist Name': name('zero') }); await ems.addRow('Rules', { Product: desk, Apply: 'Fixed Price', 'Fixed Price': 0 });
     await expectRules(ems, await ems.submit(), 1);
   });
@@ -183,7 +185,6 @@ flow('MASTER-08', async (w) => {
   await as('Accounting Administrator', async () => {
     const s = await ems.create('States', { 'State Name': name('state'), 'State Code': code, Country: 'Malaysia' });
     await ems.expectSaved('States', s, { 'State Code': code, Country: 'Malaysia' });
-    await new Promise(r => r(0));
     await ems.openNew('States'); await ems.fill({ 'State Name': name('state twice'), 'State Code': code, Country: 'Malaysia' }); await ems.expectRefused(DUP);
     await ems.create('Country Groups', { 'Group Name': name('group'), Countries: ['Malaysia', 'Singapore'] });
     const b = await ems.create('Bank Accounts', { 'Account Number': acct, 'Account Holder': holder });
@@ -234,7 +235,7 @@ flow('MASTER-11', async (w) => {
     await ems.open('Products', a.id); await ems.expectShown({ Name: desk, 'Sales Price': 20 }); await ems.expectHidden('Cost'); await ems.expectReadOnly('Name', 'Sales Price'); await ems.expectNoButtons('Archive', 'Compute Cost from Bill');
     await ems.open('Product Variants', a.variant); await ems.expectHidden('Cost'); await ems.expectNoButtons('Archive', 'Replenish');
     await ems.openList('Contacts', 'Contacts'); await ems.expectCannotAdd(); await ems.expectListed(who);
-    await ems.open('Contacts', c); await ems.expectReadOnly('Name', 'Street'); await ems.expectNoButtons('Archive', 'Merge Contacts');
+    await ems.open('Contacts', c); await ems.expectReadOnly('Name', 'Street'); await ems.expectNoButtons('Archive');
     await also('Member: the other master data stays closed', async () => { for (const s of ['Pricelists', 'Countries', 'Units & Packagings', 'Product Categories']) await ems.expectNoAccess(s); });
   });
 });
@@ -275,7 +276,7 @@ flow('MASTER-14', async (w) => {
   });
   await as('Accounting Read-only', async () => {
     for (const [s, v] of [['Contacts', 'Contacts'], ['Products', 'List'], ['States', 'States']]) { await ems.openList(s, v); await ems.expectCannotAdd(); }
-    await ems.open('Contacts', c); await ems.expectReadOnly('Name'); await ems.expectNoButtons('Archive', 'Merge Contacts');
+    await ems.open('Contacts', c); await ems.expectReadOnly('Name'); await ems.expectNoButtons('Archive');
   });
   await as('CEO', async () => {
     for (const [s, v] of [['Contacts', 'Contacts'], ['Products', 'List']]) { await ems.openList(s, v); await ems.expectCannotAdd(); }

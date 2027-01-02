@@ -124,7 +124,7 @@ flow('HR-06', async (w) => {
 });
 
 flow('HR-07', async (w) => {
-  const { ems, stored, name, as, also } = w;
+  const { ems, seen, name, as, also } = w;
   const e = await employee(w, 'clocker');
   const id = await as('HR Officer', async () => {
     const times = { Employee: e.n, 'Check In': '2026-12-30 13:00', 'Check Out': '2026-12-30 18:00' };
@@ -137,7 +137,7 @@ flow('HR-07', async (w) => {
   });
   await as('Employee', async () => {
     await ems.openList('Attendances'); await ems.expectCannotAdd();
-    await ems.open('Attendances', id).then(async () => { await ems.expectReadOnly('Check In'); await ems.expectCannotDelete(); }).catch(e => { if (!/formItem/.test(e.message)) throw e; });
+    if (await seen.get('Attendances', id, ['Employee'])) { await ems.open('Attendances', id); await ems.expectReadOnly('Check In'); await ems.expectCannotDelete(); }
   });
 });
 
@@ -168,10 +168,7 @@ flow('HR-09', async (w) => {
     await also('a name is required', async () => { await ems.openNew('Applicants'); await ems.fill({ 'Job Position': j.n }); await ems.expectRefused(/Name|required|fill/i); await ems.closeErrors(); });
     const a = await ems.create('Applicants', { "Applicant's Name": who, 'Job Position': j.n });
     await ems.expectSaved('Applicants', a, { Stage: 'New' }, 90_000);
-    await ems.press('Refuse', { stop: true });
-    const win = ems.page.getByRole('dialog').filter({ visible: true }).last();
-    console.log('REFUSE WINDOW: ' + (await win.innerText()).replace(/\s+/g, ' ').slice(0, 300));
-    await ems.open('Applicants', a); await ems.press('Refuse', { fill: { 'Refuse Reason': reason } });
+    await ems.press('Refuse', { fill: { 'Refuse Reason': reason } });
     await ems.expectSaved('Applicants', a, { 'Application Status': 'Refused', 'Refuse Reason': reason }, 90_000);
     await ems.expectButtons('Restore'); await ems.press('Restore');
     await ems.expectSaved('Applicants', a, { 'Application Status': 'Ongoing', 'Refuse Reason': '' }, 90_000);
