@@ -145,7 +145,7 @@ flow('FINANCE-08', async (w) => {
     const id = await draft(w, { Type: 'Customer Invoice', 'Customer / Vendor': buyer }, [{ Label: 'Nothing', Quantity: 0, 'Unit Price': 10 }]);
     await ems.expectSaved('Invoices', id, { Total: 0 }); await ems.press('Confirm'); await ems.expectSaved('Invoices', id, { Status: 'Posted', 'Amount Due': 0 });
     console.log('zero invoice, Payment Status:', await ems.value('Payment Status'));
-    await also('an invoice of 0.00 has nothing left to pay and reads Paid', () => ems.expectShown({ 'Payment Status': 'Paid' }));
+    await also('an invoice of 0.00 has nothing left to pay and reads Paid', async () => { await ems.value('Payment Status'); await ems.field('Payment Status').scrollIntoViewIfNeeded(); await ems.expectShown({ 'Payment Status': 'Paid' }); });      // in sight for the picture
   });
 });
 
