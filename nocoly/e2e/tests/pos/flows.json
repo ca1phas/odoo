@@ -172,20 +172,23 @@
  {
   "id": "POS-10",
   "role": "POS Cashier",
-  "title": "Boundaries of a typed order: discount, and no way to mark it paid",
+  "title": "Boundaries of a typed order: discount, validate before payment, then pay it",
   "kind": "boundary",
   "preconditions": "An open session",
   "steps": [
    "Type an order with discount 100",
    "Start a line with discount 150",
-   "Open an order nobody paid"
+   "Type an order of RM 11.00 and do not pay it",
+   "Press Validate Order (view Cashier Orders)",
+   "Press Register Payment, cash 11.00; validate if it is still New"
   ],
   "expected": [
    "100% gives total 0.00",
    "150 is refused",
-   "No Validate Order or Register Payment; the status cannot be typed; the order stays New"
+   "The unpaid order stays New and the app says it is not fully paid",
+   "After full payment the order is Paid; Register Payment, Validate Order and Cancel Order are gone"
   ],
-  "spec": "BUSINESS-RULES.md N07; work-2026-12/point-of-sale-till/make_flows.py:253 (the buttons are shown in no view)",
+  "spec": "BUSINESS-RULES.md N07, D8-10; rule of POS Orders \"An order is paid only when nothing is due\"; addons/point_of_sale/models/pos_order.py:874; views of the buttons in data/screens.json",
   "assumed": false
  },
  {

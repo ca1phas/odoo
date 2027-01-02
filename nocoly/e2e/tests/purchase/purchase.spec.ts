@@ -236,7 +236,7 @@ flow('PURCHASE-16', async (w, info) => {
     for (const [p, words] of [['Purchase Matching', ['Order lines to bill', 'Bill lines not matched']], ['Purchase Dashboard', ['Open requests', 'Spent by month']]] as const) {
       await ems.openList(p);
       await expect(ems.page, `${p} opens`).toHaveURL(new RegExp(screen(p).id));
-      for (const t of words) await expect(ems.page.getByText(t, { exact: true }).first(), `${p} shows "${t}"`).toBeVisible({ timeout: 45_000 });
+      for (const t of words) await expect(ems.page.getByText(t, { exact: true }).filter({ visible: true }).first(), `${p} shows "${t}"`).toBeVisible({ timeout: 45_000 });
       await info.attach(p, { body: await ems.page.screenshot(), contentType: 'image/png' });
     }
   });

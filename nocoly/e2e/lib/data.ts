@@ -2,7 +2,8 @@ import fs from 'fs';
 import path from 'path';
 
 export type Field = { name: string; id: string; type: number; alias?: string; required?: boolean; unique?: boolean; perm?: string; title?: boolean; tab?: string; options?: Record<string, string>; to?: string; many?: boolean; hint?: string };
-export type Button = { name: string; id: string; click: number; confirm?: boolean; ok?: string; note: string };
+/** views: the button shows on a record only when that was opened through one of these views. */
+export type Button = { name: string; id: string; click: number; confirm?: boolean; ok?: string; note: string; views?: string[] };
 export type Screen = { section: string; name: string; id: string; page: boolean; shown: boolean; newLabel?: string; views: { name: string; id: string; type: number }[]; fields: Field[]; rules: any[]; buttons: Button[] };
 const read = (f: string) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', f), 'utf8'));
 const all = read('screens.json');

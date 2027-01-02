@@ -41,10 +41,11 @@ export class Stored {
     if (!d || (d.resultCode && d.resultCode !== 1)) return null;
     const row = JSON.parse(d.rowData || '{}'); return Object.fromEntries(fields.map(n => [n, nice(field(s, n), row[field(s, n).id])]));
   }
-  /** Records that carry a word, newest first, over the whole worksheet (no view filter). */
+  /** Records that carry a word, newest first. Full admin: the whole worksheet, no view filter. A role gets records only through views, so each view is asked. */
   async find(screenName: string, word: string, fields: string[] = []): Promise<(Record<string, string> & { rowId: string })[]> {
-    const s = screen(screenName), d = await this.call('Worksheet/GetFilterRows', { worksheetId: s.id, viewId: s.id, appId: APP, searchType: 1, status: 1, pageSize: 50, pageIndex: 1, keyWords: word, filterControls: [], sortControls: [{ controlId: 'ctime', datatype: 16, isAsc: false }], isGetWorksheet: false });
-    return (d?.data || []).map((r: any) => ({ rowId: r.rowid, ...Object.fromEntries(fields.map(n => [n, nice(field(s, n), r[field(s, n).id])])) }));
+    const s = screen(screenName), rows = new Map<string, any>(), from = (viewId: string) => this.call('Worksheet/GetFilterRows', { worksheetId: s.id, viewId, appId: APP, searchType: 1, status: 1, pageSize: 50, pageIndex: 1, keyWords: word, filterControls: [], sortControls: [{ controlId: 'ctime', datatype: 16, isAsc: false }], isGetWorksheet: false });
+    for (const d of await Promise.all((this.asAdmin ? [s.id] : s.views.map(v => v.id)).map(from))) for (const x of Array.isArray(d?.data) ? d.data : []) for (const r of x.rows ? x.rows.map((t: any) => typeof t === 'string' ? JSON.parse(t) : t) : [x]) if (r.rowid) rows.set(r.rowid, r);       // a grouped list keeps its records in the groups
+    return [...rows.values()].map((r: any) => ({ rowId: r.rowid, ...Object.fromEntries(fields.map(n => [n, nice(field(s, n), r[field(s, n).id])])) }));
   }
   /** The records under a relation or table field. */
   async related(screenName: string, rowId: string, table: string, fields: string[] = []): Promise<(Record<string, string> & { rowId: string })[]> {

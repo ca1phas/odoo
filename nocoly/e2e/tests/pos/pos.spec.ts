@@ -16,10 +16,10 @@ const live = (w: World) => new Stored(w.ems.page.request, false);     // reads w
 const untilSession = (w: World, id: string, want: Record<string, any>) => live(w).until('Sessions', id, want, 90_000);
 const ordersOf = (w: World, id: string) => live(w).related('Sessions', id, 'POS Orders', ['Order Reference', 'Status', 'Total']);
 
-/** Read eight times over some fifteen seconds: the session must have this status all that time. */
-async function stays(w: World, id: string, status: string) {
+/** Read eight times over some fifteen seconds: the record must have this status all that time. */
+async function stays(w: World, screen: string, id: string, status: string) {
   let reads = 0;
-  await expect.poll(async () => (await live(w).get('Sessions', id, ['Status']))!.Status === status ? ++reads : (reads = 0), { message: `the session stays ${status}`, intervals: [2000], timeout: 45_000 }).toBeGreaterThan(7);
+  await expect.poll(async () => (await live(w).get(screen, id, ['Status']))!.Status === status ? ++reads : (reads = 0), { message: `${screen}: stays ${status}`, intervals: [2000], timeout: 45_000 }).toBeGreaterThan(7);
 }
 /** One paid cash sale on the till. */
 async function sell(w: World, s: Shop, times: number, given: string) {
@@ -127,7 +127,7 @@ flow('POS-05', async w => {
       const sure = ems.page.getByRole('button', { name: 'Confirm', exact: true });
       await expect.poll(async () => (await sure.count()) > 0 || (await ems.complaints()).length > 0, { message: 'the window answers', timeout: 30_000 }).toBe(true);
       console.log(`no count: ${(await sure.count()) ? 'asks to confirm' : JSON.stringify(await ems.complaints())}`); if (await sure.count()) await sure.last().click(); await ems.settled();
-      await stays(w, id, 'In Progress');
+      await stays(w, 'Sessions', id, 'In Progress');
       await ems.open('Sessions', id); await pressSure(w, 'Close & Reconcile', { 'Closing Cash Counted': 98 });
       await untilSession(w, id, { Status: 'Closed & Posted', 'Closing Difference': -2 });
       await ems.expectSaved('Sessions', id, { Status: 'Closed & Posted', 'Closing Difference': -2 }); await ems.expectNoButtons('Close & Reconcile', 'Cash In / Out');
@@ -200,7 +200,7 @@ flow('POS-09', async w => {
       await ems.open('Sessions', id); await ems.expectNoButtons('Cancel Session');
       await pressSure(w, 'Close & Reconcile', { 'Closing Cash Counted': 100 });
       await ems.settled();
-      await stays(w, id, 'In Progress');
+      await stays(w, 'Sessions', id, 'In Progress');
       await ems.open('POS Orders', order); await ems.press('Cancel Order'); await live(w).until('POS Orders', order, { Status: 'Cancelled' });
       await ems.open('Sessions', id); await pressSure(w, 'Close & Reconcile', { 'Closing Cash Counted': 100 });
       await untilSession(w, id, { Status: 'Closed & Posted', 'Closing Difference': 0 });
@@ -220,11 +220,21 @@ flow('POS-10', async w => {
       const ref = (await live(w).get('POS Orders', unpaid, ['Order Reference']))!['Order Reference'];
       await ems.openNew('POS Order Lines'); await ems.fill({ Order: ref, Product: s.goods, 'Unit Price': 10, Quantity: 1 });
       await also('a discount of 150 percent is refused', async () => { await ems.fill({ 'Discount (%)': 150 }).catch(() => {}); const shown = parseFloat((await ems.value('Discount (%)')) || '0'); if (shown > 100) await ems.expectRefused(/100|range|maximum|between/i); });
-      await ems.open('POS Orders', unpaid);
-      // EMS shows Validate Order and Register Payment in no view, on purpose (work-2026-12/point-of-sale-till/make_flows.py:253): nothing on the order can mark it paid
-      await ems.expectButtons('Cancel Order'); await ems.expectNoButtons('Validate Order', 'Register Payment', 'Invoice', 'Refund');
-      await ems.expectReadOnly('Status');
-      expect((await live(w).get('POS Orders', unpaid, ['Status']))!.Status).toBe('New');
+      // the wrong way first: Validate Order while nothing is paid (it shows in the view Cashier Orders; Register Payment there and in Orders List)
+      await ems.open('POS Orders', unpaid); await ems.expectButtons('Register Payment', 'Validate Order', 'Cancel Order');
+      await ems.press('Validate Order', { stop: true });
+      await ems.page.getByRole('dialog').filter({ visible: true }).last().getByRole('button', { name: /^(OK|Submit|Confirm|Validate Order|Validate)$/ }).last().click();
+      await ems.settled(); const said = new Set<string>();
+      await also('Validate Order on an unpaid order says that it is not fully paid', () => expect.poll(async () => { (await ems.complaints()).forEach(c => said.add(c)); return [...said].join(' | '); }, { timeout: 15_000 }).toMatch(/not fully paid/i));
+      await stays(w, 'POS Orders', unpaid, 'New');
+      // the right way: pay it in full, then it is (or can be validated to) Paid
+      await ems.open('POS Orders', unpaid); await ems.press('Register Payment', { fill: { 'Payment Method': s.cash, Amount: 11 }, of: 'POS Payments' });
+      await live(w).until('POS Orders', unpaid, { 'Amount Paid': 11 });
+      const byItself = await expect.poll(async () => (await live(w).get('POS Orders', unpaid, ['Status']))!.Status, { timeout: 45_000 }).toBe('Paid').then(() => true, () => false);
+      console.log(byItself ? 'the paid order became Paid by itself' : 'the order stays New after full payment: Validate Order is pressed');
+      if (!byItself) { await ems.open('POS Orders', unpaid); await ems.press('Validate Order'); }
+      await live(w).until('POS Orders', unpaid, { Status: 'Paid', 'Amount Paid': 11 });
+      await ems.open('POS Orders', unpaid); await ems.expectNoButtons('Register Payment', 'Validate Order', 'Cancel Order');
     });
   });
 });
@@ -256,7 +266,7 @@ flow('POS-12', async w => {
     await ems.open('POS Configs', s.shopId); await ems.expectCannotDelete(); await ems.expectReadOnly('Point of Sale Name');
     await ems.open('POS Terminals', s.tillId, 'Register');
     // the menu of a till record: the shared expectCannotDelete read no names here, so the words of the open menu are read
-    await (ems as any).recordMenu(); await expect(ems.page.getByText('View in full page', { exact: true })).toBeVisible(); await expect(ems.page.getByText(/^Delete/)).toHaveCount(0); await ems.page.keyboard.press('Escape');
+    await (ems as any).recordMenu(); await expect(ems.page.getByText(/^(Copy ID|Share|View in full page)$/).first()).toBeVisible(); await expect(ems.page.getByText(/^Delete/)).toHaveCount(0); await ems.closeMenu();
     await also('the sales analysis page is not in the cashier menu', () => ems.expectNotInMenu('POS Analysis', 'Sales Details'));
   });
 });

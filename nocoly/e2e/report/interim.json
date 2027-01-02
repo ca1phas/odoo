@@ -1,11 +1,11 @@
 {
- "lead": "This is the state in the middle of the test, not the result. Every module gets one final run with the corrected tests, and only those runs count. Service and Assets has had its final run. For 23 of the 143 no report was kept; their notes say so.",
+ "lead": "This is the state in the middle of the test, not the result. On 2 January you asked that records are opened from a view and not by their link, because some buttons show in some views only. The tests now work that way, and every module runs once more from the start; only those runs count.",
  "next": [
-  "Purchase is in its final run now.",
-  "CRM follows with its final run, and Manufacturing a little later.",
-  "Project, Master data, Sales, Finance, HR, WMS and the cross-module flows first repeat only their corrected tests. They and Point of Sale get their final run after that.",
-  "Every failure of a final run is repeated three times, to see whether it is stable.",
-  "Then this page is replaced by the final report, under the same link. Expected tonight (Malaysia time) at the earliest, more likely tomorrow morning."
+  "Your request of 2 January: a record is now opened from the list of a view, with the search and a click on its line. 16 of the 378 buttons are not on the record in every view. On POS Orders, for example, Validate Order shows only in Cashier Orders. Tests now go to a view that shows the button; \"not allowed\" is checked in every view that shows it.",
+  "Results on this page were mostly made before that change. One of them was wrong because of it (POS-10) and is open again.",
+  "The shared test code is being tried out with the new way. Then all twelve modules run from start to end, one after the other.",
+  "Every failure of these runs is repeated three times, to see whether it is stable.",
+  "Then this page is replaced by the final report, under the same link. One pass takes about seven hours, so expect it on 3 January."
  ],
  "known": {
   "CRM-01": {
@@ -239,6 +239,10 @@
   "WMS-14": {
    "status": "passed",
    "note": "Passed in an earlier run."
+  },
+  "POS-10": {
+   "status": "open",
+   "note": "To be tested again: Register Payment and Validate Order show in some views only, and the test had looked in another one."
   }
  },
  "bugs": {

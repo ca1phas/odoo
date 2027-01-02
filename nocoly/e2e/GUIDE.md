@@ -66,7 +66,7 @@ blocked('SALES-09');
 `lib/ems.ts` and `lib/admin.ts` are short: read their comments once. The main ones:
 - screen: `openList(screen, view?)` `search` `expectListed` `expectNotListed` `expectCanAdd` `expectCannotAdd` `expectInMenu` `expectNotInMenu` `expectNoAccess(screen)`
 - form: `openNew(screen, view?)` `fill({field: value})` `set` `tab` `addRow(table, {…})` `editRow(table, n, {…})` `submit()` → id `create(screen, {…}, view?)` → id
-  `open(screen, id)` `save()` `value(field)` `expectShown({…})` `expectSaved(screen, id, {…})` `expectHidden(…)` `expectReadOnly(…)` `expectNotOffered(field, word)`
+  `open(screen, id, view?)` (see *Views*) `save()` `value(field)` `expectShown({…})` `expectSaved(screen, id, {…})` `expectHidden(…)` `expectReadOnly(…)` `expectNotOffered(field, word)`
 - refusals: `expectRefused(/words of the message/)` after filling a form wrongly; `expectRefused(/…/, ems.clickSave)` on an open record; then `closeErrors()`
 - buttons: `buttons()` `expectButtons(…)` `expectNoButtons(…)` `press(name, {fill, of, stop})`; `of`: the screen whose form the window shows; `stop`: open the window only
 - delete: `expectCanDelete()` `expectCannotDelete()` `deleteOwn(title)`
@@ -74,6 +74,10 @@ blocked('SALES-09');
 - after `as(…)` the browser shows an empty page: open a list or a record before you do anything more on screen.
 - HAP keeps worksheets with their rights in the browser. `as(…)` throws that away before and after a role, so never switch a role in another way.
 - a choice that is the default already stays as it is when you `set` it again; `expectListed` and `expectNotListed` know HAP's text *No result on …*.
+- **Views.** `open` goes the way a person goes: the list of a view, its search, a click on the line. The record is then a **window over the list**, not a page of its own, so the window of a
+  button is the next one on top. Without `view` it takes the first view that lists the record and lets the role work on it. Name the view when the business process says which one a person uses.
+  Some buttons show on a record in some views only (`views` of a button in `data/screens.json`; empty = only above the ticked lines of a list). `press` and `expectButtons` go to such a view,
+  `expectNoButtons` looks through all of them, and the log says so.
 - **inside `as(…)`** use `seen` in place of `stored`: the same reads, with the rights of the active role (the id of a record an automation made, waiting for a value). `stored` refuses there, because it stands for the admin's check
 - values: a date `'2027-01-31'` (or `day(7)`), a tick box `true`, a choice by its words, a relation by the record's name, several as a list; wanted: text, number, `/regex/`, a date, `''` for empty, a function.
 - `also('what', async () => …)`: a stated requirement **beside** the main goal. When only such ones fail, the flow is *partly*.

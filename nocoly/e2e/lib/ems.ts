@@ -36,19 +36,43 @@ export class Ems {
     if (!href) { await this.page.goto(`/app/${APP}`, { waitUntil: 'domcontentloaded' }); await expect.poll(async () => href = await to(), { message: `the menu of this role offers "${s.name}"`, timeout: 45_000 }).not.toBe(''); }
     await this.page.goto(href, { waitUntil: 'domcontentloaded' }); await expect(this.page, `"${s.name}" opens`).toHaveURL(new RegExp(s.id)); await expect(this.page.getByText('EMS', { exact: true }).first()).toBeVisible({ timeout: 45_000 }); await this.settled();
   }
-  /** Opens one record on its own page, through the view named, or else through one that lists it, as a person would: HAP shows a record read-only, or not at all, through a view that does not list it. */
+  /** Opens a record as a person does: in the list of a view, found with the search, by a click on its line. What HAP offers depends on that view: some buttons show in some views only, and through a view that does
+   *  not list the record it is read-only or closed. view: the view named, or else the one used before, or the first table of the worksheet that lists the record and lets this role work on it. */
   async open(name: string, rowId: string, view?: string) {
-    const s = this.cur = screen(name); this.rowId = rowId; const named = s.views.find(x => x.name === view); if (view && !named) throw new Error(`"${s.name}" has no view "${view}": ${s.views.map(x => x.name).join(', ')}`);
-    const v = named ? named.id : await this.viewWith(s, rowId); this.through.set(rowId, v);
-    await this.page.goto(`/app/${APP}/${s.id}/${v}/row/${rowId}`, { waitUntil: 'domcontentloaded' });
-    await expect(this.page.getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 45_000 }); await this.settled();
+    const s = screen(name), named = s.views.find(x => x.name === view); if (view && !named) throw new Error(`"${s.name}" has no view "${view}": ${s.views.map(x => x.name).join(', ')}`);
+    const at = await this.viewWith(s, rowId, named?.id), v = s.views.find(x => x.id === at.viewId)!, title = tidy(at.d?.titleName), line = this.line(rowId, title, v.type);
+    const where = this.page.url().split(/[/?]/), behind = this.cur === s && where.includes(v.id) && !where.includes('row') && await this.closeWindows() && await line.isVisible();      // the list is still there, under the window of the record
+    this.cur = s; this.rowId = rowId; this.through.set(rowId, v.id);
+    if (!behind) {
+      await this.openList(s.id, v.name); if (title) await this.search(title);
+      if (!await line.waitFor({ timeout: 15_000 }).then(() => true, () => false)) {                  // titles that the search does not know (a date, a person): the same view, by its link
+        console.log(`${s.name}: "${title}" is not found with the search of the view ${v.name}; opened by the link of that view`);
+        await this.page.goto(`/app/${APP}/${s.id}/${v.id}/row/${rowId}`, { waitUntil: 'domcontentloaded' }); await expect(this.page.getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 45_000 }); return this.settled();
+      }
+    }
+    await line.click(); await expect(this.windows().first().getByTestId(/^formItem-/).first(), `the record "${title}" opens from the view ${v.name}`).toBeVisible({ timeout: 45_000 }); await this.settled();
+  }
+  /** The line of a record in a table (a cell with plain text: others open something else, or change), or its card on a board. */
+  private line(rowId: string, title: string, type: number) {
+    return type ? this.page.getByText(title, { exact: true }).filter({ visible: true }).last() : this.page.locator([2, 33, 32, 53, 15, 16, 6, 8, 31, 37, 30].map(t => `.cell.control-${t}.row-id-${rowId}`).join(', ')).filter({ visible: true }).first();                          // no name
+  }
+  private windows() { return this.page.getByRole('dialog').filter({ visible: true }); }
+  /** Closes the windows over the list. false: something is unsaved or stays open, and the list has to be opened anew. */
+  private async closeWindows(): Promise<boolean> {
+    for (let n = await this.windows().count(); n > 0; n--) {
+      if (await this.page.locator('.editingBar:not([style*="overflow: hidden"])').count()) return false;                                                                   // no name
+      const w = this.windows().nth(n - 1), x = w.locator('.closeBtn').filter({ visible: true }); await (await x.count() ? x : w.locator('.icon-close, .hap-modal-close').filter({ visible: true })).first().click({ timeout: 3_000 }).catch(() => {});       // no name
+      if (!await expect(this.windows()).toHaveCount(n - 1, { timeout: 3_000 }).then(() => true, () => false)) return false;
+    } return true;
   }
   private through = new Map<string, string>();
-  /** The view to open a record through: the one used before, or the first that lets the person of now change it, or the first that shows it. */
-  private async viewWith(s: Screen, rowId: string): Promise<string> {
-    const ids = [...new Set([this.through.get(rowId), ...s.views.map(x => x.id)].filter((x): x is string => !!x))], ask = async (viewId: string) => ({ viewId, d: await api(this.page.request, 'Worksheet/GetRowDetail', { worksheetId: s.id, rowId, getType: 1, appId: APP, viewId, checkView: true, getTemplate: false }) });
-    const first = await ask(ids[0]); if (first.d?.allowEdit) return ids[0]; const all = [first, ...await Promise.all(ids.slice(1).map(ask))];
-    return (all.find(x => x.d?.allowEdit) || all.find(x => x.d?.resultCode === 1) || first).viewId;
+  /** What the server says about a record seen through a view. */
+  private async ask(s: Screen, rowId: string, viewId: string) { return { viewId, d: await api(this.page.request, 'Worksheet/GetRowDetail', { worksheetId: s.id, rowId, getType: 1, appId: APP, viewId, checkView: true, getTemplate: false }) }; }
+  private async viewWith(s: Screen, rowId: string, named?: string) {
+    if (named) return this.ask(s, rowId, named); const lists = [0, 1, 3].flatMap(t => s.views.filter(x => x.type === t)).map(x => x.id);      // tables first: a board draws only the columns in sight; then boards and cards
+    const ids = [...new Set([this.through.get(rowId), ...lists].filter((x): x is string => !!x))];
+    const first = await this.ask(s, rowId, ids[0]); if (first.d?.allowEdit) return first; const all = [first, ...await Promise.all(ids.slice(1).map(v => this.ask(s, rowId, v)))];
+    return all.find(x => x.d?.allowEdit) || all.find(x => x.d?.resultCode === 1) || first;
   }
   async reload() { await this.open(this.cur.name === screen(this.cur.id).name ? this.cur.id : this.cur.name, this.rowId); }
   /** The screens the menu offers now (names). */
@@ -182,15 +206,15 @@ export class Ems {
   }
   /** Adds one line to a table on the form, in the line's own window. says: a message HAP shows at the field while the line is open; opened again, the line shows it no more. */
   async addRow(table: string, values: Record<string, Value>, says?: RegExp) {
-    const [loc, f] = await this.reach(table), child = f.to!; const before = await this.rowsShown(table);
+    const [loc, f] = await this.reach(table), child = f.to!; const before = await this.rowsShown(table), over = await this.windows().count();
     await loc.getByRole('button', { name: f.type === 34 ? /Add a row$/ : /\S/ }).first().click(); await this.settled(5_000);
     if (f.type === 34) { await expect.poll(() => this.rowsShown(table)).toBe(before + 1); await this.openRow(table, before + 1); await this.fill(values, child); if (says) await expect.poll(async () => (await this.complaints()).join(' | '), { message: `the line says ${says} while it is typed` }).toMatch(says); await this.closeRow(); return ''; }
     const fresh = this.page.getByRole('menuitem', { name: /New|Create/ }); if (await fresh.first().isVisible().catch(() => false)) await fresh.first().click();
-    await expect(this.page.getByRole('dialog').last().getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(); await this.fill(values, child); return this.submit();
+    await expect(this.windows().nth(over).getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(); await this.fill(values, child); return this.submit();
   }
   private heads(table: string) { return this.field(table).locator('.control-rowHead:not(.row-head):not(.row-id-undefined)').filter({ has: this.page.locator('.open') }); }                                 // no name: the number in front of a line
   async rowsShown(table: string) { return this.heads(table).count(); }
-  async openRow(table: string, n: number) { const h = this.heads(table).nth(n - 1); await h.hover(); await h.locator('.open').click({ force: true }); await expect(this.page.getByRole('dialog').last().getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(5_000); }   // no name
+  async openRow(table: string, n: number) { const h = this.heads(table).nth(n - 1), over = await this.windows().count(); await h.hover(); await h.locator('.open').click({ force: true }); await expect(this.windows().nth(over).getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(5_000); }   // no name
   async closeRow() { const d = this.page.getByRole('dialog').filter({ visible: true }).last(); const n = await this.page.getByRole('dialog').filter({ visible: true }).count(); await d.locator('.icon-close, .hap-modal-close').filter({ visible: true }).first().click(); await expect(this.page.getByRole('dialog').filter({ visible: true })).toHaveCount(n - 1); }   // no name
   async editRow(table: string, n: number, values: Record<string, Value>) { const [, f] = await this.reach(table); await this.openRow(table, n); await this.fill(values, f.to!); if (f.type === 34) await this.closeRow(); else { await this.save(); await this.closeRow(); } }
 
@@ -262,9 +286,32 @@ export class Ems {
     for (let i = 0; i < await this.groups().count(); i++) { const g = this.groups().nth(i), label = tidy(await g.innerText()); await g.click(); const items = this.page.getByRole('menuitem').filter({ visible: true }); await expect(items.first()).toBeVisible(); out.push(...(await items.evaluateAll(es => es.filter(e => e.getAttribute('aria-disabled') !== 'true').map(e => e.getAttribute('title') || (e as any).innerText))).map(tidy)); await g.click(); await expect(items).toHaveCount(0).catch(() => this.page.keyboard.press('Tab')); const k = names.indexOf(label); if (k >= 0) names.splice(k, 1); }
     return [...names, ...out];
   }
-  async expectButtons(...names: string[]) { await expect(async () => { const b = await this.buttons(); expect(names.filter(n => !b.includes(n)), `missing; there are: ${b.join(', ')}`).toEqual([]); }).toPass({ timeout: 45_000 }); }
-  async expectNoButtons(...names: string[]) { const b = [...await this.buttons(), ...await this.buttons()];      // read twice: a button that comes late must not count as missing
-    expect(names.filter(n => b.includes(n)), 'should not be offered').toEqual([]); }
+  /** The views that show this button on a record; undefined: all of them. */
+  private places(name: string) { const b = this.cur.buttons.filter(x => x.name === name); return !b.length || b.some(x => !x.views) ? undefined : b.flatMap(x => x.views!); }
+  private only(name: string) { const p = this.places(name)!; return p.length ? `it shows only in the views ${p.map(id => this.cur.views.find(v => v.id === id)?.name).join(', ')}, and none of them lists the record` : 'it stands only above the ticked lines of a list'; }
+  /** The views that show this button and list this record for this role. */
+  private async shownIn(name: string) { const p = this.places(name) || []; return (await Promise.all(this.cur.views.filter(v => p.includes(v.id)).map(v => this.ask(this.cur, this.rowId, v.id)))).filter(x => x.d?.resultCode === 1).map(x => this.cur.views.find(v => v.id === x.viewId)!.name); }
+  /** Some buttons show in some views only: a person who needs one goes to such a view. false: there is none for this role and this record. */
+  private async where(name: string): Promise<boolean> {
+    const p = this.places(name); if (!p || p.includes(this.through.get(this.rowId)!)) return true; const [v] = await this.shownIn(name); if (!v) return false;
+    console.log(`"${name}" shows in the view ${v}; the record is opened there`); await this.open(this.cur.id, this.rowId, v); return true;
+  }
+  /** Looks at the record through every view that shows one of these buttons, and comes back. */
+  private async elsewhere(names: string[], look: (name: string, views: string[]) => Promise<void>) {
+    const here = this.through.get(this.rowId), far = names.filter(n => { const p = this.places(n); return p && !p.includes(here!); }); if (!far.length) return;
+    for (const n of far) await look(n, await this.shownIn(n)); const back = this.cur.views.find(v => v.id === here); if (back && this.through.get(this.rowId) !== here) await this.open(this.cur.id, this.rowId, back.name);
+  }
+  async expectButtons(...names: string[]) {
+    const here = names.filter(n => { const p = this.places(n); return !p || p.includes(this.through.get(this.rowId)!); });
+    await expect(async () => { const b = await this.buttons(); expect(here.filter(n => !b.includes(n)), `missing; there are: ${b.join(', ')}`).toEqual([]); }).toPass({ timeout: 45_000 });
+    await this.elsewhere(names, async (n, views) => { expect(views.length, `"${n}": ${this.only(n)}`).toBeGreaterThan(0); await this.open(this.cur.id, this.rowId, views[0]); await expect.poll(() => this.buttons(), { message: `"${n}" in the view ${views[0]}`, timeout: 45_000 }).toContain(n); });
+  }
+  /** Not offered: neither here nor in another view that shows the button and lists the record. */
+  async expectNoButtons(...names: string[]) {
+    const lists = names.filter(n => this.places(n)?.length === 0); if (lists.length) throw new Error(`${lists.join(', ')}: stands only above the ticked lines of a list, so a record says nothing about it`);
+    const none = async () => { const b = [...await this.buttons(), ...await this.buttons()]; expect(names.filter(n => b.includes(n)), 'should not be offered').toEqual([]); };      // read twice: a button that comes late must not count as missing
+    await none(); await this.elsewhere(names, async (n, views) => { for (const v of views) { await this.open(this.cur.id, this.rowId, v); await none(); } });
+  }
   /** Looks for a button at the top and in the groups, one group after another. The list of the group before must be gone first, or its items are taken for those of the next one. */
   private async find(name: string): Promise<Locator> {
     const items = this.page.getByRole('menuitem').filter({ visible: true }), it = items.filter({ hasText: new RegExp(`^\\W*${esc(name)}\\s*$`) }).first(), top = this.page.locator('.recordHeader').getByTitle(name, { exact: true }).filter({ visible: true }).first();
@@ -278,14 +325,14 @@ export class Ems {
     throw new Error(`No button "${name}" on this record`);
   }
   /** The list of a group of buttons can be drawn anew just before the click: then it is opened once more. */
-  private async hit(name: string) { const b = await this.find(name); try { await b.click({ timeout: 6_000 }); } catch { await this.page.keyboard.press('Escape'); await (await this.find(name)).click(); } }
+  private async hit(name: string) { const b = await this.find(name); try { await b.click({ timeout: 6_000 }); } catch { await this.closeMenu(); await (await this.find(name)).click(); } }
   /** Presses a custom button. fill = values for its window (of = the screen that window belongs to). stop: only open the window and leave it. */
   async press(name: string, o: { fill?: Record<string, Value>; of?: string; stop?: boolean; ok?: string } = {}) {
     if (LEAVES.test(name) && !o.stop) throw new Error(`"${name}" would leave the app (e-mail, link, payment, tax office): the test has to be Blocked`);
-    const meta: Button | undefined = this.cur.buttons.find(b => b.name === name), n = this.writes.length; await this.hit(name);
-    const win = this.page.getByRole('dialog').filter({ visible: true }).last();
+    const meta: Button | undefined = this.cur.buttons.find(b => b.name === name), n = this.writes.length; if (!await this.where(name)) throw new Error(`No button "${name}" on this record for this role: ${this.only(name)}`);
+    const open = this.windows(), over = await open.count(), win = open.nth(over); await this.hit(name);
     if (meta && (meta.click !== 1 || meta.confirm) || o.fill || o.stop) { await expect(win, `the window of "${name}"`).toBeVisible({ timeout: 30_000 }); if (meta?.click === 3) await expect(win.getByTestId(/^formItem-/).first()).toBeVisible({ timeout: 30_000 }); await this.settled(); if (o.fill) await this.fill(o.fill, o.of); if (o.stop) return;
-      const open = this.page.getByRole('dialog').filter({ visible: true }), windows = await open.count(); await this.okButton(win, o.ok).click();
+      const windows = await open.count(); await this.okButton(win, o.ok).click();
       if (meta?.click === 3 && meta.confirm) { await expect.poll(async () => await open.count() > windows || this.writes.length > n || (await this.complaints()).some(c => REFUSES.test(c)), { message: `"${name}" asks once more, after its form`, timeout: 30_000 }).toBe(true); if (await open.count() > windows) await this.okButton(open.last()).click(); }
     }
     await expect.poll(() => this.writes.length - n, { message: `"${name}" reached the server`, timeout: 45_000 }).toBeGreaterThan(0); expect(this.writes.slice(n).filter(w => !w.ok).map(w => `${w.call}: ${JSON.stringify(w.body).slice(0, 200)}`), `the server accepted "${name}"`).toEqual([]); await this.settled();
@@ -295,7 +342,9 @@ export class Ems {
     await this.settled(); await this.page.locator('.recordHeader .moreBtn').filter({ visible: true }).last().click();                                                                                          // no name
     const items = this.page.getByRole('menuitem').or(this.page.locator('.hap-dropdown .MenuItem, .ming.Menu .MenuItem')).filter({ visible: true }); await expect(items.first(), 'the menu of the record is open').toBeVisible(); return items;      // no name
   }
-  async recordMenuItems(): Promise<string[]> { const i = await this.recordMenu(), names = (await i.allInnerTexts()).map(tidy).filter(Boolean); await this.page.keyboard.press('Escape'); return names; }
+  /** Folds an open menu up with a click on the empty edge of the record's bar. The Escape key would close the window of the record as well. */
+  async closeMenu() { const items = this.page.getByRole('menuitem').filter({ visible: true }); if (!await items.count()) return; await this.page.locator('.recordHeader').filter({ visible: true }).last().click({ position: { x: 3, y: 3 } }); await expect(items, 'the menu is folded up').toHaveCount(0); }      // no name
+  async recordMenuItems(): Promise<string[]> { const i = await this.recordMenu(), names = (await i.allInnerTexts()).map(tidy).filter(Boolean); await this.closeMenu(); return names; }
   async expectCanDelete() { expect((await this.recordMenuItems()).filter(x => /^Delete/.test(x)), 'the menu of the record offers Delete').toHaveLength(1); }
   async expectCannotDelete() { const names = await this.recordMenuItems(); expect(names.length, 'the menu of the record offers something').toBeGreaterThan(0); expect(names.filter(x => /^Delete/.test(x)), `Delete is not offered (there is: ${names.join(', ')})`).toEqual([]); }
   /** Deletes the open record through its own menu. Only a record of this run: its title carries the run's mark. */

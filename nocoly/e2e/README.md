@@ -32,6 +32,13 @@ If a run is killed: leave the role by the cross at the foot of the menu, or star
 
 Results, pictures, traces and the session stay out of Git (`.gitignore`): this repository is public, and a trace holds a session and data of the app.
 
+## What Travis asked for during the test
+| When | Request | State |
+|---|---|---|
+| 1 Jan 2027 | Test on the live EMS; report only, repair nothing | kept |
+| 2 Jan 2027 | The state of the test on a private page, kept up to date | done; `report/interim.py` builds it, the final report takes its place |
+| 2 Jan 2027 | Open a record from a view and not by its link, because some buttons are hidden in some views | `open()` in `lib/ems.ts` goes to the list, searches and clicks the line; `data/screens.json` names the views of every button that is not in all of them (16 of 378). Every module runs again from the start. POS-10 had been wrong because of this |
+
 ## Selectors
 HAP gives no labels and no test ids. Its form fields carry a stable `id`, so the config names `id` as the test id and the tests use `getByTestId`, `getByRole`, `getByTitle`
 and `getByText`. Where HAP names nothing at all (the cross of a window, the number of a table line, the state of a step bar) `lib/` uses a class; each place says "no name".

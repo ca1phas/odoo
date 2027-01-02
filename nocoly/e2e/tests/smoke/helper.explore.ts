@@ -87,7 +87,7 @@ flow('SMOKE-14', async ({ ems, stored, as }) => {      // each button of each gr
   const o = (await stored.find('Orders', 'SMOKE-TEST', ['Status'])).find(r => r.Status === 'Sales Order'); expect(o, 'a confirmed order of an earlier run').toBeTruthy();
   await as('Sales Manager', async () => {
     await ems.open('Orders', o!.rowId); const all = await ems.buttons(); console.log(all.join(' | ')); expect(all.length).toBeGreaterThan(3);
-    for (let i = 0; i < 5; i++) for (const b of all) { const at = await (ems as any).find(b); expect(await at.innerText()).toContain(b); await ems.page.keyboard.press('Escape'); await ems.open('Orders', o!.rowId); if (i && all.indexOf(b) > 2) break; }
+    for (let i = 0; i < 5; i++) for (const b of all) { const at = await (ems as any).find(b); expect(await at.innerText()).toContain(b); await ems.closeMenu(); await ems.open('Orders', o!.rowId); if (i && all.indexOf(b) > 2) break; }
     await expect((ems as any).find('Nothing like this')).rejects.toThrow(/No button/);
   });
 });
