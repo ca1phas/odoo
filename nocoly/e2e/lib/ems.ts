@@ -263,7 +263,8 @@ export class Ems {
     return [...names, ...out];
   }
   async expectButtons(...names: string[]) { await expect(async () => { const b = await this.buttons(); expect(names.filter(n => !b.includes(n)), `missing; there are: ${b.join(', ')}`).toEqual([]); }).toPass({ timeout: 45_000 }); }
-  async expectNoButtons(...names: string[]) { const b = await this.buttons(); expect(names.filter(n => b.includes(n)), 'should not be offered').toEqual([]); }
+  async expectNoButtons(...names: string[]) { const b = [...await this.buttons(), ...await this.buttons()];      // read twice: a button that comes late must not count as missing
+    expect(names.filter(n => b.includes(n)), 'should not be offered').toEqual([]); }
   /** Looks for a button at the top and in the groups, one group after another. The list of the group before must be gone first, or its items are taken for those of the next one. */
   private async find(name: string): Promise<Locator> {
     const items = this.page.getByRole('menuitem').filter({ visible: true }), it = items.filter({ hasText: new RegExp(`^\\W*${esc(name)}\\s*$`) }).first(), top = this.page.locator('.recordHeader').getByTitle(name, { exact: true }).filter({ visible: true }).first();
