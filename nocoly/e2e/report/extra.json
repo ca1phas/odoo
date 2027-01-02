@@ -102,7 +102,10 @@
     "CRM: figures of the dashboards, forecast, merging, meetings, reminders, drag and drop.",
     "Purchase: partial receipts, merging requests, dropshipping, foreign currency.",
     "Manufacturing: by-products, lots and serial numbers, kits, costs, planning, labels and prints.",
-    "Service and Assets: figures of the Fleet Costs page, repair quotation and warranty, parts removed or recycled, the job that ends contracts, reporting and calendar views."
+    "Service and Assets: figures of the Fleet Costs page, repair quotation and warranty, parts removed or recycled, the job that ends contracts, reporting and calendar views.",
+    "Point of Sale: card and bank payments, sales on a customer's account, presets, price lists, rounding, printing, the figures of POS Analysis.",
+    "Finance: bank statements, assets and depreciation, accounting reports, statements of account, dashboards and most set-up screens.",
+    "Project: changing the closed date (one setting for the whole company), managing stages and project roles, the figures of the analysis pages."
    ]
   }
  ],

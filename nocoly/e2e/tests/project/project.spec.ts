@@ -81,8 +81,9 @@ flow('PROJECT-04', async (w) => {
     console.log('LINK MENU', await items.allInnerTexts(), await ems.page.getByRole('menu').filter({ visible: true }).allInnerTexts());
     const pick = items.or(ems.page.getByRole('menu').getByText(/./)).filter({ hasText: /Select|Existing|Link|Relat|Choose|Associat/i }).filter({ visible: true }).first();
     if (await pick.isVisible()) {
+      const windows = ems.page.getByRole('dialog').filter({ visible: true }), over = await windows.count();      // the record is a window itself: wait for the next one
       await pick.click();
-      const win = ems.page.getByRole('dialog').filter({ visible: true }).last(), find = win.getByRole('textbox').first();
+      const win = windows.nth(over), find = win.getByRole('textbox').first();
       await expect(find).toBeVisible(); await find.fill(b); await find.press('Enter'); await ems.settled();
       await also('a task is not offered as its own blocker', () => expect(win.getByText(b, { exact: true })).toHaveCount(0));
       await find.fill(a); await find.press('Enter'); await win.getByText(a, { exact: true }).last().click();
