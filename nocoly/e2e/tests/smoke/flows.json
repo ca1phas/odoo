@@ -153,5 +153,16 @@
   "expected": [],
   "spec": "",
   "assumed": true
+ },
+ {
+  "id": "SMOKE-13",
+  "role": "Salesperson - Personal Pipeline",
+  "title": "A field on another tab of a saved order is read",
+  "kind": "normal",
+  "preconditions": "an order made from an opportunity in an earlier run",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
  }
 ]

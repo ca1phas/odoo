@@ -10,7 +10,7 @@ const WRITE = /\/(AddWorksheetRow|UpdateWorksheetRow|UpdateWorksheetRows|DeleteW
 /** Would leave the app: an e-mail, a share link, a payment, the tax office. Tests may look at such a button, never press it on to the end. */
 const LEAVES = /\b(send|e-?mail|share|stripe|pay online|myinvois|lhdn|e-?invoice|whatsapp|sms|print & send|book courier|create shipment|ship now)\b/i;
 
-const REFUSES = /please (correct|fill)|must|cannot|can't|required|not allowed|already|invalid/i;
+const REFUSES = /please (correct|fill|enter correct)|must|cannot|can't|required|not allowed|already|invalid/i;
 export class Ems {
   cur!: Screen; rowId = '';
   private open_ = new Map<Request, number>(); private quietSince = Date.now(); writes: { call: string; ok: boolean; body: any }[] = [];
@@ -93,9 +93,11 @@ export class Ems {
   }
   /** HAP keeps second copies of some bars (Save, the tabs) behind the page. Presses the one that a person can see: nothing lies over it. */
   private async pressable(all: Locator, message: string, scroll = false) {
-    let n = -1;
-    await expect.poll(async () => n = await all.evaluateAll((els, scroll) => els.reduce((found, e, i) => { if (scroll) e.scrollIntoView({ block: 'center', inline: 'center' }); const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return t && (e.contains(t) || t === e.parentElement) ? i : found; }, -1), scroll), { message, intervals: [100, 250] }).toBeGreaterThan(-1);
-    if (scroll) await all.nth(n).evaluate(e => e.scrollIntoView({ block: 'center', inline: 'center' })); await all.nth(n).click();
+    const onTop = () => all.evaluateAll(els => els.reduce((found, e, i) => { const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return t && (e.contains(t) || t === e.parentElement) ? i : found; }, -1)); let turn = 0;
+    await expect(async () => {                                                // scrolling makes a copy come or go, so what lies on top is asked anew after it, and before every try
+      let n = await onTop(); const many = await all.count(); if (n < 0 && scroll && many) { await all.nth(turn++ % many).evaluate(e => e.scrollIntoView({ block: 'center', inline: 'center' }), undefined, { timeout: 1_000 }); n = await onTop(); }
+      expect(n, message).toBeGreaterThan(-1); await all.nth(n).click({ timeout: 3_000 });
+    }, message).toPass({ timeout: 30_000, intervals: [100, 250, 500] });
   }
   /** Brings a field into sight, on another tab of the form when needed. */
   private async reach(name: string, of?: string): Promise<[Locator, Field]> {
@@ -213,7 +215,7 @@ export class Ems {
   async save() { await this.sent('UpdateWorksheetRow', this.clickSave); await this.settled(); }
   /** What HAP says is wrong now: under a field, in the window "Please correct form errors", in a short message, or in a question window. Labels of fields do not count. */
   async complaints(): Promise<string[]> {
-    return [...new Set((await this.page.locator('.customFormErrorMessage, [class*=rrorMessage], .customFormItemError, .hap-message-notice, .hap-notification-notice, .mdAlertDialog, .alertDialog').or(this.page.getByRole('dialog').filter({ hasText: /Please correct form errors/ })).filter({ visible: true })                          // no name
+    return [...new Set((await this.page.locator('.customFormErrorMessage, [class*=rrorMessage], .customFormItemError, .childTableCon .errorTip, .hap-message-notice, .hap-notification-notice, .mdAlertDialog, .alertDialog').or(this.page.getByRole('dialog').filter({ hasText: /Please correct form errors/ })).filter({ visible: true })                          // no name
       .evaluateAll(es => es.map((e: any) => { const f = e.closest('.customFormItem')?.querySelector('.controlLabelName')?.innerText; return (f ? f + ': ' : '') + e.innerText; }))).map(tidy).filter(Boolean))];
   }
   /** The form (or the server) refuses, says why, and nothing is stored. act = what should be refused; by default pressing the form's last button. Returns what it said. */

@@ -22,7 +22,8 @@ function nice(f: Field, v: any): string {
 type Want = string | number | RegExp | ((v: string) => boolean);
 /** 31/01/2027 on the screen and 2027-01-31 in the store are the same day. */
 const iso = (v: string) => v.replace(/^(\d\d)\/(\d\d)\/(\d{4})/, '$3-$2-$1');
-export const fits = (got: string, want: Want) => want instanceof RegExp ? want.test(got) : typeof want === 'function' ? want(got)
+const shown = (v: string) => v.replace(/^(\d{4})-(\d\d)-(\d\d)/, '$3/$2/$1');
+export const fits = (got: string, want: Want) => want instanceof RegExp ? want.test(got) || want.test(shown(got)) : typeof want === 'function' ? want(got)
   : typeof want === 'number' ? got !== '' && Math.abs(parseFloat(got.replace(/[^\d.-]/g, '')) - want) < 0.005
   : /^\d{4}-\d\d-\d\d$/.test(want) ? iso(got).slice(0, 10) === want : got === want;
 

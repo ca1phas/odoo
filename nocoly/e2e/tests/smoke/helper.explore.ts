@@ -75,3 +75,11 @@ flow('SMOKE-12', async ({ ems, stored, as }) => {
   }
   await as('CEO', async () => { for (const p of ['Production Dashboard', 'Purchase Dashboard', 'Purchase Matching']) { await ems.openList(p); await ems.page.screenshot({ path: `results/page-${p.replace(/ /g, '-')}.png` }); } });
 });
+flow('SMOKE-13', async ({ ems, stored, as }) => {      // the tab bar has two copies, and scrolling makes one of them go
+  const lead = (await stored.find('Leads', 'CRM-TEST01020823 02 fitting deal', ['Opportunity'])).find(r => r.Opportunity === 'CRM-TEST01020823 02 fitting deal'); expect(lead, 'the opportunity of an earlier run').toBeTruthy();
+  const all = (await stored.find('Orders', 'CRM-TEST01020823 02 buyer', ['Customer'])).filter(r => r.Customer.includes('CRM-TEST01020823 02')); expect(all.length, 'the order of an earlier run').toBeGreaterThan(0);      // a listing does not give the opportunity, the record does
+  const o = { rowId: all[0].rowId, ...(await stored.get('Orders', all[0].rowId, ['Customer', 'Opportunity']))! } as Record<string, string>; console.log(JSON.stringify(o), lead!.Opportunity); expect(o.Opportunity, 'the order knows its opportunity').toMatch(/\S/);
+  for (const role of ['Salesperson - Personal Pipeline', 'Sales Manager']) await as(role, async () => {
+    await ems.open('Orders', o!.rowId); for (const t of ['Other Info', 'Order Lines', 'Other Info']) await ems.tab(t); await ems.open('Orders', o!.rowId); await ems.expectShown({ Customer: o!.Customer, Opportunity: o!.Opportunity }); await ems.expectShown({ 'Untaxed Amount': /\d/, Opportunity: o!.Opportunity });
+  });
+});
