@@ -10,7 +10,7 @@ cd nocoly/e2e
 npm ci                         # Playwright 1.63.0
 npx playwright install chromium    # not in a Claude cloud session: the browser is there
 cp .env.example .env           # login of the one admin account; not in a Claude cloud session: it is signed in by itself
-./run.sh all                   # everything, one test at a time      ./run.sh crm -g "CRM-0[3-5]"   some tests of a module
+./run.sh all                   # everything, one test at a time (about seven hours, more than the limit of one run: take the modules one by one)      ./run.sh crm -g "CRM-0[3-5]"   some tests of a module
 npx playwright show-report playwright-report/all
 ```
 The sign-in by `.env` was written but not tried: this was only ever run in a cloud session, which signs in by itself.
@@ -28,7 +28,7 @@ If a run is killed: leave the role by the cross at the foot of the menu, or star
 | `lib/ems.ts` · `role.ts` · `admin.ts` · `test.ts` · `evidence.ts` | what a person does on a HAP screen · role debug on and off · reads what is saved, as admin · `flow`, `as`, `also`, `blocked` · masked pictures |
 | `data/read.py` | reads the names and ids of screens, fields, buttons, rules and roles again (only reads) |
 | `GUIDE.md` | how the flows and tests are written |
-| `report/` | makes the result page from `results/all.json` |
+| `report/` | makes the result page from `results/final-<module>.json`, which every run of a whole module leaves (`results/fixed-*.json`: repaired tests that ran again, `results/rerun-*.json`: the three repeats of a failure) |
 
 Results, pictures, traces and the session stay out of Git (`.gitignore`): this repository is public, and a trace holds a session and data of the app.
 

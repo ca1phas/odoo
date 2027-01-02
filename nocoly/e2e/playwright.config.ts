@@ -5,6 +5,8 @@ try { process.loadEnvFile(path.join(__dirname, '.env')); } catch { /* no .env: t
 // RUN marks every record of one run; PART keeps the files of parallel writers apart (module name, or "all")
 process.env.RUN_ID ||= 'TEST' + new Date(Date.now() + 8 * 3600e3).toISOString().slice(5, 16).replace(/\D/g, '');
 const part = process.env.PART || 'all';
+// a run of a whole module is what the report counts; it is kept apart, so that a later run of some of its tests does not overwrite it
+const whole = process.env.PART && !process.argv.some(a => /^(-g|--grep|--repeat-each|--last-failed|--list)/.test(a));
 
 export default defineConfig({
   testDir: 'tests',
@@ -15,7 +17,7 @@ export default defineConfig({
   timeout: 600_000,                 // long flows take five minutes; every single step has its own, short limit
   expect: { timeout: 20_000 },
   globalTeardown: './lib/teardown.ts',
-  reporter: [['list'], ['json', { outputFile: `results/${part}.json` }], ['html', { outputFolder: `playwright-report/${part}`, open: 'never' }]],
+  reporter: [['list'], ['json', { outputFile: `results/${part}.json` }], ...(whole ? [['json', { outputFile: `results/final-${part}.json` }] as ['json', { outputFile: string }]] : []), ['html', { outputFolder: `playwright-report/${part}`, open: 'never' }]],
   use: {
     baseURL: process.env.EMS_URL || 'https://www.nocoly.com',
     testIdAttribute: 'id',          // HAP has no test ids; its form fields carry a stable id: formItem-<worksheet>-<field>
