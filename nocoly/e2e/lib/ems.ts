@@ -264,9 +264,16 @@ export class Ems {
   }
   async expectButtons(...names: string[]) { await expect(async () => { const b = await this.buttons(); expect(names.filter(n => !b.includes(n)), `missing; there are: ${b.join(', ')}`).toEqual([]); }).toPass({ timeout: 45_000 }); }
   async expectNoButtons(...names: string[]) { const b = await this.buttons(); expect(names.filter(n => b.includes(n)), 'should not be offered').toEqual([]); }
+  /** Looks for a button at the top and in the groups, one group after another. The list of the group before must be gone first, or its items are taken for those of the next one. */
   private async find(name: string): Promise<Locator> {
-    const top = this.page.locator('.recordHeader').getByTitle(name, { exact: true }).filter({ visible: true }).first(); await this.settled(); if (await top.isVisible()) return top;
-    for (let i = 0; i < await this.groups().count(); i++) { const g = this.groups().nth(i); await g.click(); const it = this.page.getByRole('menuitem').filter({ visible: true }).filter({ hasText: new RegExp(`^\\W*${esc(name)}\\s*$`) }); await expect(this.page.getByRole('menuitem').filter({ visible: true }).first()).toBeVisible(); if (await it.count()) return it.first(); await g.click(); }
+    const items = this.page.getByRole('menuitem').filter({ visible: true }), it = items.filter({ hasText: new RegExp(`^\\W*${esc(name)}\\s*$`) }).first(), top = this.page.locator('.recordHeader').getByTitle(name, { exact: true }).filter({ visible: true }).first();
+    for (let turn = 0; turn < 3; turn++) {
+      await this.settled(); if (await top.isVisible()) return top;
+      for (let i = 0; i < await this.groups().count(); i++) {
+        const g = this.groups().nth(i); await g.click(); await expect(items.first()).toBeVisible(); if (await it.waitFor({ timeout: 1_000 }).then(() => true, () => false)) return it;
+        await g.click(); await expect(items).toHaveCount(0, { timeout: 3_000 }).catch(() => this.page.keyboard.press('Tab'));
+      }
+    }
     throw new Error(`No button "${name}" on this record`);
   }
   /** The list of a group of buttons can be drawn anew just before the click: then it is opened once more. */
