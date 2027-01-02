@@ -23,8 +23,8 @@
    "Read the two lines under Time and Real Duration."
   ],
   "expected": "Each line counts total seconds / 60 with two decimals, as Odoo does (addons/mrp/models/mrp_workcenter.py:488-501): 23 seconds is 0.38, 11 seconds is 0.18, Real Duration 0.56.",
-  "actual": "Lines of 23 seconds (05:42:01 to 05:42:24) and 11 seconds (05:42:26 to 05:42:37) were stored with Duration 0.00, and Real Duration was 0.00.",
-  "cause": "Not known. It looks as if only whole minutes are counted; the workflow was not read.",
-  "sure": "Read from the stored records of one run (21:42 UTC, 1 January 2027), before the last helper fixes; no helper is involved in these figures. The test that compares Real Duration with Start and End is queued and has not run yet. Not tried as full admin."
+  "actual": "Lines of 23 seconds (05:42:01 to 05:42:24) and 11 seconds (05:42:26 to 05:42:37) were stored with Duration 0.00, and Real Duration was 0.00. The same in the run of 08:08 UTC on 2 January: 37 seconds were stored as 0.00. In that run Pause, Start and Done were pressed within 8 seconds, and then the pause was not recorded at all: one line from 16:08:18 to 16:08:55, though Done was pressed at 16:08:50.",
+  "cause": "Not proven. It looks as if only whole minutes are counted. The buttons change the work order at once, but the time lines are written by workflows some seconds later, with the time at which they run.",
+  "sure": "Read from the stored records of two runs, 1 and 2 January 2027, and from the recording of the second one. Not tried as full admin."
  }
 }

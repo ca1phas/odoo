@@ -138,12 +138,14 @@ async function withWork(w: World) {
 
 flow('MRP-10', async (w, info) => {
   info.setTimeout(600_000);
-  const { ems, stored, as, also } = w; const { id, wo } = await withWork(w);
+  const { ems, stored, seen, as, also } = w; const { id, wo } = await withWork(w);
+  // The workflows behind the buttons write the time lines some seconds later. A person pauses for minutes, so the next button waits until the line of the one before is written.
+  const lines = (begun: number, ended: number) => expect.poll(async () => { const t = await seen.related(WO, wo, 'Time', ['Start Date', 'End Date']); return [t.length, t.filter(x => x['End Date']).length]; }, { message: 'time lines begun and ended', timeout: 90_000, intervals: [1000] }).toEqual([begun, ended]);
   await as(MU, async () => {
-    await ems.open(WO, wo); await ems.press('Start'); await ems.expectSaved(WO, wo, { Status: 'In Progress' }, 90_000);
+    await ems.open(WO, wo); await ems.press('Start'); await ems.expectSaved(WO, wo, { Status: 'In Progress' }, 90_000); await lines(1, 0);
     await also('the manufacturing order reads In Progress', async () => { await ems.open(MO, id); await ems.expectShown({ State: 'In Progress' }); });
-    await ems.open(WO, wo); await ems.press('Pause'); await expect.poll(async () => (await ems.open(WO, wo), await ems.buttons()), { timeout: 90_000 }).toContain('Start');
-    await ems.press('Start'); await expect.poll(async () => (await ems.open(WO, wo), await ems.buttons()), { timeout: 90_000 }).toContain('Pause');
+    await ems.open(WO, wo); await ems.press('Pause'); await expect.poll(async () => (await ems.open(WO, wo), await ems.buttons()), { timeout: 90_000 }).toContain('Start'); await lines(1, 1);
+    await ems.press('Start'); await expect.poll(async () => (await ems.open(WO, wo), await ems.buttons()), { timeout: 90_000 }).toContain('Pause'); await lines(2, 1);
     await ems.press('Done'); await ems.expectSaved(WO, wo, { Status: 'Finished', End: /\d/ }, 90_000); await ems.expectNoButtons('Start', 'Pause', 'Done');
   });
   await also('two time lines on the work center', async () => { const t = await stored.untilRelated(WO, wo, 'Time', 2, ['End Date']); expect(t.map(x => !!x['End Date'])).toEqual([true, true]); });
