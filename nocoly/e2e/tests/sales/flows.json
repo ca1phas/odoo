@@ -118,10 +118,12 @@
    "Then a rule whose minimum margin is above the maximum."
   ],
   "expected": [
-   "Each is refused with a message and nothing is stored."
+   "Each is refused and nothing is stored.",
+   "The reason is said for the dates and the margins; a missing price is marked at its field."
   ],
-  "spec": "data/screens.json Price Rules rules; addons/product/models/product_pricelist_item.py",
-  "assumed": false
+  "spec": "BUSINESS-RULES.md N38; data/screens.json Price Rules rules; addons/product/models/product_pricelist_item.py",
+  "assumed": false,
+  "remark": "After Submit the form says only “Please enter correct Rules”. Which field is missing shows as a red star in the line, which has to be opened."
  },
  {
   "id": "SALES-08",
@@ -139,7 +141,7 @@
    "After Cancel: status Cancelled, the delivery is cancelled.",
    "After Set to Quotation: status Quotation, Confirm offered again."
   ],
-  "spec": "worksheets/16-orders.md \u00a76; BUSINESS-RULES.md D1-02",
+  "spec": "worksheets/16-orders.md §6; BUSINESS-RULES.md D1-02",
   "assumed": false
  },
  {
@@ -206,7 +208,7 @@
   "expected": [
    "The order is shown. No new order, no Confirm or Cancel, no Delete, fields closed."
   ],
-  "spec": "worksheets/44-role-plan.md \u00a72",
+  "spec": "worksheets/44-role-plan.md §2",
   "assumed": false
  },
  {

@@ -25,7 +25,7 @@ for key,name in MOD:
     for f in L(f'{R}/tests/{key}/flows.json'):
         i=f['id']; k=known.get(i); l=last.get(i); st=k['status'] if k and (not l or k['status'] in('open','failed')) else l[1] if l else ''; note=k['note'] if k and (not l or k['status'] in('open','failed')) else ''; tr=tri.get(i)
         if f.get('blocked'): res='Blocked'; note=f['blocked']
-        elif st=='passed': res='Satisfied'
+        elif st=='passed': res='Satisfied'; note=note or f.get('remark') or ''
         elif tr and st: res={'bug':'Bug','partly':'Partly','environment':'Blocked'}[tr['class']]; note=' '.join(x for x in(tr['title']+'.',note) if x)
         elif st: res='Open'; note=note or 'Failed in its latest run. The cause is being looked into, or the corrected test waits for its next run.'
         else: stop.append(f'{i}: nothing is known'); continue

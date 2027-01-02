@@ -128,12 +128,11 @@ flow('SALES-07', async (w) => {
       if (why) await also(`${what}: the reason is said`, () => expect.poll(text, { timeout: 8_000 }).toMatch(why));
       await ems.page.screenshot({ path: `test-results/sales-07-${what.replace(/ /g, '-')}-typed.png` });
       await ems.closeRow(); const said = await ems.expectRefused(/correct|Rules|should|Fixed Price/); console.log(`SALES-07 ${what}, after Submit: ${said}`);
-      if (!why) {   // a missing price: what does the user see in the line after Submit?
-        await ems.closeErrors(); await ems.openRow('Rules', 1); await ems.settled();
-        console.log(`SALES-07 ${what}, in the line after Submit: ${await text()}`);
-        await also(`${what}: the line names the missing field`, () => expect.poll(text, { timeout: 8_000 }).toMatch(/Fixed Price/));
-        await ems.page.screenshot({ path: `test-results/sales-07-${what.replace(/ /g, '-')}-line.png` }); await ems.closeRow();
-      }
+      if (!why) await also(`${what}: the line marks the missing field`, async () => {      // BUSINESS-RULES.md N38: a required field. The message after Submit names only the table
+        await ems.closeErrors(); await ems.openRow('Rules', 1);
+        await expect.poll(async () => [await ems.field('Fixed Price', 'Price Rules').innerText(), await text()].join(' | '), { message: 'a red star on Fixed Price, or a message naming it', timeout: 10_000 }).toMatch(/^\s*\*|fill in Fixed Price/i);
+        await ems.closeRow();
+      });
       await ems.closeErrors();
     };
     await attempt('no fixed price', { Apply: 'Fixed Price' });

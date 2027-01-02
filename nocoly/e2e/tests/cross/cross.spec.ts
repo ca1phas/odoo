@@ -199,7 +199,7 @@ flow('CROSS-06', async (w, info) => {
     back = (await seen.untilRelated('Transfers', out, 'Returns', 1, [], 90_000))[0].rowId;
     await ems.open('Transfers', back); await ems.press('Clear');
     const [move] = await seen.related('Transfers', back, 'Operations');
-    await ems.open('Stock Moves', move.rowId, 'By Status'); await ems.set('Demand', 2); await ems.save(); await validate(w, back);
+    await ems.open('Stock Moves', move.rowId); await ems.set('Demand', 2); await ems.save(); await validate(w, back);
   });
   await onHand(w, chair.variant, 2); await line(w, order, '5/3/5'); await stored.until('Orders', order, { 'Invoice Status': 'To Invoice' });
   await as(INV, async () => {

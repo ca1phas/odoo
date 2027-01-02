@@ -3,6 +3,7 @@
 Results come only from the runs of whole modules, results/final-<module>.json (and results/fixed-*.json: tests that were repaired and ran again; results/rerun-*.json: the three repeats of a failure); flows.json gives the texts, triage.json says what a failure is.
 It stops when a failure has no triage, when a flow has no test, or when a flow ran twice under one id."""
 import glob, json, os, re, shutil, sys
+from PIL import Image
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=f'{R}/report/out'; L=lambda p:json.load(open(p,encoding='utf-8'))
 MOD=[('crm','CRM'),('sales','Sales'),('pos','Point of Sale'),('purchase','Purchase'),('wms','WMS (Inventory)'),('mrp','Manufacturing'),('service','Service and Assets'),('finance','Finance'),('hr','HR'),('project','Project'),('master','Master data'),('cross','Across modules')]
 def tests(path):
@@ -20,7 +21,7 @@ for _,ts in late:                                             # a test of ours w
 again={}
 for f in sorted(glob.glob(f'{R}/results/rerun-*.json')):
     for p,t in tests(f)[1]: again.setdefault(p['title'].split(' ')[0],[]).extend(r['status'] for r in t['results'])
-clean=lambda s:re.sub(r'\x1b\[[0-9;]*m','',s or ''); flows=[]; bugs=[]; shots=f'{OUT}/shots'; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(shots)
+better=L(f'{R}/report/interim.json')['bugs']; clean=lambda s:re.sub(r'\x1b\[[0-9;]*m','',s or ''); flows=[]; bugs=[]; shots=f'{OUT}/shots'; shutil.rmtree(OUT,ignore_errors=True); os.makedirs(shots)
 def one(d): return [one(x) for x in d] if isinstance(d,list) else d
 for key,name in MOD:
     d=f'{R}/tests/{key}'
@@ -31,7 +32,7 @@ for key,name in MOD:
         if not t: stop.append(f"{f['id']} has no test result"); continue
         last=t['results'][-1] if t['results'] else {'status':'skipped'}; st=last['status']; rer=again.get(f['id'],[]); note=''; flaky=''
         if st=='skipped': res='Blocked'; note=f.get('blocked') or ''; stop+=[] if note else [f"{f['id']} was skipped without a reason"]
-        elif st=='passed': res='Satisfied'
+        elif st=='passed': res='Satisfied'; note=f.get('remark') or ''
         elif not tr: stop.append(f"{f['id']} failed and has no triage"); continue
         else:
             res={'bug':'Bug','partly':'Partly','environment':'Blocked'}.get(tr['class']); note=tr['title']; stop+=[] if res else [f"{f['id']}: unknown class {tr['class']}"]
@@ -40,10 +41,11 @@ for key,name in MOD:
             if 0<ok<n: flaky=f'Flaky: {ok} of {n} runs passed'
             elif st!='passed': note+=f' (the same in {n} of {n} runs)'
         pic=''
-        if res in('Bug','Partly') and os.path.exists(f"{R}/evidence/{f['id']}.jpg"): pic=f"shots/{f['id']}.jpg"; shutil.copy(f"{R}/evidence/{f['id']}.jpg",f'{OUT}/{pic}')
+        size=(0,0)      # only pictures that were cropped, cleared of names and looked at by hand stand in results/pictures
+        if res in('Bug','Partly') and os.path.exists(f"{R}/results/pictures/{f['id']}.jpg"): pic=f"shots/{f['id']}.jpg"; shutil.copy(f"{R}/results/pictures/{f['id']}.jpg",f'{OUT}/{pic}'); size=Image.open(f'{OUT}/{pic}').size
         trace=next((a['path'].split('/nocoly/e2e/')[-1] for a in last.get('attachments',[]) if a['name']=='trace' and a.get('path')),'')
         flows.append(dict(id=f['id'],module=name,title=f['title'],role=f['role'],kind=f['kind'],result=res,note=' · '.join(x for x in(flaky,note) if x),flaky=bool(flaky),pre=f.get('preconditions',''),steps=f['steps'],expected=f['expected'],spec=f.get('spec',''),assumed=bool(f.get('assumed')),secs=round(last.get('duration',0)/1000),trace=trace))
-        if res in('Bug','Partly'): bugs.append(dict(id=f['id'],module=name,role=f['role'],kind=res,title=tr['title'],severity=tr.get('severity','medium'),steps=tr.get('steps') or f['steps'],expected=tr.get('expected',''),actual=tr.get('actual',''),cause=tr.get('cause',''),pic=pic,trace=trace))
+        if res in('Bug','Partly'): bugs.append(dict(id=f['id'],module=name,role=f['role'],kind=res,title=tr['title'],severity=tr.get('severity','medium'),steps=tr.get('steps') or f['steps'],expected=tr.get('expected',''),actual=tr.get('actual',''),cause=tr.get('cause',''),pic=pic,w=size[0],h=size[1],trace=trace)|better.get(f['id'],{}))
 known={f['id'] for f in flows}; stop+=[f'{i} ran but stands in no flows.json' for i in ran if i not in known and not any(i in s for s in stop)]
 if stop: sys.exit('Not built:\n  '+'\n  '.join(stop))
 extra=L(f'{R}/report/extra.json'); menus=L(f'{R}/results/menus.json') if os.path.exists(f'{R}/results/menus.json') else {}
