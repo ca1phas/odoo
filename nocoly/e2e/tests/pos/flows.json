@@ -1,0 +1,294 @@
+[
+ {
+  "id": "POS-01",
+  "role": "POS Manager",
+  "title": "Sets up a new shop, a way to pay, a till tab and a till",
+  "kind": "normal",
+  "preconditions": "The shop of this run, for its default customer",
+  "steps": [
+   "Make a Customer Account payment method",
+   "Make a POS category",
+   "Make a shop with the new method",
+   "Make a till for the shop"
+  ],
+  "expected": [
+   "All four are saved",
+   "The shop has the payment method and no open session"
+  ],
+  "spec": "worksheets/44-role-plan.md (POS Manager configures Point of Sale); work-2026-12/e2e-26-dec/flows/pos.json E2E-POS-01",
+  "assumed": false
+ },
+ {
+  "id": "POS-02",
+  "role": "POS Manager",
+  "title": "Is refused wrong set-up values",
+  "kind": "invalid",
+  "preconditions": "None",
+  "steps": [
+   "Save a shop with only its name",
+   "Save a Cash payment method without a journal",
+   "Save a category that closes before it opens",
+   "Save a combo choice with maximum 0",
+   "Save the same till note twice",
+   "Press Open Session on a shop without a payment method"
+  ],
+  "expected": [
+   "Every one is refused and nothing is stored"
+  ],
+  "spec": "BUSINESS-RULES.md D8-01, D8-02; data rules of POS Categories and Product Combos; POS Notes field Note Text is unique",
+  "assumed": false
+ },
+ {
+  "id": "POS-03",
+  "role": "POS Cashier",
+  "title": "Opens the day with a float; a second session is not offered",
+  "kind": "status",
+  "preconditions": "Shop of this run with no open session",
+  "steps": [
+   "Open the till: it says there is no session",
+   "Press Open Session on the shop",
+   "Confirm the opening with RM 100.00",
+   "Look at the shop again",
+   "Open a second session is not offered; close the session"
+  ],
+  "expected": [
+   "Session goes Opening Control then In Progress with opening cash 100.00",
+   "Open Session is not offered while a session is open"
+  ],
+  "spec": "USER-FLOW-TEST-2026-12.md POS-B5; work-2026-12/e2e-26-dec/flows/pos.json E2E-POS-03",
+  "assumed": false
+ },
+ {
+  "id": "POS-04",
+  "role": "POS Cashier",
+  "title": "Sells two items for cash on the till and gives change",
+  "kind": "normal",
+  "preconditions": "An open session with RM 100.00; one product RM 10.00 + 10% tax",
+  "steps": [
+   "Open the till",
+   "Tap the product twice",
+   "Payment, cash, type 50",
+   "Validate"
+  ],
+  "expected": [
+   "Total 22.00, change 28.00",
+   "One Paid order with Total 22.00; expected cash 122.00"
+  ],
+  "spec": "addons/point_of_sale/models/pos_order.py (amount_total, amount_return); worksheets/45-buttons.md",
+  "assumed": false
+ },
+ {
+  "id": "POS-05",
+  "role": "POS Cashier",
+  "title": "Closes the day short by 2.00 within the limit; the count is required",
+  "kind": "approval",
+  "preconditions": "An open session with RM 100.00, shop limit 5.00",
+  "steps": [
+   "Press Close & Reconcile and leave the counted cash empty",
+   "Then count 98.00"
+  ],
+  "expected": [
+   "Without a count the session stays open",
+   "With 98.00 the session is Closed & Posted with difference -2.00"
+  ],
+  "spec": "addons/point_of_sale/models/pos_session.py (closing count, maximum difference); work-2026-12/e2e-26-dec/flows/pos.json E2E-POS-03",
+  "assumed": false
+ },
+ {
+  "id": "POS-06",
+  "role": "POS Cashier",
+  "title": "A difference above the limit waits for the POS Manager",
+  "kind": "approval",
+  "preconditions": "An open session with RM 100.00, limit 5.00",
+  "steps": [
+   "Cashier counts 80.00",
+   "Cashier looks for Accept Difference",
+   "POS Manager accepts"
+  ],
+  "expected": [
+   "Session waits in Closing Control",
+   "Cashier has no accept button",
+   "After the manager: Closed & Posted, difference -20.00"
+  ],
+  "spec": "worksheets/45-buttons.md (Accept Difference & Close: POS Manager); BUSINESS-RULES.md; addons/point_of_sale/models/pos_session.py",
+  "assumed": false
+ },
+ {
+  "id": "POS-07",
+  "role": "POS Manager",
+  "title": "Puts cash in and takes cash out; a cashier may not",
+  "kind": "permission",
+  "preconditions": "An open session with RM 100.00",
+  "steps": [
+   "Manager: cash in 30.00, cash out 10.00",
+   "Try amount 0 and a negative amount",
+   "Cashier looks at the session"
+  ],
+  "expected": [
+   "Expected cash 120.00",
+   "Amounts of 0 or less are refused",
+   "The cashier has no Cash In / Out button"
+  ],
+  "spec": "worksheets/45-buttons.md (Cash In / Out: POS Manager); addons/point_of_sale/models/res_users.py:24",
+  "assumed": false
+ },
+ {
+  "id": "POS-08",
+  "role": "POS Cashier",
+  "title": "Refunds a sale and cannot refund it twice",
+  "kind": "status",
+  "preconditions": "An open session and one paid till sale of RM 11.00",
+  "steps": [
+   "Sell one item on the till",
+   "Open the order and press Refund",
+   "Look at the order again"
+  ],
+  "expected": [
+   "A refund order with Total -11.00 in the open session",
+   "Refund is not offered a second time"
+  ],
+  "spec": "worksheets/45-buttons.md (Refund); addons/point_of_sale/models/pos_order.py (refund)",
+  "assumed": false
+ },
+ {
+  "id": "POS-09",
+  "role": "POS Cashier",
+  "title": "An unpaid order blocks the closing until it is cancelled",
+  "kind": "status",
+  "preconditions": "An open session",
+  "steps": [
+   "Type a new order with one line and do not pay",
+   "Try to close the day",
+   "Cancel the order, then close"
+  ],
+  "expected": [
+   "The session stays In Progress while the order is New",
+   "After Cancel Order it can be closed",
+   "Cancel Session is not offered once the session is in progress"
+  ],
+  "spec": "screens/pos-terminals.terminal-cashier-screen.jsx (closing window); addons/point_of_sale/models/pos_session.py (_check_if_no_draft_orders)",
+  "assumed": false
+ },
+ {
+  "id": "POS-10",
+  "role": "POS Cashier",
+  "title": "Boundaries of a typed order: discount, validate before payment, then pay it",
+  "kind": "boundary",
+  "preconditions": "An open session",
+  "steps": [
+   "Type an order with discount 100",
+   "Start a line with discount 150",
+   "Type an order of RM 11.00 and do not pay it",
+   "Press Validate Order (view Cashier Orders)",
+   "Press Register Payment, cash 11.00; validate if it is still New"
+  ],
+  "expected": [
+   "100% gives total 0.00",
+   "150 is refused",
+   "The unpaid order stays New and the app says it is not fully paid",
+   "After full payment the order is Paid; Register Payment, Validate Order and Cancel Order are gone"
+  ],
+  "spec": "BUSINESS-RULES.md N07, D8-10; rule of POS Orders \"An order is paid only when nothing is due\"; addons/point_of_sale/models/pos_order.py:874; views of the buttons in data/screens.json",
+  "assumed": false
+ },
+ {
+  "id": "POS-11",
+  "role": "POS Cashier",
+  "title": "Cannot change price or discount on a till with price control; the manager can",
+  "kind": "permission",
+  "preconditions": "Shop with Price Control, an open session",
+  "steps": [
+   "Cashier: put the product on the order and try % Disc and Price",
+   "Manager: give 150 percent discount, then quantity 0"
+  ],
+  "expected": [
+   "Cashier is told only a POS manager can",
+   "Manager discount stops at 100 percent; total 0.00"
+  ],
+  "spec": "addons/point_of_sale/models/pos_config.py (restrict_price_control); screens/pos-terminals.terminal-cashier-screen.jsx",
+  "assumed": false
+ },
+ {
+  "id": "POS-12",
+  "role": "POS Cashier",
+  "title": "Cannot configure, make products or delete",
+  "kind": "permission",
+  "preconditions": "Shop of this run",
+  "steps": [
+   "Look at shops, payment methods, categories, products and presets",
+   "Open the own shop and a paid order"
+  ],
+  "expected": [
+   "No New button",
+   "Delete is not offered"
+  ],
+  "spec": "worksheets/44-role-plan.md; data: role POS Cashier",
+  "assumed": false
+ },
+ {
+  "id": "POS-13",
+  "role": "CEO",
+  "title": "Reads the Point of Sale but changes nothing",
+  "kind": "permission",
+  "preconditions": "Shop of this run",
+  "steps": [
+   "Open shops, sessions, orders and e-invoice requests",
+   "Open the own shop"
+  ],
+  "expected": [
+   "Lists are there without a New button",
+   "Open Session is not offered; Delete is not offered"
+  ],
+  "spec": "worksheets/44-role-plan.md (CEO reads all)",
+  "assumed": false
+ },
+ {
+  "id": "POS-14",
+  "role": "HR Officer",
+  "title": "Sees nothing of the Point of Sale",
+  "kind": "permission",
+  "preconditions": "None",
+  "steps": [
+   "Look at the menu",
+   "Open the address of Sessions, POS Orders and POS Configs"
+  ],
+  "expected": [
+   "Not in the menu",
+   "No access, no records"
+  ],
+  "spec": "worksheets/44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "POS-15",
+  "role": "POS Manager",
+  "title": "A shop and its payment method are fixed while a session is open",
+  "kind": "status",
+  "preconditions": "An open session",
+  "steps": [
+   "Open the shop",
+   "Open the payment method"
+  ],
+  "expected": [
+   "Payment methods, company, journals, operation type and rounding cannot be changed; the method is fixed too"
+  ],
+  "spec": "data rules of POS Configs and POS Payment Methods; addons/point_of_sale/models/pos_config.py:732",
+  "assumed": false
+ },
+ {
+  "id": "POS-16",
+  "role": "POS Cashier",
+  "title": "Cannot change the order of another cashier",
+  "kind": "permission",
+  "preconditions": "An order of a colleague",
+  "steps": [
+   "Open the order of another cashier and change it"
+  ],
+  "expected": [
+   "Not allowed"
+  ],
+  "spec": "data: role POS Cashier edit level own",
+  "assumed": false,
+  "blocked": "Needs two persons: role debug is the same person, so every order is the own one"
+ }
+]

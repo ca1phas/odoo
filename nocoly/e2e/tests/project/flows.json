@@ -1,0 +1,304 @@
+[
+ {
+  "id": "PROJECT-01",
+  "role": "Project Administrator",
+  "title": "Makes a new project and gets its account and stages",
+  "kind": "normal",
+  "preconditions": "None",
+  "steps": [
+   "Open a new project and send it without a name.",
+   "Give a name, and an end date before the start date, and send.",
+   "Set the end date to the start date and send."
+  ],
+  "expected": [
+   "No name: refused.",
+   "End before start: refused with \"The project's start date must be before its end date.\"",
+   "Same day is accepted. The project gets its own analytic account and task stages."
+  ],
+  "spec": "BUSINESS-RULES.md D3-06; worksheets/30-project.md \u00a73",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-02",
+  "role": "Project User",
+  "title": "Adds a task and moves it to done",
+  "kind": "status",
+  "preconditions": "A project of this run",
+  "steps": [
+   "Add two tasks in the project.",
+   "Move the first to the stage In Progress.",
+   "Set it to State Done."
+  ],
+  "expected": [
+   "A new task gets State In Progress, Low priority and the first stage.",
+   "The stage changes.",
+   "The project counts 2 tasks and 1 closed task."
+  ],
+  "spec": "worksheets/30-project.md \u00a73; work-2026-12/e2e-26-dec/flows/project.json E2E-PRJ-02, -08",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-03",
+  "role": "Project User",
+  "title": "Makes a sub-task and cannot turn the parent into a private task",
+  "kind": "invalid",
+  "preconditions": "A project of this run",
+  "steps": [
+   "Add a task, then a sub-task in its table Sub-tasks.",
+   "Empty the Project of the parent task and save.",
+   "Make the sub-task the parent of its own parent and save."
+  ],
+  "expected": [
+   "The sub-task gets the project and the stage of the project.",
+   "Refused: \"This task has sub-tasks, so it can't be private.\"",
+   "A task cannot be a sub-task of its own sub-task: the Parent Task is emptied or not offered."
+  ],
+  "spec": "BUSINESS-RULES.md N54; flows/project.json E2E-PRJ-09 steps 1-3",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-04",
+  "role": "Project User",
+  "title": "Makes a task wait for another task",
+  "kind": "status",
+  "preconditions": "A project of this run with Task Dependencies",
+  "steps": [
+   "Add tasks A and B.",
+   "Set Blocked By of B to A.",
+   "Set A to State Done.",
+   "Set A back to In Progress."
+  ],
+  "expected": [
+   "B becomes Waiting.",
+   "B becomes In Progress.",
+   "B is Waiting again."
+  ],
+  "spec": "worksheets/42-round2-features.md; flows/project.json E2E-PRJ-09 steps 6-8",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-05",
+  "role": "Project User",
+  "title": "Records a milestone and marks it reached",
+  "kind": "status",
+  "preconditions": "A project of this run that uses milestones",
+  "steps": [
+   "Send a new milestone without a name.",
+   "Add two milestones and a task with one of them.",
+   "Tick Reached on one milestone."
+  ],
+  "expected": [
+   "Refused.",
+   "Both are saved.",
+   "Reached Date is today and the project shows 50 % milestones reached."
+  ],
+  "spec": "worksheets/42-round2-features.md D4; flows/project.json E2E-PRJ-08 steps 2-6",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-06",
+  "role": "Project User",
+  "title": "Writes a project update",
+  "kind": "boundary",
+  "preconditions": "A project of this run",
+  "steps": [
+   "New update with Status At Risk and Progress 150.",
+   "Change Progress to 40 and send.",
+   "Delete the update."
+  ],
+  "expected": [
+   "150 is refused: progress is 0 to 100.",
+   "The project status is At Risk.",
+   "The project status is Set Status again."
+  ],
+  "spec": "BUSINESS-RULES.md N07; flows/project.json E2E-PRJ-08 steps 7-11",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-07",
+  "role": "Timesheets - All Timesheets",
+  "title": "Records hours on a task and the totals follow",
+  "kind": "normal",
+  "preconditions": "A project, a task with 6 hours allocated, an employee of this run who costs 40 an hour",
+  "steps": [
+   "Add 3 hours on the task.",
+   "Correct them to 4 hours.",
+   "Add 4.5 more hours."
+  ],
+  "expected": [
+   "Task and project show 3 hours spent, 3 remaining; the line costs -120.",
+   "4 hours and -160.",
+   "Task shows 8.5 spent and -2.5 remaining."
+  ],
+  "spec": "worksheets/31-timesheet.md \u00a72; flows/project.json E2E-PRJ-03",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-08",
+  "role": "Timesheets - Own Timesheets",
+  "title": "Is refused wrong hours",
+  "kind": "boundary",
+  "preconditions": "A project with a task of this run",
+  "steps": [
+   "Send hours with no quantity.",
+   "Send 0 hours.",
+   "Send 24.5 hours.",
+   "Send hours with no project.",
+   "Send exactly 24 hours."
+  ],
+  "expected": [
+   "Refused: Enter an amount or a quantity.",
+   "Refused.",
+   "Refused: A day has 24 hours.",
+   "Refused: hours are booked on a project.",
+   "24 hours are accepted."
+  ],
+  "spec": "BUSINESS-RULES.md D3-08 and rules of Analytic Lines; flows/project.json E2E-PRJ-03 step 7",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-09",
+  "role": "Timesheets - Own Timesheets",
+  "title": "Records own hours, finds them and deletes them",
+  "kind": "permission",
+  "preconditions": "A project with a task of this run",
+  "steps": [
+   "Record 2 hours without choosing an employee.",
+   "Find them in My Timesheets.",
+   "Try to add a project or a task.",
+   "Press Delete Hours."
+  ],
+  "expected": [
+   "The employee of the signed-in user is filled in.",
+   "They are listed.",
+   "No New button for projects and tasks; no Monthly Timesheets.",
+   "The hours are gone and the task shows 0."
+  ],
+  "spec": "worksheets/44-role-plan.md; flows/project.json E2E-PRJ-03 steps 6, 11",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-10",
+  "role": "Project Administrator",
+  "title": "Archives a project; no new tasks or hours can go on it; a project without time records takes no hours",
+  "kind": "invalid",
+  "preconditions": "Two projects of this run",
+  "steps": [
+   "As Project Administrator untick Active on one project.",
+   "Look for it in a new task. Look for Delete on a project.",
+   "As Timesheets - All try hours on a project with Timesheets unticked and on the archived one."
+  ],
+  "expected": [
+   "The project is in Archived.",
+   "It is not offered. Delete is not offered.",
+   "Neither project is offered for new hours."
+  ],
+  "spec": "flows/project.json E2E-PRJ-03 step 12, E2E-PRJ-18 steps 6-8; BUSINESS-RULES.md N05",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-11",
+  "role": "Timesheets - All Timesheets",
+  "title": "Makes a monthly timesheet of a project and works it out again",
+  "kind": "normal",
+  "preconditions": "A project of this run with 3 hours",
+  "steps": [
+   "Send a sheet whose end is before its start.",
+   "Make a sheet for the project.",
+   "Add 1 hour and press Work Out Again.",
+   "Look for Delete, as Timesheets - All and as Timesheets Administrator."
+  ],
+  "expected": [
+   "Refused: The end date cannot be before the start date.",
+   "Hours Recorded 3.",
+   "Hours Recorded 4.",
+   "Only the Timesheets Administrator may delete it."
+  ],
+  "spec": "flows/project.json E2E-PRJ-16; worksheets/44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-12",
+  "role": "Timesheets Administrator",
+  "title": "Only the Timesheets Administrator may change the closed date",
+  "kind": "permission",
+  "preconditions": "The one existing Closed Hours record (looked at, never saved)",
+  "steps": [
+   "Open Closed Hours as Timesheets Administrator, Project Administrator, Timesheets - All, CEO and Own Timesheets."
+  ],
+  "expected": [
+   "Timesheets Administrator can type the date.",
+   "Project Administrator, All Timesheets and CEO only read it.",
+   "None can add a second record. Own Timesheets does not have it in the menu."
+  ],
+  "spec": "worksheets/44-role-plan.md; data/roles.json",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-13",
+  "role": "Timesheets - Own Timesheets",
+  "title": "Cannot record or change hours on a closed day",
+  "kind": "boundary",
+  "preconditions": "A closed date that already exists in EMS",
+  "steps": [
+   "Record 1 hour on the closed date.",
+   "Record 1 hour on the day after."
+  ],
+  "expected": [
+   "Refused: The hours of this day are closed.",
+   "Accepted."
+  ],
+  "spec": "Rules of Analytic Lines: No hours in a closed month",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-14",
+  "role": "Project User",
+  "title": "Project User may not do the Administrator's work",
+  "kind": "permission",
+  "preconditions": "A project of this run",
+  "steps": [
+   "As Project User look for New on projects, stages and tags, and open a project.",
+   "As Project Administrator add a tag twice, then delete it."
+  ],
+  "expected": [
+   "Project User cannot add or change them and does not see margins, timesheet analysis or hours.",
+   "Administrator can; the same tag name twice is refused."
+  ],
+  "spec": "worksheets/44-role-plan.md; worksheets/40-module-roles.md; worksheets/30-project.md \u00a72 (tag name unique)",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-15",
+  "role": "CEO",
+  "title": "CEO and Employee read only; POS Cashier sees no projects",
+  "kind": "permission",
+  "preconditions": "A project with a task of this run",
+  "steps": [
+   "Open the project and task as CEO and as Employee.",
+   "Open Projects, Tasks and Analytic Lines as POS Cashier."
+  ],
+  "expected": [
+   "CEO and Employee read but cannot add or change. Employee sees no money fields.",
+   "POS Cashier has no access."
+  ],
+  "spec": "worksheets/44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "PROJECT-16",
+  "role": "Timesheets - Own Timesheets",
+  "title": "Cannot see or change the hours of a colleague",
+  "kind": "permission",
+  "preconditions": "Hours of another person",
+  "steps": [
+   "As Own Timesheets, look for a colleague's hours."
+  ],
+  "expected": [
+   "They are not shown."
+  ],
+  "spec": "worksheets/44-role-plan.md",
+  "assumed": false,
+  "blocked": "Needs two persons: role debug is the same person, so no hours of a real colleague can be made for the test."
+ }
+]

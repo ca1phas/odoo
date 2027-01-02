@@ -1,0 +1,266 @@
+[
+ {
+  "id": "CRM-01",
+  "role": "Salesperson - Personal Pipeline",
+  "title": "Takes an enquiry through the stages to won",
+  "kind": "normal",
+  "preconditions": "Nothing",
+  "steps": [
+   "Make an opportunity with a company name and RM 5,000",
+   "Press Qualified, then Proposition, then Won"
+  ],
+  "expected": [
+   "It starts in New",
+   "Probability is 40, then 70, then 100, and the weighted amount follows",
+   "After Won the Won and Lost buttons are gone"
+  ],
+  "spec": "worksheets/25-crm.md §1.3, §4 no.2; work-2026-12/e2e-26-dec/flows/crm.json E2E-CRM-01",
+  "assumed": false
+ },
+ {
+  "id": "CRM-02",
+  "role": "Sales Manager",
+  "title": "Turns an opportunity into a quotation and a confirmed order",
+  "kind": "normal",
+  "preconditions": "A test customer and a test service product",
+  "steps": [
+   "Press New Quotation on the opportunity",
+   "Add a line of 6 x RM 1,000 and confirm the order",
+   "Look at the opportunity again"
+  ],
+  "expected": [
+   "One quotation linked to the opportunity",
+   "It takes the default warehouse of its salesperson; without one the field stays empty and the Sales Manager chooses",
+   "The order is a Sales Order",
+   "Sales Orders 1, Sum of Orders 6,000 without tax, Expected Revenue raised to 6,000"
+  ],
+  "spec": "worksheets/25-crm.md §1.5; USER-FLOW-TEST-2026-12.md CRM-B3; flows/crm.json E2E-CRM-01; REQUESTS-2026-12-28.md Q1 (warehouse)",
+  "assumed": false
+ },
+ {
+  "id": "CRM-03",
+  "role": "Salesperson - Personal Pipeline",
+  "title": "Quotes a new prospect who is not a contact yet",
+  "kind": "normal",
+  "preconditions": "Nothing",
+  "steps": [
+   "Make an opportunity with only a company name and a contact name",
+   "Press New Quotation… and leave Contact empty"
+  ],
+  "expected": [
+   "The company and the person become contacts",
+   "One quotation is made for the person"
+  ],
+  "spec": "flows/crm.json E2E-CRM-02",
+  "assumed": false
+ },
+ {
+  "id": "CRM-04",
+  "role": "Sales Manager",
+  "title": "Marks a deal as lost with a reason and restores it",
+  "kind": "status",
+  "preconditions": "A test lost reason and an open opportunity in Proposition",
+  "steps": [
+   "Press Lost, give the reason and a note",
+   "Look in the Lost list",
+   "Press Restore"
+  ],
+  "expected": [
+   "Lost: probability 0, reason and note kept, stage buttons and Won are gone",
+   "It stands in Lost and not in All Opportunities",
+   "Restored: open again, reason empty"
+  ],
+  "spec": "worksheets/25-crm.md §1.3, §3.5; flows/crm.json E2E-CRM-06",
+  "assumed": false
+ },
+ {
+  "id": "CRM-05",
+  "role": "Salesperson - Personal Pipeline",
+  "title": "Plans an activity, moves it and finishes it",
+  "kind": "normal",
+  "preconditions": "An open opportunity",
+  "steps": [
+   "Press Schedule Activity and plan a To-Do",
+   "Press Reschedule",
+   "Press Mark Done and write the outcome"
+  ],
+  "expected": [
+   "The activity is Scheduled on the opportunity",
+   "The due date moves",
+   "Done, with the feedback and today as Done Date; no more buttons to finish it"
+  ],
+  "spec": "flows/crm.json E2E-CRM-03; USER-FLOW-TEST-2026-12.md CRM-G9",
+  "assumed": false
+ },
+ {
+  "id": "CRM-06",
+  "role": "Sales Manager",
+  "title": "Writes an activity plan and applies it to a deal",
+  "kind": "normal",
+  "preconditions": "An open opportunity",
+  "steps": [
+   "Make a plan for opportunities with two steps",
+   "Press Apply Activity Plan on the opportunity"
+  ],
+  "expected": [
+   "The plan is saved with two steps",
+   "Two activities appear on the opportunity, on the days of the steps"
+  ],
+  "spec": "flows/crm.json E2E-CRM-05",
+  "assumed": false
+ },
+ {
+  "id": "CRM-07",
+  "role": "Sales Manager",
+  "title": "Sets up a tag, reason, source, medium, campaign, team and stage, and archives them",
+  "kind": "permission",
+  "preconditions": "Nothing",
+  "steps": [
+   "Make one of each",
+   "Archive the stage, team, reason, source, medium and campaign"
+  ],
+  "expected": [
+   "Each is saved",
+   "Each can be archived by the manager",
+   "An archived lost reason stands in the Archived list"
+  ],
+  "spec": "worksheets/44-role-plan.md; USER-FLOW-TEST-2026-12.md CRM-G1",
+  "assumed": false
+ },
+ {
+  "id": "CRM-08",
+  "role": "Salesperson - Personal Pipeline",
+  "title": "May not change the CRM set-up or delete a deal",
+  "kind": "permission",
+  "preconditions": "A test source made by the admin and an own opportunity",
+  "steps": [
+   "Open Stages, Sales Teams, Lost Reasons, Sources, Mediums, Campaigns, Activity Types and Activity Plans",
+   "Add a CRM tag",
+   "Open the source and the own opportunity"
+  ],
+  "expected": [
+   "No New button on the set-up lists",
+   "A tag can be added",
+   "The source cannot be changed or archived; the opportunity cannot be deleted"
+  ],
+  "spec": "data/roles.json; worksheets/44-role-plan.md (tags; archive closed for salesperson)",
+  "assumed": false
+ },
+ {
+  "id": "CRM-09",
+  "role": "CEO",
+  "title": "Reads the pipeline but changes nothing",
+  "kind": "permission",
+  "preconditions": "A test opportunity",
+  "steps": [
+   "Find the opportunity in All Opportunities and open it",
+   "Look at Leads, Stages and CRM Tags"
+  ],
+  "expected": [
+   "The CEO sees it",
+   "No New button, no stage, Won, Lost, quotation or activity button"
+  ],
+  "spec": "worksheets/44-role-plan.md §2",
+  "assumed": false
+ },
+ {
+  "id": "CRM-10",
+  "role": "POS Cashier",
+  "title": "A cashier and a fleet manager see nothing of CRM",
+  "kind": "permission",
+  "preconditions": "Nothing",
+  "steps": [
+   "Look at the menu and open Leads and Sales Teams by address, as POS Cashier and as Fleet Manager"
+  ],
+  "expected": [
+   "No CRM screens in the menu and no records"
+  ],
+  "spec": "data/roles.json; worksheets/44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "CRM-11",
+  "role": "Sales Manager",
+  "title": "Refuses wrong entries on a deal, stage and team",
+  "kind": "invalid",
+  "preconditions": "Nothing",
+  "steps": [
+   "Save an opportunity without a name",
+   "Enter probability 120",
+   "Enter expected revenue -100",
+   "Enter Days to rot -1 on a new stage",
+   "Enter Invoicing Target -500 on a new team"
+  ],
+  "expected": [
+   "Each is refused with a message and nothing is saved"
+  ],
+  "spec": "flows/crm.json E2E-CRM-08 step 3, E2E-CRM-09 steps 2 and 13",
+  "assumed": false
+ },
+ {
+  "id": "CRM-12",
+  "role": "Sales Manager",
+  "title": "Accepts edge values: no revenue, a very long name, a closing date in the past",
+  "kind": "boundary",
+  "preconditions": "Nothing",
+  "steps": [
+   "Make an opportunity with revenue 0, a closing date last month and a name of about 250 letters"
+  ],
+  "expected": [
+   "All three are stored as typed"
+  ],
+  "spec": "addons/crm/models/crm_lead.py (no limit on these)",
+  "assumed": true
+ },
+ {
+  "id": "CRM-13",
+  "role": "Sales Manager",
+  "title": "Refuses double names but accepts a second enquiry and points at it",
+  "kind": "duplicate",
+  "preconditions": "A test contact",
+  "steps": [
+   "Make a tag, a campaign and an activity type, then each again with the same name",
+   "Make two opportunities for the same contact"
+  ],
+  "expected": [
+   "The second tag, campaign and type are refused",
+   "The second opportunity is accepted and shows the first under Similar Leads"
+  ],
+  "spec": "worksheets/25-crm.md §8; flows/crm.json E2E-CRM-07, E2E-CRM-11 step 2",
+  "assumed": false
+ },
+ {
+  "id": "CRM-14",
+  "role": "Sales Manager",
+  "title": "Opens the CRM Pipeline and Pipeline Analysis pages",
+  "kind": "normal",
+  "preconditions": "An own opportunity",
+  "steps": [
+   "Open CRM Pipeline",
+   "Open Pipeline Analysis",
+   "Repeat as Salesperson"
+  ],
+  "expected": [
+   "Both pages are filled and show no error",
+   "Both roles may open them"
+  ],
+  "spec": "flows/crm.json E2E-CRM-12",
+  "assumed": false
+ },
+ {
+  "id": "CRM-15",
+  "role": "Salesperson - Personal Pipeline",
+  "title": "Does not see the opportunities of a colleague",
+  "kind": "permission",
+  "preconditions": "Deals of two persons",
+  "steps": [
+   "A salesperson opens All Opportunities"
+  ],
+  "expected": [
+   "Only own deals are listed"
+  ],
+  "spec": "data/roles.json (Leads read 20); worksheets/44-role-plan.md",
+  "assumed": false,
+  "blocked": "Needs two persons: role debug is the same person, and all test records belong to that person."
+ }
+]

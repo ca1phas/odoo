@@ -1,0 +1,262 @@
+{
+ "lead": "This is the state in the middle of the test, not the result. Since 2 January the tests open a record from a view and not by its link, as you asked. Every module runs once more that way, and only those runs count. {new} of the {passed} passes come from them so far; the others are older.",
+ "next": [
+  "Through with the new way: CRM (14 passed, 1 blocked), Project (15 passed, 1 blocked), Master data (14 passed, 1 partly), Finance (15 passed, 1 bug) and Sales (13 passed, 1 partly, 1 blocked, 1 to repeat).",
+  "Two failures were mistakes in a test. CRM-02 expected a warehouse on every new quotation; it stays empty until the salesperson has a line in Default Warehouses, as decided on 28 December. SALES-07 expected a message where the form marks the missing price with a red star; it runs again.",
+  "Running now: Manufacturing. Then, one after the other: HR, the cross-module flows, WMS, Point of Sale, Service and Assets, Purchase.",
+  "Your request: retest everything with records opened from a view. In the modules that are through, every record was opened from the list of a view and none by its link. 16 of the 378 buttons are not on the record in every view; on POS Orders, for example, Validate Order shows only in Cashier Orders. Tests go to a view that shows the button, and “not allowed” is checked in every view that shows it. POS-10 was wrong because of this and is open again.",
+  "Every failure of these runs is checked against its recording. Mistakes of a test are corrected; real failures are repeated three times, to see whether they are stable.",
+  "Then this page is replaced by the final report, under the same link. Expect it on 3 January."
+ ],
+ "known": {
+  "CRM-01": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-04": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-05": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-06": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-07": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-08": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-09": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-10": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-11": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-12": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-13": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-01": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-02": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-04": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-06": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-07": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-09": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-10": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-11": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-14": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "MRP-01": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "MRP-03": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "MRP-06": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-03": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-04": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-05": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-11": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-13": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-01": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "HR-02": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "HR-07": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "HR-09": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "HR-14": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "HR-16": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "POS-01": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "POS-13": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "POS-14": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-02": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-03": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-11": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-12": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-13": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-14": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-15": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-02": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-04": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-06": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-12": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-13": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-14": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-15": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "MRP-07": {
+   "status": "open",
+   "note": "Passed once; its test was changed after that and has to run again."
+  },
+  "MRP-10": {
+   "status": "failed",
+   "note": "Seen in an earlier run. The corrected test is waiting to run."
+  },
+  "WMS-06": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "WMS-07": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "WMS-11": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "WMS-12": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "WMS-14": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "POS-10": {
+   "status": "open",
+   "note": "To be tested again: Register Payment and Validate Order show in some views only, and the test had looked in another one."
+  }
+ },
+ "bugs": {
+  "MASTER-15": {
+   "role": "Product Manager",
+   "title": "The Point of Sale page of the Operation Deck opens with “Access denied” (your request Q16 of 29 December, still open)"
+  },
+  "FINANCE-08": {
+   "cause": "Not looked into yet. Probably nothing sets Payment Status at Confirm when the total is 0."
+  },
+  "MRP-10": {
+   "shows": "The picture is from a later run. The work started at 09:55:05 and ended at 09:56:40, with a short pause, and Real Duration says 1.00."
+  }
+ },
+ "since": "2027-01-02T05:24"
+}

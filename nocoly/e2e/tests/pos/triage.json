@@ -1,0 +1,12 @@
+{
+  "POS-08": {
+    "class": "partly",
+    "title": "Refund is still offered on a sale that is already fully refunded, and pressing it again does nothing",
+    "steps": ["As POS Cashier sell one item of RM 11.00 for cash on the till", "Open the order and press Refund: a refund order of -11.00 is made", "Open the sale again: Refund is still there", "Press Refund a second time"],
+    "expected": "Refund is not offered on a sale with nothing left to refund (Odoo counts the lines of every refund order that is not cancelled, paid or not: addons/point_of_sale/models/pos_order.py:1711-1714).",
+    "actual": "The button stays. The second press is accepted by the server and the button's short message is 'Operation completed', but no second refund order is made (watched for about 30 seconds). The first refund order stays in status New.",
+    "severity": "medium",
+    "cause": "Likely, not proven: the button's condition 'Refundable Qty >=' is stored with no number (filter on field 6ae9da43fe0c0b51fb900ac8, no value), so it does not hide the button. The refund itself is guarded elsewhere, since no second order was made.",
+    "sure": "The button stayed in two runs, each with a new shop, session and sale. The second press and the count of orders were checked in the second run."
+  }
+}

@@ -1,0 +1,201 @@
+[
+ {
+  "id": "SMOKE-01",
+  "role": "Sales Manager",
+  "title": "Creates an opportunity, reads it back, and cannot delete it",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [
+   "open Leads",
+   "create an opportunity",
+   "reload"
+  ],
+  "expected": [
+   "it is saved"
+  ],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-02",
+  "role": "POS Cashier",
+  "title": "Does not see Employees and cannot open it",
+  "kind": "permission",
+  "preconditions": "none",
+  "steps": [
+   "open the menu",
+   "open Employees by address"
+  ],
+  "expected": [
+   "no Employees"
+  ],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-03",
+  "role": "Sales Manager",
+  "title": "Quotation with a line, confirmed",
+  "kind": "status",
+  "preconditions": "none",
+  "steps": [
+   "trial of the helper"
+  ],
+  "expected": [
+   "works"
+  ],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-04",
+  "role": "Sales Manager",
+  "title": "Quotation without a customer is refused",
+  "kind": "invalid",
+  "preconditions": "none",
+  "steps": [
+   "trial of the helper"
+  ],
+  "expected": [
+   "works"
+  ],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-05",
+  "role": "Sales Manager",
+  "title": "Who may delete: helper control",
+  "kind": "permission",
+  "preconditions": "none",
+  "steps": [
+   "trial of the helper"
+  ],
+  "expected": [
+   "works"
+  ],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-06",
+  "role": "-",
+  "title": "Saves a change on the page of a record",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-07",
+  "role": "Employee",
+  "title": "Picks another record in a field that is filled in",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-08",
+  "role": "-",
+  "title": "Is refused, corrects the form and saves at once",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-09",
+  "role": "Product Manager",
+  "title": "Keeps a default choice, opens tabs and reads an empty list rightly",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-10",
+  "role": "Sales Manager",
+  "title": "Picking a role by hand gives the same as the way the tests switch",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-11",
+  "role": "Accountant",
+  "title": "A record opens through a list that holds it, and a list of choices folds up",
+  "kind": "normal",
+  "preconditions": "a vendor bill in draft from an earlier run",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-12",
+  "role": "CEO",
+  "title": "A dashboard opens at the address of the menu; two very large trial orders of earlier runs are cancelled",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-13",
+  "role": "Salesperson - Personal Pipeline",
+  "title": "A field on another tab of a saved order is read",
+  "kind": "normal",
+  "preconditions": "an order made from an opportunity in an earlier run",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-14",
+  "role": "Sales Manager",
+  "title": "Every button in every menu of an order is found",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-15",
+  "role": "Inventory User",
+  "title": "A record with restored content can be worked on",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ },
+ {
+  "id": "SMOKE-16",
+  "role": "full admin",
+  "title": "Records without a title in words open from a list",
+  "kind": "normal",
+  "preconditions": "none",
+  "steps": [],
+  "expected": [],
+  "spec": "",
+  "assumed": true
+ }
+]

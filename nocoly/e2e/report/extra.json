@@ -1,0 +1,150 @@
+{
+ "lead": "",
+ "meaning": {
+  "Satisfied": "The flow did what was expected, and the saved data was right.",
+  "Partly": "The main goal worked, but a requirement beside it did not.",
+  "Bug": "The app did not do what was expected.",
+  "Blocked": "The flow did not run, or role debug cannot show it correctly. The note says why.",
+  "Open": "Not passing yet. The cause is being looked into, or the corrected test waits for its next run."
+ },
+ "mapintro": "221 worksheets (49 of them hidden), 26 pages and 32 custom roles, read from the live app. The CEO role can read every module. Member has only a few rights.",
+ "map": [
+  [
+   "CRM",
+   "11 worksheets, 2 pages: leads, sales teams, stages, activities",
+   "Salesperson, Sales Manager",
+   "Sales, Master data"
+  ],
+  [
+   "Sales",
+   "2 worksheets, 4 pages: orders, default warehouses",
+   "Salesperson, Sales Manager",
+   "CRM, WMS, Finance, Project"
+  ],
+  [
+   "Point of Sale",
+   "16 worksheets, 1 page: terminals, sessions, orders, payments",
+   "POS Cashier, POS Manager",
+   "Finance, WMS, Sales"
+  ],
+  [
+   "Purchase",
+   "2 worksheets, 2 pages: purchase orders, vendor prices",
+   "Purchase User, Purchase Administrator",
+   "WMS, Finance, Sales"
+  ],
+  [
+   "WMS (Inventory)",
+   "24 worksheets, 4 pages: transfers, stock, lots, barcode, couriers",
+   "Inventory User, Inventory Administrator",
+   "Sales, Purchase, Manufacturing, Finance"
+  ],
+  [
+   "Manufacturing",
+   "9 worksheets, 1 page: orders, work orders, bills of materials",
+   "Manufacturing User, Manufacturing Administrator",
+   "WMS, Sales, Master data"
+  ],
+  [
+   "Service and Assets",
+   "19 worksheets, 1 page: repairs, maintenance, fleet",
+   "Maintenance Manager, Fleet Manager, Inventory User, Inventory Administrator",
+   "WMS, Finance, HR"
+  ],
+  [
+   "Finance",
+   "28 worksheets, 4 pages: invoices, payments, bank, reports, e-invoice, analytic",
+   "Accounting Administrator, Accountant, Invoicing, Accounting Read-only",
+   "Every other module except Manufacturing"
+  ],
+  [
+   "HR",
+   "34 worksheets, 3 pages: employees, time off, attendance, recruitment, expenses",
+   "HR Officer, Time Off Officer, Recruiter, Employee, Attendance Tablet, three Expenses roles",
+   "Finance, Project, Service and Assets"
+  ],
+  [
+   "Project",
+   "11 worksheets, 3 pages: projects, tasks, timesheets",
+   "Project User, Project Administrator, three Timesheets roles",
+   "Sales, Finance, HR"
+  ],
+  [
+   "Master data",
+   "16 worksheets: products, price lists, contacts, companies",
+   "Product Manager, Accounting Administrator",
+   "All modules"
+  ]
+ ],
+ "nomodule": [
+  "Operation Deck",
+  "the Settings page",
+  "TEST PT formulas, a hidden trial worksheet"
+ ],
+ "gaps": [
+  {
+   "title": "What role debug could not show",
+   "items": [
+    "“Only my own records”: role debug gives one person other rights. It does not make a second person, so every test record belongs to the same person (CRM-15, SALES-16, POS-16, SERVICE-16, HR-17, PROJECT-16).",
+    "Approval by somebody else: one account is both the one who asks and the one who approves (PURCHASE-10)."
+   ]
+  },
+  {
+   "title": "Left out on purpose",
+   "items": [
+    "Everything that leaves EMS: e-mails, share links, online payments, e-invoices to the tax office and courier bookings. Such buttons were looked at, never pressed to the end (SERVICE-15, WMS-18).",
+    "Deleting records that were there before, and changing fields, rules, roles or settings. The approval limit for purchases is such a setting; it is empty."
+   ]
+  },
+  {
+   "title": "Not tested in the modules",
+   "items": [
+    "CRM: figures of the dashboards, forecast, merging, meetings, reminders, drag and drop.",
+    "Purchase: partial receipts, merging requests, dropshipping, foreign currency.",
+    "Manufacturing: by-products, lots and serial numbers, kits, costs, planning, labels and prints.",
+    "Service and Assets: figures of the Fleet Costs page, repair quotation and warranty, parts removed or recycled, the job that ends contracts, reporting and calendar views.",
+    "Point of Sale: card and bank payments, sales on a customer's account, presets, price lists, rounding, printing, the figures of POS Analysis.",
+    "Finance: bank statements, assets and depreciation, accounting reports, statements of account, dashboards and most set-up screens.",
+    "Project: changing the closed date (one setting for the whole company), managing stages and project roles, the figures of the analysis pages.",
+    "Master data: the screens Companies, Industries and Contact Tags, the buttons of the Settings page, merging contacts, imports and images.",
+    "Sales: down payments, quotation templates, foreign currency, signature link and pro-forma, and what the accounting, till and inventory roles may do on orders."
+   ]
+  }
+ ],
+ "rerunintro": "One account, one browser at a time: role debug switches the whole account, so nobody should work in EMS with that account during a run. One pass over everything takes about seven hours; take the modules one by one.",
+ "commands": [
+  "cd nocoly/e2e",
+  "npm ci",
+  "npx playwright install chromium   # not needed in a Claude cloud session",
+  "cp .env.example .env              # login of the admin account; not needed in a Claude cloud session",
+  "./run.sh crm                      # one whole module",
+  "./run.sh crm -g \"CRM-0[3-5]\"      # some flows of a module",
+  "python3 report/build.py           # makes this page from the results"
+ ],
+ "files": [
+  [
+   "nocoly/e2e/tests/<module>/<module>.spec.ts",
+   "the tests, one for each flow"
+  ],
+  [
+   "nocoly/e2e/tests/<module>/flows.json",
+   "the texts of the flows"
+  ],
+  [
+   "nocoly/e2e/tests/<module>/triage.json",
+   "what each failure is"
+  ],
+  [
+   "nocoly/e2e/lib/",
+   "shared code: role debug, screens, reading the saved data"
+  ],
+  [
+   "nocoly/e2e/test-results/<module>/",
+   "traces of failures. They hold the login of the session, so they stay in the working folder and do not go to GitHub"
+  ],
+  [
+   "nocoly/e2e/results/",
+   "the JSON reports this page is made from"
+  ]
+ ]
+}

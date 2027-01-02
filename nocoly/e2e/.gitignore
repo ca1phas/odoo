@@ -1,0 +1,10 @@
+# this repository is public: no logins, no pictures, no traces (they hold a session and the app's data)
+.env
+.auth/
+node_modules/
+test-results/
+playwright-report/
+results/
+evidence/
+.role-lock
+report/out/

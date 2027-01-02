@@ -1,0 +1,3 @@
+{
+ "FINANCE-08": {"class": "bug", "title": "A posted invoice of 0.00 stays Not Paid", "steps": ["New customer invoice, one line with quantity 0", "Submit, then Confirm", "Read Payment Status"], "expected": "Paid: nothing is left to pay (addons/account/models/account_move.py:1310-1322)", "actual": "Status Posted, Amount Due 0.00, Payment Status Not Paid", "severity": "low", "cause": "not looked into; probably nothing sets Payment Status at Confirm when the total is 0", "sure": "same result in two runs with fresh data; the status is a saved field that the app sets, not a right of the role; not tried as admin"}
+}

@@ -1,0 +1,1 @@
+{ "compilerOptions": { "target": "ES2022", "module": "commonjs", "moduleResolution": "node", "esModuleInterop": true, "strict": true, "noImplicitAny": false, "skipLibCheck": true, "noEmit": true, "types": ["node"], "lib": ["ES2022", "DOM", "DOM.Iterable"] }, "include": ["lib", "tests", "playwright.config.ts"] }

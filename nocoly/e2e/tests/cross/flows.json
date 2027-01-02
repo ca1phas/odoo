@@ -1,0 +1,239 @@
+[
+ {
+  "id": "CROSS-01",
+  "role": "Salesperson - Personal Pipeline, Inventory User, Invoicing",
+  "title": "Takes a lead to a delivered, invoiced and paid order",
+  "kind": "normal",
+  "preconditions": "A customer, goods at 500 with 10% tax, invoiced on what is delivered, and 5 in stock",
+  "steps": [
+   "Salesperson: make a lead, press New Quotation, add 2 pieces and confirm, then mark the lead Won",
+   "Inventory User: validate the delivery",
+   "Invoicing: create the invoice, confirm it and register the payment"
+  ],
+  "expected": [
+   "Order confirmed, nothing to invoice before delivery",
+   "After delivery: stock 3, delivered 2, Fully Delivered, To Invoice",
+   "Invoice 1000 + 100 = 1100, Paid; order Fully Invoiced with 2 invoiced; lead Won"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/sales.json E2E-SALES-02; addons/sale_stock/models/sale_order_line.py",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-02",
+  "role": "Sales Manager, Inventory User, Invoicing",
+  "title": "Delivers an order in two parts and invoices only what left",
+  "kind": "boundary",
+  "preconditions": "Goods at 120 with 10% tax, invoiced on delivery, 6 in stock",
+  "steps": [
+   "Sales Manager: confirm an order of 10",
+   "Inventory User: validate the delivery and make a backorder",
+   "Invoicing: create the first invoice",
+   "Inventory User: receive 4 and deliver the backorder",
+   "Invoicing: create the second invoice"
+  ],
+  "expected": [
+   "The 6 in stock are reserved at once",
+   "First part: 6 delivered, Partially Delivered, invoice 720 + 72 = 792",
+   "The backorder asks for 4",
+   "Second invoice 480 + 48 = 528; order Fully Delivered and Fully Invoiced, stock 0"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/sales.json E2E-SALES-03 steps 1-10",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-03",
+  "role": "Purchase User, Inventory User, Accountant",
+  "title": "Buys goods, receives them, books the vendor bill and pays it",
+  "kind": "normal",
+  "preconditions": "A vendor and goods with 10% purchase tax",
+  "steps": [
+   "Purchase User: order 5 at 80 and confirm",
+   "Inventory User: validate the receipt",
+   "Purchase User: press Create Bill",
+   "Accountant: date the bill, confirm and pay it"
+  ],
+  "expected": [
+   "Stock goes up by 5; Fully Received",
+   "One bill of 440 linked to the order; Fully Billed",
+   "The Purchase User is not offered Confirm or Pay on the bill (as in Odoo)",
+   "Bill Posted and Paid; its entry balances at 440"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/purchase.json E2E-PUR-02; addons/account/views/account_move_views.xml:708 (Confirm needs the invoicing group)",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-04",
+  "role": "Sales Manager, Inventory Administrator, Purchase User, Inventory User",
+  "title": "A shortage is bought through a reordering rule and the waiting delivery goes",
+  "kind": "status",
+  "preconditions": "Goods with no stock and a vendor price of 60",
+  "steps": [
+   "Sales Manager: confirm an order of 4",
+   "Inventory Administrator: make a reordering rule 0/0 and press Order",
+   "Purchase User: confirm the request",
+   "Inventory User: validate the receipt, then the delivery"
+  ],
+  "expected": [
+   "The delivery waits",
+   "The rule orders 4: one request of 264 for the vendor",
+   "After the receipt the delivery is Ready by itself",
+   "Delivery done, 4 delivered, stock 0"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/wms.json E2E-WMS-08; flows/sales.json E2E-SALES-03 step 7",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-05",
+  "role": "Sales Manager, Manufacturing User, Inventory User",
+  "title": "Sells a product that is made to order: produced, then delivered",
+  "kind": "normal",
+  "preconditions": "A product with the route Replenish on Order (MTO), a bill of 2 parts, 6 parts in stock",
+  "steps": [
+   "Sales Manager: confirm an order of 3",
+   "Manufacturing User: press Produce All on the manufacturing order",
+   "Inventory User: validate the delivery"
+  ],
+  "expected": [
+   "One manufacturing order of 3 for the sales order, needing 6 parts",
+   "Parts 6 to 0, product 0 to 3; the delivery is Ready",
+   "After delivery product stock 0, order Fully Delivered"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/mrp.json E2E-MRP-05; flows/wms.json E2E-WMS-17 step 10",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-06",
+  "role": "Sales Manager, Inventory User, Invoicing",
+  "title": "Takes goods back: return, credit note and the rest paid",
+  "kind": "status",
+  "preconditions": "Goods at 120 with 10% tax, invoiced on delivery, 5 in stock",
+  "steps": [
+   "Sales Manager: confirm an order of 5",
+   "Inventory User: deliver",
+   "Invoicing: invoice and confirm",
+   "Inventory User: make a return of 2 and validate it",
+   "Invoicing: press Create Invoice on the order, confirm the credit note, pay the rest"
+  ],
+  "expected": [
+   "Invoice 660",
+   "After the return stock 2, delivered 3, To Invoice",
+   "A credit note of 264 that names the invoice",
+   "The invoice has 396 left, then Paid; order Fully Invoiced"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/sales.json E2E-SALES-13 steps 1-5; inventory-vs-odoo19/c-transfers.md C-078",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-07",
+  "role": "POS Cashier, Accountant",
+  "title": "A till sale takes goods from stock and reaches the accounts",
+  "kind": "normal",
+  "preconditions": "A shop of this run with its own cash journal, a tracked product at 10 + 10% and 5 in stock",
+  "steps": [
+   "POS Cashier: open the shop with 100, sell 2 for cash at the till, close with 122",
+   "Accountant: open the entry of the session"
+  ],
+  "expected": [
+   "Session Closed & Posted with no difference",
+   "Stock 3",
+   "A posted and paid invoice of 22 that the Accountant can read"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/pos.json E2E-POS-13 steps 7-11; addons/point_of_sale/models/pos_session.py",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-08",
+  "role": "Sales Manager, Timesheets - All Timesheets, Invoicing",
+  "title": "Sells hours, records them and invoices the hours worked",
+  "kind": "normal",
+  "preconditions": "A service at 150 with 8% tax, invoiced by timesheets, that makes a project and task",
+  "steps": [
+   "Sales Manager: confirm an order of 10 hours",
+   "Timesheet user: record 4 hours on the task",
+   "Invoicing: create the invoice, confirm and pay"
+  ],
+  "expected": [
+   "One project and one task",
+   "Delivered 4, To Invoice",
+   "Invoice 600 + 48 = 648, Paid; 4 invoiced"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/project.json E2E-PRJ-04",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-09",
+  "role": "Employee, Expenses - All Approver, Accountant",
+  "title": "An expense is claimed, approved, booked and paid back",
+  "kind": "approval",
+  "preconditions": "An employee of this run whose expense approver is the signed-in user",
+  "steps": [
+   "Employee: make a claim of 2 x 54 and submit it",
+   "Approver: approve it",
+   "Accountant: post the journal entry and pay it"
+  ],
+  "expected": [
+   "Status Draft, Submitted, Approved, Posted, Paid",
+   "A posted Purchase Receipt of 108 with balanced lines",
+   "Nothing left to pay"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/hr.json E2E-HR-03; worksheets/37-expenses.md",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-10",
+  "role": "Inventory User, Invoicing",
+  "title": "Repairs with a part and bills the part and the labour",
+  "kind": "normal",
+  "preconditions": "A customer, a part at 120 + 10% with 5 in stock, labour at 80 + 8%",
+  "steps": [
+   "Inventory User: make a repair, confirm, start, end and press Create Invoice",
+   "Invoicing: confirm the invoice and register the payment"
+  ],
+  "expected": [
+   "Repaired; part stock 4",
+   "Invoice 200 + 18.40 = 218.40, Paid"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/service.json E2E-SVC-02 steps 3-8; worksheets/28-repair.md",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-11",
+  "role": "Inventory User, Sales Manager",
+  "title": "Cancelling a part-delivered order stops the open delivery and keeps the done one",
+  "kind": "status",
+  "preconditions": "Goods with 2 in stock and a confirmed order of 5",
+  "steps": [
+   "Inventory User: deliver the 2 and make a backorder",
+   "Inventory User: receive 3, so the backorder is ready",
+   "Sales Manager: cancel the order"
+  ],
+  "expected": [
+   "The 2 in stock are reserved at once",
+   "The done delivery stays Done, the backorder is Cancelled",
+   "Stock 3, nothing reserved, 2 still delivered"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/sales.json E2E-SALES-12 step 4",
+  "assumed": false
+ },
+ {
+  "id": "CROSS-12",
+  "role": "Salesperson - Personal Pipeline, Inventory User, Invoicing",
+  "title": "Each role is stopped at the step of the next module",
+  "kind": "permission",
+  "preconditions": "A confirmed order with a ready delivery",
+  "steps": [
+   "Salesperson: open the delivery",
+   "Inventory User: open the order, look for Invoices",
+   "Invoicing: open the delivery, create a draft invoice",
+   "Salesperson: open the draft invoice"
+  ],
+  "expected": [
+   "Salesperson cannot validate, change or cancel the delivery",
+   "Inventory User cannot cancel or invoice the order and has no access to invoices",
+   "Invoicing cannot validate the delivery",
+   "Salesperson cannot confirm or pay the invoice"
+  ],
+  "spec": "data/roles.json (worksheets/44-role-plan.md); worksheets/45-buttons.md \u00a73; addons/account/views/account_move_views.xml:708",
+  "assumed": false
+ }
+]

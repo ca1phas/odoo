@@ -1,0 +1,15 @@
+{
+  "SALES-01": {
+    "class": "partly",
+    "title": "A new quotation asks for the Timesheets Period (hours to bill)",
+    "steps": [
+      "As Sales Manager open Sales > Orders > New Quotation.",
+      "Look below Pricelist and Payment Terms."
+    ],
+    "expected": "No 'Timesheets Period: Start Date' or 'End Date' on a new quotation. Odoo asks for them only in the window that makes the invoice (addons/sale_timesheet/wizard/sale_make_invoice_advance_views.xml:19).",
+    "actual": "Both date fields stand on the empty new quotation. The rest of the flow worked: totals, confirm, closed fields, one delivery, no Delete.",
+    "severity": "low",
+    "cause": "Likely, not proven: the rule “The hours to bill are asked only when there are some” hides the two fields while an order has no hours. On a form that is not saved yet that number is still empty, so the rule does the opposite and shows them.",
+    "sure": "Seen in runs with fresh data at different times and on the picture at the failure (06:40 UTC, 2027-01-02). Not tried as full admin."
+  }
+}

@@ -1,0 +1,280 @@
+[
+ {
+  "id": "FINANCE-01",
+  "role": "Invoicing",
+  "title": "Makes a customer invoice and confirms it",
+  "kind": "normal",
+  "preconditions": "A customer of this run",
+  "steps": [
+   "New invoice for the customer, dated today, payment terms 30 Days, one line 2 x 500 with 10% tax",
+   "Save, then Confirm",
+   "Read the journal items"
+  ],
+  "expected": [
+   "Total 1,100.00 and tax 100.00",
+   "Posted with a number, due in 30 days, 1,100.00 to pay, Not Paid",
+   "Debit 1,100.00, credit 1,000.00 and 100.00"
+  ],
+  "spec": "worksheets/06-invoices.md (Buttons); work-2026-12/e2e-26-dec/flows/finance.json E2E-FIN-02",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-02",
+  "role": "Invoicing",
+  "title": "Takes a part payment and then the rest",
+  "kind": "status",
+  "preconditions": "A posted invoice of 540.00 of this run",
+  "steps": [
+   "Press Pay with 200.00",
+   "Press Pay again and take the amount proposed"
+  ],
+  "expected": [
+   "Partially Paid, 200.00 paid, 340.00 left",
+   "Paid, 0.00 left, Pay is gone"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/finance.json E2E-FIN-02 steps 8-9; addons/account/wizard/account_payment_register.py",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-03",
+  "role": "Accountant",
+  "title": "Enters and confirms a vendor bill",
+  "kind": "normal",
+  "preconditions": "A vendor of this run",
+  "steps": [
+   "New vendor bill without a bill date, one line, and save",
+   "Fill the date, save, Confirm"
+  ],
+  "expected": [
+   "A vendor bill needs its date",
+   "Posted; the expense is debited and the payable credited"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/finance.json E2E-FIN-03; addons/account/models/account_move.py:5690",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-04",
+  "role": "Accountant",
+  "title": "Is warned of a vendor bill entered twice",
+  "kind": "duplicate",
+  "preconditions": "A vendor of this run",
+  "steps": [
+   "Enter a bill with a vendor reference",
+   "Enter the same bill again"
+  ],
+  "expected": [
+   "The second bill names the first one as a possible duplicate; it is not blocked"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/finance.json E2E-FIN-03 step 3; addons/account/models/account_move.py (duplicated_ref_ids)",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-05",
+  "role": "Invoicing",
+  "title": "Gives a credit note for part of an invoice",
+  "kind": "normal",
+  "preconditions": "A posted invoice of 540.00 of this run",
+  "steps": [
+   "Press Credit Note with a reason",
+   "Change the quantity on the draft from 5 to 2 and Confirm"
+  ],
+  "expected": [
+   "A draft customer credit note linked to the invoice",
+   "Credit note of 216.00 posted; the invoice has 324.00 left"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/finance.json E2E-FIN-06 steps 1-2",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-06",
+  "role": "Accountant",
+  "title": "Takes a posted invoice back to draft and cancels it",
+  "kind": "status",
+  "preconditions": "A posted invoice of this run",
+  "steps": [
+   "Reset to Draft",
+   "Confirm again",
+   "Reset to Draft, then Cancel"
+  ],
+  "expected": [
+   "Draft with the same number",
+   "Posted with the same number",
+   "Cancelled; Confirm is not offered"
+  ],
+  "spec": "worksheets/06-invoices.md (Buttons)",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-07",
+  "role": "Invoicing",
+  "title": "Cannot confirm an invoice with no customer, no line or a total below zero",
+  "kind": "invalid",
+  "preconditions": "Three drafts of this run",
+  "steps": [
+   "Confirm a draft without a customer",
+   "Confirm a draft without lines",
+   "Confirm a draft with a price of -50"
+  ],
+  "expected": [
+   "Each stays a draft without a number and the app notes why"
+  ],
+  "spec": "addons/account/models/account_move.py:5671, 5683; work-2026-12/e2e-26-dec/flows/finance.json E2E-FIN-06 step 8",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-08",
+  "role": "Invoicing",
+  "title": "Is held to the limits of dates and numbers",
+  "kind": "boundary",
+  "preconditions": "A customer of this run",
+  "steps": [
+   "Due date one day before the invoice date",
+   "A discount of 150%, then of 100%",
+   "A line with quantity 0, then Confirm"
+  ],
+  "expected": [
+   "Refused: the due date cannot be before the invoice date",
+   "150% is refused; 100% gives a total of 0.00",
+   "Posted with total 0.00 and nothing to pay"
+  ],
+  "spec": "BUSINESS-RULES.md (N07, N08); addons/account/models/account_move.py (_compute_payment_state)",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-09",
+  "role": "Accountant",
+  "title": "Matches a bank receipt with an invoice",
+  "kind": "normal",
+  "preconditions": "A posted invoice of this run with an unusual total",
+  "steps": [
+   "New bank transaction with the invoice number and amount",
+   "Wait for the proposal, then Validate"
+  ],
+  "expected": [
+   "The proposal is the invoice of this run",
+   "Transaction reconciled, invoice Paid"
+  ],
+  "spec": "worksheets/39-bank-reconciliation.md \u00a73; worksheets/38-bank-statements.md",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-10",
+  "role": "Accountant",
+  "title": "Cannot post a journal entry that does not balance",
+  "kind": "invalid",
+  "preconditions": "None",
+  "steps": [
+   "New journal entry with debit 100.00 and credit 90.00, Confirm",
+   "Set the credit to 100.00, Confirm"
+  ],
+  "expected": [
+   "Stays a draft",
+   "Posted"
+  ],
+  "spec": "addons/account/models/account_move.py:2835",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-11",
+  "role": "Accounting Administrator",
+  "title": "Adds an account; wrong accounts are refused",
+  "kind": "invalid",
+  "preconditions": "A free account code",
+  "steps": [
+   "Add a current asset account",
+   "Add the same code again",
+   "Add a code with a slash",
+   "Add a receivable account without reconciliation"
+  ],
+  "expected": [
+   "Saved",
+   "All three refused; nothing is stored"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/finance.json E2E-FIN-01 step 2; worksheets/09-chart-of-accounts.md",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-12",
+  "role": "Accounting Read-only",
+  "title": "Can look at the books and change nothing",
+  "kind": "permission",
+  "preconditions": "A draft invoice and an account of this run",
+  "steps": [
+   "Open the invoice and the lists of finance"
+  ],
+  "expected": [
+   "Can read; no New, no Confirm, Pay, Cancel; no Delete; fields closed"
+  ],
+  "spec": "worksheets/44-role-plan.md; build/roles.py:125",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-13",
+  "role": "Invoicing",
+  "title": "Works on invoices but not on the accounting set-up",
+  "kind": "permission",
+  "preconditions": "None",
+  "steps": [
+   "Open Chart of Accounts, Journals, Taxes, Payment Terms, Bank Transactions, Journal Items"
+  ],
+  "expected": [
+   "Can read the set-up but not add; Journal Items is not offered"
+  ],
+  "spec": "build/roles.py:122-130; DECISIONS.md 16 Sep 2026; worksheets/40-module-roles.md",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-14",
+  "role": "Accountant",
+  "title": "May change journals but not accounts, taxes or terms",
+  "kind": "permission",
+  "preconditions": "A posted invoice of this run",
+  "steps": [
+   "Open the set-up lists",
+   "Open a posted invoice"
+  ],
+  "expected": [
+   "No New on Chart of Accounts, Taxes, Payment Terms, Fiscal Positions",
+   "New on Journals; the posted invoice offers no Delete"
+  ],
+  "spec": "worksheets/44-role-plan.md \u00a77; build/roles.py:113-121",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-15",
+  "role": "Sales Manager",
+  "title": "Reads invoices only; a fleet manager sees no finance",
+  "kind": "permission",
+  "preconditions": "A posted invoice of this run",
+  "steps": [
+   "As Sales Manager open the invoice",
+   "As CEO open the invoice",
+   "As Fleet Manager look for finance screens"
+  ],
+  "expected": [
+   "Read, no New, no Confirm, Pay or Credit Note",
+   "The fleet manager cannot open them"
+  ],
+  "spec": "build/roles.py; worksheets/44-role-plan.md \u00a72",
+  "assumed": false
+ },
+ {
+  "id": "FINANCE-16",
+  "role": "Accountant",
+  "title": "Books an analytic line and is refused an empty one",
+  "kind": "empty",
+  "preconditions": "A new analytic account of this run",
+  "steps": [
+   "Add an analytic account",
+   "Add a line with amount 0 and no quantity",
+   "Add a line with amount -25.50"
+  ],
+  "expected": [
+   "Account saved",
+   "Refused: enter an amount or a quantity",
+   "Saved; the account balance is -25.50"
+  ],
+  "spec": "BUSINESS-RULES.md (A line says something); worksheets/26-analytic.md",
+  "assumed": false
+ }
+]
