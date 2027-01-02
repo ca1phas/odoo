@@ -1,0 +1,310 @@
+[
+ {
+  "id": "SERVICE-01",
+  "role": "Inventory User",
+  "title": "Repairs a machine with one new part, from New to Repaired, and makes the invoice",
+  "kind": "normal",
+  "preconditions": "Own customer, machine, part (5 on hand) and labour service",
+  "steps": [
+   "Make a repair order with the machine, 1 part to add and 1 hour of labour",
+   "Press Confirm Repair, Start Repair, End Repair",
+   "Press Create Invoice"
+  ],
+  "expected": [
+   "The order starts as New with a WH/RO/ reference",
+   "The status goes Confirmed, Under Repair, Repaired",
+   "A parts transfer is made and done, and the part goes from 5 to 4 on hand",
+   "A repaired order offers no Cancel Repair",
+   "A draft invoice is made for the customer"
+  ],
+  "spec": "worksheets/28-repair.md §1, §3; work-2026-12/e2e-26-dec/flows/service.json E2E-SVC-02",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-02",
+  "role": "Inventory User",
+  "title": "Cancels a confirmed repair, frees the part and sets it back to New",
+  "kind": "status",
+  "preconditions": "Own machine and part (5 on hand)",
+  "steps": [
+   "Make a repair with 1 part and press Confirm Repair",
+   "Press Cancel Repair",
+   "Press Set to Draft",
+   "Look in the record menu for Delete"
+  ],
+  "expected": [
+   "Confirmed reserves 1 part",
+   "Cancelled frees the part and its transfer is cancelled; on hand stays 5",
+   "A cancelled order offers only Set to Draft and its parts cannot change",
+   "Set to Draft brings it back to New",
+   "A repair cannot be deleted"
+  ],
+  "spec": "worksheets/28-repair.md §3; BUSINESS-RULES.md DEL-01",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-03",
+  "role": "Inventory Administrator",
+  "title": "Is refused wrong entries on a repair and a tag used twice",
+  "kind": "invalid",
+  "preconditions": "Own machine, part and service product",
+  "steps": [
+   "Save a repair with no Operation Type and no Location",
+   "Look what Product to Repair offers",
+   "Add a part with demand -1",
+   "Make a repair tag, then the same name again"
+  ],
+  "expected": [
+   "Refused: the two fields are required",
+   "A service is not offered as product to repair",
+   "Refused: You can not enter negative quantities.",
+   "The second tag is refused"
+  ],
+  "spec": "BUSINESS-RULES.md N47, D6-06; addons/repair/models/repair.py:574, :793",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-04",
+  "role": "CEO",
+  "title": "The CEO reads a repair but cannot change it; a POS Cashier sees no repairs",
+  "kind": "permission",
+  "preconditions": "An own repair order made by admin",
+  "steps": [
+   "As CEO open the list and the order",
+   "As POS Cashier look for Repair Orders and Repair Tags"
+  ],
+  "expected": [
+   "CEO sees the order, has no New button and no repair buttons",
+   "POS Cashier has no Repair Orders in the menu and no access"
+  ],
+  "spec": "worksheets/44-role-plan.md §1, §5; 40-module-roles.md",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-05",
+  "role": "Employee",
+  "title": "An Employee reports a broken machine and the Maintenance Manager works it to Done",
+  "kind": "normal",
+  "preconditions": "Own team and equipment",
+  "steps": [
+   "As Employee make a request with subject, equipment and priority High",
+   "As Maintenance Manager move Stage to In Progress, then Repaired, then State Done"
+  ],
+  "expected": [
+   "Team comes from the equipment; Stage New Request; State In Progress; type Corrective; Request Date today",
+   "Close Date is today once Done",
+   "The equipment lists the request"
+  ],
+  "spec": "worksheets/29-maintenance.md §1, §3; work-2026-12/e2e-26-dec/flows/service.json E2E-SVC-11",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-06",
+  "role": "Employee",
+  "title": "An Employee cannot set up equipment, teams or categories",
+  "kind": "permission",
+  "preconditions": "Own equipment made by admin",
+  "steps": [
+   "Open Equipment, Maintenance Teams, Equipment Categories, Maintenance Stages",
+   "Open the own equipment"
+  ],
+  "expected": [
+   "There is no New button on the four lists",
+   "The equipment cannot be deleted and has no Archive button",
+   "Fleet vehicles and repair orders are closed to the role"
+  ],
+  "spec": "worksheets/40-module-roles.md; 44-role-plan.md §1",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-07",
+  "role": "Maintenance Manager",
+  "title": "Sets up a machine, is refused a used serial number, and archives it",
+  "kind": "duplicate",
+  "preconditions": "Own team and category",
+  "steps": [
+   "Make equipment with a serial number",
+   "Make a second one with the same serial number, then with another",
+   "Archive the second and unarchive it"
+  ],
+  "expected": [
+   "The first is saved and Active",
+   "The used serial number is refused",
+   "Archive asks nothing wrong and switches Active off; Unarchive switches it on"
+  ],
+  "spec": "BUSINESS-RULES.md N09; worksheets/29-maintenance.md §1",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-08",
+  "role": "Maintenance Manager",
+  "title": "Plans a maintenance that repeats each month until an end date",
+  "kind": "boundary",
+  "preconditions": "Own team and equipment",
+  "steps": [
+   "Make a Preventive request, tick Recurrent, Repeat Every 0",
+   "Use 1 Months Until with no End Date",
+   "Fill End Date and a date and time, save",
+   "Set State Done"
+  ],
+  "expected": [
+   "0 is refused: The repeat interval cannot be less than 1.",
+   "An empty End Date is refused",
+   "The request is saved",
+   "Done makes one new request one month later, In Progress, with the same settings"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/service.json E2E-SVC-12; addons/maintenance/models/maintenance.py",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-09",
+  "role": "Maintenance Manager",
+  "title": "Is refused wrong times, then cancels a request and reopens it",
+  "kind": "invalid",
+  "preconditions": "Own team",
+  "steps": [
+   "Save a request with no team and no equipment",
+   "Give an end before the start, then a start without an end",
+   "Save it right, press Cancel, then Reopen Request"
+  ],
+  "expected": [
+   "Team is required",
+   "The end cannot be earlier than the start.",
+   "Fill in both the Scheduled Date and the Scheduled End, or neither.",
+   "Cancel gives State Cancelled; Reopen gives In Progress again"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/service.json E2E-SVC-11, SVC-13; addons/maintenance/models/maintenance.py",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-10",
+  "role": "Fleet Manager",
+  "title": "Puts a new car with a driver on the road and records the odometer",
+  "kind": "normal",
+  "preconditions": "Own driver contact",
+  "steps": [
+   "Make a manufacturer, a model and a vehicle with a driver and a plate",
+   "Add odometer readings 12000 and 12640",
+   "Try 12500"
+  ],
+  "expected": [
+   "The car is named Manufacturer/Model/Plate and takes the seats of the model",
+   "Driver History has one line from today",
+   "Last Odometer is 12640 and the distance is 640",
+   "12500 is refused: lower than the previous one"
+  ],
+  "spec": "worksheets/35-fleet.md §1, §3; work-2026-12/e2e-26-dec/flows/service.json E2E-SVC-16",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-11",
+  "role": "Fleet Manager",
+  "title": "Records a garage visit: cost, odometer and wrong entries",
+  "kind": "boundary",
+  "preconditions": "Own car with a reading of 12000",
+  "steps": [
+   "Record a service with cost 350 and odometer 12700",
+   "Try odometer 12600 today",
+   "Try an End of Service before the date"
+  ],
+  "expected": [
+   "The service is New, makes a reading of 12700 and one cost line of 350",
+   "The lower odometer is refused",
+   "The end before the date is refused"
+  ],
+  "spec": "BUSINESS-RULES.md N55, N08; work-2026-12/e2e-26-dec/flows/service.json E2E-SVC-16",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-12",
+  "role": "Fleet Manager",
+  "title": "Runs the life of a lease contract: refused dates, running, renew, close, reactivate",
+  "kind": "status",
+  "preconditions": "Own car",
+  "steps": [
+   "Try a contract that ends before it starts",
+   "Make a lease from today with no end",
+   "Press Renew",
+   "On the renewal press Close, then Reactivate"
+  ],
+  "expected": [
+   "Refused: The end date cannot be before the start date.",
+   "Status Running and the end one year on",
+   "A new contract starts the day after the end, Status New",
+   "Closed, then New again"
+  ],
+  "spec": "worksheets/35-fleet.md §3, §6; BUSINESS-RULES.md N08; work-2026-12/e2e-26-dec/flows/service.json E2E-SVC-17",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-13",
+  "role": "Fleet Manager",
+  "title": "Hands a car to the future driver",
+  "kind": "approval",
+  "preconditions": "Own car with a driver and two driver contacts",
+  "steps": [
+   "Set a Future Driver",
+   "Press Apply New Driver"
+  ],
+  "expected": [
+   "The future driver becomes the driver and Future Driver is empty",
+   "Driver History has two lines: the old one ended today, the new one open",
+   "The button is gone"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/service.json E2E-SVC-15",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-14",
+  "role": "Fleet Manager",
+  "title": "Is refused empty and double fleet set-up, and deletes nothing",
+  "kind": "empty",
+  "preconditions": "Own vehicle tag and model",
+  "steps": [
+   "Save a vehicle with no model",
+   "Make a vehicle tag twice",
+   "Open a vehicle and look for Delete",
+   "Read the same car as CEO; look as POS Cashier and Inventory User"
+  ],
+  "expected": [
+   "Model is required",
+   "The second tag is refused",
+   "The Fleet Manager cannot delete a vehicle",
+   "CEO reads only; the other two have no Vehicles in the menu"
+  ],
+  "spec": "worksheets/35-fleet.md §1; 40-module-roles.md; 44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "SERVICE-15",
+  "role": "Fleet Manager",
+  "title": "E-mails the drivers of a vehicle",
+  "kind": "normal",
+  "preconditions": "Own car with a driver",
+  "steps": [
+   "Press Email the Drivers"
+  ],
+  "expected": [
+   "A window asks for subject and text"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/service.json E2E-SVC-15",
+  "assumed": false,
+  "blocked": "Sending would leave the app (e-mail)."
+ },
+ {
+  "id": "SERVICE-16",
+  "role": "Employee",
+  "title": "An Employee sees only their own maintenance requests, not those of colleagues",
+  "kind": "permission",
+  "preconditions": "A request of a colleague",
+  "steps": [
+   "Open Maintenance Requests"
+  ],
+  "expected": [
+   "Only own requests can be changed or deleted"
+  ],
+  "spec": "worksheets/40-module-roles.md",
+  "assumed": false,
+  "blocked": "Needs two persons; role debug is the same person."
+ }
+]

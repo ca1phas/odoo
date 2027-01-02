@@ -1,0 +1,30 @@
+{
+ "MRP-08": {
+  "class": "partly",
+  "title": "Unbuild order: choosing the product does not fill in its bill of materials",
+  "steps": [
+   "As Manufacturing User open Manufacturing > Unbuild Orders > New Unbuild Order.",
+   "Leave Manufacturing Order empty and choose a product that has one active bill of materials.",
+   "Type Quantity 1 and look at Bill of Material."
+  ],
+  "expected": "Bill of Material is filled with the product's bill, as Odoo does (addons/mrp/models/mrp_unbuild.py:106-116, _compute_bom_id).",
+  "actual": "Bill of Material stays empty. It is required, so saving is refused with 'Please fill in Bill of Material' until the user picks it. After picking it by hand the unbuild works and the stock is right.",
+  "severity": "low",
+  "cause": "No default on Bill of Material when there is no manufacturing order (unit and locations are filled, USER-FLOW-TEST-2026-12 MRP-B10).",
+  "sure": "Failed in a run after the helper fixes with fresh data; two earlier runs (MRP-08, MRP-09) were refused for the same empty field. Not tried as full admin."
+ },
+ "MRP-10": {
+  "class": "partly",
+  "severity": "low",
+  "title": "Work shorter than a minute is counted as 0.00 minutes",
+  "steps": [
+   "As Manufacturing User open a Ready work order and press Start.",
+   "Within a minute press Pause, then Start, and within a minute Done.",
+   "Read the two lines under Time and Real Duration."
+  ],
+  "expected": "Each line counts total seconds / 60 with two decimals, as Odoo does (addons/mrp/models/mrp_workcenter.py:488-501): 23 seconds is 0.38, 11 seconds is 0.18, Real Duration 0.56.",
+  "actual": "Lines of 23 seconds (05:42:01 to 05:42:24) and 11 seconds (05:42:26 to 05:42:37) were stored with Duration 0.00, and Real Duration was 0.00.",
+  "cause": "Not known. It looks as if only whole minutes are counted; the workflow was not read.",
+  "sure": "Read from the stored records of one run (21:42 UTC, 1 January 2027), before the last helper fixes; no helper is involved in these figures. The test that compares Real Duration with Start and End is queued and has not run yet. Not tried as full admin."
+ }
+}

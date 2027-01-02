@@ -1,0 +1,301 @@
+[
+ {
+  "id": "MASTER-01",
+  "role": "Product Manager",
+  "title": "Adds a product and its one variant is made by itself",
+  "kind": "normal",
+  "preconditions": "None",
+  "steps": [
+   "Add a product of goods with price, cost and reference",
+   "Open its variant",
+   "Type a barcode and a new cost on the variant"
+  ],
+  "expected": [
+   "One variant is made with the same reference and cost",
+   "The variant shows the price of the product",
+   "The barcode and cost stay",
+   "Delete is not offered"
+  ],
+  "spec": "worksheets/04-product-variants.md; BUSINESS-RULES.md DEL-02",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-02",
+  "role": "Product Manager",
+  "title": "Is refused a product without a name, with a negative figure or with a used name or barcode",
+  "kind": "invalid",
+  "preconditions": "One product of this run with a barcode on its variant",
+  "steps": [
+   "Submit an empty product",
+   "Type a cost of -1, then a price of -1",
+   "Use the name of the first product again",
+   "Give a second variant the same barcode",
+   "Give a second product the same internal reference"
+  ],
+  "expected": [
+   "Name, negative cost, negative price, same name and same barcode are refused",
+   "The same internal reference is allowed (recorded decision)"
+  ],
+  "spec": "worksheets/03-products.md \u00a7Rules and differences; work-2026-12/e2e-26-dec/flows/master.json E2E-MASTER-03",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-03",
+  "role": "Product Manager",
+  "title": "Makes a product with an attribute and gets one variant for each value",
+  "kind": "normal",
+  "preconditions": "None",
+  "steps": [
+   "Add an attribute with the values S, M and L, L costing 5.00 more",
+   "Add a product at 30.00 with this attribute and all three values",
+   "Read the variants"
+  ],
+  "expected": [
+   "Three variants are made",
+   "S and M sell at 30.00, L at 35.00"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/master.json E2E-MASTER-05; worksheets/04-product-variants.md",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-04",
+  "role": "Product Manager",
+  "title": "Makes categories under each other, a product in one and a product tag used once",
+  "kind": "duplicate",
+  "preconditions": "None",
+  "steps": [
+   "Add a parent category and a child category",
+   "Set the child to Perpetual valuation without an expense account",
+   "Add a product in the child category",
+   "Add a product tag twice"
+  ],
+  "expected": [
+   "The child is called parent / child",
+   "Perpetual without an expense account is refused",
+   "The parent is not offered its child as parent",
+   "The second tag with the same name is refused"
+  ],
+  "spec": "worksheets/08-product-categories.md; BUSINESS-RULES.md D4-04",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-05",
+  "role": "Product Manager",
+  "title": "Makes a price list with a rule and is refused rules that make no sense",
+  "kind": "boundary",
+  "preconditions": "A product of this run",
+  "steps": [
+   "Add a price list with a fixed price of 8.00 from 10 pieces, valid for 30 days",
+   "Add a rule that ends before it starts",
+   "Add a fixed price rule without a price",
+   "Add a rule with a fixed price of 0"
+  ],
+  "expected": [
+   "The price list and rule are saved as typed",
+   "End before start is refused",
+   "A fixed price rule without a price is refused",
+   "A price of 0 is accepted"
+  ],
+  "spec": "BUSINESS-RULES.md N38; worksheets/03-products.md; addons/product/models/product_pricelist_item.py (_check_date_range)",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-06",
+  "role": "Sales Manager",
+  "title": "Sets a price from 10 pieces and the quotation takes it",
+  "kind": "normal",
+  "preconditions": "A customer and a product at 20.00 of this run",
+  "steps": [
+   "Make a price list: 15.00 from 10 pieces of the product",
+   "Make a quotation with this price list for 2 pieces",
+   "Make a second quotation for 10 pieces",
+   "Look for a New button on products, categories and units"
+  ],
+  "expected": [
+   "2 pieces cost 20.00 each",
+   "10 pieces cost 15.00 each",
+   "Sales Manager cannot add products, categories or units"
+  ],
+  "spec": "addons/product/models/product_pricelist.py; worksheets/44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-07",
+  "role": "Sales Manager",
+  "title": "Enters a company with a contact person and a delivery address",
+  "kind": "normal",
+  "preconditions": "None",
+  "steps": [
+   "Add a company with address and Tax ID",
+   "Add a contact person under it",
+   "Add a delivery address without a name",
+   "Submit an empty contact",
+   "Try to put the company under its own contact person"
+  ],
+  "expected": [
+   "The person is called company, person and gets the address and Tax ID",
+   "The delivery address is called company, Delivery",
+   "An empty contact is refused",
+   "A company with contacts cannot be put under another"
+  ],
+  "spec": "worksheets/01-contacts.md; BUSINESS-RULES.md N34",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-08",
+  "role": "Accounting Administrator",
+  "title": "Adds a state, a country group and a bank account, and is refused doubles",
+  "kind": "duplicate",
+  "preconditions": "A contact of this run",
+  "steps": [
+   "Add a state in Malaysia with a new code",
+   "Add the same code in Malaysia again",
+   "Add a country group",
+   "Add a bank account, then the same number again",
+   "Look for New on Countries",
+   "On a Singapore contact look for the Malaysian state"
+  ],
+  "expected": [
+   "The state and group are saved",
+   "The second state with the same code is refused",
+   "The second account is refused",
+   "Countries cannot be added",
+   "A state of another country is not offered"
+  ],
+  "spec": "worksheets/12-states.md; BUSINESS-RULES.md N17, N33; addons/base/models/res_country.py",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-09",
+  "role": "Product Manager",
+  "title": "Archives a product and brings it back",
+  "kind": "status",
+  "preconditions": "A product of this run",
+  "steps": [
+   "Press Archive and confirm",
+   "Look in Products and Archived",
+   "Press Unarchive"
+  ],
+  "expected": [
+   "The product leaves Products and stands in Archived; its variant is archived too",
+   "Unarchive brings both back"
+  ],
+  "spec": "worksheets/03-products.md; worksheets/45-buttons.md",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-10",
+  "role": "Sales Manager",
+  "title": "Archives a customer and brings it back",
+  "kind": "status",
+  "preconditions": "A contact of this run",
+  "steps": [
+   "Press Archive and confirm",
+   "Look in Contacts and Archived",
+   "Press Unarchive",
+   "Look for Delete"
+  ],
+  "expected": [
+   "The contact leaves Contacts and stands in Archived",
+   "Unarchive brings it back",
+   "Delete is not offered"
+  ],
+  "spec": "worksheets/01-contacts.md; BUSINESS-RULES.md DEL-02",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-11",
+  "role": "Member",
+  "title": "Only reads contacts and products and sees no cost",
+  "kind": "permission",
+  "preconditions": "A product with a cost and a contact of this run",
+  "steps": [
+   "Open the product and the contact",
+   "Look for New, Archive and editing",
+   "Open price lists, countries, units"
+  ],
+  "expected": [
+   "The product shows no Cost",
+   "No New and no Archive",
+   "Price lists, countries, units and categories are closed"
+  ],
+  "spec": "worksheets/44-role-plan.md \u00a73",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-12",
+  "role": "Inventory Administrator",
+  "title": "Reads products, adds a packaging barcode and a tag, but no product or unit",
+  "kind": "permission",
+  "preconditions": "A product and a unit of this run",
+  "steps": [
+   "Look for New on products and units",
+   "Add a product tag",
+   "Add a packaging barcode for the product",
+   "Use the same number as a product barcode"
+  ],
+  "expected": [
+   "No New on products or units",
+   "Tag and packaging barcode are saved",
+   "A product cannot take the barcode of a packaging"
+  ],
+  "spec": "worksheets/44-role-plan.md; worksheets/04-product-variants.md (A packaging already uses the barcode)",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-13",
+  "role": "Product Manager",
+  "title": "Adds a unit and is refused sizes that make no sense",
+  "kind": "invalid",
+  "preconditions": "None",
+  "steps": [
+   "Save a unit that contains 0",
+   "Save a unit without reference unit that contains 12",
+   "Save a box of 12 Units",
+   "Open the saved box"
+  ],
+  "expected": [
+   "The first two are refused",
+   "The box is saved",
+   "Its size and reference unit are read-only"
+  ],
+  "spec": "BUSINESS-RULES.md N36; worksheets/02-units-and-packagings.md",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-14",
+  "role": "POS Cashier, Accounting Read-only, CEO",
+  "title": "Roles that only read products can change nothing",
+  "kind": "permission",
+  "preconditions": "A product and a contact of this run",
+  "steps": [
+   "As POS Cashier add a contact; look for New on products",
+   "As Accounting Read-only look for New on contacts, products and states",
+   "As CEO look for New on contacts and products"
+  ],
+  "expected": [
+   "POS Cashier adds contacts but no products",
+   "Accounting Read-only and CEO add nothing"
+  ],
+  "spec": "worksheets/44-role-plan.md \u00a72",
+  "assumed": false
+ },
+ {
+  "id": "MASTER-15",
+  "role": "Product Manager, Sales Manager, Member",
+  "title": "The Operation Deck shows each role only its own modules",
+  "kind": "permission",
+  "preconditions": "None",
+  "steps": [
+   "Open the Operation Deck as each role",
+   "Read the tiles of the home menu",
+   "Open the page Settings"
+  ],
+  "expected": [
+   "Each role sees only its own modules",
+   "Only Sales Manager of these three has the page Settings"
+  ],
+  "spec": "worksheets/44-role-plan.md \u00a75 and Changed on 27 December 2026; deck/README.md",
+  "assumed": false
+ }
+]

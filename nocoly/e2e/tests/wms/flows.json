@@ -1,0 +1,326 @@
+[
+ {
+  "id": "WMS-01",
+  "role": "Inventory User",
+  "title": "Counts the stock of a product and counts it again",
+  "kind": "normal",
+  "preconditions": "A new product with tracked stock, never received",
+  "steps": [
+   "Add a stock line for the product in the stock place with Counted 25",
+   "Press Apply",
+   "Press Count, type 18, then press Apply"
+  ],
+  "expected": [
+   "On Hand is 25, then 18",
+   "The product shows the same On Hand",
+   "The line has no Delete"
+  ],
+  "spec": "addons/stock/models/stock_quant.py (action_apply_inventory); worksheets/40-module-roles.md",
+  "assumed": false
+ },
+ {
+  "id": "WMS-02",
+  "role": "Inventory User",
+  "title": "Receives goods from draft to done",
+  "kind": "status",
+  "preconditions": "A new product and a new vendor",
+  "steps": [
+   "New transfer of the receipt type with 8 pieces",
+   "Press Mark as To Do",
+   "Press Validate"
+  ],
+  "expected": [
+   "Draft, then Ready, then Done",
+   "On Hand is 8 only after Validate",
+   "A done receipt is not validated or cancelled again"
+  ],
+  "spec": "addons/stock/models/stock_picking.py; work-2026-12/e2e-26-dec/flows/wms.json E2E-WMS-02",
+  "assumed": false
+ },
+ {
+  "id": "WMS-03",
+  "role": "Inventory User",
+  "title": "Delivers only part and keeps a back order",
+  "kind": "status",
+  "preconditions": "A new product with 6 on hand",
+  "steps": [
+   "New delivery of 10 pieces",
+   "Mark as To Do",
+   "Validate and choose Create Backorder"
+  ],
+  "expected": [
+   "6 are reserved",
+   "The delivery is Done with 6 and On Hand is 0",
+   "A back order for 4 waits"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/wms.json E2E-WMS-03, -04; addons/stock/models/stock_picking.py",
+  "assumed": false
+ },
+ {
+  "id": "WMS-04",
+  "role": "Inventory User",
+  "title": "Moves goods between two shelves",
+  "kind": "normal",
+  "preconditions": "Two new shelves (set up by full admin), 12 pieces on the first",
+  "steps": [
+   "New internal transfer of 5 from shelf A to shelf B",
+   "Mark as To Do",
+   "Validate"
+  ],
+  "expected": [
+   "Done",
+   "Shelf A holds 7, shelf B 5, the total stays 12"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/wms.json E2E-WMS-09",
+  "assumed": false
+ },
+ {
+  "id": "WMS-05",
+  "role": "Inventory User",
+  "title": "Is stopped at wrong quantities on a transfer",
+  "kind": "invalid",
+  "preconditions": "A new product with 3 on hand",
+  "steps": [
+   "Save an empty delivery and press Mark as To Do",
+   "Add a line with Demand -4",
+   "Add a line with Demand 10 and press Mark as To Do"
+  ],
+  "expected": [
+   "The empty delivery stays Draft",
+   "A negative demand is not stored",
+   "Only 3 of 10 are reserved; stock does not go below zero"
+  ],
+  "spec": "BUSINESS-RULES.md N06; addons/stock/models/stock_move_line.py:186; flows/wms.json E2E-WMS-02 step 3",
+  "assumed": false
+ },
+ {
+  "id": "WMS-06",
+  "role": "Inventory User",
+  "title": "Scraps broken goods",
+  "kind": "normal",
+  "preconditions": "A new product with 10 on hand",
+  "steps": [
+   "New scrap of 3",
+   "Press Confirm"
+  ],
+  "expected": [
+   "The scrap is Done and On Hand is 7",
+   "A done scrap cannot be changed or deleted"
+  ],
+  "spec": "BUSINESS-RULES.md (A done scrap cannot be changed); addons/stock/models/stock_scrap.py",
+  "assumed": false
+ },
+ {
+  "id": "WMS-07",
+  "role": "Inventory User",
+  "title": "Scraps too much or a wrong quantity",
+  "kind": "boundary",
+  "preconditions": "A new product with 5 on hand",
+  "steps": [
+   "Save a scrap with quantity 0, then -2",
+   "Save a scrap of 15 and press Confirm"
+  ],
+  "expected": [
+   "0 and -2 are refused with \"You can only enter positive quantities.\"",
+   "The scrap of 15 is not posted without a warning: it stays Draft and the stock stays 5"
+  ],
+  "spec": "addons/stock/models/stock_scrap.py:214 and action_validate (insufficient quantity)",
+  "assumed": false
+ },
+ {
+  "id": "WMS-08",
+  "role": "Inventory User",
+  "title": "Receives a product that needs a lot number",
+  "kind": "invalid",
+  "preconditions": "A new product tracked by lots",
+  "steps": [
+   "Receipt of 4, Mark as To Do",
+   "Press Validate without a lot number",
+   "Type a lot number on the line and press Validate"
+  ],
+  "expected": [
+   "The first Validate is refused: a lot or serial number is needed, nothing is posted",
+   "The second posts 4 pieces and the lot exists"
+  ],
+  "spec": "addons/stock/models/stock_picking.py:1433",
+  "assumed": false
+ },
+ {
+  "id": "WMS-09",
+  "role": "Inventory User",
+  "title": "Cannot make the same lot number twice",
+  "kind": "duplicate",
+  "preconditions": "A new product tracked by lots",
+  "steps": [
+   "Make lot A for the product",
+   "Make lot A again"
+  ],
+  "expected": [
+   "The second is refused",
+   "One lot exists"
+  ],
+  "spec": "BUSINESS-RULES.md (one lot or serial number per product); addons/stock/models/stock_lot.py",
+  "assumed": false
+ },
+ {
+  "id": "WMS-10",
+  "role": "Inventory User",
+  "title": "Cannot receive the same serial number twice",
+  "kind": "duplicate",
+  "preconditions": "A new product tracked by unique serial numbers",
+  "steps": [
+   "Receipt of 2, Mark as To Do",
+   "Type the same serial number on both lines and press Validate",
+   "Type two different numbers and press Validate"
+  ],
+  "expected": [
+   "The same number twice is refused and nothing is posted",
+   "With two numbers 2 pieces come in"
+  ],
+  "spec": "addons/stock/models/stock_move_line.py:217",
+  "assumed": false
+ },
+ {
+  "id": "WMS-11",
+  "role": "Inventory Administrator",
+  "title": "Sets a reordering rule for a product",
+  "kind": "empty",
+  "preconditions": "A new product with nothing on hand",
+  "steps": [
+   "Save a rule without a product",
+   "Save a rule with Min 20 and Max 5",
+   "Save a rule with Min 5 and Max 20",
+   "Save a second rule for the same product and place"
+  ],
+  "expected": [
+   "The first two and the last are refused with a reason",
+   "The good rule shows On Hand 0 and To Order 20"
+  ],
+  "spec": "BUSINESS-RULES.md (Reordering Min must not exceed Max; one rule per product and location)",
+  "assumed": false
+ },
+ {
+  "id": "WMS-12",
+  "role": "Inventory User",
+  "title": "May not set up the warehouse or delete",
+  "kind": "permission",
+  "preconditions": "A new product with a count line, a draft transfer of this run",
+  "steps": [
+   "Open Warehouses, Locations, Operation Types, Routes, Reordering Rules",
+   "Open the draft transfer and the stock line"
+  ],
+  "expected": [
+   "No New button on the set-up screens",
+   "No Delete on the transfer or the stock line"
+  ],
+  "spec": "worksheets/40-module-roles.md; data of role Inventory User; addons/stock/security/ir.model.access.csv",
+  "assumed": false
+ },
+ {
+  "id": "WMS-13",
+  "role": "Inventory Administrator",
+  "title": "Adds a shelf and a scrap reason, then puts them away",
+  "kind": "permission",
+  "preconditions": "None",
+  "steps": [
+   "Add a location under the stock place",
+   "Add a scrap reason",
+   "Add the same scrap reason again",
+   "Archive the own location and delete the own reason"
+  ],
+  "expected": [
+   "Both are saved; the location shows its full path",
+   "The second reason with the same name is refused",
+   "The location is archived (it cannot be deleted); the reason is deleted"
+  ],
+  "spec": "worksheets/40-module-roles.md; addons/stock/models/stock_scrap.py (unique name); flows/wms.json E2E-WMS-01 step 8; BUSINESS-RULES.md DEL-02",
+  "assumed": false
+ },
+ {
+  "id": "WMS-14",
+  "role": "CEO",
+  "title": "Others only read the stock, HR sees none of it",
+  "kind": "permission",
+  "preconditions": "A draft transfer of this run",
+  "steps": [
+   "As CEO open Transfers, Stock, Scrap and the draft transfer",
+   "As Purchase User open Stock and Reordering Rules",
+   "As Manufacturing User open Scrap and Transfers",
+   "As HR Officer open Transfers, Stock and Warehouses"
+  ],
+  "expected": [
+   "CEO reads but adds nothing and has no Validate or Mark as To Do",
+   "Purchase User adds no stock line or rule",
+   "Manufacturing User may add a scrap but no transfer",
+   "HR Officer has no access"
+  ],
+  "spec": "worksheets/44-role-plan.md; 40-module-roles.md",
+  "assumed": false
+ },
+ {
+  "id": "WMS-15",
+  "role": "Inventory User",
+  "title": "Takes goods back from a customer",
+  "kind": "status",
+  "preconditions": "A delivery of this run that is done (2 of 5 pieces)",
+  "steps": [
+   "Open the done delivery and press Create Return",
+   "Mark the return as To Do if it is a draft, then Validate"
+  ],
+  "expected": [
+   "A return transfer for 2 is made and posted",
+   "On Hand is 5 again"
+  ],
+  "spec": "INVENTORY-2026-12-16.md (a return starts with the whole quantity); addons/stock/wizard/stock_picking_return.py",
+  "assumed": false
+ },
+ {
+  "id": "WMS-16",
+  "role": "Inventory Administrator",
+  "title": "A putaway rule sends received goods to their shelf",
+  "kind": "normal",
+  "preconditions": "A new product and a new shelf under the stock place",
+  "steps": [
+   "Add a putaway rule: this product, from the stock place to the shelf",
+   "Make a receipt of 3 and Mark as To Do",
+   "Validate"
+  ],
+  "expected": [
+   "The detailed line already points to the shelf",
+   "The 3 pieces lie on the shelf"
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/wms.json E2E-WMS-10",
+  "assumed": false
+ },
+ {
+  "id": "WMS-17",
+  "role": "Inventory User",
+  "title": "Cannot count a service",
+  "kind": "invalid",
+  "preconditions": "A new service product",
+  "steps": [
+   "Open a new stock line and search the service as product"
+  ],
+  "expected": [
+   "The service is not offered"
+  ],
+  "spec": "BUSINESS-RULES.md N39",
+  "assumed": false
+ },
+ {
+  "id": "WMS-18",
+  "role": "Inventory Administrator",
+  "title": "Books a courier for a delivery",
+  "kind": "normal",
+  "preconditions": "A done delivery with a courier",
+  "steps": [
+   "Press Send to Shipper"
+  ],
+  "expected": [
+   "A shipment with a tracking number is made"
+  ],
+  "spec": "COURIERS-2026-12-31.md",
+  "assumed": false,
+  "blocked": "A courier booking leaves the app. Courier Shipments is only looked at."
+ }
+]

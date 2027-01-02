@@ -1,0 +1,236 @@
+{
+ "lead": "This is the state in the middle of the test, not the result. Every module still gets one final run with the corrected tests, and only those runs count. For 23 of the 132 no report was kept; their notes say so.",
+ "next": [
+  "The cross-module flows are running now.",
+  "Point of Sale, WMS, Project, Master data, Sales, Finance and HR then repeat only their corrected tests.",
+  "Service and Assets, Purchase, CRM and Manufacturing are already waiting for their final run. The other modules get theirs after the repeats.",
+  "Every failure of a final run is repeated three times, to see whether it is stable.",
+  "Then this page is replaced by the final report, under the same link. Expected tonight (Malaysia time) at the earliest, more likely tomorrow morning."
+ ],
+ "known": {
+  "CRM-01": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-04": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-05": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-06": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-07": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-08": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-09": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-10": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-11": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-12": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "CRM-13": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-01": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-02": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-04": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-06": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-07": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-09": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-10": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-11": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "SERVICE-14": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "MRP-01": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "MRP-03": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "MRP-06": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-03": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-04": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-05": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-11": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-13": {
+   "status": "passed",
+   "note": "Passed in an earlier run."
+  },
+  "HR-01": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "HR-02": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "HR-07": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "HR-09": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "HR-14": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "HR-16": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "POS-01": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "POS-13": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "POS-14": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-02": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-03": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-11": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-12": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-13": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-14": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "SALES-15": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-02": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-04": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-06": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-12": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-13": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-14": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "FINANCE-15": {
+   "status": "passed",
+   "note": "Counted as passed because its agent did not ask for a repeat. The final run has to confirm it."
+  },
+  "MRP-07": {
+   "status": "open",
+   "note": "Passed once; its test was changed after that and has to run again."
+  },
+  "MRP-10": {
+   "status": "failed",
+   "note": "Seen in an earlier run. The corrected test is waiting to run."
+  }
+ },
+ "bugs": {
+  "MASTER-15": {
+   "role": "Product Manager",
+   "title": "The Point of Sale page of the Operation Deck opens with “Access denied” (your request Q16 of 29 December, still open)"
+  },
+  "FINANCE-08": {
+   "cause": "Not looked into yet. Probably nothing sets Payment Status at Confirm when the total is 0."
+  },
+  "MRP-10": {
+   "shows": "The picture is from a later run. The work started at 09:55:05 and ended at 09:56:40, with a short pause, and Real Duration says 1.00."
+  }
+ }
+}

@@ -1,0 +1,286 @@
+[
+ {
+  "id": "MRP-01",
+  "role": "Manufacturing Administrator",
+  "title": "Sets up a work center and a bill of materials with two parts and one operation",
+  "kind": "normal",
+  "preconditions": "Own products",
+  "steps": [
+   "Make a work center.",
+   "Make a bill of materials for the product: quantity 1, two components, one operation at that work center."
+  ],
+  "expected": [
+   "The work center and the bill are saved.",
+   "The unit is filled in by itself.",
+   "The bill lists the two parts with their quantities and the operation."
+  ],
+  "spec": "worksheets/27-manufacturing.md §2; addons/mrp/models/mrp_bom.py",
+  "assumed": false
+ },
+ {
+  "id": "MRP-02",
+  "role": "Manufacturing Administrator",
+  "title": "Wrong bill of materials is refused: quantity, part and product",
+  "kind": "invalid",
+  "preconditions": "Own products",
+  "steps": [
+   "Try to save a bill with quantity 0, then -1.",
+   "Try a component with quantity -1.",
+   "Try the product of the bill as its own component.",
+   "Try to save a bill without a product."
+  ],
+  "expected": [
+   "Each one is refused with a message and nothing is saved."
+  ],
+  "spec": "BUSINESS-RULES.md D6-02, D6-04, N49",
+  "assumed": false
+ },
+ {
+  "id": "MRP-03",
+  "role": "Manufacturing Administrator",
+  "title": "Work center boundary values, and archiving a work center",
+  "kind": "boundary",
+  "preconditions": "None",
+  "steps": [
+   "Try to save a work center without a name, with Time Efficiency 0, with Cost per hour -1 and with OEE Target 120.",
+   "Make a work center and untick Active."
+  ],
+  "expected": [
+   "The wrong values are refused.",
+   "The archived work center stands in Archived, not in Work Centers, and cannot be deleted."
+  ],
+  "spec": "BUSINESS-RULES.md D6-07, N06, N07, N02",
+  "assumed": false
+ },
+ {
+  "id": "MRP-04",
+  "role": "Manufacturing User",
+  "title": "Makes a product from draft to done and the stock follows",
+  "kind": "normal",
+  "preconditions": "Own parts in stock, own bill of materials",
+  "steps": [
+   "New manufacturing order for 2.",
+   "Press Confirm.",
+   "Press Produce All."
+  ],
+  "expected": [
+   "Confirm: state Confirmed, parts reserved, stock on hand unchanged.",
+   "Produce All: state Done, parts go down by what the bill says, finished product goes up by 2.",
+   "The finished order has no Delete and its product, quantity and unit cannot be changed. (The full lock comes five minutes later and is not waited for.)"
+  ],
+  "spec": "worksheets/27-manufacturing.md §3; addons/mrp/models/mrp_production.py:1624,2230",
+  "assumed": false,
+  "note": "Seen in the run of 21:22 UTC on 1 January 2027: MO Readiness went Ready (21:23:14), then Waiting (21:23:16) with 10 parts in stock and 4 needed, and read Ready again by 21:25. The test waits until it reads Ready (MRP-07 and MRP-12 too)."
+ },
+ {
+  "id": "MRP-05",
+  "role": "Manufacturing User",
+  "title": "Wrong manufacturing order is refused",
+  "kind": "invalid",
+  "preconditions": "Own product with a bill",
+  "steps": [
+   "Save an order without a product.",
+   "Save an order with quantity 0, then -3."
+  ],
+  "expected": [
+   "Refused with a message; nothing saved."
+  ],
+  "spec": "BUSINESS-RULES.md D6-01",
+  "assumed": false
+ },
+ {
+  "id": "MRP-06",
+  "role": "Manufacturing User",
+  "title": "Not enough parts: the order waits and Produce All takes nothing",
+  "kind": "boundary",
+  "preconditions": "Own part with less stock than needed",
+  "steps": [
+   "Make an order that needs more parts than there are.",
+   "Press Confirm.",
+   "Press Produce All."
+  ],
+  "expected": [
+   "The order is Confirmed but not Ready.",
+   "Produce All is refused: the order stays open and no stock moves."
+  ],
+  "spec": "worksheets/27-manufacturing.md §6.2",
+  "assumed": false
+ },
+ {
+  "id": "MRP-07",
+  "role": "Manufacturing User",
+  "title": "Cancels a confirmed order",
+  "kind": "status",
+  "preconditions": "Own parts in stock, own bill",
+  "steps": [
+   "Confirm an order.",
+   "Press Cancel and confirm the question."
+  ],
+  "expected": [
+   "State Cancelled.",
+   "The reserved parts are free again, stock on hand unchanged.",
+   "Confirm and Produce All are no longer offered."
+  ],
+  "spec": "worksheets/27-manufacturing.md §3 Cancel",
+  "assumed": false
+ },
+ {
+  "id": "MRP-08",
+  "role": "Manufacturing User",
+  "title": "Takes a product apart again with an unbuild order",
+  "kind": "normal",
+  "preconditions": "Own finished product in stock, own bill",
+  "steps": [
+   "New unbuild order: product, bill, quantity 1.",
+   "Press Unbuild."
+  ],
+  "expected": [
+   "The bill of materials of the product is filled in by itself (as in Odoo).",
+   "State Done.",
+   "The finished product goes down by 1 and the parts come back by the bill.",
+   "The done unbuild order cannot be changed or deleted."
+  ],
+  "spec": "BUSINESS-RULES.md N50; addons/mrp/models/mrp_unbuild.py:106-116 (_compute_bom_id)",
+  "assumed": false
+ },
+ {
+  "id": "MRP-09",
+  "role": "Manufacturing User",
+  "title": "Wrong unbuild orders are refused",
+  "kind": "invalid",
+  "preconditions": "Own product with a bill and no stock",
+  "steps": [
+   "Save an unbuild order with quantity 0.",
+   "Save one without a bill and without a manufacturing order.",
+   "Press Unbuild on an order for a product that is not in stock."
+  ],
+  "expected": [
+   "The first two are refused.",
+   "Without stock nothing moves and the unbuild order stays a draft."
+  ],
+  "spec": "BUSINESS-RULES.md N50; addons/mrp/models/mrp_unbuild.py action_validate",
+  "assumed": false
+ },
+ {
+  "id": "MRP-10",
+  "role": "Manufacturing User",
+  "title": "Starts, pauses and finishes a work order",
+  "kind": "status",
+  "preconditions": "Own bill with one operation, parts in stock, a confirmed order",
+  "steps": [
+   "Open the work order, press Start, Pause, Start, Done."
+  ],
+  "expected": [
+   "Status goes Ready, In Progress, Finished.",
+   "Two time lines are recorded. Real Duration is their time in minutes with two decimals.",
+   "The manufacturing order goes to In Progress and then To Close."
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/mrp.json E2E-MRP-02 step 7; addons/mrp/models/mrp_workorder.py; addons/mrp/models/mrp_workcenter.py:488-501",
+  "assumed": false
+ },
+ {
+  "id": "MRP-11",
+  "role": "Manufacturing User",
+  "title": "Blocks a work center: no work starts until it is unblocked",
+  "kind": "status",
+  "preconditions": "Own work center, a ready work order on it",
+  "steps": [
+   "On the work center press Block and give a reason.",
+   "Try Start on the work order.",
+   "Unblock, then Start."
+  ],
+  "expected": [
+   "Start is refused while blocked.",
+   "After Unblock the work starts."
+  ],
+  "spec": "BUSINESS-RULES.md N52; worksheets/45-buttons.md",
+  "assumed": false
+ },
+ {
+  "id": "MRP-12",
+  "role": "Manufacturing User",
+  "title": "Finishes part of an order; the rest becomes a new order",
+  "kind": "boundary",
+  "preconditions": "Own parts in stock for 5, own bill",
+  "steps": [
+   "Confirm an order for 5.",
+   "Type Quantity Producing -2 and save.",
+   "Type 2, save, press Produce All.",
+   "Press Produce."
+  ],
+  "expected": [
+   "-2 is refused.",
+   "Produce All with 2 typed makes nothing.",
+   "Produce: the order is Done for 2 and a new confirmed order for 3 stands in Backorders."
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/mrp.json E2E-MRP-03; worksheets/42-round2-features.md",
+  "assumed": false
+ },
+ {
+  "id": "MRP-13",
+  "role": "Manufacturing User",
+  "title": "May run orders but may not change bills, work centers or set-up",
+  "kind": "permission",
+  "preconditions": "An own bill and work center",
+  "steps": [
+   "Open bills, work centers, operations, tags and losses.",
+   "Open the own bill and work center."
+  ],
+  "expected": [
+   "No New button on these screens.",
+   "The records cannot be changed or deleted.",
+   "Manufacturing Orders, Work Orders and Unbuild Orders offer New."
+  ],
+  "spec": "worksheets/40-module-roles.md (Manufacturing User)",
+  "assumed": false
+ },
+ {
+  "id": "MRP-14",
+  "role": "Inventory User",
+  "title": "Inventory User and CEO only read manufacturing",
+  "kind": "permission",
+  "preconditions": "An own draft order and bill",
+  "steps": [
+   "As Inventory User, then as CEO, open the order, the bill and the lists."
+  ],
+  "expected": [
+   "They see the records.",
+   "No New button and no Confirm, Cancel or Delete on the order.",
+   "CEO also sees work centers and the Production Dashboard."
+  ],
+  "spec": "worksheets/40-module-roles.md; worksheets/44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "MRP-15",
+  "role": "Sales Manager",
+  "title": "Sales Manager and HR Officer see no manufacturing",
+  "kind": "permission",
+  "preconditions": "None",
+  "steps": [
+   "Look at the menu and open the manufacturing screens by address."
+  ],
+  "expected": [
+   "No manufacturing screen in the menu; the addresses give nothing."
+  ],
+  "spec": "data/roles.json; worksheets/44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "MRP-16",
+  "role": "Manufacturing Administrator",
+  "title": "Adds tags and loss reasons; a tag name cannot be used twice",
+  "kind": "duplicate",
+  "preconditions": "None",
+  "steps": [
+   "Make a work center tag and a productivity loss.",
+   "Make a second tag with the same name."
+  ],
+  "expected": [
+   "Both are saved.",
+   "The second tag with the same name is refused."
+  ],
+  "spec": "addons/mrp/models/mrp_workcenter.py:451 (The tag name must be unique.)",
+  "assumed": false
+ }
+]

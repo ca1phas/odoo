@@ -1,0 +1,277 @@
+[
+ {
+  "id": "SALES-01",
+  "role": "Sales Manager",
+  "title": "Makes a quotation with two taxes and confirms it",
+  "kind": "normal",
+  "preconditions": "A customer, a product at 500 with 10% tax and a service at 80 with 8% tax of this run",
+  "steps": [
+   "Open a new quotation.",
+   "Choose the customer and the warehouse. Add 2 desks and 2 services.",
+   "Submit, then press Confirm."
+  ],
+  "expected": [
+   "Untaxed Amount 1160, Tax 112.80, Total 1272.80. Expiration is today + 30 days.",
+   "After Confirm: status Sales Order, Quotation date set, Customer, Pricelist and Warehouse closed, one delivery made.",
+   "A draft quotation can be deleted by the Sales Manager, as in Odoo."
+  ],
+  "spec": "worksheets/16-orders.md; addons/sale/security/ir.model.access.csv access_sale_order_manager",
+  "assumed": false
+ },
+ {
+  "id": "SALES-02",
+  "role": "Salesperson - Personal Pipeline",
+  "title": "A salesperson makes an own quotation, marks it as sent and confirms it",
+  "kind": "permission",
+  "preconditions": "A customer and a service of this run. The account has its own set-up of default warehouses, which is not changed.",
+  "steps": [
+   "Open a new quotation and look at Warehouse.",
+   "If it is empty, try to submit without it.",
+   "Fill it, submit, press Mark as Sent, then Confirm."
+  ],
+  "expected": [
+   "Warehouse is filled from Default Warehouses, or empty and then asked for.",
+   "Status goes Quotation, Quotation Sent, Sales Order.",
+   "The salesperson is not offered Delete."
+  ],
+  "spec": "REQUESTS-2026-12-28.md part 2 (default warehouse); worksheets/16-orders.md; addons/sale/security/ir.model.access.csv access_sale_order",
+  "assumed": false
+ },
+ {
+  "id": "SALES-03",
+  "role": "Sales Manager",
+  "title": "An order without customer or product is refused; an order without lines can be confirmed",
+  "kind": "empty",
+  "preconditions": "A customer of this run",
+  "steps": [
+   "Submit a new quotation without a customer.",
+   "Add a product line without a product and submit.",
+   "Make a quotation with no lines and confirm it."
+  ],
+  "expected": [
+   "Both bad forms are refused and nothing is stored.",
+   "The empty quotation is saved with Total 0 and can be confirmed, as in Odoo."
+  ],
+  "spec": "BUSINESS-RULES.md (A product line needs a product); addons/sale/models/sale_order.py:1218",
+  "assumed": false
+ },
+ {
+  "id": "SALES-04",
+  "role": "Sales Manager",
+  "title": "Percentages above 100 are refused; a 10% discount on the whole order works",
+  "kind": "invalid",
+  "preconditions": "A customer and a product of this run",
+  "steps": [
+   "Try a line discount of 150.",
+   "Try a prepayment of 130 percent.",
+   "On a saved quotation press Apply Discount with 150 percent, then with 10 percent."
+  ],
+  "expected": [
+   "The three wrong values are refused.",
+   "With 10 percent the Total goes from 1100 to 990."
+  ],
+  "spec": "BUSINESS-RULES.md N07, D1-07",
+  "assumed": false
+ },
+ {
+  "id": "SALES-05",
+  "role": "Sales Manager",
+  "title": "Lines with quantity 0, decimals, price 0 and a minus quantity",
+  "kind": "boundary",
+  "preconditions": "A customer and a product at 500 with 10% tax of this run",
+  "steps": [
+   "Add four lines: quantity 2.5; quantity 0; quantity 3 at price 0; quantity -1.",
+   "Submit."
+  ],
+  "expected": [
+   "All are accepted, as in Odoo. Untaxed 750, Tax 75, Total 825."
+  ],
+  "spec": "addons/sale/models/sale_order_line.py (no check on quantity or price)",
+  "assumed": false
+ },
+ {
+  "id": "SALES-06",
+  "role": "Sales Manager",
+  "title": "A price list gives the price of an order, by quantity",
+  "kind": "normal",
+  "preconditions": "A customer and a product at 500 with 10% tax of this run",
+  "steps": [
+   "Make a price list with a fixed price 450, and 400 from 5 pieces.",
+   "Make a quotation with that price list, one line of 2 and one of 6."
+  ],
+  "expected": [
+   "Unit prices become 450 and 400. Total 3630."
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/sales.json E2E-SALES-05; addons/product/models/product_pricelist.py",
+  "assumed": false
+ },
+ {
+  "id": "SALES-07",
+  "role": "Sales Manager",
+  "title": "Wrong price rules are refused",
+  "kind": "invalid",
+  "preconditions": "None",
+  "steps": [
+   "On a new price list add a fixed price rule without a price, and submit.",
+   "Then a rule whose end date is before its start date.",
+   "Then a rule whose minimum margin is above the maximum."
+  ],
+  "expected": [
+   "Each is refused with a message and nothing is stored."
+  ],
+  "spec": "data/screens.json Price Rules rules; addons/product/models/product_pricelist_item.py",
+  "assumed": false
+ },
+ {
+  "id": "SALES-08",
+  "role": "Sales Manager",
+  "title": "Locks, cancels and reopens a confirmed order",
+  "kind": "status",
+  "preconditions": "A customer and a product of this run",
+  "steps": [
+   "Confirm an order. Tick Locked and save.",
+   "Untick Locked, press Cancel and confirm the question.",
+   "Press Set to Quotation."
+  ],
+  "expected": [
+   "A locked order does not offer Cancel.",
+   "After Cancel: status Cancelled, the delivery is cancelled.",
+   "After Set to Quotation: status Quotation, Confirm offered again."
+  ],
+  "spec": "worksheets/16-orders.md \u00a76; BUSINESS-RULES.md D1-02",
+  "assumed": false
+ },
+ {
+  "id": "SALES-09",
+  "role": "Sales Manager",
+  "title": "Creates an invoice from an order; cancelling the order cancels the draft invoice",
+  "kind": "approval",
+  "preconditions": "A customer and a product invoiced on ordered quantities",
+  "steps": [
+   "Look for Create Invoice on the quotation.",
+   "Confirm, press Create Invoice, one invoice for each order.",
+   "Press Cancel."
+  ],
+  "expected": [
+   "No Create Invoice on a quotation.",
+   "One draft invoice of 1100; the order reads Fully Invoiced; Create Invoice is gone.",
+   "Cancel makes the draft invoice Cancelled."
+  ],
+  "spec": "worksheets/21-order-to-invoice.md; addons/sale/models/sale_order.py _action_cancel",
+  "assumed": false
+ },
+ {
+  "id": "SALES-10",
+  "role": "Sales Manager",
+  "title": "Adds a delivery charge to an order and takes it off again",
+  "kind": "normal",
+  "preconditions": "A customer, a product and a delivery service of this run",
+  "steps": [
+   "Try a delivery method with a price below 0.",
+   "Make a delivery method with a fixed price of 25.",
+   "On a quotation press Add Shipping, confirm, then press Remove Shipping."
+  ],
+  "expected": [
+   "The minus price is refused.",
+   "Total goes from 550 to 577 and back to 550."
+  ],
+  "spec": "work-2026-12/e2e-26-dec/flows/sales.json E2E-SALES-09, -10; BUSINESS-RULES.md N06",
+  "assumed": false
+ },
+ {
+  "id": "SALES-11",
+  "role": "Accounting Administrator",
+  "title": "A confirmed order cannot be deleted",
+  "kind": "permission",
+  "preconditions": "A confirmed order of this run",
+  "steps": [
+   "Open the confirmed order and open its menu."
+  ],
+  "expected": [
+   "Delete is not offered: a confirmed sales order is never deleted."
+  ],
+  "spec": "addons/sale/models/sale_order.py:1048 _unlink_except_draft_or_cancel",
+  "assumed": false
+ },
+ {
+  "id": "SALES-12",
+  "role": "CEO",
+  "title": "The CEO reads orders and changes nothing",
+  "kind": "permission",
+  "preconditions": "A quotation of this run",
+  "steps": [
+   "Open the order list and the quotation."
+  ],
+  "expected": [
+   "The order is shown. No new order, no Confirm or Cancel, no Delete, fields closed."
+  ],
+  "spec": "worksheets/44-role-plan.md \u00a72",
+  "assumed": false
+ },
+ {
+  "id": "SALES-13",
+  "role": "Inventory User, POS Cashier, HR Officer",
+  "title": "Stock and till staff only read orders; HR sees none",
+  "kind": "permission",
+  "preconditions": "A quotation of this run",
+  "steps": [
+   "Open the quotation as Inventory User and as POS Cashier.",
+   "Try Orders as HR Officer."
+  ],
+  "expected": [
+   "The two read it and are offered no button that changes it.",
+   "HR Officer has no access."
+  ],
+  "spec": "data/roles.json; addons/sale/security/ir.model.access.csv; worksheets/44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "SALES-14",
+  "role": "Sales Manager",
+  "title": "A second quotation with the same customer reference is pointed out",
+  "kind": "duplicate",
+  "preconditions": "A customer and a service of this run",
+  "steps": [
+   "Make two quotations for the customer with the same Customer Reference.",
+   "Open the second."
+  ],
+  "expected": [
+   "The second one shows the notice of possible duplicates and names the first."
+  ],
+  "spec": "addons/sale/models/sale_order.py:694 _compute_duplicated_order_ids",
+  "assumed": false
+ },
+ {
+  "id": "SALES-15",
+  "role": "Sales Manager",
+  "title": "The sales dashboards are for managers, not for salespeople",
+  "kind": "permission",
+  "preconditions": "None",
+  "steps": [
+   "Open the four sales dashboards as Sales Manager.",
+   "Look for them as Salesperson."
+  ],
+  "expected": [
+   "The manager sees all four with their charts.",
+   "The salesperson does not have them in the menu."
+  ],
+  "spec": "data/roles.json pages; worksheets/23-sales-dashboard.md",
+  "assumed": false
+ },
+ {
+  "id": "SALES-16",
+  "role": "Salesperson - Personal Pipeline",
+  "title": "A salesperson does not see the orders of a colleague",
+  "kind": "permission",
+  "preconditions": "An order of another salesperson",
+  "steps": [
+   "Open the order list."
+  ],
+  "expected": [
+   "Only own orders are listed."
+  ],
+  "spec": "worksheets/44-role-plan.md",
+  "assumed": false,
+  "blocked": "Needs two persons. Role debug is the same person with other rights."
+ }
+]

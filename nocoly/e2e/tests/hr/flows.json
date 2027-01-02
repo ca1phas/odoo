@@ -1,0 +1,306 @@
+[
+ {
+  "id": "HR-01",
+  "role": "HR Officer",
+  "title": "Adds a department, a job and a new employee",
+  "kind": "normal",
+  "preconditions": "None",
+  "steps": [
+   "Make a department.",
+   "Make a job position in it with target 2.",
+   "Make an employee with that department and job.",
+   "Open the job and the department again."
+  ],
+  "expected": [
+   "The employee is saved with a work contact and a current version.",
+   "The job counts 1 employee, the department 1 member.",
+   "The HR Officer cannot delete the employee."
+  ],
+  "spec": "worksheets/32-employees.md; work-2026-12/e2e-26-dec/flows/hr.json E2E-HR-01",
+  "assumed": false
+ },
+ {
+  "id": "HR-02",
+  "role": "HR Officer",
+  "title": "Wrong and double set-up data is refused",
+  "kind": "invalid",
+  "preconditions": "One employee with a badge number",
+  "steps": [
+   "Save an employee without a name.",
+   "Give a second employee the same badge number.",
+   "Save a job with a maximum salary below the minimum.",
+   "Make the same employee tag twice."
+  ],
+  "expected": [
+   "Each one is refused with a reason and nothing is stored."
+  ],
+  "spec": "BUSINESS-RULES.md N09; data rules of Job Positions; addons/hr/models/hr_employee_category.py",
+  "assumed": false
+ },
+ {
+  "id": "HR-03",
+  "role": "CEO, Employee, Recruiter",
+  "title": "Private employee data stays with HR",
+  "kind": "permission",
+  "preconditions": "An employee with private phone, birthday, identity number and bank account",
+  "steps": [
+   "HR Officer opens the employee.",
+   "CEO, Employee and Recruiter open the same employee."
+  ],
+  "expected": [
+   "HR Officer sees the private data.",
+   "The other roles see the name but no private data, and cannot add or delete employees."
+  ],
+  "spec": "worksheets/44-role-plan.md §2 and §6",
+  "assumed": false
+ },
+ {
+  "id": "HR-04",
+  "role": "Time Off Officer",
+  "title": "Gives days, approves a holiday, then refuses it",
+  "kind": "approval",
+  "preconditions": "An own employee",
+  "steps": [
+   "Make a leave type that needs days and an officer.",
+   "Give 10 days and Validate.",
+   "Ask for 3 working days and Validate.",
+   "Refuse the request."
+  ],
+  "expected": [
+   "After the allocation 10 days are left.",
+   "After approval 7 are left.",
+   "After refusal 10 are left again."
+  ],
+  "spec": "worksheets/33-time-off.md; flows/hr.json E2E-HR-02, E2E-HR-07",
+  "assumed": false
+ },
+ {
+  "id": "HR-05",
+  "role": "Time Off Officer",
+  "title": "Wrong leave requests and allocations are refused",
+  "kind": "boundary",
+  "preconditions": "An own employee with 2 days of a leave type",
+  "steps": [
+   "Give 0 days; give days that end before they start.",
+   "Ask for leave that ends before it starts.",
+   "Ask for 5 days with 2 given.",
+   "Ask for 2 days, then ask for the same days again.",
+   "Ask for a weekend only and try to approve it."
+  ],
+  "expected": [
+   "Each is refused with a reason; the balance only counts the good request."
+  ],
+  "spec": "BUSINESS-RULES.md D7-01, D7-03, D7-04, N61; flows/hr.json E2E-HR-02",
+  "assumed": false
+ },
+ {
+  "id": "HR-06",
+  "role": "Employee",
+  "title": "Asks for leave but cannot approve it or change set-up",
+  "kind": "permission",
+  "preconditions": "An own employee without a time off approver",
+  "steps": [
+   "Ask for one day of leave.",
+   "Look for Approve, Validate and Refuse.",
+   "Open Time Off Types, Public Holidays, Employees."
+  ],
+  "expected": [
+   "The request waits for approval.",
+   "Approve, Validate and Refuse are not offered.",
+   "Nothing of the set-up can be added; the request cannot be deleted."
+  ],
+  "spec": "worksheets/44-role-plan.md; 33-time-off.md §8",
+  "assumed": false
+ },
+ {
+  "id": "HR-07",
+  "role": "HR Officer, Employee",
+  "title": "Records attendance; wrong times and breaks are refused",
+  "kind": "invalid",
+  "preconditions": "An own employee",
+  "steps": [
+   "Record 13:00 to 18:00 with half an hour break.",
+   "Try an end before the start, a negative break, a break longer than the time.",
+   "As Employee try to add or change attendance."
+  ],
+  "expected": [
+   "Worked hours 4.50.",
+   "The wrong ones are refused with their message.",
+   "An Employee cannot add or change attendance."
+  ],
+  "spec": "data rules of Attendances (addons/hr_attendance); worksheets/44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "HR-08",
+  "role": "Recruiter",
+  "title": "Takes an applicant from New to hired",
+  "kind": "status",
+  "preconditions": "An own job position",
+  "steps": [
+   "Enter an applicant without e-mail.",
+   "Move to First Interview, then Contract Signed."
+  ],
+  "expected": [
+   "Stage New and Ongoing at first.",
+   "Hired with a hire date; the job counts 1 hired.",
+   "The Recruiter is not offered Create Employee (may not add employees)."
+  ],
+  "spec": "worksheets/34-recruitment.md; 45-buttons.md §3 and 44-role-plan.md §4; hr_applicant_views.xml:92",
+  "assumed": false
+ },
+ {
+  "id": "HR-09",
+  "role": "Recruiter",
+  "title": "Refuses an applicant and restores the application",
+  "kind": "status",
+  "preconditions": "An own job position and applicant",
+  "steps": [
+   "Save an applicant without a name.",
+   "Refuse the applicant without a reason, then with one.",
+   "Restore."
+  ],
+  "expected": [
+   "No name is refused.",
+   "Refused with the reason and date.",
+   "After Restore the application goes on again."
+  ],
+  "spec": "worksheets/34-recruitment.md; addons/hr_recruitment/wizard/applicant_refuse_reason.py",
+  "assumed": false
+ },
+ {
+  "id": "HR-10",
+  "role": "Employee, Expenses - All Approver",
+  "title": "Expense from draft over submitted to approved",
+  "kind": "approval",
+  "preconditions": "An own employee with an expense approver",
+  "steps": [
+   "Employee makes an expense of 2 x 54 and submits it.",
+   "All Approver approves it."
+  ],
+  "expected": [
+   "Draft, then Submitted, then Approved with a date.",
+   "The approver is not offered Post Journal Entries (accountants only)."
+  ],
+  "spec": "worksheets/37-expenses.md; addons/hr_expense/views/hr_expense_views.xml:105-118",
+  "assumed": false
+ },
+ {
+  "id": "HR-11",
+  "role": "Employee",
+  "title": "Wrong expenses are not accepted",
+  "kind": "invalid",
+  "preconditions": "An own employee with an expense approver",
+  "steps": [
+   "Save an expense without category and employee.",
+   "Submit an expense of 0.",
+   "Enter the same expense twice."
+  ],
+  "expected": [
+   "The form asks for category and employee.",
+   "The expense of 0 stays Draft.",
+   "The second one is marked as a possible duplicate."
+  ],
+  "spec": "BUSINESS-RULES.md D3-01, N58; addons/hr_expense/models/hr_expense.py:294-300",
+  "assumed": false
+ },
+ {
+  "id": "HR-12",
+  "role": "Expenses - Team Approver",
+  "title": "Refuses an expense with a reason; it is set back to draft",
+  "kind": "status",
+  "preconditions": "A submitted expense of an own employee",
+  "steps": [
+   "Team Approver refuses with a reason.",
+   "Reset it."
+  ],
+  "expected": [
+   "Refused with the reason.",
+   "Draft again, reason gone."
+  ],
+  "spec": "worksheets/37-expenses.md; hr_expense.py refuse and reset",
+  "assumed": false
+ },
+ {
+  "id": "HR-13",
+  "role": "HR Officer, Employee",
+  "title": "Public holidays and mandatory days",
+  "kind": "boundary",
+  "preconditions": "An own department and employee",
+  "steps": [
+   "Save a holiday that ends before it starts.",
+   "Add a mandatory day for the own department in 2029.",
+   "Employee asks for leave on that day."
+  ],
+  "expected": [
+   "The wrong holiday is refused.",
+   "The request on the mandatory day is refused."
+  ],
+  "spec": "BUSINESS-RULES.md D7-05; worksheets/33-time-off.md (hr_leave.py:847)",
+  "assumed": false
+ },
+ {
+  "id": "HR-14",
+  "role": "POS Cashier",
+  "title": "Sees no HR data",
+  "kind": "permission",
+  "preconditions": "An own employee",
+  "steps": [
+   "Look at the menu and open HR screens by their address."
+  ],
+  "expected": [
+   "No HR screen with private or personal data is in the menu or opens."
+  ],
+  "spec": "worksheets/40-module-roles.md, 44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "HR-15",
+  "role": "CEO",
+  "title": "Reads HR records but changes nothing",
+  "kind": "permission",
+  "preconditions": "A leave request, an applicant and a submitted expense",
+  "steps": [
+   "Open each record and list."
+  ],
+  "expected": [
+   "No New button, no delete.",
+   "No button on the applicant or (without being approver) on the leave; Approve and Refuse on the expense."
+  ],
+  "spec": "worksheets/44-role-plan.md §2",
+  "assumed": false
+ },
+ {
+  "id": "HR-16",
+  "role": "Attendance Tablet, Recruiter, Time Off Officer, Expenses Administrator",
+  "title": "The tablet account and the analysis pages",
+  "kind": "permission",
+  "preconditions": "None",
+  "steps": [
+   "Attendance Tablet looks at its menu.",
+   "Each analysis page is opened by its role and by a role without it."
+  ],
+  "expected": [
+   "The tablet has Check In and no leave, expense or applicant screens.",
+   "Each page opens for its role only."
+  ],
+  "spec": "data/roles.json page rights; worksheets/44-role-plan.md",
+  "assumed": false
+ },
+ {
+  "id": "HR-17",
+  "role": "Employee",
+  "title": "Own records against those of a colleague; approval by the manager",
+  "kind": "permission",
+  "preconditions": "Two persons",
+  "steps": [
+   "One person asks, another approves."
+  ],
+  "expected": [
+   "An employee sees only their own leave and expenses."
+  ],
+  "spec": "worksheets/44-role-plan.md",
+  "assumed": false,
+  "blocked": "Needs two different persons: role debug is the same account."
+ }
+]
